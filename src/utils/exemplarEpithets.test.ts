@@ -45,6 +45,6 @@ describe('exemplar epithets: Italian descriptions', () => {
             expect(epithet.descriptionIt, epithet.id).not.toMatch(/(?<!la )Scintilla della Trascendenza/);
             expect(epithet.descriptionIt, epithet.id).not.toContain('Stride');
         }
-        expect(EXEMPLAR_EPITHETS.find(e => e.id === 'the-brave')?.descriptionIt).toContain('Muoversi');
+        expect(EXEMPLAR_EPITHETS.find(e => e.id === 'the-brave')?.descriptionIt).toContain('Avanzare');
     });
 });

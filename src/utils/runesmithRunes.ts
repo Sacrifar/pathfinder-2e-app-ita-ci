@@ -10,6 +10,7 @@ import { getProgressionValue } from '../data/classAbilityProgressions';
 import { calculateClassDCWithConditions, normalizeKeyAbilityOptions } from './classProficiency';
 import { viewForClass } from './classFeatureOf';
 import { getFeatRepertoireBonus, getInvocationRangeBonus, hasLivingLexicon, hasRunicTattoo, hasUnboundedInvocations } from './runesmithSimpleFeats';
+import { getAutoHeightenRank } from './spellRanks';
 
 export type RunesmithData = NonNullable<Character['runesmithData']>;
 
@@ -41,7 +42,7 @@ export function getRuneLevel(characterLevel: number): number {
 
 /** Counteract rank of a rune = half level rounded up. */
 export function getRuneCounteractRank(characterLevel: number): number {
-    return Math.ceil(getRuneLevel(characterLevel) / 2);
+    return getAutoHeightenRank(getRuneLevel(characterLevel));
 }
 
 /** Rune DC = runesmith class DC (10 + Int + proficiency), also as the Dual Class second class (classFeatureOf.ts). */

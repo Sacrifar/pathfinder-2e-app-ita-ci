@@ -14,6 +14,7 @@ import type { Buff, Character, Resistance } from '../types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { getFeats } from '../data/pf2e-loader';
 import { getEffectiveFeats } from './featSlotUsage';
+import { getAutoHeightenRank } from './spellRanks';
 
 // ============================================
 // WILD SHAPE DATA TYPES
@@ -58,16 +59,16 @@ const form = (
 
 // All Wild Shape forms available through Untamed Form and feats
 export const WILD_SHAPE_FORMS: Record<string, WildShapeForm> = {
-    'pest-form': form('pest-form', 'Pest Form', 'Forma di Parassita', 'pest', 1, 100, { size: 'tiny', acrobatics: true }),
-    'animal-form': form('animal-form', 'Animal Form', 'Forma Animale', 'animal', 2, 10, { size: 'medium', athletics: true, acrobatics: true }),
+    'pest-form': form('pest-form', 'Pest Form', 'Forma Minuscola', 'pest', 1, 100, { size: 'tiny', acrobatics: true }),
+    'animal-form': form('animal-form', 'Animal Form', 'Forma di Animale', 'animal', 2, 10, { size: 'medium', athletics: true, acrobatics: true }),
     'humanoid-form': form('humanoid-form', 'Humanoid Form', 'Forma Umanoide', 'humanoid', 2, 100, { requiresFeat: 'anthropomorphic-shape', size: 'medium' }),
     'insect-form': form('insect-form', 'Insect Form', 'Forma Insettoide', 'insect', 3, 10, { requiresFeat: 'insect-shape', size: 'medium', athletics: true, acrobatics: true }),
-    'aerial-form': form('aerial-form', 'Aerial Form', 'Forma Aerea', 'aerial', 4, 10, { requiresFeat: 'soaring-shape', size: 'medium', grantsFlight: true, acrobatics: true }),
+    'aerial-form': form('aerial-form', 'Aerial Form', 'Forma Volante', 'aerial', 4, 10, { requiresFeat: 'soaring-shape', size: 'medium', grantsFlight: true, acrobatics: true }),
     'dinosaur-form': form('dinosaur-form', 'Dinosaur Form', 'Forma di Dinosauro', 'dinosaur', 4, 10, { requiresFeat: 'ferocious-shape', size: 'large', athletics: true }),
     'elemental-form': form('elemental-form', 'Elemental Form', 'Forma Elementale', 'elemental', 5, 10, { requiresFeat: 'elemental-shape', size: 'medium', athletics: true }),
     'plant-form': form('plant-form', 'Plant Form', 'Forma Vegetale', 'plant', 5, 10, { requiresFeat: 'plant-shape', size: 'large', athletics: true }),
     'dragon-form': form('dragon-form', 'Dragon Form', 'Forma di Drago', 'dragon', 6, 10, { requiresFeat: 'dragon-shape', size: 'large', grantsFlight: true, athletics: true }),
-    'monstrosity-form': form('monstrosity-form', 'Monstrosity Form', 'Forma Mostruosa', 'monstrosity', 8, 10, { requiresFeat: 'monstrosity-shape', size: 'huge', athletics: true }),
+    'monstrosity-form': form('monstrosity-form', 'Monstrosity Form', 'Forma di Mostruosità', 'monstrosity', 8, 10, { requiresFeat: 'monstrosity-shape', size: 'huge', athletics: true }),
 };
 
 // ============================================
@@ -113,7 +114,7 @@ export function getActiveWildShapeForm(character: Character): WildShapeForm | un
  * lower, minimum 1st.
  */
 export function getUntamedFormRank(character: Character, formControl = false): number {
-    const base = Math.max(1, Math.ceil((character.level || 1) / 2));
+    const base = getAutoHeightenRank(character.level);
     return formControl && hasFormControl(character) ? Math.max(1, base - 2) : base;
 }
 

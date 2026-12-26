@@ -4,8 +4,10 @@ import type { Character, EquippedItem } from '../types';
 import { getArmor, getShields } from '../data/pf2e-loader';
 import { calculateACWithABP } from './pf2e-math';
 import {
-    equipArmorFromInventory, equipShieldFromInventory, preferEquipmentCopy, renameEquipmentEntry, shieldStateWithSavedHp, withShieldCurrentHp,
+    equipArmorFromInventory, equipShieldFromInventory, keepEquippedDefenseItem, preferEquipmentCopy, renameEquipmentEntry, shieldStateWithSavedHp, withShieldCurrentHp, withoutEquipmentEntry,
 } from './defenseEquip';
+import { getClassIdByName } from '../data/classMetadata';
+import { getShieldDisplayStats } from './shieldStats';
 import { getEquippedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
 import { recalculateCharacter } from './characterRecalculator';
 
@@ -152,6 +154,26 @@ describe('equippedArmorInstanceId: due copie della stessa armatura', () => {
     const acOf = (c: Character) => calculateACWithABP(c);
     const armorStats = { id: armor.id, acBonus: armor.acBonus, dexCap: armor.dexCap };
 
+    it('estrae solo la sostituta, anche senza istanza fissata, e lascia intatte le altre copie', () => {
+        const spare = { ...copyB, containerId: 'baule' };
+        const third = armorEntry('terza', { containerId: 'baule' });
+        const old = { ...character([copyA, spare, third]), equippedArmor: armor.id };
+        const next = withoutEquipmentEntry(old, 'copy-a');
+        expect(next.equippedArmorInstanceId).toBe('copy-b');
+        expect(next.equipment).toEqual([copyB, third]);
+        expect(spare.containerId).toBe('baule');
+        expect(withoutEquipmentEntry(old, 'terza').equipment).toEqual([copyA, spare]);
+    });
+
+    it('la perdita della copia concessa estrae dal contenitore la sostituta durante il ricalcolo', () => {
+        const pg = character([{ ...copyA, grantedBy: 'feat:gone' }, { ...copyB, containerId: 'baule' }]);
+        const next = recalculateCharacter({
+            ...equipArmorFromInventory(pg, armor, 'copy-a'), grantedItemLedger: { 'feat:gone': 'copy-a' },
+        });
+        expect(next.equippedArmorInstanceId).toBe('copy-b');
+        expect(next.equipment).toEqual([copyB]);
+    });
+
     it('equip A -> CA di A; swap a B -> CA di B; senza riordinare l inventario il resolver usa l istanza', () => {
         const withA = equipArmorFromInventory(base(), armorStats, 'copy-a');
         expect(withA.equippedArmorInstanceId).toBe('copy-a');
@@ -245,6 +267,38 @@ describe('equipShieldFromInventory: scudo con runa incorporata (Scudo di Drago)'
         const next = equipShieldFromInventory(character([worn]), dragon, 'd1');
         expect(next.equipment[0]).toBe(worn);
         expect(next.shieldState?.currentHp).toBe(40);
+    });
+
+    it('Resolute Shield (i dati hanno 92 PF attuali su 96): appena impugnato è intero, come ogni scudo del catalogo', () => {
+        const partial = getShields().filter(s => {
+            const c = equipShieldFromInventory(character([]), s);
+            return c.shieldState?.currentHp !== getShieldDisplayStats(c, s, getEquippedShieldEntry(c)).maxHp;
+        });
+        expect(partial.map(s => s.name)).toEqual([]);
+    });
+
+    describe('Campione con Scudo Benedetto: il massimo è quello dello scudo in mano', () => {
+        const champion = (equipment: EquippedItem[]) => ({
+            ...character(equipment), classId: getClassIdByName('Champion')!, level: 10, championData: { blessingSelections: ['blessed-shield'] },
+        }) as Character;
+        const stow = (c: Character) => ({ ...keepEquippedDefenseItem(c, 'shield'), equippedShield: undefined, equippedShieldInstanceId: undefined, shieldState: undefined }) as Character;
+        const plain = (): EquippedItem => ({ id: shield.id, instanceId: 's1', name: shield.name, bulk: 1 });
+
+        it('mai imbracciato prima: 84/84', () => {
+            expect(equipShieldFromInventory(champion([plain()]), shield, 's1').shieldState?.currentHp).toBe(84);
+        });
+
+        it('riposto e ripreso, intero o danneggiato: gli stessi PF', () => {
+            for (const hp of [84, 83, 21, 0]) {
+                const held = { ...equipShieldFromInventory(champion([plain()]), shield, 's1'), shieldState: { currentHp: hp, raised: false } };
+                expect(equipShieldFromInventory(stow(held), shield, 's1').shieldState?.currentHp).toBe(hp);
+            }
+        });
+
+        it('in mano a chi non ha la benedizione i PF non superano il massimo dello scudo', () => {
+            const stowed = stow(equipShieldFromInventory(champion([plain()]), shield, 's1'));
+            expect(equipShieldFromInventory(character(stowed.equipment), shield, 's1').shieldState?.currentHp).toBe(20);
+        });
     });
 
     it('uno scudo comune senza entry non crea nulla', () => {

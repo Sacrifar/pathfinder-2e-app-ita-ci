@@ -232,7 +232,7 @@ describe('Mutageno Cognitivo', () => {
             expect(effectBuffs(on), grade).toContain('strike-attack:-2');
             expect(getBulkLimitAddends(on), grade).toEqual({ encumberedAfter: -2, max: -4 });
             expect(getBulkLimitAddends(base), grade).toEqual({ encumberedAfter: 0, max: 0 });
-            // Ricordare Conoscenza: il bonus (anche alle altre abilità) e il fallimento critico che diventa fallimento si spuntano sul tiro
+            // Ricordare Conoscenze: il bonus (anche alle altre abilità) e il fallimento critico che diventa fallimento si spuntano sul tiro
             const optional = listOptionalRollModifiers(on).filter(m => m.source === `Cognitive Mutagen (${grade})`);
             expect(optional.some(m => m.conditions.includes('action:recall-knowledge') && m.bonus === bonus), grade).toBe(true);
         }
@@ -263,7 +263,7 @@ describe('Mutageno Cognitivo', () => {
     });
 
     // QA n264: «+N Tutte le abilità (situazionale)» non diceva che la regola di Foundry vale solo per action:recall-knowledge
-    it('Cognitivo e Cuore di Drake: la carta dice che il modificatore alle abilità vale solo per Ricordare Conoscenza, in ogni grado', () => {
+    it('Cognitivo e Cuore di Drake: la carta dice che il modificatore alle abilità vale solo per Ricordare Conoscenze, in ogni grado', () => {
         const itT = (key: string): string => (itDict as Record<string, string>)[key] ?? key;
         const enT = (key: string): string => (en as Record<string, string>)[key] ?? key;
         const cards: Array<[string, string, string]> = [
@@ -277,7 +277,7 @@ describe('Mutageno Cognitivo', () => {
             const on = recalculateCharacter(activateLibraryEffect(build(17), createActiveEffect(def, 'm', { choices: defaultEffectChoices(def) })));
             const linesIt = describeActiveEffect(on, card(on, 'm')!, itT, 'it');
             const linesEn = describeActiveEffect(on, card(on, 'm')!, enT, 'en');
-            expect(linesIt.filter(l => l.includes('Ricordare Conoscenza')), name).toEqual([`${numberIt} Tutte le abilità (solo per Ricordare Conoscenza)`]);
+            expect(linesIt.filter(l => l.includes('Ricordare Conoscenze')), name).toEqual([`${numberIt} Tutte le abilità (solo per Ricordare Conoscenze)`]);
             expect(linesEn.filter(l => l.includes('Recall Knowledge')), name).toEqual([`${numberEn} All Skills (only to Recall Knowledge)`]);
         }
     });
@@ -310,16 +310,16 @@ describe('Mutageno Cognitivo', () => {
         const [choice] = effect('Cognitive Mutagen (Greater)').choices;
         const it = (key: string): string => (itDict as Record<string, string>)[key] ?? key;
         expect(effectChoiceTitle(choice, it)).toBe('Abilità in cui diventi addestrato');
-        expect(effectChoiceOptions(choice, it, 'it').map(o => o.label)).toEqual(['Arcano', 'Artigianato', 'Occultismo', 'Società', 'Conoscenza']);
+        expect(effectChoiceOptions(choice, it, 'it').map(o => o.label)).toEqual(['Arcano', 'Artigianato', 'Occultismo', 'Società', 'Sapienza']);
     });
 
-    it('la Conoscenza scelta compare come riga finché la carta è accesa: addestrato più il bonus di oggetto, senza salvare nulla', () => {
+    it('la Sapienza scelta compare come riga finché la carta è accesa: addestrato più il bonus di oggetto, senza salvare nulla', () => {
         const base = build(17);
         const rows = (c: Character) => calculateSkills(c, calculateConditionPenalties([]), getArmorPenalties(0, null)).filter(s => s.id === 'mutagen lore');
         const on = recalculateCharacter(activateLibraryEffect(base, createActiveEffect(effect('Cognitive Mutagen (Greater)'), 'cog', { choices: { 'mutagen-skill': 'mutagen-lore' } })));
         expect(rows(base)).toEqual([]);
         const int = Math.floor((on.abilityScores.int - 10) / 2);
-        expect(rows(on).map(s => [s.nameIt, s.modifier])).toEqual([['Conoscenza (Mutageno)', int + 19 + 3]]);
+        expect(rows(on).map(s => [s.nameIt, s.modifier])).toEqual([['Sapienza (Mutageno)', int + 19 + 3]]);
         expect(on.skills).toEqual(base.skills);
         expect(rows(recalculateCharacter({ ...on, activeEffects: [] }))).toEqual([]);
         // La carta dice la competenza con un nome, non con uno slug
@@ -528,7 +528,7 @@ describe('Mutageno Bestiale', () => {
         expect(dice(on)).toEqual(['1d4', '1d6']);
     });
 
-    it('Fisico Mutante con la carta: dado di un passo più grande, letale d10, Intimidire', () => {
+    it('Fisico Mutante con la carta: dado di un passo più grande, letale d10, Intimidazione', () => {
         const base = build(8, [feat('mutant-physique', 8)]);
         const on = gulp(base, 'Bestial Mutagen (Moderate)', 'b');
         expect(dice(on)).toEqual(['2d8', '2d10']);
@@ -582,7 +582,7 @@ describe('Mutageno Cuore di Drake', () => {
         for (const save of ['reflex', 'will'] as const) expect(calculateSavingThrow(on, save)).toBe(calculateSavingThrow(base, save));
     });
 
-    it('il -1 alle prove per Rievocare Conoscenze è una spunta sul tiro, che il Mutageno Perfetto toglie', () => {
+    it('il -1 alle prove per Ricordare Conoscenze è una spunta sul tiro, che il Mutageno Perfetto toglie', () => {
         const penalty = (c: Character) => listOptionalRollModifiers(c).filter(m => m.source === 'Drakeheart Mutagen (Lesser)' && m.conditions.includes('action:recall-knowledge'));
         expect(penalty(gulp(build(5), 'Drakeheart Mutagen (Lesser)', 'd')).map(m => m.bonus)).toEqual([-1]);
         expect(penalty(gulp(build(20, [feat('perfect-mutagen', 20)]), 'Drakeheart Mutagen (Lesser)', 'd'))).toEqual([]);

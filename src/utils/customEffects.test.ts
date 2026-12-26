@@ -169,6 +169,20 @@ describe('custom effects: derived stats', () => {
 
 describe('custom effects: spells and focus', () => {
     const spellId = getSpells().find(s => s.name === 'Shield')?.id ?? getSpells()[0].id;
+    it('un talento personalizzato conserva le spese sotto il suo livello e le dimentica quando viene tolto', () => {
+        pack([{ kind: 'innate-spell', spellId, tradition: 'arcane', uses: 2 }, { kind: 'focus-point', value: 2 }]);
+        const c = calc(fighter());
+        expect.soft(c.spellcasting!.focusPool).toMatchObject({ current: 2, max: 2 });
+        const spent = calc({ ...c, spellcasting: { ...c.spellcasting!, focusPool: { current: 1, max: 2 },
+            innateSpells: c.spellcasting!.innateSpells!.map(s => ({ ...s, uses: 1 })) } });
+        const down = calc({ ...spent, level: 1 });
+        const up = calc({ ...down, level: 8 });
+        expect.soft(up.spellcasting!.focusPool).toMatchObject({ current: 1, max: 2 });
+        expect.soft(up.spellcasting!.innateSpells).toMatchObject([{ uses: 1 }]);
+        const fresh = calc({ ...calc({ ...down, feats: [] }), feats: c.feats, level: 8 });
+        expect(fresh.spellcasting!.focusPool).toMatchObject({ current: 2, max: 2 });
+        expect(fresh.spellcasting!.innateSpells).toMatchObject([{ uses: 2 }]);
+    });
     it('innate spell keeps spent uses across recalculations and disappears with the feat', () => {
         pack([{ kind: 'innate-spell', spellId, tradition: 'arcane', uses: 2 }]);
         const c = calc(fighter(8));

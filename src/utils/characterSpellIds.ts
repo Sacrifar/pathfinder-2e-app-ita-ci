@@ -1,12 +1,26 @@
 import type { Character } from '../types/character';
 import { getSpellById } from '../data/pf2e-loader';
+import { bardDedicationEntry, bardPreparation, bardView, repertoireBeforePreparation } from './esotericPolymath';
+import { getFacelessTricksterSpells } from './facelessTrickster';
 
 /** Every spell id the character has in any spellcasting entry (known, prepared, innate, focus, spellbook, item-granted). */
-export function allCharacterSpellIds(character: Character): Set<string> {
+export function allCharacterSpellIds(character: Character, includePreparation = true): Set<string> {
+    const ids = storedSpellIds(character);
+    repertoireBeforePreparation(bardView(character)).forEach(id => ids.add(id));
+    const bard = bardDedicationEntry(character);
+    if (bard) getFacelessTricksterSpells(character, bard).forEach(s => ids.add(s.id));
+    const prep = includePreparation && bardPreparation(character);
+    if (prep) ids.add(prep.id);
+    return ids;
+}
+
+/** A separate source can give access to a form above the Bard dedication's ranks. */
+export function storedSpellIds(character: Character, skipBardDedication = false): Set<string> {
     const ids = new Set<string>();
     const sc = character.spellcasting;
     if (sc) {
         for (const entry of [sc, sc.archetypeEntry, ...(sc.archetypeEntries ?? [])]) {
+            if (skipBardDedication && entry && ('archetypeSlug' in entry ? entry.archetypeSlug === 'bard' : entry.archetypeCasting === 'Bard Archetype')) continue;
             entry?.knownSpells?.forEach(id => ids.add(id));
         }
         sc.preparedSpells?.forEach(p => ids.add(p.spellId));
@@ -18,7 +32,7 @@ export function allCharacterSpellIds(character: Character): Set<string> {
         for (const list of [sc.focusSpells, sc.archetypeFocusSpells, sc.devotionFocusSpells, sc.customFocusSpells, sc.grantedSpells, sc.itemGrantedSpells]) {
             list?.forEach(id => ids.add(id));
         }
-        sc.heightenedSpells?.forEach(s => ids.add(s.spellId));
+        sc.heightenedSpells?.forEach(s => { if (!s._esotericPolymath) ids.add(s.spellId); });
     }
     character.wizardSpellbook?.spells.forEach(s => ids.add(s.spellId));
     return ids;

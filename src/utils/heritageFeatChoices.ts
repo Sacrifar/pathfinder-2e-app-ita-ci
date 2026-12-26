@@ -21,6 +21,7 @@
 import type { Character, CharacterFeat } from '../types';
 import { getFeats, getHeritageById, getClasses, type LoadedFeat, type LoadedHeritage, getFeatById } from '../data/pf2e-loader';
 import { HERITAGE_GRANT_PREFIX } from './originGrants';
+import { getOwnedFeatEntries } from './featSlotUsage';
 
 /** Feat picked through a heritage ChoiceSet (Versatile Human, Ancient Elf): source 'heritage', grantedBy = heritage id. */
 export function isHeritagePickFeat(f: CharacterFeat): boolean {
@@ -275,10 +276,10 @@ export function isInnateFeatSource(heritageId: string): boolean {
  * (the heritage feat pick replaces itself), so it does not count as owned.
  */
 export function getOwnedFeatIds(
-    feats: ReadonlyArray<Pick<CharacterFeat, 'featId'>> | undefined,
+    character: Pick<Character, 'feats' | 'variantRules'>,
     replacingFeatId?: string,
 ): Set<string> {
-    const stored = new Set((feats || []).filter(f => !replacingFeatId || f.featId !== replacingFeatId).map(f => f.featId));
+    const stored = new Set(getOwnedFeatEntries(character).filter(f => !replacingFeatId || f.featId !== replacingFeatId).map(f => f.featId));
     const owned = new Set(stored);
     for (const f of getFeats()) {
         if (f.rawId && stored.has(f.rawId)) owned.add(f.id);

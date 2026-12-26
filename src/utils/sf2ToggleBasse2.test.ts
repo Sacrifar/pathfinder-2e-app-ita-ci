@@ -23,7 +23,7 @@ const weapon = (name: string) => getWeapons().find(w => w.name === name)!;
 const strikeTicks = (c: Character, name: string) => getWeaponOptionalModifiers(c, weapon(name), undefined, undefined, `test:${name}`);
 
 describe('Execution (Gray Gardener 14): 8d6 precisione con TS base, promemoria sul Colpo in mischia', () => {
-    const c = build(14, ['Harsh Judgement', 'Execution']);
+    const c = build(14, ['Vigilante Dedication', 'Harsh Judgement', 'Execution']);
     it('tick sul Colpo in mischia: niente dadi ne\' bonus nel totale, il testo dice 8d6 precisione, TS base su Tempra contro la CD piu\' alta, morte, immunita\' 1 giorno', () => {
         const m = strikeTicks(c, 'Longsword').find(x => x.id.includes('strike-execution'))!;
         expect(m).toBeDefined();
@@ -47,16 +47,16 @@ describe('Execution (Gray Gardener 14): 8d6 precisione con TS base, promemoria s
     });
     it('solo Colpi in mischia e solo con il talento', () => {
         expect(strikeTicks(c, 'Shortbow').some(x => x.id.includes('strike-execution'))).toBe(false);
-        expect(strikeTicks(build(14, ['Harsh Judgement']), 'Longsword').some(x => x.id.includes('strike-execution'))).toBe(false);
+        expect(strikeTicks(build(14, ['Vigilante Dedication', 'Harsh Judgement']), 'Longsword').some(x => x.id.includes('strike-execution'))).toBe(false);
     });
     it('sopra il livello del talento non conta (invariante del builder)', () => {
-        expect(strikeTicks(build(10, ['Harsh Judgement', 'Execution']), 'Longsword').some(x => x.id.includes('strike-execution'))).toBe(false);
+        expect(strikeTicks(build(10, ['Vigilante Dedication', 'Harsh Judgement', 'Execution']), 'Longsword').some(x => x.id.includes('strike-execution'))).toBe(false);
     });
 });
 
 describe('Spinebreaker (Lottatore 10) e Submission Hold (Lottatore 8): promemoria sul tiro di Atletica per Afferrare', () => {
     const ath = (c: Character) => getOptionalRollModifiers(c, 'skill-athletics');
-    const c = build(10, ['Spinebreaker', 'Submission Hold']);
+    const c = build(10, ['Wrestler Dedication', 'Spinebreaker', 'Submission Hold']);
     it('compaiono sul tiro di Atletica con la condizione Afferrare e il promemoria con gli effetti (successo / critico)', () => {
         const sp = ath(c).find(m => m.id.includes('wrestler-spinebreaker'))!;
         const sh = ath(c).find(m => m.id.includes('wrestler-submission-hold'))!;
@@ -68,7 +68,7 @@ describe('Spinebreaker (Lottatore 10) e Submission Hold (Lottatore 8): promemori
         expect(sp.sourceIt).toBe('Spezzaschiena');
         expect(sh.degreeNote).toMatch(/Enfeebled 1 until the end of its next turn/);
         expect(sh.degreeNote).toMatch(/Enfeebled 2/);
-        expect(sh.degreeNoteIt).toMatch(/Infiacchito 1/);
+        expect(sh.degreeNoteIt).toMatch(/Indebolito 1/);
         expect(sh.sourceIt).toBe('Presa di Sottomissione');
     });
     it('compaiono nella sezione «tiro» del pannello situazionale (nessun filtro scarta i tick di sola nota con bonus 0), con la condizione Afferrare', () => {
@@ -98,8 +98,8 @@ describe('Spinebreaker (Lottatore 10) e Submission Hold (Lottatore 8): promemori
     });
     it('non compaiono su altre prove ne\' senza il talento ne\' sotto il suo livello', () => {
         expect(getOptionalRollModifiers(c, 'skill-acrobatics').some(m => m.id.includes('wrestler-'))).toBe(false);
-        expect(ath(build(10, [])).some(m => m.id.includes('wrestler-'))).toBe(false);
-        const low = ath(build(8, ['Spinebreaker', 'Submission Hold'])).map(m => m.id);
+        expect(ath(build(10, ['Wrestler Dedication'])).some(m => m.id.includes('wrestler-'))).toBe(false);
+        const low = ath(build(8, ['Wrestler Dedication', 'Spinebreaker', 'Submission Hold'])).map(m => m.id);
         expect(low.some(id => id.includes('wrestler-spinebreaker'))).toBe(false);
         expect(low.some(id => id.includes('wrestler-submission-hold'))).toBe(true);
     });

@@ -3,9 +3,13 @@ import { useAuth } from '../../contexts/AuthContext';
 import { capitalizeFirst, useLanguage } from '../../hooks/useLanguage';
 import { Icon } from '../common/Icon';
 import type { Character } from '../../types/character';
-import { activeSession, changeSession, clearSessionInitiative, saveManualOrder, tickCooldownsOnTurn, watchManualOrder, watchMembers, watchRolls, watchSession } from '../../services/gmSession';
+import { activeSession, changeSession, clearSessionInitiative, isReportedMonsterEdit, saveManualOrder, tickCooldownsOnTurn, updateSessionMonsterConditions, updateSessionMonsterStats, updateSessionPlayerConditions, watchManualOrder, watchMembers, watchRolls, watchSession } from '../../services/gmSession';
 import type { ActiveSession, Member, Session } from '../../services/gmSession';
-import { applyManualOrder, initiativeOrder, moveInitiativeEntry, nextTurn, type InitiativeEntry, type SessionRoll } from '../../services/gmSessionLogic';
+import { applyManualOrder, initiativeOrder, moveVisibleEntry, type InitiativeEntry, type SessionRoll } from '../../services/gmSessionLogic';
+import { statblockStats } from '../../services/gmCombatantStats';
+import { loadGMMonsters } from '../../utils/gmMonsterStorage';
+import { useSessionTurns } from './useSessionTurns';
+import { MonsterEditNotice } from './MonsterEditNotice';
 import { shownEntryName } from '../../utils/sessionNames';
 import { sessionMinionsByUid } from '../../utils/sessionMinionsRead';
 import { InitiativeMinions } from './InitiativeMinions';
@@ -55,7 +59,10 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
     // Senza rete Firestore tiene la scrittura in coda: qui si arriva solo se è rifiutata (svuota iniziativa, righe nascoste)
     const run = (work: Promise<unknown>) => {
         setWriteFailed(false);
-        work.catch(e => { console.error('Session table operation failed', e); setWriteFailed(true); });
+        work.catch(e => {
+            console.error('Session table operation failed', e);
+            if (!isReportedMonsterEdit(e)) setWriteFailed(true);
+        });
     };
     const clearInitiative = (code: string) => run(clearSessionInitiative(code));
     const [isMinimized, setIsMinimized] = useState<boolean>(() => {
@@ -146,29 +153,34 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
         return () => stops.forEach(stop => stop());
     }, [active]);
 
+    const allRolls = active?.gm ? [...rolls, ...secretRolls] : rolls;
+    const order = applyManualOrder(initiativeOrder(members, allRolls, session?.monsters || [], session?.manualPlayerInitiatives, session?.initiativeClearedAt, session?.rolledPlayerInitiatives, session?.initiativeClearedAtServer), manualIds);
+    const playerConditions = session ? readPlayerConditions(session, members.map(m => m.uid)) : {};
+    const currentRound = session?.round || 1;
+    const goToTurn = (turnId: string, round: number) => {
+        if (!active || !session) return;
+        run(changeSession(active.code, { currentTurn: turnId, round })
+            .then(() => tickCooldownsOnTurn(active.code, session, turnId, round)));
+    };
+    const { handleNextTurn: handleAdvanceTurn, reminder } = useSessionTurns({
+        entries: order, currentTurn: session?.currentTurn || '', currentRound, pendingTurn: session?.pendingTurn,
+        manualIds, initiativeClearedAt: session?.initiativeClearedAt, gm: !!active?.gm, nameOf, onTurn: goToTurn,
+        playerConditions,
+        onConditions: (id, op) => active && run(updateSessionMonsterConditions(active.code, id, op)),
+        onPlayerConditions: (uid, op) => active && run(updateSessionPlayerConditions(active.code, uid, op)),
+        onStats: (id, op) => {
+            if (!active) return;
+            const source = order.find(e => e.id === id)?.monsterId;
+            const defaults = statblockStats(loadGMMonsters().monsters.find(m => m.id === source));
+            run(updateSessionMonsterStats(active.code, id, op, defaults));
+        },
+    });
     if (!active || !session) return null;
-
-    const allRolls = active.gm ? [...rolls, ...secretRolls] : rolls;
-    const order = applyManualOrder(initiativeOrder(members, allRolls, session.monsters || [], session.manualPlayerInitiatives, session.initiativeClearedAt), manualIds);
     const save = (ids: string[]) => {
         saveManualOrder(active.code, ids).catch(e => console.error('Initiative order not saved', e));
     };
-    // F6 L17-10: informative conditions the GM put on the player rows (read-only here; none in a gmless session)
-    const playerConditions = readPlayerConditions(session, members.map(m => m.uid));
     const minions = sessionMinionsByUid(members);
-
-    const currentRound = session.round || 1;
     const currentCombatant = order.find(e => e.id === session.currentTurn);
-
-    // Only the GM's buttons change the turn here; the GM view of the table (watchSession) carries the recharge counters, so the tick is sent from here too (F6 L17-6a)
-    const goToTurn = (turnId: string, round: number) => {
-        void changeSession(active.code, { currentTurn: turnId, round })
-            .then(() => tickCooldownsOnTurn(active.code, session, turnId, round), e => console.error('Turn not changed', e));
-    };
-    const handleAdvanceTurn = () => {
-        const res = nextTurn(order, session.currentTurn, currentRound);
-        goToTurn(res.nextTurnId, res.round);
-    };
 
     // Current player's entry & initiative status
     const myUid = active.uid;
@@ -273,6 +285,8 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
             </div>
 
             <SessionClosedNotice closed={session.closed} />
+            <MonsterEditNotice code={active.code} session={session} />
+            {reminder}
             {writeFailed && <p role="alert" style={{ color: '#ef4444', margin: '0 0 8px', fontSize: '0.8125rem' }}>{t('gm.sessionError')}</p>}
 
             {order.length ? (
@@ -310,7 +324,7 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
                                     <InitiativeMoveButtons
                                         index={i}
                                         count={order.length}
-                                        onMove={delta => save(moveInitiativeEntry(order.map(x => x.id), e.id, delta))}
+                                        onMove={delta => save(moveVisibleEntry(order, e.id, delta))}
                                     />
                                     {active.gm && isCurrent && (
                                         <button

@@ -7,6 +7,7 @@ import { useLanguage, useLocalizedName, useLocalizedDescription } from '../../ho
 import { getFeatById } from '../../data/pf2e-loader';
 import { getLoreNameIt } from '../../data/translations';
 import { filterBackgrounds } from '../../utils/backgroundFilter';
+import { getBoostBackground, specialBackgroundBoostLabel } from '../../utils/backgroundBoosts';
 import '../../styles/desktop.css';
 import { isTouchDevice } from '../../hooks/useTouchDevice';
 
@@ -35,7 +36,7 @@ export const BackgroundBrowser: React.FC<BackgroundBrowserProps> = ({
     const getDescription = useLocalizedDescription();
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedBackground, setSelectedBackground] = useState<Background | null>(
-        currentBackgroundId ? backgrounds.find(b => b.id === currentBackgroundId) || null : null
+        getBoostBackground(currentBackgroundId) ?? null
     );
 
     // Load all feats for lookup
@@ -140,8 +141,9 @@ export const BackgroundBrowser: React.FC<BackgroundBrowserProps> = ({
                                     <div className="boost-group">
                                         <span className="boost-label">{t('ui.abilityBoosts')}:</span>
                                         <div className="boost-value positive">
-                                            {/* Get the two ability options (excluding 'free') */}
                                             {(() => {
+                                                const special = specialBackgroundBoostLabel(selectedBackground, t);
+                                                if (special) return special;
                                                 const abilityOptions = selectedBackground.abilityBoosts.filter(b => b !== 'free');
                                                 const hasFree = selectedBackground.abilityBoosts.includes('free');
 

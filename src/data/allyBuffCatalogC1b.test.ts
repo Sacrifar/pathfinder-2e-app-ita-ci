@@ -100,7 +100,7 @@ describe('aure di talento: offerta per possesso e numeri sulla scheda dell\'alle
         expect(getAllyOffers(giver(4, { feats: [feat('undying-conviction', 4)] }))).toEqual([]);
     });
 
-    it('Egida Primordiale: resistenza a sei tipi pari al modificatore di Saggezza del druido (grado pubblicato = modificatore), segue il modificatore', () => {
+    it('Egida Primeva: resistenza a sei tipi pari al modificatore di Saggezza del druido (grado pubblicato = modificatore), segue il modificatore', () => {
         const at = (wis: number) => giver(18, { feats: [feat('primal-aegis', 18)], abilityScores: { ...createEmptyCharacter().abilityScores, wis } });
         expect(offerOf(at(18), 'aura:druid:primal-aegis')).toEqual({ key: 'aura:druid:primal-aegis', kind: 'aura', rank: 4 });
         expect(offerOf(at(10), 'aura:druid:primal-aegis')).toBeUndefined(); // modificatore 0: niente da offrire
@@ -170,7 +170,7 @@ describe('aure di oggetto: offerta solo con l\'oggetto in uso', () => {
         expect(mods[0]).toMatchObject({ bonus: 2, bonusType: 'status' });
     });
 
-    it('Stendardo dell\'Ululato Primevo: +1 di oggetto all\'iniziativa; La Stella Cava: +1 di oggetto a Occultismo', () => {
+    it('Stendardo dell\'Ululato Primordiale: +1 di oggetto all\'iniziativa; La Stella Cava: +1 di oggetto a Occultismo', () => {
         const flag = giver(10, { equipment: [worn(PRIMEVAL_HOWL, 'Standard of the Primeval Howl')] });
         expect(getBuffBonus(receive(flag, 'aura:item:standard-of-the-primeval-howl').buffs, 'initiative')).toBe(1);
         const star = giver(9, { equipment: [worn(HOLLOW_STAR, 'The Hollow Star')] });

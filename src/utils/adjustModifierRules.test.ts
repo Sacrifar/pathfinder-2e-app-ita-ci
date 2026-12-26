@@ -162,10 +162,10 @@ describe('Intimidating Prowess: modificatore di Forza letto dalla scheda', () =>
     it('Forza +3 (punteggio 16): solo il +1 di base, nessun aumento', () => {
         expect(t(prowess(16))).toEqual([[1, 'circumstance', ['skill-intimidation']]]);
     });
-    it('Forza +5 (20) e maestro in Intimidire: un solo tick, a +2 (il predicato si decide dalla scheda), dello stesso tipo', () => {
+    it('Forza +5 (20) e maestro in Intimidazione: un solo tick, a +2 (il predicato si decide dalla scheda), dello stesso tipo', () => {
         expect(t(prowess(20))).toEqual([[2, 'circumstance', ['skill-intimidation']]]);
     });
-    it('Forza +5 ma solo addestrato in Intimidire: nessun aumento', () => {
+    it('Forza +5 ma solo addestrato in Intimidazione: nessun aumento', () => {
         expect(t(prowess(20, 'trained'))).toEqual([[1, 'circumstance', ['skill-intimidation']]]);
     });
 });

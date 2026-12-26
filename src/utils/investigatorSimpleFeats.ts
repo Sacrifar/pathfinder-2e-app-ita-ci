@@ -349,14 +349,6 @@ export function getInvestigatorFeats(character: Character): string[] {
 }
 
 /**
- * Get the Intelligence modifier for damage calculations
- */
-export function getInvestigatorIntMod(character: Character): number {
-    const int = character.abilityScores?.int || 10;
-    return Math.max(0, Math.floor((int - 10) / 2));
-}
-
-/**
  * Check if character has the That's Odd reaction available
  */
 export function canUseThatsOdd(character: Character): boolean {

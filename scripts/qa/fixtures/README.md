@@ -4,7 +4,7 @@ Per ora la cartella è vuota: il kit non conteneva PG pronti e non vanno copiati
 Per ricavarne uno: crea il PG dall'interfaccia (o con uno script `createChar`), poi dalla scheda Menu → "Esporta come JSON" e salva il file qui (`<classe>-L<livello>.json`, senza dati personali). Si semina con `seed(page, 'scripts/qa/fixtures/<file>.json')` di `lib.mjs` dopo `ready(page)`; aggiungi una riga per fixture in `docs/QA-PLAYBOOK.md`.
 
 ## Fixture del QA fisso (`qf/`)
-`qf/QF-guerriero-L5.json`: «QF Guerriero», Guerriero Umano 5 con Cotta di Maglia, Scudo d'Acciaio, Spada Lunga e 15 mo, creato dalla UI ed esportato (id cambiato in `qf-guerriero-l5`). Ricette e numeri attesi in [docs/QA-FISSO.md](../../../docs/QA-FISSO.md). Sta in sottocartella perché le fixture alla radice entrano nella foto di `strikeDamageCaratterizzazione.test.ts`; i suoi numeri li controlla `src/utils/qaFissoFixture.test.ts`.
+`qf/QF-guerriero-L5.json`: «QF Guerriero», Guerriero Umano 5 con Cotta di Maglia, Scudo d'Acciaio, Spada d'Arme e 15 mo, creato dalla UI ed esportato (id cambiato in `qf-guerriero-l5`). Ricette e numeri attesi in [docs/QA-FISSO.md](../../../docs/QA-FISSO.md). Sta in sottocartella perché le fixture alla radice entrano nella foto di `strikeDamageCaratterizzazione.test.ts`; i suoi numeri li controlla `src/utils/qaFissoFixture.test.ts`.
 
 ## Fixture E (Weapon Infusion)
 Derivate da `utente-taren-voss-kineticist-L5.json` (Cineticista Aria, cancello singolo, L5, FOR +2) con nome e id cambiati; nessun dato nuovo dell'utente.
@@ -36,14 +36,14 @@ Generate da `src/utils/__fixtures__/qaFixturesFormeTalenti.ts` (`no` 905-913; FT
 ## Fixture SC (effetti sullo scudo)
 Generate da `src/utils/__fixtures__/qaFixturesScudi.ts` (`no` 920-926), ricette in `docs/report/fix-scudi-effetti.md`. Scudo imbracciato, abbassato, PF 20/20.
 - `SC1-chierico-blasonare-L12.json`: Chierico L12 con Blasonare l'Energia: effetti suggeriti, resistenza dello scudo col livello della scheda, scudi magici.
-- `SC2-guerriero-alleato-scudo-L5.json`: Guerriero L5 senza il talento: Blasonare l'Energia ricevuto da un alleato, Scudo Difesa Magica.
+- `SC2-guerriero-alleato-scudo-L5.json`: Guerriero L5 senza il talento: Blasonare l'Energia ricevuto da un alleato, Scudo di Protezione dagli Incantesimi.
 - `SC3-magus-scintillante-L7.json`: Magus Rinforziatore Scintillante L7: Blocco contro la magia in Cascata Arcana.
 - Concedenti dei bonus di scudo (in sessione, ricevente SC2, CA 20): `SC4-guardiano-difesa-tappeto-L14.json` (Difesa a Tappeto, Scudo dalle Frecce), `SC5-comandante-recupero-schermato-L4.json`, `SC6-campione-sicurezza-L8.json` (Scudi dello Spirito, Sicurezza e Sicurezza Superiore), `SC7-taumaturgo-scudo-paragone-L17.json`.
 
 ## Fixture D (compagni)
 Costruite dall'interfaccia (desktop, Umano/Accolito, caratteristiche di default, aumenti non spesi) ed esportate con Menu → "Esporta come JSON".
 - `D-evocatore-eidolon-L5.json`: Evocatore L5, eidolon "Zephyr" (Bestia, attributo chiave FOR), PF condivisi 58/58, tab Compagni popolata (attacchi Artiglio/Fauci, capacità Carica della Bestia, scelte dell'eidolon).
-- `D-strega-famiglio-L5.json`: Strega L5 con patrono "Tessitore di Fili" e famiglio "Mimì" (capacità Volante e Fiuto, PF 25, CA 15), tab Compagni popolata.
+- `D-strega-famiglio-L5.json`: Fattucchiere L5 con patrono "La Filatrice" e famiglio "Mimì" (capacità Volante e Fiuto, PF 25, CA 15), tab Compagni popolata.
 Righe per `docs/QA-PLAYBOOK.md` (tabella "Personaggi pronti"), da aggiungere dal coordinatore: le due sopra.
 
 ## Fixture F (archetipi multiclasse)
@@ -61,17 +61,17 @@ Righe per `docs/QA-PLAYBOOK.md` (tabella "Personaggi pronti"), da aggiungere dal
 ## Fixture OF (oggetti che lanciano una forma di battaglia)
 Generate da specifiche (`src/utils/__fixtures__/qaFixturesOggettiForme.ts`); ricette in `docs/report/fix-oggetti-forme.md`.
 - `OF1-guerriero-oggetti-forme-L12.json`: Guerriero L12 con Sacco di Gatti, Mantello del Pipistrello non investito, 2 Frammenti Elementali (acqua), Riserva Martellosangue e Riserva Selezione.
-- `OF2-druido-bastoni-forme-L12.json`: Druido L12 con Bastone Animale (Maggiore) in mano, Bastone Atmosferico (Superiore) riposto, Punta Saurica (Superiore) applicata al Bastone Animale.
-- `OF3-mago-cuori-incantati-L12.json`: Mago L12 con Spada Lunga impugnata e Armatura di Cuoio indossata; Bobina a Scossa (Maggiore) applicata alla spada, Goccia Perfetta (Superiore) applicata all'armatura, Sigillo del Domatore non applicato; Apertura Alare del Wyrm (Superiore) e Mantello del Pipistrello investiti.
-- `OF4-mago-cuori-passivi-L12.json`: Mago L12 con Spada Lunga e Pugnale impugnati e Cotta di Maglia indossata; Magnetite Spinosa (Superiore) applicata alla cotta, Piuma di Jyoti alla spada, Maniglia Fantasmagorica (Superiore) al pugnale, Mano Soccorritrice non applicata.
+- `OF2-druido-bastoni-forme-L12.json`: Druido L12 con Bastone degli Animali (Maggiore) in mano, Bastone Atmosferico (Superiore) riposto, Punta Saurica (Superiore) applicata al Bastone degli Animali.
+- `OF3-mago-cuori-incantati-L12.json`: Mago L12 con Spada d'Arme impugnata e Armatura di Cuoio indossata; Bobina a Scossa (Maggiore) applicata alla spada, Goccia Perfetta (Superiore) applicata all'armatura, Sigillo del Signore delle Bestie non applicato; Apertura Alare del Wyrm (Superiore) e Mantello del Pipistrello investiti.
+- `OF4-mago-cuori-passivi-L12.json`: Mago L12 con Spada d'Arme e Pugnale impugnati e Cotta di Maglia indossata; Magnetite Spinosa (Superiore) applicata alla cotta, Piuma di Jyoti alla spada, Maniglia Fantasmagorica (Superiore) al pugnale, Mano Soccorritrice non applicata.
 
 ## Fixture OA (oggetti impugnati, indossati o portati che lanciano incantesimi)
 Generata da `src/utils/__fixtures__/qaFixturesOggettiAltri.ts`; ricette in `docs/report/fix-oggetti-altri.md`.
-- `OA1-mago-oggetti-altri-L12.json`: Mago L12 con Spada Lunga impugnata (runa Tremolante), Armatura di Cuoio indossata (runa Invisibilità) con il Sigillo del Domatore applicato, Ventaglio dei Venti Lenitivi, Luce dell'Alba (Superiore), Dadi di Jabali, Stella Cava, Mantello del Pipistrello investito.
+- `OA1-mago-oggetti-altri-L12.json`: Mago L12 con Spada d'Arme impugnata (runa Tremolante), Armatura di Cuoio indossata (runa Invisibilità) con il Sigillo del Signore delle Bestie applicato, Ventaglio dei Venti Lenitivi, Luce dell'Alba (Superiore), Dadi di Jabali, Stella Cava, Mantello del Pipistrello investito.
 
 ## Fixture CT (consumabili e talismani)
 Generata da `src/utils/__fixtures__/qaFixturesOggettiConsumabili.ts`; ricette in `docs/report/fix-oggetti-consumabili.md`.
-- `CT1-mago-consumabili-talismani-L16.json`: Mago L16 con Spada Lunga impugnata (Artiglio di Wyrm Superiore applicato), Pugnale riposto (Cristallo di Potenza applicato), Armatura di Cuoio indossata (Fascia Evanescente applicata), Polvere Spettrale non applicata, 2 Pozioni di Invisibilità, Gemma Elementale, Frammenti Elementali di Acqua e di Fuoco, pietra runica Tremolante sciolta.
+- `CT1-mago-consumabili-talismani-L16.json`: Mago L16 con Spada d'Arme impugnata (Artiglio di Wyrm Superiore applicato), Pugnale riposto (Cristallo della Potenza applicato), Armatura di Cuoio indossata (Nastro dello Svanire applicato), Polvere di Fantasma non applicata, 2 Pozioni di Invisibilità, Gemma Elementale, Frammenti Elementali di Acqua e di Fuoco, pietra runica Tremolante sciolta.
 
 ## Fixture Q (lista QA «Seguiti finali 2»)
 61 personaggi `Q*.json` generati da specifiche (`src/utils/__fixtures__/qaFixture*.ts`) e verificati da `src/utils/qaFixtures.test.ts`: il file salvato deve essere quello rigenerato (`QA_FIXTURES_WRITE=1 npx vitest run src/utils/qaFixtures.test.ts` li riscrive), gia' assestato (un PG seminato non viene ricalcolato all'apertura), con i talenti chiave davvero effettivi. Id `qa0000NN-…`, date fisse, `featId` = slug (i `QID-*` salvano l'`_id` Foundry). Elenco e righe della lista QA che ciascuno copre: `docs/report/sf2-qa-fixture.md`.
@@ -80,7 +80,7 @@ Generata da `src/utils/__fixtures__/qaFixturesOggettiConsumabili.ts`; ricette in
 - Non provate nel browser dall'autore (solo seminate nel test).
 
 ### Correzioni e fixture nuove del lotto K (QA SF2, primo giro)
-Corrette (stessi file): Q01 (Spada lunga +1 striking impugnata con lo Scudo d'acciaio = 2 mani; Spada bastarda +1 striking, Lancia, Balestra, Umbone dello Scudo e Brocchiere in Pronto/inventario; CA verificata con la Full Plate), Q02 (Balestra), Q03 (Construct Dynamo), Q04 (istinto Gigante), Q05 (Monastic Weaponry), Q06 (Sawtooth + Cutthroat Grapple), Q08 (Breastplate equipaggiata con le funzioni dell'app: `armorClass` +4, Des max 1), Q17a (Mutagenista, Spada lunga +1 greater striking), Q18 (arco corto impugnato; Balestra e Pistola+Pugnale in `Q18b`/`Q18c`), Q20 (4 ikon, scintilla sul 4°, Hurl at the Horizon), Q21d (Signature Spell Expansion (Psychic)), Q22c (Grave Strength), Q22d (Stocco impugnato), Q22g (Dragonet Breath + Inhale, Exhale!), Q22h (Goring Charge), Q27 (Undersea Privateer Dedication + Falcata), QLV-06 (due pistole).
+Corrette (stessi file): Q01 (Spada lunga +1 striking impugnata con lo Scudo d'acciaio = 2 mani; Spada bastarda +1 striking, Lancia, Balestra, Umbone per Scudo e Brocchiere in Pronto/inventario; CA verificata con la Full Plate), Q02 (Balestra), Q03 (Construct Dynamo), Q04 (istinto Gigante), Q05 (Monastic Weaponry), Q06 (Sawtooth + Cutthroat Grapple), Q08 (Breastplate equipaggiata con le funzioni dell'app: `armorClass` +4, Des max 1), Q17a (Mutagenista, Spada lunga +1 greater striking), Q18 (arco corto impugnato; Balestra e Pistola+Pugnale in `Q18b`/`Q18c`), Q20 (4 ikon, scintilla sul 4°, Hurl at the Horizon), Q21d (Signature Spell Expansion (Psychic)), Q22c (Grave Strength), Q22d (Spada da Lato impugnata), Q22g (Dragonet Breath + Inhale, Exhale!), Q22h (Goring Charge), Q27 (Undersea Privateer Dedication + Falcata), QLV-06 (due pistole).
 Nuove: `Q10k` Kitsune+Foxfire, `Q10l` Leshy+Seedpod, `Q10m` Automa+Energy Beam, `Q10n` Folletto Firefly+Sprite's Spark, `Q11b` Stregone con innato da retaggio, `Q14b` Strega con Seneschal Witch Dedication + Spiritual Secret (livello 6) + Vampiric Feast (occulto, rango 3 nei dati, preparato intensificato a rango 4), `Q17c` Inventore **L20** (Full Automation è di livello 20), `Q19c` Spadaccino con i Finalizzatori, `Q19d` Investigatore con Certain/Shared Stratagem, `Q30b` Mago con Furto addestrato, `QLV-17` Spadaccino (Flamboyant Cruelty/Deadly Grace sopra livello), `QLV-13…16` Pistolero/Inventore/Evocatore/Spadaccino L5 con un talento di classe a L4 e uno a L6 (tab Talenti, LV-01), `QID-xx-…-slug` copie con lo slug di ogni `QID-xx` (stessa scheda, per il confronto con la versione `_id`).
 Ultimo giro del lotto K: `Q02b-guerriero-cavaliere-bastarda-L14` (Q02 con Spada bastarda a 2 mani e Balestra, senza Spadone e Lancia: serve alla riga 01-04) e `Q17d-inventore-heavy-construction-L8` (Inventore L8, Power Suit, Manifold Modifications a L10 e Heavy Construction nel suo slot, dove non è valida: nessun effetto, a L10 la finestra lo scrive: riga 17-07). Q01 e Q02 stanno al limite d'ingombro con la Full Plate: aggiungere armi rende la scheda ingombrata.
 

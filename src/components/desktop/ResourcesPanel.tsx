@@ -8,6 +8,7 @@ import { generateId } from '../../utils/uuid';
 import { getContentNameIt } from '../../data/translations';
 import { STUDIOUS_CAPACITY_RESOURCE_ID } from '../../utils/bardFeatEffects';
 import { DRAIN_RESOURCE_ID } from '../../utils/wizardBond';
+import { resizeResource, setResources } from '../../utils/classResources';
 
 interface ResourcesPanelProps {
     character: Character;
@@ -37,7 +38,7 @@ export const ResourcesPanel: React.FC<ResourcesPanelProps> = ({
         // Pressing it again gives the same result: a resource already loaded (in either language) is updated in place
         // (new maximum, spent uses kept), never added a second time.
         const loadedIds = new Set<string>();
-        const refreshed = new Map<string, { max: number }>();
+        let refreshed = character;
         const newResources: CustomResource[] = [];
         availableTemplates.forEach(template => {
             // Calculate max uses (can be number or function)
@@ -53,7 +54,7 @@ export const ResourcesPanel: React.FC<ResourcesPanelProps> = ({
             const existing = resources.find(r => !loadedIds.has(r.id) && (r.name === template.name || r.name === template.nameIt));
             if (existing) {
                 loadedIds.add(existing.id);
-                refreshed.set(existing.id, { max: maxUses });
+                refreshed = resizeResource(refreshed, existing.id, maxUses);
                 return;
             }
             newResources.push({
@@ -65,16 +66,7 @@ export const ResourcesPanel: React.FC<ResourcesPanelProps> = ({
             });
         });
 
-        onCharacterUpdate({
-            ...character,
-            customResources: [
-                ...resources.map(r => {
-                    const update = refreshed.get(r.id);
-                    return update ? { ...r, max: update.max, current: Math.min(r.current, update.max) } : r;
-                }),
-                ...newResources,
-            ],
-        });
+        onCharacterUpdate({ ...refreshed, customResources: [...(refreshed.customResources || []), ...newResources] });
     };
 
     const handleDecrement = (resourceId: string) => {
@@ -83,10 +75,7 @@ export const ResourcesPanel: React.FC<ResourcesPanelProps> = ({
                 ? { ...r, current: r.current - 1 }
                 : r
         );
-        onCharacterUpdate({
-            ...character,
-            customResources: updatedResources,
-        });
+        onCharacterUpdate(setResources(character, updatedResources, r => r.id === resourceId));
     };
 
     const handleIncrement = (resourceId: string) => {
@@ -95,10 +84,7 @@ export const ResourcesPanel: React.FC<ResourcesPanelProps> = ({
                 ? { ...r, current: r.current + 1 }
                 : r
         );
-        onCharacterUpdate({
-            ...character,
-            customResources: updatedResources,
-        });
+        onCharacterUpdate(setResources(character, updatedResources, r => r.id === resourceId));
     };
 
     const handleAddResource = () => {
@@ -125,30 +111,21 @@ export const ResourcesPanel: React.FC<ResourcesPanelProps> = ({
 
     const handleDeleteResource = (resourceId: string) => {
         const updatedResources = resources.filter(r => r.id !== resourceId);
-        onCharacterUpdate({
-            ...character,
-            customResources: updatedResources,
-        });
+        onCharacterUpdate(setResources(character, updatedResources, r => r.id === resourceId));
     };
 
     const handleResetAllDaily = () => {
         const updatedResources = resources.map(r =>
             r.frequency === 'daily' ? { ...r, current: r.max } : r
         );
-        onCharacterUpdate({
-            ...character,
-            customResources: updatedResources,
-        });
+        onCharacterUpdate(setResources(character, updatedResources, r => r.frequency === 'daily'));
     };
 
     const handleResetAllEncounter = () => {
         const updatedResources = resources.map(r =>
             r.frequency === 'per-encounter' ? { ...r, current: r.max } : r
         );
-        onCharacterUpdate({
-            ...character,
-            customResources: updatedResources,
-        });
+        onCharacterUpdate(setResources(character, updatedResources, r => r.frequency === 'per-encounter'));
     };
 
     return (

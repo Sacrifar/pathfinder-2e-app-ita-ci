@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Fix QA giro H (E), riga 1c: la cerca del pannello Azioni trova «Sgambettare» (Trip: Atletica, nessun addestramento richiesto) sia scrivendo il nome inglese «Trip» sia il nome
+ * Fix QA giro H (E), riga 1c: la cerca del pannello Azioni trova «Sbilanciare» (Trip: Atletica, nessun addestramento richiesto) sia scrivendo il nome inglese «Trip» sia il nome
  * italiano della carta; la carta c'è per un personaggio nuovo con Atletica non addestrata.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -33,9 +33,9 @@ const search = async (language: 'en' | 'it', query: string) => {
     return Array.from(container.querySelectorAll('.action-card')).map(c => c.textContent ?? '');
 };
 
-describe('Cerca nel pannello Azioni: Sgambettare (Trip)', () => {
-    it.each([['it', 'Trip'], ['it', 'Sgambett'], ['en', 'Trip']] as const)('lingua %s, cerca «%s»: la carta c\'è', async (language, query) => {
+describe('Cerca nel pannello Azioni: Sbilanciare (Trip)', () => {
+    it.each([['it', 'Trip'], ['it', 'Sbilanc'], ['en', 'Trip']] as const)('lingua %s, cerca «%s»: la carta c\'è', async (language, query) => {
         const cards = await search(language, query);
-        expect(cards.some(c => /Trip|Sgambett/i.test(c)), cards.join(' | ')).toBe(true);
+        expect(cards.some(c => /Trip|Sbilanc/i.test(c)), cards.join(' | ')).toBe(true);
     });
 });

@@ -1,6 +1,7 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { Icon } from '../common/Icon';
 import { RichDescription } from '../common/RichDescription';
-import React, { useState, useRef } from 'react';
+import React, { useId, useState, useRef } from 'react';
 import { localizeTrait } from '../../utils/traitLabel';
 import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
 import { isTouchDevice } from '../../hooks/useTouchDevice';
@@ -9,22 +10,22 @@ import { getArmor, getShields, getGear, getWeapons, LoadedArmor, LoadedShield, L
 import { withWeaponDice } from '../../utils/weaponDiceText';
 import {
     getInventoryContainers, getWornItems, getReadyItems, getContainerContents, getInventoryItemName, getRecomposedItemName, movedToSection,
-    isCarryMoveBlocked, type InventorySection,
+    excludedStowTargets, getDefenseEntries, getInventoryEntryOptions, isCarryMoveBlocked, type InventorySection,
 } from '../../utils/inventoryData';
 import { getItemLevel, getItemUnitPriceGp } from '../../utils/sellItems';
 import { DetailModal } from './DetailModal';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
-import { formatBulk, sumBulk } from '../../utils/bulk';
-import { formatAmount } from '../../utils/currency';
-import { getBulkLimitAddends } from '../../utils/equipmentRules';
-import { getBulkReader, getBulkStatus } from '../../utils/encumbrance';
+import { formatBulk } from '../../utils/bulk';
+import { formatAmount, formatCurrency, getCurrencyUnits } from '../../utils/currency';
+import { getInventoryBulk } from '../../utils/encumbrance';
 import { getGeneralFeatStats } from '../../utils/generalFeatEffects';
 import { InvestToggle } from './InvestToggle';
 import { CurrencyEditor } from './CurrencyEditor';
 import { CarryPositionSelect } from './CarryPositionSelect';
 import { equipAndInvestArmor as equipAndInvestArmorLogic, isInvestableWeaponOrArmor } from './InvestToggleLogic';
-import { itemKey, matchesItemKey, isInContainer } from '../../utils/equipmentInstance';
-import { equipShieldFromInventory } from '../../utils/defenseEquip';
+import { itemKey, matchesItemKey } from '../../utils/equipmentInstance';
+import { containerCopies, stackQuantity } from '../../utils/containerCopies';
+import { equipShieldFromInventory, releaseDefenseForStow, withoutEquipmentEntry } from '../../utils/defenseEquip';
 import { applyCustomItemValues, customItemToFormValues, resolveItemDisplay } from '../../utils/customItems';
 import { CustomItemModal } from './CustomItemModal';
 import { ItemActivationsSection } from './ItemActivationsSection';
@@ -32,7 +33,7 @@ import { GearSellSection } from './GearSellSection';
 import { GrantedItemBadge } from './GrantedItemBadge';
 import { confirmGrantedRemoval, inactiveUseButtonProps } from '../../utils/grantedItemsLabels';
 import { isInactiveGrantedItem } from '../../utils/grantedItems';
-import { countInvestedItems } from '../../utils/grantedItemsActive';
+import { countInvestedItems, shownEquipment } from '../../utils/grantedItemsActive';
 import { BulkTracker } from './gear/BulkTracker';
 import { HardlightBarrier } from './gear/HardlightBarrier';
 import { SpellGrantingConfig } from './gear/SpellGrantingConfig';
@@ -42,6 +43,9 @@ import { ScrollConfig } from './gear/ScrollConfig';
 import { ItemRuleChoices } from './gear/ItemRuleChoices';
 import { CustomItemMechanics } from './gear/CustomItemMechanics';
 import { CustomMaterialBlock } from './gear/CustomMaterialBlock';
+import { GearSectionHeader } from './gear/GearSectionHeader';
+import { useGearSections } from './gear/useGearSections';
+import { MobileInventoryOrder } from '../mobile/MobileSheetControls';
 
 type SelectedItem = { data: LoadedWeapon; type: 'weapon' } | { data: LoadedArmor; type: 'armor' } | { data: LoadedShield; type: 'shield' } | { data: LoadedGear; type: 'gear' };
 
@@ -50,6 +54,7 @@ interface GearPanelProps {
     onAddGear: () => void;
     onCharacterUpdate: (character: Character) => void;
     touchControls?: boolean;
+    compactTools?: boolean;
 }
 
 interface DragState {
@@ -58,18 +63,25 @@ interface DragState {
     sourceContainerId: string | null;
 }
 
-export const GearPanel: React.FC<GearPanelProps> = React.memo(({
+export const GearPanel: React.FC<GearPanelProps> = React.memo(props => (
+    <CharacterGear key={props.character.id} {...props} />
+));
+
+const CharacterGear: React.FC<GearPanelProps> = ({
     character,
     onAddGear,
     onCharacterUpdate,
     touchControls = false,
+    compactTools = false,
 }) => {
     const { t, language } = useLanguage();
     // su touch non si può trascinare: i segnaposto delle sezioni vuote non devono dire "trascina"
     const touchDevice = isTouchDevice();
     const ln = useLocalizedName();
     const lrd = useLocalizedRawDescription();
-    const [expandedContainers, setExpandedContainers] = useState<Set<string>>(new Set());
+    const panelId = useId();
+    const [toolsOpen, setToolsOpen] = useState(false);
+    const [pendingStow, setPendingStow] = useState<string | null>(null);
     const [dragState, setDragState] = useState<DragState>({
         itemId: null,
         sourceSection: null,
@@ -93,48 +105,32 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
     const equipment = character.equipment || [];
     const currency = character.currency || { cp: 0, sp: 0, gp: 0, pp: 0 };
 
-    // Identify containers - first check isContainer property, fallback to name matching for backward compatibility
     const containers = getInventoryContainers(equipment);
+    const containerOptions = getInventoryEntryOptions(containers, language);
+    const { isOpen, toggleSection, collapseAll, expandedContainers, toggleContainer } =
+        useGearSections(character.id, containers.map(itemKey));
 
-    // Calculate bulk limits
-    const strMod = Math.floor(((character.abilityScores?.str ?? 10) - 10) / 2);
-    // Items change the limits (Lifting Belt: encumbered after +1, maximum +1)
-    const bulkAddends = getBulkLimitAddends(character);
-    // Core rules: encumbered after 5 + Str modifier Bulk, maximum 10 + Str modifier
-    const maxBulk = 10 + strMod + bulkAddends.max;
-    const encumberedBulk = 5 + strMod + bulkAddends.encumberedAfter;
-
-    // Bulk carried (container reductions, Armored Regiment Training) and the Encumbered / Overloaded state
-    const { currentBulk, totalBulkReduction, isEncumbered, isOverloaded } = getBulkStatus(character);
+    // Bulk carried (container reductions, Armored Regiment Training), its limits and the Encumbered / Overloaded state
+    const { status, bulkOf, used } = getInventoryBulk(character);
 
     // Section classification (shared with the print sheet: utils/inventoryData.ts)
     // Filter items by section (excluding weapons with wielded property for weapons panel)
-    const wornItems = getWornItems(equipment);
+    const defense = getDefenseEntries(character);
+    const wornItems = getWornItems(equipment, defense);
     // The Hardlight barrier's temporary shield lives in the Defense slot, not in the inventory
-    const readyItems = getReadyItems(equipment);
+    const readyItems = getReadyItems(equipment, containers, defense);
     const getContainerItems = (containerId: string) => getContainerContents(equipment, containerId);
 
-    // Toggle container expansion
-    const toggleContainer = (containerId: string) => {
-        const newExpanded = new Set(expandedContainers);
-        if (newExpanded.has(containerId)) {
-            newExpanded.delete(containerId);
-        } else {
-            newExpanded.add(containerId);
-        }
-        setExpandedContainers(newExpanded);
+    const openPositions = Number(isOpen('worn')) + Number(isOpen('ready')) + Number(containers.length > 0 && isOpen('stowed'));
+    const availableContainers = (item: EquippedItem) => {
+        const excluded = excludedStowTargets(item, containers);
+        return containerOptions.filter(option => !excluded.has(option.value));
     };
-
-    // The Bulk of each entry as this character carries it (same numbers in rows, detail, print and total)
-    const bulkOf = getBulkReader(character);
-
-    // Calculate container used bulk
-    const getContainerUsedBulk = (containerId: string): number => {
-        return sumBulk(getContainerItems(containerId).map(bulkOf.total));
-    };
+    const pendingItem = pendingStow ? equipment.find(item => matchesItemKey(item, pendingStow)) : undefined;
 
     // ===== Drag and Drop Handlers =====
     const handleDragStart = (e: React.DragEvent, item: EquippedItem, section: InventorySection) => {
+        setPendingStow(null);
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', itemKey(item));
         setDragState({
@@ -181,32 +177,51 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
         dragCounter.current = 0;
         setDragOverTarget(null);
 
-        if (dragState.itemId) moveItem(dragState.itemId, targetSection, targetContainerId);
+        if (!dragState.itemId) return;
+        if (targetSection === 'stowed' && !targetContainerId) {
+            const item = equipment.find(entry => itemKey(entry) === dragState.itemId);
+            if (!item) return;
+            const choices = availableContainers(item);
+            if (choices.length === 0) return;
+            if (choices.length > 1 && !isCarryMoveBlocked(item, targetSection)) {
+                setPendingStow(dragState.itemId);
+                return;
+            }
+            targetContainerId = choices[0].value;
+        }
+        moveItem(dragState.itemId, targetSection, targetContainerId);
     };
+
+    const dropHandlers = (section: InventorySection, containerId?: string) => ({
+        onDragOver: handleDragOver,
+        onDragEnter: (e: React.DragEvent) => handleDragEnter(e, containerId ? `container-${containerId}` : section),
+        onDragLeave: handleDragLeave,
+        onDrop: (e: React.DragEvent) => handleDrop(e, section, containerId),
+    });
 
     // Used by desktop drag-and-drop and the mobile carrying-position selector.
     const moveItem = (equipmentKey: string, targetSection: InventorySection, targetContainerId?: string) => {
+        setPendingStow(null);
 
         // Find the item
         const itemIndex = equipment.findIndex(item => matchesItemKey(item, equipmentKey));
         if (itemIndex === -1) return;
 
         const item = equipment[itemIndex];
+        if (targetSection === 'stowed' && !availableContainers(item).some(c => c.value === targetContainerId)) return;
         // Invested items stay in «Worn» until uninvested (drag and drop and the selector alike)
         if (isCarryMoveBlocked(item, targetSection)) {
             alert(t('gear.carryInvestedHint'));
             setDragState({ itemId: null, sourceSection: null, sourceContainerId: null });
             return;
         }
-        const updatedItem = movedToSection(item, targetSection, targetContainerId);
-
-        // Create new equipment array
-        const newEquipment = [...equipment];
-        newEquipment[itemIndex] = updatedItem;
+        const owner = targetSection !== 'worn' ? releaseDefenseForStow(character, item) : character;
+        const newEquipment = [...owner.equipment];
+        newEquipment[itemIndex] = movedToSection(newEquipment[itemIndex], targetSection, targetContainerId);
 
         // Update character
         onCharacterUpdate({
-            ...character,
+            ...owner,
             equipment: newEquipment,
         });
 
@@ -234,40 +249,21 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
     const deleteContainer = (containerId: string) => {
         const containerItems = getContainerItems(containerId);
         const containerEntry = equipment.find(item => matchesItemKey(item, containerId));
-        if (containerEntry && !confirmGrantedRemoval([containerEntry], 'delete', t, confirm, language, getItemDisplayName)) return;
+        if (!containerEntry || !confirmGrantedRemoval([containerEntry], 'delete', t, confirm, language, getItemDisplayName)) return;
 
-        if (containerItems.length > 0) {
-            // Container has items - warn user
-            const confirmed = confirm(
-                `This container contains ${containerItems.length} item(s). These items will be moved to your inventory. Continue?`
-            );
-            if (!confirmed) return;
+        const n = containerItems.reduce((count, item) => count + stackQuantity(item), 0);
+        const copies = stackQuantity(containerEntry);
+        const question = copies > 1
+            ? formatMessage(t(n ? 'gear.deleteFullStack' : 'gear.deleteEmptyStack'), { copies })
+            : n === 0 ? t('gear.deleteEmptyContainer') : n === 1 ? t('gear.deleteContainerOne')
+                : formatMessage(t('gear.deleteContainerMany'), { n });
+        if (!confirm(question)) return;
 
-            // Move items out of container first
-            const newEquipment = equipment.map(item => {
-                if (containerItems.includes(item)) {
-                    return { ...item, containerId: undefined };
-                }
-                return item;
-            }).filter(item => !matchesItemKey(item, containerId));
-
-            onCharacterUpdate({
-                ...character,
-                equipment: newEquipment,
-            });
-        } else {
-            // Container is empty - delete directly
-            const confirmed = confirm(
-                'Delete this container?'
-            );
-            if (!confirmed) return;
-
-            const newEquipment = equipment.filter(item => !matchesItemKey(item, containerId));
-            onCharacterUpdate({
-                ...character,
-                equipment: newEquipment,
-            });
-        }
+        onCharacterUpdate({
+            ...character,
+            equipment: equipment.filter(item => !matchesItemKey(item, containerId))
+                .map(item => containerItems.includes(item) ? { ...item, containerId: undefined } : item),
+        });
     };
 
     // Item quantity handlers
@@ -283,11 +279,7 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
             // A granted item (feat / origin) is given once: deleting it is asked, it will not come back
             if (!confirmGrantedRemoval([item], 'delete', t, confirm, language, getItemDisplayName)) return;
             // Remove item when quantity reaches 0
-            const newEquipment = equipment.filter(i => !matchesItemKey(i, itemId));
-            onCharacterUpdate({
-                ...character,
-                equipment: newEquipment,
-            });
+            onCharacterUpdate(withoutEquipmentEntry(character, itemId));
         } else {
             // Update quantity
             const newEquipment = [...equipment];
@@ -322,9 +314,10 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
     const renderCarrySelect = (item: EquippedItem, showLabel = false) => (
         <CarryPositionSelect
             item={item}
+            inDefense={defense.has(item)}
             itemName={getItemDisplayName(item)}
             showLabel={showLabel}
-            containers={containers.filter(container => itemKey(container) !== itemKey(item) && !isInContainer(container, item)).map(container => ({ key: itemKey(container), name: getItemDisplayName(container) }))}
+            containers={availableContainers(item).map(({ value, label }) => ({ key: value, name: label }))}
             onMove={(section, containerId) => moveItem(itemKey(item), section, containerId)}
         />
     );
@@ -423,9 +416,9 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
     // Render a single gear item
     const renderGearItem =(item: EquippedItem, section: InventorySection, inContainer = false, index = 0) => {
         const isDragging = dragState.itemId === itemKey(item);
-        const isContainer = item.isContainer || item.name?.toLowerCase().includes('backpack') || item.name?.toLowerCase().includes('pouch') || item.name?.toLowerCase().includes('bag of');
+        const isContainer = containers.includes(item);
         const displayName = getItemDisplayName(item);
-        const quantity = item.quantity ?? 1;
+        const quantity = stackQuantity(item);
 
         // Check if this item is investable (has "invested" trait)
         const gearData = allGear.find(g => g.id === item.id);
@@ -449,11 +442,11 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
                     <span className="gear-name">
                         {item.invested && <span className="invested-dot" aria-hidden="true"><Icon name="status-dot" /></span>}
                         {isContainer && <span className="container-icon" aria-hidden="true"><Icon name="chest" /></span>}
-                        {displayName}
+                        {displayName}{isContainer && quantity > 1 ? ` ×${quantity}` : ''}
                         <GrantedItemBadge character={character} item={item} />
                     </span>
                     <span className="gear-bulk">
-                        {formatBulk(bulkOf.unit(item), '-')}
+                        {formatBulk(bulkOf.row(item), '-')}
                     </span>
                 </div>
                 <div className="gear-actions">
@@ -484,7 +477,7 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
                             </button>
                         </div>
                     )}
-                    {item.worn && (
+                    {(item.worn || defense.has(item)) && (
                         <span className="gear-status worn">{t('status.worn') || 'Worn'}</span>
                     )}
                     {/* Investment toggle for investable items */}
@@ -508,29 +501,39 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
     };
 
     // Render a container with its contents
-    const renderContainer = (container: EquippedItem) => {
-        const isExpanded = expandedContainers.has(itemKey(container));
+    const renderContainer = (container: EquippedItem, index: number) => {
+        const isExpanded = expandedContainers.includes(itemKey(container));
+        const contentsId = `${panelId}-container-${index}`;
+        const quantity = stackQuantity(container);
+        const name = containerOptions[index].label + (quantity > 1 ? ` ×${quantity}` : '');
         const containerItems = getContainerItems(itemKey(container));
-        const usedBulk = getContainerUsedBulk(itemKey(container));
-        const capacity = container.capacity || 4; // Default capacity
+        const usedBulk = used(container);
+        const catalog = allGear.find(g => g.id === container.id);
+        const capacity = catalog?.isContainer ? catalog.capacity : container.capacity ?? 4;
         const isDragOver = dragOverTarget === `container-${itemKey(container)}`;
 
         return (
             <div key={itemKey(container)} className="container-section">
                 <div
-                    className={`container-header ${isExpanded ? 'expanded' : ''}`}
+                    className={`container-header ${isExpanded ? 'expanded' : ''} ${isDragOver ? 'drag-over' : ''}`}
                 >
-                    <div
+                    <button
+                        type="button"
                         className="container-info"
+                        aria-label={formatMessage(t(isExpanded ? 'inventory.collapse' : 'inventory.expand'), { name })}
+                        aria-expanded={isExpanded}
+                        aria-controls={contentsId}
                         onClick={() => toggleContainer(itemKey(container))}
+                        {...dropHandlers('stowed', itemKey(container))}
                     >
                         <span className="container-toggle" aria-hidden="true"><Icon name={isExpanded ? 'chevron-down' : 'chevron-right'} /></span>
                         <span className="container-icon" aria-hidden="true"><Icon name="chest" /></span>
-                        <span className="container-name">{getItemDisplayName(container)}</span>
-                    </div>
+                        <span className="container-name">{name}</span>
+                    </button>
                     <div className="container-capacity">
-                        <span className={usedBulk > capacity ? 'over-capacity' : ''} title={t('browse.bulk')}>
-                            {t('gear.containerCapacity').replace('{used}', formatBulk(usedBulk, '0')).replace('{max}', String(capacity))}
+                        <span className={capacity !== undefined && usedBulk > capacity ? 'over-capacity' : ''} title={t('browse.bulk')}>
+                            {capacity === undefined ? formatBulk(usedBulk, '0')
+                                : t('gear.containerCapacity').replace('{used}', formatBulk(usedBulk, '0')).replace('{max}', String(capacity))}
                         </span>
                         {container.custom && (
                             <button
@@ -556,13 +559,11 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
                     </div>
                 </div>
 
-                {isExpanded && (
+                {isExpanded ? (
                     <div
+                        id={contentsId}
                         className={`container-contents ${isDragOver ? 'drag-over' : ''}`}
-                        onDragOver={handleDragOver}
-                        onDragEnter={(e) => handleDragEnter(e, `container-${itemKey(container)}`)}
-                        onDragLeave={handleDragLeave}
-                        onDrop={(e) => handleDrop(e, 'stowed', itemKey(container))}
+                        {...dropHandlers('stowed', itemKey(container))}
                     >
                         {containerItems.length === 0 ? (
                             <div className="container-empty">
@@ -572,10 +573,38 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
                             containerItems.map((item, i) => renderGearItem(item, 'stowed', true, i))
                         )}
                     </div>
-                )}
+                ) : <div id={contentsId} hidden />}
             </div>
         );
     };
+
+    const renderPosition = (section: 'worn' | 'ready', items: EquippedItem[]) => (
+        <div className="inventory-section" {...dropHandlers(section)}>
+            <GearSectionHeader title={t(`inventory.${section}`)} icon={section === 'worn' ? 'user' : 'hand'} count={items.length}
+                open={isOpen(section)} onToggle={() => toggleSection(section)} bodyId={`${panelId}-${section}`} dragOver={dragOverTarget === section} />
+            <div id={`${panelId}-${section}`} hidden={!isOpen(section)} className={`section-content${dragOverTarget === section ? ' drag-over' : ''}`}>
+                {isOpen(section) && (items.length === 0 ? (
+                    <div className="section-empty">
+                        {section === 'worn'
+                            ? t(touchDevice ? 'inventory.emptyWorn' : 'inventory.dropWorn')
+                            : t(touchDevice ? 'inventory.emptyReady' : 'inventory.dropReady')}
+                    </div>
+                ) : items.map((item, i) => renderGearItem(item, section, false, i)))}
+            </div>
+        </div>
+    );
+
+    const currencyEditor = <CurrencyEditor currency={currency}
+        onChange={next => onCharacterUpdate({ ...character, currency: next })} />;
+    const invested = `${countInvestedItems(equipment)} / ${getGeneralFeatStats(character).investitureMax}`;
+    const shownCount = shownEquipment(equipment).length;
+    const canReorder = shownCount > 1;
+    const toggleAll = <button type="button" className="gear-toggle-all" onClick={() => {
+        setPendingStow(null);
+        collapseAll(openPositions > 1);
+    }}>
+        {t(openPositions > 1 ? 'inventory.collapseAll' : 'inventory.expandAll')}
+    </button>;
 
     return (
         <div className="gear-panel">
@@ -586,95 +615,66 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
                 </button>
             </div>
 
-            {/* Bulk Tracker */}
-            <BulkTracker
-                currentBulk={currentBulk}
-                maxBulk={maxBulk}
-                encumberedBulk={encumberedBulk}
-                totalBulkReduction={totalBulkReduction}
-                isEncumbered={isEncumbered}
-                isOverloaded={isOverloaded}
-            />
+            <BulkTracker {...status} />
 
-            {/* Currency Section */}
-            <CurrencyEditor
-                currency={currency}
-                onChange={(next) => onCharacterUpdate({ ...character, currency: next })}
-            />
-
-            {/* Invested Items */}
-            <div className="invested-tracker">
-                <span className="invested-label">{t('stats.invested') || 'Invested'}</span>
-                <span className="invested-value">
-                    {countInvestedItems(equipment)} / {getGeneralFeatStats(character).investitureMax}
-                </span>
-            </div>
-
-            {/* Worn Section */}
-            <div className="inventory-section">
-                <div className="section-header">
-                    <h4><Icon name="user" size={16} /> {t('inventory.worn') || 'Worn'}</h4>
-                    <span className="section-count">{wornItems.length}</span>
+            {compactTools ? <div className="phone-gear-tools">
+                <button type="button" aria-expanded={toolsOpen} aria-controls={`${panelId}-tools`}
+                    onClick={() => setToolsOpen(open => !open)}>
+                    <Icon name="chevron-right" size={14} />
+                    <span>
+                        {t(canReorder ? 'phone.gearTools' : 'stats.currency')}
+                        <span className="phone-gear-counts">
+                            {formatCurrency(currency, getCurrencyUnits(t))} · {t('stats.invested')} {invested}
+                        </span>
+                    </span>
+                </button>
+                {toggleAll}
+                <div id={`${panelId}-tools`} hidden={!toolsOpen}>
+                    {currencyEditor}
+                    {toolsOpen && canReorder && <MobileInventoryOrder character={character} onCharacterUpdate={onCharacterUpdate} />}
                 </div>
-                <div
-                    className={`section-content ${dragOverTarget === 'worn' ? 'drag-over' : ''}`}
-                    onDragOver={handleDragOver}
-                    onDragEnter={(e) => handleDragEnter(e, 'worn')}
-                    onDragLeave={handleDragLeave}
-                    onDrop={(e) => handleDrop(e, 'worn')}
-                >
-                    {wornItems.length === 0 ? (
-                        <div className="section-empty">{touchDevice ? t('inventory.emptyWorn') : (t('inventory.dropWorn') || 'Drop worn items here')}</div>
-                    ) : (
-                        wornItems.map((item, i) => renderGearItem(item, 'worn', false, i))
-                    )}
+            </div> : <>
+                {currencyEditor}
+                <div className="invested-tracker">
+                    <span className="invested-label">{t('stats.invested') || 'Invested'}</span>
+                    <span className="invested-value">{invested}</span>
+                    {toggleAll}
                 </div>
-            </div>
+            </>}
 
-            {/* Activations of the official items in use (worn, wielded, invested), read from their description */}
-            <ItemActivationsSection character={character} />
-
-            {/* Ready Section */}
-            <div className="inventory-section">
-                <div className="section-header">
-                    <h4><Icon name="hand" size={16} /> {t('inventory.ready') || 'Ready'}</h4>
-                    <span className="section-count">{readyItems.length}</span>
-                </div>
-                <div
-                    className={`section-content ${dragOverTarget === 'ready' ? 'drag-over' : ''}`}
-                    onDragOver={handleDragOver}
-                    onDragEnter={(e) => handleDragEnter(e, 'ready')}
-                    onDragLeave={handleDragLeave}
-                    onDrop={(e) => handleDrop(e, 'ready')}
-                >
-                    {readyItems.length === 0 ? (
-                        <div className="section-empty">{touchDevice ? t('inventory.emptyReady') : (t('inventory.dropReady') || 'Drop ready items here')}</div>
-                    ) : (
-                        readyItems.map((item, i) => renderGearItem(item, 'ready', false, i))
-                    )}
-                </div>
-            </div>
+            {renderPosition('worn', wornItems)}
+            <ItemActivationsSection character={character} open={isOpen('activations')} onToggle={() => toggleSection('activations')} />
+            {renderPosition('ready', readyItems)}
 
             {/* Containers Section */}
             {containers.length > 0 && (
                 <div className="inventory-section">
-                    <div className="section-header">
-                        <h4><Icon name="backpack" size={16} /> {t('inventory.stowed') || 'Stowed'}</h4>
-                        <span className="section-count">{containers.length}</span>
-                    </div>
-                    <div className="containers-list">
-                        {containers.map((container, i) => <React.Fragment key={`${itemKey(container)}-${i}`}>{renderContainer(container)}</React.Fragment>)}
+                    <GearSectionHeader title={t('inventory.stowed')} icon="backpack" count={containers.length}
+                        open={isOpen('stowed')} onToggle={() => toggleSection('stowed')} bodyId={`${panelId}-stowed`}
+                        dragOver={dragOverTarget === 'stowed'} dropHandlers={dropHandlers('stowed')} />
+                    {pendingItem && (
+                        <div className="gear-stow-choice" role="group" aria-label={t('inventory.selectContainer')}>
+                            <span>{t('inventory.selectContainer')} · {getItemDisplayName(pendingItem)}</span>
+                            {availableContainers(pendingItem).map(option => (
+                                <button key={option.value} type="button" className="btn-secondary"
+                                    onClick={() => moveItem(itemKey(pendingItem), 'stowed', option.value)}>{option.label}</button>
+                            ))}
+                            <button type="button" className="btn-secondary" onClick={() => setPendingStow(null)}>{t('actions.cancel')}</button>
+                        </div>
+                    )}
+                    <div id={`${panelId}-stowed`} hidden={!isOpen('stowed')} className={isOpen('stowed') ? 'containers-list' : undefined}>
+                        {isOpen('stowed') && containers.map(renderContainer)}
                     </div>
                 </div>
             )}
 
             {/* Sell: container + Sell button (utils/sellItems.ts) */}
-            {equipment.length > 0 && (
+            {shownCount > 0 && (
                 <GearSellSection character={character} onCharacterUpdate={onCharacterUpdate} getItemName={getItemDisplayName} />
             )}
 
             {/* Empty State - only show if ALL lists are empty */}
-            {equipment.length === 0 && (
+            {shownCount === 0 && (
                 <div className="empty-state">
                     <div className="empty-state-icon" aria-hidden="true"><Icon name="backpack" /></div>
                     <p>{t('builder.noGear') || 'No gear in inventory.'}</p>
@@ -735,7 +735,8 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
                             // Modifiers/investiture of a homebrew item feed the recalculation
                             onCharacterUpdate(recalculateCharacter({
                                 ...character,
-                                equipment: equipment.map(e => (matchesItemKey(e, editingCustomKey!) ? applyCustomItemValues(e, values) : e)),
+                                equipment: equipment.flatMap(e => matchesItemKey(e, editingCustomKey!)
+                                    ? containerCopies(applyCustomItemValues(e, values), new Set(equipment.map(itemKey))) : [e]),
                             }));
                             setEditingCustomKey(null);
                         }}
@@ -788,12 +789,13 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
                             <div className="item-price">
                                 {/* Weapons, armor and shields: the Price of this copy (material, runes), the same number as in the sale */}
                                 {t('browse.price')}: {formatAmount(selectedEntry && selectedItem.type !== 'gear' ? getItemUnitPriceGp(selectedEntry) : selectedItem.data.priceGp, language)} {t('currency.gp').toLowerCase()}
+                                {'qty' in selectedItem.data && (selectedItem.data.qty ?? 1) > 1 && ` (${t('ui.quantity')} ${selectedItem.data.qty})`}
                             </div>
                         )}
                         {'bulk' in selectedItem.data && (
                             <div className="item-bulk">
                                 {/* The Bulk of this copy (Large weapon, material, override, carried armor), the same as in the backpack and in print (QA n260) */}
-                                {t('browse.bulk')}: {formatBulk(selectedEntry ? bulkOf.unit(selectedEntry) : selectedItem.data.bulk)}
+                                {t('browse.bulk')}: {formatBulk(selectedEntry ? bulkOf.row(selectedEntry) : selectedItem.data.bulk)}
                             </div>
                         )}
 
@@ -827,6 +829,6 @@ export const GearPanel: React.FC<GearPanelProps> = React.memo(({
             )}
         </div>
     );
-});
+};
 
 export default GearPanel;

@@ -87,7 +87,7 @@ describe('Dedizione del Chierico e del Campione: Religione e l\'abilità della d
             expect(boxes(c)[0].value).toBe('Society');
         });
 
-    it.each(DEDICATIONS)('%s: con Shelyn si sceglie Artigianato o Intrattenere (Crafting or Performance), non entrambe', id => {
+    it.each(DEDICATIONS)('%s: con Shelyn si sceglie Artigianato o Esibizione (Crafting or Performance), non entrambe', id => {
         const c = sheet('Fighter', 2, [entry(id)], { deityId: deity('Shelyn') });
         expect([rank(c, 'Religion'), rank(c, 'Crafting'), rank(c, 'Performance')]).toEqual(['trained', 'untrained', 'untrained']);
         expect(boxes(c).map(b => b.options.map(o => o.value))).toEqual([['Crafting', 'Performance']]);
@@ -123,7 +123,7 @@ describe('Dedizione del Chierico e del Campione: Religione e l\'abilità della d
 });
 
 describe('Concessioni con due scelte: ogni casella ha il suo numero', () => {
-    it('Shelyn con Religione già addestrata: le due scelte possono dare sia Artigianato sia Intrattenere, in entrambi gli ordini', () => {
+    it('Shelyn con Religione già addestrata: le due scelte possono dare sia Artigianato sia Esibizione, in entrambi gli ordini', () => {
         const build = () => sheet('Fighter', 4, [entry(CLERIC, 4)], { deityId: deity('Shelyn'), skillIncreases: { 3: 'Religion' } });
         for (const [first, second] of [[0, 1], [1, 0]]) {
             const c = build();

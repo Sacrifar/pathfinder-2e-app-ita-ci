@@ -12,7 +12,7 @@ import { DAMAGE_TYPE_SLUGS, PERSISTENT_DAMAGE_SLUGS, SPELL_DAMAGE_SLUGS, WEAPON_
  * I tipi di danno del Remaster, scritti a mano dal manuale e non presi dalla tabella dell'app: Player Core, «Damage Types» (p. 409).
  * Fisici (contundente, perforante, tagliente, sanguinamento), energia (acido, freddo, elettricità, fuoco, sonoro, più vitalità e vuoto),
  * forza, spirituale, mentale, veleno. La precisione non è un tipo («using the same damage type»), «fisico» è una categoria, sacro ed
- * empio sono tratti.
+ * sacrilego sono tratti.
  */
 export const TIPI_REMASTER: ReadonlySet<string> = new Set([
     'bludgeoning', 'piercing', 'slashing', 'bleed', 'acid', 'cold', 'electricity', 'fire', 'sonic', 'vitality', 'void', 'force', 'spirit', 'mental', 'poison',

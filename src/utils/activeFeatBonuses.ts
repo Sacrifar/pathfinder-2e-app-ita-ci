@@ -5,6 +5,12 @@
 
 import { Character } from '@/types/character';
 import { getEffectiveFeats } from './featSlotUsage';
+import { localizeSourceName } from './sourceNameLabel';
+
+export function saveModifierLabel(source: string, language: string, t: (key: string) => string): string {
+    const name = localizeSourceName(source, language);
+    return source === 'Well-Versed' ? `${t('saves.wellVersed')} (${name})` : name;
+}
 
 /**
  * Get active feat modifiers for display in header components

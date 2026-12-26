@@ -48,7 +48,7 @@ describe('Inventore: arma del Potenziamento Offensivo con un nome salvato vecchi
         await act(async () => { root.render(<InventorModal isOpen onClose={() => undefined} character={c} onCharacterUpdate={() => undefined} initialTab="innovation" />); });
         const option = Array.from(document.body.querySelectorAll('option')).find(o => o.getAttribute('value') === 'sw');
         expect(option, 'voce dell’arma impugnata').toBeTruthy();
-        expect(option!.textContent).toBe(`${sword.nameIt} +2 (Colpo Potente Superiore)`);
+        expect(option!.textContent).toBe(`${sword.nameIt} +2 (Poderosa Superiore)`);
     });
 
     const sheet = (equipment: Array<{ instanceId: string; name: string; wielded?: boolean }>, saved?: string): Character => {
@@ -105,7 +105,7 @@ describe('Inventore: arma del Potenziamento Offensivo con un nome salvato vecchi
         const notes =Array.from(document.body.querySelectorAll('.inventor-mod-slot-note')).map(n => n.textContent ?? '');
         const line = notes.find(text => text.includes((itDict as Record<string, string>)['invDistract.boosted']));
         expect(line, notes.join(' | ')).toBeTruthy();
-        expect(line).toContain(`${sword.nameIt} +2 (Colpo Potente Superiore)`);
+        expect(line).toContain(`${sword.nameIt} +2 (Poderosa Superiore)`);
         expect(line).not.toContain('Colpitore');
     });
 });

@@ -12,6 +12,8 @@ import { calculateClassDC, calculateClassDCWithConditions } from './classProfici
 import { viewForClass } from './classFeatureOf';
 import { getOffensiveBoostDice } from './inventorWeapon';
 import { getActiveInventorModifications } from './inventorModificationSlots';
+import { getAbilityModifier } from './abilityModifier';
+import { getProficiencyBonusForRank } from './proficiencyBonus';
 
 export function isLightMortarInnovation(character: Character): boolean {
     return getInventorInnovation(character)?.id === 'light-mortar';
@@ -35,19 +37,18 @@ export interface LightMortarStats {
     springLoaded: boolean;
 }
 
-const intMod = (c: Character) => Math.floor(((c.abilityScores?.int ?? 10) - 10) / 2);
-
 export function getLightMortarStats(character: Character): LightMortarStats {
     const level = Math.max(1, character.level || 1);
-    const int = intMod(character);
+    const int = getAbilityModifier(character.abilityScores?.int ?? 10);
     // the Inventor's class DC, also as the Dual Class second class (classFeatureOf.ts)
     const inventor = viewForClass(character, 'Inventor');
-    const dc = calculateClassDC(inventor, ['int'])?.value ?? 10 + int + level + 2;
+    const withoutLevel = inventor.variantRules?.proficiencyWithoutLevel;
+    const dc = calculateClassDC(inventor, ['int'])?.value ?? 10 + int + getProficiencyBonusForRank('trained', level, withoutLevel);
     // The Launch DC is the inventor's own class DC in play (status penalties apply); the mortar's AC is a stat of the
     // siege weapon (a separate object), so conditions of the inventor do not lower it.
     const launchDc = calculateClassDCWithConditions(inventor, ['int'])?.value ?? dc;
     const saveRank = level >= 15 ? 'master' : level >= 10 ? 'expert' : 'trained';
-    const rankBonus = saveRank === 'master' ? 6 : saveRank === 'expert' ? 4 : 2;
+    const save = getProficiencyBonusForRank(saveRank, level, withoutLevel) + int;
     const hp = 10 + (2 + int) * level;
     const mods = getActiveInventorModifications(character, level).map(m => m.name);
     return {
@@ -56,8 +57,8 @@ export function getLightMortarStats(character: Character): LightMortarStats {
         hardness: level >= 15 ? 20 : level >= 10 ? 15 : level >= 5 ? 10 : 5,
         ac: dc,
         saveRank,
-        fortitude: level + rankBonus + int,
-        reflex: level + rankBonus + int,
+        fortitude: save,
+        reflex: save,
         launchDice: 2 + [5, 9, 13, 17].filter(l => l <= level).length,
         launchDc,
         launchBoost: getOffensiveBoostDice(character),

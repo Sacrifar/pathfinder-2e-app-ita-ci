@@ -3,6 +3,10 @@ import { createEmptyCharacter } from '../types';
 import type { Character } from '../types';
 import { classes, getSpells, ancestries } from '../data';
 import { recalculateCharacter } from './characterRecalculator';
+import { applyEncounterEndEffects, tickTurnEffects } from './turnEffects';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
+import { updateCustomBuff } from './mobileSheetUpdates';
+import { getOptionalRollModifiers } from './situationalEffects';
 import { initializeSpellcastingForClass } from './spellcastingInitializer';
 import { PSYCHIC_CONSCIOUS_MINDS } from './psychicConsciousMind';
 import { STANDARD_AMPS, ALTERNATE_AMPS } from './psychicAmpData';
@@ -201,6 +205,18 @@ describe('Conservation of Energy and amp buffs', () => {
         expect(hasConservationOfEnergy(other)).toBe(false);
         expect(castWithEnergy(other, 'add')).toBeNull();
     });
+    for (const [kind, cantrip, rounds] of [['mental-balm', 'guidance', 10], ['standard', 'detect-magic', 3]] as const) {
+        it(`${cantrip}: il bonus Amp rinnovato sparisce dal tiro dopo turno, riapertura e Fine incontro`, () => {
+            const c = withFocus(make(4, 'the-infinite-eye', ['mental-balm']), 2);
+            const on = applyActiveAmpToSelf(applyAmp(c, cantrip, kind).character);
+            const renewed = recalculateCharacter(applyActiveAmpToSelf(tickTurnEffects(on)));
+            const modifiers = (pg: Character) => getOptionalRollModifiers(pg, 'will').filter(m => m.id.startsWith('buff:psychic:amp:'));
+            expect(modifiers(applyEncounterEndEffects(renewed))).toHaveLength(1);
+            const saved = prepareStoredCharacter(JSON.parse(JSON.stringify(tickTurnEffects(renewed))));
+            expect.soft(saved.buffs.find(b => b.source === 'psychic:amp')?.initialDuration).toBe(rounds);
+            expect(modifiers(recalculateCharacter(applyEncounterEndEffects(saved)))).toHaveLength(0);
+        });
+    }
     it('Mental Balm amp gives an optional +2 status Will buff that can be removed', () => {
         const c = withFocus(make(4, 'the-infinite-eye', ['mental-balm']), 2);
         const r = applyAmp(c, 'guidance', 'mental-balm');
@@ -219,6 +235,11 @@ describe('Conservation of Energy and amp buffs', () => {
         expect(r.error).toBeUndefined();
         const on = recalculateCharacter(applyActiveAmpToSelf(r.character));
         expect(on.resistances.find(x => x.type === 'physical')?.value).toBe(2 + 3);
+        expect(on.buffs.find(b => b.source === 'psychic:amp')?.initialDuration).toBe(1);
+        const paused = updateCustomBuff(on, on.buffs.find(b => b.source === 'psychic:amp')!, 'toggle');
+        const renewed = recalculateCharacter(applyActiveAmpToSelf(paused));
+        expect(renewed.pausedBuffs?.some(b => b.source === 'psychic:amp')).toBeFalsy();
+        expect(renewed.buffs.filter(b => b.source === 'psychic:amp')).toHaveLength(1);
         const off = recalculateCharacter(removeAmpSelfBuffs(on));
         expect(off.resistances.some(x => x.type === 'physical' && x.source && /Inertial/.test(JSON.stringify(x.source)))).toBe(false);
     });

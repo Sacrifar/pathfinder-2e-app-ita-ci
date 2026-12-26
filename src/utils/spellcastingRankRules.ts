@@ -20,7 +20,7 @@
 import type { Character, CharacterFeat, Proficiency } from '../types/character';
 import { getFeatById } from '../data/pf2e-loader';
 import type { LoadedFeat } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatChoiceValue } from './featChoiceParsing';
 
 const RANK_PATH = 'system.proficiencies.spellcasting.rank';
@@ -35,7 +35,7 @@ const isRankRule = (r: unknown): boolean => !!r && typeof r === 'object' && (r a
 function activeEntries(character: Character): ActiveEntry[] {
     const level = character.level || 1;
     const out: ActiveEntry[] = [];
-    for (const owned of getActiveFeats(character)) {
+    for (const owned of getEffectiveFeats(character)) {
         if ((owned.level ?? 1) > level) continue;
         const loaded = getFeatById(owned.featId);
         if (loaded && Array.isArray(loaded.rules)) out.push({ owned, loaded, rules: loaded.rules as Rule[] });

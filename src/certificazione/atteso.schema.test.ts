@@ -365,8 +365,8 @@ describe('schema dell\'atteso: rilievi della revisione (#798)', () => {
             voceDi(d, 'avenger-dedication').level = 3;
             sottoclasse(d.rogue, 'avenger').forcedFeats[0].level = 3;
         }, 'avenger-dedication: a quel livello non c\'è un talento di classe'],
-        ['Conoscenza scritta male nella voce', (d) => { voceDi(d, 'bardic-lore').trainedSkills[0].skill = 'lore:bardc'; }, 'bardic-lore senza un talento concesso'],
-        ['Conoscenza scritta male nella tabella', (d) => { sottoclasse(d.bard, 'enigma').trainedSkills.fixed = ['bardc-lore']; }, 'bardc-lore senza un talento concesso'],
+        ['Sapienza scritta male nella voce', (d) => { voceDi(d, 'bardic-lore').trainedSkills[0].skill = 'lore:bardc'; }, 'bardic-lore senza un talento concesso'],
+        ['Sapienza scritta male nella tabella', (d) => { sottoclasse(d.bard, 'enigma').trainedSkills.fixed = ['bardc-lore']; }, 'bardc-lore senza un talento concesso'],
     ])('%s', (_nome, guasto, errore) => {
         expect(errori(guasto)).toContain(errore);
     });
@@ -428,8 +428,8 @@ describe('schema dell\'atteso: giro finale di Codex (#798)', () => {
         ['Ladro senza il privilegio Attacco Furtivo', 'rogue', (d) => {
             d.levels[0].gains.features = d.levels[0].gains.features.filter((f: any) => f.slug !== 'sneak-attack');
         }, 'levels[0].state.sneakAttack: di troppo'],
-        // 22: Conoscenza di sottoclasse
-        ['Conoscenza di sottoclasse senza nome', 'bard', (d) => { sottoclasse(d, 'enigma').trainedSkills.fixed = ['---lore']; }, 'trainedSkills.fixed[0]: valore non ammesso'],
+        // 22: Sapienza di sottoclasse
+        ['Sapienza di sottoclasse senza nome', 'bard', (d) => { sottoclasse(d, 'enigma').trainedSkills.fixed = ['---lore']; }, 'trainedSkills.fixed[0]: valore non ammesso'],
         // 23-24: percorsi
         ['percorso di talento senza campo', 'bard', (d) => { percorsoDi(d, 'talenti/').path = 'talenti/non-esiste'; }, 'percorso di talento incompleto: talenti/non-esiste'],
         ['percorso con punti di troppo', 'bard', (d) => { d.interpretations[0].path = 'levels[18]...state.signatureSpells'; }, 'interpretations[0].path: non porta a nulla'],
@@ -453,13 +453,13 @@ describe('schema dell\'atteso: giro finale di Codex (#798)', () => {
         ['trucchetti oltre il massimo', 'cantrip-expansion', (v) => { v.delta = [{ stat: 'cantrips', value: '+11' }]; }, 'atteso fra +1 e +10'],
         ['slot oltre l\'unico', 'perfect-encore', (v) => { v.delta = [{ stat: 'spellSlots', value: '+2' }]; }, 'atteso fra +1 e +1'],
         ['Punti Focalizzazione oltre il massimo senza tetto', 'lingering-composition', (v) => { v.delta = [{ stat: 'focusPoints', value: '+4' }]; }, 'feats[0].delta[0].value'],
-        ['Conoscenza senza nome', 'combat-reading', (v) => { v.trainedSkills = [{ skill: 'lore:---', rank: 1, alreadyTrained: 'not stated' }]; }, 'feats[0].trainedSkills[0].skill: valore non ammesso'],
-        ['Conoscenza con due trattini di fila', 'combat-reading', (v) => { v.trainedSkills = [{ skill: 'lore:a--b', rank: 1, alreadyTrained: 'not stated' }]; }, 'feats[0].trainedSkills[0].skill: valore non ammesso'],
+        ['Sapienza senza nome', 'combat-reading', (v) => { v.trainedSkills = [{ skill: 'lore:---', rank: 1, alreadyTrained: 'not stated' }]; }, 'feats[0].trainedSkills[0].skill: valore non ammesso'],
+        ['Sapienza con due trattini di fila', 'combat-reading', (v) => { v.trainedSkills = [{ skill: 'lore:a--b', rank: 1, alreadyTrained: 'not stated' }]; }, 'feats[0].trainedSkills[0].skill: valore non ammesso'],
     ])('talenti: %s', (_nome, slug, guasto, errore) => {
         atteso(validaFileTalenti(file(guasta(talenti(slug), guasto))), errore);
     });
 
-    it('il vocabolario condiviso con talenti.test.ts rifiuta le Conoscenze senza nome', () => {
+    it('il vocabolario condiviso con talenti.test.ts rifiuta le Sapienze senza nome', () => {
         for (const brutta of ['lore:---', 'lore:', 'lore:a--b', 'lore:-a', 'lore:A']) expect(abilitaDiVoceNota(brutta), brutta).toBe(false);
         for (const buona of ['lore:bardic', 'lore:sea-and-sky']) expect(abilitaDiVoceNota(buona), buona).toBe(true);
         expect(abilitaCanonica('sea-and-sky-lore')).toBe('lore:sea-and-sky');

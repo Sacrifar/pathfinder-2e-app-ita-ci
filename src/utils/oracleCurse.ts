@@ -215,37 +215,6 @@ export function useForestallCurse(character: Character): Character {
 }
 
 /**
- * Initialize Forestall Curse daily resource (if feat is known)
- */
-export function initializeForestallCurseResource(character: Character): Character {
-    const hasForestallCurse = hasEffectiveFeat(character, 'forestall-curse');
-    if (!hasForestallCurse) {
-        return character;
-    }
-
-    // Check if resource already exists
-    const hasResource = character.customResources.some(r => r.id === 'forestall-curse');
-    if (hasResource) {
-        return character;
-    }
-
-    return {
-        ...character,
-        customResources: [
-            ...character.customResources,
-            {
-                id: 'forestall-curse',
-                name: 'Forestall Curse',
-                max: 1,
-                current: 1,
-                frequency: 'daily',
-                description: 'Once per day, prevent cursebound value from increasing for your next cursebound ability.',
-            },
-        ],
-    };
-}
-
-/**
  * Recalculate oracle curse state (call when level changes or feats added/removed)
  */
 export function recalculateOracleCurse(character: Character): Character {
@@ -267,8 +236,7 @@ export function recalculateOracleCurse(character: Character): Character {
         ? Math.min(character.oracleCurse.curseboundValue, newMaxValue)
         : character.oracleCurse.curseboundValue;
 
-    // Initialize Forestall Curse resource if feat is known
-    const updatedCharacter: Character = {
+    return {
         ...character,
         oracleCurse: {
             ...character.oracleCurse!,
@@ -276,8 +244,6 @@ export function recalculateOracleCurse(character: Character): Character {
             curseboundValue: newCurseboundValue,
         },
     };
-
-    return initializeForestallCurseResource(updatedCharacter);
 }
 
 /**

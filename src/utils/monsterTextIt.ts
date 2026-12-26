@@ -29,7 +29,7 @@ const senseNames: Readonly<Record<string, string>> = abilitiesIt.senses;
 
 /** Termini di immunita'/debolezza/resistenza che non sono tipi di danno ne' condizioni (slug con spazi, come nei dati). */
 const DEFENSE_TERMS_IT: Readonly<Record<string, string>> = {
-    'death effects': 'effetti di morte', 'area damage': 'danni ad area', 'splash damage': 'danni da schizzo',
+    'death effects': 'effetti di morte', 'area damage': 'danni ad area', 'splash damage': 'danni da spargimento',
     'critical hits': 'colpi critici', 'precision damage': 'danni di precisione', 'persistent damage': 'danni persistenti',
     'nonlethal attacks': 'attacchi non letali', 'sneak attack': 'Attacco Furtivo', 'fear effects': 'effetti di paura',
     'mental effects': 'effetti mentali', 'visual effects': 'effetti visivi', 'auditory effects': 'effetti uditivi',
@@ -38,7 +38,7 @@ const DEFENSE_TERMS_IT: Readonly<Record<string, string>> = {
     'disease': 'malattia', 'nonmagical': 'non magico', 'magical': 'magico', 'physical': 'fisico',
     'unarmed attacks': 'attacchi senza armi', 'bleed': 'sanguinamento', 'cold iron': 'ferro freddo', 'silver': 'argento',
     'adamantine': 'adamantio', 'axes': 'asce', 'swords': 'spade', 'fire': 'fuoco',
-    'all damage': 'tutti i danni', 'ghost touch': 'Tocco Spettrale', 'ghost-touch': 'Tocco Spettrale',
+    'all damage': 'tutti i danni', 'ghost touch': 'Tocco Fantasma', 'ghost-touch': 'Tocco Fantasma',
     'non magical': 'non magico', 'non-magical': 'non magico', 'non magical attacks': 'attacchi non magici',
     'haunt': 'infestazione', 'haunts': 'infestazioni',
 };
@@ -173,9 +173,9 @@ function translateDamage(damage: string, abilities: readonly StrikeEffectAbility
         else if (ch === ')') depth = Math.max(0, depth - 1);
         return ch === ',' && depth > 0 ? PAREN_COMMA : ch;
     }).join('');
-    const tokens = guarded.split(/(\s+plus\s+|,\s*)/i);
+    const tokens = guarded.split(/(\s+(?:plus|più)\s+|,(?!\d)\s*)/i);
     return tokens.map(token => {
-        if (/^\s+plus\s+$/i.test(token)) return ' più ';
+        if (/^\s+(?:plus|più)\s+$/i.test(token)) return ' più ';
         if (/^,\s*$/.test(token)) return token;
         const piece = token.trim();
         if (!piece) return token;
@@ -188,10 +188,11 @@ function translateDamage(damage: string, abilities: readonly StrikeEffectAbility
             if (type === null) return token;
             // Persistente: la stessa forma del parser delle descrizioni («3d6 danni persistenti da sanguinamento»)
             if (dmg[2]?.toLowerCase() === 'persistent') return persistentDamageIt(dmg[1].trim(), [type]);
-            return `${dmg[1]} ${type}${dmg[2] ? ' a schizzo' : ''}`;
+            return `${dmg[1]} ${type}${dmg[2] ? ' a spargimento' : ''}`;
         }
         const effect = parseAttackEffects(piece)[0];
         if (effect?.entry.strike) {
+            if (piece.toLowerCase().startsWith(effect.entry.strike.nameIt.toLowerCase())) return token;
             // «improved grab» e «improved-grab» (con il trattino) sono lo stesso effetto.
             // «push or pull 10 feet» sono due effetti alternativi con la stessa distanza: «Spingere o Tirare 3 m».
             // Vale per tutte e quattro le basi del glossario (push, pull, grab, knockdown): «push or grab» -> «Spingere o Afferrare».
@@ -280,7 +281,7 @@ function senseEntryIt(raw: string, own: readonly OwnAbility[]): string {
     // «scent 30 ft (imprecise)» (riga dei sensi) oppure «entropy sense (imprecise) 30 feet» (dettagli): l'ordine dei dati resta
     const match = /^([a-z][a-z\s'-]*?)(?:\s+(\d+\s*(?:ft|feet|miles?)))?(?:\s+\((imprecise|vague|precise)\))?(?:\s+(\d+\s*(?:ft|feet|miles?)))?$/i.exec(piece);
     if (!match) {
-        // «(+25 to Sense Motive)»: il bonus come lo rende la regola delle capacità («+25 a Intuire le Intenzioni»)
+        // «(+25 to Sense Motive)»: il bonus come lo rende la regola delle capacità («+25 a Intuire»)
         // Anche senza parentesi («+10 to find traps» dopo il «;» della riga dei sensi)
         const bonus = /^(\()?([+–-]\d+) (.+?)\)?$/.exec(piece);
         const open = bonus?.[1] ? '(' : '';
@@ -430,7 +431,7 @@ const SAVE_NOTE_AGAINST_IT: Readonly<Record<string, string>> = {
     'magic': 'la magia', 'poison': 'il veleno', 'death effects': 'gli effetti di morte', 'disease': 'le malattie',
     'fear': 'la paura', 'mental': 'gli effetti mentali', 'emotion': 'gli effetti di emozione',
 };
-const SAVE_NOTE_TYPE_IT: Readonly<Record<string, string>> = { status: 'di stato', circumstance: 'di circostanza', item: 'di oggetto' };
+const SAVE_NOTE_TYPE_IT: Readonly<Record<string, string>> = { status: 'di status', circumstance: 'di circostanza', item: 'di oggetto' };
 const SAVE_NAMES_IT: Readonly<Record<string, string>> = { fortitude: 'Tempra', reflex: 'Riflessi', will: 'Volontà' };
 /** Grafie brevi dei dati («Fort», «Ref») → nome del tiro salvezza. */
 const SAVE_NAME_ALIASES: Readonly<Record<string, string>> = { fort: 'fortitude', ref: 'reflex' };
@@ -445,11 +446,11 @@ const SAVE_AGAINST_FREE_IT: Readonly<Record<string, string>> = {
     'mind-affecting effects': 'gli effetti che influenzano la mente', mental: 'gli effetti mentali', occult: 'la magia occulta', emotion: 'gli effetti di emozione',
     'death effects': 'gli effetti di morte', 'evocation and necromancy': "l'evocazione e la negromanzia",
     // QA n252: PNG con bonus contro una sola cosa
-    'grapple or shove': 'Afferrare o Spingere', disarm: 'Disarmare', 'shove and trip': 'Spingere e Sgambettare', 'aboleth effects': 'gli effetti degli aboleth',
-    controlled: 'Controllato', 'attempts to grapple or shove': 'i tentativi di Afferrare o Spingere',
+    'grapple or shove': 'Lottare o Spingere', disarm: 'Disarmare', 'shove and trip': 'Spingere e Sbilanciare', 'aboleth effects': 'gli effetti degli aboleth',
+    controlled: 'Controllato', 'attempts to grapple or shove': 'i tentativi di Lottare o Spingere',
     'higher-ranking members of the cult': 'i membri di rango superiore del culto', 'higher ranked cultists': 'i cultisti di rango superiore',
     // QA n252 (revisione #573): condizioni (nomi del glossario) e le altre voci degli elenchi «X, Y, and Z»
-    doomed: 'Condannato', drained: 'Prosciugato', enfeebled: 'Infiacchito', fatigued: 'Affaticato', paralyzed: 'Paralizzato', sickened: 'Nauseato',
+    doomed: 'Condannato', drained: 'Risucchiato', enfeebled: 'Indebolito', fatigued: 'Affaticato', paralyzed: 'Paralizzato', sickened: 'Nauseato',
     radiation: 'le radiazioni', 'effects that render him clumsy': 'gli effetti che lo rendono Maldestro',
     'evil and necromancy spells and effects': 'gli incantesimi e gli effetti malvagi e di negromanzia',
 };
@@ -480,7 +481,7 @@ export function monsterSaveNoteIt(note: string, abilities: readonly OwnAbility[]
         return it ? `${n}${type ? ` ${SAVE_NOTE_TYPE_IT[type.toLowerCase()]}` : ''} a tutti i tiri salvezza contro ${it}` : whole;
     });
     // Creature N4: ogni voce si prova anche con le regole delle capacità («+2 status to all saves vs. divine» = «… contro la magia divina»,
-    // «hidden mind» = «mente nascosta»). Tutto o niente per parte tra «;»: «vs. Grapple, Reposition, or Shove» non si spezza in voci.
+    // «hidden mind» = «mente celata»). Tutto o niente per parte tra «;»: «vs. Grapple, Reposition, or Shove» non si spezza in voci.
     const piece = (raw: string): string | undefined => {
         // Una voce tra parentesi («(+11 Reflex vs. traps)», «(or +2 vs. higher-ranking members of the cult)»): la parte interna, poi di nuovo le parentesi
         const wrapped = /^\(([^()]*)\)$/.exec(raw);
@@ -515,11 +516,11 @@ export function monsterSaveNoteIt(note: string, abilities: readonly OwnAbility[]
         const heartstone = /^([+–-]\d+) to all saves if (.+?) doesn't have her heartstone$/i.exec(raw);
         if (heartstone) return `${heartstone[1]} a tutti i tiri salvezza se ${heartstone[2]} non ha la sua pietracuore`;
         const nonPrimal = /^([+–-]\d+) (?:(status|circumstance|item) )?to all non-primal emotion effects$/i.exec(raw);
-        if (nonPrimal) return `${nonPrimal[1]}${nonPrimal[2] ? ` ${SAVE_NOTE_TYPE_IT[nonPrimal[2].toLowerCase()]}` : ''} a tutti i tiri salvezza contro gli effetti di emozione non primordiali`;
+        if (nonPrimal) return `${nonPrimal[1]}${nonPrimal[2] ? ` ${SAVE_NOTE_TYPE_IT[nonPrimal[2].toLowerCase()]}` : ''} a tutti i tiri salvezza contro gli effetti di emozione non primevi`;
         const flat = /^([+–-]\d+) to all saves$/i.exec(raw);
         if (flat) return `${flat[1]} a tutti i tiri salvezza`;
         const edge = /^([+–-]\d+) to Grab an Edge$/i.exec(raw);
-        if (edge) return `${edge[1]} ad Aggrapparsi a un Bordo`;
+        if (edge) return `${edge[1]} ad Afferrare un Bordo`;
         const table = byTable(raw);
         if (table !== raw) return table;
         // Grafie dei dati: «vs primal», «to Will vs.», «foritude»
@@ -553,7 +554,7 @@ export function monsterSaveNoteIt(note: string, abilities: readonly OwnAbility[]
         const untyped = /^([+-]\d+) to /i.exec(tidy);
         if (untyped) {
             const it = knownNameIt(tidy.replace(/^([+-]\d+) to /i, '$1 status to '), ['ability'], abilities);
-            return it?.includes(' di stato ') ? it.replace(' di stato ', ' ') : undefined;
+            return it?.includes(' di status ') ? it.replace(' di status ', ' ') : undefined;
         }
         const it = knownNameIt(tidy, ['ability', 'spell'], abilities);
         // Il nome del tiro salvezza in testa («Reflex +16 …») resta maiuscolo: «Riflessi +16 …»
@@ -590,7 +591,7 @@ const LANGUAGE_NOTES_IT: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 
 /**
- * Voci della nota dei linguaggi che sono nomi di incantesimi o capacità («Speak with Plants» = «Parlare con le Piante», «Truespeech»):
+ * Voci della nota dei linguaggi che sono nomi di incantesimi o capacità («Speak with Plants» = «Parlare con i Vegetali», «Truespeech»):
  * voce per voce, tra virgole e «;» fuori dalle parentesi; una parentesi interna resta com'è (creature N4).
  */
 function languageNoteNamesIt(note: string, abilities: readonly OwnAbility[]): string {
@@ -651,9 +652,9 @@ function languageNotePieceIt(piece: string, abilities: readonly OwnAbility[]): s
     }
     const bareLanguage = resolveExternalLanguage(piece)?.nameIt;
     if (bareLanguage) return bareLanguage;
-    // «Fiendish telepathy 100 feet» = «telepatia immonda 30 m»; «Telepathy touch only» = «Telepatia solo contatto»
+    // «Fiendish telepathy 100 feet» = «telepatia nefanda 30 m»; «Telepathy touch only» = «Telepatia solo contatto»
     const fiendish = /^fiendish telepathy\b(.*)$/i.exec(piece);
-    if (fiendish) return `telepatia immonda${fiendish[1]}`;
+    if (fiendish) return `telepatia nefanda${fiendish[1]}`;
     // «insects only», «weeds only» (QA n252): chi o cosa, dalla tabella delle note degli incantesimi
     const only = /^(.+?) only$/i.exec(piece.trim());
     if (only && SPELL_ONLY_IT[phraseKey(only[1])]) return `solo ${SPELL_ONLY_IT[phraseKey(only[1])]}`;
@@ -689,7 +690,7 @@ export function monsterLanguagesTextIt(languages: string, abilities: readonly Ow
     return flattenParentheses(convertFeetInItalianText(`${names}${spacer}${telepathy}`.replace(/(\d+)\s*feet\b/g, '$1 ft')));
 }
 
-/** Nome di un'abilita' dello statblock: «Athletics» -> «Atletica», «Arcana Lore» -> «Conoscenza (Arcana)»; ignota = invariata. */
+/** Nome di un'abilita' dello statblock: «Athletics» -> «Atletica», «Arcana Lore» -> «Sapienza (Arcana)»; ignota = invariata. */
 export function monsterSkillNameIt(name: string): string {
     const trimmed = name.trim();
     const def = skillDefs.find(skill => skill.name.toLowerCase() === trimmed.toLowerCase());
@@ -701,7 +702,7 @@ export function monsterSkillNameIt(name: string): string {
 const SKILL_NOTE_ACTIONS_IT: Readonly<Record<string, string>> = { climb: 'Scalare', swim: 'Nuotare' };
 
 /**
- * «(+N to <azioni>)» con i nomi delle azioni già tradotti (creature N4): «(+2 to Disarm or Grapple)» -> «(+2 a Disarmare o Afferrare)»,
+ * «(+N to <azioni>)» con i nomi delle azioni già tradotti (creature N4): «(+2 to Disarm or Grapple)» -> «(+2 a Disarmare o Lottare)»,
  * «(+1 to Climb, High Jump, Long Jump, and Swim)» -> «(+1 a Scalare, Salto in Alto, Salto in Lungo e Nuotare)». «ad» davanti alla «A»,
  * come le abilità del bestiario («ad Atletica»). Tutto o niente: un'azione ignota lascia la nota com'è.
  */
@@ -756,7 +757,7 @@ function skillNoteIt(rest: string): string {
     });
 }
 
-/** Parentesi del nome di una Conoscenza («Lore (any one subcategory)», «Dwelling Lore (applies only to…)»): tabella B1. */
+/** Parentesi del nome di una Sapienza («Lore (any one subcategory)», «Dwelling Lore (applies only to…)»): tabella B1. */
 function loreWithNoteIt(name: string): string | undefined {
     const m = /^(.*\bLore)\s*\((.+)\)$/i.exec(name);
     const note = m ? LORE_NOTES_IT[phraseKey(m[2])] : undefined;
@@ -764,7 +765,7 @@ function loreWithNoteIt(name: string): string | undefined {
     return note && lore ? `${lore} (${note})` : undefined;
 }
 
-/** Abilita': «Acrobatics +14, Arcana Lore +5» -> «Acrobazia +14, Conoscenza (Arcana) +5». Le varianti tra parentesi restano, salvo «(+4 to Climb or Swim)». */
+/** Abilita': «Acrobatics +14, Arcana Lore +5» -> «Acrobazia +14, Sapienza (Arcana) +5». Le varianti tra parentesi restano, salvo «(+4 to Climb or Swim)». */
 export function monsterSkillsTextIt(skillsText: string): string {
     if (!skillsText) return skillsText;
     return splitTopLevel(skillsText, /,\s*/).map(raw => {

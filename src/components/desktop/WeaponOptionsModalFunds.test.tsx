@@ -17,7 +17,7 @@ import { WeaponOptionsModal } from './WeaponOptionsModal';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 afterEach(() => { vi.unstubAllGlobals(); });
 
-/** Sceglie la Runa Potenza +1 (35 mo) su una spada lunga senza rune e legge «Compra» */
+/** Sceglie la Runa di Potenziamento +1 (35 mo) su una spada lunga senza rune e legge «Compra» */
 const buyAfterPotency = async (language: 'en' | 'it', currency: Character['currency']) => {
     vi.stubGlobal('localStorage', { getItem: () => language, setItem: () => undefined });
     const weapon = getWeapons().find(w => w.name === 'Longsword')!;

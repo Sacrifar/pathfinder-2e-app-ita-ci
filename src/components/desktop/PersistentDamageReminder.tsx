@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useDiceRoller } from '../../hooks/useDiceRoller';
@@ -31,7 +32,7 @@ interface PersistentDamageReminderProps {
 export function PersistentDamageReminder({ name, shownName, monsterId, items, onEnd, onApplyDamage, onDismiss }: PersistentDamageReminderProps) {
     const { t } = useLanguage();
     if (items.length === 0) return null;
-    const heading = t('gm.persistent.title').replace('{name}', shownName ?? name);
+    const heading = formatMessage(t('gm.persistent.title'), { name: shownName ?? name });
     return (
         <section className="gm-persistent-reminder" role="status" aria-label={heading}>
             <header className="gm-persistent-head">

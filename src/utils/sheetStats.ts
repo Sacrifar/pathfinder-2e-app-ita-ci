@@ -1,11 +1,11 @@
 import type { Character } from '../types';
-import { getShieldDisplayStats, isHeldShieldBroken } from './shieldStats';
+import { cannotRaiseHeldShield, getRaisedShieldAcBonus, getShieldDisplayStats } from './shieldStats';
 import { getEquippedShieldEntry } from './equippedDefense';
 import type { TranslatedClass } from '../data';
 import { skills as skillsData } from '../data';
 import type { SkillDisplay } from '../types/skill';
 import { getShields } from '../data/pf2e-loader';
-import { hasSureFooted, hasRaiseHaft, hasGreatShieldMastery } from './guardianSimpleFeats';
+import { hasSureFooted, hasRaiseHaft } from './guardianSimpleFeats';
 import { getStanceAcEffects } from './grantedUnarmedStrikes';
 import { getAnimalSkinAc } from './barbarianFeatEffects';
 import { armorCheckPenaltyForSkill } from './armorPenalties';
@@ -20,6 +20,7 @@ import {
 } from './conditionModifiers';
 import { acItemBonus } from './acItemBonus';
 import type { Buff } from '../types/character';
+import type { ExistingBonuses } from './optionalRollStore';
 import type { ConditionPenalties } from './conditionModifiers';
 import { modifierPool, type BeforeCircumstanceAndStatus } from './modifierPool';
 import {
@@ -27,26 +28,24 @@ import {
     getArmorBaseAcBonus,
     getAcDexCap,
     getACItemBonus,
+    getSaveItemBonus,
     ProficiencyRank,
     calculateProficiencyBonusWithVariant,
     getABPBonuses,
     getAbilityModifier,
 } from './pf2e-math';
-import { hasEclecticSkill } from './bardSkills';
+import { isAgentProficiency, isImprovisation, skillProficiency } from './skillProficiency';
 import { isEffectProficiencyBuff } from './recalcEffects';
 import { getSuppressedAcBonusTypes, isArmorSuppressedByForm } from './acSuppression';
 import { calculateClassDC, normalizeKeyAbilityOptions } from './classProficiency';
-import { computeAbpSkillPotency } from './characterChoices';
-import { getLoreNameIt } from '../data/translations';
+import { getCharacterAbpSkillPotency, getSheetLoreSkills } from './sheetSkillDefinitions';
 import { getInitiativeCheck } from './initiativeSkill';
-import { getEffectiveFeats } from './featSlotUsage';
 import { getAlteredWornArmor } from './armorAlterations';
-import { getShieldAcBonus, getShieldCoverBonus, TAKE_COVER_TOGGLE } from './itemToggleStats';
 
 // Sheet statistics shown by DesktopCharacterLayout (pure; the layout memoizes them).
 
 export function getPerceptionMod(character: Character, conditionPenalties: ConditionPenalties): number {
-    const wisMod = Math.floor((character.abilityScores.wis - 10) / 2);
+    const wisMod = getAbilityModifier(character.abilityScores.wis);
     // Perception rank comes from the class progression (untrained until a class is chosen)
     const perceptionProf = character.perception || 'untrained';
 
@@ -95,7 +94,7 @@ export function getClassDC(character: Character, selectedClass: TranslatedClass 
 
             // Get ability modifier for this class DC
             const dcAbilityScore = character.abilityScores[dc.ability] || 10;
-            const dcMod = Math.floor((dcAbilityScore - 10) / 2);
+            const dcMod = getAbilityModifier(dcAbilityScore);
 
             // Calculate proficiency bonus
             const dcProfRank = dc.proficiency === 'trained' ? ProficiencyRank.Trained :
@@ -148,35 +147,22 @@ export function getArmorCardAcBonus(character: Character, armor: { acBonus: numb
     return (armor.acBonus || 0) + getACItemBonus(character);
 }
 
-/**
- * Elegant Buckler (Swashbuckler feat) is taken and effective. The feat text («When you Raise a Shield to gain a circumstance bonus to AC from a buckler,
- * increase the bonus from +1 to +2») has no choice to make: it always applies to a raised buckler. Foundry's `elegant-buckler` roll option is only the
- * switch of the AdjustModifier rule, so no sheet toggle is needed.
- */
-function hasElegantBucklerOn(character: Character): boolean {
-    return getEffectiveFeats(character).some(f => f.featId === 'elegant-buckler' || f.featId === 'C5tSxOwDILefw4zq');
-}
-
 export { getSuppressedAcBonusTypes };
-
-/**
- * Bonus di circostanza alla CA che lo scudo dà quando è alzato (e integro): quello che `getAC` somma e che pannello Difesa e «Opzioni armatura»
- * scrivono. Comprende l'interruttore dell'oggetto, Mettersi al Riparo (spunta o Great Shield Mastery) e la Fibbia Elegante.
- */
-export function getRaisedShieldAcBonus(character: Character, shield: ReturnType<typeof getShields>[number] | null | undefined): number {
-    let bonus = getShieldAcBonus(character, shield);
-    // Great Shield Mastery (Guardian): continuous Take Cover while the shield is raised; tower-type shields
-    // state their Take Cover bonus in the text ("AC increases to +4 if you are using the Take Cover action")
-    // Without the feat the player confirms the Take Cover action with the "take-cover" toggle of the situational panel
-    if (hasGreatShieldMastery(character) || (character.activeToggles ?? []).includes(TAKE_COVER_TOGGLE)) {
-        bonus = Math.max(bonus, getShieldCoverBonus(character, shield));
-    }
-    // Elegant Buckler: a raised buckler's circumstance bonus goes from +1 to +2
-    return bonus === 1 && /^buckler$/i.test(shield?.name ?? '') && hasElegantBucklerOn(character) ? 2 : bonus;
-}
+export { getRaisedShieldAcBonus };
 
 export function getAC(character: Character, conditionPenalties: ConditionPenalties, options?: BeforeCircumstanceAndStatus): number {
-    if (conditionPenalties.fixedAC !== undefined) return conditionPenalties.fixedAC;
+    return calculateACDetails(character, conditionPenalties, options).ac;
+}
+
+/** The three sheet headers compare ticks with the same sources as the displayed defenses. */
+export function getSheetDefenses(character: Character, penalties: ConditionPenalties) {
+    const { ac, existing } = calculateACDetails(character, penalties);
+    const defenseBonuses: ExistingBonuses = [...existing, { selector: 'all-saves', type: 'item', bonus: getSaveItemBonus(character) }];
+    return { ac, defenseBonuses };
+}
+
+function calculateACDetails(character: Character, conditionPenalties: ConditionPenalties, options?: BeforeCircumstanceAndStatus): { ac: number; existing: ExistingBonuses } {
+    if (conditionPenalties.fixedAC !== undefined) return { ac: conditionPenalties.fixedAC, existing: character.buffs ?? [] };
     const suppressed = getSuppressedAcBonusTypes(character);
     const noItem = suppressed.has('item');
     // Use calculateACWithABP which handles both Automatic Bonus Progression and Proficiency Without Level.
@@ -199,8 +185,8 @@ export function getAC(character: Character, conditionPenalties: ConditionPenalti
     let shieldBonus = 0;
     if (character.shieldState?.raised && character.equippedShield) {
         const shieldData = getShields().find(sh => sh.id === character.equippedShield);
-        // A broken shield (HP <= break threshold) gives no AC bonus
-        if (!isHeldShieldBroken(character)) shieldBonus = getRaisedShieldAcBonus(character, shieldData);
+        // A broken shield (HP <= break threshold) gives no AC bonus; the Thaumaturge's shield implement gives one less
+        if (!cannotRaiseHeldShield(character)) shieldBonus = getRaisedShieldAcBonus(character, shieldData);
     } else if (character.shieldState?.raised && (character.shieldState?.currentHp ?? 0) > 0) {
         shieldBonus = 2;
     }
@@ -241,90 +227,37 @@ export function getAC(character: Character, conditionPenalties: ConditionPenalti
     const armor = isArmorSuppressedByForm(character) ? 0 : getArmorBaseAcBonus(character);
     const natural = noItem ? 0 : Math.max(stance.item, animalSkin?.bonus ?? 0);
     const item = acItemBonus({ armor, potency: armorItemBonus, natural }, acModifiers.filter(isItemUp));
-    return baseAC - armor + item + combineSelectedBuffs(acModifiers.filter(b => !isItemUp(b)), 0, pool.penalty)
+    const ac = baseAC - armor + item + combineSelectedBuffs(acModifiers.filter(b => !isItemUp(b)), 0, pool.penalty)
         + (options?.beforeCircumstanceAndStatus ? 0 : stance.status) - stanceDexLoss - animalSkinDexLoss;
+    return { ac, existing: [...(acBuffs ?? []), { selector: 'ac', type: 'item', bonus: item },
+        { selector: 'ac', type: 'status', bonus: stance.status }] };
 }
 
 // Calculate all skills
 export function calculateSkills(character: Character, conditionPenalties: ConditionPenalties, armorPenaltyInfo: ArmorPenaltyResult): SkillDisplay[] {
-    const abpSkillPotency = computeAbpSkillPotency(character.level || 1, character.abpSkillChoices);
-    // Specific Lore skills (background lore, Additional Lore, Bardic Lore) live in character.skills
-    const loreSkillDefs = (character.skills || [])
-        .filter(s => /\blore$/i.test(s.name) && !skillsData.some(d => d.name.toLowerCase() === s.name.toLowerCase()))
-        .map(s => ({
-            id: s.name.toLowerCase(),
-            name: s.name,
-            nameIt: getLoreNameIt(s.name) ?? s.name,
-            ability: s.ability,
-        }));
-    // Cognitive Mutagen with «Lore» picked: the trained Lore it gives is a row only while its card is on, never saved on the character
-    if ((character.buffs || []).some(b => isEffectProficiencyBuff(b) && b.selector === 'skill-mutagen-lore')) {
-        // `name` is the internal key (selectors, translations); the screen writes `nameIt` / getSkillNameEn
-        const name = 'Mutagen Lore';
-        loreSkillDefs.push({ id: name.toLowerCase(), name, nameIt: getLoreNameIt(name)!, ability: 'int' });
-    }
+    const loreSkillDefs = getSheetLoreSkills(character);
+    const abpSkillPotency = getCharacterAbpSkillPotency(character, loreSkillDefs);
     // Keep the generic Lore label available to choice UIs, but never render it as a skill.
     return [...skillsData.filter(s => s.id !== 'lore'), ...loreSkillDefs].map(skill => {
         // 1. Get Ability Modifier
         const abilityScore = character.abilityScores[skill.ability];
-        const abilityMod = Math.floor((abilityScore - 10) / 2);
+        const abilityMod = getAbilityModifier(abilityScore);
 
         // 2. Get Proficiency
         // Find in character skills or default to untrained
         const charSkill = character.skills.find(s => s.name.toLowerCase() === skill.id.toLowerCase());
         const proficiency = charSkill?.proficiency || 'untrained';
 
-        // 3. Calculate Proficiency Bonus with Variant Rules support
-        const profRank = proficiency === 'trained' ? ProficiencyRank.Trained :
-            proficiency === 'expert' ? ProficiencyRank.Expert :
-                proficiency === 'master' ? ProficiencyRank.Master :
-                    proficiency === 'legendary' ? ProficiencyRank.Legendary :
-                        ProficiencyRank.Untrained;
-
-        let profBonus = calculateProficiencyBonusWithVariant(
-            character.level || 1,
-            profRank,
-            character.variantRules?.proficiencyWithoutLevel
-        );
-
-        // Eclectic Skill: Your proficiency bonus to untrained skill checks is equal to your level
-        // It does not stack with Untrained Improvisation (also a proficiency bonus to untrained skills, never above the level):
-        // the highest applies, so the Improvisation buff is dropped below.
-        const eclecticApplies = hasEclecticSkill(character) && proficiency === 'untrained';
-        if (eclecticApplies) {
-            profBonus = character.level || 1;
-        }
-
-        // 4. Apply buffs from feats (e.g., Untrained Improvisation)
         const skillId = skill.id.toLowerCase();
         const skillSlug = skillId.replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
         const isLore = !skillsData.some(d => d.id.toLowerCase() === skillId);
-        // Proficiency bonuses of the active effects (Theatrical Mutagen: level for untrained skills) are never added to the other
-        // proficiency bonuses to untrained skills (Eclectic Skill, Untrained Improvisation): the highest one applies.
-        const ownProficiencyBuffs = (character.buffs || [])
-            .filter(b => isEffectProficiencyBuff(b) && (b.selector === `skill-${skillId}` || b.selector === `skill-${skillSlug}`));
-        const effectProficiency = Math.max(0, ...ownProficiencyBuffs.map(b => b.bonus));
-        // An effect that makes you trained (Cognitive Mutagen): the shown rank follows, only on this computed row, never on character.skills
-        const shownRank = proficiency === 'untrained' && ownProficiencyBuffs.some(b => b.grantsTrained) ? 'trained' : proficiency;
-        const improvisationBonus = proficiency === 'untrained' && !eclecticApplies
-            ? Math.max(0, ...(character.buffs || []).filter(b => b.source === 'feat:Untrained Improvisation' && b.selector === 'skill-*').map(b => b.bonus))
-            : 0;
-        // The Improvisation buff stays only when it beats the effect (it is added to the untrained 0 below), else the effect replaces it
-        const effectWins = effectProficiency > 0 && effectProficiency >= Math.max(profBonus, improvisationBonus);
-        if (effectWins) profBonus = effectProficiency;
+        const { rank: shownRank, bonus: profBonus, improvisation } = skillProficiency(character, proficiency, skillId, skillSlug);
         const skillBuffs = (character.buffs || []).filter(b => {
-            if (isEffectProficiencyBuff(b)) return false;
-            if (effectWins && b.source === 'feat:Untrained Improvisation') return false;
-            if (eclecticApplies && b.source === 'feat:Untrained Improvisation') return false;
+            if (isEffectProficiencyBuff(b) || isAgentProficiency(b)) return false;
+            if (isImprovisation(b)) return b === improvisation;
             // 'skill-check' (Crown of Intellect...) is every skill check; 'lore-skill-check' only Lore skills
             if (b.selector === 'skill-check') return true;
             if (b.selector === 'lore-skill-check') return isLore;
-            // Check for buffs that apply to this specific skill or all skills
-            // Only Untrained Improvisation's "skill-*" buff is for untrained skills alone; any other "skill-*" buff
-            // (Heroism's Foundry `skill-check`, a custom "all skills" bonus) applies to every skill, trained or not
-            if (b.selector === 'skill-*' && b.source === 'feat:Untrained Improvisation' && proficiency !== 'untrained') {
-                return false;
-            }
             // A specific Lore skill also matches its slug (`skill-warfare-lore` for "Warfare Lore")
             return b.selector === `skill-${skillId}` || b.selector === `skill-${skillSlug}` || b.selector === 'skill-*';
         });
@@ -333,7 +266,7 @@ export function calculateSkills(character: Character, conditionPenalties: Condit
         // status penalty (Frightened, Clumsy...) is in the same status pool as the buffs' (they never add up); untyped stack.
         const itemBonuses = skillBuffs.filter(b => b.type === 'item' && b.bonus > 0).map(b => b.bonus);
         // Automatic Bonus Progression: skill potency (item bonus) from the chosen skills
-        const abpBonus = character.variantRules?.automaticBonusProgression ? abpSkillPotency[skillId] : 0;
+        const abpBonus = abpSkillPotency[skillId] ?? 0;
         if (abpBonus) itemBonuses.push(abpBonus);
         const conditionParts = getSkillPenaltyParts(skill.ability, conditionPenalties);
         const buffTotal = combineSelectedBuffs(skillBuffs, abpBonus || 0, conditionParts);
@@ -347,6 +280,7 @@ export function calculateSkills(character: Character, conditionPenalties: Condit
         return {
             ...skill,
             modifier: totalMod,
+            ...((charSkill?.assuranceRanks ?? 0) > 0 ? { assurance: 10 + profBonus } : {}),
             breakdown: {
                 ability: abilityMod,
                 proficiency: profBonus,

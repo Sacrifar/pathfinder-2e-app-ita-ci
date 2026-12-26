@@ -6,6 +6,7 @@
 import { Character } from '@/types/character';
 import { getEffectiveFeats } from './featSlotUsage';
 import { hasFighterStance } from './fighterStanceSystem';
+import { getAbilityModifier } from './abilityModifier';
 
 // ============================================
 // KI POINT CALCULATIONS
@@ -41,7 +42,7 @@ export function getCurrentKiPoints(character: Character): number {
  * Many ki abilities scale with Wisdom
  */
 export function getKiWisdomModifier(character: Character): number {
-    return Math.floor((character.abilityScores.wis - 10) / 2);
+    return getAbilityModifier(character.abilityScores.wis);
 }
 
 /**

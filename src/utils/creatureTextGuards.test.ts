@@ -71,7 +71,7 @@ describe('creatureTextIssues: i controlli sui testi tradotti', () => {
             '(Aura, Divino, Male) 9 m.', '(Bene, Divino) Effetto.', '(Divino, Malvagia) Effetto.', '(Buona, Divino) Effetto.', '(Caotici, Divino) Effetto.']) {
             expect(creatureTextIssues('x', bad).join(' ')).toContain('tratto di allineamento');
         }
-        for (const good of ['(Divino) La nave d\'ossa non è mossa da una singola mente.', '(Divino, Sacro, Incapacitazione, Luce) Raggio.', '(Empio) Effetto.', 'Una creatura buona morsa dal segugio.', 'Effetto: Manipolare la Fortuna (Buona)', 'Colpisce i bersagli malvagi (o caotici).', 'Conoscenza (Legge) +12', '(Malvagia) Effetto.']) {
+        for (const good of ['(Divino) La nave d\'ossa non è mossa da una singola mente.', '(Divino, Sacro, Incapacitazione, Luce) Raggio.', '(Sacrilego) Effetto.', 'Una creatura buona morsa dal segugio.', 'Effetto: Manipolare la Fortuna (Buona)', 'Colpisce i bersagli malvagi (o caotici).', 'Sapienza (Legge) +12', '(Malvagia) Effetto.']) {
             expect(creatureTextIssues('x', good)).toEqual([]);
         }
     });

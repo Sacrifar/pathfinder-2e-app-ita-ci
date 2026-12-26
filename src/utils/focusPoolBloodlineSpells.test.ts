@@ -45,7 +45,7 @@ describe('F-10: quando la Riserva cresce, il punto nuovo parte disponibile', () 
     it('il punto speso davvero resta speso: 0/1 diventa 1/2 (solo il punto nuovo è disponibile)', () => {
         const spent = withCurrent(sorcerer(6, []), 0);
         const after = recalculateCharacter({ ...spent, feats: [ADVANCED()] });
-        expect(poolOf(after)).toEqual({ current: 1, max: 2 });
+        expect(poolOf(after)).toEqual({ current: 1, max: 2, dormantCurrent: 0, dormantMax: 1 });
     });
 
     it('stesso massimo: un ricalcolo non riempie né svuota la riserva', () => {
@@ -56,7 +56,9 @@ describe('F-10: quando la Riserva cresce, il punto nuovo parte disponibile', () 
     it('terzo punto da 2/2: 3/3; da 1/2: 2/3', () => {
         const feats = [ADVANCED(), GREATER()];
         expect(poolOf(recalculateCharacter({ ...sorcerer(10, [ADVANCED()]), feats }))).toEqual({ current: 3, max: 3 });
-        expect(poolOf(recalculateCharacter({ ...withCurrent(sorcerer(10, [ADVANCED()]), 1), feats }))).toEqual({ current: 2, max: 3 });
+        expect(poolOf(recalculateCharacter({ ...withCurrent(sorcerer(10, [ADVANCED()]), 1), feats }))).toEqual({
+            current: 2, max: 3, dormantCurrent: 1, dormantMax: 2,
+        });
     });
 });
 

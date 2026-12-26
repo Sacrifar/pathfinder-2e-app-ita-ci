@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import { unmountSheet } from './sheetPanelTestUtils';
+import { settleSheetPanels, unmountSheet } from './sheetPanelTestUtils';
 import { getClassIdByName } from '../../data/classMetadata';
 import { getCommanderTactics } from '../../utils/commanderTactics';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
@@ -61,12 +61,15 @@ function Harness({ initial, mobile, onUpdate }: { initial: Character; mobile: bo
 }
 
 async function mount(character: Character, mobile: boolean) {
+    // Queste prove partono dal piano già aperto, come nella scheda classica.
+    if (mobile) localStorage.setItem('pf2e-mobile-ui', 'attuale');
     const onCharacterUpdate = vi.fn();
     await act(async () => {
         root.render(<MemoryRouter><LanguageProvider><DiceRollerProvider>
             <Harness initial={character} mobile={mobile} onUpdate={onCharacterUpdate} />
         </DiceRollerProvider></LanguageProvider></MemoryRouter>);
     });
+    if (mobile) await settleSheetPanels();
     return onCharacterUpdate;
 }
 
@@ -333,6 +336,36 @@ describe('avviso di livello: cambio dall\'esterno durante l\'attesa e smontaggio
             await wait(2000);
             expect(messages).toEqual([]);
         } finally { unsubscribe(); }
+    });
+});
+
+describe('aggiornamento esterno con il Guerriero Leggendario', () => {
+    it.each([
+        ['fighterWeaponGroup', 5, 'sword'],
+        ['fighterWeaponLegend', 13, 'axe'],
+    ] as const)('chiude la scelta %s e non la riapre alla rimozione dell’archetipo', async (kind, level, saved) => {
+        const plain = recalculateCharacter({ ...hero(13), fighterWeaponGroup: 'sword', fighterWeaponLegendGroup: 'axe' });
+        const onUpdate = vi.fn();
+        const show = (character: Character) => act(async () => {
+            root.render(<MemoryRouter><LanguageProvider><DiceRollerProvider>
+                <DesktopCharacterLayout character={character} onCharacterUpdate={onUpdate} onOpenSelection={vi.fn()} />
+            </DiceRollerProvider></LanguageProvider></MemoryRouter>);
+        });
+        const select = () => container.querySelector<HTMLSelectElement>('.selection-modal select.choice-select');
+        const open = async () => {
+            const row = container.querySelector<HTMLElement>(`[data-choice-id="choice-${kind}-${level}-0"]`)!;
+            await act(async () => { row.click(); });
+            await settleSheetPanels();
+            expect(select()?.value).toBe(saved);
+        };
+        await show(plain);
+        await open();
+        await show(recalculateCharacter({ ...plain, fighterWarriorOfLegend: 'piercing' }));
+        expect(select()).toBeNull();
+        await show(plain);
+        expect(select()).toBeNull();
+        await open();
+        expect(onUpdate).not.toHaveBeenCalled();
     });
 });
 

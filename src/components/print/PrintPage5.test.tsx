@@ -87,7 +87,7 @@ describe('PrintSheet: pagina dei compagni', () => {
         const summoner = load('DCP9-evocatore-elementale-fuoco-L5.json');
         const page = companionsPage(render(summoner, 'it'))!;
         expect(page).toContain(`PF ${summoner.hitPoints.max} · CA 21`);
-        expect(page).toContain('Condivide un unico gruppo di PF con l\'Evocatore');
+        expect(page).toContain('Condivide un unico gruppo di PF con il Convocatore');
         expect(page).toMatch(/Pugno \+13\/\+8\/\+3 1d8\+4 contundente \+ 1 fuoco/);
     });
 

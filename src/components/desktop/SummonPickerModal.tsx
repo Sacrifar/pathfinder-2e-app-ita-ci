@@ -11,7 +11,7 @@ import type { Character } from '../../types/character';
 import { foundryCreatureToGMMonster } from '../../utils/foundryCreatureToGMMonster';
 import { localizeTrait } from '../../utils/traitLabel';
 import { visibleCreatureTraits } from '../../utils/monsterDisplay';
-import { getActiveFeats } from '../../utils/featSlotUsage';
+import { getEffectiveFeats } from '../../utils/featSlotUsage';
 import { creatureNameMatches, localizedCreatureName, localizeMonsterForDisplay, sortByShownName } from '../../utils/summonLocalization';
 import {
     SUMMON_ELEMENTS, SUMMON_SPELL_RULES, defaultSummonRank, filterSummonCandidates, getSummonSpellRule, hideBeginnerBoxTwins, maxSummonLevel, summonSpellSlug,
@@ -34,11 +34,11 @@ export interface SummonSpellOption {
 
 /**
  * Fonti non-incantesimo del personaggio (oggetti, Fearsome Familiar) con i soli talenti ATTIVI: con Archetipo Gratuito spento
- * un talento in slot d'archetipo non offre nulla (getActiveFeats).
+ * un talento in slot d'archetipo non offre nulla (getEffectiveFeats).
  */
 export function getActiveExtraSummonSources(character: Pick<Character, 'equipment' | 'feats' | 'level' | 'variantRules'> & Partial<Character>): SummonExtraSource[] {
     // Il personaggio intero: l'armatura indossata serve ai cuori incantati applicati, la classe e gli incantesimi a chi può leggere una pergamena
-    return getExtraSummonSources({ ...character, feats: getActiveFeats(character) });
+    return getExtraSummonSources({ ...character, feats: getEffectiveFeats(character) });
 }
 
 /** Gli incantesimi summon che scelgono una creatura, nell'ordine della tabella delle regole. */

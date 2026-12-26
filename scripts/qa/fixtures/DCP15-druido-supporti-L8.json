@@ -434,7 +434,7 @@
             "name": "Support Benefit: Tearing Tendons",
             "nameIt": "Beneficio di Supporto: Tendini Lacerati",
             "description": "Until the start of your next turn, your Strikes that damage a creature the wolf threatens give the target a -5 ft status penalty to its Speeds for 1 minute (-10 ft on a critical hit).",
-            "descriptionIt": "Fino all'inizio del tuo prossimo turno, i tuoi Colpi che danneggiano una creatura minacciata dal lupo le infliggono una penalità di stato di -1,5 m alle Velocità per 1 minuto (-3 m con un colpo critico).",
+            "descriptionIt": "Fino all'inizio del tuo prossimo turno, i tuoi Colpi che danneggiano una creatura minacciata dal lupo le infliggono una penalità di status di -1,5 m alle Velocità per 1 minuto (-3 m con un colpo critico).",
             "type": "action",
             "actionCost": 1
           }
@@ -565,8 +565,8 @@
     "knownSpells": [],
     "preparedSlots": {},
     "focusPool": {
-      "current": 1,
-      "max": 1
+      "max": 1,
+      "current": 1
     },
     "focusSpells": [
       "Zmh4ynfnCtwKeAYl"

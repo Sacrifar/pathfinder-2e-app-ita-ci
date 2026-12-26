@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import type { QaSpec } from './qaFixtureBuilder';
+import { getEffectiveConditions } from '../conditionModifiers';
 import type { Character } from '../../types/character';
 import { migrateCharacter } from '../../types/character';
 import { getGear, getWeapons } from '../../data/pf2e-loader';
@@ -212,7 +213,7 @@ export const QA_SPECS_O3S2: QaSpec[] = [
         },
     },
     {
-        // 3E2: talento d'archetipo senza la sua Dedizione (avviso) e Conoscenza scelta per nome
+        // 3E2: talento d'archetipo senza la sua Dedizione (avviso) e Sapienza scelta per nome
         file: 'O3S2-ladro-dedizione-mancante-L12', no: 455, name: 'QA3 Ladro Dedizione mancante L12', cls: 'Rogue', level: 12, classKey: 'dex', boosts: ['dex', 'str', 'con', 'wis'],
         feats: [{ feat: 'Minion Guise', level: 12 }, { feat: 'Additional Lore', slot: 'skill', level: 2, choices: ['Warfare'], choiceMap: { lore: 'Warfare' } }],
         note: '3E2: Ladro 12° con Minion Guise senza Vigilante Dedication (avviso) e Additional Lore (Warfare)',
@@ -241,35 +242,35 @@ export const QA_SPECS_O3S2: QaSpec[] = [
             expect(getWeaponDamageParts(c, whip, false, undefined)?.die).toBe(4);
             expect(getWeaponDamageParts(c, whip, false, improvised)?.die).toBe(6);
             expect(getWeaponDamageParts(c, dagger, false, improvised)?.die).toBe(4);
-            // tratti aggiunti: Acqua + Pugnalata alle spalle a una mano, Acqua + Vigorosa a due mani
+            // tratti aggiunti: Acqua + Vile a una mano, Acqua + Impeto a due mani
             expect(getMagusStudyStrikeTraits(whip.traits, c, whip, { hands: 1, improvised: true })).toEqual([...whip.traits, 'water', 'backstabber']);
             expect(getMagusStudyStrikeTraits(whip.traits, c, whip, { hands: 2, improvised: true })).toEqual([...whip.traits, 'water', 'forceful']);
-            expect(['water', 'backstabber', 'forceful'].map(t => localizeTrait(t, 'it', tIt))).toEqual(['Acqua', 'Pugnalata alle spalle', 'Vigorosa']);
+            expect(['water', 'backstabber', 'forceful'].map(t => localizeTrait(t, 'it', tIt))).toEqual(['Acqua', 'Vile', 'Impeto']);
             // senza la spunta nessun tratto in più
             expect(getMagusStudyStrikeTraits(whip.traits, c, whip, { hands: 1 })).toEqual(whip.traits);
         },
     },
     {
-        // 3E4: Mago con la risorsa «Prosciugare l'Oggetto Legato», le bacchette nominate e oggetti con attivazione (Comando, Interagire)
+        // 3E4: Mago con la risorsa «Scaricare Oggetto Legato», le bacchette nominate e oggetti con attivazione (Comando, Interagire)
         file: 'O3S2-mago-risorse-L10', no: 457, name: 'QA3 Mago Risorse L10', cls: 'Wizard', level: 10, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
         items: [
             { name: 'Wand of Smoldering Fireballs (3rd-Rank Spell)', kind: 'gear', equip: true },
             { name: 'Aeon Stone (Azure Briolette)', kind: 'gear', equip: true },
             { name: 'Aluum Charm', kind: 'gear', equip: true },
         ],
-        note: '3E4: Mago 10° con la bacchetta delle Palle di Fuoco Fumanti, Aeon Stone (Azure Briolette) e Aluum Charm addosso; risorsa «Prosciugare l\'Oggetto Legato»',
+        note: '3E4: Mago 10° con la bacchetta delle Palle di Fuoco Fumanti, Aeon Stone (Azure Briolette) e Aluum Charm addosso; risorsa «Scaricare Oggetto Legato»',
         check: c => {
             expect(c.customResources?.filter(r => r.id === 'wizard-drain-bonded-item').map(r => [r.name, r.max, r.current])).toEqual([['Drain Bonded Item', 1, 1]]);
-            expect(getContentNameIt('action', 'Drain Bonded Item')).toBe('Prosciugare l\'Oggetto Legato');
+            expect(getContentNameIt('action', 'Drain Bonded Item')).toBe('Scaricare Oggetto Legato');
             // bacchetta nominata: il suo danno proprio è un tiro (1d6 fuoco persistente) con il nome della bacchetta in italiano
             const wand = c.equipment.find(e => e.name.startsWith('Wand of Smoldering'))!;
             expect(wandOwnRolls(wand.id)).toEqual([{ formula: '1d6', type: 'fire', persistent: true }]);
             // la riga della scheda Incantesimi → Incantesimi innati (derivata dall'inventario a ogni lettura, non salvata): rango 3, un uso al giorno, il tiro proprio della bacchetta
             const entry = getItemGrantedSpellEntries(c).find(e => e.itemName === wand.name)!;
-            expect(entry).toMatchObject({ rank: 3, maxCasts: 1, castsLeft: 1, itemNameIt: 'Bacchetta delle Palle di Fuoco Fumanti (Incantesimo di Rango 3)' });
+            expect(entry).toMatchObject({ rank: 3, maxCasts: 1, castsLeft: 1, itemNameIt: 'Bacchetta delle Palle di Fuoco Fumanti (Incantesimo di Grado 3)' });
             expect(entry.wandRolls).toEqual([{ formula: '1d6', type: 'fire', persistent: true }]);
             expect(namedWandSpell(wand.id)?.rank).toBe(3);
-            expect(getContentNameIt('equipment', wand.name)).toBe('Bacchetta delle Palle di Fuoco Fumanti (Incantesimo di Rango 3)');
+            expect(getContentNameIt('equipment', wand.name)).toBe('Bacchetta delle Palle di Fuoco Fumanti (Incantesimo di Grado 3)');
             // il testo italiano del pulsante («1d6 fuoco persistente») lo compone WandRollButtons.tsx:32 ed e' provato da WandRollButtons.dom.test.tsx: qui non si richiama localizeSpellDamage (guardia spellDamageLocalizeScan)
             // attivazioni: Aeon Stone (Azure Briolette) ha «envision» e «command, interact»; Aluum Charm ha «command»
             const act = collectActiveItemActivations(c, id => getGear().find(g => g.id === id) as never, 'it');
@@ -298,7 +299,7 @@ export const QA_SPECS_O3S2: QaSpec[] = [
             expect(act.cost).toBe('3');
             // tratti dei dati più il tratto della tradizione dell'eidolon (qui primordiale)
             expect(act.traits).toEqual(['concentrate', 'manipulate', 'summoner', 'teleportation', 'primal']);
-            expect(act.traits.map(t => localizeTrait(t, 'it', tIt))).toEqual(['Concentrazione', 'Manipolare', 'Evocatore', 'Teletrasporto', 'Primordiale']);
+            expect(act.traits.map(t => localizeTrait(t, 'it', tIt))).toEqual(['Concentrazione', 'Maneggiare', 'Convocatore', 'Teletrasporto', 'Primevo']);
             expect(act.traits).not.toContain('manifestation');
         },
     },
@@ -334,7 +335,7 @@ export const QA_SPECS_O3S2: QaSpec[] = [
         file: 'O3S2-campione-armamento-L5', no: 461, name: 'QA3 Campione Armamento L5', cls: 'Champion', level: 5, specialization: 'peEXunfbSD8WcMFk',
         items: [{ name: 'Longsword', kind: 'weapon' }],
         patch: () => ({ championData: { blessingSelections: ['blessed-armament'], blessedArmament: { itemId: 'qa-0', rune: 'ghostTouch' } } }) as Partial<Character>,
-        note: 'FA6: Campione 5° con Armamento Benedetto sulla Spada lunga nello zaino (runa Tocco Spettrale)',
+        note: 'FA6: Campione 5° con Armamento Benedetto sulla Spada lunga nello zaino (runa Tocco Fantasma)',
         check: c => {
             expect(getBlessedArmament(c)).toEqual({ itemId: 'qa-0', rune: 'ghostTouch' });
             expect(resolveDesignated(c, 'qa-0')?.name).toBe('Longsword');
@@ -384,15 +385,15 @@ export const QA_SPECS_O3S2: QaSpec[] = [
             // Distorto dalla Furia (scintilla nello Sguardo con il talento impresso): +4 di stato al danno dei Colpi in mischia, voce fissa del danno
             expect(st(sword, c).flat).toEqual([{ name: 'Warped by Rage (Enlarge)', value: 4, bonusType: 'status' }]);
             expect(exemplarFlatNameIt('Warped by Rage (Enlarge)')).toBe('Distorto dalla Furia (Ingrandire)');
-            expect(c.buffs?.some(b => b.name === 'Warped by Rage (Enlarge: Clumsy 1)')).toBe(true);
+            expect(getEffectiveConditions(c)).toContainEqual(expect.objectContaining({ id: 'clumsy', value: 1, source: 'Warped by Rage (Enlarge)' }));
             // epiteto del dominio al 12° livello: spunta sul colpo critico, +1 contundente (1 dado)
-            expect(st(sword, c).optional.map(o => o.sourceIt)).toEqual(['Inquieto come la Marea: danni da schizzo (+1 contundenti)']);
+            expect(st(sword, c).optional.map(o => o.sourceIt)).toEqual(['Inquieto come la Marea: danni da spargimento (+1 contundenti)']);
             // Trascendenza dello Sguardo (scintilla espulsa): niente più Distorto dalla Furia, compare la spunta «Un Momento Senza Fine» (2d6 al 10°-17° livello)
             const after = recalculateCharacter(sparkTranscend(c));
             expect(st(sword, after).flat).toEqual([]);
             expect(st(sword, after).optional.map(o => o.sourceIt)).toEqual([
                 'Un Momento Senza Fine: +2d6 di precisione (prossimo Colpo che va a segno)',
-                'Inquieto come la Marea: danni da schizzo (+1 contundenti)',
+                'Inquieto come la Marea: danni da spargimento (+1 contundenti)',
             ]);
             // Uccelli Accoppiati in Volo: con l'interruttore `rejoin-in-flight` acceso, sulle armi da lancio, un dado dell'arma in più (qui d6 del giavellotto)
             const birds = setSituationToggle(c, 'rejoin-in-flight', true);
@@ -604,7 +605,7 @@ export const QA_SPECS_O3S2: QaSpec[] = [
         file: 'DCP11-druido-alberello-agile-L8', no: 934, name: 'QA Druido Alberello Agile L8', cls: 'Druid', level: 8, classKey: 'wis', boosts: ['wis', 'str', 'dex', 'con'], specialization: 'Leaf Order',
         feats: [{ feat: 'Animal Companion', level: 2 }, { feat: 'Mature Animal Companion (Druid)', level: 4 }, { feat: 'Incredible Companion (Druid)', level: 8 }],
         patch: c => chooseIncredibleAdvancement({ ...c, ...chooseCompanionType(c, 'druid', 'arboreal-sapling') }, 'druid', 'nimble'),
-        note: 'Throw Rock: alberello arboreo agile, Colpo a distanza «Roccia» (da lancio) 2d6 + Forza con incremento 9 m, accanto al Ramo',
+        note: 'Throw Rock: alberello arboreo agile, Colpo a distanza «Roccia» (lancio) 2d6 + Forza con incremento 9 m, accanto al Ramo',
         check: c => {
             const sapling = resolveCompanion(c, 'druid')!;
             expect(sapling.stage).toBe('nimble');

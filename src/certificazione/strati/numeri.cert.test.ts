@@ -7,8 +7,12 @@ import { getClassIdByName } from '../../data/classMetadata';
 import { getDeities } from '../../data/deities';
 import { createEmptyCharacter } from '../../types/character';
 import { prepareCharacterUpdate } from '../../utils/characterUpdate';
-import { readSheet } from '../../utils/__reference__/readSheet';
+import * as comandiTalenti from '../../utils/featActions';
+import * as concessioni from '../../utils/grantOwnership';
+import * as lettura from '../../utils/__reference__/readSheet';
 import * as stampaMagia from '../../utils/printSpells';
+import * as paginaMagica from '../../utils/printSpellPage';
+import type { SpellPageLine } from '../../utils/printSpellPage';
 import { hasSurpriseAttack } from '../../utils/initiativeSkill';
 import type { Copione } from '../banco/azioni';
 import { _resetCharacterStorageForTests, CHARACTERS_STORAGE_KEY } from '../../utils/characterStorage';
@@ -17,13 +21,17 @@ import { copione } from '../banco/azioni';
 import { pianifica } from '../banco/piano';
 import { inventario } from '../banco/inventario';
 import { NonOfferta, Sessione } from '../banco/sessione';
+import { catena } from '../contratti/rimozione';
 import { progresso } from '../progresso';
 import {
     abilitaDivina, bonusEclettico, chiaveMagica, concessioniPerse, conteggioPagina, daScelta, danni, deltaDi,
     gradiAbilita, riservaAbilita, verificaConcesso, verificaConoscenza, verificaDistintivi, verificaPugno,
     richiediLivelli, verificaFormule, slug, applicaDelta, confrontaLivello, confrontaTalenti, parte, Risultato, verificaDelta, voceDi,
+    verificaRepertorioStampato,
 } from './numeri';
-import { confrontaSituazioni } from './situazioni';
+import { righeMagie } from './paginaMagie';
+import { confrontaSituazioni, spuntePerScheda } from './situazioni';
+import * as opzioni from '../../utils/situationalEffects';
 
 let dom: EnvironmentReturn;
 beforeAll(async () => { dom = await builtinEnvironments['happy-dom'].setup(globalThis, {}); });
@@ -191,7 +199,7 @@ it('7 Vendicatore senza posto sostitutivo', () => guasto(1, r => {
     riservaAbilita(['stealth'], ['stealth'], 3, ['arcana', 'society', 'crafting'], r);
 }));
 
-it('8 Conoscenze Bardiche rimangono addestrate', () => guasto(1, r => {
+it('8 Sapienze Bardiche rimangono addestrate', () => guasto(1, r => {
     verificaConoscenza({ occultism: 4, 'bardic-lore': 1 }, 1, r, 'bardic-lore');
 }));
 
@@ -236,8 +244,294 @@ it('togliere la Dedizione dell’Evocatore sposta l’aumento di classe da Caris
     const r = new Risultato();
     confrontaTalenti(c, azioni, t, atteso, r, inv);
     expect(r.talenti).toContain('summoner-dedication');
-    expect(readSheet(c).spell).toMatchObject({ ability: 'cha', attack: 6, dc: 16 });
+    expect(lettura.readSheet(c).spell).toMatchObject({ ability: 'cha', attack: 6, dc: 16 });
     expect(r.scarti()).toEqual([]);
+});
+
+it('misura Twin Feint anche con Natural Ambition ancora sulla scheda', () => {
+    const { c, azioni, t, atteso, inv } = esempio('Rogue', 'Thief', { level: 1, feats: [
+        { featId: 'natural-ambition', level: 1, source: 'ancestry', slotType: 'ancestry', choiceMap: { naturalAmbition: 'twin-feint' } },
+        { featId: 'twin-feint', level: 1, source: 'bonus', slotType: 'ancestry', grantedBy: 'natural-ambition' },
+    ] });
+    const r = new Risultato();
+    const confronti = vi.spyOn(r, 'verifica');
+    confrontaTalenti(c, azioni, t, atteso, r, inv);
+    expect(r.scarti()).toEqual([]);
+    expect(r.talenti).toEqual(['twin-feint']);
+    expect(confronti).toHaveBeenCalledWith('talento/twin-feint@1/1/maxHP', c.hitPoints.max, c.hitPoints.max);
+});
+
+it('misura Twin Feint preso a mano anche se Natural Ambition lo ridà dopo Rimuovi', () => {
+    const { c, azioni, t, atteso, inv } = esempio('Rogue', 'Thief', { level: 1, feats: [
+        { featId: 'natural-ambition', level: 1, source: 'ancestry', slotType: 'ancestry', choiceMap: { naturalAmbition: 'twin-feint' } },
+        { featId: getFeatById('twin-feint')!.rawId!, level: 1, source: 'class', slotType: 'class' },
+    ] });
+    const r = new Risultato();
+    const rimuovi = vi.spyOn(comandiTalenti, 'removeFeat');
+    const confronti = vi.spyOn(r, 'verifica');
+    try {
+        confrontaTalenti(c, azioni, t, atteso, r, inv);
+        expect(rimuovi).toHaveBeenCalledTimes(1);
+        expect(rimuovi.mock.results[0].value?.feats).toContainEqual(expect.objectContaining({ grantedBy: 'natural-ambition' }));
+        expect(r.scarti()).toEqual([]);
+        expect(r.talenti).toEqual(['twin-feint']);
+        expect(confronti).toHaveBeenCalledWith('talento/twin-feint@1/1/maxHP', c.hitPoints.max, c.hitPoints.max);
+    } finally { rimuovi.mockRestore(); }
+});
+
+it('non nasconde un Rimuovi rifiutato o che toglie una copia di troppo', () => {
+    const { c, azioni, t, atteso, inv } = esempio('Rogue', 'Thief', { level: 1, feats: [
+        { featId: 'twin-feint', level: 1, source: 'class', slotType: 'class' },
+        { featId: 'twin-feint', level: 2, source: 'class', slotType: 'class' },
+    ] });
+    const rimuovi = vi.spyOn(comandiTalenti, 'removeFeat');
+    try {
+        for (const esito of [null, { ...c, feats: [] }]) {
+            rimuovi.mockReturnValueOnce(esito);
+            const r = new Risultato();
+            confrontaTalenti(c, azioni, t, atteso, r, inv);
+            expect(r.scarti()).toEqual(['talento/twin-feint@1/0/copie (1 → ' + (esito ? 0 : null) + ')']);
+            expect(r.talenti).toEqual([]);
+        }
+    } finally { rimuovi.mockRestore(); }
+});
+
+it('non nasconde un Rimuovi che lascia sulla scheda la copia scelta o che la rimpiazza con un’altra a mano', () => {
+    const { c, azioni, t, atteso, inv } = esempio('Rogue', 'Thief', { level: 1, feats: [
+        { featId: 'natural-ambition', level: 1, source: 'ancestry', slotType: 'ancestry', choiceMap: { naturalAmbition: 'twin-feint' } },
+        { featId: 'twin-feint', level: 1, source: 'class', slotType: 'class' },
+        { featId: 'twin-feint', level: 2, source: 'class', slotType: 'class' },
+    ] });
+    const [fonte, scelta, altra] = c.feats;
+    const ridata: CharacterFeat = { featId: 'twin-feint', level: 1, source: 'bonus', slotType: 'ancestry', grantedBy: 'natural-ambition' };
+    const aMano: CharacterFeat = { ...scelta, level: 3 };
+    const rimuovi = vi.spyOn(comandiTalenti, 'removeFeat');
+    try {
+        for (const [caso, esito, copie] of [
+            ['la stessa scheda', c, '1 → 2'],
+            ['una scheda nuova con le stesse voci', { ...c, feats: c.feats.map(f => ({ ...f })) }, '1 → 2'],
+            ['tolta la copia sbagliata, che la fonte ridà', { ...c, feats: [fonte, scelta, ridata] }, '1 → 2'],
+            ['la copia scelta resta e la fonte ne dà un’altra', { ...c, feats: [...c.feats, ridata] }, '1 → 3'],
+            ['la copia scelta torna a mano', { ...c, feats: [fonte, altra, aMano] }, '1 → 2'],
+            ['la fonte ne ridà due', { ...c, feats: [fonte, altra, ridata, { ...ridata }] }, '1 → 3'],
+        ] as const) {
+            rimuovi.mockReturnValueOnce(esito as Character);
+            const r = new Risultato();
+            confrontaTalenti(c, azioni, t, atteso, r, inv);
+            expect.soft(r.scarti(), caso).toEqual(['talento/twin-feint@1/1/copie (' + copie + ')']);
+            expect.soft(r.talenti, caso).toEqual([]);
+        }
+        // La copia scelta è sparita e la sola rimasta in più è della fonte: qui si isola
+        rimuovi.mockReturnValueOnce({ ...c, feats: [fonte, altra, ridata] });
+        const r = new Risultato();
+        confrontaTalenti(c, azioni, t, atteso, r, inv);
+        expect(r.scarti()).toEqual([]);
+        expect(r.talenti).toEqual(['twin-feint']);
+    } finally { rimuovi.mockRestore(); }
+});
+
+it('non scusa un Rimuovi che ridà la voce senza la sua fonte, nel posto sbagliato o con un altro danno alla scheda', () => {
+    const { c, azioni, t, atteso, inv } = esempio('Rogue', 'Thief', { level: 1, feats: [
+        { featId: 'natural-ambition', level: 1, source: 'ancestry', slotType: 'ancestry', choiceMap: { naturalAmbition: 'twin-feint' } },
+        { featId: 'twin-feint', level: 1, source: 'class', slotType: 'class' },
+        { featId: 'toughness', level: 1, source: 'general', slotType: 'general' },
+    ] });
+    const [fonte, , altro] = c.feats;
+    const ridata: CharacterFeat = { featId: 'twin-feint', level: 1, source: 'bonus', slotType: 'ancestry', grantedBy: 'natural-ambition' };
+    const rimuovi = vi.spyOn(comandiTalenti, 'removeFeat');
+    const misurato = (esito: Partial<Character>) => {
+        rimuovi.mockReturnValueOnce({ ...c, ...esito });
+        const r = new Risultato();
+        confrontaTalenti(c, azioni, t, atteso, r, inv);
+        return { scarti: r.scarti().filter(x => x.startsWith('talento/twin-feint@')), talenti: r.talenti.filter(x => x === 'twin-feint') };
+    };
+    try {
+        for (const [caso, esito] of [
+            ['la fonte sparisce e la voce resta orfana', { feats: [ridata, altro] }],
+            ['la fonte non esiste', { feats: [fonte, altro, { ...ridata, grantedBy: 'non-esiste' }] }],
+            ['un bonus senza fonte', { feats: [fonte, altro, { ...ridata, grantedBy: undefined }] }],
+            ['ridata al 20°', { feats: [fonte, altro, { ...ridata, level: 20 }] }],
+            ['sparisce anche Robustezza', { feats: [fonte, ridata] }],
+            ['il PG passa al 3°', { feats: [fonte, altro, ridata], level: 3 }],
+            ['la fonte è sulla scheda ma non dà quella voce', { feats: [fonte, altro, { ...ridata, slotType: 'general', grantedBy: 'toughness' }] }],
+            ['ridata in un posto di classe', { feats: [fonte, altro, { ...ridata, slotType: 'class' }] }],
+            ['cambia la risposta della fonte', { feats: [{ ...fonte, choiceMap: { naturalAmbition: 'nimble-dodge' } }, altro, ridata] }],
+            ['ridata con una risposta mai data', { feats: [fonte, altro, { ...ridata, choices: ['x'] }] }],
+            ['compare un figlio mai avuto', { feats: [fonte, altro, ridata, { ...ridata, featId: 'nimble-dodge', grantedBy: 'twin-feint' }] }],
+            ['cambiano i punti ferita correnti', { feats: [fonte, altro, ridata], hitPoints: { ...c.hitPoints, current: c.hitPoints.current - 1 } }],
+            ['cambia il nome del PG', { feats: [fonte, altro, ridata], name: 'un altro' }],
+        ] as Array<[string, Partial<Character>]>) {
+            expect.soft(misurato(esito), caso).toEqual({ scarti: ['talento/twin-feint@1/1/copie (0 → 1)'], talenti: [] });
+        }
+        // Senza la voce ridata il ramo non serve: il danno si vede nei numeri
+        expect(misurato({ feats: [fonte] }).scarti).toEqual([expect.stringMatching(/^talento\/twin-feint@1\/1\/maxHP /)]);
+        // L'ordine delle voci non conta
+        expect(misurato({ feats: [ridata, altro, fonte] })).toEqual({ scarti: [], talenti: ['twin-feint'] });
+    } finally { rimuovi.mockRestore(); }
+});
+
+it('tolta la copia a mano, non scusa un Rimuovi che perde, sposta o cambia la figlia della copia concessa accanto', () => {
+    const fonte = "advanced-muse's-whispers";
+    const voce = "enigma's-knowledge";
+    const vero = comandiTalenti.removeFeat;
+    const rimuovi = vi.spyOn(comandiTalenti, 'removeFeat');
+    const figlia = (f: CharacterFeat) => f.featId === 'automatic-knowledge' && !!f.grantedBy;
+    const cambia = (dati: Partial<CharacterFeat>) => (f: CharacterFeat) => figlia(f) ? { ...f, ...dati } : f;
+    // Oggi l'app non chiede l'abilità di Automatic Knowledge: la risposta è finta, e in `choices` varrebbe come addestramento
+    const risposta = { choiceMap: { skill: 'arcana' } };
+    const altra: CharacterFeat = { featId: 'automatic-knowledge', level: 6, source: 'class', slotType: 'skill', choiceMap: { skill: 'nature' } };
+    const rosso = ['altra copia intatta (true → false)'];
+    try {
+        for (const [caso, data, guasta, scarti, altre = []] of [
+            ['senza risposta', {}, f => f, []],
+            ['intatta', risposta, f => f, []],
+            ['intatta, con un’altra copia a mano', risposta, f => f, [], [altra]],
+            ['persa', risposta, f => figlia(f) ? [] : f, rosso],
+            ['persa, con un’altra copia a mano', risposta, f => figlia(f) ? [] : f, rosso, [altra]],
+            ['spostata', risposta, cambia({ level: 1 }), rosso],
+            ['senza più la risposta', risposta, cambia({ choiceMap: {} }), rosso],
+            ['nel posto della copia tolta', risposta, cambia({ slotType: 'general' }), rosso],
+            ['col segno Custom', risposta, cambia({ customSlot: true }), rosso],
+            ['con una casella inventata', risposta, cambia({ planChoiceId: 'x' }), rosso],
+            ['passata a un’altra fonte', risposta, cambia({ grantedBy: 'bard-dedication' }), rosso],
+        ] as Array<[string, Partial<CharacterFeat>, (f: CharacterFeat) => CharacterFeat | CharacterFeat[], string[], CharacterFeat[]?]>) {
+            const { c, azioni, t, atteso, inv } = esempio('Rogue', 'Thief', { level: 12, feats: [
+                { featId: 'bard-dedication', level: 2, source: 'class', slotType: 'class', choiceMap: { dedicationMuse: 'enigma' } },
+                { featId: fonte, level: 12, source: 'class', slotType: 'class', choiceMap: { advancedMusesWhispers: voce } },
+                { featId: voce, level: 12, source: 'general', slotType: 'general' },
+                { featId: 'automatic-knowledge', level: 12, source: 'bonus', slotType: 'general', grantedBy: voce, ...data },
+                ...altre,
+            ] });
+            // La voce che concede talenti sta sulla scheda due volte: presa a mano e data dalla fonte, ciascuna con la sua figlia
+            expect(c.feats.filter(f => f.featId === voce).map(f => f.grantedBy), caso).toEqual([undefined, fonte]);
+            rimuovi.mockImplementation((...x) => {
+                const esito = vero(...x)!;
+                expect(esito.feats.filter(f => f.featId === voce || figlia(f)).map(f => f.grantedBy), caso).toEqual([fonte, voce]);
+                return { ...esito, feats: esito.feats.flatMap(guasta) };
+            });
+            const r = new Risultato();
+            confrontaTalenti(c, azioni, t, atteso, r, inv);
+            expect.soft(r.scarti().map(x => x.split('/').pop()), caso).toEqual(scarti);
+            expect.soft(r.talenti.filter(x => atteso.talenti.get(x)?.id === getFeatById(voce)!.rawId), caso).toHaveLength(2);
+        }
+    } finally { rimuovi.mockRestore(); }
+});
+
+it('tolta la copia a mano, vede l’errore dell’app nel raccogliere le figlie di una copia', () => {
+    const fonte = "advanced-muse's-whispers";
+    const voce = "enigma's-knowledge";
+    const { c: nata, azioni, t, atteso, inv } = esempio('Rogue', 'Thief', { level: 12, feats: [
+        { featId: 'bard-dedication', level: 2, source: 'class', slotType: 'class', choiceMap: { dedicationMuse: 'enigma' } },
+        { featId: fonte, level: 12, source: 'class', slotType: 'class', choiceMap: { advancedMusesWhispers: voce } },
+        { featId: voce, level: 12, source: 'general', slotType: 'general' },
+        { featId: 'automatic-knowledge', level: 12, source: 'bonus', slotType: 'general', grantedBy: voce },
+    ] });
+    // Ogni copia ha la sua Automatic Knowledge, con una risposta diversa
+    const suaFiglia = (c: Character, f: CharacterFeat) => f.featId === 'automatic-knowledge' && (catena(c, f)[1].grantedBy ? 'nature' : 'arcana');
+    const c = prepareCharacterUpdate({ ...nata, feats: nata.feats.map(f => {
+        const skill = suaFiglia(nata, f);
+        return skill ? { ...f, choiceMap: { skill } } : f;
+    }) });
+    expect(c.feats.filter(f => f.featId === 'automatic-knowledge').map(f => [suaFiglia(c, f), f.choiceMap?.skill]).sort())
+        .toEqual([['arcana', 'arcana'], ['nature', 'nature']]);
+
+    const { collectGrantedFeats } = concessioni;
+    type Raccolta = (feats: CharacterFeat[], radici: CharacterFeat[]) => CharacterFeat[];
+    const figlie = (feats: CharacterFeat[]) => feats.filter(f => f.featId === 'automatic-knowledge');
+    for (const [caso, raccolta, scarti] of [
+        ['sana', collectGrantedFeats, []],
+        ['nessuna figlia', () => [], ['altra copia intatta (true → false)']],
+        ['le figlie di tutte le copie', figlie, ['altra copia intatta (true → false)']],
+        ['la figlia dell’altra copia', (feats, radici) => figlie(feats).filter(f => !collectGrantedFeats(feats, radici).includes(f)),
+            ['altra copia intatta (true → false)']],
+    ] as Array<[string, Raccolta, string[]]>) {
+        // Dentro il modulo dell'app una spia non arriva: si rifà il piano di Rimuovi con la raccolta guasta, la stessa che vedono gli altri.
+        // Qui nessuna voce ha un'altra fonte da cui tornare; il caso «sana» dice che il piano rifatto è quello vero.
+        const raccogli = vi.spyOn(concessioni, 'collectGrantedFeats').mockImplementation(raccolta);
+        const piano = vi.spyOn(concessioni, 'planGrantedFeatRemoval').mockImplementation((pg, radici) => {
+            const removed = raccolta(pg.feats, radici);
+            return { feats: pg.feats.filter(f => !radici.includes(f) && !removed.includes(f)), removed, restored: new Map() };
+        });
+        try {
+            const r = new Risultato();
+            confrontaTalenti(c, azioni, t, atteso, r, inv);
+            expect(piano, caso).toHaveBeenCalled();
+            expect.soft(r.scarti().map(x => x.split('/').pop()), caso).toEqual(scarti);
+            expect.soft(r.talenti.filter(x => atteso.talenti.get(x)?.id === getFeatById(voce)!.rawId), caso).toHaveLength(2);
+        } finally {
+            piano.mockRestore();
+            raccogli.mockRestore();
+        }
+    }
+});
+
+it('misura la copia a mano ridata da una fonte in tutti i casi leciti', () => {
+    const naturale: CharacterFeat = { featId: 'natural-ambition', level: 1, source: 'ancestry', slotType: 'ancestry', choiceMap: { naturalAmbition: 'twin-feint' } };
+    const base = (level: number, risposta = 'twin-feint'): CharacterFeat =>
+        ({ featId: 'basic-trickery', level, source: 'class', slotType: 'class', choiceMap: { basicTrickery: risposta } });
+    const aMano = (featId: string, level: number, extra: Partial<CharacterFeat> = {}): CharacterFeat =>
+        ({ featId, level, source: 'class', slotType: 'class', ...extra });
+    const concessa = (featId: string, level: number, grantedBy: string, extra: Partial<CharacterFeat> = {}): CharacterFeat =>
+        ({ featId, level, source: 'bonus', slotType: 'class', grantedBy, ...extra });
+    // Quante volte Rimuovi ridà la voce: nei ripetibili e con una concessa già scritta il conto scende da sé
+    for (const [caso, level, nome, ridate, feats, dati] of [
+        ['due fonti', 4, 'twin-feint', 1, [naturale, base(2), aMano('twin-feint', 4)]],
+        ['fonte sopra il livello', 1, 'twin-feint', 1, [aMano('twin-feint', 1), base(4)]],
+        ['posto Custom', 1, 'twin-feint', 1, [naturale, aMano('twin-feint', 1, { customSlot: true })],
+            { extraFeatSlots: [{ id: 'x', type: 'class', level: 1 }] }],
+        ['Dedizione con Multitalented', 9, 'cleric-dedication', 1, [
+            { featId: 'multitalented', level: 9, source: 'ancestry', slotType: 'ancestry', choiceMap: { multitalented: 'cleric-dedication' } },
+            aMano('cleric-dedication', 9)]],
+        // Chi concede talenti ha già accanto la copia della fonte, con le sue figlie
+        ['con le sue figlie', 12, "enigma's-knowledge", 0, [
+            aMano('bard-dedication', 2, { choiceMap: { dedicationMuse: 'enigma' } }),
+            aMano("advanced-muse's-whispers", 12, { choiceMap: { advancedMusesWhispers: "enigma's-knowledge" } }),
+            aMano("enigma's-knowledge", 12, { slotType: 'general' }),
+            concessa('automatic-knowledge', 12, "enigma's-knowledge", { slotType: 'general' })]],
+        ['con una concessa sotto', 4, 'twin-feint', 0, [naturale, concessa('twin-feint', 1, 'natural-ambition', { slotType: 'ancestry' }), aMano('twin-feint', 4)]],
+        ['ripetibile', 4, 'multifarious-muse', 0, [
+            aMano('bard-dedication', 2, { choiceMap: { dedicationMuse: 'enigma' } }),
+            aMano("basic-muse's-whispers", 4, { choiceMap: { basicMusesWhispers: 'multifarious-muse' } }),
+            concessa('multifarious-muse', 4, "basic-muse's-whispers", { choiceMap: { muse: 'maestro', feat: 'lingering-composition' } }),
+            concessa('lingering-composition', 4, 'multifarious-muse'),
+            aMano('multifarious-muse', 4, { slotType: 'general', choiceMap: { muse: 'warrior', feat: 'martial-performance' } }),
+            concessa('martial-performance', 4, 'multifarious-muse', { slotType: 'general' })]],
+    ] as Array<[string, number, string, number, CharacterFeat[], Partial<Character>?]>) {
+        const { c, azioni, t, atteso, inv } = esempio('Rogue', 'Thief', { level, feats, ...dati });
+        const id = getFeatById(nome)!.id;
+        const copie = (pg: Character) => pg.feats.filter(f => getFeatById(f.featId)?.id === id);
+        const rimuovi = vi.spyOn(comandiTalenti, 'removeFeat');
+        try {
+            const r = new Risultato();
+            confrontaTalenti(c, azioni, t, atteso, r, inv);
+            const esiti = rimuovi.mock.calls.flatMap(([, posto, featId], i) => getFeatById(featId)?.id === id && !c.feats[posto.entryIndex!].grantedBy
+                ? copie(rimuovi.mock.results[i].value).length === copie(c).length : []);
+            expect.soft(esiti, caso).toEqual([ridate === 1]);
+            expect.soft(r.scarti(), caso).toEqual([]);
+            expect.soft(r.talenti.filter(x => atteso.talenti.get(x)?.id === getFeatById(nome)!.rawId), caso)
+                .toHaveLength(copie(c).filter(f => f.level === level).length);
+        } finally { rimuovi.mockRestore(); }
+    }
+});
+
+it('isolando Multifarious Muse concesso da Basic Muse’s Whispers esclude anche Lingering Composition', () => {
+    const fonte = "basic-muse's-whispers";
+    const { c, azioni, t, atteso, inv } = esempio('Rogue', 'Thief', { level: 4, feats: [
+        { featId: 'bard-dedication', level: 2, source: 'class', slotType: 'class', choiceMap: { dedicationMuse: 'enigma' } },
+        { featId: fonte, level: 4, source: 'class', slotType: 'class', choiceMap: { basicMusesWhispers: 'multifarious-muse' } },
+        { featId: getFeatById('multifarious-muse')!.rawId!, level: 4, source: 'bonus', grantedBy: fonte, choiceMap: { muse: 'maestro', feat: 'lingering-composition' } },
+        { featId: 'lingering-composition', level: 4, source: 'bonus', grantedBy: 'multifarious-muse' },
+    ] });
+    const r = new Risultato();
+    const leggi = vi.spyOn(lettura, 'readSheet');
+    try {
+        confrontaTalenti(c, azioni, t, atteso, r, inv);
+        expect(r.talenti).toContain('multifarious-muse');
+        expect(leggi.mock.calls.map(([pg]) => pg.feats.map(f => f.featId))).toContainEqual(['bard-dedication', fonte]);
+        expect(c.feats).toHaveLength(4);
+        expect(c.spellcasting?.focusPool?.max).toBe(1);
+        expect(r.scarti()).toEqual([]);
+    } finally { leggi.mockRestore(); }
 });
 
 it('nuovo 2 togliere Eclectic Skill lascia il bonus di Untrained Improvisation', () => {
@@ -408,6 +702,52 @@ it('23 conteggi errati sulla quarta pagina', () => guasto(2, r => {
     conteggioPagina(r, 'repertorio', 3, '3/4');
 }));
 
+it('con tutto il repertorio distintivo ogni incantesimo è stampato, per esteso o una volta sola con la nota', () => {
+    const repertorio = [{ nome: 'Fear', rango: 1 }, { nome: 'Heroism', rango: 3 }];
+    const gradi = [1, 2, 3];
+    const magia = (name: string) => ({ kind: 'spell', name, signature: true }) as SpellPageLine;
+    const grado = (rank: number, ...nomi: string[]) => [{ kind: 'rank', rank } as SpellPageLine, ...nomi.map(magia)];
+    const voce = { kind: 'entry', entryKind: 'class' } as SpellPageLine;
+    const nota: SpellPageLine = { kind: 'all-signature' };
+    const focus: SpellPageLine[] = [{ kind: 'heading', id: 'focus' }, magia('Counter Performance')];
+    const estesa = [voce, ...grado(1, 'Fear'), ...grado(2, 'Fear'), ...grado(3, 'Fear', 'Heroism'), ...focus];
+    const compatta = [voce, nota, ...grado(1, 'Fear'), ...grado(2), ...grado(3, 'Heroism'), ...focus];
+    const prova = (righe: SpellPageLine[], tutto = true) => (r: Risultato) => verificaRepertorioStampato(tutto, repertorio, gradi, righe, r, 'repertorio');
+    guasto(0, prova(estesa));
+    guasto(0, prova(compatta));
+    guasto(0, prova(estesa, false));
+    // Tolto dal suo grado, spostato, ripetuto malgrado la nota, nota persa, nota senza Supremo Eclettismo
+    guasto(1, prova([voce, nota, ...grado(1), ...grado(3, 'Heroism')]));
+    guasto(2, prova([voce, nota, ...grado(2, 'Fear'), ...grado(3, 'Heroism')]));
+    guasto(1, prova([voce, nota, ...estesa.slice(1)]));
+    guasto(1, prova(compatta.filter(x => x !== nota)));
+    guasto(1, prova(compatta, false));
+});
+
+it('i numeri della quarta pagina si leggono da tutte le facciate', () => {
+    const { misura } = esempio('Bard', 'Polymath', {
+        classSpecializationId: 'muse_polymath', level: 20, feats: [{ featId: 'ultimate-polymath', source: 'class', level: 20 }],
+    });
+    const rossi = () => { const r = new Risultato(); misura(r); return r.rossi; };
+    const intera = rossi();
+    const vera = paginaMagica.buildPrintPage4;
+    const una = (righe: SpellPageLine[]) => ({ columns: [righe, []], hidden: 0 }) as paginaMagica.SpellColumns;
+    let persa = false;
+    const spia = vi.spyOn(paginaMagica, 'buildPrintPage4').mockImplementation((c, lingua) => {
+        const p = vera(c, lingua)!;
+        const righe = righeMagie(p);
+        const decimo = righe.findIndex(x => x.kind === 'rank' && x.rank === 10);
+        expect(decimo).toBeGreaterThan(0);
+        return { ...p, columns: una(righe.slice(0, decimo)), additionalPages: persa ? [] : [una(righe.slice(decimo))] };
+    });
+    try {
+        expect(rossi()).toEqual(intera);
+        persa = true;
+        const nuovi = rossi().filter(x => !intera.includes(x)).join('\n');
+        for (const voce of ['pagina4/slot/10', 'pagina4/focus', 'pagina4/statistiche']) expect.soft(nuovi).toContain('L20/' + voce + ' (');
+    } finally { spia.mockRestore(); }
+});
+
 function provaRifiuto(dichiarata: boolean) {
     const voce = 'primo L1 [abilità] non offerta: Occultism';
     const classe = 'rogue' as const;
@@ -510,6 +850,9 @@ it('misura tutti i livelli, le copie dei talenti e le situazioni della parte', (
     const senza = new Set(senzaCopione.map(v => v.slug));
     for (const classe of ['rogue', 'bard'] as const) {
         const t = atteso.classi[classe];
+        for (const id of Object.keys(t.situationDeltasByCharacter ?? {})) {
+            if (!tutti.some(x => x.classe === classe && x.pg.id === id)) errori.push('delta senza copione ' + id);
+        }
         const ambito = [
             ...t.choiceLists.eldritchDedications ?? [],
             ...t.subclasses.flatMap(x => [...x.archetypeFeats ?? [], ...x.additionalClassFeats ?? []]),
@@ -557,6 +900,7 @@ it('misura tutti i livelli, le copie dei talenti e le situazioni della parte', (
         expect(prova.rossi.some(x => x.startsWith('L1/PF ('))).toBe(true);
         const fineLivelli = performance.now();
         for (const pg of salvati) confrontaTalenti(pg, azioni, t, atteso, numeri, inv);
+        errori.push(...numeri.nonGiudicate.map(x => pg.id + '/' + x));
         const previste = [...pg.posti, ...pg.concessi].flatMap(x => {
             const v = atteso.talenti.get(slug(x.talento))
                 ?? [...atteso.talenti.values()].find(v => getFeatById(v.id)?.name === x.talento);
@@ -577,7 +921,13 @@ it('misura tutti i livelli, le copie dei talenti e le situazioni della parte', (
         const fineTalenti = performance.now();
         situazioni.richiedi('condizioni/copertura');
         situazioni.richiedi('composizione/disponibile');
-        confrontaSituazioni(sessione.personaggio, t, atteso, situazioni, pg.sottoclasse);
+        const leggi = spuntePerScheda(opzioni.listOptionalRollModifiers);
+        const spia = vi.spyOn(opzioni, 'listOptionalRollModifiers').mockImplementation(leggi);
+        try {
+            confrontaSituazioni(sessione.personaggio, t, atteso, situazioni, pg.sottoclasse, pg.id);
+        } finally {
+            spia.mockRestore();
+        }
         const fine = performance.now();
         numeri.talenti.forEach(v => talenti.add(v));
         const ms = [fineLivelli - inizio, fineTalenti - fineLivelli, fine - fineTalenti].map(Math.round);
@@ -586,7 +936,7 @@ it('misura tutti i livelli, le copie dei talenti e le situazioni della parte', (
             const r = controllo === 'numeri' ? numeri : situazioni;
             const prefisso = pg.id + '/';
             const rilievi = r.scarti();
-            const note = Object.fromEntries(Object.entries(manifestazioni(pg.id, readSheet(sessione.personaggio).ac))
+            const note = Object.fromEntries(Object.entries(manifestazioni(pg.id, lettura.readSheet(sessione.personaggio).ac))
                 .filter(([k]) => k.startsWith('comune/') === (controllo === 'situazioni')));
             const scarti = raggruppaCause(rilievi, note).map(x => Object.hasOwn(note, x) ? x : prefisso + x);
             // Lo schema accetta una sola classe per voce. Una causa comune

@@ -7,6 +7,7 @@
  */
 import type { CreatureIndexEntry } from '../data/creatureIndex';
 import { compareCreatures } from '../services/creatureSearch';
+import { getMaxSlotRank } from './spellRanks';
 import { SUMMON_SPELL_RULES, getSummonRuleForSpell, getSummonSpellRule, summonSpellSlug, type SummonNote, type SummonSpellRule } from './summonSpellTable';
 
 /** Rango dell'incantesimo -> livello massimo della creatura (Player Core p. 360). */
@@ -68,9 +69,7 @@ export function getInnateSummonLaunch(row: {
 
 /** Rango iniziale del selettore aperto dal pannello Pet: il rango piu' alto con slot del personaggio, ma almeno il minimo dell'incantesimo (max 10). */
 export function defaultSummonRank(character: { spellcasting?: { spellSlots?: Record<number, { max: number } | undefined> } }, slug: string): number {
-    const slots = character.spellcasting?.spellSlots ?? {};
-    const highest = Object.entries(slots).reduce((max, [rank, slot]) => (slot && slot.max > 0 && Number(rank) > max ? Number(rank) : max), 0);
-    return Math.min(10, Math.max(getSummonSpellRule(slug)?.minRank ?? 1, highest));
+    return Math.min(10, Math.max(getSummonSpellRule(slug)?.minRank ?? 1, getMaxSlotRank(character)));
 }
 
 export interface SummonFilterOptions {

@@ -134,9 +134,9 @@ describe('fix-giro-o3-g2: un prerequisito con «and» che la scheda non sa verif
         // inglese invariato
         expect(localizePrerequisiteList(warnings, 'en')).toBe(warnings!.join('; '));
     });
-    it('un nome proprio resta maiuscolo (Discordant Voice: «Inno Coraggioso»)', () => {
+    it('un nome proprio resta maiuscolo (Discordant Voice: «Inno di Coraggio»)', () => {
         context.language = 'it';
         const bard = { ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 18 } as Character;
-        expect(signTitle(render('Discordant Voice', bard))).toBe(`${italian['feats.prereqUnverifiable']}: Inno Coraggioso`);
+        expect(signTitle(render('Discordant Voice', bard))).toBe(`${italian['feats.prereqUnverifiable']}: Inno di Coraggio`);
     });
 });

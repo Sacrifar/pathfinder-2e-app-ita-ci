@@ -11,7 +11,7 @@
 import type { Character } from '../types/character';
 import { getFeatById } from '../data/pf2e-loader';
 import { foundrySlug } from './activeRules';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { localizeSpellDamage } from './spellText';
 
 const BASE_TYPES = ['force', 'spirit', 'vitality', 'void'];
@@ -23,8 +23,8 @@ const ENTWINED_TYPES = new Set(['acid', 'cold', 'electricity', 'fire', 'sonic'])
 
 function monkFeat(character: Character, name: string) {
     const wanted = foundrySlug(name);
-    // getActiveFeats: niente talenti inattivi; il livello lo controlla la riga sotto
-    return getActiveFeats(character).find(f => {
+    // getEffectiveFeats: niente talenti inattivi; il livello lo controlla la riga sotto
+    return getEffectiveFeats(character).find(f => {
         if (f.level > character.level) return false;
         const feat = getFeatById(f.featId);
         return !!feat && foundrySlug(feat.name) === wanted;

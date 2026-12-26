@@ -17,7 +17,7 @@ import { getFeatById } from '../data/pf2e-loader';
  */
 
 import type { Character, CharacterFeat } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /**
  * Ghost archetype data
@@ -33,8 +33,8 @@ export interface GhostData {
  * Check if character has Ghost Dedication feat
  */
 export function hasGhostDedication(character: Character): boolean {
-    // getActiveFeats (non inattivi); il controllo di livello e' quello proprio del file
-    return getActiveFeats(character).some(feat =>
+    // getEffectiveFeats (non inattivi); il controllo di livello e' quello proprio del file
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'ghost-dedication' || getFeatById(feat.featId)?.id === 'ghost-dedication') &&
         feat.level <= character.level
     );
@@ -44,7 +44,7 @@ export function hasGhostDedication(character: Character): boolean {
  * Get the Ghost Dedication feat
  */
 export function getGhostDedication(character: Character): CharacterFeat | undefined {
-    return getActiveFeats(character).find(feat =>
+    return getEffectiveFeats(character).find(feat =>
         (feat.featId === 'ghost-dedication' || getFeatById(feat.featId)?.id === 'ghost-dedication') &&
         feat.level <= character.level
     );
@@ -55,7 +55,7 @@ export function getGhostDedication(character: Character): CharacterFeat | undefi
  * Allows passing through solid objects
  */
 export function hasPassThrough(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'pass-through' || getFeatById(feat.featId)?.id === 'pass-through') &&
         feat.level <= character.level
     );

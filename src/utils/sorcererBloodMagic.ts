@@ -12,7 +12,7 @@ import { getSecondaryExemplar } from './sorcererCrossblood';
 import { ELEMENTAL_FURY_TYPE } from './sorcererPotency';
 import { isLineageBloodMagicChosen, knownBloodlines, sorcererBloodline } from './sorcererBloodMagicEffects';
 
-interface SelfBonus { selectors: string[]; bonus: number; label: string }
+interface SelfBonus { selectors: string[]; bonus: number; label: string; labelIt?: string }
 
 /** Atomo tradotto in `situational.situation.*` (en/it). */
 const COND = 'sorcerer:blood-magic-active';
@@ -29,8 +29,8 @@ const SELF_BONUSES: Record<string, SelfBonus[]> = {
     bloodline_fey: [{ selectors: ['skill-performance'], bonus: 2, label: 'Cloak of Ribbons' }],
     bloodline_genie: [{ selectors: ['skill-deception'], bonus: 1, label: 'Genie Blood Magic' }],
     bloodline_imperial: [
-        { selectors: ['ac'], bonus: 1, label: 'Imperious Defense (CA)' },
-        { selectors: ['all-saves'], bonus: 1, label: 'Imperious Defense (TS)' },
+        { selectors: ['ac'], bonus: 1, label: 'Imperious Defense (AC)', labelIt: 'Difesa Imperiosa (CA)' },
+        { selectors: ['all-saves'], bonus: 1, label: 'Imperious Defense (saves)', labelIt: 'Difesa Imperiosa (TS)' },
     ],
     bloodline_nymph: [{ selectors: ['skill-diplomacy'], bonus: 1, label: 'Nymph Blood Magic' }],
     bloodline_psychopomp: [{ selectors: ['fortitude'], bonus: 2, label: 'Psychopomp Blood Magic' }],
@@ -55,6 +55,8 @@ export function getBloodMagicSelfModifiers(character: Character): OptionalRollMo
     return knownBloodlines(character).filter(id => isLineageBloodMagicChosen(character, id)).flatMap(id => (SELF_BONUSES[id] || []).map(b => ({
         id: `class:blood-magic:${id}:${b.label}`,
         name: `Blood Magic — ${b.label}`,
+        ...(b.labelIt && { nameIt: `Magia del Sangue — ${b.labelIt}` }),
+        ...(id === 'bloodline_imperial' && { exclusiveGroup: 'class:blood-magic:imperial-defense' }),
         bonus: b.bonus,
         bonusType: 'status',
         selectors: b.selectors,

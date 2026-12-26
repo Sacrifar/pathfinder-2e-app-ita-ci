@@ -4,7 +4,7 @@ import type { Character } from '../../../types';
 import { getSpellGrantingItem } from '../../../data';
 import { pickLocalized } from '../../../data/spellGrantingItems';
 import { useLanguage } from '../../../hooks/useLanguage';
-import { nextInvestedAt } from '../../../utils/equipmentRules';
+import { toggleItemInvestment } from '../InvestToggleLogic';
 import { matchesItemKey } from '../../../utils/equipmentInstance';
 import { affixRuleOf } from '../../../utils/spellheartAffix';
 import { SpellheartAffixSelect } from './SpellheartAffixSelect';
@@ -128,16 +128,9 @@ export const SpellGrantingConfig: React.FC<SpellGrantingConfigProps> = ({ charac
                     <p><Icon name="warning" /> {t('gear.requiresInvestment') || 'This item must be invested to grant spells.'}</p>
                     <button
                         onClick={() => {
-                            const newEquipment = equipment.map(item => {
-                                if (matchesItemKey(item, instanceKey)) {
-                                    return { ...item, invested: true, investedAt: nextInvestedAt(equipment) };
-                                }
-                                return item;
-                            });
-                            onCharacterUpdate({
-                                ...character,
-                                equipment: newEquipment,
-                            });
+                            const result = toggleItemInvestment(character, instanceKey);
+                            if (result.status === 'limit') alert(t('gear.investedLimitReachedN').replace('{n}', String(result.limit)));
+                            if (result.status === 'toggled') onCharacterUpdate(result.character);
                         }}
                     >
                         {t('actions.invest') || 'Invest'}

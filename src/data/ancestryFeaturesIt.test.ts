@@ -61,11 +61,11 @@ describe('S25: famiglia Polymath = Polimata (come la musa)', () => {
     });
 
     it('i nomi della famiglia sono coerenti', () => {
-        expect(getContentNameIt('feat', 'Eclectic Polymath')).toBe('Polimata Eclettico');
-        expect(getContentNameIt('feat', 'Esoteric Polymath')).toBe('Polimata Esoterico');
-        expect(getContentNameIt('feat', 'Impossible Polymath')).toBe('Polimata Impossibile');
-        expect(getContentNameIt('feat', 'Ultimate Polymath')).toBe('Polimata Supremo');
-        expect((itDict as Record<string, string>)['esotericPolymath.title']).toBe('Polimata esoterico');
+        expect(getContentNameIt('feat', 'Eclectic Polymath')).toBe('Sapiente Eclettico');
+        expect(getContentNameIt('feat', 'Esoteric Polymath')).toBe('Cultore dell\'Esoterismo');
+        expect(getContentNameIt('feat', 'Impossible Polymath')).toBe('Studioso dell\'Impossibile');
+        expect(getContentNameIt('feat', 'Ultimate Polymath')).toBe('Supremo Eclettismo');
+        expect((itDict as Record<string, string>)['esotericPolymath.title']).toBe('Cultore dell\'Esoterismo');
     });
 
     it('Head Gem, Eyes in Back, Empathic Sense: nomi corretti', () => {

@@ -6,7 +6,10 @@
 import { Icon } from '../common/Icon';
 import { localizeTrait } from '../../utils/traitLabel';
 import { getContentNameIt } from '../../data/translations';
-import { getActiveFeats, getEffectiveFeats } from '../../utils/featSlotUsage';
+import { getActiveFeats } from '../../utils/featSlotUsage';
+import { getFeatById } from '../../data';
+import { foundrySlug } from '../../utils/foundrySlug';
+import { hasFighterStance } from '../../utils/fighterStanceSystem';
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import '../../styles/guardian-modal.css';
@@ -15,7 +18,10 @@ import { Character } from '../../types/character';
 import {
     TAUNT_TRANSLATIONS,
     hasBodyguardFeat,
-    hasGroupTauntFeat,
+    getMaxTaunts,
+    getTauntPenalty,
+    isCreatureTaunted,
+    oldestOtherTaunt,
     addTaunt,
     removeTaunt,
     clearAllTaunts,
@@ -74,7 +80,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
             isGuardian: isGuardian(character),
             level: character.level,
             hasBodyguard: hasBodyguardFeat(character),
-            hasGroupTaunt: hasGroupTauntFeat(character),
+            maxTaunts: getMaxTaunts(character),
             hasShieldSalvation: hasShieldSalvationFeat(character),
         };
     }, [character]);
@@ -83,12 +89,18 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
     const tauntState = useMemo(() => {
         return character.guardianTaunt || {
             activeTaunts: [],
-            maxTaunts: 1,
             shieldBonusActive: false,
             shieldSalvationUsed: false,
             armorBreakActive: false,
         };
     }, [character]);
+
+    const targetId = newTauntTarget.trim();
+    const activeTaunts = tauntState.activeTaunts ?? [];
+    const charge = guardianInfo.hasBodyguard && tauntState.bodyguardChargeId
+        ? tauntState.bodyguardChargeName || tauntState.bodyguardChargeId : undefined;
+    const leaving = guardianInfo.maxTaunts > 1 && activeTaunts.length >= guardianInfo.maxTaunts
+        && !isCreatureTaunted(character, targetId) ? oldestOtherTaunt(activeTaunts, targetId) : undefined;
 
     // Get armor resistance info
     const armorResistance = useMemo(() => {
@@ -100,33 +112,33 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
         return getActiveStanceDetails(character);
     }, [character]);
 
-    // Get available stances
-    const availableStances = useMemo(() => {
-        return getGuardianStances();
-    }, []);
+    // Same level and feat check as getActiveStanceDetails, including newly selected Foundry ids.
+    const availableStances = useMemo(() => getGuardianStances().filter(s => hasFighterStance(character, s.id)), [character]);
 
     // Get Guardian feats by level
     const guardianFeatsByLevel = useMemo(() => {
         return getGuardianFeatsByLevel();
     }, []);
 
-    // Talenti attivi: con Archetipo Gratuito spento quelli in uno slot d'archetipo non contano
-    const activeFeats = useMemo(() => getActiveFeats(character), [character]);
-    // Posture utilizzabili: serve anche il livello di presa (sopra il livello attuale nessun effetto); l'elenco dei talenti sopra resta completo
-    const effectiveFeats = useMemo(() => getEffectiveFeats(character), [character]);
-
     // Get all Guardian feats character has
     const ownedFeats = useMemo(() => {
+        // Keep planned feats in the list. Only resolve Guardian ids to slugs:
+        // Knight Vigilant has a different feat with the same slug as Keep Up the Good Fight.
+        const ids = new Set(getActiveFeats(character).map(({ featId }) => {
+            const data = getFeatById(featId);
+            // The modal's table uses Foundry slugs (e.g. "clang", while the loader keeps "!").
+            return data?.traits.includes('guardian') ? foundrySlug(data.name) : featId;
+        }));
         const owned: Array<{ id: string; name: string; nameIt: string; level: number }> = [];
         Object.entries(guardianFeatsByLevel).forEach(([level, feats]) => {
             feats.forEach(feat => {
-                if (activeFeats.some(f => f.featId === feat.id)) {
+                if (ids.has(feat.id)) {
                     owned.push({ ...feat, level: parseInt(level) });
                 }
             });
         });
         return owned.sort((a, b) => a.level - b.level);
-    }, [activeFeats, guardianFeatsByLevel]);
+    }, [character, guardianFeatsByLevel]);
 
     // Raise Haft: manual toggle (parry +2 circumstance to AC)
     const handleRaiseHaft = (on: boolean) => {
@@ -139,9 +151,9 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
 
     // Handle add taunt
     const handleAddTaunt = () => {
-        if (!newTauntTarget.trim()) return;
+        if (!targetId) return;
 
-        const updated = addTaunt(character, newTauntTarget.trim(), newTauntName.trim() || undefined);
+        const updated = addTaunt(character, targetId, newTauntName.trim() || undefined);
         onCharacterUpdate(updated);
         setNewTauntTarget('');
         setNewTauntName('');
@@ -289,7 +301,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                                         {language === 'it' ? 'Sistema di Provocazione' : 'Taunt System'}
                                     </div>
                                     <div className="feature-description">
-                                        {tauntState.activeTaunts?.length || 0}/{tauntState.maxTaunts || 1}
+                                        {tauntState.activeTaunts?.length || 0}/{guardianInfo.maxTaunts}
                                     </div>
                                 </div>
 
@@ -298,7 +310,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                                 <h3 className="section-title">{(language === 'it' && getContentNameIt('feat', 'Great Shield Mastery')) || 'Great Shield Mastery'}</h3>
                                 <p className="resistance-description">
                                     {language === 'it'
-                                        ? 'Con uno scudo alzato che concede un bonus alla CA maggiore con Mettersi al Riparo (scudo torre, scudo fortezza…) hai Mettersi al Riparo in modo continuo, senza spendere azioni. Il bonus indicato nel testo dello scudo (es. +4) è già applicato alla CA mentre lo scudo è alzato.'
+                                        ? 'Con uno scudo alzato che concede un bonus alla CA maggiore con Andare in Copertura (scudo torre, scudo fortezza…) hai Andare in Copertura in modo continuo, senza spendere azioni. Il bonus indicato nel testo dello scudo (es. +4) è già applicato alla CA mentre lo scudo è alzato.'
                                         : 'With a raised shield that grants a higher AC bonus when you Take Cover (tower shield, fortress shield…) you benefit from Take Cover continually, without spending an action. The bonus stated in the shield text (e.g. +4) is already applied to AC while the shield is raised.'}
                                 </p>
                             </div>
@@ -339,7 +351,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                             <div className="stats-grid">
                                 <div className="stat-item">
                                     <span className="stat-label">{language === 'it' ? 'Provocazioni Attive' : 'Active Taunts'}:</span>
-                                    <span className="stat-value">{tauntState.activeTaunts?.length || 0}/{tauntState.maxTaunts || 1}</span>
+                                    <span className="stat-value">{tauntState.activeTaunts?.length || 0}/{guardianInfo.maxTaunts}</span>
                                 </div>
                                 <div className="stat-item">
                                     <span className="stat-label">{language === 'it' ? 'Protetto' : 'Bodyguard Charge'}:</span>
@@ -391,7 +403,10 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                                             <div className="taunt-info">
                                                 <div className="taunt-name">{taunt.targetName || taunt.targetId}</div>
                                                 <div className="taunt-penalty badge">
-                                                    {TAUNT_TRANSLATIONS.penalty[language]}: {taunt.penalty}
+                                                    {TAUNT_TRANSLATIONS.penalty[language]}: {getTauntPenalty(character, taunt.targetId)}
+                                                    {charge && <div>{t('guardian.chargePenalty')
+                                                        .replace('{penalty}', String(getTauntPenalty(character, taunt.targetId, true)))
+                                                        .replace('{name}', () => charge)}</div>}
                                                 </div>
                                             </div>
                                             <button
@@ -433,11 +448,12 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                                 <button
                                     className="btn-primary"
                                     onClick={handleAddTaunt}
-                                    disabled={!newTauntTarget.trim() || (tauntState.activeTaunts?.length || 0) >= (tauntState.maxTaunts || 1)}
+                                    disabled={!targetId}
                                 >
                                     {TAUNT_TRANSLATIONS.tauntTarget[language]}
                                 </button>
                             </div>
+                            {leaving && <p role="status">{t('guardian.tauntReplacement').replace('{name}', () => leaving.targetName || leaving.targetId)}</p>}
                         </div>
 
                         {/* Bodyguard Charge */}
@@ -588,9 +604,6 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                             ) : (
                                 <div className="stance-list">
                                     {availableStances.map(stance => {
-                                        const hasStance = effectiveFeats.some(f => f.featId === stance.id);
-                                        if (!hasStance) return null;
-
                                         const details = stance.id === 'covering-stance'
                                             ? getCoveringStanceDetails()
                                             : getHamperingStanceDetails();
@@ -619,9 +632,9 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                                             </div>
                                         );
                                     })}
-                                    {availableStances.filter(s => effectiveFeats.some(f => f.featId === s.id)).length === 0 && (
+                                    {availableStances.length === 0 && (
                                         <div className="no-data">
-                                            <p>{language === 'it' ? 'Nessuna stanza disponibile' : 'No stances available'}</p>
+                                            <p>{language === 'it' ? 'Nessuna posizione disponibile' : 'No stances available'}</p>
                                         </div>
                                     )}
                                 </div>
@@ -652,7 +665,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
                                     </div>
                                     <p className="salvation-description">
                                         {language === 'it'
-                                            ? 'Il tuo scudo rimane intatto a 1 PF invece di essere distrutto dal danno del Blocco con lo Scudo. Non può salvare lo stesso scudo due volte fino ai preparativi giornalieri.'
+                                            ? 'Il tuo scudo rimane intatto a 1 PF invece di essere distrutto dal danno del Parare con lo Scudo. Non può salvare lo stesso scudo due volte fino ai preparativi giornalieri.'
                                             : 'Your shield remains intact at 1 HP instead of being destroyed by damage from Shield Block. Cannot save same shield twice until daily preparations.'
                                         }
                                     </p>

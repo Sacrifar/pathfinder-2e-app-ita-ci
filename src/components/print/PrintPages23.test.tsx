@@ -40,7 +40,7 @@ describe('pagine 2 e 3 della stampa: presentazione', () => {
         expect(html).toContain('(Sacca)');
         expect(html).toContain('+4 altri');
         expect(html).toContain('4 MP · 3 MO · 2 MA · 1 MR');
-        expect(html).toContain('sovraccarico oltre 5 · max 10');
+        expect(html).toContain('ingombrato oltre 5 · max 10');
     });
 
     it('talenti gratuiti salvati sopra il livello del PG: solo i loro nomi in corsivo nella riga «a, b, c»', () => {

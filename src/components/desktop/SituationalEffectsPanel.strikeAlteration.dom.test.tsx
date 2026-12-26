@@ -77,7 +77,7 @@ describe('riga delle ItemAlteration dei tratti nel pannello situazionale', () =>
         const t = text();
         expect(t).toContain('perde:');
         // QA giro E (KO 4): il tratto è localizzato come sulle carte e la distanza è in metri (20 ft = 6 m); la spunta ha il nome italiano
-        expect(t).toContain('perde: Da lancio 6 m');
+        expect(t).toContain('perde: Lancio 6 m');
         expect(t).not.toContain('Thrown');
         expect(t).toContain('Lunghezza Fluida');
         expect(t).not.toContain('Fluid Length');

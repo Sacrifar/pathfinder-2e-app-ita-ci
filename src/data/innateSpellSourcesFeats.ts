@@ -79,7 +79,7 @@ const ENLARGE = 'wzctak6BxOW8xvFV';
 /** Due scelte per rango (Dracomancer) dall'elenco del drago del benefattore, che dà anche la tradizione; senza drago, come prima */
 const dracomancer = (id: string, name: string, ranks: [number, number], fromFeat?: string): InnateSpellSource => src(id, name, [], {
     spellSelections: ranks.map(rank => ({
-        key: `rank${rank}`, label: `Rank ${rank}`, labelIt: `Rango ${rank}`, frequency: 'once-per-day' as const, filter: { rank },
+        key: `rank${rank}`, label: `Rank ${rank}`, labelIt: `Grado ${rank}`, frequency: 'once-per-day' as const, filter: { rank },
     })),
     traditionChoice: ANY_TRADITION,
     pool: dragonPool(fromFeat),
@@ -147,7 +147,7 @@ export const FEAT_INNATE_SPELL_SOURCES: Record<string, InnateSpellSource> = {
     'NPVi1iPfY1GpiC8A': src('NPVi1iPfY1GpiC8A', 'Stone Soul Siblings', [g('YIMampGpij4Y30yE', 'once-per-day', 'primal')]), // stone-soul-siblings
     'wHxXVknciaD4X8Ch': src('wHxXVknciaD4X8Ch', 'Unrivaled Builder', [g('TUj8eugNqAvB1vVR', 'once-per-day', 'primal', { heightenedRank: 5 })]), // unrivaled-builder: Creation
     'kC92uxCvrxDkrCpO': src('kC92uxCvrxDkrCpO', 'Borrow Memories', [g('9BnhadUO8FMLmeZ3', 'once-per-day', 'occult')]), // borrow-memories: Mind Probe
-    '8nCxI2SZ64UmMuRZ': src('8nCxI2SZ64UmMuRZ', 'Entities From Afar', [g('i1TvBID5QLyXrUCa', 'once-per-day', 'occult', { heightenedRankByLevel: steps([16, 6], [18, 7], [20, 8]) })], { keyAbility: 'int' }), // entities-from-afar: Summon Entity
+    '8nCxI2SZ64UmMuRZ': src('8nCxI2SZ64UmMuRZ', 'Entities From Afar', [g('i1TvBID5QLyXrUCa', 'once-per-day', 'occult', { heightenedRankByLevel: steps([16, 6], [18, 7], [20, 8]) })], { keyAbilityIfNotCasting: { tradition: 'occult', keyAbility: 'int' } }), // entities-from-afar: Summon Entity
     'aOYnK0xe9DKFtx7d': src('aOYnK0xe9DKFtx7d', 'Innocent Butterfly', [g('VUMtDHr8CRwwr3Mj', 'once-per-day', 'arcane')]), // innocent-butterfly
     'ttWl0hOh9cdk7Zko': src('ttWl0hOh9cdk7Zko', 'Receive Prayers', [g('Hnc7eGi7vyZenAIm', 'once-per-day', 'divine', { heightenedRank: 5 })]), // receive-prayers: Breath of Life
     'F7Ao9p17ocf3JVvy': src('F7Ao9p17ocf3JVvy', 'Shadow Power', [g('IqJ9URobmJ9L9UBG', 'once-per-day', 'occult', { heightenedRankByLevel: steps([13, 6], [15, 7], [17, 8], [19, 9]) })]), // shadow-power: Shadow Blast, un rango sotto gli incantesimi di focalizzazione

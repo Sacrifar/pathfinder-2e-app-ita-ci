@@ -248,7 +248,7 @@ export const WizardModal: React.FC<WizardModalProps> = ({
                         className={`wizard-tab ${activeTab === 'spellbook' ? 'active' : ''}`}
                         onClick={() => setActiveTab('spellbook')}
                     >
-                        <Icon name="book" /> {language === 'it' ? 'Grimorio' : 'Spellbook'}
+                        <Icon name="book" /> {language === 'it' ? 'Libro degli incantesimi' : 'Spellbook'}
                         <span className="badge">({spellbookInfo.stats.totalSpells})</span>
                     </button>
                     <button
@@ -350,7 +350,7 @@ export const WizardModal: React.FC<WizardModalProps> = ({
                                 <div className="feature-card">
                                     <div className="feature-icon"><Icon name="book" /></div>
                                     <div className="feature-name">
-                                        {language === 'it' ? 'Grimorio' : 'Spellbook'}
+                                        {language === 'it' ? 'Libro degli incantesimi' : 'Spellbook'}
                                     </div>
                                     <div className="feature-value">
                                         {spellbookInfo.stats.totalSpells}
@@ -536,11 +536,11 @@ export const WizardModal: React.FC<WizardModalProps> = ({
                                 {thesisInfo.hasDailySelection && (
                                     <div className="ability-item">
                                         <div className="ability-name">
-                                            {language === 'it' ? 'Selezione Plasmaggio Giornaliero' : 'Daily Spellshape Selection'}
+                                            {language === 'it' ? 'Selezione Magimorfica Giornaliera' : 'Daily Spellshape Selection'}
                                         </div>
                                         <div className="ability-description">
                                             {language === 'it'
-                                                ? `Puoi selezionare un talento di plasmaggio fino al livello ${Math.floor(character.level / 2)} durante la preparazione giornaliera.`
+                                                ? `Puoi selezionare un talento magimorfico fino al livello ${Math.floor(character.level / 2)} durante la preparazione giornaliera.`
                                                 : `Can select a spellshape feat up to level ${Math.floor(character.level / 2)} during daily preparations.`
                                             }
                                         </div>
@@ -549,7 +549,7 @@ export const WizardModal: React.FC<WizardModalProps> = ({
                                 {thesisInfo.dailySubstitutions > 0 && (
                                     <div className="ability-item">
                                         <div className="ability-name">
-                                            {language === 'it' ? 'Sostituzione Incantesimi' : 'Spell Substitution'}
+                                            {language === 'it' ? 'Rimpiazzo di Incantesimi' : 'Spell Substitution'}
                                         </div>
                                         <div className="ability-description">
                                             {language === 'it'

@@ -11,7 +11,7 @@ import { THAUMATURGE_IMPLEMENT_BENEFITS_IT } from '../data/thaumaturgeImplementB
 import { convertFeetInItalianText } from './formatDistance';
 import { ensureGrantedFeats } from './ensureGrantedFeat';
 import { characterHasEffectiveFeatId } from './featIdMatch';
-import { classViewOf, hasClassFeatureOf, viewForClass } from './classFeatureOf';
+import { classViewOf, hasClassFeatureOf } from './classFeatureOf';
 
 // ============================================
 // IMPLEMENT DEFINITIONS
@@ -278,29 +278,7 @@ function hasAdeptBenefitReached(character: Character, implementId: string): bool
         || (getThirdAdeptImplement(character) === implementId && level >= INTENSE_IMPLEMENT_LEVEL);
 }
 
-/**
- * Tome: temporary skill proficiencies chosen at the daily preparations (Initiate Benefit + Adept + Paragon).
- * First skill: trained, expert at 3rd level, master with the adept benefit, legendary with the paragon benefit.
- * Second skill: trained, expert at 5th level, master with the adept benefit from 9th level, legendary with the paragon.
- * The ranks are upgrades: a skill already higher keeps its rank.
- */
-export function getTomeSkillRanks(character: Character): Array<{ skill: string; proficiency: 'trained' | 'expert' | 'master' | 'legendary' }> {
-    // The implements of the Thaumaturge class, first or (Dual Class) second
-    const thaumaturge = viewForClass(character, 'Thaumaturge');
-    if (!hasImplement(thaumaturge, 'tome')) return [];
-    const level = character.level || 0;
-    const adept = hasAdeptBenefitReached(thaumaturge, 'tome');
-    const paragon = hasParagonBenefit(thaumaturge, 'tome');
-    const chosen = character.thaumaturgeImplements?.tomeSkills || [];
-    const out: Array<{ skill: string; proficiency: 'trained' | 'expert' | 'master' | 'legendary' }> = [];
-    if (chosen[0]) out.push({ skill: chosen[0], proficiency: paragon ? 'legendary' : adept ? 'master' : level >= 3 ? 'expert' : 'trained' });
-    if (chosen[1] && chosen[1].toLowerCase() !== chosen[0]?.toLowerCase()) {
-        out.push({ skill: chosen[1], proficiency: paragon ? 'legendary' : adept && level >= 9 ? 'master' : level >= 5 ? 'expert' : 'trained' });
-    }
-    return out;
-}
-
-/** Choose the Tome skill of a slot (0 = first, 1 = second); empty clears it. */
+/** Choose the Tome skill of a slot (0 = first, 1 = second); empty clears it. The ranks it gives: getTomeSkillRanks (tomeSkillRanks.ts) */
 export function setTomeSkill(character: Character, slot: 0 | 1, skill: string | undefined): Character {
     const skills = [...(character.thaumaturgeImplements?.tomeSkills || ['', ''])];
     while (skills.length < 2) skills.push('');
@@ -540,6 +518,16 @@ export function getSwingTheCenserInfo(character: Character): SwingTheCenserInfo 
         emanationFeet: 10,
         paragon,
     };
+}
+
+/**
+ * The character has the initiate benefit of this implement: from the class (first, or second with Dual Class), or from the archetype's
+ * Implement Initiate («You gain your implement's initiate benefit»; the Dedication alone gives the implement without its benefits).
+ */
+export function hasInitiateBenefit(character: Character, implementId: string): boolean {
+    const thaumaturge = classViewOf(character, 'Thaumaturge');
+    if (thaumaturge && hasImplement(thaumaturge, implementId)) return true;
+    return character.thaumaturgeArchetype?.selectedImplement === implementId && characterHasEffectiveFeatId(character, 'implement-initiate');
 }
 
 const THAUMATURGE_SHIELD_BLOCK_GRANT = 'class-feature:thaumaturge-shield-implement:shield-block';

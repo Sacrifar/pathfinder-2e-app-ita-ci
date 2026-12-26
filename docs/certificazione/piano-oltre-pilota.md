@@ -153,7 +153,7 @@ Come nel pilota, specifiche, differenze attese e tabelle le scrive la sessione d
 |---|---|---|
 | 1 | Finire il pilota (L6-L12) | almeno l'80% dei bug reinseriti preso; costo reale misurato in CI |
 | 2 | Inventario unico, famiglie, campi, registri, lettura dei testi (§2.1-2.5); prova del §3 | il metodo ritrova il pilota |
-| 3 | Le 27 classi, a gruppi di motore. Prime quattro, per percorsi diversi: Guerriero, Mago, Cinetista, Evocatore. Dentro anche le dedizioni concesse dalla classe | ogni sottoclasse, talento e scelta usati; `eccezioni.json` vuoto per classe |
+| 3 | Le 27 classi, a gruppi di motore. Prima coppia: Chierico e Guerriero (Chierico per decisione dell'utente del 2026-12-19, ha bug segnalati). Poi, per percorsi diversi: Mago, Cinetista, Evocatore. Dentro anche le dedizioni concesse dalla classe | ogni sottoclasse, talento e scelta usati; `eccezioni.json` vuoto per classe |
 | 4 | Dedizioni e archetipi: ingressi, appartenenze, offerte aggiuntive, eccezioni, rimozioni. Copioni per le multiclasse e per gli incastri | prova per asse |
 | 5 | Matrice degli incastri completa; stirpi, retaggi e background ruotano nei copioni | ogni obbligo soddisfatto |
 | 6 | Archetipo Gratuito | prova per asse |
@@ -181,9 +181,10 @@ Prese con l'opzione consigliata; l'utente può cambiarle.
 
 1. **Certificazione per meccanismi e incastri:** decisa dall'utente il 2026-12-16.
 1. **Ordine:** prima tutte le classi (fase 3), poi gli altri assi. Scelta dell'utente del 2026-12-16; l'alternativa, cioè controlli generici e incastri prima delle classi, è stata scartata.
+1. **Chierico nella prima coppia di classi** della fase 3, con il Guerriero: deciso dall'utente il 2026-12-19, perché gli sono stati segnalati bug sul Chierico. Si comincia correggendo B828 (abilità divina già addestrata senza sostitutiva, vale anche per il Campione), lasciato apposta a questa coppia.
 2. **Perimetro:** l'inventario censisce tutto, compresi destini mitici, ingressi da artefatto, contenuti non selezionabili e legacy. Si certifica ciò che l'app offre; le voci censite ma non supportate si dichiarano.
 3. **Rari e contenuti d'avventura:** dentro, se l'app li offre.
-4. **Budget CI per PR:** si fissa dopo L12, con le misure.
+4. **Budget CI per PR:** si fissa dopo L12, con le misure. Nello stesso momento si riparla del piano GitHub (utente, 2026-12-19): oggi 20 job contemporanei (Free), Pro 40, Team 60, entrambi 4 $ al mese (Team su un'organizzazione). Misura del 19/12 sul giro di B053: 42 job, 490 minuti di lavoro, 37 minuti in tutto, di cui 33 della parte più lunga dei «comandi»; più posti servono solo dividendo i «comandi» in più parti e quando il banco cresce con le classi nuove. Da portare con i numeri della coppia Chierico-Guerriero.
 5. **Decisioni da prendere prima delle varianti** (entrambe in [seguiti-in-attesa.md](../report/seguiti-in-attesa.md)):
    - prima dell'Archetipo Gratuito, la regola della copia storica senza concedente ([analisi-801.md](../report/analisi-801.md) §4);
    - prima della Doppia Classe, la chiave del Ladro come seconda classe.

@@ -155,6 +155,13 @@ describe('conditions', () => {
         ]);
         expect(out).toEqual([{ id: 'drained', value: 1 }, { id: 'clumsy', value: 1 }]);
     });
+    it('distingue Stordito con valore da una durata esplicita e scala solo le otto ore trascorse', () => {
+        const kept = [{ id: 'fleeing' }, { id: 'sickened', value: 2 }, { id: 'grabbed' }];
+        expect(applyLongRestToConditions([...kept, { id: 'frightened', value: 4 }, { id: 'stunned', value: 2 },
+            { id: 'stunned', duration: 4801 }, { id: 'slowed', duration: 4800 }, { id: 'clumsy', duration: 0 },
+            { id: 'persistent-damage' }, { id: 'persistent-damage', duration: 4800 }, { id: 'persistent-damage', duration: 4801 },
+        ])).toEqual([...kept, { id: 'stunned', duration: 1 }, { id: 'persistent-damage', duration: 1 }]);
+    });
 });
 
 describe('condizioni dai dati con selettore ad array (Affascinato, Assordato, Privo di sensi)', () => {

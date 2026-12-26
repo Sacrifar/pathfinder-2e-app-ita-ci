@@ -50,7 +50,7 @@ describe('monsterRollBonus (F6 L5)', () => {
         expect(monsterRollBonus({ bonus: 11, kind: 'attack' }, [frightened2], true).bonus).toBe(9);
     });
 
-    it('Stupefatto colpisce la Percezione (Saggezza) ma non un TS di Tempra', () => {
+    it('Sbigottito colpisce la Percezione (Saggezza) ma non un TS di Tempra', () => {
         const stupefied = [{ id: 'stupefied', value: 2 }];
         expect(monsterRollBonus({ bonus: 14, kind: 'perception' }, stupefied, true).bonus).toBe(12);
         expect(monsterRollBonus({ bonus: 14, kind: 'fortitude' }, stupefied, true).bonus).toBe(14);
@@ -149,8 +149,8 @@ describe('Indebolito sul danno, incantesimi, nomi italiani, interruttore (L5, gi
         expect(monsterSkillAbility('Furtività')).toBe('dex');
         expect(monsterSkillAbility('Furtivita')).toBe('dex');
         expect(monsterSkillAbility('Atletica')).toBe('str');
-        expect(monsterSkillAbility('Intimidire')).toBe('cha');
-        expect(monsterSkillAbility('Conoscenza Arcana')).toBe('int');
+        expect(monsterSkillAbility('Intimidazione')).toBe('cha');
+        expect(monsterSkillAbility('Sapienza Arcana')).toBe('int');
         const ability = monsterSkillAbility('Acrobazia');
         expect(monsterRollBonus({ bonus: 9, kind: 'skill', ability }, [{ id: 'clumsy', value: 2 }], true).bonus).toBe(7);
         expect(monsterRollBonus({ bonus: 10, kind: 'skill', ability: monsterSkillAbility('Atletica') }, [{ id: 'clumsy', value: 2 }], true).bonus).toBe(10);

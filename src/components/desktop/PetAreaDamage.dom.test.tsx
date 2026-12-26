@@ -129,7 +129,8 @@ describe('danni d\'area sulle carte dei compagni', () => {
         document.body.innerHTML = '';
         const horse = recalculateCharacter({
             ...createEmptyCharacter(), level: 10, classId: classes.find(c => c.name === 'Ranger')!.id,
-            feats: [{ featId: COMPANION_FEAT_IDS.ranger.companion, level: 1, source: 'class', slotType: 'class' }, { featId: 'trampling-charge', level: 10, source: 'class', slotType: 'class' }],
+            feats: [{ featId: COMPANION_FEAT_IDS.ranger.companion, level: 1, source: 'class', slotType: 'class' },
+                { featId: 'cavalier-dedication', level: 2, source: 'class', slotType: 'class' }, { featId: 'trampling-charge', level: 10, source: 'class', slotType: 'class' }],
             rangerCompanion: { companionTypeId: 'horse', hitPoints: { current: 1, max: 1 } },
         } as unknown as Character);
         await mount(<ClassCompanionPanel character={horse} onCharacterUpdate={() => undefined} source="ranger" />);

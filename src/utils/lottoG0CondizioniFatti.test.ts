@@ -1,8 +1,8 @@
 /**
  * Lotto G0 · B3: i fatti della scheda (`self:condition:*`) vedono le stesse condizioni effettive di tutto il resto della scheda.
  * Prima `buildSheetFacts` usava solo `withDerivedConditions`: il Maldestro della maledizione dell'Oracolo (o di Giant Instinct, di un'arma Large) applicava
- * i suoi malus ma non accendeva i predicati dei talenti, per esempio Rivethun Disciple (+1 di circostanza ad Artigianato, Inganno, Intimidire e Medicina
- * se Maldestro, Prosciugato o Indebolito).
+ * i suoi malus ma non accendeva i predicati dei talenti, per esempio Rivethun Disciple (+1 di circostanza ad Artigianato, Inganno, Intimidazione e Medicina
+ * se Maldestro, Risucchiato o Indebolito).
  */
 import { describe, it, expect } from 'vitest';
 import { createEmptyCharacter, type Character, type CharacterFeat } from '../types/character';

@@ -146,13 +146,13 @@ const SCELTE = [
 
 // ---- Finestre d'archetipo: il Guerriero di prova con la dedizione in uno slot di Archetipo Gratuito ----
 const ARCHETIPI = [
-  ['pistolero', 'USt0jwK8XI5loG4E', 'Archetipo Pistolero', 'GunslingerArchetypeModal'],
+  ['pistolero', 'USt0jwK8XI5loG4E', 'Archetipo Tiratore', 'GunslingerArchetypeModal'],
   ['psichico', 'OW3W2vMARiojda7e', 'Archetipo Psichico', 'PsychicArchetypeModal'],
   ['spadaccino', 'eAlrvPVb8qt8Lruw', 'Archetipo Spadaccino', 'SwashbucklerArchetypeModal'],
   ['taumaturgo', 'gQAQRHxpFKEkNQFs', 'Archetipo Taumaturgo', 'ThaumaturgeArchetypeModal'],
-  ['mutaforma', 'AfreuohzCrdqJdRt', 'Creatura Mutaforma', 'WerecreatureArchetypeModal'],
+  ['mutaforma', 'AfreuohzCrdqJdRt', 'Mannaro', 'WerecreatureArchetypeModal'],
   ['discepolo-del-drago', 'oo34CloLefFRi72w', 'Discepolo del Drago', 'DragonDiscipleModal', 5, false],
-  ['signore-delle-bestie', 'DgYC8yxISZ6Dfmky', 'Signore delle Bestie', 'BeastLordModal', 12, false],
+  ['signore-delle-bestie', 'DgYC8yxISZ6Dfmky', 'Sovrano delle Bestie', 'BeastLordModal', 12, false],
   ['fantasma', '52nzskpmUt9AjUf8', 'Fantasma', 'GhostModal', 5, false],
 ].map(([chiave, featId, etichetta, componente, livello = 5, schede = true]) => modale(`archetipo-${chiave}`, G,
   passi(modaleClasse, su('.modal-overlay .modal-content button.btn-primary', etichetta)), [componente],
@@ -232,6 +232,7 @@ const BASE_NOTE = {
 };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const DA_LAYOUT = SCHERMATE_TUTTE.map((s) => {
+  if (s.nuova) return { ...s, vps: ['mobile'] };
   if (s.nome.startsWith('classe-')) return { ...s, schede: true, copre: [`${cap(s.nome.slice(7))}Modal`] };
   const [attendi, copre] = BASE_NOTE[s.nome] || [null, []];
   return { ...s, ...(attendi ? { attendi } : {}), copre };

@@ -69,7 +69,7 @@ describe('featActions', () => {
         expect(has(out!, 'cat-fall')).toBe(false);
     });
 
-    it('removeFeat salta Quick Identification prima del posto e conserva la Conoscenza di livello 2', () => {
+    it('removeFeat salta Quick Identification prima del posto e conserva la Sapienza di livello 2', () => {
         const c = investigator();
         const other = c.feats.find(f => f.featId === 'additional-lore')!;
         const start: Character = {

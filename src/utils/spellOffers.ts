@@ -139,15 +139,17 @@ export function getOfferedSpells(
     // Filter by search
     if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        spells = spells.filter(s =>
-            s.name.toLowerCase().includes(q) ||
-            (s.nameIt || '').toLowerCase().includes(q) ||
-            matchesRemasterAlias('spells', s.name, q) ||
-            s.traits.some(t => t.toLowerCase().includes(q))
-        );
+        spells = spells.filter(s => matchesSpellSearch(s, q));
     }
 
     return spells;
+}
+
+export function matchesSpellSearch(spell: LoadedSpell, lowerQuery: string): boolean {
+    return spell.name.toLowerCase().includes(lowerQuery) ||
+        (spell.nameIt || '').toLowerCase().includes(lowerQuery) ||
+        matchesRemasterAlias('spells', spell.name, lowerQuery) ||
+        spell.traits.some(t => t.toLowerCase().includes(lowerQuery));
 }
 
 /** Posti del repertorio di un rango: il limite degli incantesimi noti, o il numero di slot dove il limite non c'è */

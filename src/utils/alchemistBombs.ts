@@ -4,7 +4,7 @@
  */
 
 import { Character } from '@/types/character';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import {
     getAlchemistResearchField,
     AlchemistResearchField,
@@ -21,6 +21,7 @@ import {
     hasMegaBomb,
     hasPlumDeluge,
 } from './alchemistSimpleFeats';
+import { getAbilityModifier } from './abilityModifier';
 
 // ============================================
 // BOMB DAMAGE CALCULATION
@@ -58,7 +59,7 @@ export function getBombDamageDice(character: Character, bombLevel: number = char
  * @returns Intelligence modifier
  */
 export function getBombIntelligenceBonus(character: Character): number {
-    return Math.floor((character.abilityScores.int - 10) / 2);
+    return getAbilityModifier(character.abilityScores.int);
 }
 
 /**
@@ -173,7 +174,7 @@ function getGenericBomb(): BombType {
         nameIt: 'Bomba Alchemica',
         researchField: 'bomber',
         description: 'A standard alchemical bomb that deals acid damage to the primary target and acid splash damage to nearby creatures (a Bomber can choose cold, electricity or fire instead).',
-        descriptionIt: 'Una bomba alchemica standard che infligge danni da acido al bersaglio principale e danni da acido anche da schizzo alle creature vicine (un Lanciabombe può scegliere freddo, elettricità o fuoco).',
+        descriptionIt: 'Una bomba alchemica standard che infligge danni da acido al bersaglio principale e danni da acido anche da spargimento alle creature vicine (un Lanciabombe può scegliere freddo, elettricità o fuoco).',
     };
 }
 
@@ -217,7 +218,7 @@ function getHealingBomb(): BombType {
     return {
         id: 'healing-bomb',
         name: 'Healing Bomb',
-        nameIt: 'Bomba di Guarigione',
+        nameIt: 'Bomba Curativa',
         researchField: 'chirurgeon',
         description: 'A bomb that heals living creatures instead of dealing damage.',
         descriptionIt: 'Una bomba che guarisce le creature viventi invece di infliggere danni.',
@@ -392,7 +393,7 @@ export function canCreateBomb(character: Character, bombId: string): boolean {
 export function getBombRangeIncrement(character: Character): number {
     // Talenti attivi (Archetipo Gratuito) presi a un livello gia' raggiunto: sopra il livello corrente non danno effetto
     const level = character.level || 1;
-    const activeFeats = getActiveFeats(character).filter(feat => (feat.level ?? 1) <= level);
+    const activeFeats = getEffectiveFeats(character).filter(feat => (feat.level ?? 1) <= level);
 
     // Far Lobber feat check
     const hasFarLobber = activeFeats.some(feat =>

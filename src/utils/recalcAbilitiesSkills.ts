@@ -5,38 +5,43 @@
 
 import { abilityScoresBeforeGear } from './abilityScoresBeforeGear';
 import { rogueClassKey } from './classKeyAbility';
+import { psychicClassBoost, withPsychicMindBoost } from './psychicKeyBoost';
 import { getBloodlineTrainedSkills } from './bloodlineSkills';
 import { getEpithetTrainedSkills } from './exemplarEpithets';
 import { getSpecializationTrainedSkills } from './specializationSkills';
-import { getClassTrainedSkills, hasBackgroundClassOverlap } from './classTrainedSkills';
+import { getClassSkillChoice, getClassTrainedSkills, hasBackgroundClassOverlap } from './classTrainedSkills';
 import { Character, CharacterFeat, SkillProficiency } from '../types';
-import { backgrounds, classes, skills } from '../data';
+import { classes, skills } from '../data';
 import { applyChampionDivineSkill } from './championFeatEffects';
-import { recalculateSkillsFromFeats, type SheetWithout, type SkillTraining } from './featChoices';
+import { evaluateLoreRank, recalculateSkillsFromFeats, type SheetWithout, type SkillTraining } from './featSkillEffects';
 import { getHeritageById, getFeatById } from '../data/pf2e-loader';
-import { armorStepOrder, getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { armorStepOrder, getEffectiveFeats } from './featSlotUsage';
 import { resolveHeritageSkillRanks, resolveLoreSkills, normalizeLoreName, savedSkillName, classLoreRank, rankToProficiency, maxProficiency, type FoundryRule } from './ancestryBackgroundEffects';
 import { getAllKineticistJunctionSkills } from '../data/classFeatures';
 import { resolveBackgroundSkillChoice } from './characterChoices';
 import { getBackgroundPickedSkills, getHeritageSkillPick } from './backgroundPickedSkills';
-import { getLoreContext, getSecondClassLore } from './loreSources';
+import { getBoostBackground } from './backgroundBoosts';
+import { backgroundBoostRule } from './backgroundBoostRule';
+import { getLoreContext, getSecondClassLore, increasedRow, loreKey } from './loreSources';
 import { getCharacterSkillIncreaseLevels } from './levelingSchedule';
 import { apparitionLoreProficiency, getApparitionLoreProficiencies } from './animistApparitionCasting';
 import { getDedicationApparition } from './animistApparitions';
-import { initializeBardicLore, hasBardicLoreFeat } from './bardicLore';
+import { getFixedRankLores, hasFixedRankLore, increaseCounts, type SkillBeforeIncrease } from './fixedRankLores';
 import { applyApexItem } from './equipmentRules';
-import { getTomeSkillRanks, getThaumaturgicSkillIncreases, getThaumaturgicPicksBefore } from './thaumaturgeImplement';
+import { getThaumaturgicSkillIncreases, getThaumaturgicPicksBefore } from './thaumaturgeImplement';
+import { getTomeSkillRanks } from './tomeSkillRanks';
 import { applyMagicalKnowledgeRanks, isMagicalKnowledge } from './magicalKnowledge';
 import { getStylishTricksIncreases, getStylishTricksPicksBefore } from './swashbucklerStylishTricks';
 import { hasOfficersMedicalTraining } from './commanderSimpleFeats';
 import { KINETICIST_GATES_THRESHOLD_LEVELS } from '../data/classSpecializationRules';
 import { applyClericDivineSkill } from './clericDivineFont';
-import { getWarriorOfLegendSkills } from './fighterWarriorOfLegend';
 import { getSecondClassTrainedSkills } from './secondClassSkills';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { getFeatSkillGrantByName, grantRankReading } from '../data/featSkillGrants';
 import { buildWalkContext, quahTraining } from './featSkillGrantWalk';
 import { applyCustomProficiencies } from './customEffects';
+import { withValidFeats } from './ignoredFeats';
+import { getAbilityModifier } from './abilityModifier';
 
 /** Training before this junction: later choices must never consume its replacement grant. */
 export function getKineticistJunctionSkillTraining(character: Character, level: number) {
@@ -64,8 +69,9 @@ export function getKineticistJunctionSkillTraining(character: Character, level: 
  * Recalculate ability scores from ancestry, background, class, and level
  */
 export function recalculateAbilityScores(character: Character): Character {
+    const abilityBoosts = withPsychicMindBoost(character, character.psychicSubconsciousMind);
     const scores = abilityScoresBeforeGear(character, rogueClassKey(character));
-    return { ...character, abilityScores: applyApexItem(scores, character).scores };
+    return { ...character, abilityBoosts, abilityScores: applyApexItem(scores, character).scores };
 }
 
 /**
@@ -81,7 +87,38 @@ export function getIntBonusSkillSlots(character: Character, level: number): numb
     const base = { ...character, equipment: [] };
     const before = recalculateAbilityScores({ ...base, level: level - 1 }).abilityScores.int;
     const after = recalculateAbilityScores({ ...base, level }).abilityScores.int;
-    return Math.max(0, Math.floor((after - 10) / 2) - Math.floor((before - 10) / 2));
+    return Math.max(0, getAbilityModifier(after) - getAbilityModifier(before));
+}
+
+/**
+ * How many saved Intelligence picks of `level` a confirmation keeps: those paid now or with Gradual Ability Boosts switched the
+ * other way. A pick that only the dormant boosts pay (the variant off: a gradual level, or a later level whose 18+ step depends on
+ * one) stays saved and counts again with the variant back on (builder invariant); the recalculation applies only the paid ones
+ * (getIntBonusSkillSlots). One no rule pays goes.
+ */
+export function getKeptIntBonusSlots(character: Character, level: number): number {
+    const eitherVariant = (c: Character) => {
+        const other = { ...c, variantRules: { ...c.variantRules, gradualAbilityBoosts: !c.variantRules?.gradualAbilityBoosts } };
+        return Math.max(getIntBonusSkillSlots(c, level), getIntBonusSkillSlots(other, level));
+    };
+    if (!character.abilityBoosts?.levelUp?.[level]?.includes('int')) return 0;
+    // At 18+ a different mind, sign or deity can move the modifier gain to another level.
+    // Keep the pick for either starting Int, but only the actual choices grant training.
+    const eitherMind = (c: Character) => {
+        const slots = eitherVariant(c);
+        const mind = psychicClassBoost(c);
+        if (mind === undefined) return slots;
+        return Math.max(slots, eitherVariant({ ...c, psychicSubconsciousMind: mind === 'int' ? undefined : 'gathered-lore' }));
+    };
+    const slots = eitherMind(character);
+    const [first, second] = character.abilityBoosts.background ?? [];
+    if (slots || first !== 'int' || !second || second === first) return slots;
+    const rule = backgroundBoostRule(character.backgroundId);
+    if (!rule || rule === 'The Hunted') return slots;
+    // With neither pick eligible only the second survives. With no constraint both count.
+    const both = { ...character, backgroundChoice: undefined, backgroundChoices: undefined, deityId: undefined };
+    const freeOnly = { ...character, abilityBoosts: { ...character.abilityBoosts, background: [second] } };
+    return Math.max(eitherMind(both), eitherMind(freeOnly));
 }
 
 /**
@@ -136,27 +173,73 @@ export function characterWithoutEntry(character: Character, entry: CharacterFeat
     // Only what is there at this level: so the build is the same from any build it is asked from
     // feats-grezzo: build ipotetica, la filtra il ricalcolo
     const rest = feats.filter(f => !gone.has(f) && Math.max(1, f.level ?? 1) <= level && !(f.grantedBy && ids.includes(f.grantedBy)));
-    // Both the plan and the skill timeline judge Quah Bond without daily training.
+    // Quah Bond is also judged without the apparition attunement.
     const permanent = feat?.id === 'quah-bond';
-    const implementsBefore = getThaumaturgicPicksBefore(character, increasesBelow);
-    return {
+    // Every feat is judged without the daily preparations' temporary ranks (Flexible Studies, the Tome): they are no prerequisite
+    // for a permanent option (Player Core 2 and Dark Archive Remastered), so a feat's «if already trained» never reads them
+    return withoutTemporaryPreparations({
         ...character, level,
         // Otherwise the plan's recalculation grants this very dedication again.
         ...(entry.grantedBy === 'eldritch-trickster' ? { eldritchTricksterArchetype: undefined } : {}),
         skillIncreases: before(character.skillIncreases) ?? {}, extraSkillIncreaseChoices: before(character.extraSkillIncreaseChoices),
         swashbucklerStylishTricks: getStylishTricksPicksBefore(character, increasesBelow),
         animistApparitions: permanent ? undefined : character.animistApparitions,
-        thaumaturgeImplements: permanent && implementsBefore ? { ...implementsBefore, tomeSkills: [] } : implementsBefore,
+        thaumaturgeImplements: getThaumaturgicPicksBefore(character, increasesBelow),
         // (a feat without _id must not take away the entries without grantedBy)
-        feats: permanent ? rest.flatMap(f => {
-            const id = getFeatById(f.featId)?.id;
-            if (id === 'flexible-studies') return [];
-            if (id === 'animist-dedication' && f.choiceMap?.apparitionAttunement) {
-                return [{ ...f, choiceMap: { ...f.choiceMap, apparitionAttunement: 'none' } }];
-            }
-            return [f];
-        }) : rest,
+        feats: permanent ? rest.map(f => getFeatById(f.featId)?.id === 'animist-dedication' && f.choiceMap?.apparitionAttunement
+            ? { ...f, choiceMap: { ...f.choiceMap, apparitionAttunement: 'none' } } : f) : rest,
+    });
+}
+
+const isFlexibleStudies = (f: CharacterFeat) => f.featId === 'flexible-studies' || getFeatById(f.featId)?.id === 'flexible-studies';
+
+/** The build without the daily preparations' temporary skill ranks (Flexible Studies, the Tome's skills); the same object when it has none */
+export function withoutTemporaryPreparations(character: Character): Character {
+    // feats-grezzo: build ipotetica, solo le voci di Studi Flessibili escono
+    const flexible = (character.feats ?? []).some(isFlexibleStudies);
+    const tome = !!character.thaumaturgeImplements?.tomeSkills?.length;
+    if (!flexible && !tome) return character;
+    return {
+        ...character,
+        // feats-grezzo: build ipotetica, la filtra il ricalcolo
+        feats: flexible ? character.feats.filter(f => !isFlexibleStudies(f)) : character.feats,
+        thaumaturgeImplements: tome ? { ...character.thaumaturgeImplements!, tomeSkills: [] } : character.thaumaturgeImplements,
     };
+}
+
+const permanentRanksCache = new WeakMap<Character, Character>();
+
+/**
+ * The sheet with the permanent rank of the skills the daily preparations raise for the day (Flexible Studies, the Tome), and of the
+ * Lores that follow the rank of one of them (Gossip Lore, expert for who is legendary in Society): what feat
+ * prerequisites read (Player Core 2 and Dark Archive Remastered: a temporary rank is no prerequisite for a feat). Feats and every
+ * other skill stay as they are; the same object when there are no such preparations.
+ */
+export function withPermanentSkillRanks(character: Character): Character {
+    const build = withoutTemporaryPreparations(character);
+    if (build === character) return character;
+    // Same view for the same sheet: one skill recalculation, and the prerequisite caches keyed by the character keep working
+    const cached = permanentRanksCache.get(character);
+    if (cached) return cached;
+    const temporary = new Set([
+        // feats-grezzo: un talento inattivo non ha alzato il grado, e rimettere il permanente non cambia nulla
+        ...character.feats.filter(f => isFlexibleStudies(f) && f.level <= character.level).map(f => f.choiceMap?.flexibleStudies?.toLowerCase()),
+        ...getTomeSkillRanks(character).map(r => r.skill.toLowerCase()),
+    ].filter((s): s is string => !!s));
+    let view = character;
+    if (temporary.size > 0) {
+        // Bardic Lore, Gossip Lore...: expert for the day too, while the preparations make their skill legendary
+        for (const { name } of getFixedRankLores(character)) temporary.add(name.toLowerCase());
+        const valid = withValidFeats(build);
+        const permanent = applyCustomProficiencies({ ...valid, skills: recalculateSkills(valid).skills }).skills;
+        view = {
+            ...character,
+            skills: character.skills.map(s => temporary.has(s.name.toLowerCase())
+                ? { ...s, proficiency: permanent.find(p => p.name.toLowerCase() === s.name.toLowerCase())?.proficiency ?? 'untrained' } : s),
+        };
+    }
+    permanentRanksCache.set(character, view);
+    return view;
 }
 
 /** The same for the heritage's own picks: given at 1st level, before the feats and the increases (the overlap bonus stays) */
@@ -177,10 +260,11 @@ export const newSkillBaselines = (): SkillBaselines => new Map();
 // feats-grezzo: confronta due build ipotetiche voce per voce, non decide se un talento è posseduto
 const sameFeats = (a: Character, b: Character) => a.feats.length === b.feats.length && a.feats.every((f, i) => f === b.feats[i]);
 
-export function recalculateSkills(character: Character, { beforeIncreasesOf, baselines = newSkillBaselines() }: { beforeIncreasesOf?: number; baselines?: SkillBaselines } = {}): Character {
-    let updated = { ...character };
+/** `trainedByIncrease` collects (lowercase) the skills an applied increase took from untrained to trained */
+export function recalculateSkills(character: Character, { beforeIncreasesOf, baselines = newSkillBaselines(), trainedByIncrease }: { beforeIncreasesOf?: number; baselines?: SkillBaselines; trainedByIncrease?: Set<string> } = {}): Character {
+    const updated = { ...character };
     const classData = classes.find((c) => c.id === character.classId);
-    const backgroundData = backgrounds.find((b) => b.id === character.backgroundId);
+    const backgroundData = getBoostBackground(character.backgroundId);
 
     // Start with all skills as untrained
     const skillMap = new Map<string, SkillProficiency>();
@@ -214,26 +298,18 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
     }
 
     // Apply the class's level-1 skill choice (Fighter: Acrobatics or Athletics, Animist: Nature or Occultism)
-    if (classData?.skillChoices && character.classSkillChoice &&
-        classData.skillChoices.options.some((o: string) => o.toLowerCase() === character.classSkillChoice!.toLowerCase())) {
-        const skill = skillMap.get(character.classSkillChoice.toLowerCase());
+    const classChoice = getClassSkillChoice(classData, character).selected;
+    if (classChoice) {
+        const skill = skillMap.get(classChoice.toLowerCase());
         if (skill) skill.proficiency = 'trained';
     }
 
     // Skills trained by the class specialization (Swashbuckler style, Rogue racket, Investigator methodology); with Dual Class also every
     // skill the second class trains for free (GMG p. 192: «apply the skills automatically granted by each class»)
-    for (const skillName of [...getSpecializationTrainedSkills(character), ...getBloodlineTrainedSkills(character, { classOnly: true }), ...getEpithetTrainedSkills(character), ...getWarriorOfLegendSkills(character), ...getSecondClassTrainedSkills(character)]) {
+    for (const skillName of [...getSpecializationTrainedSkills(character), ...getBloodlineTrainedSkills(character, { classOnly: true }), ...getEpithetTrainedSkills(character), ...getSecondClassTrainedSkills(character)]) {
         // A named Lore (Oracle's Lore mystery) is not in the base list: it takes its place, once for all its sources
         if (/\slore$/i.test(skillName)) addLore(skillName);
         const skill = skillMap.get(skillName.toLowerCase());
-        if (skill && skill.proficiency === 'untrained') skill.proficiency = 'trained';
-    }
-
-    // Flexible Studies (Investigator): the skill crammed during daily preparations is temporarily trained
-    for (const cf of getActiveFeats(character)) {
-        const pick = cf.choiceMap?.flexibleStudies?.toLowerCase();
-        if (!pick || cf.level > character.level || (cf.featId !== 'flexible-studies' && getFeatById(cf.featId)?.id !== 'flexible-studies')) continue;
-        const skill = skillMap.get(pick);
         if (skill && skill.proficiency === 'untrained') skill.proficiency = 'trained';
     }
 
@@ -314,7 +390,9 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
         const training = getKineticistJunctionSkillTraining(character, level);
         if (!training) continue;
         const chosen = character.kineticistJunctions?.[level]?.skillChoice;
-        const lore = chosen?.startsWith('Lore: ') && chosen.slice(6).trim() && !training.trainedSkills.includes(chosen.toLowerCase()) ? chosen : undefined;
+        // Saved as «Lore: X»: on the sheet it is the row «X Lore», the same one a background or an increase gives
+        const named = chosen?.startsWith('Lore: ') ? normalizeLoreName(chosen.slice(6)) : '';
+        const lore = named && named !== 'Lore' && !training.trainedSkills.includes(named.toLowerCase()) ? named : undefined;
         const name = training.overlap ? training.options.find(s => s.name === chosen)?.name || lore : training.skill;
         if (name && lore === name) addLore(name);
         const skill = name ? skillMap.get(name.toLowerCase()) : undefined;
@@ -365,11 +443,10 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
 
     // Both the preview and the increase start a new named Lore at untrained.
     const skillForIncrease = (list: SkillProficiency[], skillName: string) => {
-        const skillKey = skillName.toLowerCase();
-        let skill = list.find(s => s.name.toLowerCase() === skillKey);
+        let skill = increasedRow(list, skillName);
         if (!skill) {
             // An increase can train a new Lore: it is there from this level, and a later feat finds it trained
-            if (!/\slore$/.test(skillKey)) return;
+            if (!/\slore$/i.test(skillName)) return;
             skill = { name: skillName, ability: 'int', proficiency: 'untrained' };
             list.push(skill);
         }
@@ -377,10 +454,13 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
     };
 
     const increaseSkill = (list: SkillProficiency[], saved: string, level: number) => {
+        // Bardic Lore and the like rise only as their feat says: an increase saved on them is as if never made
+        if (!increaseCounts(character, saved, () => list)) return;
         // A saved increase can hold the Italian name of a Lore («Spionaggio Lore»): the same row as its English name
         const skill = skillForIncrease(list, savedSkillName(saved));
         if (!skill) return;
         const currentIdx = PROFICIENCY_ORDER.indexOf(skill.proficiency);
+        if (currentIdx === 0) trainedByIncrease?.add(skill.name.toLowerCase());
         // PF2e Remaster: Skill increases can be used to become Trained or to upgrade Trained → Expert → Master → Legendary
         let maxIdx = 2; // expert by default
         if (level >= 15) maxIdx = 4; // legendary
@@ -468,19 +548,45 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
         if (skill && beforeIncreasesOf === undefined) skill.proficiency = maxProficiency(skill.proficiency, lore.proficiency);
     }
 
-    // Thaumaturge Tome: temporary proficiencies chosen at the daily preparations (upgrade only, applied last)
-    for (const { skill: name, proficiency } of getTomeSkillRanks(updated)) {
-        const skill = updated.skills.find(s => s.name.toLowerCase() === name.toLowerCase());
-        if (skill) skill.proficiency = maxProficiency(skill.proficiency, proficiency);
+    // Flexible Studies (Investigator): the skill crammed during daily preparations is temporarily trained. Only on the final sheet,
+    // after the skill increases and the feats: the temporary rank is no prerequisite for permanent options such as a skill increase
+    // (Player Core 2, Flexible Studies), so it is never the starting rank of an increase nor in the view before one
+    if (beforeIncreasesOf === undefined) {
+        for (const cf of getEffectiveFeats(character)) {
+            const pick = cf.choiceMap?.flexibleStudies?.toLowerCase();
+            if (!pick || cf.level > character.level || (cf.featId !== 'flexible-studies' && getFeatById(cf.featId)?.id !== 'flexible-studies')) continue;
+            const skill = updated.skills.find(s => s.name.toLowerCase() === pick);
+            if (skill && skill.proficiency === 'untrained') skill.proficiency = 'trained';
+        }
     }
 
-    // Apply Bardic Lore feat (adds special Lore skill usable only for Recall Knowledge): last, expert only for who is
-    // legendary in Occultism, whether by increases, feats or the above
-    if (hasBardicLoreFeat(updated)) {
-        updated = initializeBardicLore(updated);
+    // Thaumaturge Tome: temporary proficiencies chosen at the daily preparations (upgrade only, applied last). Only on the final
+    // sheet, like Flexible Studies: no prerequisite for a skill increase (Dark Archive Remastered, Tome), so not in the view before one
+    if (beforeIncreasesOf === undefined) {
+        for (const { skill: name, proficiency } of getTomeSkillRanks(updated)) {
+            const skill = updated.skills.find(s => s.name.toLowerCase() === name.toLowerCase());
+            if (skill) skill.proficiency = maxProficiency(skill.proficiency, proficiency);
+        }
     }
+
+    // Bardic Lore, Gossip Lore...: last, exactly the rank of their feat's rule on the final skills (Bardic: expert only for who is
+    // legendary in Occultism), whatever else named the same Lore
+    updated.skills = withFixedLoreRanks(updated);
 
     return updated;
+}
+
+function withFixedLoreRanks(character: Character): SkillProficiency[] {
+    let list = character.skills;
+    for (const { name, feat } of getFixedRankLores(character)) {
+        const rule = getFeatById(feat)?.rules?.find(r => r.key === 'ActiveEffectLike' && r.path === `system.skills.${name.toLowerCase().replaceAll(' ', '-')}`);
+        const rank = evaluateLoreRank((rule?.value as { rank?: unknown } | undefined)?.rank, character);
+        if (rank === undefined) continue;
+        const proficiency = rankToProficiency(rank);
+        const isThis = (s: SkillProficiency) => loreKey(s.name) === loreKey(name);
+        list = list.some(isThis) ? list.map(s => (isThis(s) ? { ...s, proficiency } : s)) : [...list, { name, ability: 'int', proficiency }];
+    }
+    return list;
 }
 
 /**
@@ -488,8 +594,10 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
  * only increases from earlier levels (and the level-0 overlap bonus) count, and only
  * level-based effects up to `level` apply. Used to re-open an earlier Skill Increase slot
  * without computing from the final state of the character.
+ * The Lores whose rank only their feat sets are marked `fixedRank`, also when that feat comes after the slot: the increase would
+ * have no effect on the sheet of today.
  */
-export function getSkillProficienciesBeforeIncrease(character: Character, level: number, extraIndex?: number): SkillProficiency[] {
+export function getSkillProficienciesBeforeIncrease(character: Character, level: number, extraIndex?: number): SkillBeforeIncrease[] {
     const isExtra = extraIndex !== undefined;
     const earlier: Record<number, string> = {};
     for (const [lvl, name] of Object.entries(character.skillIncreases || {})) {
@@ -502,7 +610,9 @@ export function getSkillProficienciesBeforeIncrease(character: Character, level:
         if (Number(lvl) < level) extraChoices[Number(lvl)] = names;
         else if (isExtra && Number(lvl) === level) extraChoices[Number(lvl)] = names.slice(0, extraIndex);
     }
-    return recalculateSkills({ ...character, level: Math.min(level, character.level), skillIncreases: earlier, extraSkillIncreaseChoices: extraChoices,
-        swashbucklerStylishTricks: getStylishTricksPicksBefore(character, level), thaumaturgeImplements: getThaumaturgicPicksBefore(character, level) },
-        { beforeIncreasesOf: level }).skills;
+    // At the slot's level, also above the character's (the plan opens future levels): the increases in between count
+    return recalculateSkills(withValidFeats({ ...character, level, skillIncreases: earlier, extraSkillIncreaseChoices: extraChoices,
+        swashbucklerStylishTricks: getStylishTricksPicksBefore(character, level), thaumaturgeImplements: getThaumaturgicPicksBefore(character, level) }),
+        { beforeIncreasesOf: level }).skills
+        .map(s => (hasFixedRankLore(character, s.name, Math.max(character.level, level)) ? { ...s, fixedRank: true } : s));
 }

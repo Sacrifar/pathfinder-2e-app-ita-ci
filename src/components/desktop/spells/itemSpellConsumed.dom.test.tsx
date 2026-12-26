@@ -51,7 +51,7 @@ afterEach(async () => {
     localStorage.clear();
 });
 
-describe('righe dei consumabili', () => {
+describe('righe degli oggetti monouso', () => {
     it('il tasto dice «Usa e consuma» e ne toglie una', async () => {
         await open(carrying('Invisibility Potion', 2));
         expect(button()!.textContent).toBe('Usa e consuma');

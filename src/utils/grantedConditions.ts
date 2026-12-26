@@ -18,6 +18,7 @@ import { getConditionSlug, registerDerivedConditions } from './conditionModifier
 import { getContentNameIt } from '../data/translations';
 import { REMINDER_ONLY_CONDITIONS, isLastingConditionGrant } from './reminderConditions';
 import { getEffectLibrary, effectNameIt } from '../data/effectLibrary';
+import { isWarpedByRageActive } from './exemplarImmanence';
 
 /** Conditions that change no number of the sheet: the rule stays a text reminder of the feat / item description (reminderConditions.ts) */
 export { REMINDER_ONLY_CONDITIONS };
@@ -114,3 +115,7 @@ function italianName(kind: string, name: string): string | undefined {
 }
 
 registerDerivedConditions(c => getItemGrantedConditions(c));
+// Enlarge (4th): use the condition itself for every Dex-based roll and DC.
+registerDerivedConditions(c => c.exemplarIkons && isWarpedByRageActive(c)
+    ? [{ id: 'clumsy', value: 1, source: 'Warped by Rage (Enlarge)', sourceIt: 'Distorto dalla Furia (Ingrandire)' }]
+    : []);

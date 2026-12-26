@@ -20,8 +20,8 @@ export interface ShieldPropertyRuneData {
 }
 
 // Fundamental Shield Runes (Reinforcing). `grade` / `gradeIt` are written in the shield's name; the Italian grades are the ones of
-// the «Runa di Rinforzo (…)» catalog items (equipment.it.json). `gradeIt` agrees with «Rinforzo» («(Rinforzo Moderato)»), `nameIt`
-// with «Runa» («Runa di Rinforzo (Moderata)»).
+// the «Runa Rinforzante (…)» catalog items (equipment.it.json). Both `gradeIt` («(Rinforzante Moderata)») and `nameIt`
+// («Runa Rinforzante (Moderata)») agree with «Runa».
 export const SHIELD_FUNDAMENTAL_RUNES = {
     reinforcing: [
         {
@@ -29,7 +29,7 @@ export const SHIELD_FUNDAMENTAL_RUNES = {
             level: 4,
             price: 75,
             name: 'Minor Reinforcing Rune',
-            nameIt: 'Runa di Rinforzo (Minore)',
+            nameIt: 'Runa Rinforzante (Minore)',
             grade: 'Minor',
             gradeIt: 'Minore',
             hardnessIncrease: 3,
@@ -42,7 +42,7 @@ export const SHIELD_FUNDAMENTAL_RUNES = {
             level: 7,
             price: 300,
             name: 'Lesser Reinforcing Rune',
-            nameIt: 'Runa di Rinforzo (Inferiore)',
+            nameIt: 'Runa Rinforzante (Inferiore)',
             grade: 'Lesser',
             gradeIt: 'Inferiore',
             hardnessIncrease: 3,
@@ -55,9 +55,9 @@ export const SHIELD_FUNDAMENTAL_RUNES = {
             level: 10,
             price: 900,
             name: 'Moderate Reinforcing Rune',
-            nameIt: 'Runa di Rinforzo (Moderata)',
+            nameIt: 'Runa Rinforzante (Moderata)',
             grade: 'Moderate',
-            gradeIt: 'Moderato',
+            gradeIt: 'Moderata',
             hardnessIncrease: 3,
             maxHPIncrease: 64,
             maxHardness: 13,
@@ -68,7 +68,7 @@ export const SHIELD_FUNDAMENTAL_RUNES = {
             level: 13,
             price: 2500,
             name: 'Greater Reinforcing Rune',
-            nameIt: 'Runa di Rinforzo (Superiore)',
+            nameIt: 'Runa Rinforzante (Superiore)',
             grade: 'Greater',
             gradeIt: 'Superiore',
             hardnessIncrease: 5,
@@ -81,7 +81,7 @@ export const SHIELD_FUNDAMENTAL_RUNES = {
             level: 16,
             price: 8000,
             name: 'Major Reinforcing Rune',
-            nameIt: 'Runa di Rinforzo (Maggiore)',
+            nameIt: 'Runa Rinforzante (Maggiore)',
             grade: 'Major',
             gradeIt: 'Maggiore',
             hardnessIncrease: 5,
@@ -94,9 +94,9 @@ export const SHIELD_FUNDAMENTAL_RUNES = {
             level: 19,
             price: 32000,
             name: 'Supreme Reinforcing Rune',
-            nameIt: 'Runa di Rinforzo (Suprema)',
+            nameIt: 'Runa Rinforzante (Suprema)',
             grade: 'Supreme',
-            gradeIt: 'Supremo',
+            gradeIt: 'Suprema',
             hardnessIncrease: 7,
             maxHPIncrease: 108,
             maxHardness: 20,
@@ -232,7 +232,7 @@ export const SHIELD_PROPERTY_RUNES: Record<string, ShieldPropertyRuneData> = {
         id: 'returning',
         unsupported: 'unknown',
         name: 'Returning',
-        nameIt: 'Ritorno',
+        nameIt: 'Ritornante',
         level: 4,
         price: 70,
         rarity: 'common',

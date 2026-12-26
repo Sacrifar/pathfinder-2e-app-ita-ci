@@ -21,7 +21,7 @@ import { caricaEccezioni, confrontaEccezioni, validaEccezioni, type Classe, type
  * Il cricchetto si alza solo nella stessa modifica che aggiunge la voce e il suo test positivo.
  * Si abbassa quando una voce si chiude.
  */
-const NUMERO_VOCI = 10;
+const NUMERO_VOCI = 15;
 const CERTIFICATE: Classe[] = [];
 
 const radice = fileURLToPath(new URL('../..', import.meta.url));
@@ -370,10 +370,17 @@ describe('forma di una eccezione', () => {
         ['chiave in più', file({ ...voce(), note: 'x' }), 'eccezioni[0].note: chiave sconosciuta'],
         ['id ripetuto', file(voce(), voce({ voce: 'talento:altro' })), 'eccezioni[1].id: ripetuto'],
         ['voce ripetuta', file(voce(), voce({ id: 'prova-due' })), 'eccezioni[1].voce: ripetuto'],
+        ['scenario sotto un altro controllo', file(voce({ controllo: 'stato', voce: 'scenario x', casi: ['a'] })), 'eccezioni[0].controllo: una voce «scenario »'],
+        ['scenario senza casi', file(voce({ controllo: 'rimozione', voce: 'scenario x' })), 'eccezioni[0].casi: manca'],
+        ['casi senza scenario', file(voce({ controllo: 'rimozione', casi: ['a'] })), 'eccezioni[0].casi: ammesso solo'],
+        ['casi sotto un altro controllo', file(voce({ controllo: 'stato', casi: ['a'] })), 'eccezioni[0].casi: ammesso solo'],
     ])('%s', (_nome, dati, errore) => {
         expect(validaEccezioni(dati)).toContainEqual(expect.stringContaining(errore));
     });
 
+    it('uno scenario di «rimozione» con i suoi casi passa', () => {
+        expect(validaEccezioni(file(voce({ controllo: 'rimozione', voce: 'scenario x', casi: ['a'] })))).toEqual([]);
+    });
 });
 
 describe('la prova positiva è un test vero', () => {

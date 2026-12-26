@@ -6,14 +6,14 @@
  */
 import type { Character } from '../types/character';
 import { getFeatById } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /** Slug dei talenti che fanno agire per primi nei pareggi d'iniziativa contro un avversario */
 export const INITIATIVE_TIEBREAK_FEAT_SLUGS = ['elven-instincts', 'ambush-awareness', 'chronoskimmer-dedication'] as const;
 
 /** Il personaggio vince i pareggi d'iniziativa contro gli avversari? (talento in effetto al livello attuale; slug e _id Foundry) */
 export function hasInitiativeTiebreak(character: Pick<Character, 'feats' | 'level'> & Partial<Pick<Character, 'variantRules' | 'equipment'>>): boolean {
-    return getActiveFeats(character).some(owned => {
+    return getEffectiveFeats(character).some(owned => {
         if (owned.level > (character.level || 1)) return false;
         const slug = getFeatById(owned.featId)?.id;
         if (slug === "pilgrim's-token") return hasPilgrimsTokenOrSymbol(character.equipment);

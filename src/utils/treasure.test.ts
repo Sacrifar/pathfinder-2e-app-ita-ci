@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyCharacter } from '../types/character';
 import { TREASURE_BY_LEVEL, treasureRowForLevel } from '../data/treasureByLevel';
 import { applyGiftToCharacter, type SessionCoinGift, type SessionItemGift } from './sessionGift';
@@ -71,9 +71,10 @@ describe('Tesoro: consegna alla scheda (stessa strada dei doni)', () => {
 describe('Tesoro: registro e confronto col GM Core', () => {
     beforeEach(() => {
         const store = new Map<string, string>();
-        (globalThis as { localStorage?: unknown }).localStorage = {
+        // Con `stubGlobal`, non assegnato: resterebbe nel processo, e i file dopo ci salverebbero il loro Pacchetto personale (nomiInglesi.test.ts rosso)
+        vi.stubGlobal('localStorage', {
             getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); },
-        };
+        });
     });
 
     it('registro per sessione: idempotente sull\'id, somma il valore e conta i senza prezzo', () => {

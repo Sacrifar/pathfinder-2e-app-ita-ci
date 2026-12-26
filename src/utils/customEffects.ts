@@ -6,23 +6,25 @@
  * Phases (called from characterRecalculator.ts at the point of the pipeline where the stat they change is derived):
  *   applyCustomAbilityModifiers  - right after the ability scores
  *   applyCustomProficiencies     - after class/feat proficiencies
- *   getCustomMaxHpBonus / getCustomTempHp - read by recalculateHP
+ *   getCustomMaxHpBonus / getCustomTempHp - read by recalculateHP (the second through customTempHp.ts)
  *   applyCustomBuffs             - typed bonuses as Buffs (conditional ones are optional roll modifiers, never always-on)
  *   applyCustomDefenseAndSenses  - resistances, weaknesses, senses, languages
- *   applyCustomSpellEffects      - innate spells, focus spells, focus points
+ *   getCustomPackInnateSpells / getCustomFocusPoints / applyCustomSpellEffects - innate rows, pool and focus spells
  *   getCustomSize / getCustomMaxDexCapBonus - read where size / armor Dex cap are computed
  */
 
 import type { Buff, BonusSelector, BonusType, Character, CreatureSize, Immunity, InnateSpell, Proficiency, Resistance, SenseDetail } from '../types';
 import type { CustomBonusEffect, CustomEffect, CustomValue } from '../types/customPack';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats, isRepeatableFeatId } from './featSlotUsage';
+import { innateFeatSlot } from './innateRows';
+import { getEquippedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
 import type { OptionalRollModifier } from './situationalEffects';
 import { weaponTraitsMatch } from './conditionModifiers';
 import { getCustomAncestryById, getCustomClassById, getCustomBackgroundById, getCustomFeatById, getCustomHeritageById, getCustomSpecialById, isCustomId } from './customPack';
 import { evaluateRuleNumber, isItemActive } from './ruleValues'; // leaf module: keeps customEffects out of the activeRules import cycle (BF9)
 import { customItemRuleTraits } from './customItems';
 import { getCustomGearById } from './customGear';
-import { getCustomMaterialsInUse } from './customMaterials';
+import { getCustomMaterialEntryBlock, getCustomMaterialsInUse } from './customMaterials';
 
 export const CUSTOM_BUFF_SOURCE_PREFIX = 'customPack:';
 const CUSTOM_INNATE_KEY_PREFIX = 'customPack:';
@@ -33,6 +35,7 @@ export interface CustomEffectSource {
     nameIt?: string;
     kind: 'feat' | 'heritage' | 'background' | 'item' | 'buff' | 'ancestry' | 'class';
     effects: CustomEffect[];
+    copy?: string;
 }
 
 const PROFICIENCIES: Proficiency[] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
@@ -43,18 +46,31 @@ const rank = (p: Proficiency | undefined) => PROFICIENCIES.indexOf(p ?? 'untrain
  * feats/specials taken at or below the level, the heritage, the background, chosen custom subclass specials.
  */
 export function getCustomEffectSources(character: Character): CustomEffectSource[] {
+    return collectSources(character, 'active');
+}
+
+/** Only these Custom Pack entries need a persistent slot when a grant moves or slots collide. */
+export function hasRepeatableCustomInnate(id: string): boolean {
+    if (!isCustomId(id) || !isRepeatableFeatId(id)) return false;
+    const def = getCustomFeatById(id) ?? getCustomSpecialById(id);
+    return !!def?.effects.some(e => e.kind === 'innate-spell');
+}
+
+// Innates need the original effect positions. The plan also includes items still owned but put away.
+function collectSources(character: Character, mode: 'active' | 'innate' | 'plan'): CustomEffectSource[] {
     const out: CustomEffectSource[] = [];
     const level = character.level || 1;
-    const push = (id: string, name: string, nameIt: string | undefined, kind: CustomEffectSource['kind'], effects: CustomEffect[]) => {
-        const active = effects.filter(e => (e.minLevel ?? 1) <= level);
-        if (active.length) out.push({ id, name, nameIt, kind, effects: active });
+    const push = (id: string, name: string, nameIt: string | undefined, kind: CustomEffectSource['kind'], effects: CustomEffect[], copy?: string) => {
+        const active = mode === 'active' ? effects.filter(e => (e.minLevel ?? 1) <= level) : effects;
+        if (active.length) out.push({ id, name, nameIt, kind, effects: active, copy });
     };
-    for (const cf of getActiveFeats(character)) {
+    for (const cf of getEffectiveFeats(character)) {
         if (!isCustomId(cf.featId) || cf.level > level) continue;
         const def = getCustomFeatById(cf.featId) ?? getCustomSpecialById(cf.featId);
         if (!def) continue;
-        // Each taken copy applies (a feat taken twice stacks its numeric effects)
-        push(def.id, def.name, def.nameIt, 'feat', def.effects);
+        // A grant can take over from a manual pick. Only repeatable feats own a counter per slot.
+        const copy = mode !== 'active' && isRepeatableFeatId(def.id) ? innateFeatSlot(cf) : undefined;
+        push(def.id, def.name, def.nameIt, 'feat', def.effects, copy);
     }
     const heritage = isCustomId(character.heritageId) ? getCustomHeritageById(character.heritageId) : undefined;
     if (heritage) push(heritage.id, heritage.name, heritage.nameIt, 'heritage', heritage.effects);
@@ -62,51 +78,72 @@ export function getCustomEffectSources(character: Character): CustomEffectSource
     const ancestry = isCustomId(character.ancestryId) ? getCustomAncestryById(character.ancestryId) : undefined;
     if (ancestry) {
         push(ancestry.id, ancestry.name, ancestry.nameIt, 'ancestry', ancestry.effects);
-        for (const specialId of ancestry.specialIds) {
+        for (const [i, specialId] of ancestry.specialIds.entries()) {
             const s = getCustomSpecialById(specialId);
-            if (s && s.level <= level) push(s.id, s.name, s.nameIt, 'ancestry', s.effects);
+            if (s && s.level <= level) push(s.id, s.name, s.nameIt, 'ancestry', s.effects, `special:${i}`);
         }
     }
     // Custom class: class effects, each class feature (effects start at the feature's level), specials assigned to a level
     const customClass = isCustomId(character.classId) ? getCustomClassById(character.classId) : undefined;
     if (customClass) {
         push(customClass.id, customClass.name, customClass.nameIt, 'class', customClass.effects);
-        for (const feature of customClass.features) {
+        for (const [i, feature] of customClass.features.entries()) {
             if (feature.level > level) continue;
             push(`${customClass.id}#${feature.name}`, feature.name, feature.nameIt, 'class',
-                feature.effects.map(e => ({ ...e, minLevel: Math.max(e.minLevel ?? 1, feature.level) })));
+                feature.effects.map(e => ({ ...e, minLevel: Math.max(e.minLevel ?? 1, feature.level) })), `feature:${i}`);
         }
-        for (const grant of customClass.specials) {
+        for (const [i, grant] of customClass.specials.entries()) {
             const s = getCustomSpecialById(grant.specialId);
-            if (s && grant.level <= level) push(s.id, s.name, s.nameIt, 'class', s.effects.map(e => ({ ...e, minLevel: Math.max(e.minLevel ?? 1, grant.level) })));
+            if (s && grant.level <= level) push(s.id, s.name, s.nameIt, 'class', s.effects.map(e => ({ ...e, minLevel: Math.max(e.minLevel ?? 1, grant.level) })), `special:${i}`);
         }
     }
     const background = isCustomId(character.backgroundId) ? getCustomBackgroundById(character.backgroundId) : undefined;
     if (background) push(background.id, background.name, background.nameIt, 'background', background.effects);
-    for (const specId of [character.classSpecializationId].flat()) {
+    for (const [i, specId] of [character.classSpecializationId].flat().entries()) {
         if (!isCustomId(specId)) continue;
         const spec = getCustomSpecialById(specId);
-        if (spec && spec.level <= level) push(spec.id, spec.name, spec.nameIt, 'feat', spec.effects);
+        if (spec && spec.level <= level) push(spec.id, spec.name, spec.nameIt, 'feat', spec.effects, `spec:${i}`);
     }
     // Homebrew armor / shield / wielded weapons (utils/customGear.ts): their effects work only while equipped
-    const equippedGear = [
-        character.equippedArmor, character.equippedShield,
-        ...(character.equipment ?? []).filter(e => e.wielded).map(e => e.id),
+    const equipment = character.equipment ?? [];
+    const armor = character.equippedArmor && getEquippedArmorEntry(character);
+    const shield = character.equippedShield && getEquippedShieldEntry(character);
+    const gearItems = mode === 'plan' ? equipment : [
+        armor || { id: character.equippedArmor, instanceId: character.equippedArmorInstanceId },
+        shield || { id: character.equippedShield, instanceId: character.equippedShieldInstanceId },
+        ...equipment.filter(e => e.wielded),
     ];
-    for (const gearId of equippedGear) {
-        const gear = isCustomId(gearId) ? getCustomGearById(gearId) : undefined;
-        if (gear) push(gear.def.id, gear.def.name, gear.def.nameIt, 'item', gear.def.effects);
+    for (const item of gearItems) {
+        if (!item || !isCustomId(item.id)) continue;
+        const gear = getCustomGearById(item.id);
+        if (gear) push(gear.def.id, gear.def.name, gear.def.nameIt, 'item', gear.def.effects, `gear:${item.instanceId ?? item.id}`);
     }
     // Homebrew materials (utils/customMaterials.ts) of the armor / shield worn and the weapons wielded
-    for (const u of getCustomMaterialsInUse(character)) push(`${u.def.id}#${u.item.instanceId ?? u.item.id}`, u.def.name, u.def.nameIt, 'item', u.block.effects);
+    const materials = mode === 'active' ? getCustomMaterialsInUse(character)
+        : equipment.flatMap(item => (['armor', 'shield', 'weapon'] as const)
+            .filter(kind => mode === 'plan' || (kind === 'armor' ? item === armor : kind === 'shield' ? item === shield : item.wielded))
+            .map(kind => getCustomMaterialEntryBlock(item, kind)));
+    for (const u of materials) {
+        if (u) push(`${u.def.id}#${u.item.instanceId ?? u.item.id}`, u.def.name, u.def.nameIt, 'item', u.block.effects, u.kind);
+    }
     // Homebrew inventory items (CustomItemModal): their effects work while worn / invested, like their modifiers
     for (const item of character.equipment ?? []) {
         if (!item.custom?.effects?.length) continue;
-        if (!isItemActive(item, customItemRuleTraits(item.custom))) continue;
-        push(item.id, item.name, undefined, 'item', item.custom.effects);
+        if (mode !== 'plan' && !isItemActive(item, customItemRuleTraits(item.custom))) continue;
+        push(item.id, item.name, undefined, 'item', item.custom.effects, `item:${item.instanceId ?? item.id}`);
     }
     // Applied custom buffs (snapshot on the character): one source each, effects honour minLevel
-    for (const buff of character.customBuffs ?? []) push(`buff:${buff.id}`, buff.name, buff.nameIt, 'buff', buff.effects ?? []);
+    for (const buff of character.customBuffs ?? []) {
+        // Keep the plan intact so a pause never refunds spent HP or innate uses.
+        if (mode !== 'plan' && isCustomBuffPaused(character, buff)) continue;
+        const id = `buff:${buff.id}`;
+        const effects = buff.effects ?? [];
+        // Speed also reads the source directly, before the sheet rows are rebuilt.
+        const enabled = mode === 'active' && character.pausedBuffs?.length
+            ? effects.filter((_, i) => !isPausedRow(character, buff.id, i))
+            : effects;
+        push(id, buff.name, buff.nameIt, 'buff', enabled);
+    }
     return out;
 }
 
@@ -236,11 +273,16 @@ export function getCustomMaxHpBonus(character: Character): number {
     return untyped + Object.values(typed).reduce((a, b) => a + b, 0);
 }
 
-/** Temporary HP granted by effects (the pool is consumable: it is raised to this value, never lowered by recalculation). */
-export function getCustomTempHp(character: Character): number {
-    let max = 0;
-    forEachEffect(character, 'temp-hp', e => { max = Math.max(max, resolveValue(e.value, character)); });
-    return max;
+/** Temporary HP each source grants, by source id (customTempHp.ts); `planned`: every source of the sheet, also those that give nothing yet. */
+export function getCustomTempHp(character: Character, planned = false): Map<string, number> {
+    const bySource = new Map<string, number>();
+    for (const { id, effects } of planned ? collectSources(character, 'plan') : getCustomEffectSources(character)) {
+        for (const e of effects) {
+            const value = e.kind === 'temp-hp' ? resolveValue(e.value, character) : undefined;
+            if (value !== undefined && (planned || value > 0)) bySource.set(id, Math.max(bySource.get(id) ?? 0, value));
+        }
+    }
+    return bySource;
 }
 
 // ---------------------------------------------------------------------------
@@ -258,9 +300,31 @@ function bonusSelector(e: CustomBonusEffect): BonusSelector | null {
     }
 }
 
+const isPausedRow = (character: Character, id: string, index: number) =>
+    character.pausedBuffs?.some(b => b.id === `${CUSTOM_BUFF_SOURCE_PREFIX}buff:${id}:${index}`);
+
+/** Rebuild the same rows as applyCustomBuffs: the stored list can still be from a different level. */
+export function isCustomBuffPaused(character: Character, model: NonNullable<Character['customBuffs']>[number]): boolean {
+    if (!character.pausedBuffs?.length) return false;
+    let hasCard = false;
+    for (const [i, e] of (model.effects ?? []).entries()) {
+        if (e.kind !== 'bonus' || (e.minLevel ?? 1) > (character.level || 1) || !bonusSelector(e) || !resolveValue(e.value, character)) continue;
+        if (!isPausedRow(character, model.id, i)) return false;
+        hasCard = true;
+    }
+    return hasCard;
+}
+
 /** Typed bonuses of custom effects as Buffs (`source` = customPack:<name>), replacing the ones of the previous pass. */
 export function applyCustomBuffs(character: Character): Character {
     const buffs = (character.buffs ?? []).filter(b => !b.source?.startsWith(CUSTOM_BUFF_SOURCE_PREFIX));
+    // Keep a pause across level changes. Drop it with its instance and follow its one shared clock.
+    const pausedBuffs = character.pausedBuffs?.flatMap(b => {
+        if (!b.id.startsWith('customPack:buff:')) return [b];
+        const model = character.customBuffs?.find(m => b.id.startsWith(`customPack:buff:${m.id}:`));
+        if (!model) return [];
+        return [{ ...b, duration: model.duration, ownTurnEnded: model.ownTurnEnded, seenTurn: model.seenTurn }];
+    });
     forEachEffect(character, 'bonus', (e, src, i) => {
         const selector = bonusSelector(e);
         if (!selector) return;
@@ -270,25 +334,32 @@ export function applyCustomBuffs(character: Character): Character {
         const traits = (e.target === 'attack' || e.target === 'damage') && e.weaponTraits?.length ? e.weaponTraits : undefined;
         const condition = e.condition;
         const type: BonusType = e.bonusType === 'untyped' ? 'penalty' : e.bonusType; // 'penalty' is the stacking (untyped) kind
+        const applied = src.kind === 'buff' ? character.customBuffs?.find(b => src.id === `buff:${b.id}`) : undefined;
+        // Keep the original position even when a lower level hides a preceding effect.
+        const id = `${CUSTOM_BUFF_SOURCE_PREFIX}${src.id}:${applied ? applied.effects.indexOf(e) : i}`;
         buffs.push({
-            id: `${CUSTOM_BUFF_SOURCE_PREFIX}${src.id}:${i}`,
+            id,
             name: src.name,
             bonus: value,
             type,
             selector,
             source: `${CUSTOM_BUFF_SOURCE_PREFIX}${src.name}`,
+            ...(applied?.duration !== undefined && {
+                duration: applied.duration, initialDuration: applied.initialDuration,
+                ownTurnEnded: applied.ownTurnEnded, seenTurn: applied.seenTurn,
+            }),
             ...(condition ? { condition } : {}),
             ...(traits ? { weaponTraits: traits } : {}),
         } as Buff);
     });
-    return { ...character, buffs };
+    return { ...character, buffs, ...(pausedBuffs && { pausedBuffs }) };
 }
 
 // ---------------------------------------------------------------------------
 // Defenses, senses, languages, size, Dex cap
 // ---------------------------------------------------------------------------
 
-/** Resistances/weaknesses, senses and languages of custom effects; run after the steps that rebuild them. */
+/** Resistances/weaknesses and senses of custom effects; run after the steps that rebuild them. */
 export function applyCustomDefenseAndSenses(character: Character): Character {
     let updated = character;
     const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -331,13 +402,14 @@ export function applyCustomDefenseAndSenses(character: Character): Character {
         updated = { ...updated, senseDetails: details, senses: Array.from(new Set([...(updated.senses ?? []), ...details.filter(d => !d.conditional).map(d => d.type)])) };
     }
 
-    const langs: string[] = [];
-    forEachEffect(character, 'language', e => { langs.push(e.language); });
-    if (langs.length) {
-        const known = new Set((updated.languages ?? []).map(l => l.toLowerCase()));
-        updated = { ...updated, languages: [...(updated.languages ?? []), ...langs.filter(l => !known.has(l.toLowerCase()))] };
-    }
     return updated;
+}
+
+/** Languages given by custom effects: automatic like the ones of the ancestry (getLanguageChoices), so they take no slot */
+export function getCustomLanguages(character: Character): string[] {
+    const languages: string[] = [];
+    forEachEffect(character, 'language', e => { languages.push(e.language); });
+    return languages;
 }
 
 /** Size set by a custom effect (the last one wins), or undefined. */
@@ -358,48 +430,55 @@ export function getCustomMaxDexCapBonus(character: Character): number {
 // Spells
 // ---------------------------------------------------------------------------
 
-/**
- * Innate spells, focus spells and focus points. `previous` = the character before this recalculation: spent uses of
- * innate spells are kept across passes (their entries are rebuilt every time).
- */
-export function applyCustomSpellEffects(character: Character, previous: Character): Character {
-    const prevInnate = (previous.spellcasting?.innateSpells ?? []).filter(s => s.itemGrantKey?.startsWith(CUSTOM_INNATE_KEY_PREFIX));
-    const prevFocus = previous.spellcasting?.customFocusSpells ?? [];
+/** Let the shared pool project the final maximum once, including custom feats. */
+export function getCustomFocusPoints(character: Character): number {
+    let points = 0;
+    forEachEffect(character, 'focus-point', e => { points += e.value; });
+    return points;
+}
+
+/** Rebuilt with the other innate rows so their uses follow the same level and rest rules. */
+export function getCustomPackInnateSpells(character: Character, legacyKeys?: Map<string, string>, plan = false): InnateSpell[] {
     const innate: InnateSpell[] = [];
+    for (const src of collectSources(character, plan ? 'plan' : 'innate')) {
+        let visible = 0;
+        for (const [i, e] of src.effects.entries()) {
+            if ((e.minLevel ?? 1) > (character.level || 1)) continue;
+            const oldIndex = visible++;
+            if (e.kind !== 'innate-spell') continue;
+            const prefix = CUSTOM_INNATE_KEY_PREFIX + src.id + ':';
+            const key = `${prefix}${i}@${src.kind}:${src.copy ?? ''}`;
+            if (legacyKeys && !legacyKeys.has(key)) legacyKeys.set(key, prefix + oldIndex);
+            const max = e.uses ?? 1;
+            innate.push({
+                spellId: e.spellId, maxUses: max, uses: max,
+                source: src.name, sourceType: 'feat', itemGrantKey: key, tradition: e.tradition,
+                ...(e.heightenedRank ? { heightenedRank: e.heightenedRank } : {}),
+                ...(e.keyAbility ? { keyAbility: e.keyAbility } : {}),
+            });
+        }
+    }
+    return innate;
+}
+
+export function applyCustomSpellEffects(character: Character, previous: Character): Character {
+    const prevFocus = previous.spellcasting?.customFocusSpells ?? [];
     const focusSpells: string[] = [];
-    let focusPoints = 0;
-    forEachEffect(character, 'innate-spell', (e, src, i) => {
-        const key = `${CUSTOM_INNATE_KEY_PREFIX}${src.id}:${i}`;
-        const old = prevInnate.find(s => s.itemGrantKey === key);
-        const max = e.uses ?? 1;
-        innate.push({
-            spellId: e.spellId, maxUses: max, uses: old ? Math.min(old.uses, max) : max,
-            source: src.name, sourceType: 'feat', itemGrantKey: key, tradition: e.tradition,
-            ...(e.heightenedRank ? { heightenedRank: e.heightenedRank } : {}),
-            ...(e.keyAbility ? { keyAbility: e.keyAbility } : {}),
-        });
-    });
     forEachEffect(character, 'focus-spell', e => { if (!focusSpells.includes(e.spellId)) focusSpells.push(e.spellId); });
-    forEachEffect(character, 'focus-point', e => { focusPoints += e.value; });
-    if (!innate.length && !focusSpells.length && !focusPoints && !prevFocus.length) return character;
+    if (!focusSpells.length && !prevFocus.length) return character;
 
     const sc = character.spellcasting ?? {
         tradition: 'arcane' as const, spellcastingType: 'spontaneous' as const, keyAbility: 'int' as const,
         proficiency: 'untrained' as const, spellSlots: {}, knownSpells: [], focusPool: { current: 0, max: 0 },
     };
-    const keep = (sc.innateSpells ?? []).filter(s => !s.itemGrantKey?.startsWith(CUSTOM_INNATE_KEY_PREFIX));
     let focus = (sc.focusSpells ?? []).filter(id => !prevFocus.includes(id) || focusSpells.includes(id));
     for (const id of focusSpells) if (!focus.includes(id)) focus = [...focus, id];
-    const pool = sc.focusPool ?? { current: 0, max: 0 };
-    const max = Math.min(3, pool.max + focusPoints);
     return {
         ...character,
         spellcasting: {
             ...sc,
-            innateSpells: [...keep, ...innate],
             focusSpells: focus,
             customFocusSpells: focusSpells,
-            focusPool: { ...pool, max, current: Math.min(pool.current, max) },
         },
     };
 }

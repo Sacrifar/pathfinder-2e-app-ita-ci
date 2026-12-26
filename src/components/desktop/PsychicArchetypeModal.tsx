@@ -277,20 +277,20 @@ export const PsychicArchetypeModal: React.FC<PsychicArchetypeModalProps> = ({
                                         {language === 'it' ? 'Progressione Incantesimi' : 'Spellcasting Progression'}
                                     </h3>
                                     <div className="rank-display">
-                                        <span className="rank-label">{language === 'it' ? 'Rango:' : 'Rank:'}</span>
+                                        <span className="rank-label">{language === 'it' ? 'Grado:' : 'Rank:'}</span>
                                         <span className="rank-value">{summary.spellcasting.rank}</span>
                                     </div>
                                     <div className="slots-display">
                                         <div className="slot-item">
-                                            <span className="slot-label">{language === 'it' ? 'Slot 1° Rango:' : '1st Rank Slots:'}</span>
+                                            <span className="slot-label">{language === 'it' ? 'Slot 1° Grado:' : '1st Rank Slots:'}</span>
                                             <span className="slot-value">{summary.spellcasting.slots.rank1}</span>
                                         </div>
                                         <div className="slot-item">
-                                            <span className="slot-label">{language === 'it' ? 'Slot 2° Rango:' : '2nd Rank Slots:'}</span>
+                                            <span className="slot-label">{language === 'it' ? 'Slot 2° Grado:' : '2nd Rank Slots:'}</span>
                                             <span className="slot-value">{summary.spellcasting.slots.rank2}</span>
                                         </div>
                                         <div className="slot-item">
-                                            <span className="slot-label">{language === 'it' ? 'Slot 3° Rango:' : '3rd Rank Slots:'}</span>
+                                            <span className="slot-label">{language === 'it' ? 'Slot 3° Grado:' : '3rd Rank Slots:'}</span>
                                             <span className="slot-value">{summary.spellcasting.slots.rank3}</span>
                                         </div>
                                     </div>
@@ -370,7 +370,7 @@ export const PsychicArchetypeModal: React.FC<PsychicArchetypeModalProps> = ({
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? 'Ottieni slot per incantesimi di 1° rango.'
+                                                ? 'Ottieni slot per incantesimi di 1° grado.'
                                                 : 'Gain spell slots for 1st-rank spells.'
                                             }
                                         </p>
@@ -384,7 +384,7 @@ export const PsychicArchetypeModal: React.FC<PsychicArchetypeModalProps> = ({
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? 'Ottieni slot per incantesimi di 2° rango.'
+                                                ? 'Ottieni slot per incantesimi di 2° grado.'
                                                 : 'Gain spell slots for 2nd-rank spells.'
                                             }
                                         </p>
@@ -398,7 +398,7 @@ export const PsychicArchetypeModal: React.FC<PsychicArchetypeModalProps> = ({
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? 'Ottieni slot per incantesimi di 3° rango.'
+                                                ? 'Ottieni slot per incantesimi di 3° grado.'
                                                 : 'Gain spell slots for 3rd-rank spells.'
                                             }
                                         </p>

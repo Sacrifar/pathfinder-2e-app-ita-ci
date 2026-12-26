@@ -90,7 +90,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
         <DetailModal
             isOpen={isOpen}
             onClose={onClose}
-            title={language === 'it' ? 'Archetipo Pistolero' : 'Gunslinger Archetype'}
+            title={language === 'it' ? 'Archetipo Tiratore' : 'Gunslinger Archetype'}
             subtitle={
                 activeTab === 'overview'
                     ? (hasDedication
@@ -147,11 +147,11 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                 {activeTab === 'overview' && (
                     <div className="archetype-info">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Archetipo Pistolero' : 'Gunslinger Archetype'}
+                            {language === 'it' ? 'Archetipo Tiratore' : 'Gunslinger Archetype'}
                         </h2>
                         <p className="archetype-description">
                             {language === 'it'
-                                ? 'L\'archetipo Pistolero permette ai personaggi di eccellere con armi da fuoco e balestre, offrendo diverse vie di combattimento specializzate.'
+                                ? 'L\'archetipo Tiratore permette ai personaggi di eccellere con armi da fuoco e balestre, offrendo diverse vie di combattimento specializzate.'
                                 : 'The Gunslinger archetype allows characters to excel with firearms and crossbows, offering various specialized combat styles.'
                             }
                         </p>
@@ -179,11 +179,11 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                                     </h3>
                                     <div className="proficiency-grid">
                                         <div className="proficiency-item">
-                                            <span className="prof-label">{language === 'it' ? 'CD del Pistolero' : 'Gunslinger DC'}:</span>
+                                            <span className="prof-label">{language === 'it' ? 'CD del Tiratore' : 'Gunslinger DC'}:</span>
                                             <span className="prof-value">
                                                 {summary.proficiencies.gunslingerDC === 'trained'
                                                     ? language === 'it' ? 'Addestrato' : 'Trained'
-                                                    : language === 'it' ? 'Non Addestrato' : 'Untrained'}
+                                                    : language === 'it' ? 'Senza Addestramento' : 'Untrained'}
                                             </span>
                                         </div>
                                         {hasEagle && (
@@ -221,7 +221,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                             <div className="no-dedication">
                                 <p>
                                     {language === 'it'
-                                        ? 'Non hai preso il talento Dedizione del Pistolero. Prendi quel talento per sbloccare le abilità dell\'archetipo.'
+                                        ? 'Non hai preso il talento Dedizione del Tiratore. Prendi quel talento per sbloccare le abilità dell\'archetipo.'
                                         : 'You have not taken the Gunslinger Dedication feat. Take that feat to unlock archetype abilities.'
                                     }
                                 </p>
@@ -276,7 +276,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                         ) : (
                             <p className="no-dedication">
                                 {language === 'it'
-                                    ? 'Devi prima prendere il talento Dedizione del Pistolero per selezionare una Via.'
+                                    ? 'Devi prima prendere il talento Dedizione del Tiratore per selezionare una Via.'
                                     : 'You must take the Gunslinger Dedication feat first to select a Way.'
                                 }
                             </p>
@@ -309,7 +309,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                         ) : (
                             <p className="no-deeds">
                                 {language === 'it'
-                                    ? `Nessuna impresa dell'archetipo Pistolero ottenuta. Prendi i talenti ${fn('Slinger\'s Readiness')} (Livello 6) o ${fn('Practiced Reloads')} (Livello 10) per ottenere delle imprese.`
+                                    ? `Nessuna impresa dell'archetipo Tiratore ottenuta. Prendi i talenti ${fn('Slinger\'s Readiness')} (Livello 6) o ${fn('Practiced Reloads')} (Livello 10) per ottenere delle imprese.`
                                     : 'No Gunslinger archetype deeds obtained. Take Slinger\'s Readiness (Level 6) or Practiced Reloads (Level 10) feats to gain deeds.'
                                 }
                             </p>
@@ -321,7 +321,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                 {activeTab === 'feats' && (
                     <div className="feats-tab">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Talenti Archetipo Pistolero' : 'Gunslinger Archetype Feats'}
+                            {language === 'it' ? 'Talenti Archetipo Tiratore' : 'Gunslinger Archetype Feats'}
                             <span className="feat-count">({archetypeFeatCount})</span>
                         </h2>
 
@@ -335,7 +335,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? 'Eccelli con armi da fuoco e balestre, trattando le armi marziali come semplici. Diventi addestrato nella CD del Pistolero e scegli una Via.'
+                                                ? 'Eccelli con armi da fuoco e balestre, trattando le armi marziali come semplici. Diventi addestrato nella CD del Tiratore e scegli una Via.'
                                                 : 'Excel with firearms and crossbows, treating martial weapons as simple. Become trained in Gunslinger DC and choose a Way.'
                                             }
                                         </p>
@@ -349,7 +349,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? 'Ottieni un talento Pistolero di 1° o 2° livello.'
+                                                ? 'Ottieni un talento Tiratore di 1° o 2° livello.'
                                                 : 'Gain a 1st- or 2nd-level Gunslinger feat.'
                                             }
                                         </p>
@@ -363,7 +363,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? 'Ottieni un talento Pistolero. Il tuo livello Pistolero è pari alla metà del tuo livello.'
+                                                ? 'Ottieni un talento Tiratore. Il tuo livello Tiratore è pari alla metà del tuo livello.'
                                                 : 'Gain a Gunslinger feat. Your Gunslinger level equals half your level.'
                                             }
                                         </p>
@@ -377,7 +377,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? "Ottieni l'impresa iniziale della Via selezionata con Dedizione del Pistolero."
+                                                ? "Ottieni l'impresa iniziale della Via selezionata con Dedizione del Tiratore."
                                                 : 'Gain the initial deed for the way you selected with Gunslinger Dedication.'
                                             }
                                         </p>
@@ -391,7 +391,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? 'Ottieni la Ricarica del Frombolieri per la Via selezionata.'
+                                                ? 'Ottieni la Ricarica del Tiratore per la Via selezionata.'
                                                 : 'Gain Slinger\'s Reload for the way you selected.'
                                             }
                                         </p>
@@ -429,7 +429,7 @@ export const GunslingerArchetypeModal: React.FC<GunslingerArchetypeModalProps> =
                         ) : (
                             <p className="no-feats">
                                 {language === 'it'
-                                    ? 'Nessun talento archetipo Pistolero selezionato.'
+                                    ? 'Nessun talento archetipo Tiratore selezionato.'
                                     : 'No Gunslinger archetype feats selected.'
                                 }
                             </p>

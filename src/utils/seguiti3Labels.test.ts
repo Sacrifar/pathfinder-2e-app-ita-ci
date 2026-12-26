@@ -51,7 +51,7 @@ describe('Seguiti 3 B1: prerequisito di Magical Knowledge in italiano', () => {
 });
 
 describe('Seguiti 3 B2/B3: opzioni di scelta in italiano', () => {
-    it('B2: le nove specialità di Esecutore Virtuoso usano i nomi della tabella del talento', () => {
+    it('B2: le nove specialità di Intrattenitore Virtuoso usano i nomi della tabella del talento', () => {
         const slot = getFeatPlanChoices(withFeat('Virtuosic Performer'), labels('it')).find(s => s.id === 'feat-0-performanceType')!;
         expect(slot.options.map(o => o.value).sort()).toEqual(['acting', 'comedy', 'dance', 'keyboards', 'oratory', 'percussion', 'singing', 'strings', 'winds']);
         expect(slot.options.map(o => o.label)).toEqual(['Archi', 'Canto', 'Commedia', 'Danza', 'Fiati', 'Oratoria', 'Percussioni', 'Recitazione', 'Tastiere']);

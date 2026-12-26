@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
- * QA n264: la riga fra le abilità data dal Mutageno Cognitivo con «Conoscenza». L'app non chiede l'argomento, quindi il glossario vuole
- * «Conoscenza (Mutageno)» (EN «Lore (Mutagen)»), non «Conoscenza (mutageno)» / «Mutagen Lore».
+ * QA n264: la riga fra le abilità data dal Mutageno Cognitivo con «Sapienza». L'app non chiede l'argomento, quindi il glossario vuole
+ * «Sapienza (Mutageno)» (EN «Lore (Mutagen)»), non «Sapienza (mutageno)» / «Mutagen Lore».
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -62,10 +62,35 @@ const skillsOf = (c: Character) => {
     return calculateSkills(c, conditionPenalties, armorPenaltyInfo);
 };
 
+it.each([false, true])('Mutageno Teatrale Superiore, scheda, tiro e stampa con phoneSkills=%s', async phoneSkills => {
+    localStorage.setItem('pf2e-language', 'it');
+    const c = createEmptyCharacter();
+    const pg = recalculateCharacter({
+        ...c, level: 10, classId: classes.find(x => x.name === 'Fighter')!.id,
+        variantRules: { ...c.variantRules, proficiencyWithoutLevel: true },
+        manualSkillTraining: ['performance'],
+        activeEffects: [createActiveEffect(getEffectByName('Theatrical Mutagen (Major)')!, 'theatre')],
+    });
+    const character = { ...pg, abilityScores: { ...pg.abilityScores, cha: 10 } };
+    const skills = skillsOf(character);
+    expect(skills.find(s => s.id === 'performance')).toMatchObject({ proficiency: 'trained', breakdown: { proficiency: 2, item: 4 } });
+    await act(async () => {
+        root.render(<LanguageProvider><DiceRollerProvider><Probe />
+            <CombatColumn heroPoints={1} perception={0} character={character} onCharacterUpdate={() => undefined}
+                skills={skills} phoneSkills={phoneSkills} onSkillClick={vi.fn()} />
+        </DiceRollerProvider></LanguageProvider>);
+    });
+    const row = [...container.querySelectorAll('.skill-item-wrapper')].find(r => r.querySelector('.skill-name')?.textContent === 'Esibizione')!;
+    expect(row.querySelector('.skill-modifier')?.textContent).toBe('+6');
+    await act(async () => { row.querySelector<HTMLButtonElement>('.skill-dice-btn')!.click(); });
+    expect(api.rolls[api.rolls.length - 1].formula).toBe('1d20+6');
+    expect(buildPrintPage1(character, 'it').skills.find(s => s.key === 'performance')).toMatchObject({ total: 6, proficiency: 2, item: 4 });
+});
+
 describe.each([
-    { lang: 'it' as const, nome: 'Conoscenza (Mutageno)', prova: 'Prova di Conoscenza (Mutageno)' },
+    { lang: 'it' as const, nome: 'Sapienza (Mutageno)', prova: 'Prova di Sapienza (Mutageno)' },
     { lang: 'en' as const, nome: 'Lore (Mutagen)', prova: 'Lore (Mutagen) Check' },
-])('la Conoscenza del Mutageno Cognitivo ($lang)', ({ lang, nome, prova }) => {
+])('la Sapienza del Mutageno Cognitivo ($lang)', ({ lang, nome, prova }) => {
     it('nella colonna delle abilità e nel nome del tiro', async () => {
         localStorage.setItem('pf2e-language', lang);
         const character = drunk();

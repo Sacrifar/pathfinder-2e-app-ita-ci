@@ -55,6 +55,39 @@ describe('IntBonusSkillModal: singolare e plurale delle abilità guadagnate (FL-
     });
 });
 
+describe('IntBonusSkillModal: doppione con un altro livello (correttivo 2 della #824, R14)', () => {
+    beforeEach(() => { currentLanguage = 'it'; });
+    const applyDisabled = (character: Character, level: number) => {
+        const markup = renderToStaticMarkup(<IntBonusSkillModal character={character} level={level} onClose={() => {}} onApply={() => {}} />);
+        return /<button class="modal-btn modal-btn-primary"[^>]*disabled/.test(markup);
+    };
+    const sheet = (picks: Record<number, string[]>): Character => {
+        const empty = createEmptyCharacter();
+        return {
+            ...empty, level: 10, abilityBaseScores: { int: 14 }, intBonusSkills: picks, variantRules: { ...empty.variantRules!, gradualAbilityBoosts: true },
+            abilityBoosts: { ...empty.abilityBoosts, levelUp: { 2: ['int'], 10: ['int'] } },
+        } as Character;
+    };
+
+    it('Arcano salvato al 2° e al 10°: «Applica» spento, finché non si sceglie un\'altra abilità', () => {
+        expect(applyDisabled(sheet({ 2: ['Arcana'], 10: ['Arcana'] }), 10)).toBe(true);
+        expect(applyDisabled(sheet({ 2: ['Arcana'], 10: ['Medicine'] }), 10)).toBe(false);
+    });
+
+    // Rilievo L2 16: il grado lo fissa il talento, il posto speso lì non dà nulla
+    it('Sapienza dei Pettegolezzi salvata al 10°: «Applica» spento col talento Gossip Lore, acceso senza', () => {
+        // Gossip Lore richiede la Dedizione del Dandy: senza, il talento non ha effetto
+        const gossip: Character['feats'] = [
+            { featId: 'dandy-dedication', level: 2, source: 'class', slotType: 'class' },
+            { featId: 'gossip-lore', level: 4, source: 'class', slotType: 'class' },
+        ];
+        const saved = sheet({ 2: ['Arcana'], 10: ['Gossip Lore'] });
+        expect(applyDisabled({ ...saved, feats: gossip }, 10)).toBe(true);
+        expect(applyDisabled(saved, 10)).toBe(false);
+        expect(applyDisabled({ ...sheet({ 2: ['Arcana'], 10: ['Sailing Lore'] }), feats: gossip }, 10)).toBe(false);
+    });
+});
+
 describe('IntBonusSkillModal: sigle delle caratteristiche (T17)', () => {
     beforeEach(() => { currentLanguage = 'it'; });
 

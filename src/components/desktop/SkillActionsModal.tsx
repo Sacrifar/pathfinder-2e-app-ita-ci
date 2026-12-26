@@ -13,6 +13,7 @@ import { versatilePerformanceActionsFor } from '../../utils/versatilePerformance
 import { hasAssuredKnowledge, getAssuredKnowledgeResult } from '../../utils/assuredKnowledge';
 import { hasDeceptiveTactics } from '../../utils/commanderSimpleFeats';
 import { getLoreInPlace } from '../../utils/tacticRolls';
+import { formatMessage } from '../../utils/formatMessage';
 import { getContentNameIt } from '../../data/translations';
 import { hasEnigmasKnowledge } from '../../utils/bardFeatEffects';
 import { getEclecticSkillEffectiveProficiency } from '../../utils/bardSkills';
@@ -103,7 +104,7 @@ interface SkillActionsModalProps {
     skillName: string;
     characterProficiency: Proficiency;
     character?: Character; // Optional: for Versatile Performance check
-    /** Modificatori totali della scheda per abilità (nome in minuscolo): la variante «tramite Intrattenere» li mette a confronto */
+    /** Modificatori totali della scheda per abilità (nome in minuscolo): la variante «tramite Esibizione» li mette a confronto */
     skillModifiers?: Readonly<Record<string, number>>;
 }
 
@@ -139,10 +140,7 @@ const createRecallKnowledgeAction = (
         id: `recall-knowledge-${skillLower}`,
         name: t('skillAct.rk.name'),
         cost: '1' as const,
-        description: t('skillAct.rk.desc')
-            .replace(/\{skill\}/g, skillDisplayName)
-            .replace('{dc}', dcExamples)
-            .replace('{topics}', topicExamples),
+        description: formatMessage(t('skillAct.rk.desc'), { skill: skillDisplayName, dc: dcExamples, topics: topicExamples }),
         traits: ['secret'],
         minProficiency: 'untrained' as Proficiency,
     };
@@ -329,7 +327,7 @@ export const SkillActionsModal: React.FC<SkillActionsModalProps> = ({
     skillModifiers,
 }) => {
     const { t, language } = useLanguage();
-    /** «Usando Intrattenere (+12) al posto di Diplomazia (+5)», o senza numeri se la scheda non li passa */
+    /** «Usando Esibizione (+12) al posto di Diplomazia (+5)», o senza numeri se la scheda non li passa */
     const usingPerformanceText = (originalSkill: string) => {
         const perf = skillModifiers?.performance;
         const orig = skillModifiers?.[originalSkill.toLowerCase()];
@@ -373,9 +371,9 @@ export const SkillActionsModal: React.FC<SkillActionsModalProps> = ({
             return charProfLevel >= requiredLevel;
         });
 
-        // Versatile Performance: Fare Buona Impressione / Demoralizzare / Impersonare anche con Intrattenere. Le azioni base sono
-        // senza addestramento e ci sono sempre: la variante «tramite Intrattenere» è una voce in più subito dopo l'azione base
-        // (aprendo Diplomazia, Intimidire o Inganno) o in coda (aprendo Intrattenere). Prima si aggiungeva solo se l'azione base
+        // Versatile Performance: Impressionare / Demoralizzare / Impersonare anche con Esibizione. Le azioni base sono
+        // senza addestramento e ci sono sempre: la variante «tramite Esibizione» è una voce in più subito dopo l'azione base
+        // (aprendo Diplomazia, Intimidazione o Inganno) o in coda (aprendo Esibizione). Prima si aggiungeva solo se l'azione base
         // mancava, cioè mai (QA n242 FL1).
         if (character && hasVersatilePerformance(character)) {
             const performanceSkill = character.skills.find(s => s.name.toLowerCase() === 'performance');
@@ -410,10 +408,10 @@ export const SkillActionsModal: React.FC<SkillActionsModalProps> = ({
         return actions.map(a => {
             const lore = getLoreInPlace(character, a.name);
             if (!lore) return a;
-            const note = t('tactics.use.lorePlace')
-                .replace('{mod}', lore.modifier)
-                .replace('{skill}', skillDisplayName)
-                .replace('{tactic}', language === 'it' ? getContentNameIt('action', lore.tactic.name) ?? lore.tactic.name : lore.tactic.name);
+            const note = formatMessage(t('tactics.use.lorePlace'), {
+                mod: lore.modifier, skill: skillDisplayName,
+                tactic: language === 'it' ? getContentNameIt('action', lore.tactic.name) ?? lore.tactic.name : lore.tactic.name,
+            });
             return { ...a, description: `${a.description} ${note}`, descriptionIt: `${('descriptionIt' in a && a.descriptionIt) || a.description} ${note}` } as LoadedAction;
         });
     }, [skillName, characterProficiency, character, t, language, skillDisplayName]);
@@ -427,7 +425,7 @@ export const SkillActionsModal: React.FC<SkillActionsModalProps> = ({
             const assured = character && hasAssuredKnowledge(character) ? getAssuredKnowledgeResult(character, skillName) : null;
             const notes: string[] = [];
             if (assured !== null) notes.push(t('skillAct.rk.assuredKnowledge').replace('{result}', String(assured)));
-            // Bardo - Enigma's Knowledge: Automatic Knowledge con qualsiasi abilita' di Ricordare Conoscenza
+            // Bardo - Enigma's Knowledge: Automatic Knowledge con qualsiasi abilita' di Ricordare Conoscenze
             if (character && hasEnigmasKnowledge(character)) notes.push(t('skillAct.rk.enigmasKnowledge'));
             const action = notes.length === 0 ? baseAction : {
                 ...baseAction,

@@ -7,14 +7,14 @@ import { durationText, getEffectLibrary } from './effectLibrary';
 const tIt = (k: string) => (itDict as Record<string, string>)[k] ?? k;
 const tEn = (k: string) => en[k] ?? k;
 
-describe('durationText: durate Foundry negative e sostenute (seguito SF-L6)', () => {
-    it('encounter (-1) e sostenuta illimitata arrivano al formatter; positive e 0 invariate; unlimited semplice senza testo', () => {
+describe('durationText: durate Foundry negative e mantenute (seguito SF-L6)', () => {
+    it('encounter (-1) e mantenuta illimitata arrivano al formatter; positive e 0 invariate; unlimited semplice senza testo', () => {
         expect(durationText({ unit: 'encounter', value: -1 })).toBe('-1 encounter');
         expect(durationText({ unit: 'unlimited', value: -1, sustained: true })).toBe('-1 sustained');
         expect(durationText({ unit: 'unlimited', value: -1 })).toBeUndefined();
         expect(durationText({ unit: 'rounds', value: 5 })).toBe('5 rounds');
         expect(durationText({ unit: 'rounds', value: 0 })).toBe('0 rounds');
-        // sostenuta con durata massima positiva: resta la durata numerica (non cambia)
+        // mantenuta con durata massima positiva: resta la durata numerica (non cambia)
         expect(durationText({ unit: 'minutes', value: 1, sustained: true })).toBe('1 minutes');
         expect(durationText({ unit: 'unlimited', value: 3 })).toBeUndefined();
         expect(durationText(undefined)).toBeUndefined();
@@ -39,10 +39,10 @@ describe('getEffectLibrary: testo di durata degli effetti reali', () => {
         expect(formatEffectDuration(e?.duration, tEn)).toBe('Until the end of the encounter');
     });
 
-    it('effetto sostenuto senza limite → «Sostenuta»', () => {
+    it('effetto mantenuto senza limite → «Mantenuta»', () => {
         const e = lib.find(d => d.duration === '-1 sustained');
         expect(e).toBeDefined();
-        expect(formatEffectDuration(e?.duration, tIt)).toBe('Sostenuta');
+        expect(formatEffectDuration(e?.duration, tIt)).toBe('Mantenuta');
         expect(formatEffectDuration(e?.duration, tEn)).toBe('Sustained');
     });
 
@@ -62,10 +62,10 @@ describe('getEffectLibrary: testo di durata degli effetti reali', () => {
         expect(formatEffectDuration(e?.duration, tIt)).toBe('5 round');
     });
 
-    it('conteggio: gli effetti che cambiano testo sono solo encounter e sostenuta illimitata', () => {
+    it('conteggio: gli effetti che cambiano testo sono solo encounter e mantenuta illimitata', () => {
         const encounter = lib.filter(d => d.duration === '-1 encounter');
         const sustained = lib.filter(d => d.duration === '-1 sustained');
-        console.log(`[SF-L6 durate] effetti con testo nuovo: ${encounter.length + sustained.length} (encounter ${encounter.length}: ${encounter.map(d => d.name).join(', ')}; sostenuti ${sustained.length}: ${sustained.map(d => d.name).join(', ')})`);
+        console.log(`[SF-L6 durate] effetti con testo nuovo: ${encounter.length + sustained.length} (encounter ${encounter.length}: ${encounter.map(d => d.name).join(', ')}; mantenuti ${sustained.length}: ${sustained.map(d => d.name).join(', ')})`);
         expect(encounter.length).toBeGreaterThan(0);
         expect(sustained.length).toBeGreaterThan(0);
         // nessun testo di durata negativo diverso dai due casi

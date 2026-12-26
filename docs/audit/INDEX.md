@@ -263,7 +263,7 @@ Generato da `node scripts/audit-class.mjs --index`. I report per voce stanno in 
 | archetype-zephyr-guard | 5 | 5 | 0 | 3 | 2 | 0 | 0 | [archetype-zephyr-guard.md](archetype-zephyr-guard.md) |
 | archetype-zombie | 11 | 11 | 0 | 7 | 1 | 3 | 0 | [archetype-zombie.md](archetype-zombie.md) |
 | barbarian | 114 | 114 | 48 | 55 | 2 | 2 | 7 | [barbarian.md](barbarian.md) |
-| bard | 97 | 97 | 55 | 31 | 11 | 0 | 0 | [bard.md](bard.md) |
+| bard | 97 | 97 | 56 | 30 | 11 | 0 | 0 | [bard.md](bard.md) |
 | champion | 122 | 122 | 52 | 43 | 27 | 0 | 0 | [champion.md](champion.md) |
 | cleric | 114 | 114 | 43 | 60 | 0 | 0 | 11 | [cleric.md](cleric.md) |
 | commander | 95 | 95 | 19 | 27 | 37 | 0 | 12 | [commander.md](commander.md) |

@@ -27,7 +27,7 @@ const summon = (over: Parameters<typeof createSummonedPet>[1] extends infer O ? 
 const familiar: Pet = { id: 'f1', name: 'Fam', type: 'familiar', data: { abilities: [], selectedAbilities: [], masterAbilitiesCount: 2, familiarAbilitiesCount: 2 } };
 
 describe('createSummonedPet', () => {
-    it('Giant Rat (livello -1, 8 PF, CA 15) al rango 1: 8/8 PF, 10 round, sostenuta, tipo summon', async () => {
+    it('Giant Rat (livello -1, 8 PF, CA 15) al rango 1: 8/8 PF, 10 round, mantenuta, tipo summon', async () => {
         const creature = await loadCreature('giant-rat');
         expect(creature).not.toBeNull();
         const monster = foundryCreatureToGMMonster(creature!, { id: 'db:giant-rat' });
@@ -123,13 +123,13 @@ describe('durata e Sostenere', () => {
         // oltre lo 0 non scende
         expect(countSummonRound(pet).data.roundsRemaining).toBe(0);
     });
-    it('il turno del lancio conta come sostenuto: al primo fine turno non e\' «finita» e i round restano 10', () => {
+    it('il turno del lancio conta come mantenuto: al primo fine turno non e\' «finita» e i round restano 10', () => {
         const pet = tickSummonPet(summon());
         expect(pet.data.lapsed).toBeUndefined();
         expect(pet.data.sustained).toBe(false);
         expect(pet.data.roundsRemaining).toBe(10);
     });
-    it('non sostenuta nel turno successivo: a fine turno risulta finita (avviso), ma resta in elenco', () => {
+    it('non mantenuta nel turno successivo: a fine turno risulta finita (avviso), ma resta in elenco', () => {
         const afterCast = tickSummonPet(summon());
         const lapsed = tickSummonPet(afterCast);
         expect(lapsed.data.lapsed).toBe(true);
@@ -139,7 +139,7 @@ describe('durata e Sostenere', () => {
         // una volta finita, Sostenere non la riporta in vita
         expect(markSummonSustained(lapsed)).toBe(lapsed);
     });
-    it('sostenuta ogni turno: non e\' mai «finita»', () => {
+    it('mantenuta ogni turno: non e\' mai «finita»', () => {
         let pet: SummonPet = summon();
         for (let i = 0; i < 5; i++) pet = markSummonSustained(turn(pet));
         expect(pet.data.lapsed).toBeUndefined();
@@ -307,8 +307,8 @@ describe('sanitizeSummonPets / migrateCharacter', () => {
     });
 });
 
-describe('Sostieni e PF a mano (scheda E4)', () => {
-    it('Sostieni: la creatura appena evocata e\' gia\' comandata; spegnere e riaccendere corregge un clic; a fine turno senza Sostieni risulta finita', () => {
+describe('Mantieni e PF a mano (scheda E4)', () => {
+    it('Mantieni: la creatura appena evocata e\' gia\' comandata; spegnere e riaccendere corregge un clic; a fine turno senza Mantieni risulta finita', () => {
         const pet = summon();
         expect(pet.data.sustained).toBe(true);
         const off = toggleSummonSustained(pet);
@@ -319,12 +319,12 @@ describe('Sostieni e PF a mano (scheda E4)', () => {
         expect(getSummonStatus(ticked)).toBe('lapsed');
         expect(ticked.data.roundsRemaining).toBe(10);
     });
-    it('Sostieni nel turno: a fine turno non e\' finita, il turno dopo parte da non comandata e i round calano al suo inizio', () => {
+    it('Mantieni nel turno: a fine turno non e\' finita, il turno dopo parte da non comandata e i round calano al suo inizio', () => {
         const ticked = countSummonRound(tickSummonPet(toggleSummonSustained(toggleSummonSustained(summon()))));
         expect(getSummonStatus(ticked)).toBe('active');
         expect(ticked.data.roundsRemaining).toBe(9);
         expect(ticked.data.sustained).toBe(false);
-        // il turno dopo: Sostieni la rinnova, al turno seguente ancora attiva
+        // il turno dopo: Mantieni la rinnova, al turno seguente ancora attiva
         const next = countSummonRound(tickSummonPet(toggleSummonSustained(ticked)));
         expect(getSummonStatus(next)).toBe('active');
         expect(next.data.roundsRemaining).toBe(8);

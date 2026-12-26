@@ -66,7 +66,7 @@ export const SWASHBUCKLER_STYLES: Record<SwashbucklerStyle, SwashbucklerStyleInf
         description: 'You treat combat as a performance art, mesmerizing foes with graceful motions.',
         descriptionIt: 'Tratti il combattimento come un\'arte performativa, stordendo i nemici con movimenti graziosi.',
         skill: 'performance',
-        skillIt: 'Intrattenere',
+        skillIt: 'Esibizione',
         bravadoActions: ['perform'],
         grantedFeat: 'fascinating-performance',
     },
@@ -77,7 +77,7 @@ export const SWASHBUCKLER_STYLES: Record<SwashbucklerStyle, SwashbucklerStyleInf
         description: 'You boast, taunt, and psychologically needle your foes.',
         descriptionIt: 'Vanti, minacci e provi psicologicamente i tuoi avversari.',
         skill: 'intimidation',
-        skillIt: 'Intimidire',
+        skillIt: 'Intimidazione',
         bravadoActions: ['demoralize'],
     },
     'fencer': {
@@ -103,7 +103,7 @@ export const SWASHBUCKLER_STYLES: Record<SwashbucklerStyle, SwashbucklerStyleInf
     'rascal': {
         id: 'rascal',
         name: 'Rascal',
-        nameIt: 'Furfante',
+        nameIt: 'Briccone',
         description: 'You use underhanded tactics to get the edge over your opponents.',
         descriptionIt: 'Usi tattiche subdole per avere il sopravvento sui tuoi avversari.',
         skill: 'thievery',

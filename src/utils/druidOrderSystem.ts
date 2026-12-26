@@ -13,9 +13,10 @@
 
 import type { Character } from '../types/character';
 import { getDruidOrderFeatures } from './archetypeChoiceOptions';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 // Con effetto: la forma si apre solo dal livello del talento (invariante del builder: la voce sopra il livello resta ma non dà nulla)
 import { characterHasEffectiveFeatId } from './featIdMatch';
+import { getAbilityModifier } from './abilityModifier';
 
 const ORDER_MAGIC_RAW_ID = 'oHdUwzUUblg3neCT'; // Foundry _id of the Order Magic feat
 const DRUID_DEDICATION_RAW_ID = 'vhw3n86TEs6laopA'; // Foundry _id of the Druid Dedication
@@ -60,13 +61,13 @@ export const DRUID_ORDERS: Record<string, DruidOrderData> = {
         nameIt: "Ordine Animale",
         description: "You have a strong connection to beasts, with a powerful animal companion at your side.",
         descriptionIt: "Hai un forte legame con le bestie, con un potente compagno animale al tuo fianco.",
-        orderSpell: { spellId: "Zmh4ynfnCtwKeAYl", spellName: "Heal Animal", spellNameIt: "Guarigione Animale", level: 1, tradition: 'primal' },
+        orderSpell: { spellId: "Zmh4ynfnCtwKeAYl", spellName: "Heal Animal", spellNameIt: "Guarire Animale", level: 1, tradition: 'primal' },
         orderSkill: "athletics",
         orderFeat: "animal-companion",
         anathema: ["Commit wanton cruelty to animals or kill animals unnecessarily (this doesn't prevent you from defending yourself against animals or killing them cleanly for food)."],
         anathemaIt: ["Commettere crudeltà gratuita verso gli animali o ucciderli senza necessità (non ti impedisce di difenderti dagli animali o di ucciderli in modo pulito per cibo)."],
         benefits: ["Trained in Athletics", "Animal Companion druid feat", "Order spell: Heal Animal (focus spell)"],
-        benefitsIt: ["Addestrato in Atletica", "Talento da druido Compagno Animale", "Incantesimo d'ordine: Guarigione Animale (incantesimo focale)"],
+        benefitsIt: ["Addestrato in Atletica", "Talento da druido Compagno Animale", "Incantesimo d'ordine: Guarire Animale (incantesimo focale)"],
     },
     "order_leaf": {
         id: "order_leaf",
@@ -88,27 +89,27 @@ export const DRUID_ORDERS: Record<string, DruidOrderData> = {
         nameIt: "Ordine della Tempesta",
         description: "You carry the fury of the storm in your heart, channeling thunder to terrifying destructive effect and riding the winds through the air.",
         descriptionIt: "Porti nel cuore la furia della tempesta, incanalando il tuono con terribili effetti distruttivi e cavalcando i venti nell'aria.",
-        orderSpell: { spellId: "ho1jSoYKrHUNnM90", spellName: "Tempest Surge", spellNameIt: "Ondata della Tempesta", level: 1, tradition: 'primal' },
+        orderSpell: { spellId: "ho1jSoYKrHUNnM90", spellName: "Tempest Surge", spellNameIt: "Ondata di Tempesta", level: 1, tradition: 'primal' },
         orderSkill: "acrobatics",
         orderFeat: "storm-born",
         anathema: ["Pollute the air or allow those who cause major air pollution or climate shifts to go unpunished (this doesn't force you to take action against merely potential environmental harm or to sacrifice yourself against an obviously superior foe)."],
         anathemaIt: ["Inquinare l'aria o lasciare impuniti coloro che causano grave inquinamento atmosferico o cambiamenti climatici (non ti obbliga ad agire contro un mero danno ambientale potenziale né a sacrificarti contro un nemico evidentemente superiore)."],
         benefits: ["Trained in Acrobatics", "Storm Born druid feat", "Order spell: Tempest Surge (focus spell)"],
-        benefitsIt: ["Addestrato in Acrobazia", "Talento da druido Nato dalla Tempesta", "Incantesimo d'ordine: Ondata della Tempesta (incantesimo focale)"],
+        benefitsIt: ["Addestrato in Acrobazia", "Talento da druido Nato nella Tempesta", "Incantesimo d'ordine: Ondata di Tempesta (incantesimo focale)"],
     },
     "order_wild": {
         id: "order_wild",
         name: "Untamed Order",
         nameIt: "Ordine Selvaggio",
         description: "The uncontrollable call of the natural world courses through your body; primal magic lets you wear the form of an untamed creature.",
-        descriptionIt: "L'irrefrenabile richiamo del mondo naturale scorre nel tuo corpo; la magia primordiale ti permette di assumere la forma di una creatura selvaggia.",
-        orderSpell: { spellId: "0xR9vrt6uDFl0Umo", spellName: "Untamed Shift", spellNameIt: "Mutamento Selvaggio", level: 1, tradition: 'primal' },
+        descriptionIt: "L'irrefrenabile richiamo del mondo naturale scorre nel tuo corpo; la magia primeva ti permette di assumere la forma di una creatura selvaggia.",
+        orderSpell: { spellId: "0xR9vrt6uDFl0Umo", spellName: "Untamed Shift", spellNameIt: "Morfosi Selvaggia", level: 1, tradition: 'primal' },
         orderSkill: "intimidation",
         orderFeat: "untamed-form",
         anathema: ["Become fully domesticated by the temptations of civilization (this doesn't prevent you from buying and using processed goods or staying in a city for an adventure, but you can never come to rely on these conveniences or truly call such a place your permanent home)."],
         anathemaIt: ["Diventare completamente addomesticato dalle tentazioni della civiltà (non ti impedisce di acquistare e usare beni lavorati o di restare in città per un'avventura, ma non puoi mai dipenderne né considerarla la tua casa permanente)."],
         benefits: ["Trained in Intimidation", "Untamed Form druid feat", "Order spell: Untamed Shift (focus spell)"],
-        benefitsIt: ["Addestrato in Intimidire", "Talento da druido Forma Selvaggia", "Incantesimo d'ordine: Mutamento Selvaggio (incantesimo focale)"],
+        benefitsIt: ["Addestrato in Intimidazione", "Talento da druido Forma Selvaggia", "Incantesimo d'ordine: Morfosi Selvaggia (incantesimo focale)"],
     },
     "order_cultivation": {
         id: "order_cultivation",
@@ -150,7 +151,7 @@ export const DRUID_ORDERS: Record<string, DruidOrderData> = {
         anathema: ["Commit wanton cruelty to molds or fungi, kill them unnecessarily, or interfere with the natural processes of decay (this doesn't prevent you from defending yourself against fungi or molds or from harvesting them for sustenance)."],
         anathemaIt: ["Commettere crudeltà gratuita verso muffe o funghi, ucciderli senza necessità o interferire con i processi naturali di decomposizione (non ti impedisce di difenderti da funghi o muffe né di raccoglierli per nutrimento)."],
         benefits: ["Trained in Intimidation", "Leshy Familiar (fungus leshy) druid feat", "Order spell: Mushroom Patch (focus spell)"],
-        benefitsIt: ["Addestrato in Intimidire", "Talento da druido Famiglio Leshy (leshy fungo)", "Incantesimo d'ordine: Chiazza di Funghi (incantesimo focale)"],
+        benefitsIt: ["Addestrato in Intimidazione", "Talento da druido Famiglio Leshy (leshy fungo)", "Incantesimo d'ordine: Chiazza di Funghi (incantesimo focale)"],
     },
     "order_stone": {
         id: "order_stone",
@@ -291,7 +292,7 @@ function orderKeyFromName(name: string): string | null {
 /** The order picked with the Druid Dedication ("You become a member of that order"), at or below the level. */
 export function getDedicationDruidOrder(character: Character): DruidOrderData | null {
     const level = character.level || 1;
-    const entry = getActiveFeats(character).find(f => (f.level ?? 1) <= level && (f.featId === 'druid-dedication' || f.featId === DRUID_DEDICATION_RAW_ID));
+    const entry = getEffectiveFeats(character).find(f => (f.level ?? 1) <= level && (f.featId === 'druid-dedication' || f.featId === DRUID_DEDICATION_RAW_ID));
     return entry ? getDruidOrderByRef(entry.choiceMap?.druidicOrder || entry.choices?.[0]) : null;
 }
 
@@ -305,7 +306,7 @@ export function getOrderExplorerOrders(character: Character): DruidOrderData[] {
     const level = character.level || 1;
     const own = getOwnDruidOrder(character)?.id;
     const result: DruidOrderData[] = [];
-    for (const f of getActiveFeats(character)) {
+    for (const f of getEffectiveFeats(character)) {
         if (f.level > level || (f.featId !== 'order-explorer' && f.featId !== ORDER_EXPLORER_RAW_ID)) continue;
         const order = getDruidOrderByRef(f.choiceMap?.order || f.choices?.[0]);
         if (order && order.id !== own && !result.some(o => o.id === order.id)) result.push(order);
@@ -382,7 +383,7 @@ export function getStormBornBonuses(character: Character): { description: string
 export function getVerdantWeaponInfo(): { description: string; descriptionIt: string } {
     return {
         description: 'You cultivate a seed that can sprout into a wooden staff, vine whip, or another weapon. You spend 10 minutes focusing primal energy into a seed, imprinting it with the potential of a single level 0 weapon you are trained with and that has no mechanical parts or metal components. When holding the imprinted seed, you can use an Interact action to cause it to immediately grow into that weapon; a second Interact action returns it to seed form.',
-        descriptionIt: 'Coltivi un seme che può germogliare in un bastone di legno, una frusta di liana o un\'altra arma. Trascorri 10 minuti concentrandoti sull\'energia primordiale in un seme, imprimendogli il potenziale di un\'arma di livello 0 con cui sei addestrato e che non ha parti meccaniche o componenti metalliche. Quando tieni il seme impresso, puoi usare un\'azione Interagire per farlo germogliare immediatamente in quell\'arma; una seconda azione Interagire lo riporta alla forma di seme.',
+        descriptionIt: 'Coltivi un seme che può germogliare in un bastone di legno, una frusta di liana o un\'altra arma. Trascorri 10 minuti concentrandoti sull\'energia primeva in un seme, imprimendogli il potenziale di un\'arma di livello 0 con cui sei addestrato e che non ha parti meccaniche o componenti metalliche. Quando tieni il seme impresso, puoi usare un\'azione Interagire per farlo germogliare immediatamente in quell\'arma; una seconda azione Interagire lo riporta alla forma di seme.',
     };
 }
 
@@ -455,7 +456,7 @@ export function getWildShapeForms(character: Character): string[] {
 export function getDruidMaxFocusPoints(character: Character): number {
     // Druids get focus points from Charisma modifier (min 1)
     // Order spells are focus spells, so need to track focus pool
-    const chaMod = Math.floor((character.abilityScores.cha - 10) / 2);
+    const chaMod = getAbilityModifier(character.abilityScores.cha);
     return Math.max(1, chaMod);
 }
 
@@ -498,7 +499,7 @@ export function getDruidOrderByRef(ref: string | undefined): DruidOrderData | nu
 export function getOrderMagicSpellIds(character: Character): string[] {
     const level = character.level || 1;
     const ids: string[] = [];
-    for (const f of getActiveFeats(character)) {
+    for (const f of getEffectiveFeats(character)) {
         if (f.level > level || (f.featId !== 'order-magic' && f.featId !== ORDER_MAGIC_RAW_ID)) continue;
         const order = getDruidOrderByRef(f.choiceMap?.orderMagic || f.choices?.[0]);
         if (order) ids.push(order.orderSpell.spellId);

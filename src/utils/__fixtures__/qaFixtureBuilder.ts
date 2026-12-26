@@ -39,6 +39,8 @@ export interface QaFeatSpec {
     level?: number;
     /** Slot: default 'class'. 'heritage' = talento di stirpe concesso dal retaggio (livello 1) */
     slot?: QaSlot;
+    /** Independent pick, e.g. a fixture exercising only an innate spell. */
+    customSlot?: boolean;
     choices?: string[];
     choiceMap?: Record<string, string>;
     grantedBy?: string;
@@ -174,6 +176,7 @@ function featEntry(spec: QaFeatSpec, level: number): CharacterFeat {
         level,
         source: spec.grantedBy ? 'bonus' : sourceBySlot[slot], // un figlio concesso da un'altra voce e' `source: 'bonus'` + `grantedBy` (come lo scrive l'app)
         slotType: slot === 'heritage' ? 'ancestry' : slot,
+        ...(spec.customSlot ? { customSlot: true } : {}),
         ...(spec.choices ? { choices: spec.choices.map(resolveChoice) } : {}),
         ...(spec.choiceMap ? { choiceMap: spec.choiceMap } : {}),
         ...(spec.grantedBy ? { grantedBy: spec.grantedBy } : {}),
@@ -311,7 +314,7 @@ function legalStartingBoosts(spec: QaSpec, ancestry: { abilityBoosts?: readonly 
 export function buildQaFixture(spec: QaSpec): Character {
     if (spec.base) return buildFromBase(spec);
     const ancestry = byName(ancestries, spec.ancestry ?? 'Human', 'ascendenza');
-    const heritage = spec.heritage ? byName(getHeritagesForAncestry(ancestry.id), spec.heritage, 'retaggio') : undefined;
+    const heritage = spec.heritage ? byName(getHeritagesForAncestry(ancestry.id), spec.heritage, 'lignaggio') : undefined;
     const background = byName(backgrounds, spec.background ?? 'Acolyte', 'background');
     const classId = getClassIdByName(spec.cls);
     if (!classId) throw new Error(`qaFixture: classe «${spec.cls}» non trovata`);

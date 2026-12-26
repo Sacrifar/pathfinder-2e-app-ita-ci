@@ -19,7 +19,11 @@ const build = (extra: Partial<Character> = {}): Character =>
 
 /** Character with one feat and its option pick set (no pick when value is undefined). */
 const withPick = (name: string, value?: string): Character => {
-    const base = build({ feats: [feat(name)] });
+    const dedication: Record<string, string> = {
+        'Do You Know Who I Am?': 'Dandy', 'Rearing Display': 'Cavalier',
+        'Discerning Strike': 'Pathfinder Agent', 'Death from Above': 'Verduran Shadow',
+    };
+    const base = build({ feats: [feat(name), ...(dedication[name] ? [feat(dedication[name] + ' Dedication', 2)] : [])] });
     if (value === undefined) return base;
     const [p] = listFeatDailyPicks(base);
     return recalculateCharacter(setFeatDailyPick(base, p.featId, p.flag, value));
@@ -89,7 +93,7 @@ describe('feat option picks (RollOption with suboptions read as <option>:<value>
 
     it('default pick: Counterclockwork Focus offers 2d6 against constructs as "none" without a pick, and no material', () => {
         const base = (value?: string) => {
-            const ch = recalculateCharacter({ ...build({ level: 8 }), feats: [feat('Counterclockwork Focus', 8)] } as Character);
+            const ch = recalculateCharacter({ ...build({ level: 8 }), feats: [feat('Counterclockwork Focus', 8), feat('Shieldmarshal Dedication', 2)] } as Character);
             if (value === undefined) return ch;
             const [p] = listFeatDailyPicks(ch);
             return recalculateCharacter(setFeatDailyPick(ch, p.featId, p.flag, value));
@@ -123,7 +127,7 @@ describe('feat option picks (RollOption with suboptions read as <option>:<value>
 
     it('suboptions with a level predicate: Counterclockwork Focus offers orichalcum only from level 18', () => {
         const at = (level: number, stored?: string) => {
-            const ch = build({ level, feats: [{ ...feat('Counterclockwork Focus', 4), choiceMap: stored ? { counterclockworkFocus: stored } : undefined }] });
+            const ch = build({ level, feats: [{ ...feat('Counterclockwork Focus', 4), choiceMap: stored ? { counterclockworkFocus: stored } : undefined }, feat('Shieldmarshal Dedication', 2)] });
             return listFeatDailyPicks(ch)[0];
         };
         expect(at(16).options).toEqual(['none', 'adamantine', 'cold-iron']);
@@ -136,7 +140,7 @@ describe('feat option picks (RollOption with suboptions read as <option>:<value>
 
     it('a stored pick the level excludes is kept but not read by the rules; back at level 18 it applies again', () => {
         const stored = { counterclockworkFocus: 'orichalcum' };
-        const ch = (level: number) => build({ level, feats: [{ ...feat('Counterclockwork Focus', 4), choiceMap: stored }] });
+        const ch = (level: number) => build({ level, feats: [{ ...feat('Counterclockwork Focus', 4), choiceMap: stored }, feat('Shieldmarshal Dedication', 2)] });
         const picked = (c: Character) => getActiveRules(c).filter(a => a.source.name === 'Counterclockwork Focus').map(a => a.selections.counterclockworkFocus);
         const rolled = (c: Character) => rollOptionPickValues(getFeatById(c.feats[0].featId)!.rules, c.feats[0].choiceMap, c.level)['counterclockwork-focus'];
         expect(new Set(picked(ch(18)))).toEqual(new Set(['orichalcum']));

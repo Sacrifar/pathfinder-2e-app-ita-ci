@@ -112,7 +112,7 @@ describe('Guardia: le proprietà italiane nel codice non hanno parole inglesi n�
         expect(scanItalianProps('x.ts', "const x = { textIt: 'arma da fuoco concussive' };")).toHaveLength(1);
         expect(scanItalianProps('x.ts', "const bonusIt = ` +${n} status (Cascata Arcana)`;")).toHaveLength(1);
         expect(scanItalianProps('x.ts', "const x = { noteIt: 'Attivazione: One with Plants and more' };")).toHaveLength(1);
-        expect(scanItalianProps('x.ts', "const x = { textIt: 'letale d8, di stato, accurata, portata' };")).toEqual([]);
+        expect(scanItalianProps('x.ts', "const x = { textIt: 'letale d8, di status, accurata, portata' };")).toEqual([]);
         expect(scanItalianProps('x.ts', "const namesIt = { 'Bard Spellcasting': 'Incantesimi del Bardo' };")).toEqual([]);
         // a capo, in un ternario, e proprietà che non finiscono in «It»
         expect(scanItalianProps('x.ts', "const x = { sourceIt: ok\n  ? 'Colpo Magico'\n  : 'Spellstrike Frantumante' };")).toHaveLength(1);

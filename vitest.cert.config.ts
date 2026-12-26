@@ -13,6 +13,8 @@ export default defineConfig({
     setupFiles: ['./src/testSetup.ts', './src/certificazione/setup.ts'],
     isolate: false,
     unstubGlobals: true,
+    // In CI più processi Vitest insieme nella stessa cartella: la cache dei risultati è un file solo, e serve soltanto a ordinare i file
+    cache: false,
     // Un personaggio intero, con proprietà e situazioni, dura minuti: non è il limite di un test unitario
     testTimeout: 30 * 60_000,
     hookTimeout: 5 * 60_000,

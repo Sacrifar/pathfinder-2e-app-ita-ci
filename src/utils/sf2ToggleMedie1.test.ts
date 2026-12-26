@@ -25,7 +25,7 @@ const offGuard = (c: Character, w: ReturnType<typeof weapon>, id: string) => tic
 
 describe('Impreparato contro il Colpo: tick sul tiro per colpire (equivale a -2 alla CA del bersaglio)', () => {
     it('Opportune Opening (Blackjacket 10, reazione): solo Colpo in mischia', () => {
-        const c = build('Fighter', 10, ['Opportune Opening']);
+        const c = build('Fighter', 10, ['Blackjacket Dedication', 'Opportune Opening']);
         const m = offGuard(c, weapon('Shortsword'), 'opportune-opening')!;
         expect(m).toBeDefined();
         expect([m.bonus, m.bonusType, m.selectors]).toEqual([2, 'untyped', ['attack']]);
@@ -50,7 +50,7 @@ describe('Impreparato contro il Colpo: tick sul tiro per colpire (equivale a -2 
     });
     it('sono alternative («bersaglio Impreparato» e' + "' uno solo): armarne due ne lascia una sola, totale +2", () => {
         // (Guerriero: il Ladro ha anche Surprise Attack, un'altra spunta della stessa famiglia, provata in strikeActionTicks.offGuard.test.ts)
-        const c = build('Fighter', 14, ['Tumble Behind (Rogue)', 'We Are One', 'Opportune Opening']);
+        const c = build('Fighter', 14, ['Tumble Behind (Rogue)', 'We Are One', 'Blackjacket Dedication', 'Opportune Opening']);
         const w = weapon('Shortsword');
         const scope = `test:${w.id}`;
         const all = ticks(c, w).filter(m => m.id.includes('strike-off-guard-'));
@@ -69,12 +69,12 @@ describe('Impreparato contro il Colpo: tick sul tiro per colpire (equivale a -2 
         }
     });
     it('i nomi hanno la traduzione italiana (nome del talento esatto)', () => {
-        const c = build('Fighter', 14, ['Tumble Behind (Rogue)', 'We Are One', 'Opportune Opening']);
+        const c = build('Fighter', 14, ['Tumble Behind (Rogue)', 'We Are One', 'Blackjacket Dedication', 'Opportune Opening']);
         const names = Object.fromEntries(ticks(c, weapon('Shortsword')).filter(m => m.id.includes('strike-off-guard-')).map(m => [m.id.split('strike-off-guard-')[1], localizeSourceName(m.name, 'it')]));
-        expect(names).toEqual({ 'opportune-opening': 'Apertura Opportuna', 'tumble-behind': 'Capriola alle Spalle (Ladro)', 'we-are-one': 'Siamo Uno' });
+        expect(names).toEqual({ 'opportune-opening': 'Apertura Opportuna', 'tumble-behind': 'Capriola alle Spalle (Canaglia)', 'we-are-one': 'Siamo Uno' });
     });
     it('senza il talento nessuna delle tre spunte', () => {
-        const c = build('Fighter', 14, []);
+        const c = build('Fighter', 14, ['Blackjacket Dedication']);
         const ids = ticks(c, weapon('Shortsword')).map(m => m.id).join(' ');
         expect(ids).not.toMatch(/opportune-opening|tumble-behind|we-are-one/);
     });

@@ -81,7 +81,7 @@ describe('fine dello scontro: le carte che durano al massimo 1 minuto', () => {
         }
     });
 
-    // Senza contatore (sostenuto, o 3 round che un grado più alto porta a 1 minuto) e a più round
+    // Senza contatore (mantenuto, o 3 round che un grado più alto porta a 1 minuto) e a più round
     it.each(['Stoke the Heart', 'Angelic Wings', 'Life Boost', 'Untwisting Iron Pillar'])('%s: finisce', name => {
         const lit = on(getEffectByName(name)!);
         expect(cards(lit)).toBe(1);
@@ -101,7 +101,7 @@ describe('fine dello scontro: le carte che durano al massimo 1 minuto', () => {
     });
 
     it('le offerte da 1 minuto sono ritirate con la propria carta, anche quelle scritte a mano', () => {
-        // Benediction («Benedizione»): la sua carta non ha una durata, i round sono della voce del catalogo
+        // Benediction («Benedizione Protettiva»): la sua carta non ha una durata, i round sono della voce del catalogo
         const offering = addManualAllyOffer(hero(), { key: 'spell:benediction' });
         expect(cards(offering)).toBe(1);
         const others = [{ key: 'spell:bless', rounds: 10 }, { key: 'ability:champion:security', rounds: 10 }, { key: 'spell:protection', rounds: 10 }];
@@ -113,7 +113,7 @@ describe('fine dello scontro: le carte che durano al massimo 1 minuto', () => {
     });
 
     it('una composizione prolungata (4 round) finisce con la sua offerta', () => {
-        // Con Composizione Persistente (`sVjATEo8eqkAosNp`): senza, l'offerta si ferma a 1 round
+        // Con Composizione Prolungata (`sVjATEo8eqkAosNp`): senza, l'offerta si ferma a 1 round
         const bard = { ...hero(), feats: [{ featId: 'sVjATEo8eqkAosNp', level: 4, source: 'class' }] } as Character;
         const lit = addManualAllyOffer(bard, { key: 'composition:rallying-anthem', rounds: 4, rank: 2 });
         expect(lit.activeEffects?.map(e => e.roundsRemaining)).toEqual([4]);
@@ -134,7 +134,7 @@ describe('fine dello scontro: ciò che è acceso per prepararsi resta', () => {
     const keys = (c: Character) => ({ cards: (c.activeEffects ?? []).map(e => e.effectId), offers: (c.manualAllyOffers ?? []).map(o => o.key) });
     const id = (name: string) => getEffectByName(name)!.id;
     const resets = [applyCombatResetEffects, applyEncounterEndEffects];
-    /** Benedire (10 round), Stoke the Heart (sostenuta, senza contatore), Benedizione (offerta con la sua carta) e un'offerta senza carta */
+    /** Benedizione (10 round), Stoke the Heart (mantenuta, senza contatore), Benedizione Protettiva (offerta con la sua carta) e un'offerta senza carta */
     const prepared = (): Character => {
         const lit = addManualAllyOffer(on(getEffectByName('Stoke the Heart')!, on(getEffectByName('Bless')!)), { key: 'spell:benediction' });
         return { ...lit, manualAllyOffers: [...lit.manualAllyOffers!, { key: 'spell:protection', rounds: 10 }] };

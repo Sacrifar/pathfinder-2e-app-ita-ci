@@ -11,23 +11,25 @@ const sheetUpdate = (c: Character) => updateSpellSlotsForLevel(recalculateCharac
 const displayedDC = (c: Character, keys: ReturnType<typeof normalizeKeyAbilityOptions>) => calculateClassDC(c, keys)!.value;
 
 describe('psychic subconscious mind through the sheet path', () => {
-    it('class DC, spell key follow the mind (INT 12 / CHA 14 from boosts)', () => {
+    it('class DC and spell key move with the class boost (INT 12 / CHA 14 before the mind)', () => {
         const psychic = classes.find(c => c.name === 'Psychic')!;
         const keys = normalizeKeyAbilityOptions((psychic as { keyAbility?: unknown }).keyAbility);
         let c = { ...createEmptyCharacter(), classId: psychic.id, level: 1,
-            abilityBoosts: { ancestry: ['cha'], background: [], class: 'cha', free: ['int'] } } as unknown as Character;
+            abilityBoosts: { ancestry: ['cha'], background: [], class: 'cha', free: ['int', 'cha'], levelUp: {} } } as Character;
         c = sheetUpdate(initializeSpellcastingForClass(sheetUpdate(c)));
         expect(c.abilityScores.int).toBe(12);
         expect(c.abilityScores.cha).toBe(14);
         c = sheetUpdate({ ...c, psychicSubconsciousMind: 'gathered-lore' });
+        expect(c.abilityScores).toMatchObject({ int: 14, cha: 14 });
         const intDC = displayedDC(c, keys);
         expect(c.spellcasting?.keyAbility).toBe('int');
         c = migrateCharacter(JSON.parse(JSON.stringify(sheetUpdate({ ...c, psychicSubconsciousMind: 'emotional-acceptance' }))));
         const chaDC = displayedDC(c, keys);
+        expect(c.abilityScores).toMatchObject({ int: 12, cha: 16 });
         expect(c.spellcasting?.keyAbility).toBe('cha');
         expect(chaDC - intDC).toBe(1);
         // a stale stored key attribute must not win over the mind
-        const stale = { ...c, classKeyAbility: 'cha' as const, psychicSubconsciousMind: 'precise-discipline' };
+        const stale = { ...sheetUpdate({ ...c, psychicSubconsciousMind: 'precise-discipline' }), classKeyAbility: 'cha' as const };
         expect(displayedDC(stale, keys)).toBe(intDC);
     });
 

@@ -125,9 +125,9 @@ describe('prove che l\'audit diventa rosso', () => {
     });
 
     it('un elenco nuovo con un tratto tra i tipi, e una tendina scritta a mano', () => {
-        const nuovo = { file: 'src/components/desktop/Prova.tsx', testo: "const TIPI = ['fire', 'cold', 'unholy'];\nexport const P = () => <select><option value=\"fuoco\">F</option><option value=\"empio\">E</option></select>;" };
+        const nuovo = { file: 'src/components/desktop/Prova.tsx', testo: "const TIPI = ['fire', 'cold', 'unholy'];\nexport const P = () => <select><option value=\"fuoco\">F</option><option value=\"sacrilego\">S</option></select>;" };
         expect(confronto(casiDeiSorgenti([nuovo]).casi, {}).nuovi).toEqual([
-            'src/components/desktop/Prova.tsx#<select> empio,fuoco|unholy',
+            'src/components/desktop/Prova.tsx#<select> fuoco,sacrilego|unholy',
             'src/components/desktop/Prova.tsx#TIPI|unholy',
         ]);
     });

@@ -1,7 +1,7 @@
 /**
  * Modificatori ai tiri di impulso (Esplosione Elementale e impulsi con attacco o danno), secondo le regole di cumulo:
  * - attacco: competenza + Cos + bonus/penalità (buff `attack` e `impulse-attack`, stesso pool) + condizioni (Spaventato,
- *   Infermo, Prosciugato: Cos; Maldestro no) ;
+ *   Infermo, Risucchiato: Cos; Maldestro no) ;
  * - danno: i buff `damage` entrano in un unico pool con la Cos dell'Esplosione a 2 azioni (stato), Consume Power (stato),
  *   forceful (circostanza) e Indebolito (stato, solo sulla parte di Forza): per tipo vale il bonus più alto e la peggiore
  *   penalità, quelli senza tipo si sommano.
@@ -19,6 +19,7 @@ import {
     getDamagePenalty,
 } from './conditionModifiers';
 import { calculateProficiencyBonusWithVariant, getAbilityModifier, type ProficiencyRank } from './pf2e-math';
+import { proficiencyLevel } from './proficiencyBonus';
 
 type CharacterConditionsLike = Parameters<typeof getEffectiveConditions>[0];
 
@@ -76,7 +77,7 @@ export function getImpulseAttackBreakdown(character: ImpulseCharacterLike & { le
     const level = character.level || 1;
     const con = getAbilityModifier(character.abilityScores.con);
     const profBonus = calculateProficiencyBonusWithVariant(level, rank, character.variantRules?.proficiencyWithoutLevel);
-    const levelPart = character.variantRules?.proficiencyWithoutLevel || profBonus === 0 ? 0 : level;
+    const levelPart = profBonus ? proficiencyLevel(level, character.variantRules?.proficiencyWithoutLevel) : 0;
     const item = getImpulseAttackModifier(character);
     return { con, prof: profBonus - levelPart, level: levelPart, item, total: con + profBonus + item };
 }
@@ -84,7 +85,7 @@ export function getImpulseAttackBreakdown(character: ImpulseCharacterLike & { le
 /**
  * Buff `damage` sul danno di un impulso con danno (non Esplosione): un solo pool tipizzato.
  * `consumePower`: bonus di stato di Consume Power (metà livello) quando l'impulso è di metallo; entra nello stesso pool di
- * stato dei buff (vale il più alto: Inno Coraggioso +1 e Consume Power non si sommano).
+ * stato dei buff (vale il più alto: Inno di Coraggio +1 e Consume Power non si sommano).
  */
 export function getImpulseDamageBuffs(character: Pick<ImpulseCharacterLike, 'buffs'>, consumePower = 0): number {
     const entries = damageBuffEntries(character.buffs);
@@ -354,7 +355,7 @@ export function getImpulseDamageButtons(impulse: Pick<ImpulseRollData, 'healing'
 }
 
 /**
- * Formula del tiro dei danni di un impulso con le spunte armate (`impulse-damage`: Inno Coraggioso, Consume Power...).
+ * Formula del tiro dei danni di un impulso con le spunte armate (`impulse-damage`: Inno di Coraggio, Consume Power...).
  * Le spunte sono bonus ai danni: vanno solo al danno iniziale (non al persistente né alle cure); un impulso senza danno
  * iniziale non le consuma. Il critico raddoppia tutto, come prima.
  */

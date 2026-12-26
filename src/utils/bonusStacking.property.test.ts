@@ -169,7 +169,7 @@ const bard = (level: number): Character => ({ ...createEmptyCharacter(), classId
 const buff = (selector: string, bonus: number, type: BonusType = 'status') => ({ id: `${selector}-${bonus}`, name: 'x', selector, bonus, type }) as unknown as Buff;
 
 describe('casi fissi dei bug del cumulo', () => {
-    it('B054: Inno Coraggioso (+1 stato) con Eroismo (+1 stato all\'attacco) = +1, non +2', () => {
+    it('B054: Inno di Coraggio (+1 stato) con Eroismo (+1 stato all\'attacco) = +1, non +2', () => {
         const heroism: Character = { ...bard(5), buffs: [buff('attack', 1)] };
         // l'Inno non è più offerto all'attacco (Eroismo assorbe lo stato); resta ai danni
         expect(getCourageousAnthemModifiers(heroism).map(m => m.selectors[0])).toEqual(['damage']);

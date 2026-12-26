@@ -103,7 +103,8 @@ const ePannello = (s: Scenario) => !!s.limitiPropri;
 /** Il giro completo: l'ordine conta, perché dentro un gruppo i tetti dei clic sono condivisi. */
 const GIRO_COMPLETO: Gruppo[] = [
     { nome: 'scheda desktop', elenco: scenari.FIXTURE_SCHEDA.map(p => scenari.scenarioScheda(p)), limiti: { perGruppo: 3, profondita: 3, maxClick: 80 } },
-    { nome: 'scheda telefono', elenco: scenari.FIXTURE_TELEFONO.map(p => scenari.scenarioScheda(p, true)), limiti: { perGruppo: 3, profondita: 2, maxClick: 70 } },
+    { nome: 'scheda telefono', elenco: scenari.FIXTURE_TELEFONO.map(p => scenari.scenarioScheda(p, 'classica')), limiti: { perGruppo: 3, profondita: 2, maxClick: 70 } },
+    { nome: 'scheda telefono nuova', elenco: scenari.FIXTURE_TELEFONO.map(p => scenari.scenarioScheda(p, 'nuova')), limiti: { perGruppo: 3, profondita: 2, maxClick: 70 } },
     { nome: 'pagine', elenco: scenari.scenariPagine(), limiti: { perGruppo: 3, profondita: 2, maxClick: 30 } },
     { nome: 'stampa', elenco: scenari.FIXTURE_STAMPA.map(p => scenari.scenarioStampa(p)), limiti: { perGruppo: 1, profondita: 1, maxClick: 6 } },
     { nome: 'modali di classe', elenco: classi.completi, limiti: { perGruppo: 3, profondita: 2, maxClick: 30 } },

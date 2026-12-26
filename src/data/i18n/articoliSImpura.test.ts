@@ -67,9 +67,9 @@ const withoutComments = (code: string) => code.replace(/\/\*[\s\S]*?\*\//g, '').
 
 describe('articoli davanti a s impura, z, gn, ps, x', () => {
     it('la scansione riconosce l\'errore anche dietro un rimando senza etichetta', () => {
-        expect(wrongArticles('Puoi tentare un @UUID[Compendium.pf2e.actionspf2e.Item.Trip].')).toEqual(['un Sgambettare']);
+        expect(wrongArticles('Puoi tentare un @UUID[Compendium.pf2e.actionspf2e.Item.Trip].')).toEqual(['un Sbilanciare']);
         expect(wrongArticles('con i gnomi e dei <em>psicopompi</em>')).toEqual(['i gnomi', 'dei <em>psicopompi']);
-        expect(wrongArticles('Puoi tentare uno Sgambettare con gli gnomi; uso/i speso/i')).toEqual([]);
+        expect(wrongArticles('Puoi tentare uno Sbilanciare con gli gnomi; uso/i speso/i')).toEqual([]);
     });
 
     it('nessun testo italiano ha l\'articolo sbagliato', () => {

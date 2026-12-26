@@ -148,7 +148,7 @@ describe('alleato: i numeri dei JSON effect-share-hunters-edge-* (base)', () => 
         expect(getStrikeMapModifiers(ally(), longsword)).toEqual([]);
     });
 
-    it('Superare in Astuzia: +2 a Inganno, Intimidire, Furtivita\' e Ricordare Conoscenza; +1 alla CA contro la preda', () => {
+    it('Superare in Astuzia: +2 a Inganno, Intimidazione, Furtivita\' e Ricordare Conoscenze; +1 alla CA contro la preda', () => {
         const c = receive('outwit', { rank: 14 });
         for (const id of ['skill-deception', 'skill-intimidation', 'skill-stealth']) expect(mods(c, id).map(m => m.bonus), id).toEqual([2]);
         expect(mods(c, 'ac').map(m => m.bonus)).toEqual([1]);
@@ -156,7 +156,7 @@ describe('alleato: i numeri dei JSON effect-share-hunters-edge-* (base)', () => 
         expect(c.buffs.some(b => b.source?.startsWith('effect:') && b.selector === 'ac')).toBe(false);
     });
 
-    it('Superare in Astuzia: Ricordare Conoscenza +2 su una sola voce per prova (nessun doppione su Inganno)', () => {
+    it('Superare in Astuzia: Ricordare Conoscenze +2 su una sola voce per prova (nessun doppione su Inganno)', () => {
         const c = receive('outwit', { rank: 14 });
         expect(mods(c, 'skill-arcana').map(m => m.bonus)).toEqual([2]);
         expect(mods(c, 'skill-arcana')[0].conditions).toContain('action:recall-knowledge');

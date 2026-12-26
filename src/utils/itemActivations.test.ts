@@ -252,7 +252,7 @@ describe('prove di abilità: del portatore o di un\'altra creatura', () => {
         expect(c).toMatchObject({ type: 'acrobatics', dc: 20 });
         expect(checkRoller(c)).toBe('bearer');
     });
-    it('Gorget of the Primal Roar (Intimidire senza CD): del portatore', () => {
+    it('Gorget of the Primal Roar (Intimidazione senza CD): del portatore', () => {
         const [c] = skillChecks('gorget-of-the-primal-roar');
         expect(c.type).toBe('intimidation');
         expect(c.dc).toBeUndefined();

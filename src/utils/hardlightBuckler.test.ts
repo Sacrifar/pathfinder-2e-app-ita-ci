@@ -3,6 +3,10 @@ import { createEmptyCharacter, migrateCharacter } from '../types';
 import type { Character, EquippedItem } from '../types';
 import { getGear, getShields } from '../data/pf2e-loader';
 import { getAC } from './sheetStats';
+import { getClassIdByName } from '../data/classMetadata';
+import { buildPrintPage1 } from './printSheet';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
+import { getShieldDisplayStats, isHeldShieldBroken } from './shieldStats';
 import { recalculateCharacter } from './characterRecalculator';
 import { equipShieldFromInventory } from './defenseEquip';
 import { getEquippedShieldEntry } from './equippedDefense';
@@ -41,6 +45,29 @@ const liveHp = (c: Character) => c.shieldState?.currentHp;
 const braceletOf = (c: Character, key = 'br1') => c.equipment!.find(e => e.instanceId === key)!;
 
 describe('Hardlight Buckler: the three versions', () => {
+    it.each([[BASE, 24, 6], [GREATER, 40, 10], [MAJOR, 56, 14]] as const)('Blessed Shield never improves the barrier (%#)', (v, maxHp, hardness) => {
+        const champion = pg([bracelet({}, v.gearId)], { classId: getClassIdByName('Champion')!, championData: { blessingSelections: ['blessed-shield'] } });
+        const def = getShields().find(s => s.id === v.shieldId)!;
+        const up = activate(champion);
+        const breakThreshold = maxHp / 2;
+        for (let level = 1; level <= 20; level++) {
+            const c = { ...up, level };
+            expect(getShieldDisplayStats(c, def, getEquippedShieldEntry(c))).toEqual({ hardness, maxHp, brokenThreshold: breakThreshold, reinforcingRune: 0 });
+            const broken = { ...c, shieldState: { raised: true, currentHp: breakThreshold } };
+            const whole = { ...c, shieldState: { raised: true, currentHp: breakThreshold + 1 } };
+            expect(isHeldShieldBroken(broken)).toBe(true);
+            expect(isHeldShieldBroken(whole)).toBe(false);
+            expect(getAC(whole, NO_PENALTIES)).toBe(getAC(broken, NO_PENALTIES) + 1);
+        }
+        const old = { ...up, level: 10, shieldHpBlessing: 3, shieldState: { currentHp: 88, raised: true } };
+        const restored = prepareStoredCharacter(old);
+        expect(liveHp(restored)).toBe(maxHp);
+        expect(buildPrintPage1(restored, 'it').ac.shield).toMatchObject({ hardness, maxHp, breakThreshold });
+        for (const hp of [0, 5, maxHp + 1, 88]) {
+            const stored = { ...old, equippedShield: undefined, shieldState: undefined, equipment: [bracelet({ hardlight: { hp } }, v.gearId)] };
+            expect(braceletOf(prepareStoredCharacter(stored)).hardlight?.hp).toBe(Math.min(hp, maxHp));
+        }
+    });
     it('the bracelets exist in the gear data under the ids used by the module', () => {
         for (const v of HARDLIGHT_VERSIONS) expect(getGear().some(g => g.id === v.gearId)).toBe(true);
     });

@@ -6,6 +6,7 @@ import { getFeats } from '../data/pf2e-loader';
 import { getAC } from './sheetStats';
 import { getGrantedUnarmedStrikes, getStanceAcEffects, getAvailableStrikeStances, setStrikeStance, isStrikeStanceActive } from './grantedUnarmedStrikes';
 import { getFistWeapon } from './fistStrike';
+import { getStrikeRows } from './printStrikes';
 import { getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
 import { calculateProficiencyBonusWithVariant, getAbilityModifier, getWeaponAttackAbility, ProficiencyRank } from './pf2e-math';
 import { calculateDamageBreakdown } from './damageBreakdown';
@@ -23,6 +24,14 @@ function attackAndDamage(ch: Character, w: ReturnType<typeof getFistWeapon>) {
 }
 
 describe('granted unarmed strikes (ErTigre: Clawed Catfolk, Martial Artist, Clawdancer)', () => {
+    it('senza livello il Colpo concesso perde il livello solo nel tiro per colpire', () => {
+        const claw = (c: Character) => getStrikeRows(c, { language: 'en' }).find(row => row.name === 'Claw')!;
+        const standard = claw(base);
+        const flat = claw({ ...base, variantRules: { ...base.variantRules, proficiencyWithoutLevel: true } });
+        expect(flat.attackBonus).toBe(standard.attackBonus - base.level);
+        expect(flat.damage).toBe(standard.damage);
+    });
+
     it('Martial Artist Dedication makes the fist 1d6 and drops the nonlethal trait', () => {
         const fist = getFistWeapon(base);
         expect(fist.damage).toBe('1d6');

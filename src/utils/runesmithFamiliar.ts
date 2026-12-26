@@ -9,7 +9,7 @@ import type { Character, PetAbility } from '../types/character';
 import { getFamiliarCatalog } from '../data/familiarCatalog';
 import { hasAlchemicalFamiliar } from './alchemicalFamiliar';
 import { getFamiliarBonusAbilities } from './wizardArcaneThesis';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { hasClassFeatureOf } from './classFeatureOf';
 
 const GLYPH_FAMILIAR = ['glyph-familiar', 'jabzOhd6ltoiQLpz'];
@@ -18,7 +18,7 @@ const ENHANCED_GLYPH_FAMILIAR = ['enhanced-glyph-familiar', '5NqVe7QureZyf6Yq'];
 export const BASE_FAMILIAR_ABILITY_LIMIT = 2;
 
 function hasAny(character: Character, ids: readonly string[]): boolean {
-    return getActiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 0) <= (character.level ?? 20));
+    return getEffectiveFeats({ ...character, level: character.level ?? 20 }).some(f => ids.includes(f.featId) && (f.level ?? 0) <= (character.level ?? 20));
 }
 
 export const hasGlyphFamiliar = (c: Character) => hasAny(c, GLYPH_FAMILIAR);

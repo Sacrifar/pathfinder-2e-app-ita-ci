@@ -146,7 +146,7 @@ export function elencoOfferto(character: Character, posto: Posto, nomeClasse: No
 const peso = (f: LoadedFeat) => (f.rules?.some(r => r.key === 'ChoiceSet') ? 0 : f.rules?.length ? 1 : 2);
 
 export function scegliTalento(character: Character, offerti: Array<{ feat: LoadedFeat; ok: boolean }>): LoadedFeat | undefined {
-    const posseduti = getOwnedFeatIds(character.feats);
+    const posseduti = getOwnedFeatIds(character);
     return offerti.filter(o => o.ok && (isRepeatableFeat(o.feat) || (!posseduti.has(o.feat.id) && !posseduti.has(o.feat.rawId ?? o.feat.id))))
         .map(o => o.feat)
         .sort((a, b) => peso(a) - peso(b) || a.name.localeCompare(b.name))[0];

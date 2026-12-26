@@ -23,8 +23,7 @@ const character = (className: string, level: number): Character =>
 describe('Advanced <X> multiclass feats: they offer the class feat they grant', () => {
     it('every "You gain one <class> feat ... half your character level" feat exposes a choice and a GrantItem', () => {
         const pattern = /^You gain (?:one|an|a) ([a-z]+) feat\..*half (?:of )?your character level/;
-        const advanced = getFeats().filter(f => pattern.test(f.description) && f.rules && f.name !== 'Advanced Death Dealing');
-        // The class archetypes: Kata, Fury, Maneuver, Arcana, Defender... (Necromancer grants an archetype feat: out of scope)
+        const advanced = getFeats().filter(f => pattern.test(f.description) && f.rules);
         expect(advanced.length).toBeGreaterThanOrEqual(25);
         for (const f of advanced) {
             const choices = parseFeatChoices(f);
@@ -91,22 +90,22 @@ describe('Advanced <X> multiclass feats: they offer the class feat they grant', 
         expect(options).toHaveLength(13);
     });
 
-    it('Advanced Death Dealing offers necromancer archetype feats up to half the level, never the Dedication', () => {
+    it('Advanced Death Dealing offers necromancer class feats up to half the slot level', () => {
         const feat = byName('Advanced Death Dealing');
         const [choice] = parseFeatChoices(feat);
         expect(choice.type).toBe('feat');
         expect(parseGrantedItems(feat)).toEqual([expect.objectContaining({ type: 'feat' })]);
-        const names = (level: number) => getChoiceOptions(choice, character('Fighter', level)).map(id => getFeats().find(f => f.id === id)!.name);
-        const at12 = names(12);
-        expect(at12).toEqual(expect.arrayContaining(['Basic Death Dealing', 'Necrotic Bomber', 'Thrall Charger', 'Inevitable Thralls']));
-        expect(at12).not.toContain('Necromancer Dedication');
-        expect(at12).not.toContain('Expert Necromancer Spellcasting'); // level 12 > 6
-        expect(names(8)).not.toContain('Inevitable Thralls'); // level 6 > 4
-        expect(names(12)).toContain('Inevitable Thralls');
-        expect(names(20)).not.toContain('Expert Necromancer Spellcasting'); // half of 20 is 10 < 12
+        for (const level of [6, 7, 8, 12, 20]) {
+            const ch = applyFeatSelection(character('Fighter', 20), { feat, source: 'class', slotType: 'class', level }, 0)!;
+            const [slot] = getFeatPlanChoices(ch, { language: 'en', t: k => k, getName: e => e.name });
+            expect(slot.options.map(o => o.value)).toContain('draining-strike');
+            const offered = getChoiceOptions(choice, ch, {}, level);
+            expect(offered).toEqual(getFeats().filter(f => f.category === 'class' && f.traits.includes('necromancer')
+                && f.level <= Math.floor(level / 2)).map(f => f.id));
+        }
     });
 
-    it('the choice prompt is localized: Italian "da monaco", English unchanged, archetype for the Necromancer', () => {
+    it('the choice prompt is localized for both Monk and Necromancer', () => {
         const labels = (language: 'en' | 'it'): PlanChoiceLabels => ({
             language,
             t: key => (language === 'it' ? italian : en)[key] || key,
@@ -125,12 +124,12 @@ describe('Advanced <X> multiclass feats: they offer the class feat they grant', 
         expect(slotPrompt('Advanced Kata', 'it')[0]).not.toMatch(/half your character level/);
         expect(slotPrompt("Advanced Muse's Whispers", 'it')[0]).toMatch(/^Scegli un talento da bardo\b/);
         expect(slotPrompt('Advanced Death Dealing', 'en')).toEqual(['Necromancer feat (up to half your character level)']);
-        expect(slotPrompt('Advanced Death Dealing', 'it')[0]).toMatch(/^Scegli un talento dell'archetipo Necromante\b/);
+        expect(slotPrompt('Advanced Death Dealing', 'it')[0]).toMatch(/^Scegli un talento da necromante\b/);
     });
 
     it('Advanced Death Dealing grants the chosen necromancer feat as a bonus feat', () => {
         const feat = byName('Advanced Death Dealing');
-        const pick = byName('Necrotic Bomber');
+        const pick = byName('Draining Strike');
         // slot 'archetype': esiste con Archetipo Gratuito acceso (l'asserzione e' sulle voci grezze, uguale con la variante spenta: l'helper rende la fixture coerente)
         const next = applyFeatSelection(withArchetypeFeats(character('Fighter', 12), []), {
             feat, source: 'class', slotType: 'archetype', level: 12,

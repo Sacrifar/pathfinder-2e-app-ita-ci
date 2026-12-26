@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Sacred Spells sulla scheda (fixture QA SS1 Bardo, SS2 Mago, SS3 Mago + Stregone): righe col lucchetto e la stella, senza ✕ né casella di firma, innalzate
+ * Sacred Spells sulla scheda (fixture QA SS1 Bardo, SS2 Mago, SS3 Mago + Stregone): righe col lucchetto e la stella, senza ✕ e con firma fissa, innalzate
  * ai ranghi superiori; il browser dello slot del Mago li offre anche se non sono nel libro.
  */
 import { readFileSync } from 'node:fs';
@@ -47,19 +47,20 @@ const openAllRanks = async () => {
 };
 
 describe('Sacred Spells sulla scheda', () => {
-    it('Bardo: i due scelti hanno lucchetto e stella, senza ✕ né casella; Infuse Vitality si innalza, Magic Stone no', async () => {
+    it('Bardo: entrambi i sacri sono distintivi a ogni grado, anche Magic Stone senza dati di potenziamento', async () => {
         await mount(fixture('SS1-bardo-incantesimi-sacri-L8'));
         await openAllRanks();
         for (const name of ['Infuse Vitality', 'Magic Stone']) {
-            const row = rowsNamed(name)[0];
-            expect(row, name).toBeTruthy();
-            expect(row.classList.contains('locked-spell')).toBe(true);
-            expect(row.querySelector('.signature-icon')).toBeTruthy();
-            expect(row.querySelector('.spell-remove-btn')).toBeNull();
-            expect(row.querySelector('input[type="checkbox"]')).toBeNull();
+            const rows = rowsNamed(name);
+            expect(rows.map(row => row.closest('.spell-rows')?.id), name)
+                .toEqual([1, 2, 3, 4].map(rank => `spell-rank-rows-${rank}`));
+            for (const row of rows) {
+                expect(row.classList.contains('locked-spell')).toBe(true);
+                expect(row.querySelector('.signature-icon')).toBeTruthy();
+                expect(row.querySelector('.spell-remove-btn')).toBeNull();
+                expect(row.querySelector('input[type="checkbox"]:checked:disabled')).toBeTruthy();
+            }
         }
-        expect(rowsNamed('Infuse Vitality').length).toBeGreaterThan(1); // 1° e ranghi superiori
-        expect(rowsNamed('Magic Stone')).toHaveLength(1); // non ha un innalzamento
     });
 
     it('Doppia Classe Mago + Stregone: i due scelti stanno nella linguetta dello Stregone', async () => {

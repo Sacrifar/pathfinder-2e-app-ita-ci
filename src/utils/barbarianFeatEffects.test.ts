@@ -6,12 +6,16 @@ import { recalculateCharacter } from './characterRecalculator';
 import { setSituationToggle } from './situationalToggles';
 import { tickTurnEffects } from './turnEffects';
 import { getSaveDegreeAdjustments } from './saveDegreeUpgrades';
-import { getAC } from './sheetStats';
+import { calculateSkills, getAC } from './sheetStats';
+import { getSheetContext } from './printSheet';
+import { getEffectiveConditions } from './conditionModifiers';
+import { calculateSavingThrow, getWeaponAttackBonus, getWeaponDamageParts } from './pf2e-math';
+import { getClassIdByName } from '../data/classMetadata';
 import { getCharacterSize } from './recalcMovementSenses';
 import {
     applyFuriousFinish, applyRenewedVigor, getAnimalSkinAc, getBloodragerBleed, hasBrutalityCritSpec,
 } from './barbarianFeatEffects';
-import { getElementalEvolutionOptions, getRageDamageType, startRaging } from './barbarianRage';
+import { getElementalEvolutionOptions, getRageDamageType, startRaging, stopRaging } from './barbarianRage';
 import { hasAutoCriticalSpecialization } from './monkStrikeAlterations';
 
 const classId = classes.find(c => c.name === 'Barbarian')!.id;
@@ -71,6 +75,7 @@ describe('Rage actions', () => {
         // Vale per il solo Colpo: cade con il turno in cui lo si fa, non resta per le reazioni fino al turno dopo
         expect(tickTurnEffects(done).buffs.some(b => b.id === 'furious-finish')).toBe(false);
         expect(done.buffs.find(b => b.id === 'furious-finish')?.expiry).toBe('turn-end');
+        expect(done.buffs.find(b => b.id === 'furious-finish')?.initialDuration).toBe(1);
     });
 });
 
@@ -117,6 +122,32 @@ describe('Barbarian feat toggles', () => {
         const off = build({ feats: [feat('Come and Get Me', 10)], level: 10 }, false);
         const on = recalculateCharacter(setSituationToggle(off, 'self:effect:come-and-get-me', true));
         expect(on.buffs.find(b => b.selector === 'ac' && b.source?.includes('Come and Get Me'))?.bonus).toBe(-2);
+    });
+    it("Giant's Stature concede Maldestro 1 una volta sola fino alla fine della Furia", () => {
+        const rapier = getWeapons().find(w => w.name === 'Rapier')!;
+        const valori = (c: Character) => {
+            const pg = { ...c, abilityScores: { ...c.abilityScores, str: 10, dex: 18 } };
+            const { conditionPenalties, armorPenaltyInfo } = getSheetContext(pg);
+            return [getWeaponAttackBonus(pg, rapier), getWeaponDamageParts(pg, rapier)!.fixed,
+                getAC(pg, conditionPenalties), calculateSavingThrow(pg, 'reflex'),
+                ...calculateSkills(pg, conditionPenalties, armorPenaltyInfo).filter(s => s.ability === 'dex').map(s => s.modifier)];
+        };
+        for (const featId of [feat("Giant's Stature").featId, "giant's-stature"]) {
+            const base = build({ feats: [{ featId, level: 6, source: 'class' }], level: 6,
+                variantRules: { ...createEmptyCharacter().variantRules, dualClass: true },
+                secondaryClassId: getClassIdByName('Rogue')!, secondaryClassSpecializationId: 'racket_thief' });
+            const on = recalculateCharacter(setSituationToggle(base, 'self:effect:giants-stature', true));
+            const clumsy = (pg: Character) => getEffectiveConditions(pg).filter(c => c.id === 'clumsy').map(c => c.value);
+            expect.soft(clumsy(on)).toEqual([1]);
+            expect.soft(on.conditions.some(c => c.id === 'clumsy')).toBe(false);
+            expect.soft(on.buffs.some(b => b.source?.includes("Giant's Stature"))).toBe(false);
+            expect.soft(valori(on)).toEqual(valori(base).map(n => n - 1));
+            expect.soft(clumsy({ ...on, conditions: [{ id: 'clumsy', value: 2 }] })).toEqual([2]);
+            expect.soft(clumsy(stopRaging(on))).toEqual([]);
+            const lower = recalculateCharacter({ ...on, level: 5 });
+            expect.soft(clumsy(lower)).toEqual([]);
+            expect.soft(clumsy(recalculateCharacter({ ...lower, level: 6 }))).toEqual([1]);
+        }
     });
     it('Giant Stature makes you Large; Titan Stature Huge', () => {
         const f = build({ feats: [feat("Giant's Stature", 6), feat("Titan's Stature", 12)], level: 12 }, false);

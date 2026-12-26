@@ -50,8 +50,8 @@ describe('plan choice prompts', () => {
 
 describe('Lore names', () => {
     it('"One Terrain Lore" (Scout) has an Italian name', () => {
-        expect(getLoreNameIt('One Terrain Lore')).toBe('Conoscenza (Un Terreno)');
-        expect(getLoreNameIt('Politics Lore')).toBe('Conoscenza (Politica)');
+        expect(getLoreNameIt('One Terrain Lore')).toBe('Sapienza (Un Terreno)');
+        expect(getLoreNameIt('Politics Lore')).toBe('Sapienza (Politica)');
     });
     it('the plan row of an Additional Lore shows the Lore name, not the raw typed word', () => {
         const rows = (language: 'en' | 'it', value: string) => {
@@ -63,9 +63,9 @@ describe('Lore names', () => {
                 onOpenSelection: () => {}, openChoiceModal: () => {},
             }).flatMap(s => s.choices).find(c => c.id === 'feat-0-lore')?.value;
         };
-        expect(rows('it', 'Politics')).toBe('Conoscenza (Politica)');
+        expect(rows('it', 'Politics')).toBe('Sapienza (Politica)');
         expect(rows('en', 'Politics')).toBe('Politics Lore');
-        expect(rows('it', 'warfare')).toBe('Conoscenza (Guerra)');
+        expect(rows('it', 'warfare')).toBe('Sapienza (Guerra)');
     });
 });
 
@@ -140,9 +140,10 @@ describe('Animal Shape: la forma scelta una volta per sempre, nel piano', () => 
     it('scelta in sospeso con titolo e quattro opzioni localizzati', () => {
         expect(slot('it')?.prompt).toBe('Assumere Forma Animale: incantesimo di forma (scelta definitiva)');
         expect(slot('en')?.prompt).toBe('Animal Shape: form spell (permanent choice)');
-        expect(slot('it')!.options.map(o => o.label)).toEqual(['Forma Aerea', 'Forma Animale', 'Forma di Dinosauro', 'Forma di Insetto']);
+        expect(slot('it')!.options.map(o => o.label)).toEqual(['Forma di Animale', 'Forma di Dinosauro', 'Forma di Insetto', 'Forma Volante']);
         expect(slot('en')!.options.map(o => o.label)).toEqual(['Aerial Form', 'Animal Form', 'Dinosaur Form', 'Insect Form']);
-        expect(slot('it')!.options.map(o => o.value)).toEqual(['aerial-form', 'animal-form', 'dinosaur-form', 'insect-form']);
+        // in italiano l'ordine è quello dei nomi italiani, i valori salvati restano gli stessi
+        expect(slot('it')!.options.map(o => o.value)).toEqual(['animal-form', 'dinosaur-form', 'insect-form', 'aerial-form']);
     });
 });
 
@@ -158,6 +159,6 @@ describe('SR18: Mental Forge, titoli ed etichette dei due tratti', () => {
     it('cinque opzioni, EN e IT (modulare è un tratto solo); lo slot 2 non ripete lo slot 1', () => {
         expect(find('en', 'mentalForgeTrait1').options.map(o => o.label)).toEqual(['Grapple', 'Modular', 'Nonlethal', 'Shove', 'Trip']);
         // le opzioni dello slot 2 escludono il valore scelto nello slot 1 (grapple)
-        expect(find('it', 'mentalForgeTrait2').options.map(o => o.label)).toEqual(['Modulare', 'Non letale', 'Sgambetto', 'Spinta']);
+        expect(find('it', 'mentalForgeTrait2').options.map(o => o.label)).toEqual(['Modulare', 'Non letale', 'Sbilanciare', 'Spingere']);
     });
 });

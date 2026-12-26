@@ -9,7 +9,7 @@ import type { Character } from '../types/character';
 import { getFeatById } from '../data/pf2e-loader';
 import { getConditionNameIt, venomDebilitationNamesIt } from '../data/translations';
 import { getFeatChoiceValue } from './featChoiceParsing';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { formatDistance } from './formatDistance';
 
 type Language = 'en' | 'it';
@@ -55,7 +55,7 @@ const DEBILITATIONS: Record<string, VenomDebilitation> = {
 export function getEnvenomDebilitations(character: Pick<Character, 'feats' | 'level'> & Partial<Pick<Character, 'variantRules'>>): VenomDebilitation[] {
     const out: VenomDebilitation[] = [];
     const seen = new Set<string>();
-    for (const owned of getActiveFeats(character)) {
+    for (const owned of getEffectiveFeats(character)) {
         if (owned.level > (character.level || 1)) continue;
         const loaded = getFeatById(owned.featId);
         const source = loaded && SOURCES.find(s => s.slug === loaded.id);
@@ -87,7 +87,7 @@ function stageText(effect: StageEffect, language: Language): string {
         const d = `–${formatDistance(effect.speed, language)}`;
         const status = effect.speedType === 'status';
         parts.push(language === 'it'
-            ? `penalità ${status ? 'di stato ' : ''}di ${d} alla Velocità`
+            ? `penalità ${status ? 'di status ' : ''}di ${d} alla Velocità`
             : `${d} ${status ? 'status ' : ''}penalty to Speed`);
     }
     return parts.length ? parts.join(ui.and) : ui.none;

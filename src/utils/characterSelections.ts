@@ -1,11 +1,14 @@
 import type { Character } from '../types';
 import { isBackgroundOwnEntry } from './backgroundItemFeats';
+import { backgroundDataId, ZODIAC_BOUND_ID } from './backgroundBoostRule';
 import { getClasses } from '../data/pf2e-loader';
 import { ancestries, backgrounds } from '../data';
 import { getEffectiveAncestryBoosts, getForcedBackgroundBoost, sanitizeVoluntaryFlaws } from './ancestryBoosts';
 import { getClassNameById, getBaseJunctionForElement, getKineticistElementFromGateId } from '../data/classSpecializations';
 import { getGrantedFeatsForSpecialization } from '../data/classGrantedFeats';
 import { hasCoveringGrantedFeat, specializationGrantTag } from './specializationGrantedFeats';
+import { getOwnedFeatEntries } from './featSlotUsage';
+import { planGrantedFeatRemoval } from './grantOwnership';
 import { recalculateCharacter } from './characterRecalculator';
 import { clearPreviousClassState, dropClassOwnedFields } from './classChange';
 import { getClassKeyAbilityOptions } from './classKeyAbility';
@@ -17,17 +20,17 @@ import { findBackgroundClassSkillOverlap, getClassTrainedSkills } from './classT
 export { findBackgroundClassSkillOverlap };
 
 /**
- * Sets the ancestry: resets the heritage and, when the ancestry actually changes, the saved ancestry boosts
+ * Changing ancestry resets the heritage and the saved ancestry boosts
  * (fixed/free slots differ per ancestry, a stale pick would keep boosting the old ancestry's abilities), then recalculates.
  */
 export function applyAncestrySelection(character: Character, ancestryId: string): Character {
-    const changed = character.ancestryId !== ancestryId;
+    if (character.ancestryId === ancestryId) return recalculateCharacter(character);
     return recalculateCharacter({
         ...character,
         ancestryId,
-        ...(changed ? { abilityBoosts: { ...character.abilityBoosts, ancestry: [] } } : {}),
+        abilityBoosts: { ...character.abilityBoosts, ancestry: [] },
         // A voluntary flaw can't sit on an attribute where the new ancestry already has a flaw
-        ...(changed && character.voluntaryFlaws?.length
+        ...(character.voluntaryFlaws?.length
             ? (() => {
                 const kept = sanitizeVoluntaryFlaws(
                     character.voluntaryFlaws,
@@ -55,18 +58,23 @@ export function applyBackgroundSelection(
     skillChoice: string | undefined,
     bonusSkill?: string
 ): Character | null {
-    const newBackground = backgrounds.find(b => b.id === backgroundId);
+    const dataId = backgroundDataId(backgroundId);
+    // Reconfirming the catalog entry for an old slug is not a change of background.
+    if (dataId === ZODIAC_BOUND_ID && backgroundDataId(character.backgroundId) === dataId) return character;
+    const newBackground = backgrounds.find(b => b.id === dataId);
     if (!newBackground) return null;
 
     // Remove the old background's own copies (a copy of the same feat from another source stays); the recalculation adds the
     // new background's ones (ensureBackgroundItemFeats)
-    const currentFeats = (character.feats || []).filter(f => !isBackgroundOwnEntry(character.backgroundId, f));
+    const leaving = (character.feats || []).filter(f => isBackgroundOwnEntry(character.backgroundId, f));
+    const currentFeats = leaving.length ? planGrantedFeatRemoval(character, leaving).feats : character.feats;
 
     // Build updated character with all changes - recalculation will handle skills
     const updatedCharacter: Character = {
         ...character,
         backgroundId,
         // ChoiceSet picks belong to the background (granted feats are rebuilt by the recalculation)
+        backgroundChoice: backgroundId === character.backgroundId ? character.backgroundChoice : undefined,
         backgroundChoices: backgroundId === character.backgroundId ? character.backgroundChoices : undefined,
         backgroundLoreChoice: loreChoice,
         backgroundSkillChoice: skillChoice,
@@ -235,7 +243,8 @@ export function applyClassSpecializationSelection(character: Character, speciali
     let updatedFeats = [...character.feats];
     if (character.classSpecializationId && typeof character.classSpecializationId === 'string') {
         const oldTag = specializationGrantTag(character.classSpecializationId);
-        updatedFeats = updatedFeats.filter(feat => feat.grantedBy !== oldTag);
+        const leaving = updatedFeats.filter(feat => feat.grantedBy === oldTag);
+        if (leaving.length) updatedFeats = planGrantedFeatRemoval(character, leaving).feats;
     }
 
     // Then, add feats granted by the new specialization
@@ -248,7 +257,7 @@ export function applyClassSpecializationSelection(character: Character, speciali
             // Already there: the grant itself, or a copy active at the grant's level (slug or Foundry id). A copy taken
             // higher does not cover the grant (it stays listed: builder-mode)
             const tag = specializationGrantTag(specializationId);
-            if (!hasCoveringGrantedFeat(updatedFeats, grantedFeat.featId, Math.max(1, grantedFeat.grantedAtLevel), tag)) {
+            if (!hasCoveringGrantedFeat(getOwnedFeatEntries(character, updatedFeats), grantedFeat.featId, Math.max(1, grantedFeat.grantedAtLevel), tag)) {
                 updatedFeats.push({
                     featId: grantedFeat.featId,
                     level: grantedFeat.grantedAtLevel,

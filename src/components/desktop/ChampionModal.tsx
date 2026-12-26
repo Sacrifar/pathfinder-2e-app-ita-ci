@@ -44,6 +44,7 @@ import {
     hasBlessedShield,
     type ChampionBlessingType,
 } from '../../utils/championBlessingSystem';
+import { isHardlightBarrierShield } from '../../utils/hardlightVersions';
 import {
     getChampionSummary,
 } from '../../utils/championSimpleFeats';
@@ -117,7 +118,7 @@ export const ChampionModal: React.FC<ChampionModalProps> = ({
         onCharacterUpdate(recalculateCharacter({ ...character, championData: { ...character.championData, blessedArmament: next } }));
     };
     const shieldItem = getEquippedShieldEntry(character);
-    const blessedShieldInfo = hasBlessedShield(character) && character.equippedShield
+    const blessedShieldInfo = hasBlessedShield(character) && character.equippedShield && !isHardlightBarrierShield(character.equippedShield)
         ? getBlessedShieldStats(character, { hardness: 0, maxHp: 0 }, (shieldItem?.runes as { reinforcingRune?: number } | undefined)?.reinforcingRune ?? 0)
         : null;
     // The rune is named by its grade, as the shield's dropdown and name do

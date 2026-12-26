@@ -68,6 +68,23 @@ export function verificaPiano(p: Piano) {
     return errori;
 }
 
+const firmeAggiunte = (prima: Character, dopo: Character) =>
+    (dopo.spellcasting?.signatureSpells ?? []).filter(id => !prima.spellcasting?.signatureSpells?.includes(id));
+
+/** Signature Spells (Player Core): un distintivo per ogni rango accessibile, fra gli incantesimi del repertorio.
+ * Muses: quello della musa è aggiunto al repertorio, anche se non sta fra i conosciuti salvati. `musa` viene dalla
+ * tabella: finché il suo rango è senza distintivo l'app deve offrirlo. */
+export function firmeRegolari(prima: Character, dopo: Character, previste: number | undefined, musa: string[]) {
+    const firme = dopo.spellcasting?.signatureSpells ?? [];
+    const rango = (id: string) => getSpellByStoredId(id)!.rank;
+    const occupati = new Set((prima.spellcasting?.signatureSpells ?? []).map(rango));
+    const offerte = [...prima.spellcasting?.knownSpells ?? [], ...musa].filter(id => canMakeSignatureSpell(prima, id));
+    return firme.length === previste && new Set(firme).size === firme.length
+        && offerte.every(id => rango(id) <= Math.ceil(dopo.level / 2))
+        && firmeAggiunte(prima, dopo).every(id => offerte.includes(id))
+        && musa.every(id => occupati.has(rango(id)) || offerte.includes(id));
+}
+
 /** Ogni indice di variante è solo una richiesta. Le risposte effettive possono coincidere
  * anche con indici diversi. Per una verifica globale servono tutte le occorrenze della casella. */
 export function valoriAperti(passi: Passo[]) {
@@ -119,7 +136,7 @@ export function valoriAperti(passi: Passo[]) {
     return valori;
 }
 
-function righe(c: Character) {
+export function righe(c: Character) {
     const selectedClass = classes.find(x => x.id === c.classId)!;
     const selectedAncestry = ancestries.find(x => x.id === c.ancestryId)!;
     const selectedBackground = backgrounds.find(x => x.id === c.backgroundId)!;
@@ -323,20 +340,32 @@ export function figlie(livello: number, righe: string[], caselle: PlanChoice[]) 
     return stessaLista(righe, caselle.filter(b => b.level <= livello && b.parentId !== 'class-skill-training').map(b => b.level + '/' + b.id));
 }
 
+/**
+ * La casella detta dal suo talento, non dalla posizione nella lista: rispondere all'Alchemist Dedication riscrive in fondo l'Alchemical
+ * Crafting che concede, e i talenti che lo seguivano salgono di un posto con le loro risposte.
+ */
+function casellaStabile(c: Character, id: string): string {
+    const [, i, resto] = /^feat-(\d+)(-.*)$/.exec(id) ?? [];
+    if (!resto) return id;
+    const posto = (f: Character['feats'][number]) => [getFeatById(f.featId)?.id, f.level, f.slotType, f.source, f.grantedBy].join('/');
+    const suo = posto(c.feats[Number(i)]);
+    return suo + '#' + c.feats.slice(0, Number(i)).filter(f => posto(f) === suo).length + resto;
+}
+
 // I talenti ricevuti da un menu libero possono aprire domande che il copione
 // non conosce. Si completano sulla copia di prova, senza cambiare la base di L6
 // usata per la riproduzione. Una risposta prevista o già data non si ripara.
-function completaExtra(c: Character, caselle: PlanChoice[], pendenti: ReturnType<typeof righe>, pg: Personaggio) {
+export function completaExtra(c: Character, caselle: PlanChoice[], pendenti: ReturnType<typeof righe>, pg: Pick<Personaggio, 'scelte'>) {
     const risposte = new Map<string,string>();
-    for (const b of caselle) if (b.value) risposte.set(b.id, b.value);
+    for (const b of caselle) if (b.value) risposte.set(casellaStabile(c, b.id), b.value);
     const usate = new Set<string>();
     const errori: string[] = [];
     const leggi = () => [...getFeaturePlanChoices(c, enLabels), ...getFeatPlanChoices(c, enLabels)];
     const aperte = (sezioni: typeof pendenti) => sezioni.flatMap(s =>
-        s.choices.filter(isChoicePending).map(r => ({ r, livello: s.level })));
+        s.choices.filter(isChoicePending).map(r => ({ r, livello: s.level, casella: casellaStabile(c, r.id) })));
     const coda = aperte(pendenti);
-    const viste = new Set(coda.map(x => x.r.id));
-    for (const { r, livello } of coda) {
+    const viste = new Set(coda.map(x => x.casella));
+    for (const { r, livello, casella } of coda) {
         if (r.type === 'tactics' && r.maxValue && r.currentCount === 0) {
             for (const tattica of getTacticsByTier('basic').slice(0, r.maxValue)) {
                 c = prepareCharacterUpdate(addTacticToFolio(c, tattica.id, livello));
@@ -344,8 +373,8 @@ function completaExtra(c: Character, caselle: PlanChoice[], pendenti: ReturnType
             }
             continue;
         }
-        const b = caselle.find(x => x.id === r.id);
-        if (!b || risposte.has(r.id) || b.value || b.stalePick || b.duplicate || !b.parentId.startsWith('feat-')) continue;
+        const b = caselle.find(x => casellaStabile(c, x.id) === casella);
+        if (!b || risposte.has(casella) || b.value || b.stalePick || b.duplicate || !b.parentId.startsWith('feat-')) continue;
         const entry = c.feats[Number(b.parentId.slice(5))];
         const f = getFeatById(entry.featId)!;
         const flag = b.id.slice(b.parentId.length + 1);
@@ -360,20 +389,20 @@ function completaExtra(c: Character, caselle: PlanChoice[], pendenti: ReturnType
         const valore = b.options.find(o => !usate.has(o.value))?.value ?? b.options[0]?.value;
         if (!valore) continue;
         c = prepareCharacterUpdate(b.select(c, valore));
-        risposte.set(b.id, valore);
+        risposte.set(casella, valore);
         usate.add(valore);
         caselle = leggi();
         // La via del Pistolero, per esempio, può aprire una sostituzione.
         // Ogni casella entra in coda una volta. Una risposta persa resta rossa.
         if (concessione) for (const x of aperte(righe(c))) {
-            if (viste.has(x.r.id)) continue;
-            viste.add(x.r.id);
+            if (viste.has(x.casella)) continue;
+            viste.add(x.casella);
             coda.push(x);
         }
     }
     const finali = leggi();
-    for (const [id, valore] of risposte) {
-        if (!finali.some(b => b.id === id && b.value === valore)) errori.push(id + ' risposta non conservata');
+    for (const [casella, valore] of risposte) {
+        if (!finali.some(b => casellaStabile(c, b.id) === casella && b.value === valore)) errori.push(casella + ' risposta non conservata');
     }
     for (const r of righe(c).flatMap(x => x.choices).filter(isChoicePending)) {
         const b = finali.find(x => x.id === r.id);
@@ -587,7 +616,7 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
                 classId: tipo === 'class' ? prima.classId : undefined,
             });
             risultato.caselle++;
-            const ownedFeatIds = getOwnedFeatIds(prima.feats);
+            const ownedFeatIds = getOwnedFeatIds(prima);
             const aperto = tipo && findOpenSlotFeatIndex(prima, tipo, l, 0);
             const alPosto = getPrerequisiteCharacter(prima, l, allowedFeatIds, aperto)!;
             for (const f of offerti) {
@@ -640,11 +669,13 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
         if (azione.a === 'lingue' || (azione.a === 'scelta' && azione.scelta.flag === 'testo:lingua')) {
             const posti = getChoiceSlots(prima, 'languages');
             const valori = posti.map(p => p.value);
+            // per casella: la lista salvata tiene anche le lingue oggi automatiche, che non ne occupano
+            const scelte = getChoiceSlots(dopo, 'languages').map(p => p.value);
             for (const [i, p] of posti.entries()) if (!p.value) {
                 risultato.caselle++;
                 const opzioni = narrowChoiceOptions(prima, 'languages', undefined, valori, i, p.options);
-                if (opzioni.some(o => valori.includes(o)) || !opzioni.includes(dopo.chosenLanguages![i])) errore('L' + l + ' lingua ' + i);
-                valori[i] = dopo.chosenLanguages![i];
+                if (opzioni.some(o => valori.includes(o)) || !opzioni.includes(scelte[i])) errore('L' + l + ' lingua ' + i);
+                valori[i] = scelte[i];
             }
         }
         if (azione.a === 'abilità') {
@@ -659,13 +690,9 @@ export function costruisci(pg: Personaggio, inv: Inventario, atteso: Atteso, cla
             if (!offerta.some(s => s.name === dopo.skillIncreases[l])) errore('L' + l + ' incremento fuori elenco');
         }
         if (azione.a === 'firma') {
-            const firme = dopo.spellcasting?.signatureSpells ?? [];
-            const aggiunte = firme.filter(id => !prima.spellcasting?.signatureSpells?.includes(id));
-            risultato.caselle += aggiunte.length;
-            const offerte = (prima.spellcasting?.knownSpells ?? []).filter(id => canMakeSignatureSpell(prima, id));
-            if (firme.length !== t.levels[l - 1].state.signatureSpells
-                || offerte.some(id => getSpellByStoredId(id)!.rank > Math.ceil(l / 2))
-                || aggiunte.some(id => !offerte.includes(id)) || new Set(firme).size !== firme.length) errore('L' + l + ' firma');
+            risultato.caselle += firmeAggiunte(prima, dopo).length;
+            const musa = sub.grants.filter(g => g.type === 'repertoireSpell' && g.level <= l).map(g => g.id!);
+            if (!firmeRegolari(prima, dopo, t.levels[l - 1].state.signatureSpells, musa)) errore('L' + l + ' firma');
         }
         if (azione.a === 'aumenti iniziali' || azione.a === 'aumenti') {
             const fonti = azione.a === 'aumenti' ? [azione.nomi]

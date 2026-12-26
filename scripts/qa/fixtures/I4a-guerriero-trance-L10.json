@@ -214,7 +214,8 @@
       "slotType": "class",
       "choiceMap": {
         "spell": "o4lRVTwSxnOOn5vl"
-      }
+      },
+      "innateOrigin": "8:class"
     },
     {
       "featId": "student-of-the-canon",
@@ -335,7 +336,8 @@
         "sourceKey": "lH8FwUM9bX9rpVsa",
         "keyAbility": "wis",
         "conditionKey": "spells.innate.condition.daydreamTrance",
-        "requiresEffectId": "RATDyLyxXN3qmOas"
+        "requiresEffectId": "RATDyLyxXN3qmOas",
+        "copyKey": "8:class:0"
       }
     ],
     "itemGrantedSpells": [],

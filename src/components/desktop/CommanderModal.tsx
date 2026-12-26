@@ -447,7 +447,7 @@ export const CommanderModal: React.FC<CommanderModalProps> = ({
                             <ul>
                                 <li>{language === 'it' ? 'Emanazione di 9 m' : '30-foot emanation'}</li>
                                 <li>{language === 'it'
-                                    ? "Tu e gli alleati nell'aura avete bonus di stato +1 ai tiri salvezza su Volontà e alle CD contro gli effetti di paura (modificatore opzionale sul tiro, attivo con l'interruttore dello stendardo nel pannello situazionale)"
+                                    ? "Tu e gli alleati nell'aura avete bonus di status +1 ai tiri salvezza su Volontà e alle CD contro gli effetti di paura (modificatore opzionale sul tiro, attivo con l'interruttore dello stendardo nel pannello situazionale)"
                                     : 'You and allies in the aura get a +1 status bonus to Will saves and DCs against fear effects (optional roll modifier, enabled by the banner toggle in the situational panel)'}</li>
                             </ul>
                         </div>}

@@ -20,7 +20,8 @@ export interface ReadCast {
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const plain = (html: string) => html
+/** The text without tags, each link written as its label or its name (shared with innateText.ts, which the sheet reads) */
+export const plain = (html: string) => html
     .replace(/@UUID\[[^\]]*?\.([^.\]]+)\](?:\{([^}]*)\})?/g, (_m, name: string, label?: string) => label ?? name)
     .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
@@ -104,12 +105,12 @@ export function rankAndFrequencyProblems(
                 // a cantrip follows the level (0), unless the item states a rank («3rd-rank Vitality Lash»): then it stays there.
                 // A rank the reader does read goes straight to the problems: a checkedByHand entry (usually about the frequency) must not
                 // hide it. One it cannot read («1st-rank Vitality Lash or Light», for Light) is what such an entry is for
-                if (cast.rank !== (read.rank ?? 0)) (read.rank === undefined ? found : problems).push(`${key}: trucchetto a rango ${cast.rank}, vuole ${read.rank ?? 0}`);
+                if (cast.rank !== (read.rank ?? 0)) (read.rank === undefined ? found : problems).push(`${key}: trucchetto a grado ${cast.rank}, vuole ${read.rank ?? 0}`);
             } else {
                 if (read.rank === undefined) unstated.push(key);
                 // GM Core: «If no rank is listed … at its lowest rank»
                 const expected = read.rank ?? spell.rank;
-                if (cast.rank !== expected) found.push(`${key}: rango ${cast.rank}, la description dice ${read.rank ?? `il minimo (${spell.rank})`}`);
+                if (cast.rank !== expected) found.push(`${key}: grado ${cast.rank}, la description dice ${read.rank ?? `il minimo (${spell.rank})`}`);
             }
             // a consumable is used up: it has no frequency to read
             if (!item.consumed && cast.frequency !== read.frequency) found.push(`${key}: frequenza ${cast.frequency}, la description dice ${read.frequency ?? 'un limite che non si legge'}`);
@@ -128,8 +129,8 @@ export function rankAndFrequencyProblems(
     // chiuse nei due sensi: un rango che smette di essere letto non passa come «il minimo», e una voce vecchia si toglie
     const listed = category.noRankInText ?? [];
     problems.push(
-        ...unstated.filter(key => !listed.includes(key) && !category.checkedByHand?.[key]).map(key => `${key}: nessun rango letto, va in noRankInText`),
-        ...listed.filter(key => !unstated.includes(key)).map(key => `${key}: in noRankInText ma il rango si legge (o la voce non esiste)`),
+        ...unstated.filter(key => !listed.includes(key) && !category.checkedByHand?.[key]).map(key => `${key}: nessun grado letto, va in noRankInText`),
+        ...listed.filter(key => !unstated.includes(key)).map(key => `${key}: in noRankInText ma il grado si legge (o la voce non esiste)`),
         ...Object.keys(category.checkedByHand ?? {}).filter(key => !checked.has(key)).map(key => `${key}: in checkedByHand ma la voce non esiste`),
     );
     return problems;

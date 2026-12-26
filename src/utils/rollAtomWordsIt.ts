@@ -1,7 +1,7 @@
 /**
  * Italiano delle condizioni «solo se: …» (lotto 2G, T05): le parole APPROVATE dall'utente in docs/report/proposte-nomi-fix.md, 2c.
  * La chiave è l'atomo INTERO (senza «not:»), mai il solo ultimo pezzo: la stessa parola cambia resa col contesto («ally» come origine
- * è «da un alleato», «dead» con Ricordare Conoscenza è «creatura morta», «shields» e «stars» sono presagi dell'Harrow).
+ * è «da un alleato», «dead» con Ricordare Conoscenze è «creatura morta», «shields» e «stars» sono presagi dell'Harrow).
  * Per gli atomi con un'etichetta («action:», «inflicts:», «origin:trait:»…) il valore è il solo nome: l'etichetta resta davanti.
  * Traduzioni non ufficiali. In inglese l'atomo resta reso a parole come prima.
  */
@@ -23,13 +23,13 @@ const EXISTING: Record<string, string> = {
         [`${prefix}:bludgeoning`, 'contundente'], [`${prefix}:piercing`, 'perforante'], [`${prefix}:slashing`, 'tagliente'],
     ])),
     'item:material:abysium': 'Abisio',
-    'item:material:dawnsilver': "Argento dell'Alba",
+    'item:material:dawnsilver': 'Argentalba',
     'item:material:djezet': 'Djezet',
     'item:material:inubrix': 'Inubrix',
     'item:material:noqual': 'Noqual',
     'item:material:keep-stone': 'Pietra della Rocca',
     'item:material:sovereign-steel': 'Acciaio Sovrano',
-    'action:battle-medicine': 'Medicina da Battaglia',
+    'action:battle-medicine': 'Medicina di Combattimento',
     'inflicts:paralysis': 'Paralisi',
     ...same('Psicopompo', 'blood-magic:psychopomp', 'second-blood-magic:psychopomp', 'target:trait:psychopomp'),
     ...same('Megera', 'blood-magic:hag', 'second-blood-magic:hag', 'origin:trait:hag'),
@@ -39,8 +39,8 @@ const EXISTING: Record<string, string> = {
     'target:mark:ride-them-down': 'Lancia del Comandante di Cavalleria',
     'item:slug:sunlight-healing': 'Guarigione alla Luce del Sole',
     'sunlight-healing': 'Guarigione alla Luce del Sole',
-    'spell-effect:tongues': 'Parola Verace',
-    tongues: 'Parola Verace',
+    'spell-effect:tongues': 'Lingua Primeva',
+    tongues: 'Lingua Primeva',
     ...same('Lupo', 'target:wolf', 'target:tag:wolf', 'animal-instinct:wolf'),
     ...same('Pipistrello', 'target:tag:bat', 'animal-instinct:bat'),
     ...same('Fiuto', 'beastkin-senses:scent', 'natural-senses:scent'),
@@ -69,16 +69,16 @@ const EXISTING: Record<string, string> = {
     'primary-check': 'tiro primario',
     'secondary-check': 'tiro secondario',
     ...same('tiro salvezza', 'check:type:saving-throw', 'guided-by-the-stars:saving-throw'),
-    'action:trick-magic-item': 'Ingannare un Oggetto Magico',
+    'action:trick-magic-item': 'Ingannare Oggetti Magici',
     'action:reverse-engineer': 'Ingegnerizzare a Ritroso',
     'action:dance-of-intercession': "Danza dell'Intercessione",
     'action:divine-disharmony': 'Disonanza Divina',
     'action:engulf': 'Inglobare',
     'action:bon-mot': 'Battuta Pungente',
     'item:slug:eldritch-nails': 'Unghie occulte',
-    'item:tag:witchs-armaments': 'Armamenti della Strega',
+    'item:tag:witchs-armaments': 'Armamenti del Fattucchiere',
     ...same('visione crepuscolare', 'beastkin-senses:low-light-vision', 'bloodline-mutation-sense:low-light-vision', 'natural-senses:low-light-vision'),
-    'target:concealable-tools': 'Attrezzi da Ladro (Occultabili)',
+    'target:concealable-tools': 'Strumenti da Scasso (Nascondibili)',
     'calvarys-commander-lance': 'Lancia del Comandante di Cavalleria',
     'weapon-of-false-illusions': 'Arma delle False Ferite',
 };
@@ -106,7 +106,7 @@ const NEW_PHRASES: Record<string, string> = {
     'secondary-caster': 'incantatore secondario',
     'notice-falsehoods': 'accorgersi delle menzogne',
     'origin:trait:environmental': 'ambientale',
-    // Mutageno Pallestesico
+    // Mutageno Pallestetico
     'using-echolocation': "usi l'ecolocalizzazione",
     'using-tremorsense': 'usi la percezione tellurica',
     'action:retch': 'vomitare',
@@ -161,7 +161,7 @@ const NEW_PHRASES: Record<string, string> = {
     'second-identity': 'seconda identità',
     'same-language': 'stessa lingua',
     'dongun-ally': 'alleato di Dongun',
-    'avoid-disarm': 'contro il disarmo',
+    'avoid-disarm': 'contro Disarmare',
     'with-subsist': 'con Sussistere',
     'demoralized-by-you': 'demoralizzato da te',
     'known-liar': 'bugiardo noto',
@@ -204,7 +204,7 @@ const REWRITTEN: Record<string, string> = {
     // Crudeltà Sgargiante: le azioni del proprio stile che danno panache
     'panache-granting': 'azione che dà panache',
     // Pugni di Diamante: il dado cresce solo per gli attacchi senz'armi che avevano già uno dei due tratti
-    ...same("l'attacco aveva già Letale d10 o Vigorosa", 'diamond-fists-dice-upgrade', 'item:tag:diamond-fists-dice-upgrade'),
+    ...same("l'attacco aveva già Micidiale d10 o Impeto", 'diamond-fists-dice-upgrade', 'item:tag:diamond-fists-dice-upgrade'),
 };
 
 /**
@@ -214,7 +214,7 @@ const REWRITTEN: Record<string, string> = {
 const EXEMPLAR_IMMANENCE: Record<string, string> = {
     'against ranged attacks': 'contro gli attacchi a distanza',
     'against melee attacks (enemies take -1 to melee attack rolls against you)': 'contro gli attacchi in mischia (i nemici hanno −1 ai tiri per colpire in mischia contro di te)',
-    'Disarm, Grapple, Shove or Trip (or saves to resist them)': 'Disarmare, Afferrare, Spingere o Sgambettare (o i tiri salvezza per resistervi)',
+    'Disarm, Grapple, Shove or Trip (or saves to resist them)': 'Disarmare, Lottare, Spingere o Sbilanciare (o i tiri salvezza per resistervi)',
 };
 
 // I nomi approvati delle righe del pannello vincono: un atomo si chiama allo stesso modo nella riga e nella condizione (rollAtomRowNames.test.ts)

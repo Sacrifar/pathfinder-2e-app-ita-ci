@@ -4,7 +4,7 @@
 //   node scripts/qa/lingua.mjs aggiorna-baseline [--solo ...] [--vp ...]
 //
 // Apre in italiano le schermate di scatti.mjs (la lista è DUPLICATA qui: scatti.mjs esegue codice al caricamento e non si può
-// importare) più i modali di classe Evocatore, Necromante, Cineticista, Strega; raccoglie testo visibile e attributi
+// importare) più i modali di classe Convocatore, Necromante, Cineticista, Fattucchiere; raccoglie testo visibile e attributi
 // (title, aria-label, placeholder, alt, option) e applica le regole di lingua-regole.mjs. Confronta con
 // docs/audit/lingua-baseline.json (ratchet): una violazione nuova fa uscire con codice 1.
 //
@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { preparaTelefono, SCHERMATE_TELEFONO } from './layout-schermate.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -36,10 +37,10 @@ const SCHERMATE = [
   { nome: 'riposo',          fix: FIX_GUERRIERO, tab: { d: null, m: /^Difesa$/i }, apri: 'riposo', radice: '.rest-modal-container' },
   { nome: 'browse-equip',    url: '/browse/equipment' },
   // Modali di classe (si aprono dal nome della classe nell'intestazione; si scorrono tutte le tab del modale).
-  { nome: 'modale-evocatore',  fix: 'D-evocatore-eidolon-L5.json',      apri: 'modaleClasse', classe: 'Evocatore',  radice: '.modal-overlay' },
+  { nome: 'modale-evocatore',  fix: 'D-evocatore-eidolon-L5.json',      apri: 'modaleClasse', classe: 'Convocatore', radice: '.modal-overlay' },
   { nome: 'modale-necromante', fix: 'H-necromante-L5.json',             apri: 'modaleClasse', classe: 'Necromante', radice: '.modal-overlay' },
   { nome: 'modale-cineticista', fix: 'E-cineta-weapon-infusion-L5.json', apri: 'modaleClasse', classe: 'Cineticista', radice: '.modal-overlay' },
-  { nome: 'modale-strega',     fix: 'D-strega-famiglio-L5.json',        apri: 'modaleClasse', classe: 'Strega',     radice: '.modal-overlay' },
+  { nome: 'modale-strega',     fix: 'D-strega-famiglio-L5.json',        apri: 'modaleClasse', classe: 'Fattucchiere', radice: '.modal-overlay' },
 ];
 const VIEWPORTS = { desktop: { w: 1440, h: 900, mobile: false }, mobile: { w: 375, h: 812, mobile: true } };
 
@@ -52,6 +53,7 @@ const OUT = path.resolve(process.env.QA_OUT_DIR || path.join(os.tmpdir(), 'pf2e-
 const BASELINE = path.resolve(arg('baseline') || BASELINE_DEFAULT);
 const solo = arg('solo')?.split(',').map((s) => s.trim()).filter(Boolean);
 const soloVp = arg('vp') || 'desktop';
+if (soloVp === 'mobile') SCHERMATE.push(...SCHERMATE_TELEFONO);
 const usage = () => {
   console.error('Uso:\n  node scripts/qa/lingua.mjs [controlla] [--solo a,b] [--vp desktop|mobile] [--baseline file]\n  node scripts/qa/lingua.mjs aggiorna-baseline [--solo a,b] [--vp desktop|mobile]\nSchermate: ' + SCHERMATE.map((s) => s.nome).join(', '));
   process.exit(2);
@@ -130,9 +132,13 @@ try {
   for (const s of selezionate) {
     const nome = `${s.nome}@${V.w}`;
     try {
+      if (V.mobile && s.fix) await preparaTelefono(page, s.nuova);
       if (s.fix) await sheet(page, ids[s.fix]); else await ready(page, BASE + s.url);
       if (s.tab?.[V.mobile ? 'm' : 'd']) await clickTab(page, s.tab[V.mobile ? 'm' : 'd']);
-      if (s.apri) await APRI[s.apri](page, s, V);
+      if (s.nuova) {
+        await s.apri(page);
+        await page.locator(s.attendi).first().waitFor({ timeout: 20000 });
+      } else if (s.apri) await APRI[s.apri](page, s, V);
       await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(500);
       const voci = await raccogliSchermata(page, s);

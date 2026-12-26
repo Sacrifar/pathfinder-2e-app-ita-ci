@@ -170,7 +170,7 @@ describe('effect library', () => {
         expect(it('Garden of Death (Critical Success)')).toBe('Giardino della Morte (Successo critico)');
         expect(it('Threefold Limb (Ice)')).toBe('Arto Triplice (Ghiaccio)');
         expect(it("Arboreal's Revenge (Speed Penalty)")).toBe("Vendetta dell'Arboreo (Penalità alla Velocità)");
-        expect(it('Take its Course (Affliction, Hinder)')).toBe('Seguire il Proprio Corso (Afflizione, Ostacolo)');
+        expect(it('Take its Course (Affliction, Hinder)')).toBe('Fare il Proprio Corso (Afflizione, Ostacolo)');
         expect(it("Silkspinner's Shield (Animated Strike)")).toBe('Scudo del Filatore di Seta (Colpo Animato)');
         expect(it('Demon Dust (Stage 2)')).toBe('Polvere Demoniaca (Stadio 2)');
         // The whole library: no Italian name keeps one of the English qualifiers
@@ -531,9 +531,9 @@ describe('L-E1: nomi italiani delle voci di incantesimo', () => {
         const expected: Record<string, string> = {
             'Darkvision': 'Scurovisione', 'Darkvision (24 hours)': 'Scurovisione (24 ore)',
             'Adapt Self (Darkvision)': 'Adattare Sé Stessi (Scurovisione)', 'Adapt Self (Swim)': 'Adattare Sé Stessi (Nuotare)',
-            'Anointed Ground': 'Terreno Consacrato', 'Benediction': 'Benedizione', 'Endure': 'Resistere', 'Forbidding Ward': 'Protezione Proibitiva',
-            'Infectious Enthusiasm': 'Entusiasmo Contagioso', 'Musical Accompaniment': 'Accompagnamento Musicale', 'Illusory Disguise': 'Travestimento Illusorio',
-            'Gecko Grip': 'Presa del Geco', 'Hidebound': 'Ostinazione', 'False Vitality': 'Falsa Vitalità',
+            'Anointed Ground': 'Suolo Consacrato', 'Benediction': 'Benedizione Protettiva', 'Endure': 'Resistere', 'Forbidding Ward': 'Interdizione alla Minaccia',
+            'Infectious Enthusiasm': 'Entusiasmo Contagioso', 'Musical Accompaniment': 'Accompagnamento Musicale', 'Illusory Disguise': 'Camuffamento Illusorio',
+            'Gecko Grip': 'Presa del Geco', 'Hidebound': 'Pelle Dura', 'False Vitality': 'Vitalità Falsa',
             'Sand Form': 'Forma di Sabbia', 'Mountain Resilience': 'Resilienza della Montagna', 'Phoenix Ward': 'Protezione della Fenice',
         };
         for (const [name, it] of Object.entries(expected)) expect(effectNameIt(effect(name)), name).toBe(it);
@@ -610,7 +610,7 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
 
     // La competenza del Teatrale (livello) è un bonus di competenza, non un modificatore senza tipo: con Improvvisazione Senza
     // Addestramento ed Eclettismo vale il più alto, mai la somma
-    it('Mutageno Teatrale + Improvvisazione Senza Addestramento / Abilità Eclettica: sulle non addestrate vale il più alto, non la somma', () => {
+    it('Mutageno Teatrale + Improvvisare Senza Addestramento / Abilità Eclettica: sulle non addestrate vale il più alto, non la somma', () => {
         const craft = (c: Character) => calculateSkills(c, calculateConditionPenalties([]), getArmorPenalties(0, null)).find(s => s.id === 'crafting')!.modifier;
         const improvisation = { featId: 'untrained-improvisation', level: 3, source: 'general', slotType: 'general' } as Character['feats'][number];
         const theatrical = activate(effect('Theatrical Mutagen (Lesser)'), 4);
@@ -668,7 +668,7 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
         expect(off(on).speed.climb ?? 0).toBe(0);
     });
 
-    it.each(['Lesser', 'Moderate', 'Greater'])('Elisir del Tocco Marino (%s): Velocità di nuoto 20', tier => {
+    it.each(['Lesser', 'Moderate', 'Greater'])('Elisir del Tocco del Mare (%s): Velocità di nuoto 20', tier => {
         const base = build(10);
         const on = build(10, [activate(effect(`Sea Touch Elixir (${tier})`), 10)]);
         expect(base.speed.swim ?? 0).toBe(0);
@@ -677,7 +677,7 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
     });
 
     // Moderato e Superiore: «you can breathe underwater» sta solo nell'elisir, non nell'effetto Foundry: la libreria lo riporta
-    it.each(['Moderate', 'Greater'])('Elisir del Tocco Marino (%s): riporta «puoi respirare sott\'acqua» (descrizione EN e riga dell\'effetto in IT/EN)', tier => {
+    it.each(['Moderate', 'Greater'])('Elisir del Tocco del Mare (%s): riporta «puoi respirare sott\'acqua» (descrizione EN e riga dell\'effetto in IT/EN)', tier => {
         const def = effect(`Sea Touch Elixir (${tier})`);
         expect(def.description).toContain('You can breathe underwater');
         expect(def.noteKeys).toEqual(['effects.note.breatheUnderwater']);
@@ -687,7 +687,7 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
         expect(lines('it')).toContain('Puoi respirare sott\'acqua');
         expect(lines('en')).toContain('You can breathe underwater');
     });
-    it('Elisir del Tocco Marino (Lesser): nessuna nota (non fa respirare sott\'acqua)', () => {
+    it('Elisir del Tocco del Mare (Lesser): nessuna nota (non fa respirare sott\'acqua)', () => {
         const def = effect('Sea Touch Elixir (Lesser)');
         expect(def.noteKeys).toBeUndefined();
         expect(def.description).not.toContain('breathe');
@@ -734,9 +734,9 @@ describe('L-E2a: mutageni, tonico, infuso ed elisir nella libreria', () => {
             'Soothing Tonic': 'Tonico Lenitivo',
             'Silvertongue Mutagen (Lesser)': "Mutageno Lingua d'Argento (Inferiore)", 'Silvertongue Mutagen (Major)': "Mutageno Lingua d'Argento (Maggiore)",
             'Orchestral Brooch': 'Spilla Orchestrale', 'Discord Fulu': 'Fulu della Discordia',
-            'Reckless Abandon (Goblin)': 'Abbandono Sconsiderato (Goblin)', 'Tempt Fate': 'Tentare il Fato',
+            'Reckless Abandon (Goblin)': 'Sfrenato Abbandono (Goblin)', 'Tempt Fate': 'Tentare la Sorte',
             'Spiderfoot Brew (Lesser)': 'Infuso Zampa di Ragno (Inferiore)', 'Spiderfoot Brew (Moderate)': 'Infuso Zampa di Ragno (Moderato)', 'Spiderfoot Brew (Greater)': 'Infuso Zampa di Ragno (Superiore)',
-            'Sea Touch Elixir (Lesser)': 'Elisir del Tocco Marino (Inferiore)', 'Sea Touch Elixir (Moderate)': 'Elisir del Tocco Marino (Moderato)', 'Sea Touch Elixir (Greater)': 'Elisir del Tocco Marino (Superiore)',
+            'Sea Touch Elixir (Lesser)': 'Elisir del Tocco del Mare (Inferiore)', 'Sea Touch Elixir (Moderate)': 'Elisir del Tocco del Mare (Moderato)', 'Sea Touch Elixir (Greater)': 'Elisir del Tocco del Mare (Superiore)',
         };
         for (const [name, it] of Object.entries(expected)) expect(effectNameIt(effect(name)), name).toBe(it);
     });
@@ -818,7 +818,7 @@ describe('L-E2b: oggetti vari nella libreria (bracciale, occhiali, pantofole, un
         const eff = activate(def, 10);
         const lines = (lang: 'it' | 'en') => describeActiveEffect(build(10, [eff]), eff, k => (lang === 'it' ? it_ : en_)[k] ?? k, lang);
         expect(lines('it')).toContain(it_['effects.note.skinstitchTrigger']);
-        expect(it_['effects.note.skinstitchTrigger']).toMatch(/^Solo per il tiro che ha innescato l'unguento \(Curare Ferite, Medicina da Battaglia o Somministrare Primo Soccorso\)/);
+        expect(it_['effects.note.skinstitchTrigger']).toMatch(/^Solo per il tiro che ha innescato l'unguento \(Curare Ferite, Medicina di Combattimento o Somministrare Primo Soccorso\)/);
         expect(lines('en').some(l => l.startsWith('Only for the check that triggered the salve'))).toBe(true);
     });
 
@@ -876,7 +876,7 @@ describe('L-E2b: oggetti vari nella libreria (bracciale, occhiali, pantofole, un
     });
 });
 
-describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo, Esplorare, Seguire l\'Esperto, Curare Malattia)', () => {
+describe('L-E3: effetti generici delle azioni (Copertura, Evitare lo Sguardo, Esplorare, Seguire l\'Esperto, Curare Malattia)', () => {
     const none = calculateConditionPenalties([]);
     const buff = (c: Character, selector: string, type?: string) => c.buffs.filter(b => b.source?.startsWith('effect:') && b.selector === selector && (!type || b.type === type)).reduce((s, b) => s + b.bonus, 0);
     const optFor = (c: Character, name: string) => listOptionalRollModifiers(c).filter(m => m.source === name);
@@ -898,7 +898,7 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
             // spenta: la CA torna com'era
             expect(ac(off(on)), level).toBe(ac(base));
         }
-        // Riflessi contro effetti ad area, Furtività (Nascondersi / Muoversi di Soppiatto / evitare di essere individuati), iniziativa con Evitare Attenzioni:
+        // Riflessi contro effetti ad area, Furtività (Nascondersi / Muoversi di Soppiatto / evitare di essere individuati), iniziativa con Evitare l'Individuazione:
         // modificatori opzionali sul tiro, mai sempre attivi; la copertura minore non li dà (solo +1 alla CA, non permette di Nascondersi)
         expect(optFor(cover('lesser'), 'Cover')).toHaveLength(0);
         for (const [level, bonus] of [['standard', 2], ['greater', 4]] as const) {
@@ -940,7 +940,7 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
         expect(ac(cover('lesser', [{ ...activate(two, 10), id: 'two' }]))).toBe(base + 2);
     });
 
-    it('Distogliere lo Sguardo: +2 di circostanza ai tiri salvezza contro abilità visive, solo come opzione sul tiro', () => {
+    it('Evitare lo Sguardo: +2 di circostanza ai tiri salvezza contro abilità visive, solo come opzione sul tiro', () => {
         const name = 'Avert Gaze';
         const base = build(10);
         const on = build(10, [activate(effect(name), 10)]);
@@ -973,7 +973,7 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
         const fte = (level: number, skillName: string, rank: string, extra: Partial<Character> = {}) =>
             build(level, [activate(effect('Follow The Expert'), level, { choices: { followTheExpertSkill: skillName, followTheExpertProficiency: `fte-${rank}` } })], extra);
 
-        it('scelte: abilità (senza Conoscenza) e competenza dell\'alleato (esperto / maestro / leggendario)', () => {
+        it('scelte: abilità (senza Sapienza) e competenza dell\'alleato (esperto / maestro / leggendario)', () => {
             const def = effect('Follow The Expert');
             expect(def.choices.map(c => c.flag)).toEqual(['followTheExpertSkill', 'followTheExpertProficiency']);
             expect(def.choices[0].options).toHaveLength(16);
@@ -1002,9 +1002,9 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
             expect(skill(on, 'Thievery').modifier).toBe(skill(base, 'Thievery').modifier + 2);
         });
 
-        // La competenza del livello è un bonus di competenza: con Improvvisazione Senza Addestramento (livello − 2 fino al 4, livello − 1 al 5-6,
+        // La competenza del livello è un bonus di competenza: con Improvvisare Senza Addestramento (livello − 2 fino al 4, livello − 1 al 5-6,
         // livello dal 7) vale il più alto, mai la somma; il bonus di circostanza dell'alleato si aggiunge sempre
-        it.each([[5, 4], [7, 7], [9, 9]] as const)('con Improvvisazione Senza Addestramento al livello %i: competenza %i (non la somma col livello), più la circostanza', (level, improvisation) => {
+        it.each([[5, 4], [7, 7], [9, 9]] as const)('con Improvvisare Senza Addestramento al livello %i: competenza %i (non la somma col livello), più la circostanza', (level, improvisation) => {
             const feat = { featId: 'untrained-improvisation', level: 3, source: 'general', slotType: 'general' } as Character['feats'][number];
             const withFeat: Partial<Character> = { feats: [feat] };
             const plain = skill(build(level), 'Crafting').modifier;
@@ -1039,9 +1039,10 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
     });
 
     // Masked Casting (Hellknight) legge `self:effect:avert-gaze`: l'effetto di libreria acceso è quella situazione, il pannello non la chiede due volte
-    describe('Masked Casting + Distogliere lo Sguardo', () => {
+    describe('Masked Casting + Evitare lo Sguardo', () => {
         const masked = { featId: 'masked-casting', level: 8, source: 'class' } as Character['feats'][number];
-        const maskedBase: Partial<Character> = { feats: [masked] };
+        const hellknight = { featId: 'hellknight-dedication', level: 2, source: 'class' } as Character['feats'][number]; // senza la Dedizione il talento non ha effetto
+        const maskedBase: Partial<Character> = { feats: [hellknight, masked] };
         const maskedMods = (c: Character) => collectSituationalEffects(c).rollModifiers.filter(e => e.source.name === 'Masked Casting');
         const togglesFor = (c: Character) => collectSituationalEffects(c).groups.filter(g => g.toggle === 'self:effect:avert-gaze');
 
@@ -1076,7 +1077,7 @@ describe('L-E3: effetti generici delle azioni (Copertura, Distogliere lo Sguardo
 
     it('nomi italiani e testi delle scelte', () => {
         const expected: Record<string, string> = {
-            'Cover': 'Copertura', 'Avert Gaze': 'Distogliere lo Sguardo', 'Scout': 'Esplorare',
+            'Cover': 'Copertura', 'Avert Gaze': 'Evitare lo Sguardo', 'Scout': 'Esplorare',
             'Follow The Expert': "Seguire l'Esperto", 'Treat Disease': 'Curare Malattia',
         };
         for (const [name, nameIt] of Object.entries(expected)) expect(effectNameIt(effect(name)), name).toBe(nameIt);

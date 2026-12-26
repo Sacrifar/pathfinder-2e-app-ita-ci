@@ -23,7 +23,7 @@ export function getWrestlerGrappleTicks(character: Character): OptionalRollModif
             id: SUBMISSION_HOLD, name: 'Submission Hold', bonus: 0, bonusType: 'untyped', selectors: ['skill-athletics'], conditions: ['action:grapple'],
             exclusiveWith: [SPINEBREAKER],
             degreeNote: 'On a creature you have grabbed or restrained. Success: the target is Enfeebled 1 until the end of its next turn. Critical success: Enfeebled 2 until the end of its next turn and Enfeebled 1 for 1 minute',
-            degreeNoteIt: 'Contro una creatura che hai Afferrato o Trattenuto. Successo: il bersaglio è Infiacchito 1 fino alla fine del suo prossimo turno. Successo critico: Infiacchito 2 fino alla fine del suo prossimo turno e Infiacchito 1 per 1 minuto',
+            degreeNoteIt: 'Contro una creatura che hai Afferrato o Trattenuto. Successo: il bersaglio è Indebolito 1 fino alla fine del suo prossimo turno. Successo critico: Indebolito 2 fino alla fine del suo prossimo turno e Indebolito 1 per 1 minuto',
             source: 'Submission Hold', sourceIt: 'Presa di Sottomissione',
         });
     }

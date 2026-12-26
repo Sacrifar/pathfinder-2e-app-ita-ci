@@ -2,6 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { createEmptyCharacter } from '../types';
 import type { Character } from '../types/character';
 import { getClassIdByName } from '../data/classMetadata';
+import { getEffectByName } from '../data/effectLibrary';
+import { createActiveEffect } from './effectInstances';
+import { prepareCharacterUpdate } from './characterUpdate';
+import { stackOptionalBonus } from './optionalRollStore';
+import { getArmor } from '../data';
+import { statContext } from './defenseDCs';
+import { calculateSkills } from './sheetStats';
 import { getOptionalRollModifiers } from './situationalEffects';
 import { getCraftingFormulaItems } from './alchemicalCraftingFormulas';
 import { getStratagemStrikeModifiers } from './investigatorDeviseStratagem';
@@ -41,6 +48,38 @@ describe('Investigator versatile vials', () => {
 });
 
 describe('Athletic Strategist', () => {
+    const spunta = (c: Character) => getOptionalRollModifiers(c, 'skill-athletics').find(m => m.id === 'investigator:athletic-strategist');
+    it('X1 la manovra con Int arriva a +6 anche se l’armatura penalizza Atletica', () => {
+        const pg: Character = { ...base(), level: 2, feats: [{ ...feat('athletic-strategist'), level: 2 }],
+            skills: [{ name: 'Athletics', ability: 'str', proficiency: 'trained' }],
+            abilityScores: { ...base().abilityScores, str: 14, int: 14 }, conditions: [{ id: 'enfeebled', value: 2 }] };
+        for (const [name, str, ordinario] of [['Breastplate', 14, 2], ['Breastplate', 16, 5], ['Chain Mail', 14, 4]] as const) {
+            const c = { ...pg, equippedArmor: getArmor().find(a => a.name === name)!.id, abilityScores: { ...pg.abilityScores, str } };
+            const { penalties, armor } = statContext(c);
+            const atletica = calculateSkills(c, penalties, armor).find(s => s.id === 'athletics')!;
+            expect(atletica.modifier).toBe(ordinario);
+            expect.soft(atletica.modifier + stackOptionalBonus([spunta(c)!], 'skill-athletics', c.buffs)).toBe(6);
+        }
+    });
+    it('N3 confronta Atletica dopo Indebolito, Sbigottito e la penalità di stato peggiore', () => {
+        const c = { ...base(), feats: [feat('athletic-strategist')], abilityScores: { ...base().abilityScores, str: 16 } };
+        expect.soft(spunta({ ...c, conditions: [{ id: 'enfeebled', value: 2 }] })?.bonus).toBe(3);
+        expect.soft(spunta({ ...c, conditions: [{ id: 'stupefied', value: 1 }] })).toBeUndefined();
+        expect.soft(spunta({ ...c, conditions: [{ id: 'stupefied', value: 2 }] })).toBeUndefined();
+        const conMalus: Character = { ...c, conditions: [{ id: 'enfeebled', value: 2 }],
+            buffs: [{ id: 'malus', name: 'Malus', type: 'status', selector: 'skill-athletics', bonus: -1 }] };
+        expect(spunta(conMalus)?.bonus).toBe(2);
+    });
+    it('N3 applica una sola volta il Mutageno dell’Idra su Int, in concorrenza con gli altri bonus di oggetto', () => {
+        const c = prepareCharacterUpdate({ ...base(), feats: [feat('athletic-strategist')],
+            activeEffects: [createActiveEffect(getEffectByName('Hydra Mutagen')!, 'idra')] });
+        const pg: Character = { ...c, abilityScores: { ...c.abilityScores, str: 16, int: 18 },
+            buffs: [...c.buffs ?? [], { id: 'oggetto', name: 'Oggetto', type: 'item', selector: 'skill-athletics', bonus: 2 }] };
+        const int = spunta(pg)!;
+        expect.soft(int.bonus).toBe(2); // Int +4 +3 contro For +3 +2
+        const extra = { ...int, id: 'extra', bonus: 4, bonusType: 'item' };
+        expect(stackOptionalBonus([int, extra], 'skill-athletics', pg.buffs)).toBe(3);
+    });
     it('offers an optional Athletics modifier equal to Int minus Str', () => {
         const c = { ...base(), feats: [feat('Tu1hOEr6Ko9Df54L')] };
         expect(getAthleticStrategistBonus(c)).toBe(4);

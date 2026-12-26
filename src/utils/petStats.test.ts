@@ -227,7 +227,7 @@ describe('petStats', () => {
         if (!isAnimalCompanionPet(pet)) throw new Error('expected animal companion');
         const withSize = (baseSize: 'medium' | 'large', mature = false) =>
             calculateCompanionStats({ ...pet, data: { ...pet.data, baseSize } },
-                withFeats(4, mature ? [['impressive-mount', 4]] : []))!.size;
+                withFeats(4, mature ? [['cavalier-dedication', 2], ['impressive-mount', 4]] : []))!.size;
 
         expect(calculateCompanionStats(pet, makeMaster(4))!.size).toBe('medium');
         expect(withSize('large')).toBe('large');
@@ -334,7 +334,7 @@ describe('petStats', () => {
         const wolf = stats('wolf', 18);
         expect(wolf.speed).toEqual({ land: 40, climb: 40, swim: 40 });
         // Int -4 + 2 (specialized) + 2 (peerless mascot), expert at 18
-        expect(wolf.skills!.find(skill => skill.id === 'warfare-lore')).toMatchObject({ id: 'warfare-lore', rank: 'expert', modifier: 22, nameIt: 'Conoscenza (Guerra)' });
+        expect(wolf.skills!.find(skill => skill.id === 'warfare-lore')).toMatchObject({ id: 'warfare-lore', rank: 'expert', modifier: 22, nameIt: 'Sapienza (Guerra)' });
         // Nimble wolf Con 4: 6 + 10 x 18 + 25
         expect(wolf.hitPoints.max).toBe(211);
         expect(stats('wolf', 20).hitPoints.max).toBe(6 + 10 * 20 + 30);

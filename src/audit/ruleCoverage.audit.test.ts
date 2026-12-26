@@ -342,7 +342,7 @@ describe('K16 copertura delle regole (dati reali)', () => {
         // Lotto D8: arma designata (Signature Weapon, Pristine Weapon, Aristocratic Arms, Tengu), munizione caricata, Shield Augmentation e Aura of Faith (offerta del catalogo)
         // sono lette; resta Secrets of Steel (specializzazione critica: Bespell Strikes non e' un effetto della scheda, lotto L4 del triage 251).
         // Elemental Spark (AdjustStrike) e' ignorata con motivo dal triage 251 (tipo versatile scelto al tiro, il tratto non cambia numeri)
-        // + Conductive Weapon: la runa Scossa e' resa dai suoi dadi (errata)
+        // + Conductive Weapon: la runa Folgorante e' resa dai suoi dadi (errata)
         expect(report.byType.AdjustStrike).toMatchObject({ uncovered: 0, ignoredByDesign: 4 });
         expect(report.byType.CriticalSpecialization).toMatchObject({ uncovered: 0, ignoredByDesign: 2 });
         // Lotto R3b (2026-11-24): le 14 fonti non coperte (17 occorrenze) scendono a 4 (4): sei `-inline-damage` ignorate con motivo, On Borrowed Time (dadi per Cursebound), Artokus's Fire

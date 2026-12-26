@@ -65,7 +65,9 @@ export function creaContesto({ page, lib, repo, flusso, V, vp }) {
     async memoria(personaggi, altro = {}) {
       await page.goto(`${lib.BASE}/vite.svg`);
       await page.evaluate((m) => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); },
-        { 'pf2e-language': 'it', 'pf2e-auth-hint': '0', [CHIAVE]: JSON.stringify(personaggi), ...altro });
+        // I flussi mobili usano gli id delle linguette classiche in tab().
+        { 'pf2e-language': 'it', 'pf2e-auth-hint': '0', [CHIAVE]: JSON.stringify(personaggi),
+          ...(V.mobile ? { 'pf2e-mobile-ui': 'attuale' } : {}), ...altro });
     },
     async scheda(id) { await lib.sheet(page, id); },
     /** Memoria pulita con quel personaggio e la sua scheda aperta. */

@@ -256,11 +256,11 @@
   "archetypeDedications": {
     "familiar master": {
       "dedicationLevel": 2,
-      "featsCount": 2
+      "featsCount": 1
     },
     "scion of domora": {
       "dedicationLevel": 4,
-      "featsCount": 1
+      "featsCount": 2
     }
   },
   "classDCProficiency": "expert",

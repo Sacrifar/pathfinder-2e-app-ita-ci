@@ -7,7 +7,7 @@ import { stripTrailingAbilityName } from './trailingAbilityName';
 
 describe('«Effetto dell’incantesimo» e nomi del glossario in coda', () => {
     it('Kanya: toglie l’etichetta, ma lascia una frase che finisce col punto', () => {
-        expect(stripTrailingAbilityName("Bonus di +2 invece di +1. Effetto dell'incantesimo: Inno Coraggioso (Kanya)", ['Coraggio della Musa']))
+        expect(stripTrailingAbilityName("Bonus di +2 invece di +1. Effetto dell'incantesimo: Inno di Coraggio (Kanya)", ['Coraggio della Musa']))
             .toBe('Bonus di +2 invece di +1.');
         expect(stripTrailingAbilityName("Poi vale l'Effetto dell'incantesimo: il bersaglio cade.", ['Coraggio'])).toContain('il bersaglio cade.');
     });

@@ -17,6 +17,7 @@ import {
     type MonsterSpellEntry, type MonsterSpellGroup, type MonsterSpellcasting,
 } from '../data/gmMonsters';
 import { cleanAndParseDescription } from './pf2eAnnotationParser';
+import { getAutoHeightenRank } from './spellRanks';
 import { formatTraitLabel } from './traitLabel';
 
 type Rec = Record<string, unknown>;
@@ -266,7 +267,7 @@ export function convertSpellcasting(items: FoundryItem[], creatureLevel: number,
             const own = item && isRec(item.system.location) && typeof item.system.location.heightenedLevel === 'number' ? item.system.location.heightenedLevel : 0;
             if (own > 0) return own;
             if (typeof autoHeighten === 'number' && autoHeighten > 0) return autoHeighten;
-            return Math.min(10, Math.max(1, Math.ceil(creatureLevel / 2)));   // un trucchetto non supera il 10° rango (creature di livello 21+)
+            return Math.min(10, getAutoHeightenRank(creatureLevel));   // un trucchetto non supera il 10° rango (creature di livello 21+)
         };
         const groups: MonsterSpellGroup[] = [];
 

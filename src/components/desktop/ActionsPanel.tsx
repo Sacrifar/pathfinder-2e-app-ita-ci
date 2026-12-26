@@ -32,6 +32,7 @@ interface ActionData {
 }
 
 interface ActionsPanelProps {
+    collapsibleFilters?: boolean;
     character: Character;
     onActionClick: (action: ActionData) => void;
     /** Needed by the cards that keep a switch on the sheet (Dragonet Breath: Inhale, Exhale!) */
@@ -39,6 +40,7 @@ interface ActionsPanelProps {
 }
 
 export const ActionsPanel: React.FC<ActionsPanelProps> = ({
+    collapsibleFilters = false,
     character,
     onActionClick,
     onCharacterUpdate,
@@ -47,6 +49,8 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
     const [costFilter, setCostFilter] = useState<ActionCost | 'all'>('all');
     const [categoryFilter, setCategoryFilter] = useState<ActionCategory>('all');
     const [searchQuery, setSearchQuery] = useState('');
+    const [expanded, setExpanded] = useState(false);
+    const filterCount = [searchQuery.trim(), costFilter !== 'all', categoryFilter !== 'all'].filter(Boolean).length;
 
     // Load ONLY relevant actions for this character (the list is shared with the print sheet: utils/characterActions.ts)
     const allActions = useMemo(() => getCharacterActions(character, language), [character, language]);
@@ -108,8 +112,14 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
         <div className="actions-panel">
             <div className="panel-header">
                 <h3>{t('tabs.actions') || 'Actions'}</h3>
+                {collapsibleFilters && <button type="button" className="header-btn" aria-expanded={expanded}
+                    onClick={() => setExpanded(open => !open)}>
+                    {t('browser.filters')}{filterCount > 0 && ` (${filterCount})`}
+                    <Icon name={expanded ? 'chevron-up' : 'chevron-down'} />
+                </button>}
             </div>
 
+            {(!collapsibleFilters || expanded) && <>
             {/* Search Input */}
             <div className="actions-search">
                 <input
@@ -214,6 +224,7 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
                 </button>
             </div>
 
+            </>}
             {/* Actions Grid - Simplified: only icon + name + source indicator */}
             <div className="actions-grid actions-grid-compact">
                 {filteredActions.length === 0 ? (

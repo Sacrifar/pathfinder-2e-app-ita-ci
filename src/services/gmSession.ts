@@ -1,28 +1,42 @@
-import { FieldPath, arrayRemove, arrayUnion, collection,deleteDoc, deleteField, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, onSnapshot, query, orderBy, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch, type Transaction } from 'firebase/firestore';
+import { FieldPath, arrayRemove, arrayUnion, collection,deleteDoc, deleteField, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, onSnapshot, query, orderBy, runTransaction, serverTimestamp, setDoc, updateDoc, waitForPendingWrites, writeBatch, type DocumentSnapshot, type Transaction } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, db } from './firebase';
 import type { DiceRoll } from '../types/dice';
 import type { GMMonster } from '../data/gmMonsters';
-import { addMonsterBatch, SESSION_MISSING, type MonsterBatchItem } from './gmSessionBatch';
+import { addMonsterBatch, batchCopyCount, SESSION_MISSING, type MonsterBatchItem } from './gmSessionBatch';
 import { deleteSessionData, type SessionDeletionStore } from './gmSessionDelete';
 import { expandGroupInitiativeRoll, syncGroupInitiative } from './gmGroupInitiative';
+import { afterRejectedClear, pendingRollClears, rememberClears, rollClears, rollTimeAfterClear, trackClear } from './gmRollTime';
 import { prepareMonsterRoll, syncMonsterInitiative, type MonsterInitiativeCheck, type MonsterRollMetadata } from './gmSessionMonsterRolls';
 import type { SessionCharacterStats } from './gmSessionCharacter';
 import type { EquippedItem } from '../types/character';
 import { COIN_GIFT_ID_PREFIX, COIN_GIFT_MAX_CP, type SessionEffectPayload, type SessionGift } from '../utils/sessionGift';
-import { addMonsterCopies, appendCombatant, cooldownTickTarget, deduplicateRolls, keepTableNames, npcField, renameCombatant, resolveRollVisibility, sessionAfterMemberRemoval, sessionRollForSender, sessionRollPayload, setCombatantConditions, setCombatantNpc, showMonsterRoll } from './gmSessionLogic';
+import { appendCombatant, cooldownTickTarget, deduplicateRolls, keepTableNames, npcField, renameCombatant, resolveRollVisibility, sessionAfterMemberRemoval, sessionRollForSender, sessionRollPayload, setCombatantConditions, setCombatantNpc, showMonsterRoll } from './gmSessionLogic';
 import { mergeMonsterSkills, mergeMonsterStats, mergeRollSecrets, splitMonsterSkills, splitMonsterStats, splitRollSecret, type RollSecret } from './gmRollSecrets';
 import { applyStatsOp, publishedHealthBand, reconcileStats, withHealthBands, type CombatantStats, type StatsOp } from './gmCombatantStats';
 import { applyConditionOp, applyPlayerConditionOp, samePlayerConditions, sanitizePlayerConditions, type ConditionOp, type PlayerConditions } from './gmCombatantConditions';
-import type { InitiativeEntry, SessionRoll } from './gmSessionLogic';
+import { latestInitiatives, turnAfterRemoval, type InitiativeEntry, type PendingTurn, type RolledInitiatives, type SessionRoll } from './gmSessionLogic';
 import { getFailedCustomKeys, safeSetItem } from '../utils/safeStorage';
 import { getSessionTurn } from '../utils/sessionTurnStore';
 import { activeSessionSlot, lastSessionCodeSlot, sessionMemberSlot } from '../utils/sessionMemberStorage';
 import { SESSION_ROLL_NOT_SENT } from './sessionRollNotSent';
 import { sessionScopedKeys } from '../utils/sessionLocalKeys';
 export type { SessionRoll, InitiativeEntry } from './gmSessionLogic';
+type ClearDelay = { forClear: number; ms: number };
 /** A gmless session has no GM account (gmUid is ''): every member manages the initiative table. See firestore.rules. */
 export interface Session { gmUid: string; gmless?: boolean;
+    pendingTurn?: PendingTurn;
+    /** Local view only, never sent to the session. */
+    monsterEditPending?: boolean;
+    monsterEditSlow?: boolean;
+    monsterEditFailed?: boolean;
+    initiativeClearedAtServer?: number | null;
+    initiativeClearedAtServerFor?: number;
+    initiativeClearDelay?: ClearDelay;
+    rollsClearedAtServer?: number | null;
+    rollsClearedAtServerFor?: number;
+    rollsClearDelay?: ClearDelay;
+    rolledPlayerInitiatives?: RolledInitiatives;
     /** The GM closed the table (UX-01): players see it as closed; roster and initiative stay. Reopened when the GM joins again with the code. */
     closed?: boolean; showRolls: boolean; hiddenPlayers: string[]; currentTurn: string; round?: number; monsters: InitiativeEntry[]; showMonsterHealth?: boolean; secretRollIds?: string[]; manualPlayerInitiatives?: Record<string, number>; rollsClearedAt?: number; initiativeClearedAt?: number;
     /** F6 L17-10: informative conditions on the player rows (member uid -> list). Public, written only by the GM; absent in gmless sessions. Read it with `readPlayerConditions`. */
@@ -33,8 +47,53 @@ export interface Session { gmUid: string; gmless?: boolean;
     deleting?: boolean;
     /** Players the GM removed: their member document is gone, «Delete session» finds their pending gifts from here. */
     removedUids?: string[] }
+// The same field is writable at tables with and without a GM. Any explicit turn or reset replaces the pending step.
+type StoredSession = Omit<Session, 'currentTurn' | 'pendingTurn' | 'monsterEditPending' | 'monsterEditSlow' | 'monsterEditFailed'> & { currentTurn: string | PendingTurn };
+// Session listeners expose numbers as before. Legacy documents already contain milliseconds.
+function clearTime(value: number | { toMillis(): number } | null | undefined) {
+    return typeof value === 'number' ? value : value?.toMillis?.();
+}
+
+function readSession(data: Session): Session {
+    const initiativeClearedAt = clearTime(data.initiativeClearedAt);
+    const rollsClearedAt = clearTime(data.rollsClearedAt);
+    // Older clients replace only the number, leaving the previous server timestamp behind.
+    const serverTime = (stamp: number | null | undefined, forClear?: number, current?: number, delay?: ClearDelay) => {
+        if (forClear === undefined || forClear !== current) return undefined;
+        const time = stamp === null ? null : clearTime(stamp);
+        // A client that knows about timestamps but not delays can leave an older delay behind.
+        if (time == null || delay?.forClear !== current || !Number.isFinite(delay.ms)) return time;
+        return time - Math.max(0, delay.ms);
+    };
+    const initiativeClearedAtServer = serverTime(data.initiativeClearedAtServer, data.initiativeClearedAtServerFor, initiativeClearedAt, data.initiativeClearDelay);
+    const rollsClearedAtServer = serverTime(data.rollsClearedAtServer, data.rollsClearedAtServerFor, rollsClearedAt, data.rollsClearDelay);
+    // Legacy rolls can lack createdAt. Even those were necessarily present by
+    // the server time of the cleanup that saved their totals.
+    const saved = data.rolledPlayerInitiatives;
+    const savedBy = rollsClearedAtServer ?? rollsClearedAt;
+    const rolledPlayerInitiatives = saved && savedBy
+        ? Object.fromEntries(Object.entries(saved).map(([uid, value]) =>
+            [uid, value.initiativeClearedAt !== undefined ? value : { total: value.total, timestamp: Math.min(value.timestamp, savedBy) }]))
+        : saved;
+    return { ...data, initiativeClearedAt, rollsClearedAt, initiativeClearedAtServer, rollsClearedAtServer, rolledPlayerInitiatives };
+}
 export interface Member extends SessionCharacterStats { uid: string; rollerName: string; characterId: string; connected: boolean; lastSeen?: number; left?: boolean }
 export interface ActiveSession { code: string; uid: string; gm: boolean }
+
+/** Firestore rejects undefined and direct arrays of arrays. Keep SDK values (timestamps, transforms) intact. */
+function sessionFields<T>(value: T): T {
+    if (Array.isArray(value)) {
+        return value.map(entry => {
+            if (Array.isArray(entry)) throw new Error('nested-array');
+            if (entry === undefined) throw new Error('undefined-array-entry');
+            return sessionFields(entry);
+        }) as T;
+    }
+    if (value && typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
+        return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined).map(([k, v]) => [k, sessionFields(v)])) as T;
+    }
+    return value;
+}
 // B606: the active session, the last code and the local member survive a full or blocked localStorage in memory (see sessionStorageSlot):
 // writing them never throws, and the GM session keeps working until the page is closed. ONE slot per key (sessionMemberStorage): every reader
 // goes through it, never through localStorage directly. Slots are created on first use (not at load): the session modules import each other.
@@ -65,6 +124,7 @@ export async function createSession(options: { gmless?: boolean } = {}): Promise
             tx.set(ref, { gmUid: gmless ? '' : uid, gmless, showRolls: true, hiddenPlayers: [], currentTurn: '', round: 1, monsters: [], secretRollIds: [], createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); return true;
         });
         if (made) {
+            rememberClears(code, null);
             lastCodeStorage().write(code);
             activateSession({ code, uid, gm: !gmless });
             return code;
@@ -77,6 +137,7 @@ export async function joinSessionAsGM(code: string) {
     const uid = auth.currentUser?.uid; if (!uid) throw new Error('auth');
     const snap = await getDoc(sessionRef(code)); if (!snap.exists()) throw new Error('missing');
     if (snap.data().gmUid !== uid) throw new Error('not-gm');
+    rememberClears(code, readSession(snap.data() as Session));
     lastCodeStorage().write(code);
     activateSession({ code, uid, gm: true });
     // The GM coming back reopens a table closed with «Chiudi sessione». A table being deleted is not reopened: the panel offers to finish.
@@ -142,6 +203,7 @@ function sessionDeletionStore(code: string): SessionDeletionStore {
 /** Everything this device keeps about a session that no longer exists: waiting rolls, GM notes of the table, last code, active session. */
 function forgetSession(code: string) {
     knownClosed.delete(code);
+    rememberClears(code, null);
     localStats.delete(code);
     healthVisibility.delete(code);
     try { sessionScopedKeys(code).forEach(key => localStorage.removeItem(key)); } catch { /* storage blocked: nothing was kept */ }
@@ -220,9 +282,10 @@ export async function joinSession(code: string, member: Member) {
     const isGm = snap.data().gmUid === member.uid;
     // Being deleted: for a player it is already gone (the GM may still go in, to finish)
     if (!isGm && snap.data().deleting === true) throw new Error('missing');
+    rememberClears(code, readSession(snap.data() as Session));
     lastCodeStorage().write(code);
     if (isGm) { activateSession({ code, uid: member.uid, gm: true }); return; }
-    await setDoc(doc(db, 'gmSessions', code, 'members', member.uid), { ...member, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    await setDoc(doc(db, 'gmSessions', code, 'members', member.uid), { ...sessionFields(member), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
     activateSession({ code, uid: member.uid, gm: false });
 }
 /** BF5b: the initiative skills of the table's monsters are GM-only (`gmState/monsterSkills`); see gmRollSecrets.ts. */
@@ -289,7 +352,7 @@ async function recoverCloudStats(code: string, ids: readonly string[]): Promise<
                 else delete mine[id];
             }
             out.stats = reconcileStats(keep, mine, ids).stats;
-            tx.set(monsterStatsRef(code), { stats: out.stats, updatedAt: serverTimestamp() });
+            tx.set(monsterStatsRef(code), { stats: sessionFields(out.stats), updatedAt: serverTimestamp() });
         });
         await new Promise<void>((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('timeout')), 5000);
@@ -356,7 +419,7 @@ function reconcileMonsterStats(code: string, incoming: StatsMap, ids: string[]) 
                     const snap = await tx.get(monsterStatsRef(code));
                     const result = reconcileStats(snap.exists() ? (snap.data() as MonsterStatsDoc).stats || {} : {}, incoming, ids);
                     out.stats = result.stats;
-                    if (result.changed) tx.set(monsterStatsRef(code), { stats: result.stats, updatedAt: serverTimestamp() });
+                    if (result.changed) tx.set(monsterStatsRef(code), { stats: sessionFields(result.stats), updatedAt: serverTimestamp() });
                 });
                 if (out.stats) memory.stats = out.stats;
                 return;
@@ -372,6 +435,7 @@ function reconcileMonsterStats(code: string, incoming: StatsMap, ids: string[]) 
 }
 /** Writes the stats of ONE combatant (field `stats.<id>`): operations on different combatants never overwrite each other. */
 async function writeMonsterStatsEntry(code: string, id: string, value: CombatantStats) {
+    value = sessionFields(value);
     const field = new FieldPath('stats', id);
     try { await updateDoc(monsterStatsRef(code), field, value, 'updatedAt', serverTimestamp()); } catch (e) {
         if ((e as { code?: string } | null)?.code !== 'not-found') throw e;
@@ -398,18 +462,150 @@ const WITH_SERVER_ANSWER = { includeMetadataChanges: true };
 /** What the session listeners do before showing a snapshot. Returns the data, or `null` when there is nothing to show. */
 function sessionData(code: string, s: { exists(): boolean; data(): unknown; metadata?: { fromCache?: boolean; hasPendingWrites?: boolean } }, asGm: boolean): Session | null {
     if (!s.exists()) { if (saysGone(s)) dropDeletedSession(code); return null; }
-    const data = s.data() as Session;
+    const data = readSession(s.data() as Session);
     // A table being deleted is over for the players; the GM stays, to finish the job
     if (!asGm && data.deleting === true) { dropDeletedSession(code); return null; }
     noteSessionClosed(code, data);
+    rememberClears(code, data);
+    const turn = (data as StoredSession).currentTurn;
+    if (turn && typeof turn === 'object') return { ...data, currentTurn: '', pendingTurn: turn };
     return data;
 }
+// Pending edits are functions, never a cached replacement for the shared array.
+// The same projection runs before the first network call and on each snapshot.
+type MonsterEdit = (rows: InitiativeEntry[], session: Session) => InitiativeEntry[];
+interface EditOptions {
+    /** The projected edit itself checks the roll against the current encounter. */
+    publishingRoll?: boolean;
+    remove?: { id: string; order: InitiativeEntry[]; manual: boolean };
+    showMonsterHealth?: boolean; reveal?: SessionRoll;
+    statsId?: string;
+}
+interface PendingEdit {
+    code: string; uid?: string; encounter?: number; edit: MonsterEdit; options: EditOptions;
+    slow?: boolean;
+    previousStats?: CombatantStats;
+    appliedStats?: CombatantStats;
+    written?: InitiativeEntry[];
+}
+// One private receipt per GM page for relative operations. A lost commit
+// response is not proof of failure, even if another GM has since changed HP.
+let statsWriter: string | undefined;
+const pendingEdits = new Set<PendingEdit>();
+const monsterChains = new Map<string, Promise<void>>();
+type TableSnapshot = DocumentSnapshot;
+interface TableView {
+    code: string; uid?: string; snapshot: TableSnapshot;
+    // A reset can follow the condition write before its snapshot arrives.
+    submittedConditions?: PlayerConditions;
+    // The transaction promise normally resolves BEFORE the listener sees its write.
+    confirmed: PendingEdit[];
+    stats?: StatsMap;
+    failed?: boolean;
+}
+const tableViews = new Map<(code: string) => void, TableView>();
+const tableView = (code: string, uid?: string) => [...tableViews.values()].find(v => v.code === code && v.uid === uid);
+const matches = (p: PendingEdit, code: string, uid?: string) => p.code === code && p.uid === uid;
+const refreshViews = (code: string) => tableViews.forEach((_, refresh) => refresh(code));
+// Preserve the original rejection for callers (including private stats recovery),
+// but don't display a second, generic error for a failure already shown here.
+const reportedEdits = new WeakSet<object>();
+export function isReportedMonsterEdit(error: unknown) {
+    return !!error && typeof error === 'object' && reportedEdits.has(error);
+}
+export function dismissMonsterEditFailure(code: string) {
+    const uid = activeSession()?.uid;
+    for (const view of tableViews.values()) if (view.code === code && view.uid === uid) view.failed = false;
+    refreshViews(code);
+}
+function confirmLeaving(event: BeforeUnloadEvent) {
+    event.preventDefault();
+    event.returnValue = '';
+}
+
+function restoredEncounter(code: string, initiativeClearedAt?: number) {
+    return afterRejectedClear(code, { initiativeClearedAt }).initiativeClearedAt ?? 0;
+}
+
+function appliesToTable(session: Session, pending: PendingEdit, encounter = session.initiativeClearedAt) {
+    const { reveal, statsId } = pending.options;
+    if (pending.options.publishingRoll) return true;
+    if (reveal) return rollTimeAfterClear(reveal, session.initiativeClearedAt, session.initiativeClearedAtServer) !== undefined;
+    return restoredEncounter(pending.code, pending.encounter) === (encounter ?? 0)
+        && (!statsId || session.monsters?.some(m => m.id === statsId));
+}
+
+function projectEdit(session: Session, pending: PendingEdit, encounter: number): Session {
+    if (!appliesToTable(session, pending, encounter)) return session;
+    const { remove, showMonsterHealth, statsId } = pending.options;
+    const rows = session.monsters ?? [];
+    const monsters = statsId && pending.appliedStats
+        ? rows.map(m => m.id === statsId ? { ...splitMonsterStats([m]).monsters[0], ...pending.appliedStats } : m)
+        : pending.edit(rows, session);
+    const turn = remove && monsters !== rows
+        ? turnAfterRemoval(remove.order, session.pendingTurn ?? session.currentTurn, remove.id, remove.manual).currentTurn : undefined;
+    return {
+        ...session, monsters,
+        ...(turn !== undefined ? { currentTurn: '', pendingTurn: typeof turn === 'object' ? turn : undefined } : {}),
+        ...(showMonsterHealth !== undefined ? { showMonsterHealth } : {}),
+    };
+}
+
 export function watchSession(code: string, next: (s: Session) => void, error: (e: Error) => void) {
-    if (!activeSession()?.gm) return onSnapshot(sessionRef(code), WITH_SERVER_ANSWER, s => { const data = sessionData(code, s, false); if (data) next(data); }, error);
+    const uid = activeSession()?.uid;
+    let latest: Session | undefined;
+    const refresh = (changed: string) => {
+        if (!latest || changed !== code) return;
+        const view = tableViews.get(refresh);
+        const edits = [...pendingEdits].filter(p => matches(p, code, uid));
+        const encounter = restoredEncounter(code, rollClears(code)?.initiativeClearedAt);
+        const projected = [...(view?.confirmed ?? []), ...edits].reduce((s, p) => projectEdit(s, p, encounter), latest);
+        next({
+            ...projected,
+            ...(edits.length ? { monsterEditPending: true, monsterEditSlow: edits.some(p => p.slow) } : {}),
+            ...(view?.failed ? { monsterEditFailed: true } : {}),
+        });
+    };
+    const stop = watchStoredSession(code, (session, stats) => {
+        latest = session;
+        const view = tableViews.get(refresh);
+        if (view && stats) {
+            view.stats = stats;
+            view.confirmed = view.confirmed.filter(p => {
+                const id = p.options.statsId;
+                // A listener can coalesce our write and a later change by another GM.
+                // Keep the projection only while it is still showing the old value.
+                return !id || (restoredEncounter(code, p.encounter) === (session.initiativeClearedAt ?? 0) && statsKey(stats[id]) === statsKey(p.previousStats));
+            });
+        }
+        refresh(code);
+        if (session.secretRollIds?.length && uid && session.gmUid === uid && !session.deleting) {
+            void migrateSecretRollIds(code, uid);
+        }
+    }, error, snapshot => {
+        const view = tableViews.get(refresh);
+        if (!view) tableViews.set(refresh, { code, uid, snapshot, confirmed: [] });
+        else {
+            const before = view.snapshot.data();
+            const after = snapshot.data();
+            if (view.submittedConditions && (samePlayerConditions(view.submittedConditions, after?.playerConditions) ||
+                before?.initiativeClearedAt !== after?.initiativeClearedAt)) delete view.submittedConditions;
+            if (!snapshot.metadata?.fromCache && (before?.initiativeClearedAt !== after?.initiativeClearedAt ||
+                before?.showMonsterHealth !== after?.showMonsterHealth || statsKey(before?.monsters) !== statsKey(after?.monsters))) {
+                view.confirmed = view.confirmed.filter(p => p.options.statsId);
+            }
+            view.snapshot = snapshot;
+        }
+    });
+    return () => { tableViews.delete(refresh); stop(); };
+}
+
+function watchStoredSession(code: string, next: (s: Session, stats?: StatsMap) => void, error: (e: Error) => void, observe: (snapshot: TableSnapshot) => void) {
+    if (!activeSession()?.gm) return onSnapshot(sessionRef(code), WITH_SERVER_ANSWER, s => { observe(s); const data = sessionData(code, s, false); if (data) next(data); }, error);
     // GM: the table comes back with its skills and stats (emits once the three documents arrived; sessions older than BF5b carry the skills in the entries).
     let session: Session | null = null, skills: Record<string, string> | null = null, stats: Record<string, CombatantStats> | null = null;
-    const emit = () => { if (session && skills && stats) next({ ...session, monsters: mergeMonsterStats(mergeMonsterSkills(session.monsters || [], skills), stats) }); };
-    const stopSession = onSnapshot(sessionRef(code), WITH_SERVER_ANSWER, s => { const data = sessionData(code, s, true); if (data) { session = data; healthVisibility.set(code, data.showMonsterHealth === true); emit(); } }, error);
+    const emit = () => { if (session && skills && stats) next({ ...session, monsters: mergeMonsterStats(mergeMonsterSkills(session.monsters || [], skills), stats) }, stats); };
+    const stopSession = onSnapshot(sessionRef(code), WITH_SERVER_ANSWER, s => { observe(s); const data = sessionData(code, s, true); if (data) { session = data; healthVisibility.set(code, data.showMonsterHealth === true); emit(); } }, error);
     const stopSkills = onSnapshot(monsterSkillsRef(code), s => { skills = s.exists() ? (s.data() as MonsterSkillsDoc).skills || {} : {}; emit(); }, e => { console.warn('Monster skills unavailable', e); skills = {}; emit(); });
     const stopStats = onSnapshot(monsterStatsRef(code), s => { if (statsMemory(code).cloud) { stats = s.exists() ? (s.data() as MonsterStatsDoc).stats || {} : {}; emit(); } }, e => { console.warn('Monster stats unavailable', e); statsMemory(code).snapshotLost = true; if (isRefused(e)) fallBackToLocalStats(code); else { stats = statsMemory(code).stats; emit(); } });
     const syncLocal = () => { const memory = statsMemory(code); if (!memory.cloud || memory.snapshotLost) { stats = memory.stats; emit(); } };
@@ -425,9 +621,14 @@ export function watchSessionClosed(code: string, next: (closed: boolean) => void
 /** Manual initiative order: a list of entry IDs in table order. An empty list means automatic order. Members may write it; see firestore.rules `order/manual`. */
 const manualOrderRef = (code: string) => doc(db, 'gmSessions', code, 'order', 'manual');
 export function watchManualOrder(code: string, next: (ids: string[]) => void, error: (e: Error) => void) {
-    return onSnapshot(manualOrderRef(code), s => next(s.exists() ? (s.data().ids as string[]) ?? [] : []), error);
+    return onSnapshot(manualOrderRef(code), s => {
+        const ids = s.data()?.ids;
+        next(Array.isArray(ids) ? ids.filter(id => typeof id === 'string' && !id.startsWith('turn/')) : []);
+    }, error);
 }
-export function saveManualOrder(code: string, ids: string[]) { return setDoc(manualOrderRef(code), { ids, updatedAt: serverTimestamp() }); }
+export function saveManualOrder(code: string, ids: string[]) {
+    return setDoc(manualOrderRef(code), { ids: sessionFields(ids), updatedAt: serverTimestamp() });
+}
 export function watchMembers(code: string, next: (m: Member[]) => void, error: (e: Error) => void) {
     return onSnapshot(query(collection(db, 'gmSessions', code, 'members'), orderBy('createdAt')), s => next(s.docs.map(d => { const data = d.data(); return { ...data, lastSeen: data.updatedAt?.toMillis?.() ?? Date.now() } as Member; }).filter(m => !m.left)), error);
 }
@@ -445,7 +646,7 @@ export async function sendSessionGift(code: string, memberUid: string, item: Equ
     if (giftId && (await getDoc(ref)).exists()) return;
     await setDoc(ref, {
         id: ref.id,
-        item: JSON.parse(JSON.stringify(item)) as EquippedItem,
+        item: sessionFields(item),
         // UX-07: one sender for every gift of the GM (coins already say «GM»), never the account name or e-mail
         fromName: 'GM',
         createdAt: serverTimestamp(),
@@ -468,7 +669,7 @@ export async function sendSessionEffectGift(code: string, memberUid: string, eff
     };
     await setDoc(ref, {
         id: ref.id,
-        effect: payload,
+        effect: sessionFields(payload),
         // UX-07: one sender for every gift of the GM (coins already say «GM»), never the account name or e-mail
         fromName: 'GM',
         createdAt: serverTimestamp(),
@@ -481,39 +682,54 @@ const COIN_GIFT_TIMEOUT_MS = 20000;
 export const MAX_COIN_GIFT_RECIPIENTS = 15;
 /**
  * Common fund: send each recipient his share of a sale as a coin gift (`coin_<saleId>` in his gifts queue; see the
- * `gifts` rule in firestore.rules). One atomic batch: either every recipient gets his document or none does, and
+ * `gifts` rule in firestore.rules). One atomic transaction: either every recipient gets his document or none does, and
  * re-sending the same sale (same saleId) never creates a second delivery: an existing document only gets new timestamps,
- * and a recipient who already applied it recognises the id in his receipts. Rejects on rules/network errors and when
- * the server does not confirm in time (the write may still arrive later: retry with the same saleId).
+ * and a recipient who already applied it recognises the id in his receipts. Never queue a sale offline. Only write:
+ * the sender cannot read the recipients' gifts. sessionSale tracks the real promise even after the UI timeout.
  */
 export async function sendSessionCoinGifts(code: string, saleId: string, fromName: string, shares: CoinShare[]): Promise<void> {
     return sendSessionCoinGiftsWithIds(code, fromName, shares.map(share => ({ ...share, saleId })));
 }
 /** A share with the id of its own delivery (`coin_<saleId>`): Tesoro del GM gives each recipient a stable id, so a retry never pays twice. */
 export interface CoinShareWithId extends CoinShare { saleId: string }
-export async function sendSessionCoinGiftsWithIds(code: string, fromName: string, shares: CoinShareWithId[]): Promise<void> {
+export async function sendSessionCoinGiftsWithIds(code: string, fromName: string, shares: CoinShareWithId[], onSlow?: () => void): Promise<void> {
+    const gifts = coinGiftWrites(code, fromName, shares);
+    if (!gifts.length) return;
+    // The timer changes the notice only. The ledger needs the real outcome even after 20 seconds.
+    const timer = onSlow && setTimeout(onSlow, COIN_GIFT_TIMEOUT_MS);
+    try {
+        await runTransaction(db, async tx => {
+            for (const { ref, data } of gifts) tx.set(ref, data);
+        }, { maxAttempts: 1 }); // A lost response must stay unknown even if a subsequent attempt would be refused.
+    } finally { clearTimeout(timer); }
+}
+
+function coinGiftWrites(code: string, fromName: string, shares: CoinShareWithId[]) {
     const user = auth.currentUser;
     if (!user) throw new Error('auth');
-    if (shares.length === 0) return;
     if (shares.length > MAX_COIN_GIFT_RECIPIENTS) throw new Error('too-many-recipients');
     if (new Set(shares.map(share => share.uid)).size !== shares.length) throw new Error('duplicate-recipient');
-    const batch = writeBatch(db);
-    for (const share of shares) {
+    return shares.map(share => {
         const id = `${COIN_GIFT_ID_PREFIX}${share.saleId}`;
         if (share.uid === user.uid || !Number.isInteger(share.copper) || share.copper < 1 || share.copper > COIN_GIFT_MAX_CP) throw new Error('invalid-coin-share');
-        batch.set(doc(db, 'gmSessions', code, 'members', share.uid, 'gifts', id), {
+        const ref = doc(db, 'gmSessions', code, 'members', share.uid, 'gifts', id);
+        const data = {
             id,
             copper: share.copper,
             fromUid: user.uid,
             fromName: fromName.trim().slice(0, 80), // '' = sheet without a name: the receiver shows t('character.unnamed')
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
-        });
-    }
+        };
+        return { ref, data };
+    });
+}
+
+export async function withCoinGiftTimeout<T>(operation: Promise<T>): Promise<T> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-        await Promise.race([
-            batch.commit(),
+        return await Promise.race([
+            operation,
             new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), COIN_GIFT_TIMEOUT_MS); }),
         ]);
     } finally { clearTimeout(timer); }
@@ -537,7 +753,8 @@ export function watchRolls(code: string, secret: boolean, next: (r: SessionRoll[
 }
 /** BF5b. Every write of `monsters` by the GM splits the initiative skills off into the GM-only document, in the same batch. A gmless
  *  session has no GM and no monster rolls: its members write the table as it is. */
-export function changeSession(code: string, fields: Partial<Session>) {
+export async function changeSession(code: string, fields: Partial<Omit<StoredSession, 'initiativeClearedAtServer'>> & { initiativeClearedAtServer?: ReturnType<typeof serverTimestamp> }) {
+    fields = sessionFields(fields);
     if (!fields.monsters || !activeSession()?.gm) return updateDoc(sessionRef(code), { ...fields, updatedAt: serverTimestamp() });
     // F6 L3: the band players may see is worked out here, while the entries still carry their hit points; `splitMonsterStats` then takes the hit points away
     if (fields.showMonsterHealth !== undefined) healthVisibility.set(code, fields.showMonsterHealth === true);
@@ -550,80 +767,206 @@ export function changeSession(code: string, fields: Partial<Session>) {
     reconcileMonsterStats(code, split.stats, fields.monsters.map(m => m.id));
     return batch.commit();
 }
-/** The table as the writer must see it: for the GM, with the skills of `gmState/monsterSkills` and the stats of `gmState/monsterStats` merged back in. */
-async function readSessionMonsters(code: string): Promise<InitiativeEntry[] | null> {
-    const snap = await getDoc(sessionRef(code));
-    if (!snap.exists()) return null;
-    const monsters = ((snap.data() as Session).monsters || []) as InitiativeEntry[];
-    if (!activeSession()?.gm) return monsters;
-    healthVisibility.set(code, (snap.data() as Session).showMonsterHealth === true);
-    const skillsSnap = await getDoc(monsterSkillsRef(code));
-    return mergeMonsterStats(mergeMonsterSkills(monsters, skillsSnap.exists() ? (skillsSnap.data() as MonsterSkillsDoc).skills : undefined), await readMonsterStats(code));
+/** Wait for the server without ever enqueueing a stale array in the SDK. */
+async function waitForTable(code: string, uid: string) {
+    let stop: (() => void) | undefined;
+    let cancel: (() => void) | undefined;
+    try {
+        await new Promise<void>((resolve, reject) => {
+            cancel = () => {
+                const active = activeSession();
+                if (active?.uid !== uid || active.code !== code) reject(new Error('session-changed'));
+            };
+            window.addEventListener('pf2e-session', cancel);
+            cancel();
+            stop = onSnapshot(sessionRef(code), WITH_SERVER_ANSWER, snap => {
+                if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) resolve();
+            }, reject);
+        });
+    } finally {
+        stop?.();
+        if (cancel) window.removeEventListener('pf2e-session', cancel);
+    }
 }
-/* Every GM write of the table below reads it again and goes through `serializedTableWrite`: two quick actions (a rename and a new copy, a
- * removal and a roll) each start from what the previous one wrote, never from the table the screen showed. */
-export function updateSessionMonsterInitiative(code: string, monster: { id: string; name: string; dex: number }, total: number): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const currentMonsters = await readSessionMonsters(code);
-        if (!currentMonsters) return;
-        const existing = currentMonsters.find(x => x.id === monster.id);
-        const updatedEntry: InitiativeEntry = {
-            ...existing,
-            id: monster.id,
-            // F6 L1: an entry already in the table keeps its name (numbered "Goblin 2", or renamed by the GM)
-            name: existing?.name ?? monster.name,
-            isMonster: true,
-            dex: monster.dex,
-            total,
-            order: existing?.order ?? Date.now(),
-        };
-        const others = currentMonsters.filter(x => x.id !== monster.id);
-        await changeSession(code, { monsters: existing ? [...others, updatedEntry] : appendCombatant(others, updatedEntry) });
+
+const temporaryErrors = new Set(['unavailable', 'deadline-exceeded', 'aborted', 'cancelled', 'resource-exhausted', 'internal', 'unknown']);
+function temporaryFailure(error: unknown) {
+    const code = (error as { code?: string } | null)?.code?.replace(/^firestore\//, '');
+    return code ? temporaryErrors.has(code) : error instanceof TypeError && /network|fetch/i.test(error.message);
+}
+
+function editMonsters(code: string, edit: MonsterEdit, options: EditOptions = {}): Promise<void> {
+    const receipt = options.statsId ? crypto.randomUUID() : undefined;
+    if (receipt) statsWriter ??= crypto.randomUUID();
+    return queueMonsterEdit(code, edit, options, async (pending, gm) => {
+        const memory = statsMemory(code);
+        const result = await runTransaction(db, async tx => {
+            pending.written = undefined;
+            const snap = await tx.get(sessionRef(code));
+            if (!snap.exists() || snap.data().deleting) throw new Error(SESSION_MISSING);
+            const session = readSession(snap.data() as Session);
+            if (!appliesToTable(session, pending)) return;
+            let current = session.monsters ?? [];
+            let stored: StatsMap = {};
+            let receipts: Record<string, string> = {};
+            if (gm) {
+                const skills = await tx.get(monsterSkillsRef(code));
+                receipts = skills.data()?.statsEdits ?? {};
+                if (receipt && statsWriter && receipts[statsWriter] === receipt) return;
+                stored = memory.cloud ? (await tx.get(monsterStatsRef(code))).data()?.stats ?? {} : memory.stats;
+                current = mergeMonsterStats(mergeMonsterSkills(current, skills.data()?.skills), stored);
+            }
+            const { reveal, showMonsterHealth, statsId } = options;
+            let monsters = edit(current, session);
+            if (monsters === current && showMonsterHealth === undefined && !reveal) return;
+            if (gm) {
+                const split = splitMonsterSkills(withHealthBands(monsters, showMonsterHealth ?? session.showMonsterHealth));
+                const clean = splitMonsterStats(split.monsters);
+                monsters = clean.monsters;
+                if (receipt && statsWriter) receipts = { ...receipts, [statsWriter]: receipt };
+                tx.set(monsterSkillsRef(code), { skills: sessionFields(split.skills), statsEdits: receipts, updatedAt: serverTimestamp() });
+                const stats = reconcileStats(stored, clean.stats, monsters.map(m => m.id));
+                if (statsId) {
+                    pending.previousStats = stored[statsId];
+                    pending.appliedStats = clean.stats[statsId] ?? {};
+                    stats.stats[statsId] = pending.appliedStats;
+                }
+                if (stats.changed || statsId) {
+                    if (memory.cloud) tx.set(monsterStatsRef(code), { stats: sessionFields(stats.stats), updatedAt: serverTimestamp() });
+                    stored = stats.stats;
+                }
+                if (reveal?.keptSecret) tx.update(privateRollRef(code, reveal.id), { keptSecret: false, updatedAt: serverTimestamp() });
+            }
+            const removed = options.remove;
+            const latestOrder = removed?.order.map(e => e.id === removed.id ? { ...e, ...current.find(m => m.id === e.id) } : e);
+            pending.written = sessionFields(monsters);
+            if (statsId && statsKey(session.monsters) === statsKey(pending.written)) return stored;
+            tx.update(sessionRef(code), {
+                monsters: pending.written, updatedAt: serverTimestamp(),
+                ...(removed && latestOrder ? turnAfterRemoval(latestOrder, session.currentTurn, removed.id, removed.manual) : {}),
+                ...(showMonsterHealth !== undefined ? { showMonsterHealth } : {}),
+                ...(reveal && session.secretRollIds?.includes(reveal.id) ? { secretRollIds: arrayRemove(reveal.id) } : {}),
+            });
+            return stored;
+        });
+        if (gm && result && !memory.cloud) {
+            memory.stats = result;
+            statsListeners.forEach(listener => listener());
+        }
     });
+}
+
+async function waitForInitiativeClears(code: string) {
+    // A second reset may have followed the first while the server was answering.
+    for (;;) {
+        const clears = pendingRollClears(code, { initiativeClearedAt: rollClears(code)?.initiativeClearedAt });
+        if (!clears.length) return;
+        await Promise.allSettled(clears.map(c => c.done));
+    }
+}
+
+/** Separate from serializedTableWrite: a reset must still reach the SDK while we wait for connectivity. */
+async function queueMonsterEdit(code: string, edit: MonsterEdit, options: EditOptions, commit: (pending: PendingEdit, gm: boolean) => Promise<void>): Promise<void> {
+    const actor = activeSession();
+    const uid = actor?.uid;
+    const initial = tableView(code, uid)?.snapshot;
+    // Capture the GM's click before joining the queue. Rolls already carry
+    // their own encounter and wait for their own clears in writeSessionRoll.
+    const gmEdit = actor?.gm && !options.publishingRoll;
+    const encounter = gmEdit ? rollClears(code)?.initiativeClearedAt : clearTime(initial?.data()?.initiativeClearedAt);
+    const pending: PendingEdit = { code, uid, edit, options, encounter };
+    if (!pendingEdits.size) globalThis.window?.addEventListener?.('beforeunload', confirmLeaving);
+    pendingEdits.add(pending);
+    const timer = setTimeout(() => { pending.slow = true; refreshViews(code); }, 1000);
+    refreshViews(code);
+    let snapshot = initial;
+    const attempt = async () => {
+        const active = activeSession();
+        if (actor?.uid !== active?.uid || actor?.code !== active?.code || actor?.gm !== active?.gm) throw new Error('session-changed');
+        if (!snapshot) {
+            snapshot = await getDoc(sessionRef(code));
+            if (!snapshot.exists() && !snapshot.metadata?.fromCache) throw new Error(SESSION_MISSING);
+            if (encounter === undefined) pending.encounter = clearTime(snapshot.data()?.initiativeClearedAt);
+        }
+        const last = tableView(code, uid)?.snapshot ?? snapshot;
+        if (uid && (last.metadata?.fromCache || last.metadata?.hasPendingWrites)) await waitForTable(code, uid);
+        if (options.remove && (await getDoc(sessionRef(code))).metadata?.hasPendingWrites) await waitForPendingWrites(db);
+        await commit(pending, !!actor?.gm);
+    };
+    const run = (monsterChains.get(code) ?? Promise.resolve()).then(async () => {
+        if (gmEdit) await waitForInitiativeClears(code);
+        for (let delay = 250; ; delay = Math.min(delay * 2, 8000)) {
+            try { return await attempt(); } catch (e) {
+                if (!temporaryFailure(e)) throw e;
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+        }
+    });
+    const tail = run.catch(() => undefined);
+    monsterChains.set(code, tail);
+    try {
+        await run;
+        for (const view of tableViews.values()) {
+            if (!matches(pending, view.code, view.uid) || !pending.written) continue;
+            view.failed = false;
+            const id = options.statsId;
+            if (id) view.confirmed = view.confirmed.filter(p => p.options.statsId !== id);
+            const seen = view.snapshot.data();
+            const waiting = id
+                ? statsKey(view.stats?.[id]) === statsKey(pending.previousStats) && statsKey(view.stats?.[id]) !== statsKey(pending.appliedStats)
+                : statsKey(seen?.monsters) !== statsKey(pending.written) ||
+                    (options.showMonsterHealth !== undefined && options.showMonsterHealth !== seen?.showMonsterHealth);
+            if (waiting) view.confirmed.push(pending);
+        }
+    } catch (error) {
+        for (const view of tableViews.values()) {
+            if (!matches(pending, view.code, view.uid)) continue;
+            view.failed = true;
+            if (error && typeof error === 'object') reportedEdits.add(error);
+        }
+        throw error;
+    } finally {
+        if (monsterChains.get(code) === tail) monsterChains.delete(code);
+        clearTimeout(timer);
+        pendingEdits.delete(pending);
+        if (pending.slow) for (const p of pendingEdits) if (matches(p, code, uid)) p.slow = true;
+        if (!pendingEdits.size) globalThis.window?.removeEventListener?.('beforeunload', confirmLeaving);
+        refreshViews(code);
+    }
+}
+
+export function updateSessionMonsterInitiative(code: string, monster: { id: string; name: string; dex: number }, total: number): Promise<void> {
+    // A late edit must never bring back a removed row or restore its old name.
+    return editMonsters(code, rows => rows.some(m => m.id === monster.id)
+        ? rows.map(m => m.id === monster.id ? { ...m, total } : m)
+        : rows);
 }
 /** Placeholder monster typed in by hand: the name is a tag and the initiative is entered directly, no dice. */
 export function addSessionMonster(code: string, name: string, total: number, isNpc?: boolean): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const currentMonsters = await readSessionMonsters(code);
-        if (!currentMonsters) return;
-        await changeSession(code, {
-            monsters: appendCombatant(currentMonsters, { id: crypto.randomUUID(), name, total, isMonster: true, dex: 0, order: Date.now(), ...npcField(isNpc) })
-        });
-    });
+    const entry = { id: crypto.randomUUID(), name, total, isMonster: true, dex: 0, order: Date.now(), ...npcField(isNpc) };
+    return editMonsters(code, rows => rows.some(m => m.id === entry.id) ? rows : appendCombatant(rows, entry));
 }
 /** The GM switch «PNG» of a table combatant (`isNpc` is public: the players' table draws it too). Nothing is written when the entry is unknown or already as asked. */
 export function setSessionCombatantNpc(code: string, id: string, isNpc: boolean): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const monsters = await readSessionMonsters(code);
-        if (!monsters) return;
-        const next = setCombatantNpc(monsters, id, isNpc);
-        if (next !== monsters) await changeSession(code, { monsters: next });
-    });
+    return editMonsters(code, rows => setCombatantNpc(rows, id, isNpc));
 }
 /** F6 L1: "add N copies" of a bestiary monster: N numbered combatants (initiative 0 until rolled), after the ones already in the table. */
 export function addSessionMonsterCopies(code: string, monster: { name: string; monsterId?: string; dex: number; stats?: CombatantStats; isNpc?: boolean }, count: number): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const currentMonsters = await readSessionMonsters(code);
-        if (!currentMonsters) return;
-        await changeSession(code, { monsters: addMonsterCopies(currentMonsters, monster, count, () => crypto.randomUUID(), Date.now()) });
-    });
+    return addSessionMonsterBatch(code, [{ monster, count }]);
 }
 /** F6 L11: a prepared encounter's creatures in ONE write (all or nothing). Rejects with `SESSION_MISSING` when the session document does not exist. */
 export function addSessionMonsterBatch(code: string, items: readonly MonsterBatchItem[]): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const currentMonsters = await readSessionMonsters(code);
-        if (!currentMonsters) throw new Error(SESSION_MISSING);
-        await changeSession(code, { monsters: addMonsterBatch(currentMonsters, items, () => crypto.randomUUID(), Date.now()) });
+    const ids: string[] = Array.from({ length: batchCopyCount(items) }, () => crypto.randomUUID());
+    const now = Date.now();
+    return editMonsters(code, rows => {
+        if (rows.some(m => ids.includes(m.id))) return rows;
+        let i = 0;
+        return addMonsterBatch(rows, items, () => ids[i++], now);
     });
 }
 /** F6 L1: GM rename of a table combatant (an empty name changes nothing). */
 export function renameSessionMonster(code: string, id: string, name: string): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const currentMonsters = await readSessionMonsters(code);
-        if (!currentMonsters) return;
-        const monsters = renameCombatant(currentMonsters, id, name);
-        if (monsters !== currentMonsters) await changeSession(code, { monsters });
-    });
+    return editMonsters(code, rows => renameCombatant(rows, id, name));
 }
 /**
  * F6 L3: with the health switch on, a bestiary monster that has no stored hit points yet (it joined through its initiative roll, or the switch was
@@ -631,9 +974,8 @@ export function renameSessionMonster(code: string, id: string, name: string): Pr
  * ones the GM's row already shows. Writes nothing when no entry needs it, so it is safe to call after every change of the table.
  */
 export function seedStatblockHealthBands(code: string, defaultsFor: (entry: InitiativeEntry) => CombatantStats | undefined): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const monsters = await readSessionMonsters(code);
-        if (!monsters || healthVisibility.get(code) !== true) return;
+    return editMonsters(code, (monsters, session) => {
+        if (!session.showMonsterHealth) return monsters;
         let changed = false;
         const seeded = monsters.map(entry => {
             if (!entry.isMonster || entry.hp || entry.healthHidden) return entry;
@@ -642,18 +984,42 @@ export function seedStatblockHealthBands(code: string, defaultsFor: (entry: Init
             changed = true;
             return { ...entry, hp: base.hp, ...(entry.ac === undefined && base.ac !== undefined ? { ac: base.ac } : {}) };
         });
-        if (changed) await changeSession(code, { monsters: seeded });
+        return changed ? seeded : monsters;
     });
+}
+const privateRollRef = (code: string, id: string) => doc(db, 'gmSessions', code, 'gmRolls', id);
+const migratingSecrets = new Set<string>();
+
+/** Move old decisions once, including sessions whose old log entries are gone. */
+async function migrateSecretRollIds(code: string, uid: string) {
+    if (migratingSecrets.has(code)) return;
+    migratingSecrets.add(code);
+    try {
+        let more = true;
+        while (more) {
+            more = await runTransaction(db, async tx => {
+                const session = (await tx.get(sessionRef(code))).data();
+                if (!session || session.gmUid !== uid || !session.secretRollIds?.length) return false;
+                const ids: string[] = session.secretRollIds.slice(0, 100);
+                const rolls = await Promise.all(ids.filter(id => id && !id.includes('/')).map(id => tx.get(privateRollRef(code, id))));
+                for (const roll of rolls) {
+                    if (roll.data()?.uid === uid) tx.update(roll.ref, { keptSecret: true, updatedAt: serverTimestamp() });
+                }
+                tx.update(sessionRef(code), { secretRollIds: arrayRemove(...ids), updatedAt: serverTimestamp() });
+                return session.secretRollIds.length > ids.length;
+            });
+        }
+    } catch (e) {
+        console.warn('Legacy secret rolls not migrated', e);
+    } finally { migratingSecrets.delete(code); }
+}
+
+export function keepSessionMonsterRollSecret(code: string, id: string) {
+    return updateDoc(privateRollRef(code, id), { keptSecret: true, updatedAt: serverTimestamp() });
 }
 /** F6 L3 follow-up: the GM shows a monster's initiative roll in the table (and takes it off the secret list), read again and written in turn. */
 export function showSessionMonsterRoll(code: string, roll: SessionRoll): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const session = await getDoc(sessionRef(code));
-        const monsters = await readSessionMonsters(code);
-        if (!session.exists() || !monsters) return;
-        const next = showMonsterRoll({ monsters, secretRollIds: (session.data() as Session).secretRollIds ?? [] }, roll);
-        await changeSession(code, { monsters: next.monsters, secretRollIds: next.secretRollIds });
-    });
+    return editMonsters(code, monsters => showMonsterRoll({ monsters, secretRollIds: [] }, roll).monsters, { reveal: roll });
 }
 /**
  * F6 L2: one operation of the GM on the hit points, AC or comment of a table combatant (damage 4, heal 4, set, temp, max, AC, comment).
@@ -661,6 +1027,28 @@ export function showSessionMonsterRoll(code: string, roll: SessionRoll): Promise
  * statblock) fill what the combatant has no stored value for. A combatant no longer in the table writes nothing.
  */
 export function updateSessionMonsterStats(code: string, id: string, op: StatsOp, defaults?: CombatantStats): Promise<void> {
+    // At a live table every edit follows the row, including its creation.
+    // Keep the private document path for standalone updates and local-only mode.
+    const actor = activeSession();
+    const view = tableView(code, actor?.uid);
+    if (actor?.gm && view && statsMemory(code).cloud) {
+        return editMonsters(code, rows => {
+            const target = rows.find(m => m.id === id);
+            if (!target) return rows;
+            const { monsters: [base], stats } = splitMonsterStats([target]);
+            const next = applyStatsOp(stats[id] ?? {}, op, defaults);
+            return next ? rows.map(m => m === target ? { ...base, ...next } : m) : rows;
+        }, { statsId: id }).catch(error => {
+            // Older rules may refuse the GM-only document. Keep the existing
+            // explicit local-only warning and recovery path in that case.
+            if (!isRefused(error)) throw error;
+            return updatePrivateStats(code, id, op, defaults);
+        });
+    }
+    return updatePrivateStats(code, id, op, defaults);
+}
+
+function updatePrivateStats(code: string, id: string, op: StatsOp, defaults?: CombatantStats): Promise<void> {
     return enqueueStats(code, async () => {
         const session = await getDoc(sessionRef(code));
         if (!session.exists() || !((session.data() as Session).monsters || []).some(m => m.id === id)) return;
@@ -672,7 +1060,18 @@ export function updateSessionMonsterStats(code: string, id: string, op: StatsOp,
         const memory = statsMemory(code);
         const after = { ...stats, [id]: next };
         if (memory.cloud) {
-            try { await acknowledgedWithin(writeMonsterStatsEntry(code, id, next), 5000); memory.stats = after; } catch (e) {
+            try {
+                const write = writeMonsterStatsEntry(code, id, next);
+                let confirmed = false;
+                await acknowledgedWithin(write.then(() => { confirmed = true; }), 5000);
+                memory.stats = after;
+                if (!confirmed) {
+                    // The SDK still owns the write. A transaction started now would
+                    // read the old HP and leave the public band stale indefinitely.
+                    void write.then(() => republishHealthBand(code, id), e => reportSessionWriteError(code, e));
+                    return;
+                }
+            } catch (e) {
                 console.warn('Monster stats write failed', e);
                 // Not saved for any reason but the rules: the error reaches the editor and this device's copy stays where it was
                 if (!isRefused(e)) throw e;
@@ -686,7 +1085,7 @@ export function updateSessionMonsterStats(code: string, id: string, op: StatsOp,
             markLocalChange(memory, id, stats[id]);
             statsListeners.forEach(listener => listener());
         }
-        await republishHealthBand(code, id, next);
+        await republishHealthBand(code, id);
     });
 }
 /**
@@ -720,7 +1119,7 @@ async function applyCooldownOp(code: string, id: string, op: StatsOp, defaults?:
                 memory.stats = stored;
                 const next = applyStatsOp(stored[id] ?? {}, op, defaults);
                 out.stats = next ? { ...stored, [id]: next } : undefined;
-                if (out.stats) tx.set(monsterStatsRef(code), { stats: out.stats, updatedAt: serverTimestamp() });
+                if (out.stats) tx.set(monsterStatsRef(code), { stats: sessionFields(out.stats), updatedAt: serverTimestamp() });
             });
             if (out.stats) memory.stats = out.stats;
             return;
@@ -738,14 +1137,13 @@ async function applyCooldownOp(code: string, id: string, op: StatsOp, defaults?:
  * only if the band really changed (12 → 11 hit points of 12 does not, 6 → 5 of 12 does). Never fails the stats operation: a failed refresh is
  * only logged, and the next write of the table recomputes the band anyway.
  */
-async function republishHealthBand(code: string, id: string, stats: CombatantStats) {
+async function republishHealthBand(code: string, id: string) {
     try {
-        await serializedTableWrite(code, async () => {
-            const monsters = await readSessionMonsters(code);
-            if (!monsters || healthVisibility.get(code) !== true) return;
+        await editMonsters(code, (monsters, session) => {
+            if (!session.showMonsterHealth) return monsters;
             const target = monsters.find(m => m.id === id);
-            if (!target || publishedHealthBand({ hp: stats.hp, healthHidden: target.healthHidden }, true) === target.healthBand) return;
-            await changeSession(code, { monsters: monsters.map(m => m.id === id ? { ...m, ...stats } : m) });
+            if (!target || publishedHealthBand({ hp: target.hp, healthHidden: target.healthHidden }, true) === target.healthBand) return monsters;
+            return [...monsters];
         });
     } catch (e) {
         console.warn('Health band not refreshed', e);
@@ -753,26 +1151,23 @@ async function republishHealthBand(code: string, id: string, stats: CombatantSta
 }
 /** F6 L3: the global switch "show the monsters' state of health to the players" (default off). The bands of the whole table are written with it. */
 export function setSessionMonsterHealthVisibility(code: string, enabled: boolean): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const monsters = await readSessionMonsters(code);
-        if (!monsters) return;
-        await changeSession(code, { showMonsterHealth: enabled, monsters });
-    });
+    return editMonsters(code, rows => rows, { showMonsterHealth: enabled });
 }
 /** F6 L3: one combatant hidden from (or shown again to) the players' health view. Only matters while the global switch is on. */
 export function setSessionCombatantHealthHidden(code: string, id: string, hidden: boolean): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const monsters = await readSessionMonsters(code);
-        if (!monsters?.some(m => m.id === id)) return;
-        await changeSession(code, { monsters: monsters.map(m => {
-            if (m.id !== id) return m;
-            const { healthHidden: _old, ...rest } = m;
-            void _old;
-            return hidden ? { ...rest, healthHidden: true } : rest;
-        }) });
-    });
+    return editMonsters(code, monsters => monsters.map(m => {
+        if (m.id !== id) return m;
+        const { healthHidden: _old, ...rest } = m;
+        return hidden ? { ...rest, healthHidden: true } : rest;
+    }));
 }
-const conditionChains = new Map<string, Promise<void>>();
+interface TableWrites {
+    tail: Promise<void>;
+    // An undo already in the queue must still see the preceding drop, even
+    // when the reset has stripped its marker from the public document.
+    conditions?: { encounter?: number; values: PlayerConditions };
+}
+const conditionChains = new Map<string, TableWrites>();
 /**
  * F6 L4: adds or removes a condition of a table combatant. Conditions are PUBLIC (they stay on the entry in `session.monsters`, so the
  * players read them); the list is read now, changed with `applyConditionOp` (validated value, no duplicates) and the table is written
@@ -780,14 +1175,12 @@ const conditionChains = new Map<string, Promise<void>>();
  * written), true otherwise (also when the list already was as asked: the answer is «it is there», not «it was written»).
  */
 export function updateSessionMonsterConditions(code: string, id: string, op: ConditionOp): Promise<boolean> {
-    return serializedTableWrite(code, async () => {
-        const currentMonsters = await readSessionMonsters(code);
-        const target = currentMonsters?.find(m => m.id === id);
-        if (!currentMonsters || !target) return false;
-        const monsters = setCombatantConditions(currentMonsters, id, applyConditionOp(target.conditions, op));
-        if (monsters !== currentMonsters) await changeSession(code, { monsters });
-        return true;
-    });
+    let found = false;
+    return editMonsters(code, rows => {
+        const target = rows.find(m => m.id === id);
+        found = !!target;
+        return target ? setCombatantConditions(rows, id, applyConditionOp(target.conditions, op)) : rows;
+    }).then(() => found);
 }
 /**
  * F6 L17-10: adds or removes an informative condition on a PLAYER row of the tracker. GM only; the list lives in the public session document
@@ -796,8 +1189,11 @@ export function updateSessionMonsterConditions(code: string, id: string, op: Con
  * the cases where the player cannot carry the condition (no GM, no session, gmless, not a member), true otherwise.
  */
 export function updateSessionPlayerConditions(code: string, uid: string, op: ConditionOp): Promise<boolean> {
-    return serializedTableWrite(code, async () => {
-        if (!activeSession()?.gm) return false;
+    const encounter = rollClears(code)?.initiativeClearedAt;
+    return serializedTableWrite(code, async queue => {
+        await waitForInitiativeClears(code);
+        const actor = activeSession();
+        if (!actor?.gm) return false;
         const snap = await getDoc(sessionRef(code));
         if (!snap.exists()) return false;
         const data = snap.data() as Session;
@@ -805,37 +1201,45 @@ export function updateSessionPlayerConditions(code: string, uid: string, op: Con
         const members = await getDocs(collection(db, 'gmSessions', code, 'members'));
         const memberUids = members.docs.filter(d => !(d.data() as Member).left).map(d => d.id);
         if (!memberUids.includes(uid)) return false;
-        // Every write also drops the entries of uids that are no longer members (a player removed or gone must not leave chips behind)
-        const next = sanitizePlayerConditions(applyPlayerConditionOp(data.playerConditions, uid, op), memberUids);
-        if (!samePlayerConditions(next, data.playerConditions)) await changeSession(code, { playerConditions: next });
+        // A reset may have overtaken either read, or even the start of this operation.
+        // Keep the change (including a drop), but never write an old turn mark into a new fight.
+        await waitForInitiativeClears(code);
+        const ended = restoredEncounter(code, encounter) !== restoredEncounter(code, rollClears(code)?.initiativeClearedAt);
+        const previous = queue.conditions;
+        const source = ended && previous && previous.encounter === encounter ? previous.values : data.playerConditions;
+        const values = sanitizePlayerConditions(applyPlayerConditionOp(source, uid, op), memberUids);
+        const next = ended ? withoutTurnEndMarks(values) ?? values : values;
+        if (!samePlayerConditions(next, data.playerConditions)) {
+            const views = [...tableViews.values()].filter(v => v.code === code && v.uid === actor.uid);
+            for (const view of views) view.submittedConditions = next;
+            try { await changeSession(code, { playerConditions: next }); }
+            catch (e) {
+                for (const view of views) delete view.submittedConditions;
+                throw e;
+            }
+        }
+        queue.conditions = { encounter, values };
         return true;
     });
 }
 /** One at a time per session: two quick clicks (remove Frightened, add Prone) each read the table after the previous one was written. */
-function serializedTableWrite<T>(code: string, work: () => Promise<T>): Promise<T> {
-    const run = (conditionChains.get(code) ?? Promise.resolve()).then(work);
+function serializedTableWrite<T>(code: string, work: (queue: TableWrites) => Promise<T>): Promise<T> {
+    const queue: TableWrites = conditionChains.get(code) ?? { tail: Promise.resolve() };
+    const run = queue.tail.then(() => work(queue));
     // The queue goes on whatever happens to this operation; the caller still gets the rejection
-    conditionChains.set(code, run.then(() => undefined, () => undefined));
+    const finish = () => { if (queue.tail === tail) conditionChains.delete(code); };
+    const tail = run.then(finish, finish);
+    queue.tail = tail;
+    conditionChains.set(code, queue);
     return run;
 }
 /** Removes a monster from the table, e.g. once it is dead. */
-export function removeSessionMonster(code: string, id: string): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        const currentMonsters = await readSessionMonsters(code);
-        if (!currentMonsters) return;
-        await changeSession(code, { monsters: currentMonsters.filter(m => m.id !== id) });
-    });
+export async function removeSessionMonster(code: string, id: string, order: InitiativeEntry[] = [], manual = false): Promise<void> {
+    return editMonsters(code, rows => rows.some(m => m.id === id) ? rows.filter(m => m.id !== id) : rows, { remove: { id, order, manual } });
 }
 export async function updateSessionPlayerInitiative(code: string, playerUid: string, total: number) {
-    const snap = await getDoc(sessionRef(code));
-    if (!snap.exists()) return;
-    const currentManuals = ((snap.data() as Session).manualPlayerInitiatives || {}) as Record<string, number>;
-    await changeSession(code, {
-        manualPlayerInitiatives: {
-            ...currentManuals,
-            [playerUid]: total
-        }
-    });
+    // Uids can contain dots. Each device changes just its target, even on an offline replay.
+    await updateDoc(sessionRef(code), new FieldPath('manualPlayerInitiatives', playerUid), total, 'updatedAt', serverTimestamp());
 }
 /**
  * B475: the stored player conditions without the turn-end markers (`droppedAt`), or `null` when none carries one (nothing to write). A new fight
@@ -857,64 +1261,82 @@ export function withoutTurnEndMarks(stored: unknown): PlayerConditions | null {
     }
     return marked ? result : null;
 }
-/** Resets the initiative (a new fight). The markers of the end-of-turn drop go away in the same write; it is queued with the other table writes. */
+/** Measure only on the clearing device, including time queued behind other writes and transaction retries. */
+function clearTable(code: string, field: 'initiativeClearedAt' | 'rollsClearedAt', write: (value: number, elapsed: () => ClearDelay) => Promise<void>) {
+    const start = performance.now();
+    const value = Date.now();
+    const elapsed = () => ({ forClear: value, ms: Math.max(0, Math.floor(performance.now() - start)) });
+    markQueuedRolls(code, { [field]: value });
+    const done = field === 'initiativeClearedAt' ? write(value, elapsed) : serializedTableWrite(code, () => write(value, elapsed));
+    return activeSession()?.gm ? trackClear(code, field, value, done) : done;
+}
+/** Submit both documents before the next click. Firestore orders the following
+ * edits and rolls back just this batch on rejection, including the private data. */
 export function clearSessionInitiative(code: string): Promise<void> {
-    return serializedTableWrite(code, async () => {
-        let playerConditions: PlayerConditions | null = null;
-        let showHiddenMinions = false;
-        try {
-            const snap = await getDoc(sessionRef(code));
-            const data = snap.exists() ? snap.data() as Session : undefined;
-            // A gmless session ignores the field (nobody to manage it): nothing to strip
-            if (data && data.gmless !== true) {
-                playerConditions = withoutTurnEndMarks(data.playerConditions);
-                // The monsters that doubled those rows are gone with the fight: the rows come back
-                showHiddenMinions = !!data.hiddenMinions?.length;
+    return clearTable(code, 'initiativeClearedAt', async (initiativeClearedAt, elapsed) => {
+        const actor = activeSession();
+        const view = actor?.code === code ? tableView(code, actor.uid) : undefined;
+        let data = view?.snapshot.data() as Session | undefined;
+        if (!data) {
+            try {
+                data = (await getDoc(sessionRef(code))).data() as Session | undefined;
+            } catch (e) {
+                console.warn('Could not read the player conditions to reset the turn markers:', e);
             }
-        } catch (e) {
-            console.warn('Could not read the player conditions to reset the turn markers:', e);
         }
-        await clearInitiativeFields(code, playerConditions, showHiddenMinions);
+        const gm = actor?.gm && !data?.gmless;
+        const playerConditions = gm && withoutTurnEndMarks(view?.submittedConditions ?? data?.playerConditions);
+        const batch = writeBatch(db);
+        batch.update(sessionRef(code), {
+            monsters: [], currentTurn: '', round: 1, secretRollIds: [], manualPlayerInitiatives: {},
+            initiativeClearedAt, updatedAt: serverTimestamp(),
+            ...(gm ? {
+                rolledPlayerInitiatives: {}, hiddenMinions: [], initiativeClearedAtServer: serverTimestamp(),
+                initiativeClearedAtServerFor: initiativeClearedAt, initiativeClearDelay: elapsed(),
+            } : {}),
+            ...(playerConditions ? { playerConditions } : {}),
+        });
+        batch.set(manualOrderRef(code), { ids: [], updatedAt: serverTimestamp() });
+        if (gm) {
+            batch.set(monsterSkillsRef(code), { skills: {}, updatedAt: serverTimestamp() });
+            if (statsMemory(code).cloud) batch.set(monsterStatsRef(code), { stats: {}, updatedAt: serverTimestamp() });
+        }
+        await batch.commit();
     });
 }
 /** GM only: hides (or shows again) servant rows already played as monsters. One atomic write, the GM views of every device follow it. */
 export function setSessionMinionsHidden(code: string, keys: string[], hidden: boolean): Promise<void> {
     return updateDoc(sessionRef(code), { hiddenMinions: hidden ? arrayUnion(...keys) : arrayRemove(...keys), updatedAt: serverTimestamp() });
 }
-async function clearInitiativeFields(code: string, playerConditions: PlayerConditions | null, showHiddenMinions: boolean) {
-    await changeSession(code, {
-        monsters: [],
-        currentTurn: '',
-        round: 1,
-        secretRollIds: [],
-        manualPlayerInitiatives: {},
-        initiativeClearedAt: Date.now(),
-        ...(playerConditions ? { playerConditions } : {}),
-        ...(showHiddenMinions ? { hiddenMinions: [] } : {})
-    });
-    try {
-        await saveManualOrder(code, []);
-    } catch (e) {
-        console.warn('Could not reset manual order:', e);
-    }
-}
-export async function clearSessionRolls(code: string) {
-    await changeSession(code, { rollsClearedAt: Date.now() });
-    try {
+export function clearSessionRolls(code: string, atClick: SessionRoll[]) {
+    return clearTable(code, 'rollsClearedAt', async (rollsClearedAt, elapsed) => {
+        const ids = new Set(atClick.map(r => r.id));
         const [publicSnap, gmSnap, secretSnap] = await Promise.all([
-            getDocs(collection(db, 'gmSessions', code, 'rolls')),
-            getDocs(collection(db, 'gmSessions', code, 'gmRolls')),
-            getDocs(collection(db, 'gmSessions', code, 'rollSecrets'))
+            getDocsFromServer(query(collection(db, 'gmSessions', code, 'rolls'), orderBy('createdAt'))),
+            getDocsFromServer(collection(db, 'gmSessions', code, 'gmRolls')),
+            getDocsFromServer(collection(db, 'gmSessions', code, 'rollSecrets'))
         ]);
-        const docs = [...publicSnap.docs, ...gmSnap.docs, ...secretSnap.docs];
-        if (docs.length > 0) {
-            const batch = writeBatch(db);
-            docs.forEach(d => batch.delete(d.ref));
-            await batch.commit();
-        }
-    } catch (e) {
-        console.warn('Could not batch delete rolls documents from Firestore (rollsClearedAt timestamp applied):', e);
-    }
+        // The server reads can already include later throws. Delete only the
+        // rolls seen at the click, together with their private skill documents.
+        const rolls = publicSnap.docs.filter(d => ids.has(d.id)).map(d => d.data() as SessionRoll);
+        await runTransaction(db, async tx => {
+            const snap = await tx.get(sessionRef(code));
+            if (!snap.exists()) throw new Error(SESSION_MISSING);
+            const session = readSession(snap.data() as Session);
+            const latest = latestInitiatives(rolls, session.initiativeClearedAt, session.rolledPlayerInitiatives, session.initiativeClearedAtServer);
+            // Read membership in this transaction too: a concurrent removal invalidates the snapshot.
+            const members = await Promise.all([...latest.keys()].map(uid => tx.get(doc(db, 'gmSessions', code, 'members', uid))));
+            const rolledPlayerInitiatives = Object.fromEntries(members.filter(m => m.exists() && !m.data().left).map(m => {
+                const { total, timestamp, initiativeClearedAt } = latest.get(m.id)!;
+                return [m.id, { total, timestamp, initiativeClearedAt }];
+            }));
+            tx.update(sessionRef(code), {
+                rollsClearedAt, rollsClearedAtServer: serverTimestamp(), rollsClearedAtServerFor: rollsClearedAt, rollsClearDelay: elapsed(),
+                rolledPlayerInitiatives: sessionFields(rolledPlayerInitiatives), secretRollIds: [], updatedAt: serverTimestamp(),
+            });
+            for (const log of [publicSnap, gmSnap, secretSnap]) log.docs.forEach(d => { if (ids.has(d.id)) tx.delete(d.ref); });
+        });
+    });
 }
 /** The only exit button ("Disconnect"; /join, mobile menu, session panel): this device only. The player stops being in the session here
  *  (it can rejoin without duplicating itself) but STAYS in the roster and the initiative, like after a sudden drop or a logout:
@@ -925,7 +1347,7 @@ export async function leaveSession() {
 }
 /** GM only (firestore.rules: members delete): the player disappears from roster and initiative, and its client notices (see watchOwnMembership).
  *  It can rejoin by hand with the code. */
-export async function removeSessionMember(code: string, memberUid: string): Promise<void> {
+export async function removeSessionMember(code: string, memberUid: string, order: InitiativeEntry[] = [], manual = false): Promise<void> {
     // «Elimina sessione» cannot list a removed member: its uid stays on the table, so its pending gifts are still found.
     // One batch: a player is never gone from the roster without that trace.
     const removal = writeBatch(db);
@@ -936,8 +1358,16 @@ export async function removeSessionMember(code: string, memberUid: string): Prom
     await serializedTableWrite(code, async () => {
         const snap = await getDoc(sessionRef(code));
         if (!snap.exists()) return;
-        const patch = sessionAfterMemberRemoval(snap.data() as Session, memberUid);
-        if (patch) await changeSession(code, patch);
+        const data = snap.data() as StoredSession;
+        const turn = turnAfterRemoval(order, data.currentTurn, memberUid, manual);
+        const patch = sessionAfterMemberRemoval({ ...data, currentTurn: undefined }, memberUid);
+        const fields: unknown[] = [];
+        if (patch?.manualPlayerInitiatives) fields.push(new FieldPath('manualPlayerInitiatives', memberUid), deleteField());
+        if (data.rolledPlayerInitiatives?.[memberUid]) fields.push(new FieldPath('rolledPlayerInitiatives', memberUid), deleteField());
+        if (patch?.playerConditions) fields.push(new FieldPath('playerConditions', memberUid), deleteField());
+        if (patch?.hiddenPlayers) fields.push('hiddenPlayers', arrayRemove(memberUid));
+        if (turn.currentTurn !== undefined) fields.push('currentTurn', turn.currentTurn);
+        if (fields.length) await updateDoc(sessionRef(code), 'updatedAt', serverTimestamp(), ...fields);
     });
 }
 // A player removed by the GM: its member document is gone. The local session is dropped for good (no automatic rejoin on reload).
@@ -1002,7 +1432,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 // resumes sending them when the app is open and online; no code runs in a closed tab.
 // A synchronous durable outbox also covers closing before Firestore finishes its IDB write.
 export const OUTBOX = 'pf2e-session-roll-outbox';
-type Queued = { code: string; roll: SessionRoll };
+type Queued = { code: string; roll: SessionRoll; clearedBySender?: SessionRoll['clearedBySender'] };
 // B606: when the outbox cannot be written (storage full or blocked) the queue lives in memory, so the roll is still sent while the page stays
 // open; `safeSetItem` raises the common save-error notice and the notice's retry rewrites the current queue. A write that works clears it.
 let outboxInMemory: Queued[] | null = null;
@@ -1019,47 +1449,116 @@ function saveQueue(items: Queued[]): boolean {
     outboxInMemory = written ? null : items;
     return written;
 }
-const sending = new Set<string>();
+const sending = new Map<string, Queued>();
+// Only this outbox proves the order. Bind the proof to the exact clear so a
+// rejected write cannot hide a roll. Keep it across retries and page reloads.
+function markQueuedRolls(code: string, clear: NonNullable<Queued['clearedBySender']>) {
+    const actor = activeSession();
+    if (!actor || actor.code !== code) return;
+    const items = queue();
+    let changed = false;
+    for (const item of items) {
+        if (item.code !== code || item.roll.uid !== actor.uid) continue;
+        if (clear.initiativeClearedAt !== undefined && item.roll.kind !== 'initiative') continue;
+        item.clearedBySender = { ...item.clearedBySender, ...clear };
+        const pending = sending.get(item.roll.id);
+        if (pending) {
+            pending.clearedBySender = item.clearedBySender;
+            // At a GM-less table the player's write is already in the SDK queue.
+            // Follow it with the proof before resetting, keeping createdAt intact.
+            if (!actor.gm) void updateDoc(doc(db, 'gmSessions', code, 'rolls', item.roll.id), {
+                clearedBySender: item.clearedBySender, updatedAt: serverTimestamp(),
+            }).catch(e => reportSessionWriteError(code, e));
+        }
+        changed = true;
+    }
+    if (changed) saveQueue(items);
+}
 async function writeSessionRoll(item: Queued) {
-    const ref = doc(db, 'gmSessions', item.code, item.roll.visibility === 'gm' ? 'gmRolls' : 'rolls', item.roll.id);
-    // B296/BF5b: an initiative skill never goes in the documents every member reads (`rolls`, `session.monsters`).
-    const { publicRoll, secret } = splitRollSecret(item.roll);
-    const payload = { ...publicRoll, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
-    const secretRef = doc(db, 'gmSessions', item.code, 'rollSecrets', item.roll.id);
-    const secretPayload = secret ? { ...secret, createdAt: serverTimestamp(), updatedAt: serverTimestamp() } : undefined;
     const groupRoll = !!item.roll.groupResult && item.roll.kind === 'initiative' && item.roll.visibility === 'public';
     const monsterRoll = !!item.roll.monsterId && item.roll.kind === 'initiative';
+    const clears = pendingRollClears(item.code, item.roll);
+    // Project the public row immediately, but never commit it into the array
+    // the pending reset is about to replace. A rejected reset still lets it through.
+    const send = async (pending?: PendingEdit) => {
+        if (clears.length) await Promise.allSettled(clears.map(c => c.done));
+        return publishSessionRoll(item, groupRoll, monsterRoll, pending);
+    };
+    if ((groupRoll || monsterRoll) && item.roll.visibility === 'public' && [...tableViews.values()].some(v => v.code === item.code && v.uid === item.roll.uid)) {
+        return queueMonsterEdit(item.code, (rows, state) => {
+            const roll = afterRejectedClear(item.code, item.roll);
+            const current = rollClears(item.code)?.initiativeClearedAt;
+            const view = current !== undefined && roll.initiativeClearedAt === current
+                ? { ...state, initiativeClearedAt: current } : state;
+            return applyMonsterRoll(rows, view, { ...roll, clearedBySender: item.clearedBySender, createdAt: null }, groupRoll);
+        }, { publishingRoll: true }, send);
+    }
+    return send();
+}
+
+function applyMonsterRoll(current: InitiativeEntry[], state: Session, roll: SessionRoll, groupRoll: boolean) {
+    return groupRoll
+        ? syncGroupInitiative(current, roll, state.initiativeClearedAt, state.initiativeClearedAtServer)
+        : keepTableNames(current, syncMonsterInitiative(current, roll, state.initiativeClearedAt, state.initiativeClearedAtServer), roll.id);
+}
+
+async function publishSessionRoll(item: Queued, groupRoll: boolean, monsterRoll: boolean, pending?: PendingEdit) {
+    const throwRoll = afterRejectedClear(item.code, item.roll);
+    const ref = doc(db, 'gmSessions', item.code, item.roll.visibility === 'gm' ? 'gmRolls' : 'rolls', item.roll.id);
+    // B296/BF5b: an initiative skill never goes in the documents every member reads (`rolls`, `session.monsters`).
+    const { publicRoll, secret } = splitRollSecret(throwRoll);
+    // A monster transaction can wait offline while this device clears the table.
+    const metadata = () => item.clearedBySender ? { clearedBySender: item.clearedBySender } : {};
+    const payload = { ...sessionFields(publicRoll), ...metadata(), createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+    const secretRef = doc(db, 'gmSessions', item.code, 'rollSecrets', item.roll.id);
+    const secretPayload = secret ? { ...sessionFields(secret), createdAt: serverTimestamp(), updatedAt: serverTimestamp() } : undefined;
     if (!groupRoll && !monsterRoll) {
+        // A private group roll also gets corrected after the 3D throw. Keep keptSecret on the same document.
+        if (item.roll.visibility === 'gm' && item.roll.kind === 'initiative') return setDoc(ref, payload, { merge: true });
         if (!secretPayload) return setDoc(ref, payload);
         const batch = writeBatch(db);
         batch.set(ref, payload);
         batch.set(secretRef, secretPayload);
         return batch.commit();
     }
-    // Group roll: its combatants get the group's total in the same transaction as the log entry. Monster roll: the table and log
-    // use the same result, also when the 3D dice correct it later. Only the GM writes these, so it may read `gmState`.
-    return runTransaction(db, async tx => {
+    // Missing or stale snapshot: createdAt is only available AFTER committing the log.
+    // Re-read both documents together then, so a concurrent clear wins. Keep
+    // the outbox entry until both commits succeed.
+    const publish = (readReceipt: boolean) => runTransaction(db, async tx => {
+        if (pending) pending.written = undefined;
         const session = await tx.get(sessionRef(item.code));
         if (!session.exists()) return;
         const skillsSnap = await tx.get(monsterSkillsRef(item.code));
-        const state = session.data() as Session;
+        const state = readSession(session.data() as Session);
+        const deferred = throwRoll.initiativeClearedAt !== state.initiativeClearedAt && state.initiativeClearedAtServer != null;
+        const receipt = readReceipt || deferred ? await tx.get(ref) : undefined;
+        if (readReceipt && !receipt?.exists()) return;
+        const roll = { ...throwRoll, ...metadata(), ...(receipt?.exists() ? { createdAt: receipt.data().createdAt } : {}) };
+        if (!readReceipt) {
+            const data = { ...payload, ...metadata(), createdAt: roll.createdAt ?? payload.createdAt };
+            if (item.roll.visibility === 'gm') tx.set(ref, data, { merge: true });
+            else tx.set(ref, data);
+            if (secretPayload) tx.set(secretRef, secretPayload);
+        }
+        if (deferred && !roll.createdAt) return true;
         const current = mergeMonsterSkills(state.monsters || [], skillsSnap.exists() ? (skillsSnap.data() as MonsterSkillsDoc).skills : undefined);
-        const monsters = groupRoll ? syncGroupInitiative(current, item.roll, state.initiativeClearedAt) : keepTableNames(current, syncMonsterInitiative(current, item.roll, state.initiativeClearedAt), item.roll.id);
-        tx.set(ref, payload);
-        if (secretPayload) tx.set(secretRef, secretPayload);
+        const monsters = applyMonsterRoll(current, state, roll, groupRoll);
         if (monsters !== current) {
             const split = splitMonsterSkills(monsters);
-            tx.update(sessionRef(item.code), { monsters: split.monsters, updatedAt: serverTimestamp() });
-            tx.set(monsterSkillsRef(item.code), { skills: split.skills, updatedAt: serverTimestamp() });
+            const written = sessionFields(split.monsters);
+            if (pending) pending.written = written;
+            tx.update(sessionRef(item.code), { monsters: written, updatedAt: serverTimestamp() });
+            tx.set(monsterSkillsRef(item.code), { skills: sessionFields(split.skills), statsEdits: skillsSnap.data()?.statsEdits ?? {}, updatedAt: serverTimestamp() });
         }
     });
+    if (await publish(false)) await publish(true);
 }
 export function flushSessionRolls() {
     for (const queued of queue()) {
         if (queued.roll.uid !== auth.currentUser?.uid || sending.has(queued.roll.id)) continue;
         // A `gm` roll stuck in the outbox of someone who is not the GM (a session with no GM) would be refused forever: it goes out as public
         const item = queued.code === activeSession()?.code ? { ...queued, roll: sessionRollForSender(queued.roll, activeSession()!.gm) } : queued;
-        sending.add(item.roll.id);
+        sending.set(item.roll.id, item);
         // Deterministic document ID means retries replace the same roll, never append duplicates.
         let saved = false;
         void writeSessionRoll(item)
@@ -1076,7 +1575,7 @@ export function flushSessionRolls() {
             });
     }
 }
-export function shareSessionRoll(roll: DiceRoll & Partial<MonsterRollMetadata>, visibilityOverride?: 'public' | 'gm') {
+export function shareSessionRoll(roll: DiceRoll & Partial<MonsterRollMetadata>, visibilityOverride?: 'public' | 'gm', source?: 'tracked') {
     const s = activeSession(); if (!s) return;
     if (roll.monsterId && !s.gm) return;
     // FL-F1: the GM closed the table. A player's roll stays on this device (never queued, so it does not go out if the GM reopens) and the dice
@@ -1085,15 +1584,22 @@ export function shareSessionRoll(roll: DiceRoll & Partial<MonsterRollMetadata>, 
         window.dispatchEvent(new CustomEvent(SESSION_ROLL_NOT_SENT, { detail: { rollId: roll.id } }));
         return;
     }
+    // Direct throws bypass addRoll. Tracked throws (including old saved dice)
+    // must never pick up a newer clear at publication time.
+    if (!source) roll = { ...rollClears(s.code), ...roll };
     // One 3D throw of the GM for several groups: one log roll per group, with the physical value of its die
     if (roll.groupInitiative) {
-        if (s.gm && roll.id) expandGroupInitiativeRoll({ ...roll, id: roll.id }).forEach(part => shareSessionRoll(part, visibilityOverride));
+        if (s.gm && roll.id) expandGroupInitiativeRoll({ ...roll, id: roll.id }).forEach(part => shareSessionRoll(part, visibilityOverride, 'tracked'));
         return;
     }
     const member = readSessionMember();
     const visibility = resolveRollVisibility({ isGm: s.gm, requested: roll.visibility, override: visibilityOverride });
     const item: Queued = { code: s.code, roll: sessionRollPayload(roll, { uid: s.uid, rollerName: auth.currentUser?.displayName || auth.currentUser?.email || s.uid, characterName: s.gm ? (roll.monsterName || roll.label || 'GM') : member?.characterName || '', perception: member?.perception || 0, visibility }) };
-    saveQueue(deduplicateRolls([...queue().map(q => ({ ...q, id: q.roll.id })), { ...item, id: item.roll.id }]));
+    const waiting = queue().map(q => ({ ...q, id: q.roll.id }));
+    // A correction of a queued roll is still the same throw.
+    const previous = waiting.find(q => q.code === s.code && q.roll.uid === s.uid && q.id === item.roll.id);
+    if (previous?.clearedBySender) item.clearedBySender = previous.clearedBySender;
+    saveQueue(deduplicateRolls([...waiting, { ...item, id: item.roll.id }]));
     flushSessionRolls();
 }
 
@@ -1151,6 +1657,6 @@ export function publishSessionCharacter(stats: SessionCharacterStats) {
     sessionMemberSlot().write(JSON.stringify({ ...Object.fromEntries(Object.entries(member).filter(([k]) => !(removed as readonly string[]).includes(k))), ...payload })); // B606: never throws; with the storage full it stays in memory
 
     const deletions = Object.fromEntries(removed.map(k => [k, deleteField()]));
-    void updateDoc(doc(db, 'gmSessions', s.code, 'members', s.uid), { ...payload, ...deletions, updatedAt: serverTimestamp() })
+    void updateDoc(doc(db, 'gmSessions', s.code, 'members', s.uid), { ...sessionFields(payload), ...deletions, updatedAt: serverTimestamp() })
         .catch(e => { console.error('Session character update failed', e); reportSessionWriteError(s.code, e); });
 }

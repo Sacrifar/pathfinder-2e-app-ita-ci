@@ -95,8 +95,8 @@ describe('Bastone nel pannello Incantesimi (Mago preparato, livello 5, slot fino
         expect(q('[data-testid="staff-block"] .innate-stats-strip')!.textContent).toContain(`${rolled.dc}`);
 
         // senza cariche i tasti dei ranghi 1-3 si spengono; il trucchetto resta gratis
-        expect((rowAt(1, /Breathe Fire|Soffiare Fuoco/).querySelector('[data-testid="staff-cast"]') as HTMLButtonElement).disabled).toBe(true);
-        const cantrip = rowAt(0, /Ignition|Accensione/);
+        expect((rowAt(1, /Breathe Fire|Respirare Fuoco/).querySelector('[data-testid="staff-cast"]') as HTMLButtonElement).disabled).toBe(true);
+        const cantrip = rowAt(0, /Ignition|Combustione/);
         expect((cantrip.querySelector('[data-testid="staff-cast"]') as HTMLButtonElement).disabled).toBe(false);
         await click(cantrip.querySelector('[data-testid="staff-cast"]') as HTMLElement);
         expect(strip()).toBe('Cariche 0/3');
@@ -162,10 +162,10 @@ describe('Bastone per un incantatore spontaneo (Stregone arcano, livello 5)', ()
 describe('Trick Magic Item sul bastone (Mago Q23: Phantom Pain è occulto, il Mago è arcano)', () => {
     const q23 = () => migrateCharacter(JSON.parse(readFileSync('scripts/qa/fixtures/Q23-mago-ingannare-oggetto-magico-L5.json', 'utf8')));
     const painRow = () => rowAt(1, /Phantom Pain|Dolore Fantasma/);
-    it('prepara → riga con «Ingannare un Oggetto Magico: Occultismo +11 contro CD 19»; la prova riuscita sblocca il lancio con attacco 9 e CD 19 (livello come bonus), non +11 / 21', async () => {
+    it('prepara → riga con «Ingannare Oggetti Magici: Occultismo +11 contro CD 19»; la prova riuscita sblocca il lancio con attacco 9 e CD 19 (livello come bonus), non +11 / 21', async () => {
         await open(q23(), 'it');
         await click(q('[data-testid="staff-prepare"]')!);
-        expect(painRow().querySelector('[data-testid="staff-trick-line"]')!.textContent).toContain('Ingannare un Oggetto Magico: Occultismo +11 contro CD 19');
+        expect(painRow().querySelector('[data-testid="staff-trick-line"]')!.textContent).toContain('Ingannare Oggetti Magici: Occultismo +11 contro CD 19');
         expect((painRow().querySelector('[data-testid="staff-cast"]') as HTMLButtonElement).disabled).toBe(true);
         await click(painRow().querySelector('[data-testid="staff-trick-roll"]') as HTMLElement);
         expect(painRow().querySelector('[data-testid="staff-trick-success"]')).toBeTruthy();
@@ -189,7 +189,7 @@ describe('Trick Magic Item sul bastone (Mago Q23: Phantom Pain è occulto, il Ma
         expect(painRow().textContent).toContain('fallimento critico');
         expect(painRow().querySelector('[data-testid="staff-trick-roll"]')).toBeNull();
     });
-    it('il Ladro (non incantatore) vede il motivo con Ingannare un Oggetto Magico: la preparazione non si inganna', async () => {
+    it('il Ladro (non incantatore) vede il motivo con Ingannare Oggetti Magici: la preparazione non si inganna', async () => {
         await open(migrateCharacter(JSON.parse(readFileSync('scripts/qa/fixtures/Q24-ladro-ingannare-oggetto-magico-L5.json', 'utf8'))), 'it');
         expect(q('[data-testid="staff-blocked"]')!.textContent).toContain('non la preparazione');
         // ogni riga ha il motivo scritto (prima: spenta senza testo)

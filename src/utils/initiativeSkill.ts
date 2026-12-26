@@ -1,11 +1,11 @@
 import type { Character } from '../types/character';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import type { DiceRoll } from '../types/dice';
 import { getClassIdByName } from '../data/classMetadata';
 import { skills as skillDefinitions } from '../data/skills';
 import { getLoreNameFromId, getLoreNameIt, getSkillNameEn } from '../data/translations';
 import type { ExistingBonuses } from './optionalRollStore';
-import { computeAbpSkillPotency } from './characterChoices';
+import { getCharacterAbpSkillPotency } from './sheetSkillDefinitions';
 import { getABPBonuses } from './pf2e-math';
 import { NO_CONDITION_PENALTY, calculateConditionPenalties, getConditionSlug, getEffectiveConditions, getPerceptionPenaltyParts, getSkillPenaltyParts } from './conditionModifiers';
 import { hasParagonBenefit } from './thaumaturgeImplement';
@@ -13,6 +13,7 @@ import { hasAvengerRacket } from './rogueAvenger';
 import { classViewOf, hasClassFeatureOf } from './classFeatureOf';
 import { getBackgrounds } from '../data/pf2e-loader';
 import { initiativeSelector } from './initiativeStatistic';
+import { isAgentProficiency, isImprovisation } from './skillProficiency';
 
 export interface InitiativeSkillValue {
     id: string;
@@ -35,7 +36,7 @@ const slug = (value: string) => value.toLowerCase().replace(/['’]/g, '').repla
 
 /** Selected feats above the current builder level are retained, but grant no options. */
 export function hasInitiativeFeat(character: Character, id: string, rawId: string): boolean {
-    return getActiveFeats(character).some(f => f.level <= character.level && (f.featId === id || f.featId === rawId));
+    return getEffectiveFeats(character).some(f => f.level <= character.level && (f.featId === id || f.featId === rawId));
 }
 
 export const hasBattlePlanner = (c: Character) => hasInitiativeFeat(c, 'battle-planner', 'qvLcZGsV0HP2O0CG');
@@ -165,13 +166,11 @@ export function getInitiativeCheck(character: Character, perception: number, ski
     const selector = id === 'perception' ? 'perception' : `skill-${id}`;
     const base = id === 'perception' ? perception : skill!.modifier;
     const baseBuffs = (character.buffs || []).filter(b => {
-        if (b.condition) return false;
+        if (b.condition || isAgentProficiency(b) || isImprovisation(b)) return false;
         if (b.selector === selector || (id !== 'perception' && b.selector === `skill-${skill!.id.toLowerCase()}`)) return true;
         if (id === 'perception') return false;
         return b.selector === 'skill-check' || (b.selector === 'lore-skill-check' && id.endsWith('-lore'))
-            // Only Untrained Improvisation's "skill-*" buff is restricted to untrained skills (same rule as calculateSkills);
-            // any other "skill-*" buff (Heroism) is already inside skill.modifier for every skill
-            || (b.selector === 'skill-*' && (b.source !== 'feat:Untrained Improvisation' || skill?.proficiency === 'untrained'));
+            || b.selector === 'skill-*';
     });
     const initiativeBuffs = (character.buffs || []).filter(b => (b.selector === 'initiative' || b.selector === initiativeSelector(id)) && !b.condition
         && !(id !== 'perception' && PERCEPTION_ONLY_INITIATIVE.has(b.source ?? ''))
@@ -184,7 +183,7 @@ export function getInitiativeCheck(character: Character, perception: number, ski
         initiativeBuffs.push({ id: 'initiative:deafened', name: 'Deafened', source: 'initiative:deafened', type: 'status', selector: 'initiative', bonus: -2 });
     }
     const abpItem = character.variantRules?.automaticBonusProgression
-        ? id === 'perception' ? getABPBonuses(character.level).perception : computeAbpSkillPotency(character.level, character.abpSkillChoices)[skill!.id.toLowerCase()] ?? 0
+        ? id === 'perception' ? getABPBonuses(character.level).perception : getCharacterAbpSkillPotency(character)[skill!.id.toLowerCase()] ?? 0
         : 0;
     const intrinsicItem = Math.max(abpItem, skill?.breakdown?.item ?? 0);
     const existingBonuses: ExistingBonuses = [...baseBuffs, ...initiativeBuffs].map(b => ({ ...b, selector: 'initiative' }));

@@ -94,7 +94,7 @@ describe('L\'aura del Campione ha la sua riga nel pannello situazionale, con il 
         expect(isToggleOn(c, AURA)).toBe(true);
     });
 
-    it('con un talento d\'aura che cambia un numero (Aura della Determinazione) la riga è una sola, con il raggio', () => {
+    it('con un talento d\'aura che cambia un numero (Aura di Determinazione) la riga è una sola, con il raggio', () => {
         const c = champion([feat('aura-of-determination', 14)]);
         expect(rows(c)).toHaveLength(1);
         expect(rows(c)[0].effects.length).toBeGreaterThan(1);

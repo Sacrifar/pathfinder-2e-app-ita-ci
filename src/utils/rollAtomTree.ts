@@ -69,7 +69,7 @@ export function pruneRollAtomTree(tree: RollAtomTree | null, keep: (node: { atom
 
 /**
  * How the roll atoms an effect still shows combine: `or` when any one of them is enough («Tratto bersaglio: Costrutto o Terra»), `and` when all are needed,
- * the pruned tree for a mix of both («(Mentire o Intuire le Intenzioni) e il pericolo»), undefined for a single atom. `keep` says which atoms are still shown
+ * the pruned tree for a mix of both («(Mentire o Intuire) e il pericolo»), undefined for a single atom. `keep` says which atoms are still shown
  * (after the toggles and the own options are taken out), `rename` how the caller lists them (a choice resolved to the picked value).
  */
 export function rollAtomsJoinOf(predicate: unknown, keep: (atom: string) => boolean, rename?: (atom: string) => string): RollAtomsJoin | undefined {

@@ -31,7 +31,7 @@ function loadDiceBoxModule() {
     return diceBoxModulePromise;
 }
 import { WeaponRollData, ImpulseRollData, SpellRollData } from '../../types/dice';
-import { multipliedBreakdown, sumFlatTerms, type DamageFactor } from '../../utils/diceFormula';
+import { multipliedBreakdown, sumFlatTerms, withStrikeMinimum, type DamageFactor } from '../../utils/diceFormula';
 import { weaponCriticalDamage } from '../../utils/weaponCriticalDamage';
 import { autoArmOnAttack } from '../../utils/weaponTraitTicks';
 import { manualRollLabel, renderRollLabel, type RollLabelPart } from '../../utils/rollLabel';
@@ -42,7 +42,7 @@ import { accept3DResult, parseDiceFormula } from '../../utils/rollFrom3DResults'
 import { groupInitiativeLines } from '../../services/gmGroupInitiative';
 import { formatTypedDamageNote, mergeTypedDamage } from '../../utils/classFeatureStrikes';
 import { formatTypedDiceNote, modifierAppliesToRoll, withoutTypedDice, type OptionalRollModifier } from '../../utils/situationalEffects';
-import { acceptForNewStrike, armedDamageType, armedDieChange, applyDieChange, withoutReplacedDice,applyArmedModifiers, applyArmedToFormula, beginStrike, endStrike, finishCastModifiers, markStrikeAttackRolled, getArmedForScope, getArmedModifiers, markAutoArmed, previewArmedToFormula, setArmedModifier, subscribeArmedModifiers, syncWeaponScope, takeFailureDiceModifier, takeHalfOnMissModifier, wasAutoArmed } from '../../utils/optionalRollStore';
+import { acceptForNewStrike, armedDamageType, armedDieChange, applyDieChange, withoutReplacedDice,applyArmedModifiers, applyArmedToFormula, beginStrike, endStrike, finishCastModifiers, markStrikeAttackRolled, getArmedForScope, getArmedModifiers, markAutoArmed, previewArmedToFormula, previewMissDamageModifier, setArmedModifier, subscribeArmedModifiers, syncWeaponScope, takeFailureDiceModifier, takeHalfOnMissModifier, wasAutoArmed } from '../../utils/optionalRollStore';
 import { acceptCurrentAnthemTicks } from '../../utils/bardComposition';
 import { buildCheckRollDegree } from '../../utils/checkRollDegree';
 import { rollTwiceCancelled, rollTwiceCancelNote, rollTwiceOfRoll, weaponRollTwice } from '../../utils/rollTwice';
@@ -641,10 +641,10 @@ export function GlobalDiceDisplay() {
         const rollDamageType = armedDamageType(weaponData.scopeKey) ?? weaponData.damageType;
         // An armed tick that changes the weapon's die for this attack (Dual-Handed Assault) is read before the roll spends it
         // So are the dice an armed tick takes the place of (Conductive Weapon's d12 instead of the shock d6)
-        const rollStrike = withoutReplacedDice(applyDieChange(weaponData.damage, armedDieChange(weaponData.scopeKey)), weaponData.extraTypedDice, weaponData.scopeKey, weaponData.diceGroupTypes);
+        const rollStrike = withoutReplacedDice(applyDieChange(weaponData.damageBeforeMinimum ?? weaponData.damage, armedDieChange(weaponData.scopeKey)), weaponData.extraTypedDice, weaponData.scopeKey, weaponData.diceGroupTypes);
         const rollBaseDamage = rollStrike.damage;
         // `rollDamageType` (the Strike's damage type): a flat tick of ANOTHER type (Smithing Weapons: +1 fire) comes back apart in `armed.typedExtras`, never inside the total
-        const armed = applyArmedToFormula(weaponData.isRanged ? 'ranged-damage' : 'damage', rollBaseDamage, weaponData.existingBonuses?.damage ?? [], weaponData.scopeKey, doubleDamage, acceptCurrentAnthemTicks(weaponData.optionalModifiers), true, rollDamageType);
+        const armed = withStrikeMinimum(applyArmedToFormula(weaponData.isRanged ? 'ranged-damage' : 'damage', rollBaseDamage, weaponData.existingBonuses?.damage ?? [], weaponData.scopeKey, doubleDamage, acceptCurrentAnthemTicks(weaponData.optionalModifiers), true, rollDamageType));
         // The flat damage of another type (Arcane Cascade's force, the Rage of a spirit instinct, a custom «+3 fire», the ticks above) is a value of its own with its type, kept out of the
         // total (resistances, weaknesses and immunities work per type); it doubles on a critical hit / «triplo» like the rest of the damage
         const typedExtras = mergeTypedDamage([...(weaponData.extraTypedDamage ?? []), ...armed.typedExtras]).map(e => ({ ...e, value: doubleDamage ? e.value * factor : e.value }));
@@ -652,19 +652,20 @@ export function GlobalDiceDisplay() {
         // A critical hit rolls the normal damage once and multiplies the total (the deadly / fatal dice and extras are added after)
         const crit = doubleDamage ? weaponCriticalDamage({ formula: armed.formula, criticalExtra: armed.criticalExtra, criticalDice: weaponData.criticalDice, fatalDie: weaponData.fatalDie }, factor) : undefined;
         const formula = crit ? crit.rollFormula : armed.formula;
-        const typedNote = localizeSpellDamage([formatTypedDamageNote(weaponData.labelTypedDamage, doubleDamage, factor), formatTypedDiceNote(rollStrike.extra, doubleDamage, factor)].filter(Boolean).join(' '), language);
+        const typedNote = [formatTypedDamageNote(weaponData.labelTypedDamage, doubleDamage, factor), formatTypedDiceNote(rollStrike.extra, doubleDamage, factor)].filter(Boolean).join(' ');
         // The title carries the weapon's effective damage type (Chimera Flail head, custom type…)
         const labelParts = weaponDamageLabelParts({
             nameParts: nameOf(weaponData.nameParts, weaponData.weaponName),
             damageType: rollDamageType,
             critical: doubleDamage,
             factor,
-            suffix: `${typedNote ? ` (${typedNote})` : ''}${armed.labelSuffix}`,
+            typedNote: typedNote ? { en: typedNote, it: localizeSpellDamage(typedNote, 'it') } : undefined,
+            suffix: armed.labelSuffix,
         });
         const label = renderRollLabel(labelParts, t, language);
         // Pass element from weaponData if available (for elemental rune dice coloring)
         // The colours of THIS roll, apart from the Strike's own (`diceGroupTypes`), which the next roll of the window starts from
-        rollDice(formula, label, { weaponData: { ...weaponData, rollGroupTypes: rollStrike.groupTypes }, element: weaponData.element, labelParts, ...(crit ? { multiply: crit.plan } : {}), ...(typedExtras.length ? { typedExtras } : {}) });
+        rollDice(formula, label, { damage: true, weaponData: { ...weaponData, rollGroupTypes: rollStrike.groupTypes }, element: weaponData.element, labelParts, ...(crit ? { multiply: crit.plan } : {}), ...(typedExtras.length ? { typedExtras } : {}) });
     };
 
     // Handle impulse attack roll with MAP
@@ -687,7 +688,7 @@ export function GlobalDiceDisplay() {
         // A healing-only impulse (Ocean's Balm) says «Healing: name»; a separate healing roll already has it in its name («name (Healing)»)
         const saysHealing = named.some(part => 'k' in part && (part.k === 'impulse.healing' || part.k === 'impulse.healingAlternative'));
         const labelParts = impulseData.healing && !saysHealing
-            ? spellHealingRollParts(named, armed.labelSuffix, t)
+            ? spellHealingRollParts(named, armed.labelSuffix)
             : [...named, { s: armed.labelSuffix }];
         rollDice(formula, renderRollLabel(labelParts, t, language), { impulseData, element: impulseData.element, ...(armed.multiply ? { multiply: armed.multiply } : {}), labelParts });
     };
@@ -714,7 +715,7 @@ export function GlobalDiceDisplay() {
         const named = [...nameOf(spellData.nameParts, spellData.spellName), ...(doubleDamage ? [multPart(factor)] : [])];
         // A healing-only spell (Soothe) rolls through here, with its own ticks: only the words change
         const labelParts = spellData.healingOnly
-            ? spellHealingRollParts(named, labelSuffix, t)
+            ? spellHealingRollParts(named, labelSuffix)
             : [{ k: 'weapons.damageRoll' }, { s: ': ' }, ...named, { s: labelSuffix }];
         const label = spellData.healingOnly
             ? renderRollLabel(labelParts, t, language)
@@ -746,14 +747,14 @@ export function GlobalDiceDisplay() {
     // One of the alternative heals of a cast (Vital Beacon): the heal of that use, with the ticks of the spell's roll; «(2/4)» says which one in the log
     const handleSpellHealingStepRoll = (spellData: SpellRollData, step: string, index: number, count: number) => {
         const { formula, labelSuffix } = planSpellDamage(spellData, step, undefined);
-        const labelParts = spellHealingRollParts([...nameOf(spellData.nameParts, spellData.spellName), { s: ` (${index + 1}/${count})` }], labelSuffix, t);
+        const labelParts = spellHealingRollParts([...nameOf(spellData.nameParts, spellData.spellName), { s: ` (${index + 1}/${count})` }], labelSuffix);
         rollDice(formula, renderRollLabel(labelParts, t, language), { element: spellData.element, spellData, labelParts });
     };
     // `forMount`: the champion's mount has its own number (Heal Mount); the log says so after the name of the spell
     const handleSpellHealingRoll = (spellData: SpellRollData, healing = spellData.healing, forMount = false) => {
         if (!healing) return;
         const armed = planSpellHealing(spellData, healing);
-        const labelParts = spellHealingRollParts([...nameOf(spellData.nameParts, spellData.spellName), ...(forMount ? [{ s: ' (' }, { k: 'spell.healingMountTarget' }, { s: ')' }] : [])], armed.labelSuffix, t);
+        const labelParts = spellHealingRollParts([...nameOf(spellData.nameParts, spellData.spellName), ...(forMount ? [{ s: ' (' }, { k: 'spell.healingMountTarget' }, { s: ')' }] : [])], armed.labelSuffix);
         rollDice(armed.formula, renderRollLabel(labelParts, t, language), { element: spellData.element, spellData, labelParts });
     };
 
@@ -894,18 +895,24 @@ export function GlobalDiceDisplay() {
                             // The Strike the range choice makes (the thrown one of a melee weapon that can be thrown: its own ticks, damage and bonus)
                             const chosenIncrement = incrementOf(rawWeaponData, rangeIncrements[rangeKeyOf(rawWeaponData)]);
                             const weaponData = resolveWeaponStrike(rawWeaponData, chosenIncrement);
+                            const missed = weaponData.onHitOnly && latestRoll?.degreeRoll?.dcLabel === 'ac' && latestRoll.weaponData?.scopeKey === weaponData.scopeKey
+                                && !!outcomeState && outcomeState.id === latestRoll.id && outcomeState.degree !== null && outcomeState.degree < 2;
+                            const damageDisabled = !weaponData.damage || !!missed;
                             // Damage button titles show the formula the roll will use, with the armed ticks (not consumed here)
                             const damageSelector = weaponData.isRanged ? 'ranged-damage' : 'damage';
+                            const missTick = missed ? previewMissDamageModifier(damageSelector, weaponData.scopeKey, outcomeState?.degree === 0) : undefined;
+                            const missDamage = missTick?.requiresAttackNote && !latestRoll.degreeRoll?.notes?.some(n => n.source === missTick.source)
+                                ? undefined : missTick;
                             const accept = acceptCurrentAnthemTicks(weaponData.optionalModifiers);
                             const existingDamage = weaponData.existingBonuses?.damage ?? [];
                             // The buttons' titles show what the roll will do: the die and the damage type an armed tick sets (Dual-Handed Assault, Dazing Blow)
-                            const previewStrike = withoutReplacedDice(applyDieChange(weaponData.damage, armedDieChange(weaponData.scopeKey)), weaponData.extraTypedDice, weaponData.scopeKey);
+                            const previewStrike = withoutReplacedDice(applyDieChange(weaponData.damageBeforeMinimum ?? weaponData.damage, armedDieChange(weaponData.scopeKey)), weaponData.extraTypedDice, weaponData.scopeKey);
                             const previewBase = previewStrike.damage;
                             // The type of the roll (the weapon's, or the one an armed tick sets): the flat ticks of another type are apart from the formula, as in the roll itself
-                            const titleOwnType = armedDamageType(weaponData.scopeKey) ?? weaponData.damageType;
+                            const titleOwnType = missDamage ? weaponData.damageType : armedDamageType(weaponData.scopeKey) ?? weaponData.damageType;
                             const autoDamage = armedByDamage(weaponData);
-                            const armedDamage = previewArmedToFormula(damageSelector, previewBase, existingDamage, weaponData.scopeKey, false, accept, titleOwnType, autoDamage);
-                            const armedCrit = previewArmedToFormula(damageSelector, previewBase, existingDamage, weaponData.scopeKey, true, accept, titleOwnType, autoDamage);
+                            const armedDamage = withStrikeMinimum(previewArmedToFormula(damageSelector, previewBase, existingDamage, weaponData.scopeKey, false, accept, titleOwnType, autoDamage));
+                            const armedCrit = withStrikeMinimum(previewArmedToFormula(damageSelector, previewBase, existingDamage, weaponData.scopeKey, true, accept, titleOwnType, autoDamage));
                             const damageTypeLabel = localizeSpellDamage(titleOwnType, language);
                             // The extra dice of another type are inside the formula: the title says which part it is (D4: «13+1d6 tagliente» hid the fire); the flat damage of another type is NOT in the total:
                             // the title lists it after the formula, with its type, as the roll shows it apart
@@ -986,13 +993,17 @@ export function GlobalDiceDisplay() {
                                         {/* Damage buttons */}
                                         <button
                                             className="weapon-action-btn damage-btn"
+                                            disabled={damageDisabled && !missDamage}
                                             onClick={() => handleWeaponDamageRoll(weaponData, false)}
-                                            title={`${t('weapons.damageRoll') || 'Damage'}: ${sumFlatTerms(withoutTypedDice(armedDamage.formula, previewStrike.extra))} ${damageTypeLabel}${titleTypedNote(false)}`}
+                                            title={missDamage
+                                                ? `${t('dice.onMissDamageOnly')}: ${missDamage.halfOnMiss ? '½ ' : ''}${missDamage.dice} ${damageTypeLabel}`
+                                                : `${t('weapons.damageRoll') || 'Damage'}: ${sumFlatTerms(withoutTypedDice(armedDamage.formula, previewStrike.extra))} ${damageTypeLabel}${titleTypedNote(false)}`}
                                         >
                                             <Icon name="dice-d20" /> {t('weapons.damage') || 'Damage'}
                                         </button>
                                         <button
                                             className="weapon-action-btn damage-btn crit-btn"
+                                            disabled={damageDisabled}
                                             onClick={() => handleWeaponDamageRoll(weaponData, true)}
                                             title={`${t('weapons.criticalDamage') || 'Critical Damage'}: ${weaponCriticalDamage({ formula: withoutTypedDice(armedCrit.formula, previewStrike.extra), criticalExtra:armedCrit.criticalExtra, criticalDice: weaponData.criticalDice, fatalDie: weaponData.fatalDie }).title} ${damageTypeLabel}${titleTypedNote(true)}`}
                                         >
@@ -1000,6 +1011,7 @@ export function GlobalDiceDisplay() {
                                         </button>
                                         <button
                                             className="weapon-action-btn damage-btn crit-btn triple-btn"
+                                            disabled={damageDisabled}
                                             onClick={() => handleWeaponDamageRoll(weaponData, true, 3)}
                                             title={`${t('weapons.tripleDamage')}: ${weaponCriticalDamage({ formula: withoutTypedDice(armedCrit.formula, previewStrike.extra), criticalExtra:armedCrit.criticalExtra, criticalDice: weaponData.criticalDice, fatalDie: weaponData.fatalDie }, 3).title} ${damageTypeLabel}${titleTypedNote(true, 3)}`}
                                         >

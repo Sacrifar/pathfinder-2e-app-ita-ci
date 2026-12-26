@@ -1,6 +1,6 @@
 import { getEquippedArmorEntry, getEquippedShieldEntry } from '../../utils/equippedDefense';
 import { deactivateHardlightBarrier, getBarrierBraceletKey } from '../../utils/hardlightBuckler';
-import { getShieldDisplayStats } from '../../utils/shieldStats';
+import { cannotRaiseHeldShield, getShieldDisplayStats, lowestShieldHp } from '../../utils/shieldStats';
 import { getShieldBlockNotes } from '../../utils/emblazonShield';
 import { dropTakeCoverWhenLowered } from '../../utils/itemToggleStats';
 import { getArmorCardAcBonus, getRaisedShieldAcBonus } from '../../utils/sheetStats';
@@ -21,7 +21,7 @@ import { EquipmentIcon } from '../../utils/actionIcons';
 import { deductCurrency } from '../../utils/currency';
 import { getEquippedArmorDisplayName } from '../../utils/armorName';
 import { getEquippedShieldDisplayName } from '../../utils/shieldName';
-import { applyHeavyConstruction, getEffectiveArmorPenalties } from '../../utils/inventorArmor';
+import { applyHeavyConstruction, getEquippedArmorPenalties } from '../../utils/inventorArmor';
 import { remainingStealthPenalty } from '../../utils/armorPenalties';
 import { generateId } from '../../utils/uuid';
 import { upsertEquipmentItem } from '../../utils/upsertEquipmentItem';
@@ -37,6 +37,7 @@ import { StealDeathControl } from './pets/StealDeathControl';
 
 /** Stored damage/condition types are lowercase slugs like the derived ones ("Fire" -> "fire"); the label is capitalised on display */
 const normalizeDefenseType = (type: string) => type.trim().toLowerCase().replace(/\s+/g, '-');
+const validResistance = (value: number) => Number.isSafeInteger(value) && value >= 1;
 
 // The name saved on an armor / shield entry is English, like every other entry's (some places show it as it is: tooltip, text export):
 // Defense, inventory and print recompose it in the sheet's language
@@ -84,6 +85,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
     const [showBrowser, setShowBrowser] = useState(false);
     const [browserTab, setBrowserTab] = useState<'armor' | 'shield'>('armor');
     const [showResistancesModal, setShowResistancesModal] = useState(false);
+    const [resistanceValue, setResistanceValue] = useState('5');
 
     useBackToClose(showResistancesModal, () => setShowResistancesModal(false));
 
@@ -129,11 +131,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
     };
 
     // Armor check/speed penalties and Strength requirement
-    const armorPenalties = getEffectiveArmorPenalties(
-        character,
-        equippedArmor ?? undefined,
-        (getArmorEquippedItem()?.customization as { checkPenaltyOverride?: number; speedPenaltyOverride?: number } | undefined)
-    );
+    const armorPenalties = getEquippedArmorPenalties(character);
 
     // Noisy armor: the penalty that stays on Stealth even when the Strength requirement is met
     const remainingStealth = remainingStealthPenalty(armorPenalties);
@@ -368,7 +366,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
         if (character.shieldState) {
             equippedItem = {
                 ...equippedItem,
-                customization: { ...(equippedItem.customization as ShieldCustomization | undefined), currentHP: character.shieldState.currentHp },
+                customization: { ...(equippedItem.customization as ShieldCustomization | undefined), currentHP: shieldCurrentHp },
             };
         }
 
@@ -392,7 +390,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
         onCharacterUpdate({
             ...character,
             equipment: updatedEquipment,
-            shieldState: shieldStateWithSavedHp(character.shieldState, shieldCustomization),
+            shieldState: shieldStateWithSavedHp(character.shieldState, shieldCustomization, shieldLowestHp),
         });
         setShowShieldOptionsModal(false);
     };
@@ -420,7 +418,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
             ...character,
             currency: newCurrency,
             equipment: updatedEquipment,
-            shieldState: shieldStateWithSavedHp(character.shieldState, shieldCustomization),
+            shieldState: shieldStateWithSavedHp(character.shieldState, shieldCustomization, shieldLowestHp),
         });
         setShowShieldOptionsModal(false);
     };
@@ -428,8 +426,8 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
     // Toggle Raise Shield action (+2 AC)
     const handleToggleRaiseShield = () => {
         if (!character.shieldState) return;
-        // A broken shield cannot be raised (no AC bonus)
-        if (isShieldBroken && !character.shieldState.raised) return;
+        // A broken shield cannot be raised (no AC bonus), the Thaumaturge's shield implement can
+        if (isShieldUnraisable && !character.shieldState.raised) return;
         onCharacterUpdate(dropTakeCoverWhenLowered({
             ...character,
             shieldState: {
@@ -442,23 +440,19 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
     // Damage shield (reduce HP)
     const handleDamageShield = (damage: number) => {
         if (!character.shieldState || !equippedShield) return;
-        const newHp = Math.max(0, character.shieldState.currentHp - damage);
-        const becomesBroken = newHp <= (shieldStats?.brokenThreshold ?? 0);
+        const newHp = Math.max(shieldLowestHp, shieldCurrentHp - damage);
+        const damaged = { ...character, shieldState: { ...character.shieldState, currentHp: newHp } };
         onCharacterUpdate(dropTakeCoverWhenLowered({
-            ...character,
-            shieldState: {
-                ...character.shieldState,
-                currentHp: newHp,
-                // A shield that breaks stops being raised
-                raised: becomesBroken ? false : character.shieldState.raised
-            }
+            ...damaged,
+            // A shield that breaks stops being raised (not the shield implement)
+            shieldState: { ...damaged.shieldState, raised: cannotRaiseHeldShield(damaged) ? false : character.shieldState.raised }
         }));
     };
 
     // Repair shield (restore HP)
     const handleRepairShield = (amount: number) => {
         if (!character.shieldState || !equippedShield) return;
-        const newHp = Math.min(shieldStats?.maxHp ?? 0, character.shieldState.currentHp + amount);
+        const newHp = Math.min(shieldStats?.maxHp ?? 0, shieldCurrentHp + amount);
         onCharacterUpdate({
             ...character,
             shieldState: {
@@ -469,13 +463,17 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
     };
 
     // Get shield state values
-    const shieldCurrentHp = character.shieldState?.currentHp ?? shieldStats?.maxHp ?? 0;
+    // A shield implement never goes below 1 HP (a sheet saved at 0 shows 1)
+    const shieldLowestHp = lowestShieldHp(character);
+    const shieldCurrentHp = Math.max(shieldLowestHp, character.shieldState?.currentHp ?? shieldStats?.maxHp ?? 0);
     const shieldMaxHp = shieldStats?.maxHp ?? 0;
     const shieldHardness = shieldStats?.hardness ?? 0;
     const shieldBrokenThreshold = shieldStats?.brokenThreshold ?? 0;
     const isShieldBroken = shieldCurrentHp <= shieldBrokenThreshold && shieldMaxHp > 0;
     const isShieldDestroyed = shieldCurrentHp <= 0 && shieldMaxHp > 0;
-    const isShieldRaised = !!equippedShield && (character.shieldState?.raised ?? false) && !isShieldBroken;
+    // The same question the AC asks: a broken shield cannot be raised, the Thaumaturge's shield implement can (with one less)
+    const isShieldUnraisable = cannotRaiseHeldShield(character);
+    const isShieldRaised = !!equippedShield && (character.shieldState?.raised ?? false) && !isShieldUnraisable;
 
     // Labels for resistance/immunity types and the source of derived entries
     const typeLabel = (type: string) => localizeDefenseType(type, t, language);
@@ -509,6 +507,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
 
     // Handlers for resistances and immunities
     const handleAddResistance = (type: string, value: number) => {
+        if (!type || !validResistance(value)) return;
         const newResistance: Resistance = {
             id: generateId(),
             type: normalizeDefenseType(type),
@@ -519,6 +518,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
             ...character,
             resistances: [...(character.resistances || []), newResistance],
         });
+        setShowResistancesModal(false);
     };
 
     const handleRemoveResistance = (id: string) => {
@@ -551,68 +551,6 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
         setBrowserTab(tab);
         setShowBrowser(true);
     };
-
-    // Get proficiency bonus
-    // Helper functions (currently unused but kept for potential future use)
-    /*
-    const getProficiencyBonus = (prof: Proficiency, level: number) => {
-        switch (prof) {
-            case 'trained': return 2 + level;
-            case 'expert': return 4 + level;
-            case 'master': return 6 + level;
-            case 'legendary': return 8 + level;
-            default: return 0;
-        }
-    };
-
-    const getProficiencyLabel = (prof: Proficiency): string => {
-        switch (prof) {
-            case 'untrained': return t('prof.short.untrained');
-            case 'trained': return t('prof.short.trained');
-            case 'expert': return t('prof.short.expert');
-            case 'master': return t('prof.short.master');
-            case 'legendary': return t('prof.short.legendary');
-        }
-    };
-
-    const getProficiencyColor = (prof: Proficiency): string => {
-        switch (prof) {
-            case 'untrained': return 'var(--prof-untrained)';
-            case 'trained': return 'var(--prof-trained)';
-            case 'expert': return 'var(--prof-expert)';
-            case 'master': return 'var(--prof-master)';
-            case 'legendary': return 'var(--prof-legendary)';
-        }
-    };
-
-    // Calculate saving throws
-    const getSaveMod = (save: 'fortitude' | 'reflex' | 'will') => {
-        const abilityMap = { fortitude: 'con', reflex: 'dex', will: 'wis' } as const;
-        const ability = abilityMap[save];
-        const abilityScore = character.abilityScores?.[ability] ?? 10;
-        const abilityMod = Math.floor((abilityScore - 10) / 2);
-        const profBonus = getProficiencyBonus(character.saves?.[save] || 'untrained', character.level || 1);
-        return abilityMod + profBonus;
-    };
-
-    const formatModifier = (value: number) => {
-        return value >= 0 ? `+${value}` : `${value}`;
-    };
-
-    // AC breakdown
-    const dexMod = Math.floor(((character.abilityScores?.dex ?? 10) - 10) / 2);
-    // Armor cap, lowered by items with their own Dex cap (Bands of Force)
-    const dexCap = Math.min(character.armorClass?.dexCap ?? 99, getItemDexCap(character) ?? 99);
-    const effectiveDex = Math.min(dexMod, dexCap);
-    const armorProfBonus = getProficiencyBonus(character.armorClass?.proficiency || 'untrained', character.level || 1);
-    const itemBonus = character.armorClass?.itemBonus || 0;
-
-    const saves = [
-        { id: 'fortitude', label: t('saves.fortitude') || 'Fortitude', mod: getSaveMod('fortitude'), prof: character.saves?.fortitude || 'untrained', ability: 'CON' },
-        { id: 'reflex', label: t('saves.reflex') || 'Reflex', mod: getSaveMod('reflex'), prof: character.saves?.reflex || 'untrained', ability: 'DEX' },
-        { id: 'will', label: t('saves.will') || 'Will', mod: getSaveMod('will'), prof: character.saves?.will || 'untrained', ability: 'WIS' },
-    ];
-    */
 
     return (
         <div className="defense-panel">
@@ -823,7 +761,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                                             <button
                                                 className="hp-btn damage"
                                                 onClick={() => handleDamageShield(1)}
-                                                disabled={isShieldDestroyed}
+                                                disabled={shieldCurrentHp <= shieldLowestHp}
                                                 title={t('ui.takeDamage1')}
                                             >
                                                 −1
@@ -831,7 +769,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                                             <button
                                                 className="hp-btn damage"
                                                 onClick={() => handleDamageShield(5)}
-                                                disabled={isShieldDestroyed}
+                                                disabled={shieldCurrentHp <= shieldLowestHp}
                                                 title={t('ui.takeDamage5')}
                                             >
                                                 −5
@@ -859,7 +797,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                                     <button
                                         className={`raise-shield-btn ${isShieldRaised ? 'raised' : ''}`}
                                         onClick={handleToggleRaiseShield}
-                                        disabled={isShieldBroken || isShieldDestroyed}
+                                        disabled={isShieldUnraisable}
                                         title={isShieldRaised ? t('defense.lowerShield') : t('defense.raiseShieldTitle').replace('{bonus}', String(shieldRaisedBonus))}
                                     >
                                         {isShieldRaised ? (
@@ -913,7 +851,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                     <h4>{t('defense.resistances') || 'Resistances & Immunities'}</h4>
                     <button
                         className="header-btn"
-                        onClick={() => setShowResistancesModal(true)}
+                        onClick={() => { setResistanceValue('5'); setShowResistancesModal(true); }}
                     >
                         + {t('actions.add') || 'Add'}
                     </button>
@@ -1055,21 +993,19 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                                     type="number"
                                     id="resistance-value"
                                     min="1"
-                                    max="20"
-                                    defaultValue="5"
+                                    step="1"
+                                    value={resistanceValue}
+                                    onChange={event => setResistanceValue(event.target.value)}
                                 />
                             </div>
 
                             <div className="modal-actions">
                                 <button
                                     className="btn-secondary"
+                                    disabled={!validResistance(Number(resistanceValue))}
                                     onClick={() => {
                                         const typeSelect = document.getElementById('resistance-type') as HTMLSelectElement;
-                                        const valueInput = document.getElementById('resistance-value') as HTMLInputElement;
-                                        if (typeSelect.value && valueInput.value) {
-                                            handleAddResistance(typeSelect.value, parseInt(valueInput.value));
-                                            setShowResistancesModal(false);
-                                        }
+                                        handleAddResistance(typeSelect.value, Number(resistanceValue));
                                     }}
                                 >
                                     {t('defense.addResistance') || 'Add Resistance'}

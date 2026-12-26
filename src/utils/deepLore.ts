@@ -6,22 +6,13 @@
 import { Character } from '@/types/character';
 import { getClassNameById } from '../data/classSpecializations';
 import { getSpells, LoadedSpell, getSpellById } from '../data/pf2e-loader';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getDeepLoreExtraSpells, getDeepLoreSpellsForRepertoire, hasDeepLore } from './deepLoreGrants';
 import { museMatches } from './bardMuse';
-import { getBardMuseSpell } from '../data/classGrantedSpells';
-import { getFacelessTricksterSpells } from './facelessTrickster';
-import { getSacredPicks } from './sacredSpells';
 import { getEffectiveRepertoire } from './esotericPolymath';
+import { getAutoHeightenRank } from './spellRanks';
+import { getActiveSecondaryClassId } from './secondaryClassView';
 
-/**
- * Check if a character has the Deep Lore feat
- */
-export function hasDeepLore(character: Character): boolean {
-    // getEffectiveFeats: sotto il livello del talento non c'è né il bonus né l'incantesimo extra (invariante del builder)
-    return getEffectiveFeats(character).some(feat =>
-        feat.featId === 'deep-lore' || feat.featId === 'iTtnN49D8ZJ2Ilur'
-    );
-}
+export { getDeepLoreExtraSpells, getDeepLoreSpellsForRepertoire, hasDeepLore };
 
 /**
  * Check if a character meets the prerequisites for Deep Lore
@@ -63,19 +54,9 @@ export function getDeepLoreExtraSpellsPerRank(character: Character): number {
  * @returns The maximum spell rank (1-10)
  */
 export function getMaxSpellRank(character: Character): number {
-    const level = character.level;
     // Bards get spell ranks at odd levels starting from 1
     // Rank 1: level 1, Rank 2: level 3, Rank 3: level 5, etc.
-    return Math.floor((level + 1) / 2);
-}
-
-/**
- * Get the Deep Lore extra spells selected by the character
- * @param character - The character to check
- * @returns Object mapping rank to spell ID
- */
-export function getDeepLoreExtraSpells(character: Character): Record<number, string> {
-    return character.spellbook?.deepLore?.extraSpells || {};
+    return getAutoHeightenRank(character.level);
 }
 
 /** The dedicated picker owns this place until its selection is counted among known spells. */
@@ -178,17 +159,6 @@ export function setDeepLoreExtraSpell(
 }
 
 /**
- * Get all Deep Lore spells to add to the character's repertoire
- * @param character - The character to check
- * @returns Array of spell IDs that should be in knownSpells
- */
-export function getDeepLoreSpellsForRepertoire(character: Character): string[] {
-    if (!getActiveFeats(character).some(f => (f.featId === 'deep-lore' || f.featId === 'iTtnN49D8ZJ2Ilur') && f.level <= character.level)) return [];
-    return Object.entries(getDeepLoreExtraSpells(character))
-        .filter(([rank, id]) => Number(rank) <= getMaxSpellRank(character) && !!id).map(([, id]) => id);
-}
-
-/**
  * Saved heightenedSpells order breaks ties for the last place at each rank.
  * Only an explicit choice of a missing base (plan or browser) puts its old
  * versions behind the other choices. Recalculation, level changes and loading
@@ -204,14 +174,7 @@ export function versionsAfterLearningBase(character: Character, spellId: string)
 
 /** Include the same granted and borrowed bases in explicit choices and the displayed repertoire. */
 export function getRepertoireBaseIds(character: Character): string[] {
-    const known = [...(character.spellcasting?.knownSpells ?? [])];
-    const add = (id: string) => { if (!known.includes(id)) known.push(id); };
-    const muse = getBardMuseSpell(character);
-    if (muse && character.classId && getClassNameById(character.classId) === 'Bard') add(muse);
-    for (const spell of getFacelessTricksterSpells(character)) add(spell.id);
-    for (const spell of getSacredPicks(character)) add(spell.id);
-    for (const id of getEffectiveRepertoire(character)) add(id);
-    return known;
+    return getEffectiveRepertoire(character);
 }
 
 /**
@@ -222,12 +185,15 @@ export function getRepertoireBaseIds(character: Character): string[] {
  * @returns The character with Deep Lore effects applied (or unchanged if not applicable)
  */
 export function applyDeepLoreEffects(character: Character): Character {
-    if (!character.spellcasting) {
-        return character;
-    }
+    // The book and the extra choices belong to the same Bard repertoire.
+    const second = character.secondaryClassId && getClassNameById(character.secondaryClassId) === 'Bard';
+    if (second && !getActiveSecondaryClassId(character)) return character;
+    const block = second ? 'secondarySpellcasting' : 'spellcasting';
+    const casting = character[block];
+    if (!casting) return character;
 
     const deepLoreSpells = getDeepLoreSpellsForRepertoire(character);
-    const knownSpells = character.spellcasting.knownSpells || [];
+    const knownSpells = casting.knownSpells || [];
 
     // Add Deep Lore spells to knownSpells if not already there
     const managed = new Set(Object.values(getDeepLoreExtraSpells(character)));
@@ -246,8 +212,8 @@ export function applyDeepLoreEffects(character: Character): Character {
 
     return {
         ...character,
-        spellcasting: {
-            ...character.spellcasting,
+        [block]: {
+            ...casting,
             knownSpells: newKnownSpells,
         },
     };

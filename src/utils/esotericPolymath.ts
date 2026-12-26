@@ -1,602 +1,263 @@
-/**
- * Esoteric Polymath Spellbook Utility Functions
- * Handles the Bard's Esoteric Polymath feat spellbook mechanics
- */
-
-import { Character } from '@/types/character';
-import { getClassNameById } from '../data/classSpecializations';
-import { getSpellById } from '../data/pf2e-loader';
+import type { ArchetypeSpellcastingEntry, Character, CharacterFeat } from '../types/character';
+import { getFeatById, type LoadedSpell } from '../data';
+import { getClassNameById } from '../data/classMetadata';
+import { getBardMuseSpell } from '../data/classGrantedSpells';
+import { calculateSpellSlots } from '../data/spellSlotProgression';
+import { getActiveSecondaryClassId, secondaryClassView } from './secondaryClassView';
+import { getAutoHeightenRank, getMaxSlotRank, learnedSpellRank } from './spellRanks';
+import { getDeepLoreSpellsForRepertoire } from './deepLoreGrants';
+import { hasUltimatePolymath } from './ultimatePolymath';
 import { getEffectiveFeats } from './featSlotUsage';
 import { museMatches } from './bardMuse';
+import { getFacelessTricksterSpells, plannedFacelessTricksterGrant } from './facelessTrickster';
+import { getSacredPicks } from './sacredSpells';
+import { getSpellByStoredId } from './spellSlug';
 
-/**
- * Check if a character has the Esoteric Polymath feat
- */
+type Book = NonNullable<NonNullable<Character['spellbook']>['esotericPolymath']>;
+const isPolymath = (feat: CharacterFeat) => feat.featId === 'esoteric-polymath' || feat.featId === '4HZTLPKPteEFsa7n';
+const spellIdOf = (id: string) => getSpellByStoredId(id)?.id ?? id;
+
+/** Global readers start on the host. A panel already projected onto the Bard stays there. */
+export function bardView(character: Character): Character {
+    const second = getActiveSecondaryClassId(character);
+    return second && getClassNameById(second) === 'Bard' ? secondaryClassView(character)! : character;
+}
+
+export function bardDedicationEntry(character: Character) {
+    const sc = character.spellcasting;
+    if (getClassNameById(character.classId) === 'Bard' || sc?.archetypeCasting === 'Bard Archetype') return;
+    return [sc?.archetypeEntry, ...(sc?.archetypeEntries ?? [])].find(e => e?.archetypeSlug === 'bard');
+}
+
+function mainBardCasting(character: Character) {
+    return getClassNameById(character.classId) === 'Bard' || character.spellcasting?.archetypeCasting === 'Bard Archetype';
+}
+
 export function hasEsotericPolymath(character: Character): boolean {
-    // Check both the name-based ID and the Foundry raw ID for compatibility
-    return getEffectiveFeats(character).some(feat =>
-        feat.featId === 'esoteric-polymath' || feat.featId === '4HZTLPKPteEFsa7n'
-    ) || false;
+    return getEffectiveFeats(character).some(isPolymath);
 }
 
-/**
- * Check if a character is a Bard with the Polymath muse
- * (prerequisite for Esoteric Polymath)
- */
+/** Only additions need a tradition check. Grants already belong to the Bard's repertoire. */
+export function polymathTraditionFilter(character: Character) {
+    const traditions = new Set(['occult']);
+    const feat = getFeatById('impossible-polymath');
+    if (feat && character.level >= feat.level && getClassNameById(bardView(character).classId) === 'Bard'
+        && getEffectiveFeats(character).some(f => f.featId === feat.id || f.featId === feat.rawId)) {
+        for (const skill of character.skills) {
+            if (skill.proficiency === 'untrained') continue;
+            if (skill.name === 'Arcana') traditions.add('arcane');
+            if (skill.name === 'Nature') traditions.add('primal');
+            if (skill.name === 'Religion') traditions.add('divine');
+        }
+    }
+    return (spell: LoadedSpell) => spell.traditions.some(t => traditions.has(t));
+}
+
 export function hasPolymathMuse(character: Character): boolean {
-    const className = getClassNameById(character.classId);
-    if (className !== 'Bard') return false;
-
-    // Check if Polymath muse is selected
-    // B725: l'id nei dati e' `muse_polymath` (museMatches accetta anche lo slug nudo)
-    return museMatches(character.classSpecializationId, 'polymath');
+    return getClassNameById(character.classId) === 'Bard' && museMatches(character.classSpecializationId, 'polymath');
 }
 
-/**
- * Initialize the Esoteric Polymath spellbook when the feat is taken
- * All spells in the character's repertoire are automatically added to the spellbook
- * Preserves manual spells that were already in the book
- */
-export function initializeEsotericPolymathSpellbook(character: Character): Character {
-    if (!hasEsotericPolymath(character)) {
-        // If feat is removed, keep only manual spells, remove automatic ones
-        if (character.spellbook?.esotericPolymath) {
-            const manualSpells = character.spellbook.esotericPolymath.manualSpells || [];
-            const knownSpells = character.spellcasting?.knownSpells || [];
-
-            // Remove automatic spells from repertoire (keep only manual ones)
-            const automaticToRemove = knownSpells.filter(spellId => !manualSpells.includes(spellId));
-
-            const updatedCharacter: Character = {
-                ...character,
-                spellcasting: character.spellcasting ? {
-                    ...character.spellcasting,
-                    knownSpells: knownSpells.filter(spellId =>
-                        manualSpells.includes(spellId) || !automaticToRemove.includes(spellId)
-                    ),
-                } : undefined,
-            };
-
-            // Keep manual spells in repertoire, clear the spellbook
-            if (manualSpells.length === 0) {
-                const { spellbook, ...rest } = updatedCharacter;
-                return {
-                    ...rest,
-                    spellbook: spellbook?.esotericPolymath ? undefined : spellbook,
-                };
-            }
-
-            // Keep only manual spells in the book
-            return {
-                ...updatedCharacter,
-                spellbook: {
-                    ...updatedCharacter.spellbook,
-                    esotericPolymath: {
-                        occultSpells: manualSpells,
-                        manualSpells: manualSpells,
-                        dailyPreparation: null,
-                    },
-                },
-            };
-        }
-        return character;
+/** Include grants, never the spell borrowed from the book itself. */
+export function repertoireBeforePreparation(character: Character, known = character.spellcasting?.knownSpells): string[] {
+    const ids = new Set(known);
+    if (getClassNameById(character.classId) === 'Bard') {
+        const muse = getBardMuseSpell(character);
+        if (muse) ids.add(muse);
+        for (const id of getDeepLoreSpellsForRepertoire(character)) ids.add(spellIdOf(id));
     }
-
-    // Get all known spells (the repertoire)
-    const knownSpells = character.spellcasting?.knownSpells || [];
-    const existingManualSpells = character.spellbook?.esotericPolymath?.manualSpells || [];
-
-    // Merge: all known spells + existing manual spells
-    const allSpells = [...new Set([...knownSpells, ...existingManualSpells])];
-
-    return {
-        ...character,
-        spellbook: {
-            ...character.spellbook,
-            esotericPolymath: {
-                occultSpells: allSpells,
-                manualSpells: existingManualSpells,
-                dailyPreparation: character.spellbook?.esotericPolymath?.dailyPreparation || null,
-            },
-        },
-    };
+    for (const spell of getFacelessTricksterSpells(character)) ids.add(spell.id);
+    for (const spell of getSacredPicks(character)) ids.add(spell.id);
+    return [...ids];
 }
 
-/**
- * Add a new spell to the Esoteric Polymath spellbook
- * This is called when the Bard learns a new spell via Occultism skill
- * Automatically adds the spell to the repertoire (unless it's a manual spell)
- */
-export function addSpellToEsotericPolymathBook(
-    character: Character,
-    spellId: string,
-    isManual: boolean = false
-): Character {
-    if (!hasEsotericPolymath(character)) {
-        return character;
-    }
-
-    const occultSpells = character.spellbook?.esotericPolymath?.occultSpells || [];
-    const manualSpells = character.spellbook?.esotericPolymath?.manualSpells || [];
-
-    // Don't add duplicates
-    if (occultSpells.includes(spellId)) {
-        return character;
-    }
-
-    let updatedCharacter: Character = {
-        ...character,
-        spellbook: {
-            ...character.spellbook,
-            esotericPolymath: {
-                ...character.spellbook!.esotericPolymath!,
-                occultSpells: [...occultSpells, spellId],
-                manualSpells: isManual ? [...manualSpells, spellId] : manualSpells,
-            },
-        },
-    };
-
-    // Automatically add to repertoire (unless it's a manual spell from scroll)
-    // Manual spells are added to repertoire separately by user choice
-    if (!isManual) {
-        const knownSpells = updatedCharacter.spellcasting?.knownSpells || [];
-        if (!knownSpells.includes(spellId)) {
-            updatedCharacter = {
-                ...updatedCharacter,
-                spellcasting: {
-                    ...updatedCharacter.spellcasting!,
-                    knownSpells: [...knownSpells, spellId],
-                },
-            };
-        }
-    }
-
-    return updatedCharacter;
-}
-
-/**
- * Remove a spell from the Esoteric Polymath spellbook
- * Note: Manual spells (from scrolls) should be removed manually via removeManualSpell
- * This function is for automatic cleanup when feat is removed
- */
-export function removeSpellFromEsotericPolymathBook(
-    character: Character,
-    spellId: string
-): Character {
-    if (!character.spellbook?.esotericPolymath) {
-        return character;
-    }
-
-    const manualSpells = character.spellbook.esotericPolymath.manualSpells || [];
-
-    // Don't remove manual spells (they're protected)
-    if (manualSpells.includes(spellId)) {
-        return character;
-    }
-
-    const occultSpells = character.spellbook.esotericPolymath.occultSpells.filter(
-        id => id !== spellId
-    );
-
-    // If the removed spell was the daily preparation, clear it
-    const dailyPreparation =
-        character.spellbook.esotericPolymath.dailyPreparation === spellId
-            ? null
-            : character.spellbook.esotericPolymath.dailyPreparation;
-
-    let updatedCharacter: Character = {
-        ...character,
-        spellbook: {
-            ...character.spellbook,
-            esotericPolymath: {
-                occultSpells,
-                manualSpells,
-                dailyPreparation,
-            },
-        },
-    };
-
-    // Also remove from repertoire (if not there for other reasons)
-    const knownSpells = updatedCharacter.spellcasting?.knownSpells || [];
-    if (knownSpells.includes(spellId)) {
-        updatedCharacter = {
-            ...updatedCharacter,
-            spellcasting: {
-                ...updatedCharacter.spellcasting!,
-                knownSpells: knownSpells.filter(id => id !== spellId),
-            },
-        };
-    }
-
-    return updatedCharacter;
-}
-
-/**
- * Remove a manual spell (from scroll/campaign) from the spellbook
- * This is called when user manually removes a scroll-learned spell
- */
-export function removeManualSpellFromEsotericPolymathBook(
-    character: Character,
-    spellId: string
-): Character {
-    if (!character.spellbook?.esotericPolymath) {
-        return character;
-    }
-
-    const manualSpells = character.spellbook.esotericPolymath.manualSpells || [];
-    const occultSpells = character.spellbook.esotericPolymath.occultSpells;
-
-    // Remove from both manual spells and occult spells
-    const updatedManualSpells = manualSpells.filter(id => id !== spellId);
-    const updatedOccultSpells = occultSpells.filter(id => id !== spellId);
-
-    // If the removed spell was the daily preparation, clear it
-    const dailyPreparation =
-        character.spellbook.esotericPolymath.dailyPreparation === spellId
-            ? null
-            : character.spellbook.esotericPolymath.dailyPreparation;
-
-    let updatedCharacter: Character = {
-        ...character,
-        spellbook: {
-            ...character.spellbook,
-            esotericPolymath: {
-                occultSpells: updatedOccultSpells,
-                manualSpells: updatedManualSpells,
-                dailyPreparation,
-            },
-        },
-    };
-
-    // Also remove from repertoire
-    const knownSpells = updatedCharacter.spellcasting?.knownSpells || [];
-    if (knownSpells.includes(spellId)) {
-        updatedCharacter = {
-            ...updatedCharacter,
-            spellcasting: {
-                ...updatedCharacter.spellcasting!,
-                knownSpells: knownSpells.filter(id => id !== spellId),
-            },
-        };
-    }
-
-    return updatedCharacter;
-}
-
-/**
- * Check if a spell is a manual spell (from scroll/campaign)
- */
-export function isManualSpell(character: Character, spellId: string): boolean {
-    const manualSpells = character.spellbook?.esotericPolymath?.manualSpells || [];
-    return manualSpells.includes(spellId);
-}
-
-/**
- * Set the daily preparation spell for Esoteric Polymath
- * This is called during daily preparations
- *
- * For spontaneous casters, this automatically adds heightened versions
- * of the spell to the repertoire, since signature spells can be cast at any rank.
- */
-export function setEsotericPolymathDailyPreparation(
-    character: Character,
-    spellId: string | null
-): Character {
-    if (!hasEsotericPolymath(character)) {
-        return character;
-    }
-
-    // If setting to null, clear the daily preparation and remove heightened versions
-    if (spellId === null) {
-        const dailyPrep = character.spellbook?.esotericPolymath?.dailyPreparation;
-
-        // If there was a previous daily preparation, remove its heightened versions
-        let updatedCharacter: Character = {
-            ...character,
-            spellbook: {
-                ...character.spellbook,
-                esotericPolymath: {
-                    ...character.spellbook!.esotericPolymath!,
-                    dailyPreparation: null,
-                },
-            },
-        };
-
-        if (dailyPrep) {
-            updatedCharacter = removeEsotericPolymathHeightenedVersions(updatedCharacter, dailyPrep);
-        }
-
-        return updatedCharacter;
-    }
-
-    // Validate that the spell is in the spellbook
-    const occultSpells = character.spellbook?.esotericPolymath?.occultSpells || [];
-    if (!occultSpells.includes(spellId)) {
-        return character;
-    }
-
-    let updatedCharacter: Character = {
-        ...character,
-        spellbook: {
-            ...character.spellbook,
-            esotericPolymath: {
-                ...character.spellbook!.esotericPolymath!,
-                dailyPreparation: spellId,
-            },
-        },
-    };
-
-    // For spontaneous casters, add heightened versions of the spell
-    // This allows the spell to be cast at any available slot level
-    const spellcasting = updatedCharacter.spellcasting;
-    if (spellcasting && spellcasting.spellcastingType === 'spontaneous') {
-        const spell = getSpellById(spellId);
-
-        if (spell) {
-            // Remove any previous daily preparation's heightened versions
-            const oldDailyPrep = character.spellbook?.esotericPolymath?.dailyPreparation;
-            if (oldDailyPrep && oldDailyPrep !== spellId) {
-                updatedCharacter = removeEsotericPolymathHeightenedVersions(updatedCharacter, oldDailyPrep);
-            }
-
-            // Add heightened versions for all available slot levels above the spell's base rank
-            updatedCharacter = addEsotericPolymathHeightenedVersions(updatedCharacter, spellId, spell.rank);
-        }
-    }
-
-    return updatedCharacter;
-}
-
-/**
- * Add heightened versions of an Esoteric Polymath daily preparation spell
- * This allows the spell to be cast at any available slot level
- */
-function addEsotericPolymathHeightenedVersions(
-    character: Character,
-    spellId: string,
-    baseRank: number
-): Character {
-    const spellcasting = character.spellcasting;
-    if (!spellcasting) return character;
-
-    const spellSlots = spellcasting.spellSlots || {};
-    const characterLevel = character.level || 1;
-
-    // Find all slot levels above the spell's base rank
-    const availableLevels = Object.keys(spellSlots)
-        .map(Number)
-        .filter(level => level > baseRank && level <= characterLevel)
-        .sort((a, b) => a - b);
-
-    if (availableLevels.length === 0) {
-        return character;
-    }
-
-    // Add heightened versions for these levels
-    const newHeightenedSpells = availableLevels.map(level => ({
-        spellId,
-        heightenedLevel: level,
+/** Exclude item-only entries before restoring independent grants, including Deep Lore. */
+function bookRepertoire(character: Character): Set<string> {
+    character = bardView(character);
+    const sc = character.spellcasting;
+    const entry = bardDedicationEntry(character);
+    if (!entry && !mainBardCasting(character)) return new Set();
+    const items = new Set(entry ? [] : sc?.itemGrantedSpells?.map(spellIdOf));
+    const known = ((entry ?? sc)?.knownSpells ?? []).map(spellIdOf).filter(id => !items.has(id));
+    // The full caster's rank follows level even before the sheet has built its slots.
+    const max = entry || sc?.archetypeCasting ? getMaxSlotRank({ spellcasting: entry ?? sc }) : getAutoHeightenRank(character.level);
+    const repertoire = entry ? [...known, ...getFacelessTricksterSpells(character, entry).map(s => s.id)]
+        : repertoireBeforePreparation(character, known);
+    return new Set(repertoire.filter(id => {
+        const spell = getSpellByStoredId(id);
+        // Learned only at a higher rank: below that rank it is not in the repertoire yet.
+        return spell && learnedSpellRank(entry ?? sc ?? {}, spell) <= max;
     }));
+}
 
-    // Filter out any existing heightened versions for this spell
-    const existingHeightened = spellcasting.heightenedSpells || [];
-    const filteredHeightened = existingHeightened.filter(
-        h => h.spellId !== spellId || !h._esotericPolymath
-    );
-
+/** Old books mixed a snapshot of knownSpells with additions. Preserve marked scrolls
+ * even if subsequently learned, and any entries that exist only in the book. */
+function readBook(character: Character): Book {
+    const book = character.spellbook?.esotericPolymath;
+    if (book?.additionsOnly) return book;
+    const owner = bardView(character);
+    const casting = mainBardCasting(owner) ? owner.spellcasting : bardDedicationEntry(owner)
+        ?? owner.spellcasting?.dormantArchetypeEntries?.find(e => e.archetypeSlug === 'bard');
+    const known = new Set((casting?.knownSpells ?? []).map(spellIdOf));
+    const scrolls = (book?.manualSpells ?? []).map(spellIdOf);
+    // The old picker only offered occult spells, even with Impossible Polymath.
+    // Only non-occult matches prove the host's repertoire was copied. Scrolls are restored below.
+    if (casting && casting !== owner.spellcasting) {
+        for (const id of owner.spellcasting?.knownSpells ?? []) {
+            const spell = getSpellByStoredId(id);
+            if (spell && !spell.traditions.includes('occult') && !scrolls.includes(spell.id)) known.add(spell.id);
+        }
+    }
+    const additions = (book?.occultSpells ?? []).map(spellIdOf).filter(id => !known.has(id));
     return {
-        ...character,
-        spellcasting: {
-            ...spellcasting,
-            heightenedSpells: [
-                ...filteredHeightened,
-                ...newHeightenedSpells.map(h => ({ ...h, _esotericPolymath: true })),
-            ],
-        },
+        additionsOnly: true,
+        occultSpells: [...new Set([...additions, ...scrolls])],
+        manualSpells: scrolls,
+        dailyPreparation: book?.dailyPreparation ? spellIdOf(book.dailyPreparation) : null,
     };
 }
 
-/**
- * Remove heightened versions that were added by Esoteric Polymath
- */
-function removeEsotericPolymathHeightenedVersions(
-    character: Character,
-    spellId: string
-): Character {
-    const spellcasting = character.spellcasting;
-    if (!spellcasting) return character;
-
-    const existingHeightened = spellcasting.heightenedSpells || [];
-    const filteredHeightened = existingHeightened.filter(
-        h => !(h.spellId === spellId && h._esotericPolymath)
-    );
-
-    return {
-        ...character,
-        spellcasting: {
-            ...spellcasting,
-            heightenedSpells: filteredHeightened,
-        },
-    };
+function withBook(character: Character, book: Book): Character {
+    return { ...character, spellbook: { ...character.spellbook, esotericPolymath: book } };
 }
 
-/**
- * Check if a spell is the current Esoteric Polymath daily preparation
- */
-export function isEsotericPolymathDailyPreparation(
-    character: Character,
-    spellId: string
-): boolean {
-    return character.spellbook?.esotericPolymath?.dailyPreparation === spellId;
+function inBook(character: Character, book: Book, id: string): boolean {
+    return book.occultSpells.includes(id) || bookRepertoire(character).has(id);
 }
 
-/**
- * Check if a spell can be cast as a signature spell due to Esoteric Polymath
- * (i.e., it's the daily preparation and is in the repertoire)
- */
-export function canCastAsSignatureFromEsotericPolymath(
-    character: Character,
-    spellId: string
-): boolean {
-    if (!hasEsotericPolymath(character)) {
-        return false;
-    }
-
-    const dailyPreparation = character.spellbook?.esotericPolymath?.dailyPreparation;
-    if (!dailyPreparation || dailyPreparation !== spellId) {
-        return false;
-    }
-
-    // Check if the spell is in the repertoire (known spells)
-    const knownSpells = character.spellcasting?.knownSpells || [];
-    return knownSpells.includes(spellId);
+export function addSpellToEsotericPolymathBook(character: Character, spellId: string, fromScroll = false): Character {
+    if (!hasEsotericPolymath(character)) return character;
+    const book = readBook(character);
+    const id = spellIdOf(spellId);
+    if (inBook(character, book, id)) return character;
+    return withBook(character, {
+        ...book,
+        occultSpells: [...book.occultSpells, id],
+        manualSpells: fromScroll ? [...(book.manualSpells ?? []), id] : book.manualSpells,
+    });
 }
 
-/**
- * Check if a spell can be cast as if it were in the repertoire
- * (i.e., it's the daily preparation and is NOT in the repertoire)
- */
-export function canCastAsInRepertoireFromEsotericPolymath(
-    character: Character,
-    spellId: string
-): boolean {
-    if (!hasEsotericPolymath(character)) {
-        return false;
-    }
-
-    const dailyPreparation = character.spellbook?.esotericPolymath?.dailyPreparation;
-    if (!dailyPreparation || dailyPreparation !== spellId) {
-        return false;
-    }
-
-    // Check if the spell is NOT in the repertoire
-    const knownSpells = character.spellcasting?.knownSpells || [];
-    return !knownSpells.includes(spellId);
+export function removeSpellFromEsotericPolymathBook(character: Character, spellId: string): Character {
+    const book = readBook(character);
+    const id = spellIdOf(spellId);
+    if (!book.occultSpells.includes(id) || bookRepertoire(character).has(id)) return character;
+    return withBook(character, {
+        ...book,
+        occultSpells: book.occultSpells.filter(s => s !== id),
+        manualSpells: book.manualSpells?.filter(s => s !== id),
+        dailyPreparation: book.dailyPreparation === id ? null : book.dailyPreparation,
+    });
 }
 
-/**
- * Get all available spells for the Esoteric Polymath daily preparation
- * Returns all spells in the spellbook with their details
- */
+export function setEsotericPolymathDailyPreparation(character: Character, spellId: string | null): Character {
+    if (!spellId && !character.spellbook?.esotericPolymath?.dailyPreparation) return character;
+    const book = readBook(character);
+    const id = spellId ? spellIdOf(spellId) : null;
+    if (id && !getEsotericPolymathAvailableSpells(character).some(s => s.spell.id === id)) return character;
+    return withBook(character, { ...book, dailyPreparation: id });
+}
+
+/** A level change suspends the effect. Only losing the feat or the last copy
+ * of the spell ends today's choice. Use the complete plan, including inactive feats. */
+export function reconcileEsotericPolymath(character: Character, sourcePlan: () => Character): Character {
+    const sc = character.spellcasting;
+    if (sc?.heightenedSpells?.some(h => h._esotericPolymath)) {
+        character = { ...character, spellcasting: { ...sc, heightenedSpells: sc.heightenedSpells.filter(h => !h._esotericPolymath) } };
+    }
+    const secondary = character.secondarySpellcasting;
+    if (secondary?.heightenedSpells?.some(h => h._esotericPolymath)) {
+        character = { ...character, secondarySpellcasting: { ...secondary, heightenedSpells: secondary.heightenedSpells.filter(h => !h._esotericPolymath) } };
+    }
+    const saved = character.spellbook?.esotericPolymath;
+    if (!saved) return character;
+    // The host recalculates both classes. Only the Bard's own block can supply choices.
+    const owner = bardView(character);
+    const book = readBook(owner);
+    const id = book.dailyPreparation;
+    if (id && (!hasEsotericPolymath(owner) || !inBook(owner, book, id))) {
+        // Check the whole plan only when the active repertoire lost the choice.
+        const plan = sourcePlan();
+        const bard = bardView(plan);
+        const planned = bard.spellcasting && {
+            ...bard, spellcasting: { ...bard.spellcasting, spellSlots: calculateSpellSlots(bard.classId, bard.level) },
+        };
+        // The plan raises the level, but dedication slots and parked entries are still those of today.
+        const sc = owner.spellcasting;
+        const dedication = sc?.archetypeCasting === 'Bard Archetype' ? sc : bardDedicationEntry(owner)
+            ?? sc?.dormantArchetypeEntries?.find(e => e.archetypeSlug === 'bard');
+        const suspended = dedication?.knownSpells.some(s => spellIdOf(s) === id) || plannedFacelessTricksterGrant(bard, id);
+        if (!planned || !hasEsotericPolymath(planned) || (!suspended && !inBook(planned, book, id))) {
+            return withBook(character, { ...book, dailyPreparation: null });
+        }
+    }
+    return book === saved ? character : withBook(character, book);
+}
+
+/** Only the casting entry that owns the book receives its daily spell. */
+export function polymathPreparation(character: Character, forSpellId?: string, entry?: ArchetypeSpellcastingEntry) {
+    const saved = character.spellbook?.esotericPolymath;
+    // Called for every row of every rank. Only resolve grants for the selected spell.
+    if (!saved?.dailyPreparation || (forSpellId && saved.additionsOnly && saved.dailyPreparation !== forSpellId)) return;
+    if (entry ? entry.archetypeSlug !== 'bard' || !bardDedicationEntry(character) : !mainBardCasting(character)) return;
+    if (bardView(character) !== character || !hasEsotericPolymath(character)) return;
+    const book = readBook(character);
+    const id = book.dailyPreparation;
+    if (!id || (forSpellId && forSpellId !== id)) return;
+    const isInRepertoire = bookRepertoire(character).has(id);
+    if (!isInRepertoire) {
+        // Suspend the loan in every reader without deleting today's choice from the book.
+        const spell = getSpellByStoredId(id);
+        if (!book.occultSpells.includes(id) || !spell || !polymathTraditionFilter(character)(spell)) return;
+    }
+    return { id, isInRepertoire, signature: isInRepertoire || hasUltimatePolymath(character) };
+}
+
+/** Global readers (forms and effects) also see the Bard's separate entry. */
+export function bardPreparation(character: Character) {
+    const owner = bardView(character);
+    return polymathPreparation(owner, undefined, bardDedicationEntry(owner));
+}
+
+export function getEffectiveRepertoire(character: Character, prep = polymathPreparation(character)): string[] {
+    // Exclude item-only spells before adding independent grants and the daily preparation.
+    const sc = character.spellcasting;
+    const known = repertoireBeforePreparation(character, sc?.knownSpells?.filter(id => !sc.itemGrantedSpells?.includes(id)));
+    return prep && !known.includes(prep.id) ? [...known, prep.id] : known;
+}
+
+export function archetypeRepertoire(character: Character | undefined, entry: ArchetypeSpellcastingEntry) {
+    const prep = character && polymathPreparation(character, undefined, entry);
+    const forms = character ? getFacelessTricksterSpells(character, entry).map(s => s.id) : [];
+    const known = entry.knownSpells ?? [];
+    const ids = forms.length ? [...new Set([...known.map(spellIdOf), ...forms])] : known;
+    return { prep, forms, ids: prep && !ids.includes(prep.id) ? [...ids, prep.id] : ids };
+}
+
+export function borrowedPolymathSpell(character: Character): string | undefined {
+    const prep = polymathPreparation(character);
+    return prep?.isInRepertoire ? undefined : prep?.id;
+}
+
+export function canCastAsSignatureFromEsotericPolymath(character: Character, spellId: string): boolean {
+    return !!polymathPreparation(character, spellId)?.signature;
+}
+
 export function getEsotericPolymathAvailableSpells(character: Character) {
-    if (!hasEsotericPolymath(character)) {
-        return [];
-    }
-
-    const occultSpells = character.spellbook?.esotericPolymath?.occultSpells || [];
-    const knownSpells = character.spellcasting?.knownSpells || [];
-
-    return occultSpells
-        .map(spellId => {
-            const spell = getSpellById(spellId);
-            if (!spell) return null;
-
-            const isInRepertoire = knownSpells.includes(spellId);
-            const isDailyPreparation =
-                character.spellbook?.esotericPolymath?.dailyPreparation === spellId;
-
-            return {
-                spell,
-                isInRepertoire,
-                isDailyPreparation,
-                effect: isInRepertoire
-                    ? 'esotericPolymath.inRepertoire'
-                    : 'esotericPolymath.notInRepertoire',
-            };
-        })
-        .filter((item): item is NonNullable<typeof item> => item !== null);
-}
-
-/**
- * Synchronize the Esoteric Polymath spellbook with the character's repertoire
- * Called when a spell is learned or forgotten
- */
-export function syncEsotericPolymathSpellbook(character: Character): Character {
-    if (!hasEsotericPolymath(character)) {
-        return character;
-    }
-
-    const knownSpells = character.spellcasting?.knownSpells || [];
-    const occultSpells = character.spellbook?.esotericPolymath?.occultSpells || [];
-
-    // Add all known spells to the spellbook (but don't remove spells that were manually added)
-    const updatedOccultSpells = [...new Set([...occultSpells, ...knownSpells])];
-
-    return {
-        ...character,
-        spellbook: {
-            ...character.spellbook,
-            esotericPolymath: {
-                ...character.spellbook!.esotericPolymath!,
-                occultSpells: updatedOccultSpells,
-            },
-        },
-    };
-}
-
-/**
- * Reset daily preparation (called during daily preparations)
- */
-export function resetEsotericPolymathDailyPreparation(character: Character): Character {
-    if (!hasEsotericPolymath(character)) {
-        return character;
-    }
-
-    return {
-        ...character,
-        spellbook: {
-            ...character.spellbook,
-            esotericPolymath: {
-                ...character.spellbook!.esotericPolymath!,
-                dailyPreparation: null,
-            },
-        },
-    };
-}
-
-/**
- * Get the effective signature spells including the Esoteric Polymath daily preparation
- */
-export function getEffectiveSignatureSpells(character: Character): string[] {
-    const baseSignatureSpells = character.spellcasting?.signatureSpells || [];
-
-    if (!hasEsotericPolymath(character)) {
-        return baseSignatureSpells;
-    }
-
-    const dailyPreparation = character.spellbook?.esotericPolymath?.dailyPreparation;
-    if (!dailyPreparation) {
-        return baseSignatureSpells;
-    }
-
-    // Only add the daily preparation if it's in the repertoire
-    const knownSpells = character.spellcasting?.knownSpells || [];
-    if (knownSpells.includes(dailyPreparation)) {
-        return [...baseSignatureSpells, dailyPreparation];
-    }
-
-    return baseSignatureSpells;
-}
-
-/**
- * Get the effective repertoire including the Esoteric Polymath daily preparation
- */
-export function getEffectiveRepertoire(character: Character): string[] {
-    const baseRepertoire = character.spellcasting?.knownSpells || [];
-
-    if (!hasEsotericPolymath(character)) {
-        return baseRepertoire;
-    }
-
-    const dailyPreparation = character.spellbook?.esotericPolymath?.dailyPreparation;
-    if (!dailyPreparation) {
-        return baseRepertoire;
-    }
-
-    // Only add the daily preparation if it's NOT in the repertoire
-    if (!baseRepertoire.includes(dailyPreparation)) {
-        return [...baseRepertoire, dailyPreparation];
-    }
-
-    return baseRepertoire;
+    if (!hasEsotericPolymath(character)) return [];
+    const book = readBook(character);
+    const repertoire = bookRepertoire(character);
+    const ultimate = hasUltimatePolymath(character);
+    const allowed = polymathTraditionFilter(character);
+    return [...new Set([...repertoire, ...book.occultSpells])].flatMap(id => {
+        const spell = getSpellByStoredId(id);
+        if (!spell) return [];
+        const isInRepertoire = repertoire.has(id);
+        if (!isInRepertoire && !allowed(spell)) return [];
+        return [{
+            spell, isInRepertoire, signature: isInRepertoire || ultimate,
+            isDailyPreparation: book.dailyPreparation === id,
+            removable: !isInRepertoire,
+            fromScroll: book.manualSpells?.includes(id),
+            effect: isInRepertoire || ultimate ? 'esotericPolymath.inRepertoire' : 'esotericPolymath.notInRepertoire',
+        }];
+    });
 }

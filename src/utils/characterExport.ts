@@ -4,9 +4,10 @@
 
 import { Character, migrateCharacter } from '../types';
 import { generateId } from './uuid';
+import { archiveGuard } from './archiveSession';
 import { getStorageSaveError, upsertCharacter, type SaveResult } from './characterStorage';
 import { buildShareLink } from './shareLink';
-import { absorbBundledCustomDefinitions, findMissingCustomReferences, withUsedCustomDefinitions } from './customPack';
+import { absorbBundledCustomDefinitions, findMissingCustomReferences, readBundledCharacter, withUsedCustomDefinitions } from './customPack';
 
 export { withUsedCustomDefinitions, absorbBundledCustomDefinitions, findMissingCustomReferences };
 
@@ -37,7 +38,7 @@ export function buildCharacterExportFilename(character: Pick<Character, 'name' |
  * Export character as JSON file
  */
 export function exportCharacterAsJSON(character: Character): void {
-    const dataStr = JSON.stringify(withUsedCustomDefinitions(character), null, 2);
+    const dataStr = JSON.stringify(withUsedCustomDefinitions({ ...character, pendingSale: undefined }), null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(dataBlob);
     const link = document.createElement('a');
@@ -62,18 +63,20 @@ export function isCharacterLike(value: unknown): boolean {
  * Applies ID migration to handle old character formats
  */
 export async function importCharacterFromJSON(file: File): Promise<Character> {
+    const current = archiveGuard();
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
+            if (!current()) { reject(new Error('Account changed')); return; }
             try {
                 const parsed: unknown = JSON.parse(e.target?.result as string);
                 if (!isCharacterLike(parsed)) {
                     reject(new Error('Not a valid character file'));
                     return;
                 }
-                const character = absorbBundledCustomDefinitions(parsed as unknown as { customPack?: unknown }) as unknown as Character;
+                const character = readBundledCharacter(parsed as object);
                 // Apply migration using the migrateCharacter utility
-                const migratedCharacter = migrateCharacter(character);
+                const migratedCharacter = migrateCharacter({ ...character, pendingSale: undefined });
                 resolve(migratedCharacter);
             } catch {
                 reject(new Error('Invalid JSON file'));
@@ -87,7 +90,7 @@ export async function importCharacterFromJSON(file: File): Promise<Character> {
 /** An imported character always becomes a NEW character (fresh id), never overwrites an existing one. */
 export function prepareImportedCharacter(imported: Character): Character {
     const now = new Date().toISOString();
-    return { ...imported, id: generateId(), createdAt: imported.createdAt || now, updatedAt: now } as Character;
+    return { ...imported, pendingSale: undefined, id: generateId(), createdAt: imported.createdAt || now, updatedAt: now } as Character;
 }
 
 /**
@@ -159,7 +162,9 @@ export function saveCharacterToStorage(character: Character): SaveResult {
  * (storage full or blocked) the character lives only in memory and is lost on reload, so callers must not report success.
  */
 export async function importCharacterFileAsNew(file: File): Promise<{ character: Character; missingCustom: string[]; saved: SaveResult }> {
+    const current = archiveGuard();
     const imported = await importCharacterFromJSON(file);
+    if (!current()) throw new Error('Account changed');
     const character = prepareImportedCharacter(imported);
     const saved = saveCharacterToStorage(character);
     return { character, missingCustom: findMissingCustomReferences(character), saved };

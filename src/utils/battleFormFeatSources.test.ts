@@ -71,7 +71,10 @@ describe('gruppo 1: talento con la sua forma nel catalogo', () => {
     it('Spirit Guide Form in uno slot d\'archetipo conta solo con Archetipo Gratuito acceso', () => {
         const inArchetypeSlot = (freeArchetype: boolean): Character => pc(14, 'spirit-guide-form', 14, {
             variantRules: { ...createEmptyCharacter().variantRules, freeArchetype },
-            feats: [{ featId: 'spirit-guide-form', level: 14, source: 'class', slotType: 'archetype' }],
+            feats: [
+                { featId: 'scion-of-domora-dedication', level: 4, source: 'class', slotType: 'class' }, // sempre attiva: decide solo il posto del talento
+                { featId: 'spirit-guide-form', level: 14, source: 'class', slotType: 'archetype' },
+            ],
         });
         expect(hasBattleFormTab(inArchetypeSlot(false))).toBe(false);
         expect(hasBattleFormTab(inArchetypeSlot(true))).toBe(true);
@@ -89,7 +92,7 @@ describe('gruppo 1: talento con la sua forma nel catalogo', () => {
 
 describe('gruppo 2: talento che dà gli effetti di un incantesimo di forma a un rango fisso', () => {
     // «You gain the effects of a 1st-rank pest form spell, but you must assume the battle form of a Tiny rat»
-    it('Rat Form: Forma di Parassita al 1° rango, non più l\'elenco di tutte le forme', () => {
+    it('Rat Form: Forma Minuscola al 1° rango, non più l\'elenco di tutte le forme', () => {
         for (const id of ['rat-form', 'SuEmijj909yxmYOO']) {
             const c = pc(9, id, 9);
             const options = families(c);
@@ -100,7 +103,7 @@ describe('gruppo 2: talento che dà gli effetti di un incantesimo di forma a un 
     });
 
     // «you gain the effect of a 1st-rank pest form» (Critter Shape, Crawling Form)
-    it.each([['critter-shape', 'F6C25qZ9UNYPw7pj'], ['crawling-form', 'eQl4yt4oZp8U0Sfr']])('%s: Forma di Parassita al 1° rango', (slug, id) => {
+    it.each([['critter-shape', 'F6C25qZ9UNYPw7pj'], ['crawling-form', 'eQl4yt4oZp8U0Sfr']])('%s: Forma Minuscola al 1° rango', (slug, id) => {
         for (const featId of [slug, id]) {
             const c = pc(1, featId, 1);
             expect(hasBattleFormTab(c), featId).toBe(true);
@@ -110,7 +113,7 @@ describe('gruppo 2: talento che dà gli effetti di un incantesimo di forma a un 
     });
 
     // «You gain the effects of a 4th-rank pest form, except you always transform into a bat»
-    it('Form of the Bat: Forma di Parassita al 4° rango', () => {
+    it('Form of the Bat: Forma Minuscola al 4° rango', () => {
         for (const id of ['form-of-the-bat', 'H965m1koFvY4FQkF']) {
             const c = pc(13, id, 13);
             expect(hasBattleFormTab(c), id).toBe(true);
@@ -120,7 +123,7 @@ describe('gruppo 2: talento che dà gli effetti di un incantesimo di forma a un 
     });
 
     // «You gain the effects of a 4th-rank pest form spell. At 14th level, … a 4th- or 5th-rank aerial form spell instead (bat form only)»
-    it('Bat Form: Parassita al 4°; dal 14° anche Forma Aerea, solo pipistrello, al 4° o 5°', () => {
+    it('Bat Form: Parassita al 4°; dal 14° anche Forma Volante, solo pipistrello, al 4° o 5°', () => {
         const l13 = pc(13, 'bat-form', 10);
         expect(families(l13).families.map(f => f.family)).toEqual(['Pest Form']);
         expect(ranksOf(l13, 'Pest Form')).toEqual([4]);
@@ -131,7 +134,7 @@ describe('gruppo 2: talento che dà gli effetti di un incantesimo di forma a un 
         expect(ranksOf(l14, 'Aerial Form', 'Bat')).toEqual([4, 5]);
     });
 
-    it('Bat Form con anche l\'incantesimo Forma Aerea: tutte le varianti, ma il talento vale solo per il pipistrello', () => {
+    it('Bat Form con anche l\'incantesimo Forma Volante: tutte le varianti, ma il talento vale solo per il pipistrello', () => {
         const c = pc(14, 'bat-form', 10, { spellcasting: { ...(createEmptyCharacter().spellcasting ?? {}), knownSpells: [AERIAL_FORM_SPELL] } as unknown as Character['spellcasting'] });
         const aerial = families(c).families.find(f => f.family === 'Aerial Form')!;
         expect(aerial.sources).toEqual(['spell', 'feat']);
@@ -160,7 +163,7 @@ describe('gruppo 2: talento che dà gli effetti di un incantesimo di forma a un 
         }
         const dino = pc(17, 'animal-shape', 17, { feats: [{ featId: 'animal-shape', level: 17, source: 'ancestry', choices: ['dinosaur-form'] }] });
         expect(families(dino).families.map(f => f.family)).toEqual(['Dinosaur Form']);
-        // con Critter Shape resta anche la Forma di Parassita al 4°
+        // con Critter Shape resta anche la Forma Minuscola al 4°
         const withCritter = pc(17, 'animal-shape', 17, { feats: [
             { featId: 'critter-shape', level: 1, source: 'ancestry' }, { featId: 'animal-shape', level: 17, source: 'ancestry', choices: ['aerial-form'] },
         ] });
@@ -169,7 +172,7 @@ describe('gruppo 2: talento che dà gli effetti di un incantesimo di forma a un 
     });
 
     // Animal Shape: «If you have the Critter Shape feat, you can choose to gain the effects of a 4th-rank pest form, can remain in critter shape indefinitely»
-    it('Critter Shape con Animal Shape: Forma di Parassita al 1° o al 4° rango', () => {
+    it('Critter Shape con Animal Shape: Forma Minuscola al 1° o al 4° rango', () => {
         const both = pc(17, 'critter-shape', 1, { feats: [{ featId: 'critter-shape', level: 1, source: 'ancestry' }, { featId: 'animal-shape', level: 17, source: 'ancestry' }] });
         expect(ranksOf(both, 'Pest Form')).toEqual([1, 4]);
         expect(ranksOf(pc(17, 'critter-shape', 1), 'Pest Form')).toEqual([1]);
@@ -251,7 +254,7 @@ describe('gruppo 2: talento che dà gli effetti di un incantesimo di forma a un 
         });
     });
 
-    it('con anche l\'incantesimo Forma di Parassita: due fonti, il talento al suo rango e l\'incantesimo ai suoi (lotto 2: la fonte resta salvata)', () => {
+    it('con anche l\'incantesimo Forma Minuscola: due fonti, il talento al suo rango e l\'incantesimo ai suoi (lotto 2: la fonte resta salvata)', () => {
         const c = pc(13, 'form-of-the-bat', 13);
         const pest = getBattleFormsByFamily('Pest Form')[0];
         expect(featFormSources(c, pest, 4)).toEqual(['Form of the Bat']);
@@ -262,7 +265,7 @@ describe('gruppo 2: talento che dà gli effetti di un incantesimo di forma a un 
         expect(activateBattleForm(c, { formId: pest.id, rank: 1, source: 'spell', grantedBy: 'Form of the Bat' }).battleForm!.grantedBy).toBeUndefined();
     });
 
-    it('con anche l\'incantesimo Forma di Parassita: due fonti, il talento al suo rango e l\'incantesimo ai suoi', () => {
+    it('con anche l\'incantesimo Forma Minuscola: due fonti, il talento al suo rango e l\'incantesimo ai suoi', () => {
         const c = pc(13, 'form-of-the-bat', 13, { spellcasting: { ...(createEmptyCharacter().spellcasting ?? {}), knownSpells: [PEST_FORM_SPELL] } as unknown as Character['spellcasting'] });
         const pest = families(c).families.find(f => f.family === 'Pest Form')!;
         expect(pest.sources).toEqual(['spell', 'feat']);
@@ -287,7 +290,7 @@ describe('lotto 2: Animal Rage (Furia Animale)', () => {
         expect(families(barbarian('bear')).families[0].forms.map(d => d.variant)).toEqual(['Bear']);
     });
 
-    it('un animale che Forma Animale non ha (ragno): tutte le varianti, sceglie il giocatore', () => {
+    it('un animale che Forma di Animale non ha (ragno): tutte le varianti, sceglie il giocatore', () => {
         expect(families(barbarian('spider')).families[0].forms.length).toBeGreaterThan(10);
     });
 
@@ -303,7 +306,7 @@ describe('lotto 2: Animal Rage (Furia Animale)', () => {
         expect(v.tempHp).toBeUndefined();
         expect(v.flags.ownStatistics).toBe(true);
         expect(v.flags.rageAbility).toBe(true);
-        expect(v.size).toBe('medium'); // Forma Animale al 3°: Media
+        expect(v.size).toBe('medium'); // Forma di Animale al 3°: Media
         expect(Object.keys(v.speeds).length).toBeGreaterThan(0);
         // la stessa forma dall'incantesimo resta com'era
         const spell = computeBattleFormView(c, { formId: def.id, rank: 3, source: 'spell' })!;
@@ -311,7 +314,7 @@ describe('lotto 2: Animal Rage (Furia Animale)', () => {
         expect(spell.flags.ownStatistics).toBe(false);
     });
 
-    it('attivazione: niente PF temporanei della forma, durata di Forma Animale; la fine della Furia chiude la forma e toglie i PF della Furia', () => {
+    it('attivazione: niente PF temporanei della forma, durata di Forma di Animale; la fine della Furia chiude la forma e toglie i PF della Furia', () => {
         const c = raging(barbarian('bear'));
         const rageTemp = c.hitPoints.temporary;
         expect(rageTemp).toBeGreaterThan(0);
@@ -444,7 +447,7 @@ describe('lotto 2: eredità kitsune con la volpe', () => {
     const heritage = (name: string) => getHeritages().find(h => h.name === name)!.id;
 
     // Dark Fields / Earthly Wilds Kitsune: «Your alternate form is a fox, which has the statistics of 1st-rank pest form»
-    it.each(['Dark Fields Kitsune', 'Earthly Wilds Kitsune'])('%s: linguetta con Forma di Parassita al 1°, senza scadenza', name => {
+    it.each(['Dark Fields Kitsune', 'Earthly Wilds Kitsune'])('%s: linguetta con Forma Minuscola al 1°, senza scadenza', name => {
         const c = { ...createEmptyCharacter(), level: 1, heritageId: heritage(name) } as Character;
         expect(hasBattleFormTab(c)).toBe(true);
         const options = families(c);

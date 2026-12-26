@@ -3,7 +3,11 @@
  * Pure functions; the state is Character.investigatorVials (vials spent since the last long rest).
  */
 import type { Character } from '../types/character';
-import { getAbilityModifier } from './pf2e-math';
+import { armorCheckPenaltyForSkill } from './armorPenalties';
+import { getEquippedArmorPenalties } from './inventorArmor';
+import { abilityImprovement, getAbilityModifier, rollModifiers } from './pf2e-math';
+import { calculateConditionPenalties, getEffectiveConditions, getSkillPenaltyParts } from './conditionModifiers';
+import { getCharacterAbpSkillPotency } from './sheetSkillDefinitions';
 import { getVersatileVialsCount, hasAlchemicalSciences } from './investigatorMethodology';
 import { getCraftingFormulaItems } from './alchemicalCraftingFormulas';
 import { addDailyItem } from './alchemistQuickAlchemy';
@@ -63,12 +67,31 @@ export function getInvestigatorFormulaAllowance(character: Character): number {
 /**
  * Athletic Strategist: when the Devise a Stratagem roll replaces the Athletics check (Disarm, Grapple,
  * Reposition, Shove, Trip) you use Intelligence instead of Strength. Returns the extra bonus over the
- * Athletics modifier already computed with Strength (0 when Strength is not lower).
+ * Athletics modifier already computed with Strength. Proficiency is unchanged.
  */
 export function getAthleticStrategistBonus(character: Character): number {
-    if (!hasEffectiveFeat(character, 'athletic-strategist')) return 0;
-    const diff = getAbilityModifier(character.abilityScores.int) - getAbilityModifier(character.abilityScores.str);
-    return Math.max(0, diff);
+    return athleticStrategistSubstitution(character)?.bonus ?? 0;
+}
+
+export function athleticStrategistSubstitution(character: Character) {
+    if (!hasEffectiveFeat(character, 'athletic-strategist')) return;
+    const penalties = calculateConditionPenalties(getEffectiveConditions(character));
+    const armor = getEquippedArmorPenalties(character);
+    const potency = getCharacterAbpSkillPotency(character).athletics ?? 0;
+    const contribution = (ability: 'str' | 'int') => {
+        // An ability-based effect has one copy per original skill. Count the source once on the new check.
+        const effects = new Map((character.buffs ?? []).filter(b => b.skillAbility === ability)
+            .map(b => [`${b.source}:${b.type}`, { ...b, selector: 'skill-athletics' as const }]));
+        const buffs = [...(character.buffs ?? []).filter(b => !b.skillAbility), ...effects.values()];
+        const { bonus, existing } = rollModifiers('skill-athletics', buffs, [],
+            ['skill-athletics', 'skill-*', 'skill-check'], getSkillPenaltyParts(ability, penalties), potency);
+        // The ordinary Athletics row already includes its armor penalty. Re-evaluate it for each ability.
+        const check = armorCheckPenaltyForSkill(ability, armor, 'athletics');
+        return { total: getAbilityModifier(character.abilityScores[ability]) + bonus + check, existing };
+    };
+    const str = contribution('str'), int = contribution('int');
+    const bonus = abilityImprovement(str, int);
+    if (bonus > 0) return { bonus, replacementSkillBonuses: int.existing };
 }
 
 /**

@@ -188,6 +188,8 @@ try {
     // ---- mobile
     if (ONLY !== 'desktop') {
       await page.setViewportSize({ width: 375, height: 812 });
+      // B556 misura lo scorrimento dei tabpanel della classica.
+      await page.evaluate(() => localStorage.setItem('pf2e-mobile-ui', 'attuale'));
       await page.evaluate(() => { window.__failSave = false; });
       await openSheet(page, id);
       if (!(await forceNotice(page))) { console.log(`!! avviso non comparso (${char} mobile)`); continue; }

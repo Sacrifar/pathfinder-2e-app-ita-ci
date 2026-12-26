@@ -1,6 +1,6 @@
 /**
- * Incantesimi spirituali sostenuti: carte della libreria, PF del Guardiano (50 al 5° grado, +20 ogni +2), righe promemoria in
- * iniziativa senza buff; la carta si chiude con lo scontro e con il riposo come le altre sostenute.
+ * Incantesimi spirituali mantenuti: carte della libreria, PF del Guardiano (50 al 5° grado, +20 ogni +2), righe promemoria in
+ * iniziativa senza buff; la carta si chiude con lo scontro e con il riposo come le altre mantenute.
  */
 import { describe, expect, it } from 'vitest';
 import { createEmptyCharacter, migrateCharacter, type ActiveEffect, type Character } from '../types/character';
@@ -15,7 +15,7 @@ const card = (name: string, patch: Partial<ActiveEffect> = {}): ActiveEffect => 
 const withCards = (...cards: ActiveEffect[]): Character => cards.reduce(activateLibraryEffect, { ...createEmptyCharacter(), name: 'Vera', level: 11 });
 
 describe('incantesimi spirituali', () => {
-    it('stanno nella libreria come sostenuti, con la fonte e il nome italiano', () => {
+    it('stanno nella libreria come mantenuti, con la fonte e il nome italiano', () => {
         for (const name of names) {
             expect(def(name), name).toBeDefined();
             expect(def(name).sustained).toBe(true);

@@ -16,7 +16,7 @@ export function PlanChoiceModal({ choice, character, onCharacterUpdate, onClose 
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
     // Free text with suggestions: the box shows (and the datalist offers) the option's label, a suggestion typed or picked
-    // by its label is stored as the option's value (Italian "Conoscenza (Guerra)" -> "Warfare Lore"); other text is kept as typed
+    // by its label is stored as the option's value (Italian "Sapienza (Guerra)" -> "Warfare Lore"); other text is kept as typed
     const [value, setValue] = useState(() => choice.text ? choice.options.find(o => o.value === choice.value)?.label ?? choice.value : choice.value);
     const resolveText = (text: string) => { const typed = text.trim().toLocaleLowerCase(); return choice.options.find(o => o.label.toLocaleLowerCase() === typed)?.value ?? text.trim(); };
     const [search, setSearch] = useState('');
@@ -79,6 +79,8 @@ export function PlanChoiceModal({ choice, character, onCharacterUpdate, onClose 
                 </div>
             </div>}
             <div className="modal-footer">
+                {choice.optional && choice.grantsFeat && choice.value && <button type="button" className="modal-btn modal-btn-secondary"
+                    onClick={() => { onCharacterUpdate(choice.select(character, '')); onClose(); }}>{t('feats.clear')}</button>}
                 <button type="button" className="modal-btn modal-btn-secondary" onClick={onClose}>{t('actions.cancel')}</button>
                 <button type="button" className="modal-btn modal-btn-primary" disabled={!canAccept} onClick={() => { onCharacterUpdate(choice.select(character, choice.text ? resolveText(value) : value.trim())); onClose(); }}>{t(descriptive ? 'choice.accept' : 'choice.confirm')}</button>
             </div>

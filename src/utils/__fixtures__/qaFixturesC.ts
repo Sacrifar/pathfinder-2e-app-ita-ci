@@ -53,7 +53,7 @@ export const QA_SPECS_C: QaSpec[] = [
     },
     {
         file: 'Q15-animista-forest-heart-L16', no: 15, name: 'Animista QA L16', cls: 'Animist', level: 16, classKey: 'wis', boosts: ['wis', 'dex', 'con', 'str'],
-        note: 'PG-15: Apparition\'s Enhancement (L4), Forest\'s Heart (L16) con Fasciature dei Colpi Potenti greater striking',
+        note: 'PG-15: Apparition\'s Enhancement (L4), Forest\'s Heart (L16) con Fasciature dei Colpi Possenti greater striking',
         feats: [{ feat: "Apparition's Enhancement" }, { feat: "Forest's Heart" }],
         items: [{ name: 'Handwraps of Mighty Blows', kind: 'gear', equip: true, runes: { potencyRune: 2, strikingRune: 'greaterStriking' } }],
         // apparizioni legate con la principale scelta: la Riserva e' quella vera (incantesimo del vaso)
@@ -70,7 +70,7 @@ export const QA_SPECS_C: QaSpec[] = [
     },
     {
         file: 'Q16-druido-forme-ordini-L12', no: 16, name: 'Druido QA L12', cls: 'Druid', level: 12, classKey: 'wis', boosts: ['wis', 'dex', 'con', 'str'], specialization: 'Untamed Order',
-        note: 'PG-16: ordine SELVATICO (Untamed Order: concede Untamed Form, quindi Insect Shape ha effetto), Fire Lung, Shore Step, Insect Shape, Order Explorer (talento), Leshy Familiar; 16-03…05: Animal Form (rango 2) e Insect Form (rango 3) PREPARATI, cosi\' la tab Forma elenca le famiglie «Animal Form» e «Insect Form» anche da incantesimo',
+        note: 'PG-16: ordine SELVATICO (Untamed Order: concede Untamed Form, quindi Insect Shape ha effetto), Fire Lung, Shore Step, Insect Shape, Order Explorer (talento), Leshy Familiar; 16-03…05: Animal Form (grado 2) e Insect Form (grado 3) PREPARATI, cosi\' la tab Forma elenca le famiglie «Animal Form» e «Insect Form» anche da incantesimo',
         feats: [{ feat: 'Fire Lung' }, { feat: 'Shore Step' }, { feat: 'Order Explorer' }, { feat: 'Insect Shape' }, { feat: 'Leshy Familiar' }],
         spells: { prepared: { 2: ['Animal Form'], 3: ['Insect Form'] } },
         effective: ['Fire Lung', 'Shore Step', 'Order Explorer', 'Insect Shape', 'Leshy Familiar'],
@@ -150,7 +150,7 @@ export const QA_SPECS_C: QaSpec[] = [
     {
         file: 'Q18-ranger-gittata-L8', no: 19, name: 'Ranger QA L8', cls: 'Ranger', level: 8, classKey: 'dex', boosts: ['dex', 'str', 'con', 'wis'], specialization: 'Precision',
         note: 'PG-18: arco, balestra, pistola, pugnale; Hunter\'s Aim, Far Shot; Double Prey preso a L12 (inattivo a L8); Gunslinger Dedication + Triangulate; Vantaggio del Cacciatore Precisione GIA\' scelto e Animal Companion (Ranger) con un Lupo giovane (18-10, 18-11, 18-14, 18-15, D-10)',
-        feats: [{ feat: "Hunter's Aim" }, { feat: 'Far Shot' }, { feat: 'Double Prey', level: 12 }, { feat: 'Gunslinger Dedication', slot: 'archetype', level: 2 }, { feat: 'Triangulate', slot: 'archetype', level: 4 }, { feat: 'Animal Companion (Ranger)' }],
+        feats: [{ feat: "Hunter's Aim" }, { feat: 'Far Shot' }, { feat: 'Double Prey', level: 12 }, { feat: 'Gunslinger Dedication', slot: 'archetype', level: 2 }, { feat: 'Triangulate', customSlot: true, slot: 'archetype', level: 4 }, { feat: 'Animal Companion (Ranger)' }],
         // il compagno come lo sceglie l'app (chooseCompanionType: tipo corrente, PF dai dati): un id vecchio verrebbe riscritto dal caricamento e il file non sarebbe assestato
         patch: c => chooseCompanionType(c, 'ranger', 'wolf'),
         freeArchetype: true,

@@ -6,6 +6,7 @@
 import { PetAbility, PetAttack, Speed, Pet, FamiliarData, AnimalCompanionData, CompanionSpecialization, EidolonData, EidolonAttribute, Proficiency } from '../types/character';
 import { generateId } from '../utils/uuid';
 import { formatDistance } from '../utils/formatDistance';
+import { getProficiencyBonusForRank } from '../utils/proficiencyBonus';
 import { getProgressionValue } from './classAbilityProgressions';
 import { skills as skillDefinitions } from './skills';
 import { getLoreNameIt } from './translations';
@@ -186,7 +187,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
                 name: 'Support Benefit: Tearing Tendons',
                 nameIt: 'Beneficio di Supporto: Tendini Lacerati',
                 description: 'Until the start of your next turn, your Strikes that damage a creature the wolf threatens give the target a -5 ft status penalty to its Speeds for 1 minute (-10 ft on a critical hit).',
-                descriptionIt: 'Fino all\'inizio del tuo prossimo turno, i tuoi Colpi che danneggiano una creatura minacciata dal lupo le infliggono una penalità di stato di -1,5 m alle Velocità per 1 minuto (-3 m con un colpo critico).',
+                descriptionIt: 'Fino all\'inizio del tuo prossimo turno, i tuoi Colpi che danneggiano una creatura minacciata dal lupo le infliggono una penalità di status di -1,5 m alle Velocità per 1 minuto (-3 m con un colpo critico).',
                 type: 'action',
                 actionCost: 1
             },
@@ -358,7 +359,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
                 name: 'Advanced Maneuver: Cat Pounce',
                 nameIt: 'Manovra Avanzata: Balzo del Gatto',
                 description: 'Flourish. The cat Strides and then Strikes. If it was undetected at the start of the Cat Pounce, it remains undetected until after the attack.',
-                descriptionIt: 'Sfoggio. Il gatto si Muove e poi Colpisce. Se era Non Individuato all\'inizio del Balzo del Gatto, resta Non Individuato fino a dopo l\'attacco.',
+                descriptionIt: 'Ostentazione. Il gatto Avanza e poi Colpisce. Se era Non Individuato all\'inizio del Balzo del Gatto, resta Non Individuato fino a dopo l\'attacco.',
                 type: 'action',
                 actionCost: 1
             }
@@ -421,7 +422,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
                 name: 'Advanced Maneuver: Gallop',
                 nameIt: 'Manovra Avanzata: Galoppo',
                 description: 'Move. The horse Strides twice with a +10 ft circumstance bonus to Speed.',
-                descriptionIt: 'Movimento. Il cavallo si Muove due volte con un bonus di circostanza di +3 m alla Velocità.',
+                descriptionIt: 'Movimento. Il cavallo Avanza due volte con un bonus di circostanza di +3 m alla Velocità.',
                 type: 'action',
                 actionCost: 2
             }
@@ -526,7 +527,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
                 'Fino all\'inizio del tuo prossimo turno, se colpisci e infliggi danni a una creatura nella portata del virgulto, la prima casella in cui la creatura si muove dopo aver subito quei danni è terreno difficile.'),
             advancedManeuver('arboreal-sapling', 'throw-rock', 'Throw Rock', 'Lancio di Roccia', 'reaction',
                 'The sapling Interacts to pick up a rock within reach or retrieve a stowed one, then throws it with a ranged Strike dealing a base of 1d6 bludgeoning damage, with a 30-foot range increment. The damage is 2d6 for a mature sapling and 3d6 for a specialized one.',
-                'Il virgulto Interagisce per raccogliere un sasso a portata o recuperarne uno riposto, poi lo scaglia con un Colpo a distanza che infligge base 1d6 danni contundenti, con incremento di gittata di 9 m. I danni sono 2d6 per un virgulto maturo e 3d6 per uno specializzato.'),
+                'Il virgulto Interagisce per raccogliere un sasso a portata o recuperarne uno riposto, poi lo scaglia con un Colpo a distanza che infligge base 1d6 danni contundenti, con incremento di gittata di 9 m. I danni sono 2d6 per un virgulto adulto e 3d6 per uno specializzato.'),
         ]
     },
     {
@@ -550,7 +551,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
                 'Fino all\'inizio del tuo prossimo turno, se colpisci e infliggi danni a una creatura minacciata dal tasso, il bersaglio non può usare Passo (a meno che possa Fare un Passo attraverso il terreno difficile) finché non si sposta dalla posizione attuale.'),
             advancedManeuver('badger', 'badger-rage', 'Badger Rage', 'Furia del Tasso', 1,
                 'Concentrate, emotion, mental. Requires that the badger is not fatigued or raging. It enters a rage lasting 1 minute, until no enemies are perceivable, or until it falls unconscious, and it can\'t stop voluntarily. While raging it deals 4 additional damage with jaws and 2 with claws, takes a -1 penalty to AC and can\'t use concentrate actions (it can still Seek). After the rage ends it can\'t use Badger Rage again for 1 minute.',
-                'Concentrazione, emozione, mentale. Richiede che il tasso non sia Affaticato né in furia. Entra in una furia che dura 1 minuto, finché non percepisce più nemici o finché perde i sensi, e non può smettere volontariamente. Durante la furia infligge 4 danni aggiuntivi con le fauci e 2 con gli artigli, subisce una penalità di -1 alla CA e non può usare azioni con il tratto concentrazione (può comunque Cercare). Terminata la furia, non può usare di nuovo Furia del Tasso per 1 minuto.'),
+                'Concentrazione, emozione, mentale. Richiede che il tasso non sia Affaticato né in furia. Entra in una furia che dura 1 minuto, finché non percepisce più nemici o finché perde i sensi, e non può smettere volontariamente. Durante la furia infligge 4 danni aggiuntivi con le fauci e 2 con gli artigli, subisce una penalità di -1 alla CA e non può usare azioni con il tratto concentrazione (può comunque Individuare). Terminata la furia, non può usare di nuovo Furia del Tasso per 1 minuto.'),
         ]
     },
     {
@@ -605,7 +606,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
                 'Fino all\'inizio del tuo prossimo turno, i tuoi Colpi che danneggiano una creatura nella portata del cinghiale infliggono anche 1d6 danni persistenti da sanguinamento (2d6 se il cinghiale è agile o selvaggio).'),
             advancedManeuver('boar', 'boar-charge', 'Boar Charge', 'Carica del Cinghiale', 2,
                 'The boar Strides twice in a straight line and then makes a tusk Strike. If it moved at least 20 feet, it gains a +2 circumstance bonus to the attack roll.',
-                'Il cinghiale si Muove due volte in linea retta e poi effettua un Colpo di zanna. Se si è mosso di almeno 6 m, ottiene un bonus di circostanza di +2 al tiro per colpire.'),
+                'Il cinghiale Avanza due volte in linea retta e poi effettua un Colpo di zanna. Se si è mosso di almeno 6 m, ottiene un bonus di circostanza di +2 al tiro per colpire.'),
         ]
     },
     {
@@ -635,7 +636,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
             supportBenefit('crocodile', 'Clamping Jaws', 'Fauci Serrate',
                 'Until the start of your next turn, if your Strike damages a creature in the crocodile\'s reach, the crocodile can latch onto it. While attached, it moves along with the target whenever the target moves, until the end of your next turn. It can latch onto only one creature this way and must release it to make a jaws Strike. If the target is smaller than the crocodile, it takes a -10-foot circumstance penalty to its Speeds and can\'t Fly while the crocodile is latched on.',
                 'Fino all\'inizio del tuo prossimo turno, se il tuo Colpo danneggia una creatura nella portata del coccodrillo, questo può aggrapparsi ad essa. Finché è attaccato, si muove con il bersaglio ogni volta che questo si muove, fino alla fine del tuo prossimo turno. Può aggrapparsi a una sola creatura in questo modo e deve rilasciarla per effettuare un Colpo di fauci. Se il bersaglio è più piccolo del coccodrillo, subisce una penalità di circostanza di -3 m alle Velocità e non può Volare finché il coccodrillo è aggrappato.'),
-            advancedManeuver('crocodile', 'death-roll', 'Death Roll', 'Avvitamento Mortale', 1,
+            advancedManeuver('crocodile', 'death-roll', 'Death Roll', 'Rotolata Mortale', 1,
                 'Requires that the crocodile has a creature grabbed. It rolls rapidly and makes a jaws Strike against the grabbed creature with a +2 circumstance bonus to the attack roll. If it hits, the creature is also knocked prone; if it misses, the crocodile releases the creature.',
                 'Richiede che il coccodrillo tenga una creatura Afferrata. Rotola rapidamente ed effettua un Colpo di fauci contro la creatura Afferrata con un bonus di circostanza di +2 al tiro per colpire. Se colpisce, la creatura è anche gettata Prona; se manca, il coccodrillo rilascia la creatura.'),
         ]
@@ -661,7 +662,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
                 'Fino all\'inizio del tuo prossimo turno, il rapace conta come se fosse nel suo spazio o in uno spazio libero a tua scelta entro 3 m per determinare se tu e il tuo compagno state fiancheggiando; puoi scegliere uno spazio diverso per ciascuno dei tuoi attacchi.'),
             advancedManeuver('dromaeosaur', 'darting-attack', 'Darting Attack', 'Attacco Guizzante', 1,
                 'Flourish. The raptor Steps up to 10 feet and then Strikes, or Strikes and then Steps up to 10 feet.',
-                'Sfoggio. Il rapace Fa un Passo fino a 3 m e poi Colpisce, oppure Colpisce e poi Fa un Passo fino a 3 m.'),
+                'Ostentazione. Il rapace Fa un Passo fino a 3 m e poi Colpisce, oppure Colpisce e poi Fa un Passo fino a 3 m.'),
         ]
     },
     {
@@ -740,15 +741,15 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
                 name: 'Special: Mount; Speaks Common and Fey',
                 nameIt: 'Speciale: Cavalcatura; parla Comune e Fatato',
                 description: 'Especially suited to carrying a rider: it ignores the usual restrictions on riding a companion (it can use its other Speeds and still Support you). The unicorn speaks and understands Common and Fey. It has the beast, fey and holy traits (uncommon).',
-                descriptionIt: 'È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti). L\'unicorno parla e comprende il Comune e il Fatato. Ha i tratti bestia, fata e sacro (non comune).',
+                descriptionIt: 'È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti). L\'unicorno parla e comprende il Comune e il Fatato. Ha i tratti bestia, fatato e sacro (non comune).',
                 type: 'passive'
             },
             supportBenefit('unicorn', '', '',
                 'Until the start of your next turn, the unicorn\'s horn sheds bright light in a 10-foot radius. Within that light, you and your Strikes gain the holy trait and the benefits of a ghost touch rune.',
-                'Fino all\'inizio del tuo turno successivo, il corno dell\'unicorno emana luce intensa in un raggio di 3 m. Entro quella luce, tu e i tuoi Colpi ottenete il tratto sacro e i benefici di una runa fantasma.'),
+                'Fino all\'inizio del tuo turno successivo, il corno dell\'unicorno emana luce intensa in un raggio di 3 m. Entro quella luce, tu e i tuoi Colpi ottenete il tratto sacro e i benefici di una runa tocco fantasma.'),
             advancedManeuver('unicorn', 'invigorating-nobility', 'Invigorating Nobility', 'Nobiltà Rinvigorente', 1,
                 'Healing, manipulate, primal, vitality. The unicorn touches its horn to an adjacent creature and restores 2d8 + your level Hit Points to it. If the target is prone, it can Stand as a free action. The creature is then immune to Invigorating Nobility for 10 minutes.',
-                'Guarigione, manipolare, primordiale, vitalità. L\'unicorno tocca con il corno una creatura adiacente e le restituisce 2d8 + il tuo livello Punti Ferita. Se il bersaglio è Prono, può Rialzarsi come azione gratuita. La creatura diventa poi immune a Nobiltà Rinvigorente per 10 minuti.'),
+                'Guarigione, maneggiare, primevo, vitalità. L\'unicorno tocca con il corno una creatura adiacente e le restituisce 2d8 + il tuo livello Punti Ferita. Se il bersaglio è Prono, può Rialzarsi come azione gratuita. La creatura diventa poi immune a Nobiltà Rinvigorente per 10 minuti.'),
         ]
     },
     {
@@ -832,7 +833,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
                 'Fino all\'inizio del tuo prossimo turno, ogni volta che colpisci una creatura nella portata dello squalo con un Colpo e infliggi danni taglienti o perforanti, la creatura subisce 1d8 danni taglienti dallo squalo (2d8 se lo squalo è agile o selvaggio).'),
             advancedManeuver('shark', 'shred', 'Shred', 'Dilaniare', 1,
                 'Requires that the shark hit with a jaws Strike on its most recent action this turn. The shark rips into the wound: the target of the Strike takes 1d8 slashing damage (2d8 for a mature shark, 3d8 for a specialized one).',
-                'Richiede che lo squalo abbia colpito con un Colpo di fauci nella sua azione più recente in questo turno. Lo squalo lacera la ferita: il bersaglio del Colpo subisce 1d8 danni taglienti (2d8 per uno squalo maturo, 3d8 per uno specializzato).'),
+                'Richiede che lo squalo abbia colpito con un Colpo di fauci nella sua azione più recente in questo turno. Lo squalo lacera la ferita: il bersaglio del Colpo subisce 1d8 danni taglienti (2d8 per uno squalo adulto, 3d8 per uno specializzato).'),
         ]
     },
     // Pathfinder #177: Burning Tundra (legacy, uncommon): megafauna companions of the Mammoth Lords
@@ -856,11 +857,11 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
             mountSpecial('elephant'),
             supportBenefit('elephant', '', '',
                 'Your elephant trumpets to menace your foes and ring their ears. Until the start of your next turn, a creature within your elephant\'s reach that you hit takes a -4 status penalty to Perception checks that rely only on hearing until the end of your elephant\'s next turn.',
-                'Il tuo elefante barrisce per minacciare i nemici e assordarli. Fino all\'inizio del tuo turno successivo, una creatura entro la portata dell\'elefante che colpisci subisce una penalità di stato di -4 alle prove di Percezione basate solo sull\'udito fino alla fine del turno successivo dell\'elefante.'
+                'Il tuo elefante barrisce per minacciare i nemici e assordarli. Fino all\'inizio del tuo turno successivo, una creatura entro la portata dell\'elefante che colpisci subisce una penalità di status di -4 alle prove di Percezione basate solo sull\'udito fino alla fine del turno successivo dell\'elefante.'
             ),
             advancedManeuver('elephant', 'grabbing-trunk', 'Grabbing Trunk', 'Proboscide Prensile', 2,
                 'The elephant attempts an Athletics check to Grapple a creature up to two sizes smaller than it with its trunk and carries it off. If the target is already grabbed or restrained, the elephant can move it to another space within its reach.',
-                'L\'elefante effettua una prova di Atletica per Afferrare con la proboscide una creatura fino a due taglie più piccola e la porta via. Se il bersaglio è già Afferrato o Trattenuto, l\'elefante può spostarlo in un altro spazio entro la sua portata.'
+                'L\'elefante effettua una prova di Atletica per Lottare con una creatura fino a due taglie più piccola usando la proboscide e la porta via. Se il bersaglio è già Afferrato o Trattenuto, l\'elefante può spostarlo in un altro spazio entro la sua portata.'
             ),
         ]
     },
@@ -886,7 +887,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
             ),
             advancedManeuver('rhinoceros', 'charge', 'Rhinoceros Charge', 'Carica del Rinoceronte', 2,
                 'The rhino Strides and makes a horn Strike at the end of its Stride. As long as the rhino moved at least 20 feet, the horn Strike deals 1d8 additional piercing damage, or 2d8 if your rhino is nimble or savage.',
-                'Il rinoceronte si Muove ed effettua un Colpo con il corno alla fine del movimento. Se si è mosso di almeno 6 m, il Colpo infligge 1d8 danni perforanti aggiuntivi, o 2d8 se il rinoceronte è agile o selvaggio.'
+                'Il rinoceronte Avanza ed effettua un Colpo con il corno alla fine del movimento. Se si è mosso di almeno 6 m, il Colpo infligge 1d8 danni perforanti aggiuntivi, o 2d8 se il rinoceronte è agile o selvaggio.'
             ),
         ]
     },
@@ -914,7 +915,7 @@ export const animalCompanionTemplates: AnimalCompanionTemplate[] = [
             ),
             advancedManeuver('triceratops', 'lumbering-knockdown', 'Lumbering Knockdown', 'Atterramento Possente', 2,
                 'The triceratops Strides up to 10 feet and then makes a horn Strike. On a success, the target is knocked prone.',
-                'Il triceratopo si Muove fino a 3 m e poi effettua un Colpo con il corno. Se ha successo, il bersaglio cade Prono.'
+                'Il triceratopo Avanza fino a 3 m e poi effettua un Colpo con il corno. Se ha successo, il bersaglio cade Prono.'
             ),
         ]
     },
@@ -978,7 +979,7 @@ const APOCALYPSE_MOUNT: PetAbility = {
     name: 'Apocalypse Mount',
     nameIt: 'Cavalcatura Apocalittica',
     description: 'During an encounter, even if you don\'t Command an Animal, it can still use 1 action on your turn to Stride or Strike.',
-    descriptionIt: 'Durante un incontro, anche se non usi Comandare un Animale, può comunque usare 1 azione nel tuo turno per Muoversi o Colpire.',
+    descriptionIt: 'Durante un incontro, anche se non usi Comandare Animali, può comunque usare 1 azione nel tuo turno per Avanzare o Colpire.',
     type: 'passive'
 };
 
@@ -1054,15 +1055,8 @@ export interface PetCombat {
     weightyEligible?: number[];
 }
 
-const RANK_BONUS: Record<Proficiency, number> = { untrained: 0, trained: 2, expert: 4, master: 6, legendary: 8 };
-
-/** Proficiency bonus: rank bonus + level (0 when untrained) */
-function petProficiencyBonus(rank: Proficiency, level: number): number {
-    return rank === 'untrained' ? 0 : RANK_BONUS[rank] + level;
-}
-
-function petCheck(rank: Proficiency, attribute: number, level: number, bonus = 0): PetCheck {
-    return { rank, modifier: attribute + petProficiencyBonus(rank, level) + bonus };
+function petCheck(rank: Proficiency, attribute: number, level: number, withoutLevel: boolean | undefined, bonus = 0): PetCheck {
+    return { rank, modifier: attribute + getProficiencyBonusForRank(rank, level, withoutLevel) + bonus };
 }
 
 const SIZE_ORDER: PetSize[] = ['tiny', 'small', 'medium', 'large', 'huge'];
@@ -1162,6 +1156,7 @@ function getCompanionStageRules(stage: AnimalCompanionStage | undefined): Compan
 // ============ Companion Specializations ============
 
 export interface CompanionSpecializationOptions {
+    proficiencyWithoutLevel?: boolean;
     specializations?: CompanionSpecialization[];
     // First specialization's general benefits without a chosen specialization (Ranger/Druid companions)
     specialized?: boolean;
@@ -1228,7 +1223,7 @@ export const COMPANION_SPECIALIZATIONS: Record<CompanionSpecialization, Companio
         ability: {
             id: 'ac-spec-bully', name: 'Bully', nameIt: 'Prepotente', type: 'passive',
             description: 'Your companion terrorizes foes with dominance displays and pushes them around the battlefield. Athletics and Intimidation expert (master if already expert from its type), Strength +1, Charisma +3.',
-            descriptionIt: 'Il tuo compagno terrorizza i nemici con dimostrazioni di dominio e li spinge in giro per il campo di battaglia. Atletica e Intimidire esperto (maestro se già esperto per il suo tipo), Forza +1, Carisma +3.'
+            descriptionIt: 'Il tuo compagno terrorizza i nemici con dimostrazioni di dominio e li spinge in giro per il campo di battaglia. Atletica e Intimidazione esperto (maestro se già esperto per il suo tipo), Forza +1, Carisma +3.'
         }
     },
     daredevil: {
@@ -1238,7 +1233,7 @@ export const COMPANION_SPECIALIZATIONS: Record<CompanionSpecialization, Companio
         ability: {
             id: 'ac-spec-daredevil', name: 'Daredevil', nameIt: 'Temerario', type: 'passive',
             description: 'It gains deny advantage: it isn\'t off-guard to hidden, undetected or flanking creatures of your level or lower. Acrobatics master, Dexterity +1, unarmored defense expert.',
-            descriptionIt: 'Ottiene Negare il Vantaggio: non è Impreparato nei confronti di creature Nascoste, Non Individuate o che lo fiancheggiano di livello pari o inferiore al tuo. Acrobazia maestro, Destrezza +1, difesa senza armatura esperto.'
+            descriptionIt: 'Ottiene Negare Vantaggio: non è Impreparato nei confronti di creature Nascoste, Non Individuate o che lo fiancheggiano di livello pari o inferiore al tuo. Acrobazia maestro, Destrezza +1, difesa senza armatura esperto.'
         }
     },
     racer: {
@@ -1247,7 +1242,7 @@ export const COMPANION_SPECIALIZATIONS: Record<CompanionSpecialization, Companio
         ability: {
             id: 'ac-spec-racer', name: 'Racer', nameIt: 'Corridore', type: 'passive',
             description: 'It gains a +10-foot status bonus to its Speed, swim Speed or fly Speed (your choice). Fortitude legendary, Constitution +1.',
-            descriptionIt: 'Ottiene un bonus di stato di +3 m alla Velocità, alla Velocità di nuoto o di volo (a tua scelta). Tempra leggendario, Costituzione +1.'
+            descriptionIt: 'Ottiene un bonus di status di +3 m alla Velocità, alla Velocità di nuoto o di volo (a tua scelta). Tempra leggendario, Costituzione +1.'
         }
     },
     tracker: {
@@ -1276,7 +1271,7 @@ export const COMPANION_SPECIALIZATIONS: Record<CompanionSpecialization, Companio
         ability: {
             id: 'ac-spec-peerless-mascot', name: 'Peerless Mascot', nameIt: 'Mascotte Impareggiabile', type: 'passive',
             description: 'It gains a 30-foot aura that grants the same benefits as your banner, acting as a second banner; with your banner affixed to it, a single 60-foot aura (100 feet with Glorious Banner). It gains the beast trait and can speak one language you also speak. Intelligence +2, Wisdom +1, Warfare Lore expert, +20 max HP (25 at 18th level, 30 at 20th), climb and swim Speeds equal to its land Speed (all equal to its highest Speed if one was greater).',
-            descriptionIt: 'Ottiene un\'aura di 9 m che conferisce gli stessi benefici del tuo stendardo, come un secondo stendardo; con il tuo stendardo fissato su di esso, un\'unica aura di 18 m (30 m con Stendardo Glorioso). Ottiene il tratto bestia e può parlare una lingua che parli anche tu. Intelligenza +2, Saggezza +1, Conoscenza (Guerra) esperto, +20 PF massimi (25 al 18° livello, 30 al 20°), Velocità di scalata e di nuoto pari alla Velocità sul terreno (tutte pari alla Velocità più alta se una era superiore).'
+            descriptionIt: 'Ottiene un\'aura di 9 m che conferisce gli stessi benefici del tuo stendardo, come un secondo stendardo; con il tuo stendardo fissato su di esso, un\'unica aura di 18 m (30 m con Stendardo Glorioso). Ottiene il tratto bestia e può parlare una lingua che parli anche tu. Intelligenza +2, Saggezza +1, Sapienza (Guerra) esperto, +20 PF massimi (25 al 18° livello, 30 al 20°), Velocità di scalata e di nuoto pari alla Velocità sul terreno (tutte pari alla Velocità più alta se una era superiore).'
         }
     },
     // Rivethun Involutionist, Specialized Spirit Companion (14): no attribute change of its own
@@ -1285,7 +1280,7 @@ export const COMPANION_SPECIALIZATIONS: Record<CompanionSpecialization, Companio
         ability: {
             id: 'ac-spec-spirit-blessed', name: 'Spirit-blessed', nameIt: 'Benedetto dagli Spiriti', type: 'passive',
             description: 'It can harm wayward spirits, ghosts and other incorporeal creatures as easily as creatures of flesh and bone: all its Strikes gain the effects of the ghost touch property rune.',
-            descriptionIt: 'Può ferire spiriti inquieti, fantasmi e altre creature incorporee con la stessa facilità di creature in carne e ossa: tutti i suoi Colpi ottengono gli effetti della runa di proprietà tocco spettrale.'
+            descriptionIt: 'Può ferire spiriti inquieti, fantasmi e altre creature incorporee con la stessa facilità di creature in carne e ossa: tutti i suoi Colpi ottengono gli effetti della runa di proprietà tocco fantasma.'
         }
     },
     // Champion, Auspicious Mount (16)
@@ -1296,7 +1291,7 @@ export const COMPANION_SPECIALIZATIONS: Record<CompanionSpecialization, Companio
         ability: {
             id: 'ac-spec-auspice', name: 'Auspice', nameIt: 'Auspicio', type: 'passive',
             description: 'It gains the celestial, fiend or monitor trait matching your deity\'s servitors (and holy if celestial, unholy if fiend) and can speak their language. Intelligence +2, Wisdom +1, Religion expert, +20 max HP (25 at 18th level, 30 at 20th; 5 more and weakness 5 to unholy if celestial, to holy if fiend), wings with a fly Speed equal to its land Speed.',
-            descriptionIt: 'Ottiene il tratto celestiale, immondo o monitor dei servitori della tua divinità (e sacro se celestiale, empio se immondo) e può parlare la loro lingua. Intelligenza +2, Saggezza +1, Religione esperto, +20 PF massimi (25 al 18° livello, 30 al 20°; 5 in più e debolezza 5 all\'empio se celestiale, al sacro se immondo), ali con Velocità di volo pari alla Velocità sul terreno.'
+            descriptionIt: 'Ottiene il tratto celestiale, nefando o osservatore dei servitori della tua divinità (e sacro se celestiale, sacrilego se nefando) e può parlare la loro lingua. Intelligenza +2, Saggezza +1, Religione esperto, +20 PF massimi (25 al 18° livello, 30 al 20°; 5 in più e debolezza 5 al sacrilego se celestiale, al sacro se nefando), ali con Velocità di volo pari alla Velocità sul terreno.'
         }
     },
 };
@@ -1364,7 +1359,7 @@ export const MESMERIZING_PERFORMANCE: PetAbility = {
     name: 'Mesmerizing Performance',
     nameIt: 'Esibizione Ipnotica',
     description: 'Requirements: the companion\'s last action was a successful Performance check to Perform. It maintains its performance to captivate a single target within 30 feet that witnessed it; the target attempts a Will save.\nSuccess: unaffected and temporarily immune for 1 hour.\nFailure: fascinated by the companion for its next action, then temporarily immune for 1 hour.\nCritical failure: fascinated for 1 round and can\'t use reactions while fascinated.',
-    descriptionIt: 'Requisiti: l\'ultima azione del compagno è stata una prova di Intrattenere riuscita per Esibirsi. Prosegue l\'esibizione per affascinare un singolo bersaglio entro 9 m che l\'ha vista; il bersaglio effettua un tiro salvezza su Volontà.\nSuccesso: non subisce effetti ed è temporaneamente immune per 1 ora.\nFallimento: è Affascinato dal compagno per la sua azione successiva, poi temporaneamente immune per 1 ora.\nFallimento critico: è Affascinato per 1 round e non può usare reazioni finché resta Affascinato.',
+    descriptionIt: 'Requisiti: l\'ultima azione del compagno è stata una prova di Esibizione riuscita per Esibirsi. Prosegue l\'esibizione per affascinare un singolo bersaglio entro 9 m che l\'ha vista; il bersaglio effettua un tiro salvezza su Volontà.\nSuccesso: non subisce effetti ed è temporaneamente immune per 1 ora.\nFallimento: è Affascinato dal compagno per la sua azione successiva, poi temporaneamente immune per 1 ora.\nFallimento critico: è Affascinato per 1 round e non può usare reazioni finché resta Affascinato.',
     type: 'action',
     actionCost: 1
 };
@@ -1462,6 +1457,7 @@ export function computeAnimalCompanionCombat(
 ): PetCombat & { maxHP: number; attributes: PetAttributes } {
     const companionLevel = Math.max(1, level);
     const fixed = template.fixedRanks;  // Custom "other companion": ranks fixed by its definition, no stage progression
+    const withoutLevel = options?.proficiencyWithoutLevel;
     if (fixed) { stage = 'young'; options = { ...options, specializations: [], specialized: false }; }
     const rules = getCompanionStageRules(stage);
     const attributes = getAnimalCompanionAttributes(template, stage, options);
@@ -1477,7 +1473,7 @@ export function computeAnimalCompanionCombat(
     const fortitudeRank = fixed?.fortitude ?? specializationRules.find(r => r.fortitude)?.fortitude ?? rank;
     const defenseRank = fixed?.unarmored ?? specializationRules.find(r => r.unarmoredDefense)?.unarmoredDefense ?? 'trained';
     const attackRank: Proficiency = fixed?.unarmed ?? (specialized ? 'expert' : 'trained');
-    const attackBonus = options?.strikeProficiencyBonus ?? petProficiencyBonus(attackRank, companionLevel);
+    const attackBonus = options?.strikeProficiencyBonus ?? getProficiencyBonusForRank(attackRank, companionLevel, withoutLevel);
     const damageDice = specialized ? 3 : rules.damageDice;
     const extraDamage = specialized ? rules.extraDamage * 2 : rules.extraDamage;
 
@@ -1514,12 +1510,12 @@ export function computeAnimalCompanionCombat(
         stage,
         size,
         maxHP: getAnimalCompanionMaxHP(template, companionLevel, stage, options),
-        armorClass: 10 + attributes.dex + petProficiencyBonus(defenseRank, companionLevel),
-        perception: petCheck(fixed?.perception ?? rank, attributes.wis, companionLevel),
+        armorClass: 10 + attributes.dex + getProficiencyBonusForRank(defenseRank, companionLevel, withoutLevel),
+        perception: petCheck(fixed?.perception ?? rank, attributes.wis, companionLevel, withoutLevel),
         saves: {
-            fortitude: petCheck(fortitudeRank, attributes.con, companionLevel),
-            reflex: petCheck(fixed?.reflex ?? rank, attributes.dex, companionLevel),
-            will: petCheck(fixed?.will ?? rank, attributes.wis, companionLevel),
+            fortitude: petCheck(fortitudeRank, attributes.con, companionLevel, withoutLevel),
+            reflex: petCheck(fixed?.reflex ?? rank, attributes.dex, companionLevel, withoutLevel),
+            will: petCheck(fixed?.will ?? rank, attributes.wis, companionLevel, withoutLevel),
         },
         attacks: [
             ...template.attacks.map(attack =>
@@ -1535,9 +1531,9 @@ export function computeAnimalCompanionCombat(
             .map(([id, rank]) => {
                 const definition = skillDefinitions.find(skill => skill.id === id);
                 const ability = definition?.ability ?? (id.endsWith('-lore') ? 'int' : 'str');
-                // Lore skills: 'warfare-lore' -> "Warfare Lore" / "Conoscenza (Guerra)"
+                // Lore skills: 'warfare-lore' -> "Warfare Lore" / "Sapienza (Guerra)"
                 const name = definition?.name ?? id.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
-                const check = petCheck(rank, attributes[ability], companionLevel);
+                const check = petCheck(rank, attributes[ability], companionLevel, withoutLevel);
                 const maneuvering = id === 'acrobatics' && nightTerrorManeuver && !!options?.maneuveringInFlight;
                 return {
                     id: id as CompanionSkill,
@@ -1608,6 +1604,7 @@ export interface EidolonFeatEffects {
 }
 
 export interface EidolonOptions {
+    proficiencyWithoutLevel?: boolean;
     keyAttribute?: EidolonKeyAttribute;
     transcendenceBoost?: EidolonAttribute;
     primaryDamageType?: string;
@@ -1698,6 +1695,7 @@ export function computeEidolonCombat(
     options: EidolonOptions = {}
 ): PetCombat {
     const eidolonLevel = Math.max(1, level);
+    const withoutLevel = options.proficiencyWithoutLevel;
     const effects = options.effects ?? {};
     const rankAt = (progressionId: string): Proficiency =>
         getProgressionValue<Proficiency>(progressionId, eidolonLevel) ?? 'trained';
@@ -1707,7 +1705,7 @@ export function computeEidolonCombat(
         'eidolon-weapon-specialization', eidolonLevel
     )?.[attackRank] ?? 0;
     const attributes = getEidolonAttributes(template, eidolonLevel, boosts, options);
-    const attackBonus = petProficiencyBonus(attackRank, eidolonLevel);
+    const attackBonus = getProficiencyBonusForRank(attackRank, eidolonLevel, withoutLevel);
     const defense = getEidolonDefenseArray(options.keyAttribute, template);
     const saveBonus = effects.saveBonus ?? 0;
 
@@ -1778,12 +1776,12 @@ export function computeEidolonCombat(
         shrinkSizes,
         weightyEligible: effects.weightyImpact ? weightyEligible : [],
         armorClass: 10 + Math.min(attributes.dex, defense.dexCap) + defense.acBonus
-            + petProficiencyBonus(own?.defense ?? rankAt('eidolon-unarmored-defense'), eidolonLevel) + (effects.acBonus ?? 0),
-        perception: petCheck(own?.perception ?? rankAt('eidolon-perception'), attributes.wis, eidolonLevel, effects.perceptionBonus ?? 0),
+            + getProficiencyBonusForRank(own?.defense ?? rankAt('eidolon-unarmored-defense'), eidolonLevel, withoutLevel) + (effects.acBonus ?? 0),
+        perception: petCheck(own?.perception ?? rankAt('eidolon-perception'), attributes.wis, eidolonLevel, withoutLevel, effects.perceptionBonus ?? 0),
         saves: {
-            fortitude: petCheck(own?.fortitude ?? rankAt('eidolon-fortitude'), attributes.con, eidolonLevel, saveBonus),
-            reflex: petCheck(own?.reflex ?? rankAt('eidolon-reflex'), attributes.dex, eidolonLevel, saveBonus),
-            will: petCheck(own?.will ?? rankAt('eidolon-will'), attributes.wis, eidolonLevel, saveBonus),
+            fortitude: petCheck(own?.fortitude ?? rankAt('eidolon-fortitude'), attributes.con, eidolonLevel, withoutLevel, saveBonus),
+            reflex: petCheck(own?.reflex ?? rankAt('eidolon-reflex'), attributes.dex, eidolonLevel, withoutLevel, saveBonus),
+            will: petCheck(own?.will ?? rankAt('eidolon-will'), attributes.wis, eidolonLevel, withoutLevel, saveBonus),
         },
         attacks,
         speed,
@@ -1802,9 +1800,10 @@ export function computeEidolonCombat(
 export function calculateAnimalCompanionStats(
     template: AnimalCompanionTemplate,
     masterLevel: number,
-    stage: AnimalCompanionStage = 'young'  // Companions start as young
+    stage: AnimalCompanionStage = 'young',  // Companions start as young
+    proficiencyWithoutLevel?: boolean
 ): Omit<AnimalCompanionData, 'companionType'> {
-    const combat = computeAnimalCompanionCombat(template, masterLevel, stage);
+    const combat = computeAnimalCompanionCombat(template, masterLevel, stage, undefined, { proficiencyWithoutLevel });
 
     return {
         size: combat.size,
@@ -1831,9 +1830,10 @@ export function calculateAnimalCompanionStats(
 export function calculateEidolonStats(
     template: EidolonTemplate,
     summonerLevel: number,
-    keyAttribute: EidolonKeyAttribute = 'str'
+    keyAttribute: EidolonKeyAttribute = 'str',
+    proficiencyWithoutLevel?: boolean
 ): Omit<EidolonData, 'type'> {
-    const combat = computeEidolonCombat(template, summonerLevel, {}, { keyAttribute });
+    const combat = computeEidolonCombat(template, summonerLevel, {}, { keyAttribute, proficiencyWithoutLevel });
 
     return {
         size: template.size,
@@ -1890,14 +1890,15 @@ export function createFamiliar(name: string, selectedAbilities: string[] = [], c
 export function createAnimalCompanion(
     name: string,
     templateId: string,
-    masterLevel: number
+    masterLevel: number,
+    proficiencyWithoutLevel?: boolean
 ): Pet {
     const template = getAnimalCompanionById(templateId);
     if (!template) {
         throw new Error(`Animal companion template "${templateId}" not found`);
     }
 
-    const stats = calculateAnimalCompanionStats(template, masterLevel);
+    const stats = calculateAnimalCompanionStats(template, masterLevel, 'young', proficiencyWithoutLevel);
 
     return {
         id: generateId(),
@@ -1917,14 +1918,15 @@ export function createEidolon(
     name: string,
     templateId: string,
     summonerLevel: number,
-    keyAttribute: EidolonKeyAttribute = 'str'
+    keyAttribute: EidolonKeyAttribute = 'str',
+    proficiencyWithoutLevel?: boolean
 ): Pet {
     const template = getEidolonById(templateId);
     if (!template) {
         throw new Error(`Eidolon template "${templateId}" not found`);
     }
 
-    const stats = calculateEidolonStats(template, summonerLevel, keyAttribute);
+    const stats = calculateEidolonStats(template, summonerLevel, keyAttribute, proficiencyWithoutLevel);
 
     return {
         id: generateId(),

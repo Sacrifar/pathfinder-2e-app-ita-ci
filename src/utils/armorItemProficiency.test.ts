@@ -34,11 +34,14 @@ function sheet(cls: string, level: number, armorName: string, feats: CharacterFe
     } as Character);
 }
 
-/** Takes Armiger's Protection the way the feat picker does, with the armor choice `pick` */
+/** The Dedication Armiger's Protection requires: without it the feat has no effect */
+const hellknight = (): CharacterFeat => ({ featId: featByName('Hellknight Dedication').id, level: 2, source: 'class', slotType: 'class' });
+
+/** Takes Armiger's Protection (after its Dedication) the way the feat picker does, with the armor choice `pick` */
 function withArmiger(c: Character, pick: 'hellknight-breastplate' | 'hellknight-plates', level = 4): Character {
     const feat = featByName("Armiger's Protection");
     const flag = parseFeatChoices(feat)[0].flag;
-    return applyFeatSelection(c, { feat, source: 'class', slotType: 'class', level, choices: { [flag]: pick }, grantedItems: parseGrantedItems(feat) }, 0)!;
+    return applyFeatSelection(recalculateCharacter({ ...c, feats: [...c.feats, hellknight()] }), { feat, source: 'class', slotType: 'class', level, choices: { [flag]: pick }, grantedItems: parseGrantedItems(feat) }, 0)!;
 }
 
 /** AC of the same sheet with the armor rank forced: the difference is what the proficiency adds */
@@ -81,7 +84,7 @@ describe("Armiger's Protection: the rank with the Hellknight armors", () => {
     it('the pick as the picker stores it (`<feat>_<flag>_0`) and as the Build tab box stores it', () => {
         const feat = featByName("Armiger's Protection");
         const flag = parseFeatChoices(feat)[0].flag;
-        const base = sheet('Ranger', 4, 'Hellknight Plate');
+        const base = sheet('Ranger', 4, 'Hellknight Plate', [hellknight()]);
         const picker = applyFeatSelection(base, { feat, source: 'class', slotType: 'class', level: 4, choices: { [`${feat.id}_${flag}_0`]: 'hellknight-plates' }, grantedItems: parseGrantedItems(feat) }, 0)!;
         expect(picker.armorClass.proficiency).toBe('trained');
         const open = applyFeatSelection(base, { feat, source: 'class', slotType: 'class', level: 4, grantedItems: parseGrantedItems(feat) }, 0)!;
@@ -96,7 +99,7 @@ describe("Armiger's Protection: the rank with the Hellknight armors", () => {
             featId: kind === 'slug' ? feat.id : feat.rawId!, level: 4, source: 'class', slotType: 'class',
             choices: ['hellknight-breastplate'], choiceMap: { [parseFeatChoices(feat)[0].flag]: 'hellknight-breastplate' },
         };
-        expect(sheet('Wizard', 4, 'Hellknight Breastplate', [entry]).armorClass.proficiency).toBe('trained');
+        expect(sheet('Wizard', 4, 'Hellknight Breastplate', [hellknight(), entry]).armorClass.proficiency).toBe('trained');
     });
 
     it('builder: nothing below the level of the feat, and it comes back going up again', () => {
@@ -110,9 +113,12 @@ describe("Armiger's Protection: the rank with the Hellknight armors", () => {
     it('no pick, or the feat removed: untrained', () => {
         const feat = featByName("Armiger's Protection");
         const noPick: CharacterFeat = { featId: feat.id, level: 4, source: 'class', slotType: 'class' };
-        expect(sheet('Wizard', 4, 'Hellknight Breastplate', [noPick]).armorClass.proficiency).toBe('untrained');
+        expect(sheet('Wizard', 4, 'Hellknight Breastplate', [hellknight(), noPick]).armorClass.proficiency).toBe('untrained');
         const taken = withArmiger(sheet('Wizard', 4, 'Hellknight Breastplate'), 'hellknight-breastplate');
         expect(recalculateCharacter({ ...taken, feats: [] }).armorClass.proficiency).toBe('untrained');
+        const removed = taken.feats.filter(f => f.featId !== feat.id && f.featId !== feat.rawId);
+        expect(removed).toHaveLength(taken.feats.length - 1);
+        expect(recalculateCharacter({ ...taken, feats: removed }).armorClass.proficiency, 'the Dedication alone').toBe('untrained');
     });
 
     it('expert unarmored defense: expert with the granted armor only from level 13 (Wizard: Defensive Robes)', () => {

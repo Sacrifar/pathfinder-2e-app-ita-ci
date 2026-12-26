@@ -1,4 +1,4 @@
-/** Le righe del Blocco con lo Scudo (riquadro dello scudo, `getShieldBlockNotes`) compaiono anche nella stampa. */
+/** Le righe del Parare con lo Scudo (riquadro dello scudo, `getShieldBlockNotes`) compaiono anche nella stampa. */
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -41,16 +41,16 @@ const holding = (shieldName: string, currentHp: number): Character => {
     });
 };
 
-describe('stampa: righe del Blocco con lo Scudo', () => {
+describe('stampa: righe del Parare con lo Scudo', () => {
     beforeAll(async () => { await loadContentTranslations(); });
 
-    it('Scudo Difesa Magica: la riga del Blocco contro gli incantesimi, nelle due lingue', () => {
-        expect(render(holding('Spellguard Shield', 24), 'it')).toContain('Blocco con lo Scudo anche contro gli incantesimi che ti bersagliano');
+    it('Scudo di Protezione dagli Incantesimi: la riga del Blocco contro gli incantesimi, nelle due lingue', () => {
+        expect(render(holding('Spellguard Shield', 24), 'it')).toContain('Parare con lo Scudo anche contro gli incantesimi che ti bersagliano');
         expect(render(holding('Spellguard Shield', 24), 'en')).toContain('Shield Block also against spells that target you');
     });
 
     it('scudo rotto o senza regole sul Blocco: nessuna riga', () => {
-        expect(render(holding('Spellguard Shield', 1), 'it')).not.toContain('Blocco con lo Scudo anche');
-        expect(render(holding('Steel Shield', 20), 'it')).not.toContain('Blocco con lo Scudo anche');
+        expect(render(holding('Spellguard Shield', 1), 'it')).not.toContain('Parare con lo Scudo anche');
+        expect(render(holding('Steel Shield', 20), 'it')).not.toContain('Parare con lo Scudo anche');
     });
 });

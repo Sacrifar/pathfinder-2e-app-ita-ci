@@ -30,7 +30,7 @@ describe('Poison Weapon counter', () => {
             const c = { ...base(level, []), feats: feats.map(f => ({ ...feat(f), level: f === feats[0] ? 4 : entryLevel })) } as Character;
             return getPoisonWeaponModifiers(applyPoisonWeapon(c))[0];
         };
-        expect(tick(8, ['poison-weapon', 'improved-poison-weapon'], 8)).toMatchObject({ dice: '2d4', nameIt: 'Arma Avvelenata (2d4 veleno)', name: 'Poison Weapon (2d4 poison)' });
+        expect(tick(8, ['poison-weapon', 'improved-poison-weapon'], 8)).toMatchObject({ dice: '2d4', nameIt: 'Avvelenare Arma (2d4 veleno)', name: 'Poison Weapon (2d4 poison)' });
         expect(tick(8, ['poison-weapon', '9Eufa07qvXG41QmG'], 8).dice).toBe('2d4');
         expect(tick(12, ['poison-weapon', 'improved-poison-weapon', 'deadly-poison-weapon'], 8).dice).toBe('4d4');
         expect(tick(12, ['poison-weapon', 'AYXherMu9gFTyXjp'], 12).dice).toBe('4d4');
@@ -42,15 +42,15 @@ describe('Poison Weapon counter', () => {
         const blowgun = getWeapons().find(w => w.name === 'Blowgun')!;
         const dagger = { group: 'knife', baseItem: 'dagger', id: 'dagger' };
         for (const id of ['poisoned-sticks-and-stones', 'U3YVN5oOd4mf18ry']) {
-            const a = applyPoisonWeapon(base(6, [id]));
+            const a = applyPoisonWeapon(base(6, ['guerrilla-dedication', id]));
             expect(getPoisonWeaponRemaining(a)).toBe(5);
             expect(getPoisonWeaponModifiers(a, sling)[0]).toMatchObject({ dice: '1d4', nameIt: 'Bastoni e Pietre Avvelenati (1d4 veleno)' });
             expect(getPoisonWeaponModifiers(a, blowgun)).toHaveLength(1);
             expect(getPoisonWeaponModifiers(a, dagger)).toEqual([]);
         }
-        const both = applyPoisonWeapon(base(6, ['poisoned-sticks-and-stones', 'poison-weapon']));
+        const both = applyPoisonWeapon(base(6, ['guerrilla-dedication', 'poisoned-sticks-and-stones', 'poison-weapon']));
         expect(getPoisonWeaponMax(both)).toBe(6);
-        expect(getPoisonWeaponModifiers(both, dagger)[0]).toMatchObject({ nameIt: 'Arma Avvelenata (1d4 veleno)' });
+        expect(getPoisonWeaponModifiers(both, dagger)[0]).toMatchObject({ nameIt: 'Avvelenare Arma (1d4 veleno)' });
     });
     it('does nothing without the feat or without poisons left; accepts the Foundry id', () => {
         const none = base(5, []);

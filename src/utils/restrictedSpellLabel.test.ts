@@ -25,8 +25,8 @@ describe('restrictedSpellLabel', () => {
     });
 
     it('slug con chiave di traduzione: l\'etichetta tradotta (non l\'ID)', () => {
-        expect(restrictedSpellLabel('heal', tIt, 'it')).toBe('Guarigione');
-        expect(restrictedSpellLabel('harm', tIt, 'it')).toBe('Danno');
+        expect(restrictedSpellLabel('heal', tIt, 'it')).toBe('Guarire');
+        expect(restrictedSpellLabel('harm', tIt, 'it')).toBe('Ferire');
         expect(restrictedSpellLabel('heal', tEn, 'en')).toBe('Heal');
     });
 

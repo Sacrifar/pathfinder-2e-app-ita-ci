@@ -76,7 +76,7 @@ const EXPECTED_CONDITION_SELECTORS: Record<string, string> = {
  */
 export const INTENTIONALLY_IGNORED: Record<string, string> = {
     'Drained|unmapped-selector|hp': 'il massimo PF perso con Sfinito è `getDrainedMaxHpReduction` (conditionModifiers.ts), non una penalità ai tiri',
-    'Enfeebled|unmapped-selector|str-damage': 'la penalità ai danni di Infiacchito è la stessa `strBased` letta da `getDamagePenalty(usesStrength)` (conditionModifiers.ts)',
+    'Enfeebled|unmapped-selector|str-damage': 'la penalità ai danni di Indebolito è la stessa `strBased` letta da `getDamagePenalty(usesStrength)` (conditionModifiers.ts)',
     '*|unmapped-key|Note': 'solo promemoria a video (Note), nessun effetto sui numeri',
     // Composizioni del Bardo su sé stesso: la sola regola non letta è la RollOption con la firma di chi lancia (`…:origin:signature:{item|origin.signature}`)
     'Rallying Anthem|unmapped-key|RollOption': 'la RollOption registra la firma del bardo che lancia: nessun numero dipende da lei sulla scheda (bonus e resistenza sono letti)',
@@ -448,7 +448,7 @@ describe('fedeltà del loader: l\'analizzatore vede un loader che scarta informa
         expect(entry.knownGaps.map(i => i.detail)).toEqual(['ActiveEffectLike']);
     });
 
-    it('la voce intenzionale non conta: Sfinito `hp`, Infiacchito `str-damage`', () => {
+    it('la voce intenzionale non conta: Sfinito `hp`, Indebolito `str-damage`', () => {
         const drained = analyzeConditionFidelity('Drained', raws.get('Drained')!, real('Drained'));
         expect(drained.intentional.map(i => i.detail)).toContain('hp');
         expect(drained.unexpected.map(i => i.detail)).not.toContain('hp');

@@ -40,6 +40,16 @@ afterEach(() => {
 });
 
 describe('Libreria oggetti del GM: «Elimina» chiede conferma', () => {
+    it('in inglese offre una nuova voce se la vecchia è stata eliminata altrove', () => {
+        render('en');
+        click(button('Edit'));
+        saveGMItemLibrary([], false);
+        click(button('Save'));
+        expect(container.querySelector('[role=alert]')?.textContent).toContain('deleted in another tab');
+        expect(names()).toEqual([]);
+        click(button('Save as new'));
+        expect(names()).toEqual(['Amuleto']);
+    });
     it('«Annulla» non cancella', () => {
         render('it');
         click(button('Elimina'));

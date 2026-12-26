@@ -41,10 +41,10 @@ export const QA_SPECS_INNATI3: QaSpec[] = [
         file: 'I3b-guerriero-innati-condizioni-L20', no: 915, name: 'Innati Condizioni QA L20', cls: 'Fighter', level: 20, ancestry: 'Kholo',
         note: 'Accursed Magic (spunta), Desperate Wish (effetto), Fade Presence, Ancestor’s Rage (solo canide), Phoenix’s Flight (famiglio), oggetto personalizzato con un incantesimo «una volta all’ora»',
         feats: [
-            { feat: 'Accursed Magic', level: 8 },
-            { feat: 'Fade Presence', level: 6 },
-            { feat: 'Desperate Wish', level: 12 },
-            { feat: 'Phoenix\'s Flight', level: 16 },
+            { feat: 'Accursed Magic', customSlot: true, level: 8 },
+            { feat: 'Fade Presence', customSlot: true, level: 6 },
+            { feat: 'Desperate Wish', customSlot: true, level: 12 },
+            { feat: 'Phoenix\'s Flight', customSlot: true, level: 16 },
             { feat: 'Ancestor\'s Rage', slot: 'ancestry', level: 17 },
         ],
         effective: ['Accursed Magic', 'Fade Presence', 'Desperate Wish', 'Phoenix\'s Flight', 'Ancestor\'s Rage'],
@@ -66,7 +66,7 @@ export const QA_SPECS_INNATI3: QaSpec[] = [
     },
     {
         file: 'I3d-guerriero-madre-diletta-L17', no: 917, name: 'Madre Diletta QA L17', cls: 'Fighter', level: 17, ancestry: 'Nagaji',
-        note: 'Form of the Beloved Mother: Forma Animale (solo serpente) e Strisciare di 5° con la sua condizione',
+        note: 'Form of the Beloved Mother: Forma di Animale (solo serpente) e Serpeggiare di 5° con la sua condizione',
         feats: [{ feat: 'Form of the Beloved Mother', slot: 'ancestry', level: 17 }],
         effective: ['Form of the Beloved Mother'],
         check: c => {
@@ -77,7 +77,7 @@ export const QA_SPECS_INNATI3: QaSpec[] = [
     {
         file: 'I3c-guerriero-drago-delle-nuvole-L16', no: 916, name: 'Drago delle Nuvole QA L16', cls: 'Fighter', level: 16,
         note: 'Solo Shape of the Cloud Dragon: linguetta «Forma» con attacchi e soffio del talento',
-        feats: [{ feat: 'Shape of the Cloud Dragon', level: 14 }],
+        feats: [{ feat: 'Shape of the Cloud Dragon', customSlot: true, level: 14 }],
         effective: ['Shape of the Cloud Dragon'],
         check: c => {
             const def = getBattleFormFamilyOptions(c).families.find(f => f.family === 'Dragon Form')!.forms[0];

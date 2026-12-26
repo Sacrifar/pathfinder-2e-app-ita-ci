@@ -49,8 +49,8 @@ describe('Feats tab choice labels', () => {
         const character = withFeat('red-mantis-assassin-dedication', ['unholy']);
         const slots = getFeatPlanChoices(character, labels('it')).filter(s => s.parentId === 'feat-0');
         const sanct = slots.find(s => s.options.some(o => o.value === 'none'))!;
-        expect(sanct.options.map(o => o.label)).toEqual(['Empio', 'Nessuna']);
-        expect(getFeatChoiceDisplayLabels(character, labels('it')).get(0)).toEqual(['Empio']);
+        expect(sanct.options.map(o => o.label)).toEqual(['Sacrilego', 'Nessuna']);
+        expect(getFeatChoiceDisplayLabels(character, labels('it')).get(0)).toEqual(['Sacrilego']);
     });
 
     it('fallback never prints raw lowercase tokens', () => {

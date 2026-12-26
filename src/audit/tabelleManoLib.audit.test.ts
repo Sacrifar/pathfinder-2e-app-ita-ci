@@ -7,7 +7,7 @@ describe('nomi delle rune', () => {
         expect(nomeDiCatalogo(en)).toBe(atteso);
     });
 
-    it.each([['Infuocata (Superiore)', 'Infuocata'], ['Corrosiva Superiore', 'Corrosiva'], ['Tocco Spettrale', 'Tocco Spettrale'], ['Resistente al Fuoco (Maggiore)', 'Resistente al Fuoco'], ['Resistente all’Energia', 'Resistente all\'Energia']])('base di «%s»', (it_, base) => {
+    it.each([['Infuocata (Superiore)', 'Infuocata'], ['Corrosiva Superiore', 'Corrosiva'], ['Tocco Fantasma', 'Tocco Fantasma'], ['Resistente al Fuoco (Maggiore)', 'Resistente al Fuoco'], ['Resistente all’Energia', 'Resistente all\'Energia']])('base di «%s»', (it_, base) => {
         expect(baseItaliana(it_)).toBe(base);
     });
 

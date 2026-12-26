@@ -105,7 +105,7 @@ describe('adjustEffectValue: le quattro modalita\' e le condizioni', () => {
 
 describe('predicati sulle mani libere (Dueling Parry, Flowing Palm Deflection): decisi dalle mani libere vere della scheda', () => {
     const parryAdjust = (c: Character) => listEffectAdjustments(c).filter(a => a.slug === 'parry-bonus').map(a => [a.mode, a.value]);
-    const feats = () => [featEntry('Flowing Palm Deflection', 6), featEntry('Dueling Parry', 2)];
+    const feats = () => [featEntry('Spirit Warrior Dedication', 4), featEntry('Flowing Palm Deflection', 6), featEntry('Dueling Parry', 2)];
     const withWeapons = (c: Character, equipment: unknown[]) => recalculateCharacter({ ...c, equipment } as Character);
     const greatsword = () => { const w = getWeapons().find(x => x.name === 'Greatsword')!; return { id: w.id, instanceId: 'gs', name: w.name, bulk: 2, wielded: { hands: 2 } }; };
 

@@ -7,7 +7,7 @@
  *
  * Metodologia Interrogation: "You are trained in Diplomacy" (nessuna scelta da fare; Alchemical Sciences = Artigianato, Forensic Medicine = Medicina).
  * Non copre: Devise a Stratagem (attacco con Int al posto di For/Des è situazionale: il tiro colpire della riga arma usa Des con la Finezza),
- * Pursue a Lead (+1/+2 circostanza situazionale), Keen Recollection (Ricordare Conoscenza senza addestramento), Dogged Will / Savvy Reflexes
+ * Pursue a Lead (+1/+2 circostanza situazionale), Keen Recollection (Ricordare Conoscenze senza addestramento), Dogged Will / Savvy Reflexes
  * (successo → critico: non è un numero della scheda).
  * Int +3 al 1° livello: 4 + Int = 7 abilità addestrate in più; gli aumenti di Int al 5° e al 15° livello (+3→+4, +4→+5) ne danno una a testa.
  */

@@ -81,6 +81,7 @@ const DEITY_NAME_IT: Record<string, string> = {
     'The Tides of Chaos': 'Le Maree del Caos',
     'Touch of the Sun': 'Tocco del Sole',
     'Treasures of the Eternal Delve': "Tesori dell'Eterno Scavo",
+    'Treerazer': 'Fitànatos', // nome dell'editore italiano (utente 2026-12-23)
     'Urban Prosperity': 'Prosperità Urbana',
     'Vermilion Mother': 'Madre Vermiglia',
     'Wards of the Pharaoh': 'Protezioni del Faraone',
@@ -107,19 +108,19 @@ const DEITY_NAME_IT: Record<string, string> = {
 
 /** Italian names of favored weapons (by Foundry weapon slug) */
 const WEAPON_NAME_IT: Record<string, string> = {
-    'greatsword': 'Spadone a due mani',
-    'longsword': 'Spada lunga',
+    'greatsword': 'Spadone',
+    'longsword': "Spada d'Arme",
     'mace': 'Mazza',
-    'starknife': 'Stella con lame',
-    'shield-boss': 'Bordone di scudo',
+    'starknife': 'Astrum',
+    'shield-boss': 'Umbone per Scudo',
     'crossbow': 'Balestra',
     'trident': 'Tridente',
     'whip': 'Frusta',
-    'flail': 'Mazza ferrata',
+    'flail': 'Mazzafrusto',
     'fist': 'Pugno',
     'dagger': 'Pugnale',
     'scimitar': 'Scimitarra',
-    'spiked-chain': 'Catena a spuntoni',
+    'spiked-chain': 'Catena Chiodata',
 };
 
 /** Ids stored by older versions of the app (hand-written deity list) */

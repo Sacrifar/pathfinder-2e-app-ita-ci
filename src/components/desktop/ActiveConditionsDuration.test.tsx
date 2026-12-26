@@ -43,14 +43,14 @@ const withEffect = (effectId: string) => ({ ...m.createEmptyCharacter(), activeE
 const durationLine = (html: string) => /effect-duration">([^<]*)</.exec(html)?.[1];
 
 describe('scheda effetto attivo: durata localizzata', () => {
-    it('«-1 sustained»: «Sustained» in en, «Sostenuta» in it, mai il testo grezzo', () => {
+    it('«-1 sustained»: «Sustained» in en, «Mantenuta» in it, mai il testo grezzo', () => {
         const def = m.lib.find(d => d.duration === '-1 sustained');
-        expect(def, 'un effetto sostenuto nella libreria').toBeDefined();
+        expect(def, 'un effetto mantenuto nella libreria').toBeDefined();
         const en = render(<m.ActiveConditions character={withEffect(def!.id)} {...props} />);
         expect(durationLine(en)).toBe('Duration: Sustained');
         context.language = 'it';
         const it = render(<m.ActiveConditions character={withEffect(def!.id)} {...props} />);
-        expect(durationLine(it)).toBe('Durata: Sostenuta');
+        expect(durationLine(it)).toBe('Durata: Mantenuta');
         expect(en + it).not.toContain('-1 sustained');
     });
 

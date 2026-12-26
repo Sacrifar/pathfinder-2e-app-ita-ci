@@ -12,9 +12,11 @@ import { useSessionClosed } from '../../hooks/useSessionClosed';
 import { getSessionCharacterStats } from '../../services/gmSessionCharacter';
 import { joinWithSessionMember } from '../../utils/sessionMemberStorage';
 import { SessionSheetSwitch } from './SessionSheetSwitch';
+import type { PhoneInterface } from '../mobile-nuova/usePhoneInterface';
 
 interface MainMenuProps {
     mobile?: boolean;
+    phoneInterface?: { current: PhoneInterface; choose: (value: PhoneInterface) => void };
     isOpen: boolean;
     character: Character;
     onClose: () => void;
@@ -32,6 +34,7 @@ interface MainMenuProps {
 
 export const MainMenu: React.FC<MainMenuProps> = ({
     mobile = false,
+    phoneInterface,
     isOpen,
     character,
     onClose,
@@ -333,6 +336,15 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                     </div>
 
                     {mobile && <div>
+                        {phoneInterface && <fieldset className="phone-ui-choice">
+                            <legend>{t('phone.interface')}</legend>
+                            {(['nuova', 'attuale'] as const).map(value => (
+                                <button key={value} type="button" aria-pressed={phoneInterface.current === value}
+                                    onClick={() => { phoneInterface.choose(value); onClose(); }}>
+                                    {t(`phone.${value}`)}
+                                </button>
+                            ))}
+                        </fieldset>}
                         <button type="button" style={buttonStyle} onClick={() => { navigate('/characters'); onClose(); }}><Icon name="user" size={18} /><span>{t('nav.characters')}</span></button>
                         <button type="button" style={buttonStyle} onClick={() => { navigate('/browse/feats'); onClose(); }}><Icon name="search" size={18} /><span>{t('actions.browseFeat')}</span></button>
                     </div>}

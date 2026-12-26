@@ -83,8 +83,8 @@ describe('stripHtml: parole duplicate attorno a @Check / @Damage / @Template', (
         expect(stripHtml('tenta una prova di @Check[crafting|dc:@self.level|adjustment:2]. La CD', true)).toBe('tenta una prova di Artigianato. La CD');
         expect(stripHtml('Attempt a @Check[crafting|dc:@self.level] check. The DC', false)).toBe('Attempt a Crafting check. The DC');
         expect(stripHtml('prova @Check[flat|dc:resolve(5+@item.badge.value)] con', true)).not.toMatch(/@|resolve/);
-        // l'abilita' ripetuta dopo l'annotazione ("prova di @Check[...] di Intrattenere") non e' detta due volte
-        expect(stripHtml('una prova di @Check[performance|dc:@self.level|adjustment:2] di Intrattenere per', true)).toBe('una prova di Intrattenere per');
+        // l'abilita' ripetuta dopo l'annotazione ("prova di @Check[...] di Esibizione") non e' detta due volte
+        expect(stripHtml('una prova di @Check[performance|dc:@self.level|adjustment:2] di Esibizione per', true)).toBe('una prova di Esibizione per');
     });
 
     it('i tag a blocco diventano uno spazio, mai nulla (M5)', () => {

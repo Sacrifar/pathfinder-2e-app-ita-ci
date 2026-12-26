@@ -158,7 +158,7 @@ describe('C2: Guerriero con tre dediche (Monaco, Campione, Mago)', () => {
             champion: { dedicationLevel: 10, featsCount: 3 },
             wizard: { dedicationLevel: 16, featsCount: 2 },
         });
-        // i due talenti concessi dalle dediche esistono davvero come talenti "bonus"; in piu' c'e' solo il Blocco con lo Scudo che il
+        // i due talenti concessi dalle dediche esistono davvero come talenti "bonus"; in piu' c'e' solo il Parare con lo Scudo che il
         // Guerriero riceve dal privilegio di classe (Player Core: «You gain the Shield Block general feat»)
         const bonus = ch.feats.filter(f => f.source === 'bonus');
         const fromClass = bonus.filter(f => f.grantedBy?.startsWith(CLASS_FEATURE_FEAT_GRANT_PREFIX));

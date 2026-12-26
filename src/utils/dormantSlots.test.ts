@@ -206,7 +206,7 @@ describe('PF', () => {
         expect(up.hitPoints.current).toBe(up.hitPoints.max);
     });
 
-    it('(punto 5) Prosciugato non parcheggia i PF: 60/max -> clamp -> tolta la condizione torna il comportamento di prima', () => {
+    it('(punto 5) Risucchiato non parcheggia i PF: 60/max -> clamp -> tolta la condizione torna il comportamento di prima', () => {
         const base = MAX_STATE_FIXTURES.champion();
         const drained = getConditions().find(x => x.name === 'Drained');
         expect(drained).toBeDefined();

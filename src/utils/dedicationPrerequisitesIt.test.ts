@@ -13,7 +13,7 @@ const CASES: Array<[string, string]> = [
     ['Charisma +2 or ability to cast spells from spell slots', 'Carisma +2 o capacità di lanciare incantesimi con slot incantesimo'],
     ['trained in medium armor and martial weapons', 'addestrato nelle armature medie e nelle armi marziali'],
     ['trained in martial weapons', 'addestrato nelle armi marziali'],
-    ['trained in at least one skill to Decipher Writing', "addestrato in almeno un'abilità per Decifrare scritture"],
+    ['trained in at least one skill to Decipher Writing', "addestrato in almeno un'abilità per Decifrare Scritti"],
     // Assurance (S21)
     ['trained in at least one skill', "addestrato in almeno un'abilità"],
     // Same family
@@ -24,7 +24,7 @@ const CASES: Array<[string, string]> = [
     ['Able to cast spells', 'capacità di lanciare incantesimi'],
     ["you're able to cast spells", 'capacità di lanciare incantesimi'],
     ['able to cast spells using spell slots', 'capacità di lanciare incantesimi con slot incantesimo'],
-    ['ability to cast 6th-rank or higher spells from spell slots', 'capacità di lanciare incantesimi di rango 6 o superiore con slot incantesimo'],
+    ['ability to cast 6th-rank or higher spells from spell slots', 'capacità di lanciare incantesimi di grado 6 o superiore con slot incantesimo'],
     ['able to cast animate dead with a spell slot', 'capacità di lanciare Evoca Non Morto con uno slot incantesimo'],
     ['ability to cast summon undead', 'capacità di lanciare Evoca Non Morto'],
     ['able to cast at least one necromancy spell', 'capacità di lanciare almeno un incantesimo di necromanzia'],
@@ -32,7 +32,7 @@ const CASES: Array<[string, string]> = [
     ['trained in heavy armor', 'addestrato nelle armature pesanti'],
     ['trained in light armor and simple weapons', 'addestrato nelle armature leggere e nelle armi semplici'],
     ['trained in all martial weapons', 'addestrato in tutte le armi marziali'],
-    ['trained in martial weapons and either Diplomacy or Intimidation', 'addestrato nelle armi marziali e in Diplomazia o Intimidire'],
+    ['trained in martial weapons and either Diplomacy or Intimidation', 'addestrato nelle armi marziali e in Diplomazia o Intimidazione'],
     ['expert in unarmored defense', 'esperto nella difesa senza armatura'],
     ['expert in Perception', 'esperto in Percezione'],
     ['good alignment', 'allineamento buono'],

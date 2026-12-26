@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { Icon } from '../common/Icon';
 import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import type { Character } from '../../types';
@@ -38,9 +39,27 @@ import '../../styles/situational-effects.css';
 
 const NO_OFFERS: readonly ReceivedOffer[] = [];
 
+function renderRollRows(rows: { caption: string; row: React.ReactNode }[], groupBySource: boolean) {
+    if (!groupBySource) return rows.map(({ row }) => row);
+    const groups = new Map<string, React.ReactNode[]>();
+    for (const { caption, row } of rows) {
+        const group = groups.get(caption);
+        if (group) group.push(row);
+        else groups.set(caption, [row]);
+    }
+    return Array.from(groups, ([caption, ticks]) => (
+        <fieldset className="phone-roll-source" key={caption}>
+            <legend>{caption}</legend>
+            {ticks}
+        </fieldset>
+    ));
+}
+
 interface Props {
     character: Character;
     onCharacterUpdate: (character: Character) => void;
+    /** When the sheet has no separate AC ticks, show them here, grouped by source with the rolls. */
+    acModifiers?: ReturnType<typeof listOptionalRollModifiers>;
 }
 
 /**
@@ -70,10 +89,14 @@ export const AllyOffersSection: React.FC<{ character: Character; offers: readonl
             <div className="situational-hint">{t('situational.fromAlliesHint')}</div>
             {rows.map(({ offer, entry, effectId, lines }) => {
                 const name = language === 'it' ? entry.nameIt : entry.name;
-                const line = t('situational.allyOfferLine').replace('{name}', name).replace('{ally}', offer.fromName || t('character.unnamed')).replace('{range}', language === 'it' ? entry.rangeIt : entry.range);
+                const line = formatMessage(t('situational.allyOfferLine'), {
+                    name,
+                    ally: offer.fromName || t('character.unnamed'),
+                    range: language === 'it' ? entry.rangeIt : entry.range,
+                });
                 return (
                     <div key={`${offer.fromUid}:${offer.key}`} className="situational-ally-offer">
-                        <label className="situational-toggle" title={t('situational.allyOfferAccept').replace('{name}', name).replace('{ally}', offer.fromName || t('character.unnamed'))}>
+                        <label className="situational-toggle" title={formatMessage(t('situational.allyOfferAccept'), { name, ally: offer.fromName || t('character.unnamed') })}>
                             <input type="checkbox" checked={false} onChange={() => onAccept(offer)} />
                             <span>{line}</span>
                         </label>
@@ -89,7 +112,7 @@ export const AllyOffersSection: React.FC<{ character: Character; offers: readonl
 const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** Quick panel: situations whose effects the player can switch on, plus optional modifiers for one roll. */
-export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacterUpdate }) => {
+export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacterUpdate, acModifiers }) => {
     const { t, language } = useLanguage();
     const fmtAtoms = useRollAtomFormatter();
     const [open, setOpen] = useState(true);
@@ -97,7 +120,12 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
     const sessionRole = useSessionCharacterRole(character);
     const inPlayerSession = sessionRole === 'self';
     const effects = useMemo(() => { const e = collectSituationalEffects(character, { inPlayerSession }); return { ...e, groups: groupsForPanel(e.groups), unresolved: e.unresolved.filter(u => !isDefenseDCOnlyEffect(u)) }; }, [character, inPlayerSession]);
-    const optional = useMemo(() => generalPanelModifiers(listOptionalRollModifiers(character)), [character]);
+    const optional = useMemo(() => {
+        const general = generalPanelModifiers(listOptionalRollModifiers(character));
+        if (!acModifiers?.length) return general;
+        // A single modifier can target both AC and a check. Keep its one shared tick.
+        return [...new Map([...acModifiers, ...general].map(mod => [mod.id, mod])).values()];
+    }, [character, acModifiers]);
     const optionalIds = useMemo(() => new Set(optional.map(m => m.id)), [optional]);
     const armed = useSyncExternalStore(subscribeArmedModifiers, getArmedModifiers, getArmedModifiers);
     const picks = useMemo(() => listFeatDailyPicks(character), [character]);
@@ -121,7 +149,7 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
     const skillName = (slug: string): string | undefined => {
         const def = skillsData.find(s => slugOf(s.name) === slug);
         if (def) return language === 'it' && def.nameIt ? def.nameIt : def.name;
-        // Lore skills have no definition of their own ("warfare-lore" -> "Conoscenza (Guerra)")
+        // Lore skills have no definition of their own ("warfare-lore" -> "Sapienza (Guerra)")
         return language === 'it' && slug.endsWith('-lore') ? getLoreNameIt(getLoreNameFromId(slug)) : undefined;
     };
     const selectorsText = (selectors: readonly string[]) => formatSelectors(selectors, { t, skillName });
@@ -394,19 +422,20 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
                         <div className="situational-group situational-roll">
                             <strong>{t('situational.rollTitle')}</strong>
                             <div className="situational-hint">{t('situational.rollHint')}</div>
-                            {optional.map(m => {
+                            {renderRollRows(optional.map(m => {
                                 const shownName = language === 'it' && m.sourceIt ? m.sourceIt : sourceName('feat', m.source);
                                 const conditions = fmtAtoms(m.conditions, m.source, m.conditionsJoin, shownName, m.selectors);
+                                const caption = shownName + (conditions ? `; ${t('situational.onlyIf')}: ${conditions}` : '');
                                 const body = (
                                     <>
                                         <span>{m.degreeNote ? (language === 'it' && m.degreeNoteIt ? m.degreeNoteIt : m.degreeNote) : m.dice ? `+${m.dice}` : m.bonus === 0 ? bonusTypeText(m.bonusType) : `${signedModifierValue(m.bonus, m.selectors, language)} ${bonusTypeText(m.bonusType)}`} – {selectorsText(m.selectors)}</span>
-                                        <em>({shownName}{conditions ? `; ${t('situational.onlyIf')}: ${conditions}` : ''})</em>
+                                        {!acModifiers && <em>({shownName}{conditions ? `; ${t('situational.onlyIf')}: ${conditions}` : ''})</em>}
                                     </>
                                 );
                                 // Weapon-group dice (generalPanelModifiers drops them) are armed from the weapon card only
                                 const isArmed = armed.some(a => a.id === m.id);
                                 // Same reminders as the ticks of the dice window (OptionalModifierTicks), shown while the tick is armed (Ascended Celestial: once per hour)
-                                return (
+                                const row = (
                                     <React.Fragment key={m.id}>
                                         <label className="situational-toggle">
                                             <input
@@ -420,7 +449,8 @@ export const SituationalEffectsPanel: React.FC<Props> = ({ character, onCharacte
                                         {isArmed && m.reminderText && <span className="optional-tick-reminder" role="note">{language === 'it' && m.reminderTextIt ? m.reminderTextIt : m.reminderText}</span>}
                                     </React.Fragment>
                                 );
-                            })}
+                                return { caption, row };
+                            }), !!acModifiers)}
                         </div>
                     )}
                 </div>

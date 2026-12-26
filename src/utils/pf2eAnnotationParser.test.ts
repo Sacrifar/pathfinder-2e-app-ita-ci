@@ -40,11 +40,11 @@ describe('Foundry inline commands in descriptions', () => {
 
     // QA n242 FL3: «make-an-impression» → «Make An Impression» non trovava «Make an Impression» e restava in inglese
     it('azioni con parole brevi nel nome, in italiano (Versatile Performance)', () => {
-        expect(cleanDescriptionForDisplay('per [[/act make-an-impression statistic=performance]] e', 'it')).toBe('per Fare Buona Impressione e');
+        expect(cleanDescriptionForDisplay('per [[/act make-an-impression statistic=performance]] e', 'it')).toBe('per Impressionare e');
         expect(cleanDescriptionForDisplay('[[/act create-a-diversion]]', 'it')).not.toMatch(/Create/);
         const feat = getFeatById('versatile-performance')!;
         const textIt = cleanDescriptionForDisplay(feat.rawDescriptionIt ?? feat.descriptionIt ?? '', 'it');
-        expect(textIt).toContain('Fare Buona Impressione');
+        expect(textIt).toContain('Impressionare');
         expect(textIt).not.toMatch(/Make An Impression|Impersonate|Demoralize/);
     });
 
@@ -158,7 +158,7 @@ describe('rank/level-dependent @Damage formulas (QA-N2 N2-1, Acid Splash)', () =
         const en = parsePF2EAnnotations(acid, 'en');
         const it = parsePF2EAnnotations(acid, 'it');
         expect(en).toBe("the target also takes half the spell's rank (rounded up) persistent acid damage.");
-        expect(it).toBe("the target also takes metà del rango dell'incantesimo (arrotondato per eccesso) danni persistenti da acido.");
+        expect(it).toBe("the target also takes metà del grado dell'incantesimo (arrotondato per eccesso) danni persistenti da acido.");
         for (const text of [en, it]) expect(text).not.toMatch(/@item|ceil\(|\(\(/);
     });
     it('handles bare and multiplied rank/level formulas', () => {
@@ -306,7 +306,7 @@ describe('@Template / @Check explicit "type:" forms and duplicated save words', 
         ['tenta una prova di @Check[crafting|dc:@self.level] contro una CD', 'it', 'tenta una prova di Artigianato contro una CD'],
         ['Attempt a @Check[crafting|dc:@self.level] check', 'en', 'Attempt a Crafting check'],
         ['prova di Diplomazia @Check[diplomacy|dc:@self.level]. La CD', 'it', 'prova di Diplomazia. La CD'],
-        ['una prova di @Check[performance|dc:@self.level|adjustment:2] di Intrattenere per', 'it', 'una prova di Intrattenere per'],
+        ['una prova di @Check[performance|dc:@self.level|adjustment:2] di Esibizione per', 'it', 'una prova di Esibizione per'],
         ['a @Check[fortitude|dc:@self.level] saving throw against', 'en', 'a fortitude save against'],
     ])('M2: la CD @self.* non resta come formula grezza: "%s"', (input, language, expected) => {
         const out = cleanDescriptionForDisplay(input, language as 'en' | 'it');
@@ -334,7 +334,7 @@ describe('@Template / @Check explicit "type:" forms and duplicated save words', 
             ['@Check[flat|dc:5]', 'it', 'Prova semplice CD 5'],
             ['@Check[type:thievery|dc:20]', 'en', 'Thievery DC 20'],
             ['@Check[warfare-lore|against:perception] check', 'en', 'Warfare Lore check'],
-            ['@Check[warfare-lore|dc:15]', 'it', 'Conoscenza Warfare CD 15'],
+            ['@Check[warfare-lore|dc:15]', 'it', 'Sapienza (Guerra) CD 15'],
             ['@Check[deception|defense:will] check', 'en', 'Deception check'],
             ['@Check[stealth|dc:20|basic]', 'en', 'Stealth DC 20'],
         ] as const)('%s (%s)', (input, language, expected) => {
@@ -535,7 +535,7 @@ describe('lotto R2: formule con modificatore fisso, ternary a soglie di livello,
         expect(parseDamageAnnotation('(ternary(gte(@actor.level, 20), 5, 4)d10+9)[bludgeoning]', 'en', 20)).toBe('5d10+9 bludgeoning');
         expect(parseDamageAnnotation('(ternary(gte(@actor.level,20),7,6))[piercing]', 'en', 12)).toBe('6 piercing');
     });
-    it('i ternary di rango o di abilita\' restano a parole', () => {
+    it('i ternary di grado o di abilita\' restano a parole', () => {
         expect(en('@Damage[(ternary(gte(@item.rank,9),3,2))d8[void]]')).toMatch(/rank|9/);
         expect(en('@Damage[(ternary(gte(@item.rank,9),3,2))d8[void]]')).not.toBe('2d8 void');
     });

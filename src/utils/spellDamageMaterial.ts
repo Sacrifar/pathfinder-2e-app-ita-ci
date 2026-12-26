@@ -5,7 +5,7 @@
  * panel (`kind: 'option'`); no pick = the spellshape is not used. The material only matters for physical damage.
  */
 import type { Character } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatById } from '../data/pf2e-loader';
 import { rollOptionPickValues } from './featDailyPicks';
 import { camelFlag } from './itemRuleChoices';
@@ -45,7 +45,7 @@ export function clearSpellDamageMaterial(character: Character): Character {
 /** The material the player picked for the next spell's physical damage (undefined: none, or the damage is not physical). */
 export function getSpellDamageMaterial(character: Character, damage: string | undefined): string | undefined {
     if (!spellDamageIsPhysical(damage)) return undefined;
-    for (const cf of getActiveFeats(character)) {
+    for (const cf of getEffectiveFeats(character)) {
         if (cf.level > character.level) continue;
         const feat = getFeatById(cf.featId);
         if (!feat || !Array.isArray(feat.rules)) continue;

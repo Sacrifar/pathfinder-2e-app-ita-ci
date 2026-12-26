@@ -11,7 +11,7 @@ import { getSpellById } from '../../data/pf2e-loader';
 export const QA_SPECS_OGGETTI_ALTRI: QaSpec[] = [
     {
         file: 'OA1-mago-oggetti-altri-L12', no: 271, name: 'Mago Oggetti Altri QA L12', cls: 'Wizard', level: 12, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
-        note: "Oggetti che lanciano (fix-oggetti-altri): Ventaglio dei Venti Lenitivi, Luce dell'Alba (Superiore), Dadi di Jabali, Stella Cava, Mantello del Pipistrello investito; runa Tremolante sulla spada impugnata, runa Invisibilità sull'armatura indossata; Sigillo del Domatore applicato all'armatura",
+        note: "Oggetti che lanciano (fix-oggetti-altri): Ventaglio dei Venti Lenitivi, Luce dell'Alba (Superiore), Dadi di Jabali, Stella Cava, Mantello del Pipistrello investito; runa Tremolante sulla spada impugnata, runa Invisibilità sull'armatura indossata; Sigillo del Signore delle Bestie applicato all'armatura",
         items: [
             { name: 'Longsword', kind: 'weapon', hands: 1, runes: { potencyRune: 1, strikingRune: 'striking', propertyRunes: ['flickering'] } },
             { name: 'Leather Armor', kind: 'armor', equip: true, runes: { potencyRune: 1, resilientRune: 1, propertyRunes: ['invisibility'] } },

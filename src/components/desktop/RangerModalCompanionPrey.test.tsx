@@ -38,7 +38,7 @@ describe('Vantaggio del Cacciatore: blocco del compagno animale', () => {
         ui.language = 'it';
         const plain = edgeTab(rangerWith('precision', 14, true));
         expect(plain).toContain(itDict['ranger.companionPrey.title']);
-        expect(plain).toContain('bonus di circostanza +2 a Percezione per Cercare e a Sopravvivenza per Seguire Tracce');
+        expect(plain).toContain('bonus di circostanza +2 a Percezione per Individuare e a Sopravvivenza per Seguire Tracce');
         expect(plain).toContain('infligge 2d8 danni di precisione aggiuntivi');
     });
 
@@ -51,7 +51,7 @@ describe('Vantaggio del Cacciatore: blocco del compagno animale', () => {
     it('Superare in Astuzia: +2 alle abilita\' e +1 alla CA', () => {
         ui.language = 'it';
         const plain = edgeTab(rangerWith('outwit', 6, true));
-        expect(plain).toContain('bonus di circostanza +2 alle prove di Inganno, Intimidire e Furtività');
+        expect(plain).toContain('bonus di circostanza +2 alle prove di Inganno, Intimidazione e Furtività');
         expect(plain).toContain('bonus di circostanza +1 alla CA contro i suoi attacchi');
     });
 

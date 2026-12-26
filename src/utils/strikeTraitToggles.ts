@@ -12,7 +12,7 @@
  * Leaf module for the cycle guard: situationalEffects.ts imports it, so it imports no calculation module.
  */
 import type { Character } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatById } from '../data/pf2e-loader';
 import { getEffectiveToggles } from './situationalToggles';
 import { hasActiveRageState } from './barbarianRage';
@@ -111,7 +111,7 @@ function appliesToWeapon(def: StrikeTraitToggle, weapon: StrikeToggleWeapon): bo
 
 /** The character has the feat at the current level and the entry is active (not an archetype slot with Free Archetype off). */
 export function hasStrikeTraitFeat(character: Character, slug: string): boolean {
-    return getActiveFeats(character).some(f => f.level <= (character.level || 1) && (f.featId === slug || getFeatById(f.featId)?.id === slug));
+    return getEffectiveFeats(character).some(f => f.level <= (character.level || 1) && (f.featId === slug || getFeatById(f.featId)?.id === slug));
 }
 
 /** The toggle is on and its conditions hold: the feat, the toggle, and the rage / stance it needs. */

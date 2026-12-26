@@ -2,9 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyCharacter } from '../types';
 import type { Character } from '../types';
 import type { CustomEffect } from '../types/customPack';
-import { classes } from '../data';
+import { ancestries, classes, getSpells } from '../data';
 import { recalculateCharacter } from './characterRecalculator';
 import { getBuffBonus } from './conditionModifiers';
+import { migrateCharacter } from '../types/character';
+import { updateCustomBuff } from './mobileSheetUpdates';
+import { listMobileBuffCards } from './mobileBuffCards';
+import { applyEncounterEndEffects, applyTurnStartEffects, tickTurnEffects } from './turnEffects';
+import { addBuffToCharacter, setBuffDuration } from './sheetCharacterActions';
+import { BUFF_PRESETS } from './buffPresets';
 import { emptyCustomPack, exportCustomPackJson, getCustomPack, importCustomPackJson, resetCustomPackCache, setCustomPack } from './customPack';
 import {
     applyCustomBuffDef, appliedCustomBuffIdOfBuff, buildCustomBuffDef, copyCustomBuffDef, customBuffName, effectsFromBuffForm,
@@ -85,6 +91,129 @@ describe('effectsFromBuffForm', () => {
 });
 
 describe('applied library buff changes the sheet', () => {
+    const model = (duration: number, effects = EFFECTS.slice(0, 2)) =>
+        recalculateCharacter(applyCustomBuffDef(build(), buildCustomBuffDef({ name: 'Doppio', effects, duration })!));
+    const reopen = (c: Character) => recalculateCharacter(migrateCharacter(JSON.parse(JSON.stringify(c))));
+    const cards = (c: Character) => listMobileBuffCards(c.buffs, c.pausedBuffs ?? [], []).filter(b => b.buff.name === 'Doppio');
+
+    it('sospende solo la CA, mantiene Volontà e le due carte anche alla riapertura', () => {
+        const c = model(3);
+        const ac = cards(c)[0].buff;
+        const paused = reopen(updateCustomBuff(c, ac, 'toggle'));
+        expect(getBuffBonus(paused.buffs, 'will')).toBe(1);
+        expect(getBuffBonus(paused.buffs, 'ac')).toBe(0);
+        expect(cards(paused)).toHaveLength(2);
+        const next = reopen(applyTurnStartEffects(tickTurnEffects(paused)));
+        expect(cards(next).map(b => b.buff.duration)).toEqual([2, 2]);
+        const both = reopen(updateCustomBuff(next, cards(next)[0].buff, 'toggle'));
+        expect(both.pausedBuffs).toHaveLength(2);
+        const back = reopen(updateCustomBuff(both, both.pausedBuffs!.find(b => b.id === ac.id)!, 'toggle'));
+        expect(getBuffBonus(back.buffs, 'ac')).toBe(2);
+        expect(getBuffBonus(back.buffs, 'will')).toBe(0);
+        expect(cards(reopen(applyTurnStartEffects(applyTurnStartEffects(back))))).toHaveLength(0);
+    });
+
+    it('a zero round il modello si comporta come la carta manuale', () => {
+        const c = model(1);
+        const ac = cards(c)[0].buff;
+        const normal = { ...ac, id: 'plain', source: undefined };
+        const plain = reopen(updateCustomBuff(addBuffToCharacter(build(), normal), normal, 'duration', 0));
+        const zero = reopen(updateCustomBuff(c, ac, 'duration', 0));
+        expect(cards(zero).map(b => b.buff.duration)).toEqual([0, 0]);
+        expect(getBuffBonus(zero.buffs, 'ac')).toBe(getBuffBonus(plain.buffs, 'ac'));
+    });
+
+    it('sospendere la sola carta Velocità ferma anche resistenza e orologio, fino alla ripresa', () => {
+        const c = reopen({ ...model(2, [EFFECTS[3], EFFECTS[5]]), ancestryId: ancestries.find(a => a.name === 'Human')!.id });
+        expect(c.speed.land).toBe(35);
+        const paused = reopen(updateCustomBuff(c, cards(c)[0].buff, 'toggle'));
+        expect(paused.speed.land).toBe(c.speed.land - 10);
+        expect.soft(paused.resistances?.some(r => r.type === 'Fire')).toBeFalsy();
+        const stopped = reopen(applyTurnStartEffects(tickTurnEffects(paused)));
+        expect(stopped.customBuffs?.[0]).toMatchObject({ duration: 2 });
+        expect(stopped.customBuffs?.[0].seenTurn).toBeFalsy();
+        const back = reopen(updateCustomBuff(stopped, cards(stopped)[0].buff, 'toggle'));
+        expect(back.resistances?.some(r => r.type === 'Fire' && r.value === 5)).toBe(true);
+        const ended = reopen(applyEncounterEndEffects(tickTurnEffects(back)));
+        expect(ended.resistances?.some(r => r.type === 'Fire')).toBeFalsy();
+        expect(cards(ended)).toHaveLength(0);
+    });
+
+    it('senza carte al livello corrente il modello prosegue, anche se una carta futura è in pausa', () => {
+        const c = model(3, [{ ...EFFECTS[0], minLevel: 3 }, EFFECTS[5]]);
+        const low = reopen({ ...updateCustomBuff(c, cards(c)[0].buff, 'toggle'), level: 2 });
+        const next = reopen(applyTurnStartEffects(tickTurnEffects(low)));
+        expect(next.resistances?.some(r => r.type === 'Fire')).toBe(true);
+        expect(next.customBuffs?.[0].duration).toBe(2);
+        const up = reopen({ ...next, level: 3 });
+        expect(up.resistances?.some(r => r.type === 'Fire')).toBeFalsy();
+        expect(reopen(applyTurnStartEffects(up)).customBuffs?.[0].duration).toBe(2);
+    });
+
+    it('la pausa non rimborsa PF temporanei, punti focalizzazione o usi innati già spesi', () => {
+        const c = model(3, [EFFECTS[0], EFFECTS[4], { kind: 'focus-point', value: 2 },
+            { kind: 'innate-spell', spellId: getSpells().find(s => s.name === 'Shield')!.id, tradition: 'arcane', uses: 2 }]);
+        const spent = reopen({ ...c, hitPoints: { ...c.hitPoints, temporary: 4 }, spellcasting: { ...c.spellcasting!,
+            focusPool: { current: 1, max: 2 }, innateSpells: c.spellcasting!.innateSpells!.map(s => ({ ...s, uses: 1 })) } });
+        const off = reopen(updateCustomBuff(spent, cards(spent)[0].buff, 'toggle'));
+        const on = reopen(updateCustomBuff(off, cards(off)[0].buff, 'toggle'));
+        expect(on.hitPoints.temporary).toBe(4);
+        expect(on.spellcasting?.innateSpells).toMatchObject([{ uses: 1 }]);
+        expect(on.spellcasting?.focusPool).toMatchObject({ current: 1, max: 2 });
+    });
+
+    it('una formula a zero non crea una carta né tiene accesa la seconda copia del modello', () => {
+        const effects: CustomEffect[] = [EFFECTS[0], EFFECTS[5], { kind: 'bonus', target: 'attack', bonusType: 'status', value: 'half-level' }];
+        const two = reopen({ ...applyCustomBuffDef(model(3, effects), buildCustomBuffDef({ name: 'Doppio', effects, duration: 3 })!), level: 1 });
+        expect(cards(two)).toHaveLength(2);
+        const paused = reopen(updateCustomBuff(two, cards(two)[1].buff, 'toggle'));
+        const after = reopen(applyTurnStartEffects(tickTurnEffects(paused)));
+        expect.soft(after.customBuffs?.map(b => b.duration)).toEqual([2, 3]);
+        expect(after.resistances?.filter(r => r.type === 'Fire')).toHaveLength(1);
+    });
+
+    it('la pausa appartiene allo stesso effetto anche scendendo e risalendo di livello', () => {
+        const c = model(3, [{ ...EFFECTS[0], minLevel: 3 }, EFFECTS[1]]);
+        const paused = reopen(updateCustomBuff(c, cards(c)[0].buff, 'toggle'));
+        const low = reopen({ ...paused, level: 1 });
+        expect(getBuffBonus(low.buffs, 'will')).toBe(1);
+        const back = reopen({ ...low, level: 3 });
+        expect(getBuffBonus(back.buffs, 'ac')).toBe(0);
+        expect(cards(back)).toHaveLength(2);
+    });
+
+    it('una carta condizionata spenta si può riaccendere anche dopo aver perso la spunta sul tiro', () => {
+        const c = model(2, [{ kind: 'bonus', target: 'ac', bonusType: 'status', value: 2, condition: 'Test' }, EFFECTS[1]]);
+        const paused = reopen(updateCustomBuff(c, c.buffs.find(b => b.condition === 'Test')!, 'toggle'));
+        expect(cards(paused)).toHaveLength(2);
+        expect(getBuffBonus(paused.buffs, 'will')).toBe(1);
+    });
+
+    it('Fine incontro dopo un turno chiude Benedizione, bonus manuale e modello breve anche dopo il salvataggio', () => {
+        const c = model(10);
+        const paused = reopen(updateCustomBuff(c, cards(c)[0].buff, 'toggle'));
+        const bless = addBuffToCharacter(paused, { ...BUFF_PRESETS[0], id: 'bless' });
+        const manual = addBuffToCharacter(bless, { ...BUFF_PRESETS[0], id: 'manual', duration: 2 });
+        expect(applyEncounterEndEffects(manual).buffs).toEqual(manual.buffs);
+        for (const step of [applyTurnStartEffects, tickTurnEffects]) {
+            const ended = reopen(applyEncounterEndEffects(reopen(step(manual))));
+            expect(getBuffBonus(ended.buffs, 'attack')).toBe(0);
+            expect(cards(ended)).toHaveLength(0);
+            expect(ended.customBuffs).toEqual([]);
+        }
+    });
+
+    it('conta la durata iniziale di 12 round, anche a 8 o 1, e per i vecchi bonus solo l’ultimo round', () => {
+        const c = addBuffToCharacter(model(12), { ...BUFF_PRESETS[0], duration: 12, id: 'long' });
+        const old = { ...BUFF_PRESETS[0], duration: 8, id: 'old' };
+        for (const left of [1, 8]) {
+            const next = setBuffDuration(setBuffDuration(c, 'long', left), cards(c)[0].buff.id, left);
+            const ended = reopen(applyEncounterEndEffects(tickTurnEffects(reopen({ ...next, buffs: [...next.buffs, { ...old, duration: left }] }))));
+            expect(cards(ended)).toHaveLength(2);
+            expect(ended.buffs.some(b => b.id === 'long')).toBe(true);
+            expect(ended.buffs.some(b => b.id === 'old')).toBe(left > 1);
+        }
+    });
     it('multi-effect buff changes AC, save, skill, speed, temp HP and resistance; removing restores them', () => {
         const base = build();
         const def = buildCustomBuffDef({ name: 'Benedizione', effects: EFFECTS })!;

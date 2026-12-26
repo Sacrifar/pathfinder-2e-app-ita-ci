@@ -46,13 +46,13 @@ async function textOfAllTabs(character: Character): Promise<string[]> {
 }
 
 describe('Lore di tutte le apparizioni in italiano', () => {
-    it('nessun «Conoscenza (…)» con il sottotipo inglese originale', () => {
+    it('nessun «Sapienza (…)» con il sottotipo inglese originale', () => {
         for (const apparition of ANIMIST_APPARITIONS) {
             for (const skill of apparition.loreSkills) {
                 const subtype = skill.replace(/\s*Lore$/i, '');
                 const it = getLoreNameIt(skill);
-                expect(it, `${apparition.id}: ${skill}`).toMatch(/^Conoscenza \(.+\)$/);
-                expect(it, `${apparition.id}: ${skill}`).not.toBe(`Conoscenza (${subtype})`);
+                expect(it, `${apparition.id}: ${skill}`).toMatch(/^Sapienza \(.+\)$/);
+                expect(it, `${apparition.id}: ${skill}`).not.toBe(`Sapienza (${subtype})`);
             }
         }
     });
@@ -71,11 +71,11 @@ describe('AnimistModal in italiano: Lore e incantesimo del vaso', () => {
         localStorage.removeItem('pf2e-language');
     });
 
-    it('le abilita\' Lore delle apparizioni sono «Conoscenza (…)», mai «… Lore»', async () => {
+    it('le abilita\' Lore delle apparizioni sono «Sapienza (…)», mai «… Lore»', async () => {
         const texts = await textOfAllTabs(animist());
         const all = texts.join('\n');
-        expect(all).toContain('Conoscenza (Architettura)');
-        expect(all).toContain('Conoscenza (Ingegneria)');
+        expect(all).toContain('Sapienza (Architettura)');
+        expect(all).toContain('Sapienza (Ingegneria)');
         expect(all).not.toMatch(/Architecture Lore|Engineering Lore/);
     });
 

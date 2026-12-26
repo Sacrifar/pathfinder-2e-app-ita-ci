@@ -31,7 +31,7 @@ const base = (no: number, file: string, name: string): Pick<QaSpec, 'file' | 'no
 export const QA_SPECS_SACRED_FORM: QaSpec[] = [
     {
         ...base(861, 'SF1-chierico-iomedae-forma-sacra-L15', 'Chierico Forma Sacra Iomedae QA L15'),
-        note: 'Sacred Form: Iomedae (spada lunga +2 impugnata). Arma preferita in mischia: 3d8, portata 3 m all\'8° rango, attacco proprio contro quello della forma',
+        note: 'Sacred Form: Iomedae (spada lunga +2 impugnata). Arma preferita in mischia: 3d8, portata 3 m all\'8° grado, attacco proprio contro quello della forma',
         items: [{ name: 'Longsword', kind: 'weapon', hands: 1, runes: { potencyRune: 2 } }],
         patch: deity('Iomedae'),
         check: c => {
@@ -46,7 +46,7 @@ export const QA_SPECS_SACRED_FORM: QaSpec[] = [
     },
     {
         ...base(862, 'SF2-chierico-erastil-forma-sacra-L15', 'Chierico Forma Sacra Erastil QA L15'),
-        note: 'Sacred Form: Erastil (arco lungo). Arma preferita a distanza: 3d8+6 (+12 all\'8° rango), incremento di gittata 30 m',
+        note: 'Sacred Form: Erastil (arco lungo). Arma preferita a distanza: 3d8+6 (+12 all\'8° grado), incremento di gittata 30 m',
         patch: deity('Erastil'),
         check: c => {
             expect(getSacredFormWeaponOptions(c).map(o => o.id)).toEqual(['longbow']);

@@ -75,15 +75,15 @@ describe('bardComposition', () => {
         });
     });
 
-    it('nome italiano: Inno Coraggioso', () => {
-        expect(getCourageousAnthemModifiers(bard(1)).every(m => m.sourceIt === 'Inno Coraggioso')).toBe(true);
+    it('nome italiano: Inno di Coraggio', () => {
+        expect(getCourageousAnthemModifiers(bard(1)).every(m => m.sourceIt === 'Inno di Coraggio')).toBe(true);
     });
 });
 
 const buff = (selector: string, bonus: number, type: string = 'status') => ({ id: `${selector}-${bonus}`, name: 'x', selector, bonus, type }) as unknown as Buff;
 const withBuffs = (c: Character, ...buffs: Buff[]): Character => ({ ...c, buffs });
 
-describe('Inno Coraggioso del Bardo su incantesimi, impulsi e TS', () => {
+describe('Inno di Coraggio del Bardo su incantesimi, impulsi e TS', () => {
     afterEach(() => clearArmedModifiers());
 
     it('incantesimo: spunta +1 di stato all\'attacco e ai danni, solo per il Bardo', () => {

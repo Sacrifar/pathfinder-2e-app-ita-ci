@@ -6,13 +6,13 @@
 import type { Character, EquippedItem, WeaponRunes } from '../types';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getStrikingDice } from './pf2e-math';
+import { countStrikeRuleDice } from './strikeRuleDice';
 
 const UNLABELLED = /(@Damage\[\(\d+d\d+\s*\+\s*)@item\.system\.damage\.dice(\)\[[^\]]+\]\])(?!\{)/g;
 
 export function withWeaponDice(html: string, character: Character, weapon: LoadedWeapon, entry: EquippedItem): string {
     if (!html.includes('@item.system.damage.dice')) return html;
-    const own = parseInt(weapon.damage, 10) || 1;
     const rune = (entry.runes as WeaponRunes | undefined)?.strikingRune;
     const added = Math.max(getStrikingDice(character, weapon, rune), getStrikingDice(character, weapon, weapon.baseRunes?.strikingRune));
-    return html.replace(UNLABELLED, `$1${own + added}$2`);
+    return html.replace(UNLABELLED, `$1${countStrikeRuleDice(weapon, added)}$2`);
 }

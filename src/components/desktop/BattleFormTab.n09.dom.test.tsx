@@ -59,10 +59,10 @@ describe('BattleFormTab: effetti N09', () => {
         expect(ac()).toBe('41');
     });
 
-    it('unicorno: danno spirituale nel tiro del corno e nota del Tocco Spettrale su ogni Colpo', async () => {
+    it('unicorno: danno spirituale nel tiro del corno e nota del Tocco Fantasma su ogni Colpo', async () => {
         await show(inForm('Fey Form', 4, { 'fey-form': 'unicorn' }));
         expect(container.querySelectorAll('[data-property="ghost-touch"]')).toHaveLength(2);
-        expect(text()).toContain('Effetti della runa Tocco Spettrale');
+        expect(text()).toContain('Effetti della runa Tocco Fantasma');
         expect(container.querySelector('[data-strike="horn"]')!.textContent).toContain('1d10+8+1');
         expect(text()).not.toContain('battleForm.');
     });

@@ -116,8 +116,8 @@ export const SPELL_CONDITIONAL_PERSISTENT: Record<string, ConditionalPersistent[
     'Shocking Grasp': [{ on: 'hit', formula: '1d4', type: 'electricity', increment: '1', interval: 1, note: { en: 'only against a target wearing metal armor or made of metal', it: "solo contro un bersaglio con armatura di metallo o fatto di metallo" } }],
     // rank d4 persistent spirit on a failure if the creature has the ooze, unholy or water trait (doubled on a critical failure); +1d4 per rank
     'Spray of Salt': [
-        { on: 'failure', formula: '2d4', type: 'spirit', increment: '1d4', interval: 1, note: { en: 'only against creatures with the ooze, unholy or water trait', it: 'solo se il bersaglio è melma, empio o acqua' } },
-        { on: 'criticalFailure', formula: '4d4', type: 'spirit', increment: '2d4', interval: 1, note: { en: 'only against creatures with the ooze, unholy or water trait', it: 'solo se il bersaglio è melma, empio o acqua' } },
+        { on: 'failure', formula: '2d4', type: 'spirit', increment: '1d4', interval: 1, note: { en: 'only against creatures with the ooze, unholy or water trait', it: 'solo se il bersaglio è melma, sacrilego o acqua' } },
+        { on: 'criticalFailure', formula: '4d4', type: 'spirit', increment: '2d4', interval: 1, note: { en: 'only against creatures with the ooze, unholy or water trait', it: 'solo se il bersaglio è melma, sacrilego o acqua' } },
     ],
     // rank persistent acid on a critical hit; +1 per rank
     'Camel Spit': [{ on: 'criticalHit', formula: '1', type: 'acid', increment: '1', interval: 1 }],

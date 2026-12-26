@@ -12,13 +12,13 @@
  */
 
 import type { Character } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getEffectLibrary, type EffectDef, type EffectSourceRef } from '../data/effectLibrary';
 import { isLegacyVersionEffect } from '../data/errataSystem';
 import { getArmor, getFeatById, getFeats, getGear, getShields, getSpellById, getWeapons } from '../data/pf2e-loader';
 import { getActiveRules, getClassFeatureRules, getReachedClassFeatures } from './activeRules';
 import { getCharacterEnhancementPicks } from './featChoiceParsing';
-import { getSacredPicks } from './sacredSpells';
+import { archetypeRepertoire, bardView, repertoireBeforePreparation } from './esotericPolymath';
 import { getItemGrantedSpellEntries } from './itemGrantedSpellList';
 
 export type EffectSourceType = 'spell' | 'item' | 'feat' | 'classFeature';
@@ -79,15 +79,17 @@ export function ownedSpellNames(character: Character): Set<string> {
         addAll(sc.signatureSpells);
         (sc.preparedSpells ?? []).forEach(p => add(p?.spellId));
         (sc.innateSpells ?? []).forEach(p => add(p?.spellId));
-        (sc.heightenedSpells ?? []).forEach(p => add(p?.spellId));
+        (sc.heightenedSpells ?? []).forEach(p => { if (!p?._esotericPolymath) add(p?.spellId); });
         for (const slots of Object.values(sc.preparedSlots ?? {})) {
             for (const slot of slots ?? []) { add(slot?.spellId); add(slot?.altSpellId); }
         }
         // Dormant entries (dedication above the current level) do not count
-        for (const entry of [sc.archetypeEntry, ...(sc.archetypeEntries ?? []), sc.apparitionEntry]) addAll(entry?.knownSpells);
+        for (const entry of [sc.archetypeEntry, ...(sc.archetypeEntries ?? []), sc.apparitionEntry]) {
+            if (entry) addAll(archetypeRepertoire(character, entry).ids);
+        }
     }
     getItemGrantedSpellEntries(character).forEach(e => add(e.spellId)); // le righe degli oggetti (Ali di Drago del tatuaggio) non sono salvate tra gli incantesimi
-    getSacredPicks(character).forEach(s => add(s.id)); // Sacred Spells: nel repertorio senza essere salvati
+    addAll(repertoireBeforePreparation(bardView(character)));
     (character.wizardSpellbook?.spells ?? []).forEach(s => add(s?.spellId));
     addAll(character.spellbook?.esotericPolymath?.occultSpells);
     addAll(character.spellbook?.esotericPolymath?.manualSpells);
@@ -128,7 +130,7 @@ function ownedItemNames(character: Character): Set<string> {
 
 function ownedFeatNames(character: Character): { feats: Set<string>; classFeatures: Set<string> } {
     const feats = new Set<string>();
-    for (const f of getActiveFeats(character)) {
+    for (const f of getEffectiveFeats(character)) {
         if (f.level > character.level) continue;
         const feat = getFeatById(f.featId);
         if (feat) feats.add(norm(feat.name));
@@ -145,7 +147,7 @@ function ownedFeatNames(character: Character): { feats: Set<string>; classFeatur
 const EFFECT_SUPERSEDED_BY_ENHANCEMENT: Record<string, string> = { 'Arcane Propulsion': 'arcane-propulsion' };
 
 function hasEnhancement(character: Character, slug: string): boolean {
-    const inPlay = getActiveFeats(character).filter(cf => cf.level <= character.level);
+    const inPlay = getEffectiveFeats(character).filter(cf => cf.level <= character.level);
     return [...getCharacterEnhancementPicks(inPlay).values()].some(picks => picks.includes(slug));
 }
 

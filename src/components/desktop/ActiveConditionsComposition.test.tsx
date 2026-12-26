@@ -1,4 +1,4 @@
-/** La carta di una composizione accesa dalla libreria dice i round rimasti; con Composizione Persistente si alzano da li'. */
+/** La carta di una composizione accesa dalla libreria dice i round rimasti; con Composizione Prolungata si alzano da li'. */
 import type React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -32,14 +32,14 @@ afterEach(() => { vi.unstubAllGlobals(); });
 const anthem = (extra: Record<string, unknown>) =>
     ({ ...m.createEmptyCharacter(), level: 5, activeEffects: [{ id: 'e', effectId: 'beReeFroAx24hj83', ...extra }] } as Character);
 
-describe('carta di Inno Coraggioso', () => {
+describe('carta di Inno di Coraggio', () => {
     it('accesa a mano: «1 round rimasto» al posto della durata, con i comandi (chi non lo conosce puo\' riceverlo prolungato)', () => {
         const html = render(anthem({ roundsRemaining: 1 }));
         expect(html).toContain('1 round rimasto');
         expect(html).not.toContain('Durata:');
-        expect(html).toContain('Un round in più: Inno Coraggioso');
+        expect(html).toContain('Un round in più: Inno di Coraggio');
         // Testo a vista, non un `title`: al tocco un title non si vede
-        expect(html).toContain('>Composizione Persistente: 3 round, 4 con un successo critico<');
+        expect(html).toContain('>Composizione Prolungata: 3 round, 4 con un successo critico<');
     });
 
     it('senza contatore (schede gia\' salvate) o ricevuta da un alleato: la durata di prima, nessun comando', () => {
@@ -57,11 +57,11 @@ describe('carta degli altri effetti a tempo', () => {
         ...m.createEmptyCharacter(), level: 5, activeEffects: [{ id: 'e', effectId: m.effectId(name), ...extra }],
     } as Character);
 
-    it('Eroismo: minuti e round rimasti con − e +, senza l\'avviso di Composizione Persistente', () => {
+    it('Eroismo: minuti e round rimasti con − e +, senza l\'avviso di Composizione Prolungata', () => {
         const full = card('Heroism', { roundsRemaining: 100 });
         expect(full).toContain('>10 minuti rimasti<');
         expect(full).toContain('Un round in più: Eroismo');
-        expect(full).not.toContain('Composizione Persistente');
+        expect(full).not.toContain('Composizione Prolungata');
         expect(full).not.toContain('Durata:');
         // Come per le offerte (`allyDurationLabel`): da 10 round in su si legge in minuti, sotto in round
         expect(card('Heroism', { roundsRemaining: 99 })).toContain('>9,9 minuti rimasti<');

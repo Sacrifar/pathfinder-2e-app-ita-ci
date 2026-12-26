@@ -150,7 +150,7 @@ describe('custom Lore skill bonus', () => {
         expect(loreBonusSelector('Navigazione')).toBe(loreBonusSelector('Sailing'));
         expect(loreBonusSelector('Navigazione')).toBe('skill-sailing-lore');
         expect(loreBonusSelector('navigazione')).toBe('skill-sailing-lore');
-        expect(loreBonusSelector('Conoscenza (Navigazione)')).toBe('skill-sailing-lore');
+        expect(loreBonusSelector('Sapienza (Navigazione)')).toBe('skill-sailing-lore');
         expect(loreBonusSelector('Sailing Lore')).toBe('skill-sailing-lore');
         // free text (not a known name) is kept as typed
         expect(loreBonusSelector('Cucina di Nonna')).toBe('skill-cucina-di-nonna-lore');
@@ -174,8 +174,8 @@ describe('custom Lore skill bonus', () => {
     it('shows the localised Lore name instead of the slug in the bonus label', () => {
         const t = (k: string) => (k === 'customPackUi.opt.stealth' ? 'Furtività' : k === 'customItem.selector.ac' ? 'CA' : k);
         expect(customBonusSelectorLabel('skill-warfare-lore', 'en', t)).toBe('Warfare Lore');
-        expect(customBonusSelectorLabel('skill-warfare-lore', 'it', t)).toBe('Conoscenza (Guerra)');
-        expect(customBonusSelectorLabel('skill-sailing-lore', 'it', t)).toBe('Conoscenza (Navigazione)');
+        expect(customBonusSelectorLabel('skill-warfare-lore', 'it', t)).toBe('Sapienza (Guerra)');
+        expect(customBonusSelectorLabel('skill-sailing-lore', 'it', t)).toBe('Sapienza (Navigazione)');
         expect(customBonusSelectorLabel('skill-sailing-lore', 'en', t)).toBe('Sailing Lore');
         // other skills keep the translated name (slug without translation), other selectors their label
         expect(customBonusSelectorLabel('skill-stealth', 'it', t)).toBe('Furtività');

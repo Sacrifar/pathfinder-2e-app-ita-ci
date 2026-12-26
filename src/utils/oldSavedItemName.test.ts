@@ -28,23 +28,26 @@ const oldSheet = (): Character => ({
 describe('nomi salvati dalle schede vecchie', () => {
     it('il nome ricomposto ha il grado giusto nella lingua chiesta', () => {
         const [weapon, armor, targe] = oldSheet().equipment!;
-        expect(getRecomposedItemName(weapon, 'it')).toBe(`${sword().nameIt} +2 (Colpo Potente Superiore)`);
+        expect(getRecomposedItemName(weapon, 'it')).toBe(`${sword().nameIt} +2 (Poderosa Superiore)`);
         expect(getRecomposedItemName(weapon, 'en')).toBe('+2 Greater Striking Longsword');
         expect(getRecomposedItemName(armor, 'it')).toBe(`${chain().nameIt} +2 (Resiliente Superiore)`);
-        expect(getRecomposedItemName(targe, 'it')).toBe(`${shield().nameIt} (Rinforzo Moderato)`);
+        expect(getRecomposedItemName(targe, 'it')).toBe(`${shield().nameIt} (Rinforzante Moderata)`);
     });
 
     /* Seconda e terza generazione di nomi vecchi: quelle salvate fino a C12/C13 («Colpitore (Superiore)», «Colpitore Mitico», «Resiliente Mitica») */
     it.each([
-        ['+2 Colpitore (Superiore) Spada Lunga', { potencyRune: 2, strikingRune: 'greaterStriking' }, '+2 (Colpo Potente Superiore)'],
-        ['+4 Colpitore Mitico Spada Lunga', { potencyRune: 4, strikingRune: 'mythicStriking' }, '+4 (Colpo Potente Mitico)'],
+        ['+2 Colpitore (Superiore) Spada Lunga', { potencyRune: 2, strikingRune: 'greaterStriking' }, '+2 (Poderosa Superiore)'],
+        ['Spada Lunga +2 (Colpo Potente Superiore)', { potencyRune: 2, strikingRune: 'greaterStriking' }, '+2 (Poderosa Superiore)'], // fino al lotto 5
+        ['+4 Colpitore Mitico Spada Lunga', { potencyRune: 4, strikingRune: 'mythicStriking' }, '+4 (Poderosa Mitica)'],
     ])('il nome salvato «%s» si mostra col nome nuovo', (saved, runes, shown) => {
         expect(getRecomposedItemName(entry(sword().id, saved, { runes }), 'it')).toBe(`${sword().nameIt} ${shown}`);
     });
 
     /* Gli oggetti «runa» comprati dal negozio restano nello zaino con il nome salvato di allora: si riconoscono dall'id del catalogo */
     it.each([
-        ['Mythic Striking', 'Colpo Potente Mitico', 'Colpo Potente (Mitico)'],
+        ['Mythic Striking', 'Colpo Potente Mitico', 'Poderosa (Mitica)'],
+        ['Striking', 'Colpo Potente', 'Poderosa'],
+        ['Reinforcing Rune (Moderate)', 'Runa di Rinforzo (Moderata)', 'Runa Rinforzante (Moderata)'],
         ['Mythic Resilient', 'Resiliente Mitico', 'Resiliente (Mitico)'],
         ['Mythic Weapon Potency', "Potenziamento dell'Arma Mitico", "Potenziamento dell'Arma (+4)"],
         ['Mythic Armor Potency', "Potenziamento dell'Armatura Mitico", "Potenziamento dell'Armatura (+4)"],
@@ -77,6 +80,6 @@ describe('nomi salvati dalle schede vecchie', () => {
         expect(text).toContain('• +2 Greater Striking Longsword (Bulk 1)');
         expect(text).toContain('• +2 Greater Resilient Chain Mail (Bulk 2)'); // non indossata: 1 in più (QA n260)
         expect(text).toContain('• Steel Shield (Moderate Reinforcing) (Bulk 1)');
-        expect(text).not.toMatch(/Colpitore|Colpo Potente|Resiliente|\+3 Steel Shield/);
+        expect(text).not.toMatch(/Colpitore|Colpo Potente|Poderosa|Resiliente|\+3 Steel Shield/);
     });
 });

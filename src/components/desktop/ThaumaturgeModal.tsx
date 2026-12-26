@@ -261,7 +261,7 @@ export const ThaumaturgeModal: React.FC<ThaumaturgeModalProps> = ({
                                     </span>
                                     <span className="esoterica-value">{dailyScrollSlots}</span>
                                     <span className="esoterica-detail">
-                                        ({language === 'it' ? 'rango massimo' : 'max rank'} {scrollRank})
+                                        ({language === 'it' ? 'grado massimo' : 'max rank'} {scrollRank})
                                     </span>
                                 </div>
                             )}
@@ -498,7 +498,7 @@ export const ThaumaturgeModal: React.FC<ThaumaturgeModalProps> = ({
                                     {hasImplement(character, 'lantern') && (
                                         <div className="reaction-item">
                                             <span className="reaction-name">
-                                                {language === 'it' ? 'Lampo Abbagliante' : 'Dazzling Flash'}
+                                                {language === 'it' ? 'Bagliore Accecante' : 'Dazzling Flash'}
                                             </span>
                                             <span className="reaction-trigger">
                                                 {language === 'it'
@@ -510,7 +510,7 @@ export const ThaumaturgeModal: React.FC<ThaumaturgeModalProps> = ({
                                     {hasImplement(character, 'shield') && (
                                         <div className="reaction-item">
                                             <span className="reaction-name">
-                                                {language === 'it' ? 'Blocco con lo Scudo' : 'Shield Block'}
+                                                {language === 'it' ? 'Parare con lo Scudo' : 'Shield Block'}
                                             </span>
                                             <span className="reaction-trigger">
                                                 {language === 'it'
@@ -542,7 +542,7 @@ export const ThaumaturgeModal: React.FC<ThaumaturgeModalProps> = ({
 
                             <p className="vulnerability-description">
                                 {language === 'it'
-                                    ? 'Sfruttare la vulnerabilità è il talento centrale del Taumaturgo. Sfrutti le debolezze dei nemici usando la tua Conoscenza Esoterica per scoprire cosa danneggia maggiormente i tuoi avversari.'
+                                    ? 'Sfruttare la vulnerabilità è il talento centrale del Taumaturgo. Sfrutti le debolezze dei nemici usando la tua Sapienza Esoterica per scoprire cosa danneggia maggiormente i tuoi avversari.'
                                     : 'Exploit Vulnerability is the central thaumaturge ability. You exploit your foes\' vulnerabilities using your Esoteric Lore to discover what harms your enemies the most.'}
                             </p>
 
@@ -656,7 +656,7 @@ export const ThaumaturgeModal: React.FC<ThaumaturgeModalProps> = ({
                                 title={language === 'it' ? 'Talenti Livello 1' : 'Level 1 Feats'}
                                 feats={[
                                     { name: 'Ammunition Thaumaturgy', nameIt: 'Taumaturgia Munizioni', has: hasAmmunitionThaumaturgy(character) },
-                                    { name: 'Diverse Lore', nameIt: 'Conoscenza Diversa', has: hasDiverseLore(character) },
+                                    { name: 'Diverse Lore', nameIt: 'Sapienza Diversa', has: hasDiverseLore(character) },
                                     { name: 'Divine Disharmony', nameIt: 'Disonanza Divina', has: hasDivineDisharmony(character) },
                                     { name: 'Haunt Ingenuity', nameIt: 'Ingegneria Infestata', has: hasHauntIngenuity(character) },
                                     { name: 'Root to Life', nameIt: 'Radice alla Vita', has: hasRootToLife(character) },

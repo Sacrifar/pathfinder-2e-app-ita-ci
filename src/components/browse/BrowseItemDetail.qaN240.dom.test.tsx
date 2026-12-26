@@ -76,6 +76,6 @@ describe('QA n240: dettaglio di Sfoglia', () => {
         expect(text).toContain('infliggendo 4d10 danni da vuoto (tiro salvezza base su Tempra).');
         expect(text).toContain('subiscono 4d8 danni da forza (tiro salvezza base su Riflessi).');
         expect(text).toContain('tiro salvezza su Volontà, diventando Spaventate 2');
-        expect(text).not.toMatch(/rango dell'incantesimo|salvezzasu|\s[,)]/);
+        expect(text).not.toMatch(/(?:grado|rango) dell'incantesimo|salvezzasu|\s[,)]/);
     });
 });

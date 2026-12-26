@@ -21,7 +21,9 @@ import { sanitizeCustomAncestry } from './customAncestry';
 import { sanitizeCustomClass } from './customClass';
 import { sanitizeCustomMaterial } from './customMaterials';
 import { safeSetItem } from './safeStorage';
+import { decodeFirestoreDocument } from '../services/firestoreArrays';
 import { getActiveFeats } from './featSlotUsage';
+import { featNameKey, foundrySlug } from './foundrySlug';
 import { COMPANION_FIELDS, COMPANION_SOURCES } from './companionIds';
 
 export const CUSTOM_PACK_STORAGE_KEY = 'pf2e-custom-pack';
@@ -208,10 +210,11 @@ export function getUnmetCustomRequirements(
         }
         if (r.type === 'feat') {
             const name = r.featName.trim().toLowerCase();
-            const slug = name.replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            const slug = foundrySlug(name);
             return !getActiveFeats(character).some(f => {
                 const id = f.featId.toLowerCase();
-                return id === name || id === slug || id === `${CUSTOM_ID_PREFIX}${slug}` || featNameOf?.(f.featId)?.toLowerCase() === name;
+                const owned = featNameOf?.(f.featId);
+                return id === name || id === slug || id === `${CUSTOM_ID_PREFIX}${slug}` || (!!owned && featNameKey(owned) === featNameKey(name));
             });
         }
         return false;
@@ -490,9 +493,10 @@ function collectCustomIdStrings(value: unknown, out: Set<string>, depth = 0): vo
 }
 
 /** Every custom definition the character references (feats, heritage, background, specializations, spells, materials, gear) */
-export function collectCustomDefinitionsUsed(character: Pick<Character, 'feats' | 'heritageId' | 'backgroundId' | 'classSpecializationId'> & Partial<Pick<Character, 'pets' | 'rangerCompanion' | 'druidCompanion' | 'commanderCompanion' | 'championCompanion'>> &{ ancestryId?: string; classId?: string }): CustomPackSubset & Partial<ReturnType<typeof exportCustomPetsSubset>> & Partial<CustomGearLibrary> {
+export function collectCustomDefinitionsUsed(character: Pick<Character, 'feats' | 'heritageId' | 'backgroundId' | 'classSpecializationId' | 'fighterFlexibility'> & Partial<Pick<Character, 'pets' | 'rangerCompanion' | 'druidCompanion' | 'commanderCompanion' | 'championCompanion'>> &{ ancestryId?: string; classId?: string }): CustomPackSubset & Partial<ReturnType<typeof exportCustomPetsSubset>> & Partial<CustomGearLibrary> {
     const ids = new Set<string>();
     for (const f of character.feats ?? []) if (isCustomId(f.featId)) ids.add(f.featId);
+    for (const f of character.fighterFlexibility?.temporaryFeats ?? []) if (isCustomId(f.featId)) ids.add(f.featId);
     if (isCustomId(character.heritageId)) ids.add(character.heritageId);
     if (isCustomId(character.backgroundId)) ids.add(character.backgroundId);
     for (const s of [character.classSpecializationId].flat()) if (isCustomId(s)) ids.add(s);
@@ -575,6 +579,13 @@ export function withUsedCustomDefinitions<T extends Pick<Character, 'feats' | 'h
     const used = collectCustomDefinitionsUsed(character);
     const has = Object.values(used).some(list => list && list.length > 0);
     return has ? { ...character, customPack: used } : character;
+}
+
+/** Older clients also persisted the cloud envelope in browser archives, files and links. */
+export function readBundledCharacter(raw: object): Character {
+    const decoded = decodeFirestoreDocument(raw as Record<string, unknown>, 'customPack');
+    if (!Object.prototype.hasOwnProperty.call(decoded, 'customPack')) return decoded as unknown as Character;
+    return absorbBundledCustomDefinitions(decoded) as unknown as Character;
 }
 
 /** Moves the definitions bundled in a serialized character into the library (existing ids are kept) and drops the field. */

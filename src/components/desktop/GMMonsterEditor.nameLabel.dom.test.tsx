@@ -3,7 +3,7 @@
  *  deve restare «Nome (inglese)». Il combattente rapido usa la sua chiave `gm.quickName` («Nome»). */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as languageModule from '../../hooks/useLanguage';
 import { it as itDict } from '../../i18n/it';
 import { en as enDict } from '../../i18n/en';
@@ -25,13 +25,16 @@ afterAll(() => { vi.restoreAllMocks(); });
 
 let root: Root;
 let container: HTMLDivElement;
+// Montata per ogni prova: la seconda non disegna niente e puo' partire per prima
+beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+});
 afterEach(async () => { await act(async () => { root.unmount(); }); container.remove(); });
 
 describe('etichette dell\'editor dei mostri', () => {
     it('il campo `name` dice «Nome (inglese)», quello italiano «Nome (italiano)»', async () => {
-        container = document.createElement('div');
-        document.body.appendChild(container);
-        root = createRoot(container);
         await act(async () => { root.render(<GMMonsterEditor monster={blank} onChange={() => undefined} />); });
         const labels = [...container.querySelectorAll('.gm-fields > label')].map(l => l.textContent?.trim());
         expect(labels[0]).toBe('Nome (inglese)');

@@ -6,7 +6,7 @@ import { itemKey, isInContainer } from './equipmentInstance';
 import { formatBulk } from './bulk';
 import { getBulkReader, getBulkStatus } from './encumbrance';
 import { getGeneralFeatStats } from './generalFeatEffects';
-import { getInventoryContainers, getInventoryItemName, getTotalWealthGp } from './inventoryData';
+import { getDefenseEntries, getInventoryContainers, getInventoryItemName, getItemSection, getTotalWealthGp } from './inventoryData';
 import { activeEquipment, countInvestedItems } from './grantedItemsActive';
 
 /** Group of the printed inventory: held in hand, worn, consumables, gems and art, everything else. */
@@ -54,6 +54,7 @@ function isConsumableWeapon(itemId: string): boolean {
 export function getInventoryGroups(character: Character, language: 'en' | 'it'): InventoryPrintData {
     // A granted item whose source is below the level / invalid is not part of the printed inventory (nor of its Bulk / investiture count)
     const equipment = activeEquipment(character.equipment);
+    const defense = getDefenseEntries(character);
     const gear = getGear();
     const containers = getInventoryContainers(equipment);
     const bulkOf = getBulkReader(character);
@@ -62,7 +63,8 @@ export function getInventoryGroups(character: Character, language: 'en' | 'it'):
     for (const item of equipment) {
         // The Hardlight barrier's temporary shield lives in the Defense slot, not in the inventory
         if (item.temporaryOf) continue;
-        const container = item.containerId ? containers.find(c => isInContainer(item, c)) : undefined;
+        const section = getItemSection(item, defense.has(item));
+        const container = section === 'stowed' ? containers.find(c => isInContainer(item, c, equipment)) : undefined;
         const row: InventoryPrintRow = {
             key: itemKey(item),
             name: getInventoryItemName(item, language),
@@ -74,7 +76,7 @@ export function getInventoryGroups(character: Character, language: 'en' | 'it'):
         const category = gear.find(g => g.id === item.id)?.category;
         let id: InventoryGroupId;
         if (item.wielded) id = 'held';
-        else if (item.worn || item.invested) id = 'worn';
+        else if (section === 'worn') id = 'worn';
         else if (category === 'consumable' || isConsumableWeapon(item.id)) id = 'consumables';
         else if (category === 'treasure') id = 'treasure';
         else id = 'other';

@@ -24,7 +24,7 @@ const dualClass = (second: string, specialization?: string): QaSpec['patch'] => 
 export const QA_SPECS_DC: QaSpec[] = [
     {
         file: 'DC1-mago-chierico-L5', no: 670, name: 'Mago e Chierico QA L5', cls: 'Wizard', level: 5, classKey: 'int', boosts: ['int', 'wis', 'con', 'dex'],
-        note: 'Doppia Classe Mago + Chierico: tab Incantesimi con le sotto-linguette «Mago» e «Chierico»; il Chierico ha tradizione divina, Saggezza, slot fino al rango 3 e CD propria',
+        note: 'Doppia Classe Mago + Chierico: tab Incantesimi con le sotto-linguette «Mago» e «Chierico»; il Chierico ha tradizione divina, Saggezza, slot fino al grado 3 e CD propria',
         spells: { known: ['Force Barrage', 'Detect Magic'], prepared: { 1: ['Force Barrage'] } },
         patch: dualClass('Cleric'),
         check: c => {
@@ -51,7 +51,7 @@ export const QA_SPECS_DC: QaSpec[] = [
     },
     {
         file: 'DC3-mago-stregone-aberrante-L5', no: 672, name: 'Mago e Stregone aberrante QA L5', cls: 'Wizard', level: 5, classKey: 'int', boosts: ['int', 'cha', 'con', 'dex'],
-        note: 'Doppia Classe Mago + Stregone con la stirpe Aberrante scelta (secondaryClassSpecializationId): nel piano, sotto la riga della seconda classe, «Stirpe Magica: Aberrante»; nella linguetta «Stregone» tradizione occulta e Carisma',
+        note: 'Doppia Classe Mago + Stregone con la linea di sangue Aberrante scelta (secondaryClassSpecializationId): nel piano, sotto la riga della seconda classe, «Linea di Sangue: Aberrante»; nella linguetta «Stregone» tradizione occulta e Carisma',
         patch: dualClass('Sorcerer', 'bloodline_aberrant'),
         check: c => {
             expect(c.classSpecializationId).toBeUndefined();

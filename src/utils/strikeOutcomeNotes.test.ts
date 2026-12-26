@@ -1,6 +1,6 @@
 /**
  * Note con esito, fase 2: le note sul fallimento (e le altre note d'esito) dei Colpi, nei tre modi in cui arrivano al tiro: su una spunta che c'e' gia'
- * (Finale Brutale, Schianto Stasiano, Schianto Aereo, Lancio Roteante, Stratagemma Certo, Colpo Finale), su una spunta tutta sua (Cannone Impazzito, Ariete dei
+ * (Assalto Brutale, Schianto Stasiano, Schianto Aereo, Lancio Roteante, Stratagemma Certo, Colpo Finale), su una spunta tutta sua (Cannone Impazzito, Ariete dei
  * Cinque Dei, Interruzione dell'Implemento, Proiettile Meteorico, Carica di Balzo, Reticolo Energizzante, Finalizzatore Rivitalizzante) e sempre accese per il
  * Colpo (Bomba di Spore Perniciose, Colpo Disperato). Ogni voce: quando c'e' e quando no, esiti e numeri in inglese e in italiano.
  */
@@ -54,25 +54,26 @@ const withEffect = (c: Character, name: string, rank?: number): Character => {
 const bothLanguages = (n: { text: string; textIt: string } | undefined) => { expect(n?.text).toBeTruthy(); expect(n?.textIt).toBeTruthy(); expect(n!.textIt).not.toBe(n!.text); };
 
 describe('note su una spunta che c\'e\' gia\'', () => {
-    it('Finale Brutale (Guerriero 12): sul fallimento 1 dado dell\'arma; non con un\'arma a distanza', () => {
+    it('Assalto Brutale (Guerriero 12): sul fallimento 1 dado dell\'arma; non con un\'arma a distanza', () => {
         const c = build('Fighter', 12, ['Brutal Finish']);
         const m = tickOf(dataOf(c, 'Longsword'), 'fighter:brutal-finish');
         expect(m?.outcomeNotes).toHaveLength(1);
         expect(m!.outcomeNotes![0].outcomes).toEqual(['failure']);
         expect(m!.outcomeNotes![0].text).toContain(m!.dice);
-        expect(m!.sourceIt).toBe('Finale Brutale');
+        expect(m!.sourceIt).toBe('Assalto Brutale');
         bothLanguages(m!.outcomeNotes![0]);
         expect(tickOf(dataOf(c, 'Shortbow'), 'fighter:brutal-finish')).toBeUndefined();
     });
 
-    it('Finale Brutale dal 18°: 2 dadi', () => {
+    it('Assalto Brutale dal 18°: 2 dadi', () => {
         const m = tickOf(dataOf(build('Fighter', 18, ['Brutal Finish']), 'Longsword'), 'fighter:brutal-finish');
         expect(m!.dice).toBe('2d8');
         expect(m!.outcomeNotes![0].text).toContain('2d8');
     });
 
     it('Stratagemma Certo: la spunta del danno (metà dei dadi del Colpo Strategico dopo il mancato) esiste col talento; la nota sta su Escogita (vedi sotto)', () => {
-        const c = build('Investigator', 5, ['Certain Stratagem']);
+        const pg = build('Investigator', 5, ['Certain Stratagem']);
+        const c = { ...pg, abilityScores: { ...pg.abilityScores, int: 18, str: 10, dex: 10 } };
         const m = tickOf(dataOf(c, 'Rapier'), 'investigator:certain-stratagem:damage');
         expect(m).toBeDefined();
         expect(m!.halfOnMiss).toBe(true);
@@ -83,7 +84,7 @@ describe('note su una spunta che c\'e\' gia\'', () => {
     });
 
     it('Schianto Aereo (Lottatore): fallimento (perdi la presa) e fallimento critico (cadi Prono), solo a mani nude', () => {
-        const c = build(undefined, 10, ['Aerial Piledriver']);
+        const c = build(undefined, 10, ['Wrestler Dedication', 'Aerial Piledriver']);
         const fist = { id: 'fist', name: 'Fist', category: 'unarmed' };
         const m = getStrikeActionTicks(c, fist, { ranged: false, weaponDice: 1 }).find(t => t.id === 'strike-aerial-piledriver');
         expect(m?.outcomeNotes?.map(n => n.outcomes)).toEqual([['failure'], ['criticalFailure']]);
@@ -93,7 +94,7 @@ describe('note su una spunta che c\'e\' gia\'', () => {
     });
 
     it('Schianto Stasiano (Dinamo): solo sul fallimento critico, 1d12 elettricita\' e due attacchi', () => {
-        const c = build(undefined, 10, ['Stasian Smash']);
+        const c = build(undefined, 10, ['Sterling Dynamo Dedication', 'Stasian Smash']);
         const dynamo = { id: grantedStrikeId('sterling-dynamo-dedication', 'sterling-dynamo'), name: 'Sterling Dynamo' };
         const m = getStrikeActionTicks(c, dynamo, { ranged: false, weaponDice: 1 }).find(t => t.id === 'strike-stasian-smash');
         expect(m?.outcomeNotes).toHaveLength(1);
@@ -143,12 +144,12 @@ describe('Stratagemma Certo: la nota sta sulla spunta di Escogita uno Stratagemm
         expect(roll.notes![0]).toMatchObject({ source: 'Certain Stratagem', sourceIt: 'Stratagemma Certo' });
     });
 
-    it('anche quando l\'Int non supera l\'abilita\' dell\'arma (nessun bonus) c\'e\' la spunta di Escogita a zero con la nota; senza il talento non c\'e\' nessuna nota', () => {
+    it('a parità la spunta di Escogita a zero sceglie Int con la nota, senza il talento non c’è nessuna nota', () => {
         const c = inv(['Certain Stratagem'], 10);
         const devise = tick(c, 'investigator:devise-a-stratagem:attack')!;
         expect(devise).toMatchObject({ bonus: 0 });
         expect(devise.outcomeNotes).toHaveLength(1);
-        expect(tick(inv([], 10), 'investigator:devise-a-stratagem:attack')).toBeUndefined();
+        expect(tick(inv([], 10), 'investigator:devise-a-stratagem:attack')!.outcomeNotes).toBeUndefined();
         expect(tick(inv([]), 'investigator:devise-a-stratagem:attack')!.outcomeNotes).toBeUndefined();
     });
 });
@@ -158,7 +159,7 @@ describe('spunta tutta sua, armata per il Colpo', () => {
     const ticks = (c: Character, w: LoadedWeapon = pistol) => getStrikeOutcomeNoteTicks(c, w, { weaponDice: 2 });
 
     it('Cannone Impazzito: porta il suo bonus di circostanza al danno (pari ai dadi dell\'arma); con l\'opzione loose-cannon accesa non ci sono due spunte e le note stanno sulla spunta del talento', () => {
-        const feat = build(undefined, 4, ['Loose Cannon']);
+        const feat = build(undefined, 4, ['Alkenstar Agent Dedication', 'Loose Cannon']);
         const own = ticks(feat).find(t => t.id === 'strike-loose-cannon')!;
         expect(own).toMatchObject({ bonus: 2, bonusType: 'circumstance', selectors: ['damage'] });
         // the feat's own tick is the only place: the situational panel does not list the Foundry option / modifier (a second entry for the same bonus)
@@ -173,7 +174,7 @@ describe('spunta tutta sua, armata per il Colpo', () => {
     });
 
     it('Cannone Impazzito: fallimento e fallimento critico (esplosione 6 m, Riflessi base contro la CD di classe), solo a distanza con arma da fuoco', () => {
-        const c = build(undefined, 4, ['Loose Cannon']);
+        const c = build(undefined, 4, ['Alkenstar Agent Dedication', 'Loose Cannon']);
         const m = ticks(c).find(t => t.id === 'strike-loose-cannon');
         expect(m?.outcomeNotes?.map(n => n.outcomes)).toEqual([['failure'], ['criticalFailure']]);
         expect(m!.outcomeNotes![1].textIt).toMatch(/6 m.*Riflessi.*CD di classe/);
@@ -231,12 +232,12 @@ describe('spunta tutta sua, armata per il Colpo', () => {
         expect(ticks(build(undefined, 5, [])).some(t => t.id === 'strike-energizing-lattice')).toBe(false);
     });
 
-    it('Carica di Balzo: per chi ha l\'incantesimo (noto o preparato, per _id o slug); fallimento (bersaglio) e fallimento critico (tu), 1d8 al rango 5 e +1d8 ogni 2 ranghi', () => {
+    it('Carica di Balzo: per chi ha l\'incantesimo (noto o preparato, per _id o slug); fallimento (bersaglio) e fallimento critico (tu), 1d8 al grado 5 e +1d8 ogni 2 gradi', () => {
         const withSpell = (known: string[]) => build(undefined, 9, [], { spellcasting: { knownSpells: known, spellSlots: {} } } as unknown as Partial<Character>);
         const m = ticks(withSpell(['TDaMnCtZ72uyYrz8'])).find(t => t.id === 'strike-blink-charge');
         expect(m).toMatchObject({ dice: '2d8', diceType: 'force', selectors: ['damage'] }); // the extra damage of rank 5, declared in the reminder
         expect(m!.reminderText).toContain('rank 5');
-        expect(m!.reminderTextIt).toContain('rango 5');
+        expect(m!.reminderTextIt).toContain('grado 5');
         expect(m?.outcomeNotes?.map(n => n.outcomes)).toEqual([['failure'], ['criticalFailure']]);
         expect(m!.outcomeNotes![0].text).toContain('target takes 1d8 force');
         expect(m!.outcomeNotes![0].text).toContain('+1d8 per 2 ranks above 5th');
@@ -312,7 +313,7 @@ describe('note sempre accese del Colpo, senza spunta', () => {
         expect(lesser[0].sourceIt).toBe('Bomba di Spore Perniciose (Inferiore)');
         expect(notes('4Thv3O2smZ8AHNjP')[0].text).toContain('1 minute');
         expect(notes('cbgJbCMU330TVmmO')[0].text).toContain('1 round');
-        expect(notes('cbgJbCMU330TVmmO')[0].textIt).toContain('area di schizzo'); // «schizzo» = splash (GLOSSARIO-IT)
+        expect(notes('cbgJbCMU330TVmmO')[0].textIt).toContain('area di spargimento'); // «spargimento» = splash (GLOSSARIO-IT)
         expect(notes('not-a-bomb')).toEqual([]);
     });
 
@@ -376,7 +377,7 @@ describe('con i dati veri del gioco (id dei caricatori, percorso della finestra 
     });
 
     it('Cannone Impazzito e Interruzione dell\'Implemento: nessun\'altra spunta con la stessa fonte (la sola nostra)', () => {
-        const loose = build(undefined, 4, ['Loose Cannon']);
+        const loose = build(undefined, 4, ['Alkenstar Agent Dedication', 'Loose Cannon']);
         expect(sourcesOf(dataOf(loose, 'Flintlock Pistol'), 'Loose Cannon')).toHaveLength(1);
         const thaum = build('Thaumaturge', 9, [], { thaumaturgeImplements: { implements: ['weapon'], adeptImplements: ['weapon'] } });
         expect(sourcesOf(dataOf(thaum, 'Longsword'), 'Implement\'s Interruption')).toHaveLength(1);

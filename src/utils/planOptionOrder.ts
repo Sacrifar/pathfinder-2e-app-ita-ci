@@ -12,7 +12,7 @@ import type { PlanChoice, PlanChoiceLabels } from './planChoiceTypes';
 /**
  * The English names an option can be listed by. A Foundry id is read from the feat or spell itself (two of them can share the Italian
  * name); for any other value, what the producer recorded for the shown text: one Italian word can stand for several English ones
- * («Conoscenza»: Lore, the Lore mystery, the Knowledge domain), so all of them are kept.
+ * («Sapienza»: Lore, the Lore mystery), so all of them are kept.
  */
 function englishKeys(value: string, recorded: Set<string> | undefined): string[] {
     const byId = /^[A-Za-z0-9]{16}$/.test(value) ? (getFeatById(value) ?? getSpellById(value))?.name : undefined;

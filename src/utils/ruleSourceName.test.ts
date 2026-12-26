@@ -40,7 +40,7 @@ describe('localizedRuleSourceName', () => {
         expect(localizedRuleSourceName({ kind: 'item', id: 'leather-armor#rune:quenching', name: 'Quenching' }, 'it')).toBe('Estinzione');
     });
 
-    it('condizione Danni Persistenti: la runa Estinzione indossata e\' nominata in italiano (QA n264)', () => {
+    it('condizione Danno Persistente: la runa Estinzione indossata e\' nominata in italiano (QA n264)', () => {
         const armor = getArmor().find(a => a.name === 'Leather Armor')!;
         const character = {
             ...createEmptyCharacter(), level: 10, equippedArmor: armor.id,

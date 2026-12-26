@@ -7,7 +7,8 @@ import type { Character } from '@/types/character';
 import type { OptionalRollModifier } from './situationalEffects';
 import { getProgressionValue } from '../data/classAbilityProgressions';
 import { getClassIdByName } from '../data/classMetadata';
-import { getAbilityModifier, getWeaponAttackAbility, isRangedWeapon } from './pf2e-math';
+import { attackContribution, getAbilityModifier, getWeaponAttackAbility, isRangedWeapon } from './pf2e-math';
+import { calculateConditionPenalties, getEffectiveConditions } from './conditionModifiers';
 import { characterHasEffectiveFeatId } from './featIdMatch';
 import { certainStratagemNotes } from './strikeOutcomeNotes';
 
@@ -41,8 +42,7 @@ export function getDeviseStratagemState(character: Character): DeviseStratagemSt
  * Get the Intelligence modifier for Devise a Stratagem
  */
 export function getIntModForStratagem(character: Character): number {
-    const int = character.abilityScores?.int || 10;
-    return Math.floor((int - 10) / 2);
+    return getAbilityModifier(character.abilityScores?.int || 10);
 }
 
 /**
@@ -95,32 +95,29 @@ export function canUseIntForStratagemStrike(weapon: StratagemWeapon, takedownExp
 
 /**
  * Optional roll modifiers for a Strike made with Devise a Stratagem (attack stratagem): Int instead of the usual
- * ability on the attack roll (only the extra, when Int is higher) and the Strategic Strike precision dice.
+ * ability on the attack roll and the Strategic Strike precision dice.
  * Both are ticked per roll in the dice panel; empty when the weapon does not qualify.
  */
-export function getStratagemStrikeModifiers(character: Character, weapon: StratagemWeapon, abilityOverride?: string): OptionalRollModifier[] {
+export function getStratagemStrikeModifiers(character: Character, weapon: StratagemWeapon, abilityOverride?: string, potency?: number): OptionalRollModifier[] {
     const dice = getStrategicStrikeDice(character);
     const takedownExpert = hasEffectiveFeat(character, 'takedown-expert');
     if (dice <= 0 || !canUseIntForStratagemStrike(weapon, takedownExpert)) return [];
-    const intMod = getAbilityModifier(character.abilityScores?.int ?? 10);
-    const current = getAbilityModifier(character.abilityScores[getWeaponAttackAbility(character, weapon, abilityOverride)]);
+    const penalties = calculateConditionPenalties(getEffectiveConditions(character));
+    const ability = getWeaponAttackAbility(character, weapon, abilityOverride, penalties, potency);
+    const current = attackContribution(character, weapon, ability, penalties, potency);
+    const intelligence = attackContribution(character, weapon, 'int', penalties, potency);
     const ranged = isRangedWeapon(weapon);
     const out: OptionalRollModifier[] = [];
-    // Certain Stratagem: the miss effect is read under the outcome of the attack roll made with a stratagem devised, so its notes ride with the tick that
-    // stands for «Devise a Stratagem is on this Strike»: the Int bonus when it is higher than the ability the weapon uses, otherwise a zero tick of the same id
+    // PC2 103, 107: Int is a choice even at a loss. Only the tick switches the stacking
+    // sources and carries the miss note. The ordinary attack keeps its original ability.
+    const bonus = intelligence.total - current.total;
     const certain = hasEffectiveFeat(character, 'certain-stratagem');
     const deviseNotes = certain ? { outcomeNotes: certainStratagemNotes(`${dice}d6`) } : {};
-    if (intMod > current) {
-        out.push({
-            id: 'investigator:devise-a-stratagem:attack', name: 'Devise a Stratagem (Int)', bonus: intMod - current, bonusType: 'untyped',
-            selectors: ranged ? ['attack', 'ranged-attack'] : ['attack'], conditions: ['devise-a-stratagem'], source: 'Devise a Stratagem', ...deviseNotes,
-        });
-    } else if (certain) {
-        out.push({
-            id: 'investigator:devise-a-stratagem:attack', name: 'Devise a Stratagem', bonus: 0, bonusType: 'untyped',
-            selectors: ranged ? ['attack', 'ranged-attack'] : ['attack'], conditions: ['devise-a-stratagem'], source: 'Devise a Stratagem', ...deviseNotes,
-        });
-    }
+    out.push({
+        id: 'investigator:devise-a-stratagem:attack', name: 'Devise a Stratagem (Int)', bonus, bonusType: 'untyped',
+        replacementAttackBonuses: intelligence.existing,
+        selectors: ranged ? ['attack', 'ranged-attack'] : ['attack'], conditions: ['devise-a-stratagem'], source: 'Devise a Stratagem (Int)', ...deviseNotes,
+    });
     out.push({
         id: 'investigator:strategic-strike:damage', name: 'Strategic Strike', bonus: 0, dice: `${dice}d6`, bonusType: 'precision',
         selectors: ['damage'], conditions: ['devise-a-stratagem'], source: 'Strategic Strike',
@@ -138,7 +135,8 @@ export function getStratagemStrikeModifiers(character: Character, weapon: Strata
     if (certain) {
         out.push({
             id: 'investigator:certain-stratagem:damage', name: 'Certain Stratagem', bonus: 0, dice: `${dice}d6`, bonusType: 'untyped',
-            selectors: ['damage'], conditions: ['devise-a-stratagem', 'miss'], source: 'Certain Stratagem', sourceIt: 'Stratagemma Certo', halfOnMiss: true,
+            selectors: ['damage'], conditions: ['devise-a-stratagem', 'miss'], source: 'Certain Stratagem', sourceIt: 'Stratagemma Certo',
+            halfOnMiss: true, requiresAttackNote: true,
         });
     }
     // Ongoing Strategy: a Strike without a stratagem still deals flat precision damage equal to the number of

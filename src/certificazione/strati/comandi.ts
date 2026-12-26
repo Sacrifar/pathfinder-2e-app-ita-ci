@@ -13,6 +13,7 @@ import { getSpecializationById } from '../../data/classSpecializations';
 import { getSignatureSpellBreakdown } from '../../utils/spellHeightening';
 import { getSignatureSpellState } from '../../utils/signatureSpellRules';
 import { getSpellByStoredId } from '../../utils/spellSlug';
+import { getSkillTrainingPicks } from '../../utils/skillTrainingSlots';
 import type { BuildChoice } from '../../components/desktop/LevelSidebar';
 import type { Character } from '../../types';
 import { getClassIdByName } from '../../data/classMetadata';
@@ -85,6 +86,8 @@ export async function monta(pg: Character, lingua: PrintLanguage, larghezza: num
     localStorage.clear();
     sessionStorage.clear();
     safeSetItem('pf2e-language', lingua);
+    // Il copione del banco verifica le linguette della classica, partendo da Creazione.
+    if (larghezza < 768) safeSetItem('pf2e-mobile-ui', 'attuale');
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: larghezza });
     window.matchMedia = ((query: string) => {
         const max = /max-width:\s*([\d.]+)px/.exec(query);
@@ -128,7 +131,7 @@ function leggi(v: Verifica, root: Element, dove: string) {
     if (v.lingua === 'it' && root.matches('.modal-overlay,[role="dialog"]')
         && testo(root.querySelector('.feat-browser-modal .detail-header h3')) === getFeatById('witch-dedication')?.nameIt) {
         v.dettagliStrega.add(dove);
-        v.uguale(dove + ' privilegio Strega', tutti('.granted-item-name', root).filter(e => testo(e) === 'Famiglio (Strega)').length, 1);
+        v.uguale(dove + ' privilegio Strega', tutti('.granted-item-name', root).filter(e => testo(e) === 'Famiglio (Fattucchiere)').length, 1);
     }
     pubblicazioni ??= new Set([...getFeats(), ...getSpells()].map(e => e.source || ''));
     const visitaNodo = (e: Element) => {
@@ -177,15 +180,15 @@ export async function classe(pg: Character, giro: Giro) {
     const { v, mobile, inverso } = giro;
     // Le due classi del piano: il Bardo non ha finestra propria.
     const disponibili = pg.classId === getClassIdByName('Rogue')
-        ? [{ key: 'rogue', label: 'Rogue', labelIt: 'Ladro' }] : [];
+        ? [{ key: 'rogue', label: 'Rogue', labelIt: 'Canaglia' }] : [];
     for (const [slug, label, labelIt] of [
         ['psychic-dedication', 'Psychic Archetype', 'Archetipo Psichico'],
-        ['werecreature-dedication', 'Werecreature', 'Creatura Mutaforma'],
-        ['gunslinger-dedication', 'Gunslinger Archetype', 'Archetipo Pistolero'],
+        ['werecreature-dedication', 'Werecreature', 'Mannaro'],
+        ['gunslinger-dedication', 'Gunslinger Archetype', 'Archetipo Tiratore'],
         ['swashbuckler-dedication', 'Swashbuckler Archetype', 'Archetipo Spadaccino'],
         ['thaumaturge-dedication', 'Thaumaturge Archetype', 'Archetipo Taumaturgo'],
         ['dragon-disciple-dedication', 'Dragon Disciple', 'Discepolo del Drago'],
-        ['beast-lord-dedication', 'Beast Lord', 'Signore delle Bestie'],
+        ['beast-lord-dedication', 'Beast Lord', 'Sovrano delle Bestie'],
         ['ghost-dedication', 'Ghost', 'Fantasma'],
         ['commander-dedication', 'Commander Archetype', 'Archetipo Comandante'],
     ]) if (haTalento(pg, slug)) disponibili.push({ key: slug, label, labelIt });
@@ -297,7 +300,8 @@ export async function verificaRiga(v: Verifica, r: BuildChoice, label: string, m
         const nome = scelta instanceof HTMLInputElement ? scelta.value : scelta?.selectedOptions ? testo(scelta.selectedOptions[0]) : testo(m.querySelector('.browser-item.selected .item-name'));
         if (r.value) v.uguale(r.id + ' opzione', nome, r.value);
     } else if (r.id === 'skillTraining') {
-        const scelte = (pg.manualSkillTraining ?? []).filter(Boolean).map(n =>
+        // Le scelte che un'altra fonte dà gratis restano salvate ma la finestra non le mostra tra le selezionate
+        const scelte = getSkillTrainingPicks(pg).map(n =>
             localizedName(skills.find(s => s.name.toLowerCase() === n.toLowerCase()), v.lingua) || n);
         v.elenco('addestramento', tutti('.skill-option.selected .skill-name', m).map(testo), scelte);
         v.uguale(r.id, testo(m.querySelector('.skill-info-row.selected .info-value')), r.currentCount + '/' + r.maxValue);
@@ -491,6 +495,7 @@ async function conFabbricazione(root: HTMLElement, giro: Giro, visita: () => Pro
 }
 
 export async function visita(pg: Character, v: Verifica, larghezza: number, visitati: Set<string>, azioni: Copione) {
+    v.nomePG = pg.name;
     const mobile = larghezza === 375;
     const t = makePrintTranslator(v.lingua);
     const piano = sezioni(pg, v.lingua);
@@ -676,7 +681,7 @@ export async function azioniAbilita(giro: Giro) {
         const grado = ['untrained', 'trained', 'expert', 'master', 'legendary'].indexOf(skill?.proficiency ?? 'untrained');
         const assicurata = ricorda && skill && haTalento(pg, 'assured-knowledge')
             ? t('skillAct.rk.assuredKnowledge').replace('{result}', String(10 + (grado > 0 ? pg.level + grado * 2 : 0))) : '';
-        // Intrattenere mostra tutti i confronti, ogni abilità sociale solo il proprio.
+        // Esibizione mostra tutti i confronti, ogni abilità sociale solo il proprio.
         const confronto = modificatori.some(s => s.id === def?.id)
             ? modificatori.filter(s => def?.id === 'performance' || s.id === 'performance' || s.id === def?.id)
                 .map(s => s.id + '=' + s.totale) : [];
@@ -707,6 +712,7 @@ export async function azioniAbilita(giro: Giro) {
 }
 
 export async function visitaPannelli(pg: Character, v: Verifica, larghezza: number, visitati: Set<string>, azioni: Copione) {
+    v.nomePG = pg.name;
     const t = makePrintTranslator(v.lingua);
     const mobile = larghezza === 375;
     const pagine = mobile ? ['offense', 'gear', 'spells', 'pets', 'skills'] : ['weapons', 'crafting', 'spells', 'pets'];

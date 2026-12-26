@@ -8,6 +8,7 @@ import { getCraftingEntryValue } from './craftingSlots';
 import { spendVersatileVials } from './alchemistVials';
 import { generateInstanceId } from './equipmentInstance';
 import { getGear } from '../data';
+import { getAbilityModifier } from './abilityModifier';
 
 // ============================================
 // ADVANCED ALCHEMY SLOTS
@@ -23,7 +24,7 @@ import { getGear } from '../data';
  * @returns Maximum number of Advanced Alchemy slots
  */
 export function getAdvancedAlchemyMaxSlots(character: Character): number {
-    const intMod = Math.floor((character.abilityScores.int - 10) / 2);
+    const intMod = getAbilityModifier(character.abilityScores.int);
     // Base: 4 + Intelligence modifier (Player Core, Advanced Alchemy). Efficient Alchemy / Advanced Efficient Alchemy
     // (6 / 8 / 10 + Int) and the Herbalist / Poisoner archetype feats (6 / 8) are `upgrade` rules on
     // `system.crafting.entries.advancedAlchemy.maxSlots`.

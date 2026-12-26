@@ -140,7 +140,7 @@ describe('Hit Points sources', () => {
     });
 
     it('negative HP modifiers apply (Ghostly Resistance: -level)', () => {
-        expect(build({ level: 4, feats: [feat('Ghostly Resistance', 4)] }).hitPoints.max).toBe(8 + 40 - 4);
+        expect(build({ level: 4, feats: [feat('Ghost Dedication', 2), feat('Ghostly Resistance', 4)] }).hitPoints.max).toBe(8 + 40 - 4);
     });
 
     it('Sanguine Tenacity: + level HP only while drained (self:condition:drained)', () => {
@@ -191,7 +191,7 @@ describe('B7: Resistance da talenti archetipo', () => {
         expect(build({ level: 4, feats }).resistances.filter(x => /effects/.test(x.type))).toEqual([]);
     });
     it('The Dead Tell Tales: resistenza pari al livello a void/spirit da haunt, spirito, non morto (situazionale)', () => {
-        const r = build({ level: 9, feats: [feat('The Dead Tell Tales', 9)] }).resistances;
+        const r = build({ level: 9, feats: [feat('Campfire Chronicler Dedication', 2), feat('The Dead Tell Tales', 9)] }).resistances;
         expect(r).toMatchObject([{ type: 'void/spirit damage from haunt/spirit/undead', value: 9, conditional: true }]);
     });
 });

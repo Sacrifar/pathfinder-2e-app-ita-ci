@@ -1,6 +1,6 @@
 /**
  * Due nomi che avevano più rese italiane:
- * - Healing Potion = «Pozione Curativa» (nome dell'oggetto in equipment.it.json), mai «Pozione di Cura» o «di Guarigione»;
+ * - Healing Potion = «Pozione Guaritrice» (nome dell'oggetto in equipment.it.json, wiki del Remaster, lotto 5), mai «Pozione Curativa», «di Cura» o «di Guarigione»;
  * - Bound in Death = «Legato nella Morte», sia per l'incantesimo sia per la capacità omonima delle creature.
  */
 import { readFileSync, readdirSync } from 'node:fs';
@@ -30,15 +30,15 @@ function matches(pattern: RegExp): string[] {
 }
 
 describe('Healing Potion in italiano', () => {
-    it('mai «pozione di cura / di guarigione», neanche con il grado in mezzo', () => {
-        const other = /(?<!\p{L})pozion[ei](?:\s+(?:minor[ei]|inferior[ei]|moderat[ae]|superior[ei]|maggior[ei]))?\s+(?:di\s+(?:cura|guarigione)|della\s+guarigione|guaritric[ei])(?!\p{L})/giu;
-        expect(matches(other), 'il nome dell\'oggetto è «Pozione Curativa»').toEqual([]);
+    it('mai «pozione di cura / di guarigione / curativa», neanche con il grado in mezzo', () => {
+        const other = /(?<!\p{L})pozion[ei](?:\s+(?:minor[ei]|inferior[ei]|moderat[ae]|superior[ei]|maggior[ei]))?\s+(?:di\s+(?:cura|guarigione)|della\s+guarigione|curativ[ae])(?!\p{L})/giu;
+        expect(matches(other), 'il nome dell\'oggetto è «Pozione Guaritrice»').toEqual([]);
     });
 
-    it('i cinque gradi dell\'oggetto si chiamano «Pozione Curativa»', () => {
+    it('i cinque gradi dell\'oggetto si chiamano «Pozione Guaritrice»', () => {
         const names = equipmentIt.names as Record<string, string>;
         for (const grade of ['Minor', 'Lesser', 'Moderate', 'Greater', 'Major']) {
-            expect(names[`Healing Potion (${grade})`]).toMatch(/^Pozione Curativa \(/);
+            expect(names[`Healing Potion (${grade})`]).toMatch(/^Pozione Guaritrice \(/);
         }
     });
 });

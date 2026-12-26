@@ -33,7 +33,7 @@ function assertInteger(name: string, value: number, min: number, max: number): v
 /**
  * Penalita della prova di attacco numero `attackNumber` del turno (1 = il primo).
  * Secondo attacco -5 (agile -4), terzo e successivi -10 (agile -8). Vale per ogni prova con il
- * tratto attacco (Colpire, attacchi con incantesimo, Afferrare, Spingere, Sgambettare, ...).
+ * tratto attacco (Colpire, attacchi con incantesimo, Lottare, Spingere, Sbilanciare, ...).
  */
 export function multipleAttackPenalty(attackNumber: number, agile: boolean): number {
   assertInteger('numero dell\'attacco', attackNumber, 1, 1000);
@@ -200,7 +200,7 @@ function card(
 }
 
 /**
- * Elenco curato: manovre di Atletica, Inganno e Intimidire, supporto e difesa, tempo e posizione,
+ * Elenco curato: manovre di Atletica, Inganno e Intimidazione, supporto e difesa, tempo e posizione,
  * furtivita, primo soccorso. Gradi e CD vengono dai dati Foundry (stessa fonte del browser dei contenuti).
  */
 export const COMBAT_ACTION_CARDS: readonly CombatActionCard[] = Object.freeze([
@@ -223,7 +223,7 @@ export const COMBAT_ACTION_CARDS: readonly CombatActionCard[] = Object.freeze([
   card('SkZAQRkLLkmBQNB9', 'escape', 'Escape', 'maneuvers', '1', 'unarmedOrSkill', 'effectDc', {
     attack: true, note: true, degrees: [CS, S, CF], noEffect: [F],
   }),
-  // Inganno e Intimidire (Player Core pag. 239-240)
+  // Inganno e Intimidazione (Player Core pag. 239-240)
   card('QNAVeNKtHA0EUw4X', 'feint', 'Feint', 'deception', '1', 'deception', 'perceptionDc', {
     requirements: true, degrees: [CS, S, CF], noEffect: [F],
   }),

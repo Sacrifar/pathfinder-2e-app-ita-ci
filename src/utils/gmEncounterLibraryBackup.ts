@@ -1,7 +1,9 @@
 import type { GMMonster } from '../data/gmMonsters';
-import { MAX_ENCOUNTERS, sanitizeEncounter, type GMEncounter } from './gmEncounterLibrary';
+import { GM_ENCOUNTER_LIBRARY_KEY, MAX_ENCOUNTERS, readGMEncounters, sanitizeEncounter, sanitizeEncounterLibrary, type GMEncounter } from './gmEncounterLibrary';
 import { isValidCloudId } from './gmEncounterLibraryId';
-import { cleanGMMonster, isGMMonster, MAX_MONSTER_BYTES, monsterByteSize } from './gmMonsterStorage';
+import { cleanGMMonster, GM_MONSTERS_KEY, isGMMonster, loadGMMonsters, MAX_MONSTER_BYTES, monsterByteSize } from './gmMonsterStorage';
+import { archiveIsCurrent, invalidateGMReceipt } from './archiveSession';
+import { savePairNoRetry } from './safeStorage';
 
 /**
  * Copia di sicurezza della libreria del GM (F6 L11): bestiario + incontri preparati in un solo file JSON nostro.
@@ -16,6 +18,18 @@ export const MAX_BACKUP_CHARS = 25_000_000;
 export interface LibraryContent {
     monsters: GMMonster[];
     encounters: GMEncounter[];
+}
+
+/** Called immediately after reading both libraries and applying the plan, before any cloud notification. */
+export function saveLibraryPair(next: LibraryContent): boolean {
+    if (!archiveIsCurrent() || !loadGMMonsters().ok || !readGMEncounters().ok) return false;
+    if (!savePairNoRetry(
+        [GM_MONSTERS_KEY, JSON.stringify(next.monsters)],
+        [GM_ENCOUNTER_LIBRARY_KEY, JSON.stringify(sanitizeEncounterLibrary(next.encounters))],
+    )) return false;
+    invalidateGMReceipt(GM_MONSTERS_KEY);
+    invalidateGMReceipt(GM_ENCOUNTER_LIBRARY_KEY);
+    return true;
 }
 
 export type LibraryImportError = 'too-large' | 'invalid-json' | 'wrong-file' | 'newer-version' | 'empty';

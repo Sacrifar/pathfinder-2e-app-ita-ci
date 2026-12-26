@@ -3,20 +3,26 @@
 // from Deceptive Tactics, the order feat of Order Explorer, Shield Block) or by a class specialization never fills a slot:
 // it is listed as a free row (levelSections, printLevels), so a feat the player picks in that slot must not be swapped with it.
 import type { Character, CharacterFeat } from '../types/character';
-import { redundantFeatCopies } from './redundantFeatCopies';
+import { grantParents, redundantFeatCopies } from './redundantFeatCopies';
 import { isSecondClassGrantTag, isSpecializationGrantTag, WARRIOR_OF_LEGEND_GRANT } from './grantTags';
 import { getFeatLevels } from '../data/classProgressions';
+import { getFeatsWithMissingDedication, type FeatFacts } from './dedicationRequirements';
 
 // Slug or Foundry _id -> slug (ids that are not feats, e.g. 'eldritch-trickster' or 'classarch:...', stay as they are).
 // The lookup is injected, not imported: this module is read by customPack, which the data loader (pf2e-loader) pulls in through
 // types/character -> customGear -> customMaterials -> customPack, so a static import of the loader here closes an import cycle
 // (same dependency inversion as situationalToggles/activeRules). pf2e-loader registers `getFeatById` when it loads.
-type FeatRef = { id: string; repeatable: boolean; prerequisites: string[]; level: number };
+export type FeatRef = FeatFacts & { id: string; repeatable: boolean; level: number };
 let featRefOf: (featId: string) => FeatRef | undefined = () => undefined;
-export function registerFeatSlugResolver(resolver: (featId: string) => FeatRef | undefined): void {
+let featCatalog: () => unknown = () => undefined;
+export function registerFeatSlugResolver(resolver: (featId: string) => FeatRef | undefined, catalog: () => unknown): void {
     featRefOf = resolver;
+    featCatalog = catalog;
+    effectiveCache = new WeakMap();
 }
 const canonId = (featId: string): string => featRefOf(featId)?.id ?? featId;
+/** Same decision as duplicate removal, including the Custom Pack's unlimited and unassigned entries. */
+export const isRepeatableFeatId = (featId: string): boolean => featRefOf(featId)?.repeatable ?? false;
 
 // At one level apply the other grants first, then Armor Proficiency one tier at a time.
 // An unanswered copy sees every tier already earned, regardless of the order in the save.
@@ -43,6 +49,12 @@ export function isInactiveSecondClassGrant(
     feat: Pick<CharacterFeat, 'grantedBy'>,
 ): boolean {
     return isSecondClassGrantTag(feat.grantedBy) && !character.variantRules?.dualClass;
+}
+
+/** Possession in the builder, including future picks and hand-picked Free Archetype slots.
+ * A suspended grant reserves nothing. Always write back to the full plan, never to this list. */
+export function getOwnedFeatEntries(character: Pick<Character, 'feats' | 'variantRules'>, entries = character.feats): CharacterFeat[] {
+    return (entries ?? []).filter(f => !isInactiveSecondClassGrant(character, f));
 }
 
 /**
@@ -73,7 +85,7 @@ export function isSecondClassOnlySkillFeat(
  */
 export function isInactiveArchetypeFeat(
     character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>> & { feats?: Character['feats'] },
-    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict'> & Partial<Pick<CharacterFeat, 'level'>>,
+    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict'> & Partial<Pick<CharacterFeat, 'level' | 'choiceParentId'>>,
     seen: ReadonlySet<string> = new Set(),
 ): boolean {
     if (feat.dedicationSlotConflict) return true;
@@ -88,7 +100,10 @@ export function isInactiveArchetypeFeat(
     const granters = (character.feats ?? []).filter(f => canonId(f.featId) === granterId);
     if (granters.length === 0) return false;
     const visited = new Set(seen).add(granterId);
-    return granters.every(g => isInactiveArchetypeFeat(character, g, visited));
+    // Two manual slots can share a single grant even while one is parked
+    // (Deceptive Tactics). A granted parent can have its own saved answers.
+    const owners = feat.choiceParentId || granters.some(g => g.grantedBy) ? grantParents(granters, feat) : granters;
+    return owners.every(g => isInactiveArchetypeFeat(character, g, visited));
 }
 
 /** The reason an entry has no usable slot, shared by the feats tab, level plan and print. */
@@ -135,8 +150,16 @@ export function invalidMuseGrants(feats: readonly CharacterFeat[]): CharacterFea
 }
 
 /** Entries in play before duplicate removal, shared with the plan that flags the extra copies. */
-export function getFeatsInPlay(character: Partial<Pick<Character, 'variantRules' | 'feats' | 'level'>>): CharacterFeat[] {
-    return getActiveFeats(character).filter(f => (f.level ?? 1) <= (character.level || 1));
+export function getFeatsInPlay(character: FeatView): CharacterFeat[] {
+    const active = getActiveFeats(character).filter(f => (f.level ?? 1) <= (character.level || 1));
+    const missing = withoutDedication(active, character);
+    return missing.length ? active.filter(f => !missing.includes(f)) : active;
+}
+
+/** Call on the entries available at the level being evaluated, never on the saved plan. */
+export function withoutDedication(entries: CharacterFeat[], character: FeatView): CharacterFeat[] {
+    if (!entries.some(f => !f.grantedBy && !f.customSlot && featRefOf(f.featId)?.traits.includes('archetype'))) return [];
+    return getFeatsWithMissingDedication(entries, featRefOf, character).map(u => u.feat);
 }
 
 // Redundant copies are marked by object identity. If two slots share an object,
@@ -146,16 +169,31 @@ export function separateFeatEntries(entries: CharacterFeat[]): CharacterFeat[] {
     return entries.map((entry, i) => entries.indexOf(entry) === i ? entry : { ...entry });
 }
 
-/**
- * The feats that have an EFFECT on the sheet: the ACTIVE ones (`getActiveFeats`) taken at a level up to the character's own
- * (`(f.level ?? 1) <= (character.level || 1)`). Builder invariant: an entry above the current level stays in `feats` but gives
- * nothing (going back up restores it). Rule detectors (`has…`) and effect calculators go through this; lists that must show or
- * plan future-level feats keep `getActiveFeats` / the raw list.
- */
-export function getEffectiveFeats(character: Partial<Pick<Character, 'variantRules'>> & { feats?: Character['feats']; level?: number }): CharacterFeat[] {
-    const inPlay = separateFeatEntries(getFeatsInPlay(character));
-    const redundant = redundantFeatCopies(inPlay, featRefOf);
-    return redundant.size ? inPlay.filter(f => !redundant.has(f)) : inPlay;
+type FeatView = Partial<Pick<Character, 'feats' | 'level' | 'variantRules' | 'classId' | 'secondaryClassId'>>;
+// A change of catalog or plan always produces a fresh in-play array, also invalidating deduplication.
+const redundantCache = new WeakMap<readonly CharacterFeat[], Set<CharacterFeat>>();
+let effectiveCache = new WeakMap<CharacterFeat[], Map<number, {
+    catalog: unknown;
+    free: boolean; dual: boolean; primary?: Character['classId']; secondary?: Character['secondaryClassId']; count: number; result: CharacterFeat[];
+}>>();
+
+/** Effects only. Keep planned picks on the sheet when a slot or the Dedication is unavailable. */
+export function getEffectiveFeats(character: FeatView): CharacterFeat[] {
+    const { feats, classId, secondaryClassId, variantRules } = character;
+    if (!feats?.length) return [];
+    const level = character.level || 1;
+    const free = !!variantRules?.freeArchetype, dual = !!variantRules?.dualClass;
+    // Recalculation creates many immutable views of the same plan. Callers may sort the returned list.
+    let views = effectiveCache.get(feats);
+    if (!views) effectiveCache.set(feats, views = new Map());
+    const cached = views.get(level);
+    const catalog = featCatalog();
+    const match = cached && cached.catalog === catalog && cached.count === feats.length && cached.free === free && cached.dual === dual
+        && cached.primary === classId && cached.secondary === secondaryClassId;
+    const result = match ? cached.result : separateFeatEntries(getFeatsInPlay(character));
+    if (!match) views.set(level, { catalog, free, dual, primary: classId, secondary: secondaryClassId, count: feats.length, result });
+    const redundant = redundantFeatCopies(result, featRefOf, redundantCache);
+    return redundant.size ? result.filter(f => !redundant.has(f)) : result.slice();
 }
 
 /** The copies in `entries` that give nothing: a non-repeatable feat the sheet holds more than once */

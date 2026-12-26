@@ -59,7 +59,7 @@ describe('QA n261: testi italiani', () => {
 
     it.each([
         ['feat', 'Plant Banner', 'Pianta Stendardo'],
-        ['feat', 'Exacting Strike', 'Colpo Esigente'],
+        ['feat', 'Exacting Strike', 'Colpo Incisivo'],
         ['action', 'Reposition', 'Riposizionare'],
     ] as const)('nome italiano: %s %s = %s', (category, name, italian) => {
         expect(getContentNameIt(category, name)).toBe(italian);

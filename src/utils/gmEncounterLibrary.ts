@@ -3,6 +3,7 @@ import { MAX_HAZARD_LEVEL, MIN_HAZARD_LEVEL } from './encounterBudget';
 import { isValidCloudId } from './gmEncounterLibraryId';
 import { safeSetItem, setItemNoRetry } from './safeStorage';
 import { generateId } from './uuid';
+import { archiveIsCurrent, invalidateGMReceipt } from './archiveSession';
 
 /**
  * Libreria degli incontri preparati del GM (F6 L11): ogni incontro e' un elenco di creature del bestiario (con numero e nota)
@@ -144,9 +145,13 @@ export function loadGMEncounters(): GMEncounter[] {
  * `safeSetItem` (B607): il fallimento arriva anche all'avviso comune di salvataggio (con riprova dell'ultimo valore). Chi torna allo
  * stato di prima in caso di errore (pannello incontri, sincronizzazione) passa `retry: false`: la riprova riscriverebbe il valore rifiutato.
  */
+const canSave = () => archiveIsCurrent() && readGMEncounters().ok;
+
 export function saveGMEncounters(encounters: readonly GMEncounter[], retry = true): boolean {
+    if (!canSave()) return false;
+    invalidateGMReceipt(GM_ENCOUNTER_LIBRARY_KEY);
     const json = JSON.stringify(sanitizeEncounterLibrary(encounters));
-    return retry ? safeSetItem(GM_ENCOUNTER_LIBRARY_KEY, json) : setItemNoRetry(GM_ENCOUNTER_LIBRARY_KEY, json);
+    return retry ? safeSetItem(GM_ENCOUNTER_LIBRARY_KEY, json, undefined, canSave) : setItemNoRetry(GM_ENCOUNTER_LIBRARY_KEY, json);
 }
 
 /** Una riga di creatura dal bestiario: il nome e' quello da mostrare al GM. */

@@ -80,30 +80,81 @@ describe('glossario: termini vietati (funzione)', () => {
         for (const vecchio of ['il tuo eidolon fata', 'Gli eidolon fata nascono', 'creature fata', 'una creatura fata', 'potenti donne fate']) {
             expect(rules(vecchio), vecchio).toEqual(['fata-aggettivo']);
         }
-        expect(rules('Tratti: eidolon, fata. Eidolon Fatato; creature con i tratti fata; una creatura, fata o immondo; piccole fate; una famiglia di fate; Evoca Fata')).toEqual([]);
+        expect(rules('Tratti: eidolon, fatato. Eidolon Fatato; creature con il tratto fatato; una creatura, fatata o nefanda; piccole fate; una famiglia di fate; Evoca Fatato')).toEqual([]);
     });
 
     it('«fata» è femminile: «un fata», «questi fate», «i non fate», «fate timidi» vietati; il verbo «fate» e le forme giuste restano', () => {
         const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
         for (const vecchio of ['chiami un fata', 'questi fate lavorano', 'contro i non fate', 'tutti i non fate', 'tutti le fate', 'malevoli fate imbroglione', 'sono fate timidi', 'Le nereidi sono fate acquatici']) {
-            expect(rules(vecchio), vecchio).toEqual(['fata-accordo']);
+            expect(rules(vecchio), vecchio).toContain('fata-accordo');
         }
-        for (const buono of ['quando lo fate', 'fate di tutto', 'Fate il Vostro Lavoro!', 'Fate Largo', 'creature con i tratti fata, spirito o non morto', 'I kelpie sono fate', 'un cerchio delle fate', 'in base al tipo di fata', 'tutte le fate', 'malevole fate imbroglione', 'le fate acquatiche', 'tutte le creature non fatate', 'i non morti']) {
+        for (const buono of ['quando lo fate', 'fate di tutto', 'Fate il Vostro Lavoro!', 'Fate Largo', 'creature con i tratti fatato, spirito o non morto', 'I kelpie sono fatati', 'la Fata dei Denti', 'i sogni delle fate dei denti', 'malevole fate imbroglione', 'tutte le creature non fatate', 'i non morti']) {
             expect(rules(buono), buono).toEqual([]);
         }
     });
 
-    it('«fatato» è solo aggettivo: «il tratto fatato» e «i fatati» vietati; la lingua Fatato e «tratti fatati» (fattezze) restano', () => {
+    it('i nomi dei tratti di prima del lotto 3b sono vietati negli elenchi di tratti; le stesse parole nella prosa restano', () => {
         const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
-        for (const vecchio of ['Ottieni il tratto fatato', 'con i tratti fatato', 'rapito dai fatati', 'tutti i fatati']) {
-            expect(rules(vecchio), vecchio).toEqual(['fata-sostantivo']);
+        for (const vecchio of ['Ottieni il tratto fata', 'con il tratto immondo', 'ha il tratto empio', 'i tratti concentrazione e manipolare', 'tratto manipolazione', 'il tratto primordiale', 'il tratto sfoggio', 'con il tratto intermezzo', 'il tratto plasmaggio', 'il tratto polimorfismo',
+            'i tratti disarmo e agile', 'il tratto spinta', 'il tratto sgambetto', 'il tratto spazzata', 'il tratto vigorosa', 'il tratto colpo di ritorno', 'il tratto pugnalata alle spalle', 'il tratto demolizione', 'il tratto scrutamento', 'il tratto schizzo', 'il tratto tirapiedi', 'il tratto pianta',
+            'il tratto privo di mente e altro', 'il tratto celato', 'il tratto apice', 'il tratto temerario', 'fauci (letale d10)', 'artiglio (agile, sgambetto)', 'corno (vigorosa, portata 3 m)', 'il tratto @UUID[Compendium.pf2e.x.Item.y]{Consumabile}']) {
+            expect(rules(vecchio).filter(r => r !== 'senza-mente'), vecchio).toContain('tratti-nomi-precedenti');
         }
-        expect(rules('comprendi il Fatato; i draghetti fatati; il signore fatato; aggiungi il Fatato all\'elenco; il tratto Fata; i tuoi tratti fatati sono incantevoli')).toEqual([]);
+        expect(rules('Ottieni il tratto fatato e il tratto maneggiare; i tratti disarmare, spingere e sbilanciare; corno (impeto, micidiale d10); (agile, non letale); un tratto del carattere; la pianta cresce; un colpo letale; una manipolazione abile; Soulrider (Monitor)')).toEqual([]);
+    });
+
+    it('nelle frasi il tratto si accorda col nome («incantesimo primevo»): le forme di prima del lotto 3b sono vietate', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
+        for (const vecchio of ['un incantesimo primordiale', 'la tradizione primordiale', 'trucchetti primordiali', 'incantesimi innati primordiali', 'i danni da schizzo', 'oggetti consumabili', 'un consumabile magico', 'il tempo di inattività', 'un\'azione di manipolazione', 'un effetto di polimorfismo', 'un talento generale',
+            'Evoca Fata', 'Evoca Immondo', 'Sapienza (Immondi)', 'tutte le fate', 'il mondo delle fate', 'un Plasmaggio', 'Acqua Empia', 'una creatura empia', 'il tuo tirapiedi']) {
+            expect(rules(vecchio), vecchio).toEqual(['tratti-forme-precedenti']);
+        }
+        expect(rules('un incantesimo primevo; la tradizione primeva; Fiamma Primordiale; il caos primordiale; Fata dei Denti; Pergolato della Regina delle Fate; talento generico; Evoca Fatato; danni da spargimento; oggetti monouso; un tirapiedi del signore oscuro; creature immonde; effetto di scrutamento')).toEqual([]);
+    });
+
+    it('le parole rimaste dopo il lotto 3b, trovate dal revisore, sono vietate', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
+        for (const vecchio of ["l'araldo dei daemoni", 'nefando (daemone, demone)', '(Emozione, Linguaggio Demoniaco)', 'un oggetto apicale', "Forma da battaglia polimorfa lanciata come incantesimo", 'La Piaga Polimorfa', 'effetti di plasmatura', 'un talento da mago di plasmatura',
+            'Incantesimo modellato: Segreto Spirituale', 'Guidare (sconsiderato)', 'con il tratto splash', 'i tratti acido, bomba e splash', 'un giorno di downtime', 'Talenti di stirpe, generali e di abilità', "umani con un'eredità nephilim"]) {
+            expect(rules(vecchio), vecchio).toContain('tratti-parole-rimaste');
+        }
+        expect(rules("l'araldo dei dàimon; una linea di sangue demoniaca; i predatori apicali; appendici polimorfe; effetto di metamorfosi; un attacco sconsiderato; Tossina Sconsiderata; un giorno di pausa; il folletto; un effetto ad area; lacridaemoni")).toEqual([]);
+    });
+
+    it('i nomi degli incantesimi di prima del lotto 4 sono vietati, anche nelle etichette dei collegamenti; le frasi comuni e gli altri nomi restano', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule).filter((rule) => rule.startsWith('incantesimi-nomi-precedenti'));
+        for (const vecchio of ['Lanci Dissolvi Magia', 'lanci <em>presa acida</em>', "l'incantesimo Leggere l’Aura", 'una pergamena di fulmine a catena',
+            '@UUID[Compendium.pf2e.spells-srd.Item.Pest Form]{Forma di Parassita}']) {
+            expect(rules(vecchio), vecchio).toEqual(['incantesimi-nomi-precedenti']);
+        }
+        for (const vecchio of ['Lanci Morso Gelido', 'una Raffica di Vento di 4° grado', "l'incantesimo Respirare sott'Acqua", 'Parlare con le Piante a volontà',
+            '@UUID[Compendium.pf2e.spells-srd.Item.False Vitality]{Falsa Vitalità}']) {
+            expect(rules(vecchio), vecchio).toEqual(['incantesimi-nomi-precedenti-maiuscole']);
+        }
+        expect(rules("Dissolvi Magie, Stretta Acida, Congelamento, Folata di Vento, Respirare Sott'Acqua, Vitalità Falsa, Forma Minuscola")).toEqual([]);
+        expect(rules("una raffica di vento spegne la torcia; puoi respirare sott'acqua; una mente lucida; il raggio di luna; parlare con le piante; il tempo congelato")).toEqual([]);
+        // talenti, tratti, azioni e capacità che hanno lo stesso nome di prima di un incantesimo
+        expect(rules("Forma Mostruosa; Benedire lo Scudo; il tratto Ammaliamento; Vedere l'Invisibile; Condividere la Vita; Runa dell'Osservazione")).toEqual([]);
+    });
+
+    it('le citazioni degli incantesimi tradotte a mano e i participi rimasti al maschile (correttivo del lotto 4) sono vietati', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule).filter((rule) => rule.startsWith('incantesimi-'));
+        for (const vecchio of ['non puoi lanciare <em>dardi d\'ago</em>', 'solo <em>velo di privacy</em>', 'lanciare Forma Indomita', 'un rimuovi maledizione riuscito', 'tramite modificare memoria', 'beneficia di vista del vero',
+            'un rituale di espiazione', 'un incantesimo di esilio di 10° grado', 'La scrutazione termina', '@UUID[Compendium.pf2e.spells-srd.Item.Tree Shape]{Forma d\'Albero}']) {
+            expect(rules(vecchio), vecchio).toEqual(['incantesimi-citazioni-precedenti']);
+        }
+        for (const vecchio of ['una Traslocazione innato', 'Traslocazione (intensificato al 5° grado)', 'Forma di Animale lanciato al 5° grado', 'una Costrizione lanciato da Miogimo']) {
+            expect(rules(vecchio), vecchio).toEqual(['incantesimi-accordo']);
+        }
+        expect(rules('Dardi Aghiformi; Velo Privato; il rituale Espiare; l\'espiazione dei peccati; la libertà di movimento; un\'armatura magica; in forma gassosa; un incantesimo di luce; effetti di scrutamento')).toEqual([]);
+        expect(rules('una Traslocazione innata; un incantesimo Traslocazione innato; Forma di Animale, intensificata al 5° grado; Forma di Drago come incantesimo innato')).toEqual([]);
+        // il participio può riferirsi a «incantesimo» anche con qualche parola in mezzo
+        expect(rules('un incantesimo innato Traslocazione, intensificato al 5° grado; l\'incantesimo innato Forma Umanoide (intensificato al 5° grado); un incantesimo di 4° grado Palla di Fuoco lanciato')).toEqual([]);
     });
 
     it('accordo di genere: determinante maschile davanti a nomi femminili e viceversa', () => {
         const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
-        for (const vecchio of ['I membri di un simile congrega', 'esposto a un potente magia fatata', 'Questo imperioso mazza', 'con un singola runa', 'come un infestazione', 'Guadagni un invocazione', 'un percezione tellurica', 'un Conoscenza corrispondente', 'dello scimitarra', 'essere un succube', 'I progenie del peccato', 'dei sanguinari baobhan sith']) {
+        for (const vecchio of ['I membri di un simile congrega', 'esposto a un potente magia fatata', 'Questo imperioso mazza', 'con un singola runa', 'come un infestazione', 'Guadagni un invocazione', 'un percezione tellurica', 'un Conoscenza corrispondente', 'un Sapienza corrispondente', 'un Esibizione', 'dello scimitarra', 'essere un succube', 'I progenie del peccato', 'dei sanguinari baobhan sith']) {
             expect(rules(vecchio), vecchio).toEqual(['accordo-determinante-maschile']);
         }
         for (const vecchio of ['ma non in una spadone', 'Questa boccale di birra', 'in una costrutto di fiamme', 'Crei una miasma di spore', 'in una carapace organica', 'come una lampo di tempesta']) {
@@ -390,7 +441,8 @@ describe('glossario: termini vietati (funzione)', () => {
         ];
         for (const [testo, regola] of vietati) expect(rules(testo), testo).toEqual([regola]);
         // le rese italiane e i casi voluti restano
-        expect(rules("argento dell'alba, legno crepuscolare, legno di pesco, oricalco, acciaio sovrano, ferro freddo")).toEqual([]);
+        expect(rules("una lama in argento dell'alba")).toEqual(['dawnsilver']); // il nome di prima del lotto 5
+        expect(rules("argentalba, legno crepuscolare, legno di pesco, oricalco, acciaio sovrano, ferro freddo")).toEqual([]);
         expect(rules("adamantio, mitral, metallo celeste, pietra della rocca, sorellapietra, vetro del trono, pelle di drago")).toEqual([]);
         // aggettivo italiano «adamantino» (il plurale femminile «adamantine» va in whitelist, come «Lame Adamantine») e nome approvato
         // della creatura «Colpitore di Skymetal» (caso D11)
@@ -416,20 +468,20 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('Ottieni scurovisione; puoi vedere al buio; visione crepuscolare')).toEqual([]);
     });
 
-    it('un tratto si chiama col suo nome, non col verbo dell\'azione («tratto spinta», mai «tratto spingere»)', () => {
+    it('un tratto si chiama col suo nome («tratto lotta», mai «tratto afferrare»); disarmare, spingere, spazzare e sbilanciare sono i nomi della wiki', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
-        for (const vecchio of ['ottiene il tratto afferrare', 'il tratto arma spingere', 'i tratti senz\'armi e afferrare', 'tratti contraccolpo, vigorosa, afferrare', 'i seguenti tratti di arma: disarmare', 'con il tratto disarmare o parare', 'frusta (disarmare, accurata)', 'onde (portata 4,5 m, spingere, lancio 6 m)', 'fauci (afferrare)']) {
+        for (const vecchio of ['ottiene il tratto afferrare', 'il tratto arma sgambettare', 'i tratti disarmato e afferrare', 'tratti contraccolpo, impeto, afferrare', 'i seguenti tratti di arma: lottare', 'con il tratto disarmare o parare', 'onde (portata 4,5 m, sgambettare, lancio 6 m)', 'fauci (afferrare)']) {
             expect(rules(vecchio), vecchio).toEqual(['tratto-col-verbo']);
         }
-        expect(rules('il tratto spinta per questo tentativo di Spingere; un tratto di catena, che aiuta a disarmare; può usare Afferrare')).toEqual([]);
+        expect(rules('il tratto spingere per questo tentativo di Spingere; frusta (disarmare, accurata, sbilanciare); un tratto di catena, che aiuta a lottare; può usare Afferrare')).toEqual([]);
     });
 
-    it('backswing è «colpo di ritorno» e forceful «vigorosa»; contraccolpo (kickback) e le parole comuni restano', () => {
+    it('backswing è «recupero» e forceful «impeto»; contraccolpo (kickback) e le parole comuni restano', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
         for (const vecchio of ['il tratto controcolpo o poderoso', 'i tratti contraccolpo, impetuoso, portata', 'ottiene il tratto potente', 'ha il tratto parata all\'indietro', 'i tratti agile e forzante', 'i tratti backswing e forceful', 'i tratti agile, accurato, vigoroso', 'falcione (impetuosa, portata 4,5 m)', 'Fauci (poderoso)']) {
-            expect(rules(vecchio), vecchio).toEqual(['tratto-colpo-di-ritorno-vigorosa']);
+            expect(rules(vecchio), vecchio).toContain('tratto-colpo-di-ritorno-vigorosa');
         }
-        expect(rules('il tratto contraccolpo; i tratti colpo di ritorno e vigorosa; colpi poderosi; la Mano Potente; un bracciale di quarzo vigoroso')).toEqual([]);
+        expect(rules('il tratto contraccolpo; i tratti recupero e impeto. Colpi poderosi; la Mano Potente; un bracciale di quarzo vigoroso')).toEqual([]);
     });
 
     it('tremorsense è «percezione tellurica»; il talento «Senso delle Vibrazioni» resta', () => {
@@ -450,7 +502,7 @@ describe('glossario: termini vietati (funzione)', () => {
 
     it('il tratto finesse è «accurata», mai «finezza»; la parola comune resta', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
-        for (const vecchio of ['un\'arma agile o a finezza', 'con armi agili o finezza', 'tratti agile e finezza', 'il tratto finezza', 'hanno i tratti agile, disarmo, finezza, non letale', 'artiglio (agile, finezza)']) {
+        for (const vecchio of ['un\'arma agile o a finezza', 'con armi agili o finezza', 'tratti agile e finezza', 'il tratto finezza', 'hanno i tratti agile, disarmare, finezza, non letale', 'artiglio (agile, finezza)']) {
             expect(rules(vecchio), vecchio).toEqual(['finezza-tratto']);
         }
         expect(rules('la loro naturale finezza, i vishkanya; richiede finezza e astuzia; inganno magistrale, finezza fisica')).toEqual([]);
@@ -464,12 +516,12 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('un\'arma accurata o un attacco senz\'armi accurato; Dex to damage with finesse weapons; non-finesse melee weapon')).toEqual([]);
     });
 
-    it('Mindless = «privo di mente»: «senza mente» è vietato, «privo/a/i/e di mente» e «senza anima né mente» no', () => {
+    it('Mindless = «privo di intelletto»: «senza mente» e «privo di mente» sono vietati, «senza anima né mente» no', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
-        for (const vecchio of ['una creatura senza mente', 'Pur senza mente, i globster', 'predatori Senza Mente.', 'il tratto @UUID[x]{senza mente}', 'creature senza menti']) {
+        for (const vecchio of ['una creatura senza mente', 'Pur senza mente, i globster', 'predatori Senza Mente.', 'il tratto @UUID[x]{senza mente}', 'creature senza menti', 'una creatura priva di mente', 'sono privi di mente', 'melme prive di mente']) {
             expect(rules(vecchio), vecchio).toEqual(['senza-mente']);
         }
-        expect(rules('privo di mente, priva di mente, privi di mente, prive di mente; senza anima né mente; senza mentire')).toEqual([]);
+        expect(rules('privo di intelletto, priva di intelletto, privi di intelletto, prive di intelletto; senza anima né mente; senza mentire')).toEqual([]);
     });
 
     it('anche le descrizioni delle stirpi sono scansionate', () => {
@@ -484,12 +536,12 @@ describe('glossario: termini vietati (funzione)', () => {
 
     it('l\'inglese di un termine di gioco tra parentesi è vietato («robusto (tough)»); i nomi propri e l\'italiano tra parentesi restano', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
-        for (const vecchio of ['scurovisione e robusto (tough)', 'gruppo da rissa (brawling)', 'i tratti accurato (Finesse)', 'Conoscenza (Lore)', 'Attivazione 1 (concentrazione, morph)', 'il tratto evocazione (summon)', 'incarnazione (incarnate)']) {
+        for (const vecchio of ['scurovisione e robusto (tough)', 'gruppo da rissa (brawling)', 'i tratti accurato (Finesse)', 'Sapienza (Lore)', 'Attivazione 1 (concentrazione, morph)', 'il tratto evocazione (summon)', 'incarnazione (incarnate)']) {
             expect(rules(vecchio), vecchio).toEqual(['glossa-inglese-tra-parentesi']);
         }
-        expect(rules('Conoscenza (Katapesh); Conoscenza (Mercantile); Piastre (Moderate); Ladro (Arbiter); la Caduta della Terra (Earthfall); Manette (Discrete); Martelli (For); (concentrazione, trasformazione)')).toEqual([]);
+        expect(rules('Sapienza (Katapesh); Sapienza (Mercantile); Piastre (Moderate); Ladro (Arbiter); la Caduta della Terra (Earthfall); Manette (Discrete); Martelli (For); (concentrazione, morfosi)')).toEqual([]);
         // glosse volute (src/audit/testoIt.eccezioni.ts, decisione del coordinatore 2026-11-27): restano ammesse
-        expect(rules('Ti muovi (Stride), poi sei Veloce (Quickened) e usi il Vantaggio Superare in Astuzia (Outwit)')).toEqual([]);
+        expect(rules('Avanzi (Stride), poi sei Accelerato (Quickened) e usi il Vantaggio Superare in Astuzia (Outwit)')).toEqual([]);
     });
 
     it('Thievery = «Furto»: «Latrocinio» è vietato (revisione della PR #472, 2026-12-04)', () => {
@@ -499,21 +551,36 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('tenta una prova di Furto; Furto Rapido')).toEqual([]);
     });
 
-    it('Reinforcing Rune = «Runa di Rinforzo (…)» (decisione utente 2026-11-28, C9): «runa Rinforzo» senza «di» è vietato', () => {
+    it('lotto 5 (2026-12-23): i nomi di prima degli oggetti e delle rune sono vietati, quelli della wiki e le parole comuni no', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['Spada Lunga', 'due spade lunghe', 'una grande clava', 'Ascia Bipenne', 'il tuo trovastrada', 'Fasciature dei Colpi Potenti', "Abiti dell'Esploratore", 'un libro di formule', 'Pietra dell\'Eone (Mezzaluna)', 'un elisir di vita',
+            'Fiala di Acido (Superiore)', 'una pozione curativa', 'Borsa Capiente', 'proiettili da fionda', 'Attrezzi da Ladro', 'kit da guaritore', 'Tocco Spettrale', '@UUID[Compendium.pf2e.equipment-srd.Item.x]{Kit da Riparazione}']) {
+            expect(rules(vecchio), vecchio).toEqual(['oggetti-nomi-precedenti']);
+        }
+        for (const vecchio of ['una runa di colpo potente', 'Runa Flagello', 'la runa ferente', 'la runa del ritorno', 'un pugnale +1 colpo potente', 'un\'ascia +2 ferente']) {
+            expect(rules(vecchio), vecchio).toEqual(['rune-forme-precedenti']);
+        }
+        for (const vecchio of ['uno stocco', 'Fioretto', 'due rapiere']) expect(rules(vecchio), vecchio).toEqual(['stocco']);
+        expect(rules("Spada d'Arme; Randello Pesante; Grande Ascia; Navimagnete; Fasciature dei Colpi Possenti; Vestiti da Esploratore; Formulario; Pietra degli Eoni (Mezzaluna); Ampolla d'Acido; Borsa Spaziosa; Strumenti da Scasso; "
+            + "Tocco Fantasma; la runa ritornante; un'ascia +2 di ferimento; un pugnale +1 poderoso; sferra un colpo potente; la spada è lunga; Spada da Lato; Stocco d'Ombra")).toEqual([]);
+    });
+
+    it('Reinforcing Rune = «Runa Rinforzante (…)» (lotto 5; prima «Runa di Rinforzo», decisione utente 2026-11-28, C9): «runa Rinforzo» è vietato', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
         expect(rules('uno scudo ottiene la runa Rinforzo minore')).toEqual(['runa-rinforzo']);
         expect(rules('Runa rinforzo')).toEqual(['runa-rinforzo']);
         expect(rules('Le rune Rinforzo incise sullo scudo')).toEqual(['runa-rinforzo']);
         expect(findViolations(dictionaryStrings({ 'prova.runa': 'Runa Rinforzo' }), TERMS).map((x) => x.rule)).toEqual(['runa-rinforzo']);
-        expect(rules("Runa di Rinforzo (Minore); la runa di rinforzo del tuo livello; Runa di rinforzo concessa; le rune di rinforzo; Scudo d'Acciaio (Rinforzo Moderato)")).toEqual([]);
+        for (const vecchio of ['Runa di Rinforzo (Minore)', 'la runa di rinforzo del tuo livello', 'le rune di rinforzo']) expect(rules(vecchio), vecchio).toEqual(['runa-rinforzo']);
+        expect(rules("Runa Rinforzante (Minore); la runa rinforzante del tuo livello; Runa rinforzante concessa; le rune rinforzanti; Scudo d'Acciaio (Rinforzante Moderata)")).toEqual([]);
     });
 
-    it('Striking = «Colpo Potente» (decisione utente 2026-11-28, C12): «runa Colpitore» è vietato, i talenti «Colpitore …» no', () => {
+    it('Striking = «Poderosa» (lotto 5; prima «Colpo Potente», C12): «runa Colpitore» è vietato, i talenti «Colpitore …» no', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
         for (const vecchio of ['Runa colpitore', 'la runa di Colpitore', 'le rune colpitore', 'Colpitore (Superiore)', 'Colpitore (Maggiore)', 'Colpitore Mitico']) {
             expect(rules(vecchio), vecchio).toEqual(['runa-colpo-potente']);
         }
-        expect(rules('Colpitore Reattivo, Colpitore Letale, Colpitore Magico; una runa di colpo potente; Colpo Potente (Superiore)')).toEqual([]);
+        expect(rules('Colpitore Reattivo, Colpitore Letale, Colpitore Magico; una runa poderosa; Poderosa (Superiore)')).toEqual([]);
     });
 
     it('Nanites = «naniti» (decisione utente 2026-12-05, revisione #493): «Nanoniti» e «nanobot» sono vietati', () => {
@@ -539,27 +606,28 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('Capriola Ratfolk')).toEqual(['ratfolk']);
         expect(rules('con altri ratfolk in battaglia')).toEqual(['ratfolk']);
         expect(rules('Riposizione Rapida (Ratfolk)')).toEqual(['ratfolk']);
-        expect(rules('Capriola dei Rattoidi; Conoscenza dei Rattoidi; Riposizione Rapida (Rattoidi); Granatiere Rattoide')).toEqual([]);
+        expect(rules('Capriola dei Rattoidi; Sapienza dei Rattoidi; Riposizione Rapida (Rattoidi); Granatiere Rattoide')).toEqual([]);
         // il campo «en» dei testi delle creature resta inglese e non conta
         const creatura = flattenStrings({ entries: [{ name: 'Swarming', creatures: ['Gref'], en: 'A ratfolk can end its movement', it: 'Un rattoide può terminare il movimento' }] }, 'src/data/i18n/creatures-tranche-texts/prova.it.json');
         expect(findViolations(creatura, TERMS).map((x) => x.rule)).toEqual([]);
     });
 
-    it('«Runa di Rinforzo» con il grado senza parentesi è vietato, anche se «Rinforzo» è il testo di un collegamento (C9)', () => {
+    it('«Runa Rinforzante» con il grado senza parentesi è vietato, e «Rinforzo» anche se è il testo di un collegamento (C9, lotto 5)', () => {
         const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
         // com'è scritto nella descrizione del privilegio del Campione
         expect(rules('uno scudo ottiene la runa di @UUID[Compendium.pf2e.equipment-srd.Item.Reinforcing Rune (Minor)]{Rinforzo} minore. Man mano')).toEqual(['runa-rinforzo']);
         for (const grado of ['minore', 'inferiore', 'moderato', 'moderata', 'superiore', 'maggiore', 'supremo', 'Suprema']) {
             expect(rules(`la runa di Rinforzo ${grado}`), grado).toEqual(['runa-rinforzo']);
+            expect(rules(`la runa rinforzante ${grado}`), grado).toEqual(['runa-rinforzo']);
         }
         expect(rules('le rune di rinforzo minori')).toEqual(['runa-rinforzo']);
         expect(rules('la runa di <strong>Rinforzo</strong> maggiore')).toEqual(['runa-rinforzo']);
-        expect(rules("la @UUID[Compendium.pf2e.equipment-srd.Item.Reinforcing Rune (Minor)]{Runa di Rinforzo (Minore)}; la runa di rinforzo del tuo livello (inferiore al 7° livello); Scudo d'Acciaio (Rinforzo Moderato)")).toEqual([]);
+        expect(rules("la @UUID[Compendium.pf2e.equipment-srd.Item.Reinforcing Rune (Minor)]{Runa Rinforzante (Minore)}; la runa rinforzante del tuo livello (inferiore al 7° livello); Scudo d'Acciaio (Rinforzante Moderata)")).toEqual([]);
         // le altre regole continuano a non leggere il testo dei collegamenti
         expect(rules('@UUID[Compendium.pf2e.spell-effects.Item.Spell Effect: Prova]{Il Negromante}')).toEqual([]);
     });
 
-    it('«Velocità» maiuscola nei tipi di Velocità e «daemon» per il nome della creatura (lotto tratti-cavalcature)', () => {
+    it('«Velocità» maiuscola nei tipi di Velocità (lotto tratti-cavalcature) e «dàimon» per il nome della creatura (lotto 3b)', () => {
         const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
         for (const vecchio of ['una velocità di volo di 9 m', 'velocità di nuoto', 'velocità di scalata', 'velocità di scavo', 'la tua velocità terrestre', 'pari alla velocità sul terreno', 'la sua velocità a terra']) {
             expect(rules(vecchio), vecchio).toEqual(['velocita-tipi-maiuscola']);
@@ -570,10 +638,10 @@ describe('glossario: termini vietati (funzione)', () => {
             expect(rules(vecchio), vecchio).toEqual(['velocita-sul-terreno']);
         }
         expect(rules('Corre a gran velocità sulla terraferma.')).toEqual([]);
-        for (const vecchio of ['i daimon organizzano', 'una forma di daimonion Grande', 'scegli lacridaimon', 'un Leucodaimon', 'due daimoni']) {
+        for (const vecchio of ['i daimon organizzano', 'una forma di daimonion Grande', 'scegli lacridaimon', 'un Leucodaimon', 'due daimoni', 'i daemon organizzano', 'il tratto daemon']) {
             expect(rules(vecchio), vecchio).toEqual(['daemon-non-daimon']);
         }
-        expect(rules('i daemon organizzano; lacridaemon; Patto Daimonico; Energie daimoniche; aura daimonica; spiriti daimonici')).toEqual([]);
+        expect(rules('i dàimon organizzano; un Dàimon; lacridaemon; Patto Daimonico; Energie daimoniche; aura daimonica; spiriti daimonici')).toEqual([]);
     });
 
     it('il riflessivo si scrive «sé stesso», senza toccare il verbo «come se stessi usando» (lotto compagni-testi)', () => {
@@ -599,11 +667,28 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(findViolations(ok, TERMS)).toEqual([]);
     });
 
-    it('«Grado» riferito a incantesimi o slot viene segnalato, «rango» no', () => {
-        expect(findViolations(sample('un incantesimo di 3° grado'), TERMS).map((x) => x.rule)).toEqual(['grado-incantesimo']);
-        expect(findViolations(sample('uno slot di grado 2'), TERMS).map((x) => x.rule)).toEqual(['grado-incantesimo']);
-        expect(findViolations(sample('un incantesimo di 3° rango'), TERMS)).toEqual([]);
-        expect(findViolations(sample('sei in grado di lanciare incantesimi'), TERMS)).toEqual([]);
+    it('«rango» riferito a incantesimi, slot, contrasto o competenza viene segnalato (lotto 3b); «grado» e il rango sociale no', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['un incantesimo di 3° rango', 'uno slot di rango 2', 'il rango dell\'incantesimo', 'il rango dell’incantesimo', 'Rango 4', 'il rango di contrasto', 'il tuo rango di competenza', 'Intensificato (5° rango)', 'incantesimi del rango più alto', 'rango e rarità']) {
+            expect(rules(vecchio), vecchio).toEqual(['rango-incantesimo']);
+        }
+        for (const giusto of ['un incantesimo di 3° grado', 'uno slot di grado 2', 'sei in grado di lanciare incantesimi', 'un nobile di alto rango', 'i membri di rango superiore del culto', 'nei ranghi dell\'esercito']) {
+            expect(rules(giusto), giusto).toEqual([]);
+        }
+    });
+
+    it('lotto 3b: «bonus di stato» e le forme precedenti dei termini del personaggio sono vietate; il senso comune resta', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['un bonus di stato di +1', 'una penalità di stato', 'un bonus di +2 di stato', 'bonus di circostanza o di stato', '+1 di stato ai tiri salvezza', 'bonus stato']) {
+            expect(rules(vecchio), vecchio).toEqual(['bonus-di-stato']);
+        }
+        for (const vecchio of ['status bonus', 'un bonus status', 'Status:']) expect(rules(vecchio), vecchio).toEqual(['status']);
+        for (const vecchio of ['un aumento di caratteristica', 'il modificatore della tua caratteristica', 'la tua caratteristica chiave', 'la caratteristica da incantatore', 'sei non addestrato', 'un\'abilità non addestrata', 'la Fonte Divina',
+            'tenti di controbilanciare l\'effetto', 'una prova di controbilanciamento', 'un incantesimo di retaggio', 'un retaggio versatile', 'Ingombro 2', 'ingombro leggero', 'il tuo limite di ingombro', '2 di ingombro', 'Ingombro L']) {
+            expect(rules(vecchio), vecchio).toEqual(['termini-forme-precedenti']);
+        }
+        expect(rules('un bonus di status di +1; una penalità di status; +1 di status alla CA; lo stato d\'animo; un capo di stato; un aumento di attributo; attributo chiave; caratteristiche fisiche; Caratteristiche Chiave; '
+            + 'senza addestramento; un occhio inesperto; un occhio non addestrato; Sorgente Divina; contrastare; prova di contrasto; ciondoli controbilancianti; talento di retaggio; il tuo retaggio culturale; lignaggio versatile; Volume 2; spazi ingombri; Ingombrato 1')).toEqual([]);
     });
 
     it('sigle inglesi: gp, BT, HP, Rank, un unica', () => {
@@ -651,10 +736,54 @@ describe('glossario: termini vietati (funzione)', () => {
         expect(rules('Esperto Performances', 'src/data/translations.ts')).toEqual(['performance-inglese']);
         expect(rules('Ottieni il talento Performance Marziale.')).toEqual(['performance-inglese']);
         expect(rules('identificare la magia usando Performance.')).toEqual(['performance-inglese']);
-        expect(rules('Esperto di Spettacoli')).toEqual([]);
+        expect(rules('Ben Ferrato')).toEqual([]);
         expect(rules('Le tue performance militari ispirano, con una performance visiva.')).toEqual([]);
-        expect(rules('Attivazione—Controesibizione; il talento Controesibirsi')).toEqual([]);
-        expect(rules('Intrattenere [[/r 1d20+35 #Performance]]{+35}')).toEqual([]);
+        expect(rules('Attivazione—Contro Esibizione; il talento Controesibirsi')).toEqual([]);
+        expect(rules('Esibizione [[/r 1d20+35 #Performance]]{+35}')).toEqual([]);
+    });
+
+    it('nomi dei manuali italiani (2026-12-22): i nomi precedenti di abilità, condizioni e Recall Knowledge sono vietati, le parole comuni no', () => {
+        const rules = (text: string) => findViolations(sample(text), TERMS).map((x) => x.rule);
+        for (const vecchio of ['una prova di Intimidire', 'prove di Intrattenere.', 'il talento Intrattenimento Versatile', 'Artigianato e Intrattenimento', 'alle prove di Spettacolo', 'addestrato in Conoscenza (Guerra)', 'due Conoscenze (a tua scelta)', '@UUID[Compendium.x.Item.y]{Conoscenza (Guerra)}']) {
+            expect(rules(vecchio), vecchio).toEqual(['abilita-nomi-precedenti']);
+        }
+        for (const vecchio of ['diventa Infiacchita 2', 'è Stupefatto', 'sono stupefatte 1', 'sei Velocizzato', 'è Prosciugata 1', 'diventa Scortese', 'subisce Danni Persistenti', '@UUID[Compendium.pf2e.conditionitems.Item.Drained]{Prosciugato 1}']) {
+            expect(rules(vecchio), vecchio).toEqual(['condizioni-nomi-precedenti']);
+        }
+        for (const vecchio of ['per Ricordare Conoscenza', 'Ricordi Conoscenza su', 'Ricordare Sapienza', 'Ricordare Nozioni', 'Rievocare Conoscenze', '@UUID[Compendium.pf2e.actionspf2e.Item.Recall Knowledge]{Ricordare Conoscenza}']) {
+            expect(rules(vecchio), vecchio).toEqual(['ricordare-conoscenza']);
+        }
+        // lotto 2: azioni, talenti generici e di abilità, bardo
+        for (const vecchio of ['Rotolare Attraverso il suo spazio', 'Rotoli Attraverso', 'ti Metti al Riparo', 'ti Getti a Terra', 'Fare una Buona Impressione', 'Intuisci le Intenzioni', 'Alzi uno Scudo', 'la reazione Blocco con lo Scudo', 'Specializzazione nelle Armi', 'il talento Medicina da Battaglia', 'Tradizione Bardica', 'Dedizione del Maestro di Sapere', 'il trucchetto Inno Coraggioso', 'Attivazione—Controesibizione', 'la musa Enigma', '@UUID[Compendium.pf2e.feats-srd.Item.x]{Polimata Eclettico}']) {
+            expect(rules(vecchio), vecchio).toEqual(['azioni-talenti-nomi-precedenti']);
+        }
+        // lotto 3a: stirpi, archetipi e classi (solo i nomi vecchi non ambigui)
+        for (const vecchio of ['Dedizione del Ladro', 'la Dedizione della Strega', 'Racket del Ladro', 'il racket Ladro Rissoso', 'Flessibilità in Combattimento', 'il tuo Terreno favorito', 'Percorso Senza Ostacoli: +3 m', 'Fonte Curativa', 'Compagno Animale Maturo (Druido)', 'Riparo Rapido (Ramingo)', 'un Goblin Infrangibile', '@UUID[Compendium.pf2e.feats-srd.Item.x]{Distrazione Perfetta}']) {
+            expect(rules(vecchio), vecchio).toEqual(['classi-archetipi-nomi-precedenti']);
+        }
+        expect(rules("Dedizione della Canaglia; il racket Ladro; Canaglia (Ladro); un ladro di strada; la strega del villaggio; Dedizione del Fattucchiere; Terreno Prescelto; la fonte di luce; Sorgente Curativa; Emulo dei Fatati; Gettare a Terra Migliorato; Mimo Selvaggio; un umano esperto; (Ranger)")).toEqual([]);
+        // lotto 3a: nomi dell'editore italiano (utente 2026-12-23)
+        for (const vecchio of ["Dedizione dell'Evocatore", 'la Dedizione del Pistolero', 'Archetipo Pistolero', 'Evocatore Maestro', 'Precisione del Pistolero', 'Ricarica del Frombolieri', 'la tua Stirpe Magica', 'Stirpe Superiore', 'il signore dei demoni Treerazer', 'uno Squalo di Salamoia', 'Zombie Barcollante', 'Sciame di Pipistrelli Vampiro', 'La Guardia Portuale', '@UUID[Compendium.pf2e.pathfinder-monster-core.Actor.x]{Homunculus}']) {
+            expect(rules(vecchio), vecchio).toEqual(['editore-nomi-precedenti']);
+        }
+        expect(rules("Dedizione del Convocatore; Dedizione dell'Evocatore Animale; Via del Pistolero; Sfida del Pistolero; un pistolero; l'evocatore di elementali; Linea di Sangue: Draconica; talento di stirpe; Fitànatos; Omuncolo; Mummia Barcollante; Guardia del Porto")).toEqual([]);
+        // correttivo del lotto 3a: forme rimaste nelle frasi, nelle etichette d'archetipo e nelle tabelle interne
+        for (const vecchio of ['nel tuo terreno prediletto', '@UUID[Compendium.pf2e.journals.x]{Padrone delle Bestie}', 'Sigillo del Domatore (Superiore)', 'Incantesimi del Convocatore', "Incantesimi dell'Oracolo", 'Ampiezza della Linea di Sangue', 'la Sorgente di Guarigione', 'i pistolieri', 'una gunwitch', 'fattucchiere pistolero', 'Stanza Protettiva', 'Protetto del Guardiacorpi', "Paragone dell'Armamento", 'la tua specializzazione nelle armi', 'dalla specializzazione in arma superiore', 'Aura della Vita','CD del cronoscivolatore', 'una lezione di base', "l'incantesimo di discendenza"]) {
+            expect(rules(vecchio), vecchio).toEqual(['lotto3a-forme-precedenti']);
+        }
+        expect(rules("terreno preferito; il malocchio della vecchia; un pistolero; i tiratori; le streghe pistolere; Incantesimi del Convocatore al Giorno; Lanciare Incantesimi da Convocatore; Concentrazione della Linea; Specializzazione in Arma Mitica; specializzazione critica; Paragone dell'Implemento; Paragone della Linea di Sangue; la stanza protetta; Vocazione del Domatore; Aura di Vita; l'aura della vita; Elisir della Vita (Minore); la lezione di ballo; Lezione Base")).toEqual([]);
+        // correttivo del lotto 2: forme delle azioni rimaste nelle frasi
+        for (const vecchio of ['Effettui una Falcata e devi', 'Mezza Falcata', 'Fai un Passo fino alla tua Velocità', 'durante quelle azioni di Movimento', 'finché non Scappa', 'I tentativi di Scappare', "Puoi congedare l'incantesimo", "finché non congedi l'attivazione", 'gli effetti vengono anche congedati', "Sostieni l'Incantesimo", "puoi sostenere l'Incantesimo", "finché non Termini l'attivazione", 'se Termini la tua postura', 'mentre Ti Aggrappi a un Appiglio', 'per Aggrapparti a un bordo', 'quando li sgambetti', '@UUID[Compendium.pf2e.actionspf2e.Item.x]{celare un oggetto}', 'Scappare richiede una prova', 'le Falcate del tuo compagno', 'la Falcata iniziale', 'esegui di nuovo una Falcata', 'uno Sgambetto critico', 'Ogni volta che lo sostieni', 'per sostenere un maleficio', 'il requisito di Sgambetto di', 'sia lo Sgambetto sia il Colpo', 'essere sgambettato', 'contro la sua CD di Equilibrio', 'per Comandare un Animale', "l'azione Comanda un Animale", '@UUID[Compendium.pf2e.actionspf2e.Item.x]{Comandare un Animale}', 'mentre Fai Colpo', 'Attivazione—Decifra Scrittura', '@UUID[Compendium.pf2e.actionspf2e.Item.x]{Celare un Oggetto}', 'Percepire la Direzione', "per Apprendere l'Incantesimo", 'Sopravvivere, Tracciare e Coprire Tracce', "i personaggi che Individuano in un'area"]) {
+            expect(rules(vecchio), vecchio).toEqual(['azioni-forme-precedenti']);
+        }
+        // frasi legittime che la prima stesura della regola vietava, e «congedarla» che resta libera
+        for (const giusta of ['usa lo Sgambetto di Coda', "un'arma con lo sgambetto", 'impugni una Falcata', 'La Falcata è una spada', 'Individuano in un attimo la creatura', 'non puoi più congedarla', 'Scappare Via', "Termini un effetto che puoi Interrompere", 'usa lo Sgambetto della Foresta Intricata']) {
+            expect(rules(giusta), giusta).toEqual([]);
+        }
+        expect(rules("Avanzi e devi; Avanzare a Metà; Falcata di Pietra; la falcata è una spada; fai un Passo; il tratto movimento; finché non Sfugge; prova a scappare; Pugnala e Scappa; Interrompi l'incantesimo; il wisp verrebbe semplicemente congedato; congedare un numero qualsiasi dei suoi simulacri; Mantieni l'incantesimo; un terreno che può sostenere il peso; sostenere la vita; il tratto sbilanciare; Sgambetto di Coda; la capacità Sgambettare; mantenere l'equilibrio; Equilibrio Saldo; Comandi un Animale; Comandare Animali; Tracciare la Runa; usare Individuare in un cono")).toEqual([]);
+        expect(rules('ti Destreggi; Andare in Copertura; Cadi a Terra; Impressionare; Intuire; Alzi lo Scudo; Alzare uno Scudo di metallo; Parare con lo Scudo; Specializzazione con le Armi; Medicina di Combattimento; Sapienza dei Bardi; Inno di Coraggio; Contro Esibizione; la musa Enigmatica; mettersi al riparo dalla pioggia; gettarsi a terra; intuire le intenzioni di qualcuno; Rialzarsi di Colpo')).toEqual([]);
+        expect(rules('una prova di Intimidazione; prove di Esibizione; Sapienza (Guerra); Ricordi Conoscenze; Ricordare Conoscenze (con Arcano); diventa Indebolita 2; sei Accelerato; Risucchiato 1; Sbigottite 1; è Maldisposto; Danno Persistente')).toEqual([]);
+        expect(rules('per intrattenere la gente; intimidire un nemico; Intimidire la Folla; Intrattenere Impennata; Intrattenere di Jumping Jenny; Mente Prosciugata; prosciugato di vitalità; è così stupefatto dal tiro; una versione velocizzata; essere scortesi; 1d6 danni persistenti da fuoco; la conoscenza (quella vera)')).toEqual([]);
     });
 });
 
@@ -706,6 +835,27 @@ const moduleItStrings = (): ItalianString[] => {
         }
     }
     return out;
+};
+
+/**
+ * Nomi italiani delle condizioni dei tiri (rollAtomWordsIt*.ts, rimando del lotto 3a): tabelle «atomo → nome», senza chiavi `*It`.
+ * Si leggono i valori delle tabelle, il nome (primo argomento) di `same` e quello (secondo) di `graded`; le chiavi sono slug inglesi.
+ */
+const rollAtomStrings = (): ItalianString[] => {
+    const cartella = join(__dirname, '..', 'utils');
+    return readdirSync(cartella).filter(f => /^rollAtomWordsIt.*\.ts$/.test(f) && !/\.test\.ts$/.test(f)).flatMap(f => {
+        const albero = parseSource(f, readFileSync(join(cartella, f), 'utf8'));
+        const out: ItalianString[] = [];
+        const aggiungi = (nodo: ts.Node | undefined) => {
+            if (nodo && ts.isStringLiteralLike(nodo)) out.push({ file: `src/utils/${f}`, key: `riga ${lineOf(albero, nodo)}`, text: nodo.text });
+        };
+        walkNodes(albero, nodo => {
+            if (ts.isPropertyAssignment(nodo)) aggiungi(nodo.initializer);
+            if (ts.isArrayLiteralExpression(nodo) && nodo.elements.length === 2) aggiungi(nodo.elements[1]);
+            if (ts.isCallExpression(nodo)) aggiungi(({ same: nodo.arguments[0], graded: nodo.arguments[1] } as Record<string, ts.Node | undefined>)[nodo.expression.getText(albero)]);
+        });
+        return out;
+    });
 };
 
 /**
@@ -830,7 +980,7 @@ describe('glossario: scritte composte nei componenti', () => {
 });
 
 describe('glossario: termini vietati nei testi attuali', () => {
-    const violations = findViolations([...loadJsonStrings(), ...dictionaryStrings(itDict), ...classFeatureStrings(), ...heritageStrings(), ...specializationStrings(), ...ancestryStrings(), ...allyBuffStrings(), ...moduleItStrings(), ...bilingualStrings()], TERMS);
+    const violations = findViolations([...loadJsonStrings(), ...dictionaryStrings(itDict), ...classFeatureStrings(), ...heritageStrings(), ...specializationStrings(), ...ancestryStrings(), ...allyBuffStrings(), ...moduleItStrings(), ...bilingualStrings(), ...rollAtomStrings()], TERMS);
     const { unexpected, obsolete } = applyWhitelist(violations, WHITELIST);
 
     it('la scansione legge davvero i dati (JSON, it.ts e descrizioni dei privilegi non vuoti)', () => {
@@ -841,6 +991,15 @@ describe('glossario: termini vietati nei testi attuali', () => {
         expect(allyBuffStrings().length).toBeGreaterThan(50);
         expect(moduleItStrings().length).toBeGreaterThan(1500);
         expect(bilingualStrings().some(s => s.file === 'src/utils/sorcererEvolutions.ts' && s.text.includes('forma da battaglia'))).toBe(true);
+    });
+
+    it('anche i nomi delle condizioni dei tiri sono scansionati: un nome vecchio in una tabella verrebbe segnalato', () => {
+        const strings = rollAtomStrings();
+        for (const f of ['rollAtomWordsIt.ts', 'rollAtomWordsItSlugs.ts']) expect(strings.filter(s => s.file.endsWith(`/${f}`)).length, f).toBeGreaterThan(100);
+        // le tre forme: valore di una tabella, nome di `same`, nome di `graded`
+        for (const nome of ['movimento forzato', 'Megera', 'Corno di Demone Lucidato']) expect(strings.some(s => s.text === nome), nome).toBe(true);
+        const prova = strings.slice(0, 1).map(s => ({ ...s, text: `${s.text} (sgambetto)` }));
+        expect(findViolations(prova, TERMS).map(x => x.rule)).toContain('tratti-nomi-precedenti');
     });
 
     it('anche le descrizioni delle eredità sono scansionate: «negromantica» iniettata in una di esse verrebbe segnalata', () => {
@@ -861,9 +1020,12 @@ describe('glossario: termini vietati nei testi attuali', () => {
     });
 
     // I testi italiani composti nei moduli (note, voci dei cataloghi, descrizioni scritte a mano) non passano dalle raccolte qui sopra
-    it('il nome di Ricordare Conoscenza è giusto anche nei moduli e nei componenti', () => {
-        const rule = TERMS.find(t => t.id === 'ricordare-conoscenza')!;
-        const pattern = new RegExp(rule.pattern, 'g');
+    it('il nome di Ricordare Conoscenze e quelli degli incantesimi (lotto 4) sono giusti anche nei moduli e nei componenti', () => {
+        const patterns = TERMS.filter(t => t.id === 'ricordare-conoscenza' || t.id.startsWith('incantesimi-nomi-precedenti'))
+            .map(t => new RegExp(t.pattern, `g${(t.flags ?? '').replace('g', '')}`));
+        expect(patterns).toHaveLength(3);
+        // «dissolvi magia»: chiave di ricerca del GM, che trova l'incantesimo anche col nome di prima
+        const ammessi = ['data/gmCheatCounteract.ts: dissolvi magia'];
         const radice = join(__dirname, '..');
         // dati di Foundry, file generati e strumenti di verifica non arrivano a schermo
         const escluse = ['audit', 'data/generated', 'data/pf2e', 'data/module', 'data/scripts', 'data/util'].map(c => join(radice, c));
@@ -875,8 +1037,11 @@ describe('glossario: termini vietati nei testi attuali', () => {
         const files = cammina(radice);
         expect(files.length).toBeGreaterThan(900);
         expect(files.some(f => /exemplarEpithets\.ts$/.test(f))).toBe(true);
-        const found = files.flatMap(f => [...readFileSync(f, 'utf8').matchAll(pattern)].map(m => `${f.slice(radice.length + 1).replace(/\\/g, '/')}: ${m[0]}`));
-        expect(found).toEqual([]);
+        const found = files.flatMap(f => {
+            const testo = readFileSync(f, 'utf8');
+            return patterns.flatMap(pattern => [...testo.matchAll(pattern)].map(m => `${f.slice(radice.length + 1).replace(/\\/g, '/')}: ${m[0]}`));
+        });
+        expect(found).toEqual(ammessi);
     });
 
     it('nessun termine vietato fuori dalla whitelist', () => {

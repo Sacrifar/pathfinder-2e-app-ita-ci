@@ -38,7 +38,7 @@ const UNCOMMON: Array<[string, string]> = [
     // Regional and other uncommon languages
     ['adlet', 'Adlet'], ['alghollthu', 'Alghollthu'], ['amurrun', 'Amurrun'], ['arboreal', 'Arboreo'],
     ['boggard', 'Boggard'], ['calda', 'Calda'], ['caligni', 'Caligni'], ['cyclops', 'Ciclopico'],
-    ['daemonic', 'Demoniaco'], ['ekujae', 'Ekujae'], ['grippli', 'Grippli'], ['hallit', 'Hallit'],
+    ['daemonic', 'Daimonico'], ['ekujae', 'Ekujae'], ['grippli', 'Grippli'], ['hallit', 'Hallit'],
     ['iruxi', 'Iruxi'], ['kelish', 'Kelish'], ['kibwani', 'Kibwani'], ['kitsune', 'Kitsune'], ['lirgeni', 'Lirgeni'],
     ['muan', 'Muan'], ['mwangi', 'Mwangi'], ['mzunu', 'Mzunu'], ['nagaji', 'Nagaji'], ['ocotan', 'Ocotan'],
     ['osiriani', 'Osiriano'], ['protean', 'Proteano'], ['requian', 'Requian'], ['shoanti', 'Shoanti'],
@@ -63,7 +63,7 @@ const RARE: Array<[string, string]> = [
     ['wyrwood', 'Wyrwood'], ['yaksha', 'Yaksha'], ['yithian', 'Yithiano'],
 ];
 
-const SECRET: Array<[string, string]> = [['wildsong', 'Canto Selvaggio']];
+const SECRET: Array<[string, string]> = [['wildsong', 'Selvocanto']];
 
 /** English display name from a slug: "ancient-osiriani" -> "Ancient Osiriani". */
 function nameFromSlug(slug: string): string {
@@ -127,9 +127,10 @@ export const SPOKEN_LANGUAGE_SLUGS: string[] = LANGUAGE_REGISTRY.filter(l => l.r
  * mapped to the registry slug. Pre-Remaster / in-world names follow the Player Core renames
  * (Abyssal->Chthonian, Infernal->Diabolic, Celestial->Empyrean, Sylvan->Fey, Terran->Petran, Aquan->Thalassic,
  * Auran->Sussuran, Ignan->Pyric, Undercommon->Shadowtongue, Gnoll->Kholo, Giant->Jotun); `Taldane` is the in-world
- * name of Common. Keys are lower-case with single spaces.
+ * name of Common; `demoniaco` was the Italian name of Daemonic until 2026-12-23. Keys are lower-case with single spaces.
  */
 const LANGUAGE_ALIASES: Record<string, string> = {
+    demoniaco: 'daemonic',
     taldane: 'common', abyssal: 'chthonian', infernal: 'diabolic', celestial: 'empyrean', sylvan: 'fey', terran: 'petran',
     aquan: 'thalassic', auran: 'sussuran', ignan: 'pyric', undercommon: 'shadowtongue', gnoll: 'kholo', giant: 'jotun',
     orc: 'orcish', gnome: 'gnomish', elf: 'elven', dwarf: 'dwarven', 'common (taldane)': 'common',

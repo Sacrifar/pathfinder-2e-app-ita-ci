@@ -6,12 +6,15 @@ import { backgrounds, classes, skills as allSkills } from '../data';
 import { getLoreNameIt } from '../data/translations';
 import { getBloodlineTrainedSkills } from './bloodlineSkills';
 import { recalculateCharacter } from './characterRecalculator';
-import { getClassTrainedSkills } from './classTrainedSkills';
+import { getClassSkillChoice, getClassTrainedSkills, hasBackgroundClassOverlap } from './classTrainedSkills';
 import { savedSkillName } from './ancestryBackgroundEffects';
-import { recalculateSkills } from './recalcAbilitiesSkills';
-import { getEffectiveFeats } from './featSlotUsage';
+import { getSkillProficienciesBeforeIncrease, recalculateSkills, withoutTemporaryPreparations } from './recalcAbilitiesSkills';
+import { increaseCounts, type SkillBeforeIncrease } from './fixedRankLores';
+import { applyCustomProficiencies } from './customEffects';
+import { withValidFeats } from './ignoredFeats';
+import { keptPicksOfOtherLevels } from './intBonusSkills';
 import { getSecondClassTrainedSkills } from './secondClassSkills';
-import { getSkillTrainingSlotPicks, getSkillTrainingSlots, storedSkillTrainingSlots } from './skillTrainingSlots';
+import { getSkillTrainingSlotPicks, getSkillTrainingSlots, saveSkillTrainingPicks, storedSkillTrainingSlots } from './skillTrainingSlots';
 import { getSpecializationTrainedSkills } from './specializationSkills';
 import type { Character, Proficiency, SkillProficiency } from '../types';
 
@@ -44,6 +47,11 @@ export function getInitialSkillTrainingPicks(character: Character): string[] {
 }
 
 export function getSkillTrainingOffer(character: Character, currentPicks?: string[]): SkillTrainingOffer {
+    return skillTrainingOffers(character)(currentPicks);
+}
+
+/** The offers of one character with different picks: what does not depend on the picks is computed once */
+function skillTrainingOffers(character: Character): (currentPicks?: string[]) => SkillTrainingOffer {
     const selectedClass = classes.find(c => c.id === character.classId);
     const { classSkillSlots, intMod, overlapSlots, totalSlots } = getSkillTrainingSlots(character);
     const autoTrainedSkills = getClassTrainedSkills(selectedClass, character);
@@ -60,36 +68,89 @@ export function getSkillTrainingOffer(character: Character, currentPicks?: strin
     // Keep independent grants reserved even if the player clears a manual pick.
     // A replacement (conditionalSkill or grantPick) follows the open window's picks.
     const initialPicks = getInitialSkillTrainingPicks(character);
-    const picks = currentPicks ?? initialPicks;
-    const active = { ...character, feats: getEffectiveFeats(character), manualSkillTraining: picks };
-    const manual = new Set(picks.filter(Boolean).map(s => s.toLowerCase()));
-    const trained = (pg: Character) => recalculateSkills(pg).skills
-        .filter(s => s.proficiency !== 'untrained').map(s => s.name.toLowerCase());
-    const otherTrainedSkills = new Set(trained({ ...active, manualSkillTraining: [] }));
-    if (manual.size) {
-        for (const name of trained(active)) if (!manual.has(name)) otherTrainedSkills.add(name);
-    }
+    const bonusIncrease = character.skillIncreases?.[0];
+    // Trained by another route: whatever the recalculation trains, except by a skill increase. Increases come after the 1st level,
+    // so a skill only they train stays free (or a pick raised later could not be taken back). The recalculation itself tells which
+    // ones: dormant or above-level increases and the order between increases and feat grants follow its rules, not a copy of them.
+    // Without the daily preparations' temporary ranks (Flexible Studies, the Tome): no prerequisite for a permanent training
+    const trainedOtherwise = (manualSkillTraining: string[]) => {
+        const trainedByIncrease = new Set<string>();
+        const sheet = withoutTemporaryPreparations(withValidFeats({ ...character, manualSkillTraining }));
+        return applyCustomProficiencies(recalculateSkills(sheet, { trainedByIncrease })).skills
+            .filter(s => s.proficiency !== 'untrained').map(s => s.name.toLowerCase()).filter(name => !trainedByIncrease.has(name));
+    };
+    // The saved Intelligence picks of later levels too, also where an earlier increase trains the skill: the same skill picked twice
+    // would waste one of the two as soon as that increase moves
+    const trainedWithoutPicks = [...trainedOtherwise([]), ...keptPicksOfOtherLevels(character)];
+    // A replacement granted because of the window's picks (Fighter Dedication's free skill with Acrobatics picked and Athletics
+    // increased) is reserved too; the picks themselves can always be taken back
+    const trainedWith = (picks: string[]) => {
+        const otherTrainedSkills = new Set(trainedWithoutPicks);
+        const manual = new Set(picks.filter(Boolean).map(s => s.toLowerCase()));
+        if (manual.size) {
+            for (const name of trainedOtherwise(picks)) if (!manual.has(name)) otherTrainedSkills.add(name);
+        }
+        return otherTrainedSkills;
+    };
+    // The overlap bonus (skillIncreases[0]) trains only while the background still overlaps the class skills (the recalculation
+    // reads it the same way): a dormant one (Vindicator) reserves nothing
+    const backgroundData = character.backgroundId ? backgrounds.find(b => b.id === character.backgroundId) : undefined;
+    const bonusSkill = bonusIncrease && hasBackgroundClassOverlap(selectedClass, character, backgroundData?.trainedSkills)
+        ? bonusIncrease.toLowerCase() : '';
+    const specializationSkills = getSpecializationTrainedSkills(character)
+        .concat(getBloodlineTrainedSkills(character, { classOnly: true }), getSecondClassTrainedSkills(character))
+        .map(s => s.toLowerCase());
     // Every list is a copy: whoever changes the offer does not change the game data or the next offer
-    return {
+    return currentPicks => ({
         classSkillSlots, intMod, overlapSlots, totalSlots,
         autoTrainedSkills: [...autoTrainedSkills],
-        classChoiceOptions: [...(selectedClass?.skillChoices?.options || [])],
+        classChoiceOptions: [...getClassSkillChoice(selectedClass, character).options],
         classSkillChoice: character.classSkillChoice || '',
-        backgroundSkills,
-        specializationSkills: getSpecializationTrainedSkills(character)
-            .concat(getBloodlineTrainedSkills(character, { classOnly: true }), getSecondClassTrainedSkills(character))
-            .map(s => s.toLowerCase()),
-        otherTrainedSkills,
-        bonusSkill: character.skillIncreases?.[0]?.toLowerCase() || '',
-        initialPicks,
-    };
+        backgroundSkills: [...backgroundSkills],
+        specializationSkills: [...specializationSkills],
+        otherTrainedSkills: trainedWith(currentPicks ?? initialPicks),
+        bonusSkill,
+        initialPicks: [...initialPicks],
+    });
+}
+
+/**
+ * The level plan's «Choice N» boxes with the skills each can take: the ones the window offers once that box is emptied, and the
+ * one already in it, also when nothing would offer it any more.
+ */
+export function getSkillTrainingBoxes(character: Character): { value: string; options: typeof allSkills }[] {
+    const picks = getSkillTrainingSlotPicks(character);
+    const offerFor = skillTrainingOffers(character);
+    const allPicks = offerFor(picks);
+    // Emptying a box changes the offer only when the picks themselves reserve something (a replacement granted because of one of
+    // them): otherwise one recalculation answers for every box
+    const picksReserve = picks.some(Boolean) && allPicks.otherTrainedSkills.size > offerFor([]).otherTrainedSkills.size;
+    return picks.slice(0, allPicks.totalSlots).map((value, index) => {
+        const others = picks.map((name, i) => (i === index ? '' : name));
+        const taken = new Set(others.map(name => name.toLowerCase()));
+        const offer = value && picksReserve ? offerFor(others) : allPicks;
+        return {
+            value,
+            options: allSkills.filter(s => s.id !== 'lore' && (s.name.toLowerCase() === value.toLowerCase()
+                || !taken.has(s.name.toLowerCase()) && !isSkillAlreadyTrained(offer, s.name, false))),
+        };
+    });
+}
+
+/**
+ * The class skill choice that trains: the saved one while it is among the options of the current class (the recalculation
+ * ignores the pick of a class left behind, kept saved for switching back). Lowercase, '' when none.
+ */
+function activeClassSkillChoice(offer: SkillTrainingOffer): string {
+    const lower = offer.classSkillChoice.toLowerCase();
+    return lower && offer.classChoiceOptions.some(o => o.toLowerCase() === lower) ? lower : '';
 }
 
 /** True when the window shows the skill as fixed: trained already, so it cannot be picked */
 export function isSkillAlreadyTrained(offer: SkillTrainingOffer, skillName: string, isSelected: boolean): boolean {
     const lower = skillName.toLowerCase();
     return offer.autoTrainedSkills.some(classSkill => classSkill.toLowerCase() === lower)
-        || offer.classSkillChoice.toLowerCase() === lower
+        || activeClassSkillChoice(offer) === lower
         || offer.backgroundSkills.includes(lower)
         || lower === offer.bonusSkill
         || offer.specializationSkills.includes(lower)
@@ -127,7 +188,7 @@ export function buildSkillTraining(offer: SkillTrainingOffer, boxes: string[]): 
         ...offer.backgroundSkills,
         ...boxes.filter(Boolean).map(s => s.toLowerCase()),
     ];
-    if (offer.classSkillChoice) trained.push(offer.classSkillChoice.toLowerCase());
+    if (activeClassSkillChoice(offer)) trained.push(activeClassSkillChoice(offer));
     trained.push(...offer.specializationSkills);
     // Include bonus skill if exists
     if (offer.bonusSkill) trained.push(offer.bonusSkill);
@@ -139,21 +200,27 @@ export function buildSkillTraining(offer: SkillTrainingOffer, boxes: string[]): 
             proficiency: trained.includes(skill.name.toLowerCase()) ? 'trained' : 'untrained',
         })),
         manualSkillTraining: storedSkillTrainingSlots(boxes),
-        classSkillChoice: offer.classChoiceOptions.length > 0 ? offer.classSkillChoice || undefined : undefined,
+        // The window does not change the class skill choice (the plan does): the saved one goes back as it was, also when the
+        // current class has no such choice (it counts again switching back to the class it was made for)
+        classSkillChoice: offer.classSkillChoice || undefined,
     };
 }
 
-/** The character with the «Skill Training» window applied, recalculated */
+/**
+ * The character with the «Skill Training» window applied, recalculated. `draft` is the window's own list, hidden picks included:
+ * without it the hidden ones are those of the saved list.
+ */
 export function applySkillTraining(
     character: Character,
     trainedSkills: SkillProficiency[],
     manualSkillTraining: string[],
     classSkillChoice?: string,
+    draft?: string[],
 ): Character {
     return recalculateCharacter({
         ...character,
         skills: trainedSkills,
-        manualSkillTraining, // Save the original skill names for later recalculation
+        manualSkillTraining: saveSkillTrainingPicks(draft ? { ...character, manualSkillTraining: draft } : character, manualSkillTraining),
         classSkillChoice,
     });
 }
@@ -177,28 +244,55 @@ export function getNextProficiency(current: Proficiency): Proficiency | null {
 /** The skill already picked for this slot (`extraIndex`: custom extra slot of the level), by its English name */
 export function getSavedSkillIncrease(character: Character, level: number, extraIndex?: number): string | null {
     const saved = (extraIndex !== undefined ? character.extraSkillIncreaseChoices?.[level]?.[extraIndex] : character.skillIncreases?.[level]) || null;
-    // A Lore saved with its Italian name («Spionaggio Lore») is the row of its English name
-    return saved && savedSkillName(saved);
+    // A Lore saved with its Italian name («Spionaggio Lore») is the row of its English name; a name saved in another case
+    // («athletics», imported sheets: the recalculation compares without case) is the row of the skill as the data write it
+    const name = saved && savedSkillName(saved);
+    return name && (allSkills.find(s => s.id !== 'lore' && s.name.toLowerCase() === name.toLowerCase())?.name ?? name);
+}
+
+/**
+ * The name saved for this slot, '' while the slot is to be filled: nothing picked, or a pick the recalculation leaves out (a Lore
+ * whose rank only its feat sets). That pick stays saved: it counts again if the build that allowed it comes back.
+ */
+export function getCountedSkillIncrease(character: Character, level: number, extraIndex?: number): string {
+    const saved = extraIndex !== undefined ? character.extraSkillIncreaseChoices?.[level]?.[extraIndex] : character.skillIncreases?.[level];
+    if (!saved) return '';
+    // A slot above the character's level is judged on the build that reaches it
+    const counts = increaseCounts(character, saved, () => getSkillProficienciesBeforeIncrease(character, level, extraIndex), Math.max(character.level, level));
+    return counts ? saved : '';
+}
+
+/**
+ * The row of the window the pick names, compared without case (a Lore saved in lower case by an imported sheet is its row);
+ * undefined when the slot does not offer it
+ */
+export function offeredSkillIncrease<T extends { name: string }>(offered: T[], selected: string | null): T | undefined {
+    return selected ? offered.find(s => s.name.toLowerCase() === selected.toLowerCase()) : undefined;
+}
+
+/** «Apply» of the skill increase window: only a skill the slot really offers (a saved pick the level can no longer give is not) */
+export function canApplySkillIncrease(offered: { name: string }[], selected: string | null): boolean {
+    return !!offeredSkillIncrease(offered, selected);
 }
 
 export function getSkillRank(ranksBefore: SkillProficiency[], skillName: string): Proficiency {
     return ranksBefore.find(s => s.name.toLowerCase() === skillName.toLowerCase())?.proficiency || 'untrained';
 }
 
+/** The row of a named Lore, as the ones of the game data's skills */
+export function loreSkill(name: string, ability: SkillProficiency['ability']): (typeof allSkills)[number] {
+    return { id: name.toLowerCase(), name, nameIt: getLoreNameIt(name) ?? name, ability } as (typeof allSkills)[number];
+}
+
 /**
  * Skills the increase of `level` can raise, from the ranks just before it: the standard ones (without the generic Lore)
- * plus the character's specific Lore skills.
+ * plus the character's specific Lore skills, without the ones only their feat raises (`fixedRank`).
  */
-export function getIncreasableSkills(ranksBefore: SkillProficiency[], level: number): typeof allSkills {
+export function getIncreasableSkills(ranksBefore: SkillBeforeIncrease[], level: number): typeof allSkills {
     const base = allSkills.filter(s => s.id !== 'lore');
     const lores = ranksBefore
-        .filter(s => /\blore$/i.test(s.name) && !base.some(b => b.name.toLowerCase() === s.name.toLowerCase()))
-        .map(s => ({
-            id: s.name.toLowerCase(),
-            name: s.name,
-            nameIt: getLoreNameIt(s.name) ?? s.name,
-            ability: s.ability,
-        }));
+        .filter(s => !s.fixedRank && /\blore$/i.test(s.name) && !base.some(b => b.name.toLowerCase() === s.name.toLowerCase()))
+        .map(s => loreSkill(s.name, s.ability));
     const max = PROFICIENCY_ORDER.indexOf(getMaxProficiency(level));
     return ([...base, ...lores] as typeof allSkills).filter(skill => {
         const next = getNextProficiency(getSkillRank(ranksBefore, skill.name));

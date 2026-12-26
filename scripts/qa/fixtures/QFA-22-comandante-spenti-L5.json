@@ -187,20 +187,31 @@
       "featId": "deceptive-tactics",
       "level": 2,
       "source": "class",
-      "slotType": "archetype"
-    },
-    {
-      "featId": "deceptive-tactics",
-      "level": 4,
-      "source": "class",
-      "slotType": "class"
+      "slotType": "archetype",
+      "planChoiceId": "copy:deceptive-tactics:class:2:0"
     },
     {
       "featId": "lengthy-diversion",
       "level": 2,
       "source": "bonus",
       "slotType": "archetype",
-      "grantedBy": "deceptive-tactics"
+      "grantedBy": "deceptive-tactics",
+      "choiceParentId": "copy:deceptive-tactics:class:2:0"
+    },
+    {
+      "featId": "deceptive-tactics",
+      "level": 4,
+      "source": "class",
+      "slotType": "class",
+      "planChoiceId": "copy:deceptive-tactics:class:4:0"
+    },
+    {
+      "featId": "lengthy-diversion",
+      "level": 4,
+      "source": "bonus",
+      "slotType": "class",
+      "grantedBy": "deceptive-tactics",
+      "choiceParentId": "copy:deceptive-tactics:class:4:0"
     },
     {
       "featId": "student-of-the-canon",

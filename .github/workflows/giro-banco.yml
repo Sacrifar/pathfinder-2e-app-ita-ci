@@ -17,7 +17,7 @@ jobs:
   piano:
     runs-on: ubuntu-latest
     outputs:
-      pacchetto: ${{ steps.piano.outputs.pacchetto }}
+      macchina: ${{ steps.piano.outputs.macchina }}
       salvataggio: ${{ steps.piano.outputs.salvataggio }}
       browser: ${{ steps.piano.outputs.browser }}
       punta: ${{ steps.piano.outputs.punta }}
@@ -131,19 +131,18 @@ jobs:
           path: avanzamento/
           if-no-files-found: error
 
-  pacchetto:
+  # Ogni macchina esegue più pacchetti di strati diversi, pochi processi per volta: matrice.mjs li divide sui tempi misurati.
+  macchina:
     needs: piano
-    name: ${{ matrix.strato }} ${{ matrix.parte }}/${{ matrix.parti }}
+    name: macchina ${{ matrix.macchina }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.piano.outputs.pacchetto) }}
+      matrix: ${{ fromJSON(needs.piano.outputs.macchina) }}
     env:
       CERT_PUNTA: ${{ needs.piano.outputs.punta }}
-      CERT_STRATO: ${{ matrix.strato }}
-      CERT_PARTE: ${{ matrix.parte }}
-      CERT_PARTI: ${{ matrix.parti }}
+      CERT_MACCHINA: ${{ matrix.macchina }}
       CERT_PROGRESSO: avanzamento
     steps:
       - name: Rifiuta i rilanci dello stesso giro
@@ -158,17 +157,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run generate:pf2e-data
-      - name: Esegui lo strato e registra il codice di Vitest
-        run: node scripts/giro-banco/pacchetto.mjs
+      - name: Esegui i pacchetti della macchina e registra i codici di Vitest
+        run: node scripts/giro-banco/macchina.mjs
       - uses: actions/upload-artifact@v6
         if: always() && github.run_attempt == '1'
         with:
-          name: parte-${{ matrix.strato }}-${{ matrix.parte }}
+          name: macchina-${{ matrix.macchina }}
           path: avanzamento/
           if-no-files-found: error
 
   finale:
-    needs: [piano, pacchetto, salvataggio, browser]
+    needs: [piano, macchina, salvataggio, browser]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -208,6 +207,12 @@ jobs:
             }
           }
           NODE
+      # L'artefatto di una macchina contiene già una cartella per pacchetto: unite, stanno accanto a quelle di salvataggio e browser.
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: macchina-*
+          path: pacchetti
+          merge-multiple: true
       - run: npm ci
       - run: npm run generate:pf2e-data
       - name: Controlla i collegamenti tra le matrici
@@ -226,7 +231,7 @@ jobs:
       - name: Controlla gli esiti e la copertura
         if: always() && github.run_attempt == '1'
         env:
-          CERT_MATRICE: ${{ needs.pacchetto.result }}
+          CERT_MATRICE: ${{ needs.macchina.result }}
           CERT_SALVATAGGIO: ${{ needs.salvataggio.result }}
           CERT_CHROMIUM: ${{ needs.browser.result }}
           CERT_PREPARAZIONE: ${{ job.status }}

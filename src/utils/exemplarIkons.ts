@@ -14,7 +14,7 @@
 
 import type { Character } from '../types/character';
 import { isExemplarCharacter } from './exemplarStrikes';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -93,7 +93,7 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         description: "Usage: Imbued in the skin",
         descriptionIt: "Uso: Impressa nella pelle",
         immanence: "You gain the benefits of the Diehard feat and a +1 status bonus to Fortitude saving throws.",
-        immanenceIt: "Ottieni i benefici del talento Tenace e un bonus di stato +1 ai tiri salvezza su Tempra.",
+        immanenceIt: "Ottieni i benefici del talento Duro a Morire e un bonus di status +1 ai tiri salvezza su Tempra.",
         transcendence: "No Scar but This (1 action, concentrate, healing, vitality): You regain (level/2, rounded up)d8 Hit Points (vitality healing).",
         transcendenceIt: "Nessuna Cicatrice Tranne Questa (1 azione, concentrazione, guarigione, vitalità): Recuperi (livello/2, arrotondato per eccesso)d8 Punti Ferita (guarigione, vitalità).",
         transcendenceActions: 1,
@@ -109,7 +109,7 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         description: "Usage: Imbued in the eyes",
         descriptionIt: "Uso: Impressa negli occhi",
         immanence: "You gain a +1 status bonus to Perception checks and a +2 status bonus to AC against ranged attacks.",
-        immanenceIt: "Ottieni un bonus di stato +1 alle prove di Percezione e un bonus di stato +2 alla CA contro gli attacchi a distanza.",
+        immanenceIt: "Ottieni un bonus di status +1 alle prove di Percezione e un bonus di status +2 alla CA contro gli attacchi a distanza.",
         transcendence: "A Moment Unending (1 action, concentrate, prediction): Your next successful Strike against an enemy before the end of your next turn deals 1d6 additional precision damage (2d6 at 10th level, 3d6 at 18th).",
         transcendenceIt: "Un Momento Senza Fine (1 azione, concentrazione, predizione): Il tuo prossimo Colpire andato a segno contro un nemico prima della fine del tuo prossimo turno infligge 1d6 danni di precisione aggiuntivi (2d6 al 10° livello, 3d6 al 18°).",
         transcendenceActions: 1,
@@ -141,9 +141,9 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         description: "Usage: Worn headwear or belt (typically a sash)",
         descriptionIt: "Uso: Copricapo o cintura indossati (di solito una fascia)",
         immanence: "You and your allies in a 15-foot emanation gain a +1 status bonus to attack rolls.",
-        immanenceIt: "Tu e i tuoi alleati in un'emanazione di 4,5 m ottenete un bonus di stato +1 ai tiri per colpire.",
+        immanenceIt: "Tu e i tuoi alleati in un'emanazione di 4,5 m ottenete un bonus di status +1 ai tiri per colpire.",
         transcendence: "One Moment till Glory (1 action, concentrate, emotion, mental): Each ally in your aura can immediately attempt a new saving throw with a +2 status bonus against one ongoing negative effect that required a save; use the new result unless it is worse than the original. Each ally benefits once per effect.",
-        transcendenceIt: "Un Momento alla Gloria (1 azione, concentrazione, emozione, mentale): Ogni alleato nella tua aura può subito ritentare un tiro salvezza con bonus di stato +2 contro un effetto negativo in corso che richiedeva un TS; si usa il nuovo risultato, a meno che non sia peggiore dell'originale. Ogni alleato ne beneficia una volta per effetto.",
+        transcendenceIt: "Un Momento alla Gloria (1 azione, concentrazione, emozione, mentale): Ogni alleato nella tua aura può subito ritentare un tiro salvezza con bonus di status +2 contro un effetto negativo in corso che richiedeva un TS; si usa il nuovo risultato, a meno che non sia peggiore dell'originale. Ogni alleato ne beneficia una volta per effetto.",
         transcendenceActions: 1,
         transcendenceTraits: ["concentrate","emotion","mental"],
     },
@@ -157,9 +157,9 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         description: "Usage: Worn shoes",
         descriptionIt: "Uso: Scarpe indossate",
         immanence: "You gain a +10-foot status bonus to your Speed.",
-        immanenceIt: "Ottieni un bonus di stato di +3 m alla tua Velocità.",
+        immanenceIt: "Ottieni un bonus di status di +3 m alla tua Velocità.",
         transcendence: "Marathon Dash (1 action): You Stride. Each ally within 10 feet of you at the start of your movement can Stride as a reaction.",
-        transcendenceIt: "Corsa Maratona (1 azione): Ti muovi (Stride). Ogni alleato entro 3 m da te all'inizio del tuo movimento può muoversi (Stride) come reazione.",
+        transcendenceIt: "Corsa Maratona (1 azione): Avanzi (Stride). Ogni alleato entro 3 m da te all'inizio del tuo movimento può Avanzare (Stride) come reazione.",
         transcendenceActions: 1,
         transcendenceTraits: [],
     },
@@ -173,9 +173,9 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         description: "Usage: Worn belt",
         descriptionIt: "Uso: Cintura indossata",
         immanence: "You can Disarm, Grapple, Shove or Trip creatures up to two sizes larger than you, and you gain a +1 circumstance bonus to checks for these actions and to saving throws to resist them.",
-        immanenceIt: "Puoi Disarmare, Afferrare, Spingere o Sgambettare creature fino a due taglie più grandi di te e ottieni un bonus circostanziale +1 alle prove per queste azioni e ai TS per resistervi.",
+        immanenceIt: "Puoi Disarmare, Lottare, Spingere o Sbilanciare creature fino a due taglie più grandi di te e ottieni un bonus circostanziale +1 alle prove per queste azioni e ai TS per resistervi.",
         transcendence: "Bear Allies' Burdens (2 actions): You Stride. While adjacent to a willing ally during the Stride you can pick them up and set them down in a space adjacent to you; you ignore their Bulk while carrying them. You can Climb, Fly or Swim instead of Striding if you have that movement type.",
-        transcendenceIt: "Portare il Peso degli Alleati (2 azioni): Ti muovi (Stride). Quando sei adiacente a un alleato consenziente durante il movimento puoi sollevarlo e depositarlo in uno spazio adiacente a te; ignori il suo Ingombro mentre lo porti. Puoi Scalare, Volare o Nuotare invece di muoverti se hai quel tipo di movimento.",
+        transcendenceIt: "Portare il Peso degli Alleati (2 azioni): Avanzi (Stride). Quando sei adiacente a un alleato consenziente durante il movimento puoi sollevarlo e depositarlo in uno spazio adiacente a te; ignori il suo Volume mentre lo porti. Puoi Scalare, Volare o Nuotare invece di muoverti se hai quel tipo di movimento.",
         transcendenceActions: 2,
         transcendenceTraits: [],
     },
@@ -191,7 +191,7 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         immanence: "Choose cold, electricity, fire, poison or sonic at daily preparations (the pelt attunes to it). You have resistance to the attuned damage type equal to half your level, and treat environmental cold and heat effects as one step less severe.",
         immanenceIt: "Scegli freddo, elettricità, fuoco, veleno o sonoro ai preparativi quotidiani (la pelle si sintonizza). Hai resistenza al tipo di danno sintonizzato pari alla metà del tuo livello e tratti gli effetti ambientali di freddo e caldo come un grado meno gravi.",
         transcendence: "Survive the Wilds (1 action, aura, manipulate): You can change the damage type the pelt is attuned to. Until the start of your next turn, you and allies in a 15-foot emanation gain a +2 circumstance bonus to AC and saving throws against effects with the trait of the attuned type.",
-        transcendenceIt: "Sopravvivere alla Natura (1 azione, aura, manipolare): Puoi cambiare il tipo di danno a cui è sintonizzata la pelle. Fino all'inizio del tuo prossimo turno, tu e gli alleati in un'emanazione di 4,5 m ottenete bonus circostanziale +2 a CA e TS contro gli effetti con il tratto del tipo sintonizzato.",
+        transcendenceIt: "Sopravvivere alla Natura (1 azione, aura, maneggiare): Puoi cambiare il tipo di danno a cui è sintonizzata la pelle. Fino all'inizio del tuo prossimo turno, tu e gli alleati in un'emanazione di 4,5 m ottenete bonus circostanziale +2 a CA e TS contro gli effetti con il tratto del tipo sintonizzato.",
         transcendenceActions: 1,
         transcendenceTraits: ["aura","manipulate"],
         choices: {
@@ -216,9 +216,9 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         description: "Usage: Any shield",
         descriptionIt: "Uso: Qualsiasi scudo",
         immanence: "The aegis emits a 15-foot emanation that grants you and allies a +1 status bonus to AC. If it houses your spark for 10 uninterrupted minutes, it is restored to full Hit Points.",
-        immanenceIt: "L'egida emana un'aura di 4,5 m che concede a te e agli alleati un bonus di stato +1 alla CA. Se ospita la tua scintilla per 10 minuti ininterrotti, torna ai Punti Ferita massimi.",
+        immanenceIt: "L'egida emana un'aura di 4,5 m che concede a te e agli alleati un bonus di status +1 alla CA. Se ospita la tua scintilla per 10 minuti ininterrotti, torna ai Punti Ferita massimi.",
         transcendence: "Raise the Walls (1 action, force): You Raise the aegis, summoning ethereal shields around you and one ally within 15 feet: +1 status bonus to AC, Reflex saves and saves against force, spirit, vitality or void effects for 1 minute.",
-        transcendenceIt: "Innalzare le Mura (1 azione, forza): Alzi l'egida, evocando scudi eterei attorno a te e a un alleato entro 4,5 m: bonus di stato +1 a CA, TS su Riflessi e TS contro effetti di forza, spirituale, vitalità o vuoto per 1 minuto.",
+        transcendenceIt: "Innalzare le Mura (1 azione, forza): Alzi l'egida, evocando scudi eterei attorno a te e a un alleato entro 4,5 m: bonus di status +1 a CA, TS su Riflessi e TS contro effetti di forza, spirituale, vitalità o vuoto per 1 minuto.",
         transcendenceActions: 1,
         transcendenceTraits: ["force"],
     },
@@ -230,11 +230,11 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         type: 'worn',
         itemType: "container",
         description: "Usage: A wallet, bag or similar 1 Bulk container worn on the body",
-        descriptionIt: "Uso: Un borsello, sacca o contenitore simile di 1 Ingombro portato sul corpo",
+        descriptionIt: "Uso: Un borsello, sacca o contenitore simile di 1 Volume portato sul corpo",
         immanence: "Each day the ikon produces temporary elixirs (1; 2 at 8th level; 3 at 16th level): an Elixir of Life, or another elixir/potion of your level or lower whose formula you know. While your spark is here you can Interact once to draw and drink one.",
-        immanenceIt: "Ogni giorno l'ikon produce elisir temporanei (1; 2 all'8° livello; 3 al 16°): un Elisir di Vita o un altro elisir/pozione di livello pari o inferiore al tuo di cui conosci la formula. Finché la scintilla è qui puoi usare Interagire una volta per estrarne e berne uno.",
+        immanenceIt: "Ogni giorno l'ikon produce elisir temporanei (1; 2 all'8° livello; 3 al 16°): un Elisir della Vita o un altro elisir/pozione di livello pari o inferiore al tuo di cui conosci la formula. Finché la scintilla è qui puoi usare Interagire una volta per estrarne e berne uno.",
         transcendence: "Feed the Masses (1 action): You Interact to draw a consumable and Interact to drink it; its effects pass to a willing ally within 60 feet instead. If it restores Hit Points, you can split them freely between you and the ally.",
-        transcendenceIt: "Sfamare le Masse (1 azione): Usi Interagire per estrarre un consumabile e Interagire per berlo; i suoi effetti passano invece a un alleato consenziente entro 18 m. Se ripristina Punti Ferita, puoi dividerli liberamente tra te e l'alleato.",
+        transcendenceIt: "Sfamare le Masse (1 azione): Usi Interagire per estrarre un oggetto monouso e Interagire per berlo; i suoi effetti passano invece a un alleato consenziente entro 18 m. Se ripristina Punti Ferita, puoi dividerli liberamente tra te e l'alleato.",
         transcendenceActions: 1,
         transcendenceTraits: [],
     },
@@ -264,9 +264,9 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         description: "Usage: Worn anklets, bracers or circlet",
         descriptionIt: "Uso: Cavigliere, bracciali o cerchietto indossati",
         immanence: "You gain a +1 status bonus to Will saving throws and resistance to mental damage equal to half your level.",
-        immanenceIt: "Ottieni un bonus di stato +1 ai tiri salvezza su Volontà e resistenza ai danni mentali pari alla metà del tuo livello.",
+        immanenceIt: "Ottieni un bonus di status +1 ai tiri salvezza su Volontà e resistenza ai danni mentali pari alla metà del tuo livello.",
         transcendence: "Break Free (2 actions): You Escape with a +2 status bonus to the check, then Stride up to twice your Speed in a straight line, then make a melee Strike. If you needn't Escape, or can't or choose not to move, you still take the other actions.",
-        transcendenceIt: "Liberarsi (2 azioni): Tenti di Sfuggire con bonus di stato +2 alla prova, poi ti muovi (Stride) fino al doppio della tua Velocità in linea retta, poi fai un Colpire in mischia. Se non devi Sfuggire, o non puoi o non vuoi muoverti, compi comunque le altre azioni.",
+        transcendenceIt: "Liberarsi (2 azioni): Tenti di Sfuggire con bonus di status +2 alla prova, poi Avanzi (Stride) fino al doppio della tua Velocità in linea retta, poi fai un Colpire in mischia. Se non devi Sfuggire, o non puoi o non vuoi muoverti, compi comunque le altre azioni.",
         transcendenceActions: 2,
         transcendenceTraits: [],
     },
@@ -280,7 +280,7 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         description: "Usage: A melee free-hand weapon or melee unarmed Strike",
         descriptionIt: "Uso: Un'arma da mischia a mano libera o un Colpire disarmato in mischia",
         immanence: "Strikes with your hands of the wildling deal 1 additional spirit splash damage per weapon damage die. You are immune to this splash damage.",
-        immanenceIt: "I Colpire con le tue mani del selvaggio infliggono 1 danno spirituale ad area aggiuntivo per dado di danno dell'arma. Sei immune a questo danno ad area.",
+        immanenceIt: "I Colpire con le tue mani del selvaggio infliggono 1 danno spirituale da spargimento aggiuntivo per dado di danno dell'arma. Sei immune a questo danno da spargimento.",
         transcendence: "Feral Swing (2 actions, spirit): Each creature in a 15-foot area must succeed at a basic Reflex save against your class DC or take spirit damage equal to your normal Strike damage with the ikon. You can swing with abandon: -2 circumstance penalty to their saves, but you are Off-Guard until the start of your next turn.",
         transcendenceIt: "Fendente Ferale (2 azioni, spirito): Ogni creatura in un'area di 4,5 m deve superare un TS base su Riflessi contro la tua CD di classe o subire danni spirituali pari al normale danno del tuo Colpire con l'ikon. Puoi colpire senza risparmio: penalità circostanziale -2 ai loro TS, ma sei Impreparato fino all'inizio del tuo prossimo turno.",
         transcendenceActions: 2,
@@ -294,7 +294,7 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         type: 'weapon',
         itemType: "holster-sheath",
         description: "Usage: A holster or sheath for a one-handed thrown weapon of light Bulk or less",
-        descriptionIt: "Uso: Una fondina o fodero per un'arma da lancio a una mano di Ingombro leggero o inferiore",
+        descriptionIt: "Uso: Una fondina o fodero per un'arma da lancio a una mano di Volume leggero o inferiore",
         immanence: "You can Interact to draw a weapon from the sheath as a free action. Strikes with a weapon produced by the sheath deal 2 additional spirit damage per weapon damage die (3 per die if the target is Off-Guard).",
         immanenceIt: "Puoi usare Interagire per estrarre un'arma dal fodero come azione gratuita. I Colpire con un'arma prodotta dal fodero infliggono 2 danni spirituali aggiuntivi per dado di danno dell'arma (3 per dado se il bersaglio è Impreparato).",
         transcendence: "Liar's Hidden Blade (1 action, spirit): Requires that your previous action was an unsuccessful Strike with the sheath weapon. Interact to draw another weapon, then Strike with it at the same multiple attack penalty; the target is Off-Guard to this attack. Afterwards you can Interact to draw another weapon.",
@@ -328,7 +328,7 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         description: "Usage: A ranged weapon",
         descriptionIt: "Uso: Un'arma a distanza",
         immanence: "Strikes with the starshot deal 1 additional spirit splash damage per weapon damage die.",
-        immanenceIt: "I Colpire con il tiro stellare infliggono 1 danno spirituale ad area aggiuntivo per dado di danno dell'arma.",
+        immanenceIt: "I Colpire con il tiro stellare infliggono 1 danno spirituale da spargimento aggiuntivo per dado di danno dell'arma.",
         transcendence: "Giant-Felling Comet (2 actions, spirit): You shoot the starshot, detonating a 5-foot area within 60 feet: each creature must succeed at a basic Reflex save against your class DC or take spirit damage equal to your normal Strike damage with the starshot (-2 circumstance penalty to saves for creatures larger than you). Requires any ammunition the weapon needs.",
         transcendenceIt: "Cometa Abbattigiganti (2 azioni, spirito): Scocchi il tiro stellare, facendo detonare un'area di 1,5 m entro 18 m: ogni creatura deve superare un TS base su Riflessi contro la tua CD di classe o subire danni spirituali pari al normale danno del tuo Colpire con il tiro stellare (penalità circostanziale -2 ai TS per le creature più grandi di te). Richiede la munizione necessaria all'arma.",
         transcendenceActions: 2,
@@ -342,7 +342,7 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         type: 'weapon',
         itemType: "club-hammer-axe-or-bludgeoning-unarmed",
         description: "Usage: A melee weapon in the club, hammer or axe group, or a melee unarmed Strike dealing bludgeoning damage",
-        descriptionIt: "Uso: Un'arma da mischia del gruppo clava, martello o ascia, o un Colpire disarmato in mischia che infligge danno contundente",
+        descriptionIt: "Uso: Un'arma da mischia del gruppo randello, martello o ascia, o un Colpire disarmato in mischia che infligge danno contundente",
         immanence: "The breaker deals 2 additional spirit damage per weapon damage die. Constructs and objects aren't immune to this spirit damage, and it bypasses Hardness equal to your level.",
         immanenceIt: "Lo spaccatore infligge 2 danni spirituali aggiuntivi per dado di danno dell'arma. Costrutti e oggetti non sono immuni a questo danno spirituale, che ignora una Durezza pari al tuo livello.",
         transcendence: "Fracture Mountains (2 actions, spirit): Make a melee Strike with the breaker (counts as two attacks for multiple attack penalty). If it hits, the immanence's additional spirit damage becomes 4 plus an extra weapon die (6 and two dice at 10th level; 8 and three dice at 18th).",
@@ -378,7 +378,7 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         immanence: "The weapon deals 1 persistent spirit damage per weapon damage die to creatures it Strikes.",
         immanenceIt: "L'arma infligge 1 danno spirituale persistente per dado di danno dell'arma alle creature che colpisce.",
         transcendence: "Reap the Field (1 action): Requires that your previous action was a successful Strike with the weapon. Stride up to half your Speed and make another melee Strike with it against a different creature, using the same multiple attack penalty as your previous Strike (it still counts toward the penalty).",
-        transcendenceIt: "Mietere il Campo (1 azione): Richiede che la tua azione precedente sia stata un Colpire andato a segno con l'arma. Ti muovi (Stride) fino a metà Velocità e fai un altro Colpire in mischia con essa contro una creatura diversa, con la stessa penalità per attacchi multipli del Colpire precedente (conta comunque per la penalità).",
+        transcendenceIt: "Mietere il Campo (1 azione): Richiede che la tua azione precedente sia stata un Colpire andato a segno con l'arma. Avanzi (Stride) fino a metà Velocità e fai un altro Colpire in mischia con essa contro una creatura diversa, con la stessa penalità per attacchi multipli del Colpire precedente (conta comunque per la penalità).",
         transcendenceActions: 1,
         transcendenceTraits: [],
     },
@@ -669,7 +669,7 @@ export function getUsableIkonIds(character: Character): string[] {
 export function getMaxIkons(character: Character): number {
     // Livello della voce del talento (quando e' stato preso), non quello del dato: invariante builder
     const level = character.level || 1;
-    const hasAdditionalIkon = getActiveFeats(character).some(
+    const hasAdditionalIkon = getEffectiveFeats(character).some(
         f => (f.featId === 'additional-ikon' || f.featId === 'z8ZtBvlXQ4VGCpJr') && (f.level ?? 8) <= level
     );
     return hasAdditionalIkon ? 4 : 3;

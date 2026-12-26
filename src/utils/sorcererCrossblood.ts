@@ -12,7 +12,7 @@ import { getClassIdByName } from '../data/classMetadata';
 import { getFeatById } from '../data/pf2e-loader';
 import { SORCERER_BLOODLINE_SLUGS } from './sorcererBloodline';
 import { getGiftSpellsForBloodline } from './sorcererBloodlineSpells';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getDragonbloodLineageTradition } from './bloodlineSkills';
 
 export const CROSSBLOOD_GIFT_SLOTS = 3;
@@ -26,8 +26,8 @@ export function exemplarValuesFor(bloodline: string): string[] {
 
 function findFeat(character: Character, slug: string): { entry: NonNullable<Character['feats']>[number]; index: number } | undefined {
     const level = character.level || 1;
-    const entry = getActiveFeats(character).find(f => (f.level ?? 1) <= level && getFeatById(f.featId)?.id === slug);
-    // feats-grezzo: l'indice punta alla lista completa (le scelte del piano sono indicizzate su character.feats); la voce e' gia' filtrata da getActiveFeats
+    const entry = getEffectiveFeats(character).find(f => (f.level ?? 1) <= level && getFeatById(f.featId)?.id === slug);
+    // feats-grezzo: l'indice punta alla lista completa (le scelte del piano sono indicizzate su character.feats); la voce e' gia' filtrata da getEffectiveFeats
     const index = entry ? (character.feats || []).indexOf(entry) : -1;
     return entry && index >= 0 ? { entry, index } : undefined;
 }

@@ -4,6 +4,7 @@
  */
 
 import type { Character } from '../types/character';
+import { countStrikeRuleDice, hasNoDirectDamage } from './strikeRuleDice';
 import { DAMAGE_TYPE_IT_MAP, persistentDamageIt } from '../data/damageTypes';
 import type { WeaponCustomization, WeaponRunes } from '../types';
 import type { LoadedWeapon } from '../data/pf2e-loader';
@@ -13,7 +14,7 @@ import { listOptionalRollModifiers, weaponDegreeRulesFor } from './situationalEf
 import { addPersistentBonus, getPersistentDamageBonus } from './persistentDamageBonus';
 import type { DegreeAdjustmentRule } from './degreeOfSuccess';
 import { filterOptionalModifiers, scopedModifierId } from './optionalRollStore';
-import { isRangedWeapon, getStrikingDice, getStrikingGrade, getABPBonuses, getWeaponAbilityDamageParts } from './pf2e-math';
+import { customStrikeBase, isRangedWeapon, getStrikingDice, getStrikingGrade, getABPBonuses, getWeaponAbilityDamageParts } from './pf2e-math';
 import { getStrikeTraits } from './championSanctification';
 import { activeRunesOf } from './conditionalDamage';
 import { dealtByWeapon, runePersistentModifiers } from './runePersistent';
@@ -39,7 +40,7 @@ import { getFighterStrikeModifiers } from './fighterStrikeModifiers';
 import { getChampionCriticalDiceModifiers } from './championFeatEffects';
 import { getMonkActionStrikeModifiers } from './monkStrikeAlterations';
 import { filterConditionsForWeapon, type PredicateWeapon } from './weaponPredicateFilter';
-import { getWeaponOwnRuleModifiers } from './weaponOwnRules';
+import { getWeaponOwnAttackModifiers, getWeaponOwnRuleModifiers } from './weaponOwnRules';
 import { getLoadedAmmoAttackModifiers, getLoadedAmmoDamageModifiers } from './loadedAmmo';
 import { getWeaponEffectModifiers } from './weaponChoiceEffects';
 import { getWeaponProficiencyIndexForWeapon } from './weaponFamiliarity';
@@ -155,8 +156,8 @@ export function mergeSplashRolls(mods: OptionalRollModifier[], weaponDamageType:
                 ? `+${amount} ${type} splash damage on a critical hit, to the target and the creatures within 5 feet: not multiplied on a critical hit, not part of this roll's total`
                 : `+${amount} ${type} splash damage: to the target on a hit or a miss (not on a critical miss) and to the other creatures within 5 feet only on a hit; not multiplied on a critical hit, not part of this roll's total`,
             degreeNoteIt: criticalOnly
-                ? `+${amount} danni da schizzo da ${typeIt} con un colpo critico, al bersaglio e alle creature entro 1,5 m: non si moltiplicano su un colpo critico e non fanno parte del totale di questo tiro`
-                : `+${amount} danni da schizzo da ${typeIt}: al bersaglio con un colpo o con un fallimento (non con un fallimento critico) e alle altre creature entro 1,5 m solo con un colpo; non si moltiplicano su un colpo critico e non fanno parte del totale di questo tiro`,
+                ? `+${amount} danni da spargimento da ${typeIt} con un colpo critico, al bersaglio e alle creature entro 1,5 m: non si moltiplicano su un colpo critico e non fanno parte del totale di questo tiro`
+                : `+${amount} danni da spargimento da ${typeIt}: al bersaglio con un colpo o con un fallimento (non con un fallimento critico) e alle altre creature entro 1,5 m solo con un colpo; non si moltiplicano su un colpo critico e non fanno parte del totale di questo tiro`,
             persistentRoll: { base: amount, multiplies: false, damageType: type, criticalOnly, nonCriticalOnly: false, splash: true },
         }];
     });
@@ -260,11 +261,7 @@ export function getWeaponOptionalModifiers(
     const ranged = isRangedWeapon(weapon);
     // `scopeKey` is the entry's key (instanceId, the id for a legacy entry): the rank of a designated weapon (familiarity) is read for THIS weapon
     const predicateWeapon = buildPredicateWeapon(character, baseWeapon, customization, scopeKey);
-    // The weapon's own dice, as Foundry's `damage.dice` (the dice count of the data, also for a weapon without a die: "1" for the blowgun and the Acid Flask,
-    // "0null" for an Atrophy Bomb: zero dice, so no per-die tick); striking adds none to a weapon without a die. One when the damage says nothing.
-    // (plus the extra weapon dice of the loaded ammunition: Magnetic Shot, loadedAmmo.ts)
-    const baseDice = parseInt(/^(\d+)/.exec(String(baseWeapon.damage))?.[1] ?? '1', 10) + (baseWeapon.ammoExtraDice ?? 0);
-    const striking = strikingBonus;
+    const damageDice = countStrikeRuleDice(baseWeapon, strikingBonus);
     // The weapon as it is gripped: the "weapon damage die" of a feat's extra dice (Megaton Strike, Exemplar ikons, Monk's One-Inch Punch / Tiger Slash)
     // is the die of this grip (two-hand-dN in two hands, jousting-dN in one). Without the grip the raw die stays.
     // The die is the one the sheet's base damage shows in this grip, steps included (getGripWeaponDamage = calculateWeaponDamage's die).
@@ -280,7 +277,7 @@ export function getWeaponOptionalModifiers(
     };
     // `scopeKey` is the entry's key: it also says which entry the armor innovation's Offensive Boost (Persistent Boost) is on
     const rogue = viewForClass(character, 'Rogue');
-    const classStrike = getClassFeatureStrikeDamage(character, { ...gripWeapon, instanceId: gripWeapon.instanceId ?? scopeKey, damageDice: baseDice + striking });
+    const classStrike = getClassFeatureStrikeDamage(character, { ...gripWeapon, instanceId: gripWeapon.instanceId ?? scopeKey, damageDice });
     const mods = [
         // The plain damage roll also matches melee-damage selectors: a ranged Strike must not be offered the melee-only ones
         ...filterOptionalModifiers(listOptionalRollModifiers(character, { forStrike: true }), [ranged ? 'ranged-attack' : 'attack', ...(ranged ? [] : ['melee-attack']), 'damage', ...(ranged ? ['ranged-damage'] : ['melee-damage']), ...(baseWeapon.category === 'unarmed' ? ['unarmed-damage', 'unarmed-attack'] : []), ...(baseWeapon.group ? [`group-${String(baseWeapon.group).toLowerCase()}-damage`] : []), `slug-${baseWeapon.ruleSlug ?? foundrySlug(baseWeapon.name)}-damage`, ...(baseWeapon.baseItem ? [`slug-${baseWeapon.baseItem}-damage`] : [])])
@@ -290,15 +287,17 @@ export function getWeaponOptionalModifiers(
             .flatMap(withCriticalDie),
         // Extra damage written in the weapon's own Foundry rules (Blood Red Bludgeon, Callooh Callay, Fungicidal Hatchet)
         ...getWeaponOwnRuleModifiers(baseWeapon, getEffectiveToggles(character), weaponModes(character, baseWeapon), weaponPicks(character, baseWeapon), /^\d+(d\d+)/.exec(String(gripWeapon.damage))?.[1]),
+        // ...and what those rules add to the attack roll when it depends on the target (Boastful Hunter, bored: not against an animal)
+        ...getWeaponOwnAttackModifiers(baseWeapon, getEffectiveToggles(character)),
         // The active effects on the weapon the player picked (spellhearts' bleed, Grudgestone, Slayer's Stone...): `scopeKey` is the inventory entry, the Handwraps reach the unarmed Strikes
         ...getWeaponEffectModifiers(character, { instanceId: scopeKey, unarmed: baseWeapon.category === 'unarmed', damageType: baseWeapon.damageType, traits: weapon.traits ?? [], propertyRunes: weaponRunes?.propertyRunes ?? [], strikeId: baseWeapon.id, group: baseWeapon.group },
-            /^\d+(d\d+)/.exec(String(gripWeapon.damage))?.[1], { damageDice: baseDice + striking, strikingBonus: striking, potency: weaponRunes?.potencyRune ?? 0 },
+            /^\d+(d\d+)/.exec(String(gripWeapon.damage))?.[1], { damageDice, strikingBonus, potency: weaponRunes?.potencyRune ?? 0 },
             strengthDamageOf(character, weapon)),
         // The loaded ammunition's own damage (Elemental Ammunition's persistent dice, Gravebane, Rhino Shot...): ticks of THIS Strike (the weapon card's «loaded ammunition» pick)
         ...getLoadedAmmoDamageModifiers(character, scopeKey, baseWeapon, getEffectiveToggles(character)),
         // The loaded ammunition's attack bonus against a target of metal (Magnetic Shot): a tick the player confirms with the target's trait
         ...getLoadedAmmoAttackModifiers(character, scopeKey, baseWeapon),
-        ...getStratagemStrikeModifiers(character, weapon, customization?.attackAbilityOverride),
+        ...getStratagemStrikeModifiers(character, weapon, customization?.attackAbilityOverride, weaponRunes?.potencyRune),
         // Ruffian: the damage-die limit is the die the weapon is used with ("apply any abilities that alter the damage die size first")
         // the Rogue's Sneak Attack, critical specialization, debilitations and manual ticks also when the Rogue is the Dual Class
         // second class (on its view: its racket, its class DC)
@@ -309,13 +308,13 @@ export function getWeaponOptionalModifiers(
         ...getRogueManualStrikeModifiers(rogue),
         ...classStrike.optional,
         // The persistent damage of the property runes (flaming, wounding…): a roll of its own
-        ...runePersistentModifiers(weaponRunes?.propertyRunes ?? [], activeRunesOf(character.activeConditionalDamage, scopeKey), baseDice + striking),
+        ...runePersistentModifiers(weaponRunes?.propertyRunes ?? [], activeRunesOf(character.activeConditionalDamage, scopeKey), damageDice),
         ...getStrikeMapModifiers(character, weapon),
         ...getEnchantingShotModifiers(character, weapon, weaponRunes),
         ...getEldritchShotStrikeModifiers(character, weapon),
         ...getSpellstrikeStrikeModifiers(character, ranged, String(baseWeapon.group ?? '').toLowerCase() === 'firearm', (weapon.traits ?? []).includes('concussive')),
         ...(ranged ? [] : getShatteringSpellstrikeModifiers(character)),
-        ...getSurfaceTensionModifiers(character, baseDice + striking),
+        ...getSurfaceTensionModifiers(character, damageDice),
         // An alchemical bomb's own persistent and splash damage (and Artokus's Fire's combined persistent): rolls of their own on the bomb's Strike (the merges below make them buttons)
         ...getBombOwnModifiers(character, baseWeapon),
         // Bespell Strikes (+ Secrets of Steel): the extra damage of the weapon or unarmed attack the player siphons the last spell into (a tick the player arms, never always on)
@@ -324,7 +323,7 @@ export function getWeaponOptionalModifiers(
         ...getSwashbucklerStrikeModifiers(viewForClass(character, 'Swashbuckler'), baseWeapon, weaponRunes),
         // gripWeapon already carries the die of the grip with its steps: Vicious Swing / Brutal Finish read it from `weapon.damage`
         // `catalogDamage`: the die the CATALOGUE gives the weapon (baseWeapon already carries Deadly Simplicity / an innovation): an increase never comes on top of one it has
-        ...getFighterStrikeModifiers(character, gripWeapon, weaponRunes, { hands: options.hands, catalogDamage: getWeapons().find(w => w.id === baseWeapon.id)?.damage }),
+        ...getFighterStrikeModifiers(character, gripWeapon, weaponRunes, { hands: options.hands, damageDice, catalogDamage: getWeapons().find(w => w.id === baseWeapon.id)?.damage }),
         ...getMonsterHunterModifiers(character),
         // Triangulate: its condition (you and your spotter see the target) is a table fact, so a tick that brings its range penalty rule (weaponRange.ts)
         ...getRangeIncrementTicks(character, weapon),
@@ -333,13 +332,13 @@ export function getWeaponOptionalModifiers(
         ...getBlazingMutagenModifiers(character, ranged),
         ...getMonkActionStrikeModifiers(character, gripWeapon),
         // Cutthroat Grapple, Aerial Piledriver: the feat's action is a Strike with extra damage (strikeActionTicks.ts)
-        ...getStrikeActionTicks(character, baseWeapon, { ranged, weaponDice: baseDice + striking }),
+        ...getStrikeActionTicks(character, baseWeapon, { ranged, weaponDice: damageDice }),
         // Backswing and Forceful, for every weapon that has the trait (its own, or one a feat's toggle gives it: Follow-Up Assault)
-        ...getWeaponTraitTicks(character, weapon.traits ?? [], baseDice + striking, character.variantRules?.automaticBonusProgression ? getABPBonuses(character.level || 1).potency : weaponRunes?.potencyRune ?? 0),
+        ...getWeaponTraitTicks(character, weapon.traits ?? [], damageDice, character.variantRules?.automaticBonusProgression ? getABPBonuses(character.level || 1).potency : weaponRunes?.potencyRune ?? 0),
         // Instrument of Zeal / Slaughter: dice of the weapon's die in this grip (the die the sheet shows, steps included)
         ...getChampionCriticalDiceModifiers(character, criticalDie ?? ''),
         // The supporting animal companion's benefit (Support action, until the start of your next turn): rolls of their own and the horse's charge
-        ...getCompanionSupportModifiers(character, { ranged, weaponDice: baseDice + striking, damageType: baseWeapon.damageType, traits: (weapon.traits ?? []).map(String) }),
+        ...getCompanionSupportModifiers(character, { ranged, weaponDice: damageDice, damageType: baseWeapon.damageType, traits: (weapon.traits ?? []).map(String) }),
     ];
     // A `group-<group>-damage` modifier has already been narrowed to this weapon's group: the weapon's damage roll
     // asks for `damage`/`ranged-damage`, which would never match the group selector, so the tick must also answer to `damage`.
@@ -350,9 +349,9 @@ export function getWeaponOptionalModifiers(
     // `@weapon.*` values (Fang Sharpener: 1 bleed per weapon die): worked out here, where the weapon of the Strike is known; a formula that stays
     // unresolved (`@weapon.level`, a value of 0) is no tick
     const formulaInput = {
-        damageDice: baseDice + striking,
+        damageDice,
         // `@weapon.system.runes.striking` is the rune's grade, also on a weapon whose dice it does not raise
-        strikingBonus: weapon.strikingGrade ?? striking,
+        strikingBonus: weapon.strikingGrade ?? strikingBonus,
         potency: character.variantRules?.automaticBonusProgression ? getABPBonuses(character.level || 1).potency : weaponRunes?.potencyRune ?? 0,
     };
     const multiplyRules = mods.some(m => m.weaponFormula && m.weaponRuleSlug)
@@ -385,10 +384,14 @@ export function getWeaponOptionalModifiers(
         return [{ ...base, exclusiveWith: [...(base.exclusiveWith ?? []), ...extras.map(x => x.id)] }, ...extras];
     });
     // Outcome notes (strikeOutcomeNotes.ts): Final Shot's tick carries its note, and the ticks that only carry notes (Loose Cannon, Five-Gods Ram...) join the list
-    const withNotes = [...attachOutcomeNotes(resolved), ...getStrikeOutcomeNoteTicks(character, baseWeapon, { weaponDice: baseDice + striking, existing: resolved })];
+    const withNotes = [...attachOutcomeNotes(resolved), ...getStrikeOutcomeNoteTicks(character, baseWeapon, { weaponDice: damageDice, existing: resolved })];
     // A merciful weapon: no persistent piece of any source (filtered before the merge, which would keep a reminder without an amount)
     const dealt = dealtByWeapon(withNotes, weaponRunes?.propertyRunes ?? []);
-    return mergeSplashRolls(mergePersistentReminders(dealt, String(baseWeapon.damageType ?? '')), String(baseWeapon.damageType ?? '')).filter(m => !(options.excludeMap && m.mapPenalty !== undefined)).map(m => ({
+    const direct = !hasNoDirectDamage(baseWeapon.damage) || !!customStrikeBase(baseWeapon.damage, customization);
+    const rolls = mergeSplashRolls(mergePersistentReminders(dealt, String(baseWeapon.damageType ?? '')), String(baseWeapon.damageType ?? ''))
+        .filter(m => !(options.excludeMap && m.mapPenalty !== undefined))
+        .filter(m => direct || m.persistentRoll || !m.selectors.every(s => /(?:^|-)damage$/.test(s)));
+    return rolls.map(m => ({
         // Burn It!: +1 status to persistent fire damage, in the dice of the persistent roll (the critical / triple buttons multiply the total, bonus included)
         ...forRoll(m.persistentRoll && !m.persistentRoll.splash && !m.persistentRoll.fromCompanion ? { ...m, persistentRoll: { ...m.persistentRoll, base: addPersistentBonus(m.persistentRoll.base, getPersistentDamageBonus(character, m.persistentRoll.damageType)) } } : m),
         id: scopedModifierId(scopeKey, m.id),

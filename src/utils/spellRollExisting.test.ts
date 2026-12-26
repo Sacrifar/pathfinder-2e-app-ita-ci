@@ -11,7 +11,7 @@ import type { OptionalRollModifier } from './situationalEffects';
  * Cumulo dei bonus tipizzati sui tiri degli incantesimi (Player Core 1, «Bonuses»: dello stesso tipo conta solo il più alto, la
  * penalità peggiore; tipi diversi si sommano). Un solo punto di riduzione per tiro:
  * - attacco con incantesimo: al tiro, con i bonus già presenti (`getSpellAttackExistingBonuses`);
- * - danni e cura: a monte, nelle spunte (Potenza stregonesca, Inno Coraggioso: `alwaysOnStatus`), perché il bonus di stato
+ * - danni e cura: a monte, nelle spunte (Potenza stregonesca, Inno di Coraggio: `alwaysOnStatus`), perché il bonus di stato
  *   sempre attivo include anche la Psiche scatenata, che non è un buff. Il tiro dei danni NON riceve `existing` (sarebbe una doppia riduzione).
  */
 const buff = (selector: string, bonus: number, type = 'status', extra: Record<string, unknown> = {}) => ({ id: `${selector}-${bonus}-${type}`, name: 'x', selector, bonus, type, ...extra }) as unknown as Buff;
@@ -60,7 +60,7 @@ describe('attacco con incantesimo: bonus già presenti nel tiro', () => {
     });
 });
 
-describe('Inno Coraggioso: nessuna doppia riduzione', () => {
+describe('Inno di Coraggio: nessuna doppia riduzione', () => {
     afterEach(() => clearArmedModifiers());
     const bard = (buffs: Buff[] = []) => char({ buffs }, getClassIdByName('Bard')!);
 

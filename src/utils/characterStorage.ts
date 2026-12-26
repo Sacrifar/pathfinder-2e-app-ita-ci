@@ -1,4 +1,6 @@
 import type { Character } from '../types';
+import { readBundledCharacter } from './customPack';
+import { archiveGuard, archiveIsCurrent, archiveOwner, bindArchive } from './archiveSession';
 import { forgetFailedCustomKey, getFailedCustomKeys, safeSetItem, setItemNoRetry } from './safeStorage';
 
 /**
@@ -33,10 +35,11 @@ interface UpsertOptions extends SaveOptions {
 }
 
 let cache: Character[] | null = null;
+let cachedRaw: string | null | undefined;
 let dirty = false;
 /** Characters changed / deleted by this tab since the last successful write (used to merge another tab's changes after a failure). */
 const unsavedIds = new Set<string>();
-const unsavedDeletes = new Set<string>();
+const unsavedDeletes = new Map<string, number>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let listenersRegistered = false;
 
@@ -283,11 +286,29 @@ export function addPendingSave(id: string): void {
     addToQueue(pendingSavesQueue, id);
 }
 
+/** Last write of an archive transfer. No retry callback may survive a rollback. */
+export function persistRestoredSaves(characters: Character[], remember: (key: string) => void): boolean {
+    const pending = new Set(getPendingSaves());
+    const before = pending.size;
+    for (const c of characters) pending.add(c.id);
+    // Another tab may already have claimed the shared owner while this tab
+    // was still debouncing a character created without an account.
+    for (const id of unsavedIds) pending.add(id);
+    if (pending.size === before && !queueKeyFailed(pendingSavesQueue)) return true;
+    remember(PENDING_SAVES_KEY);
+    if (!setItemNoRetry(PENDING_SAVES_KEY, JSON.stringify([...pending]))) return false;
+    clearDeltas(pendingSavesQueue);
+    return true;
+}
+
 export function removePendingSave(id: string): void {
     removeFromQueue(pendingSavesQueue, id);
 }
 
 export function setCloudSynchronizer(sync: CloudSynchronizer | null): void {
+    // Pre-auth edits are in the durable queue. At login the initial merge
+    // reconciles them with the server, never send them straight from a timer.
+    if (sync && !cloudSynchronizer) pendingCloudSaves.clear();
     cloudSynchronizer = sync;
 }
 
@@ -296,26 +317,44 @@ function flushCloudSaves(): void {
         clearTimeout(cloudSaveTimer);
         cloudSaveTimer = null;
     }
-    if (!cloudSynchronizer || pendingCloudSaves.size === 0) return;
+    if (!cloudSynchronizer || pendingCloudSaves.size === 0 || !archiveIsCurrent()) return;
+    const current = archiveGuard();
     const charsToSave = Array.from(pendingCloudSaves.values());
     pendingCloudSaves.clear();
     for (const char of charsToSave) {
-        const op: Promise<void> = cloudSynchronizer.save(char).catch((err) => {
+        const op: Promise<void> = cloudSynchronizer.save(char).then(() => {
+            if (current() && getCharacter(char.id)?.updatedAt === char.updatedAt) removePendingSave(char.id);
+        }).catch((err) => {
             console.error(`Failed to auto-save character ${char.id} to cloud:`, err);
             // Retried on the next sync / foreground / online
-            addPendingSave(char.id);
+            if (current() && getCharacter(char.id)?.updatedAt === char.updatedAt) addPendingSave(char.id);
         });
         trackInflightSave(char.id, op);
     }
 }
 
 /**
- * Characters whose cloud save was started and has not settled yet. Offline a `setDoc` neither resolves nor rejects, so nothing records
- * it in the pending-saves queue: wiping the local archive now (logout) would lose the change. A character that was deleted meanwhile is not listed.
+ * The pending queue survives a reload. This subset is still waiting for a response in this tab:
+ * the logout must wait for these requests before offering to export rejected changes.
  */
 const inflightSaves = new Map<string, Promise<void>>();
 export function getInflightSaveIds(): string[] {
     return Array.from(inflightSaves.keys());
+}
+
+/** After another tab has switched accounts, only this tab's outstanding edits still belong to the old one. */
+export function unconfirmedCharacters(memoryOnly: boolean): Character[] {
+    const ids = new Set([...pendingCloudSaves.keys(), ...getInflightSaveIds()]);
+    if (!memoryOnly) for (const id of getPendingSaves()) ids.add(id);
+    // At cold start the owner's archive isn't open to the UI yet. Read the
+    // original directly, before the next account can claim the shared keys.
+    const source = memoryOnly ? cache ?? [] : archiveIsCurrent() ? loadCharacters() : readFromStorage();
+    const local = new Map(source.map(c => [c.id, c]));
+    // Only fall back to the queued objects when another owner already
+    // replaced the shared keys. Otherwise the refreshed list includes all
+    // surviving edits, including those still waiting for a local write.
+    if (memoryOnly) for (const [id, c] of pendingCloudSaves) local.set(id, c);
+    return [...local.values()].filter(c => ids.has(c.id));
 }
 
 /**
@@ -331,12 +370,17 @@ export function trackInflightSave(id: string, op: Promise<void>): Promise<void> 
     return op;
 }
 
+function parseCharacters(raw: string | null | undefined): Character[] {
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(readBundledCharacter) : [];
+}
+
 function readFromStorage(): Character[] {
     try {
         const raw = localStorage.getItem(CHARACTERS_STORAGE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? (parsed as Character[]) : [];
+        const characters = parseCharacters(raw);
+        if (archiveIsCurrent()) cachedRaw = raw;
+        return characters;
     } catch (error) {
         console.error('Failed to parse saved characters', error);
         return [];
@@ -389,9 +433,16 @@ function isQuotaError(error: unknown): boolean {
 }
 
 function writeToStorage(): SaveResult {
-    if (!cache) return OK;
+    if (!cache || !archiveIsCurrent()) return OK;
     try {
-        localStorage.setItem(CHARACTERS_STORAGE_KEY, JSON.stringify(cache));
+        // The other tab's storage event may still be queued behind this save.
+        if (cachedRaw !== undefined && cachedRaw !== localStorage.getItem(CHARACTERS_STORAGE_KEY)) {
+            refreshCharacters();
+            if (typeof window !== 'undefined') window.dispatchEvent(new Event('pf2e-characters-synced'));
+        }
+        const raw = JSON.stringify(cache);
+        localStorage.setItem(CHARACTERS_STORAGE_KEY, raw);
+        cachedRaw = raw;
         dirty = false;
         unsavedIds.clear();
         unsavedDeletes.clear();
@@ -422,6 +473,51 @@ export function flushCharacterStorage(): SaveResult {
     return result;
 }
 
+/** Storage events may have arrived while this tab was bound to a different owner. */
+export function refreshCharacters(): void {
+    storedKeys.clear();
+    if (!dirty) {
+        cache = null;
+        cachedRaw = undefined;
+        return;
+    }
+    // Compare with the last *disk* snapshot, not with the edited cache. A
+    // missing id is a deletion only if it was present in that snapshot.
+    const before = new Map(parseCharacters(cachedRaw).map(c => [c.id, c]));
+    let disk: Character[];
+    try {
+        const raw = localStorage.getItem(CHARACTERS_STORAGE_KEY);
+        disk = parseCharacters(raw);
+        cachedRaw = raw;
+    } catch {
+        // A failed read is not a deletion.
+        return;
+    }
+    const merged = new Map(disk.map(c => [c.id, c]));
+    for (const [id, at] of unsavedDeletes) {
+        const other = merged.get(id);
+        if (other && timeOf(other.updatedAt) > at) unsavedDeletes.delete(id);
+        else merged.delete(id);
+    }
+    for (const c of cache ?? []) {
+        if (!unsavedIds.has(c.id)) continue;
+        const old = before.get(c.id);
+        const other = merged.get(c.id);
+        // On a tie keep the committed change. An unchanged disk row must
+        // still allow a silent normalization, even with no valid timestamp.
+        const wins = other
+            ? timeOf(c.updatedAt) > timeOf(other.updatedAt)
+                || (timeOf(c.updatedAt) === timeOf(other.updatedAt) && old && sameCharacterContent(old, other))
+            : !old;
+        if (wins) merged.set(c.id, c);
+        else {
+            unsavedIds.delete(c.id);
+            pendingCloudSaves.delete(c.id);
+        }
+    }
+    cache = [...merged.values()];
+}
+
 function registerListeners(): void {
     if (listenersRegistered || typeof window === 'undefined') return;
     listenersRegistered = true;
@@ -439,25 +535,9 @@ function registerListeners(): void {
     });
     window.addEventListener('storage', (e: StorageEvent) => {
         if (e.key === null || e.key === CHARACTERS_STORAGE_KEY) {
-            if (saveError) {
-                // Failed write: adopt what the other tab stored, keep only what this tab changed and could not save
-                const base = readFromStorage().filter((c) => !unsavedDeletes.has(c.id));
-                const local = cache ?? [];
-                const merged = base.map((c) => (unsavedIds.has(c.id) ? local.find((l) => l.id === c.id) ?? c : c));
-                for (const c of local) {
-                    if (unsavedIds.has(c.id) && !merged.some((m) => m.id === c.id)) merged.push(c);
-                }
-                cache = merged;
-                dirty = true;
-                storedKeys.clear();
-                if (typeof window !== 'undefined') window.dispatchEvent(new Event('pf2e-characters-changed'));
-                return;
-            }
-            // Another tab wrote: drop our cache (and any unwritten local state would be stale anyway)
-            clearTimer();
-            dirty = false;
-            cache = null;
-            setSaveError(null);
+            if (!archiveIsCurrent()) return;
+            refreshCharacters();
+            if (dirty) window.dispatchEvent(new Event('pf2e-characters-changed'));
         }
     });
 }
@@ -465,6 +545,7 @@ function registerListeners(): void {
 /** All stored characters (cached). Do not mutate the returned array. */
 export function loadCharacters(): Character[] {
     registerListeners();
+    if (!archiveIsCurrent()) return [];
     if (cache === null) cache = readFromStorage();
     return cache;
 }
@@ -482,7 +563,10 @@ export function saveCharacters(list: Character[], options: SaveOptions = {}): Sa
         if (previous.get(c.id) !== c) { unsavedIds.add(c.id); unsavedDeletes.delete(c.id); }
         previous.delete(c.id);
     }
-    previous.forEach((_c, id) => { unsavedIds.delete(id); unsavedDeletes.add(id); });
+    previous.forEach((c, id) => {
+        unsavedIds.delete(id);
+        unsavedDeletes.set(id, Math.max(Date.now(), timeOf(c.updatedAt) + 1));
+    });
     cache = list;
     dirty = true;
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('pf2e-characters-changed'));
@@ -521,8 +605,16 @@ export function sameCharacterContent(a: Character, b: Character): boolean {
 }
 
 function timeOf(value: string | undefined): number {
-    const ms = new Date(value || 0).getTime();
-    return Number.isNaN(ms) ? 0 : ms;
+    return value ? Date.parse(value) || 0 : 0;
+}
+
+// Establish the disk snapshot at the time of a real edit or deletion,
+// independently of the clock and of any storage events still queued.
+function currentListForEdit(): Character[] {
+    try {
+        if (cachedRaw !== undefined && cachedRaw !== localStorage.getItem(CHARACTERS_STORAGE_KEY)) refreshCharacters();
+    } catch { /* The persistence attempt will report unavailable storage. */ }
+    return loadCharacters();
 }
 
 /**
@@ -533,9 +625,12 @@ function timeOf(value: string | undefined): number {
  * Returns the character actually stored (carries the final `updatedAt`).
  */
 export function upsertCharacter(character: Character, options: UpsertOptions = {}): Character {
-    const list = loadCharacters();
-    const index = list.findIndex((c) => c.id === character.id);
-    const existing = index >= 0 ? list[index] : undefined;
+    if (!archiveIsCurrent()) return character;
+    // The immediate write below flushes the debounce too. Never upload an older
+    // edit over the cloud copy that just won the merge.
+    if (options.fromCloud) pendingCloudSaves.delete(character.id);
+    let list = loadCharacters();
+    const existing = list.find(c => c.id === character.id);
     const keepTimestamp = options.fromCloud || options.silent;
 
     const key = contentKey(character);
@@ -544,26 +639,40 @@ export function upsertCharacter(character: Character, options: UpsertOptions = {
         if (!options.fromCloud || timeOf(character.updatedAt) === timeOf(existing.updatedAt)) {
             if (storedKeys.get(existing.id)?.object !== existing) storedKeys.set(existing.id, { object: existing, key });
             // Nothing new to store, but an earlier write that failed (storage full) is retried by an immediate save
-            if (options.immediate && dirty) flushCharacterStorage();
+            if (options.immediate && dirty) {
+                flushCharacterStorage();
+                return getCharacter(existing.id) ?? existing;
+            }
             return existing;
         }
     }
 
     let stored = character;
     if (!keepTimestamp && existing) {
-        const now = Math.max(Date.now(), timeOf(existing.updatedAt) + 1, timeOf(character.updatedAt) + 1);
+        list = currentListForEdit();
+        const latest = list.find(c => c.id === character.id);
+        const now = Math.max(Date.now(), timeOf(existing.updatedAt) + 1, timeOf(character.updatedAt) + 1, timeOf(latest?.updatedAt) + 1);
         stored = { ...character, updatedAt: new Date(now).toISOString() };
     } else if (options.silent && existing && !character.updatedAt) {
         stored = { ...character, updatedAt: existing.updatedAt };
     }
     storedKeys.set(stored.id, { object: stored, key });
 
-    const next = existing ? list.map((c, i) => (i === index ? stored : c)) : [...list, stored];
+    const index = list.findIndex(c => c.id === stored.id);
+    const next = index >= 0 ? list.map((c, i) => (i === index ? stored : c)) : [...list, stored];
     saveCharacters(next, options);
+    if (options.immediate && !cache?.includes(stored)) return getCharacter(stored.id) ?? stored;
 
     // Automatic cloud sync if enabled (a cloud download or a silent normalization is not a user change)
-    if (cloudSynchronizer && !options.fromCloud && !options.silent) {
+    if ((cloudSynchronizer || archiveOwner()) && !options.fromCloud && !options.silent) {
+        // The tab may be closed before Firestore answers, or even before the debounce.
+        addPendingSave(stored.id);
+        // Retain the actual copy in this tab if another tab changes owners
+        // and replaces the shared storage before our first auth response.
         pendingCloudSaves.set(stored.id, stored);
+        // The owner can edit before Firebase loads. The first merge must compare
+        // both timestamps before sending anything, even after a pagehide.
+        if (!cloudSynchronizer) return stored;
         if (options.immediate) {
             flushCloudSaves();
         } else {
@@ -579,24 +688,27 @@ export function upsertCharacter(character: Character, options: UpsertOptions = {
 
 /** Delete character from local storage and automatically remove from cloud. */
 export function deleteCharacter(id: string): void {
-    saveCharacters(loadCharacters().filter((c) => c.id !== id), { immediate: true });
+    if (!archiveIsCurrent()) return;
+    pendingCloudSaves.delete(id);
+    saveCharacters(currentListForEdit().filter((c) => c.id !== id), { immediate: true });
 
     // Automatic cloud deletion if enabled
     removePendingSave(id);
     inflightSaves.delete(id);
     if (cloudSynchronizer) {
-        pendingCloudSaves.delete(id);
         // The sync layer queues the id in PENDING_DELETES_KEY if the tombstone write fails
         trackCloudOp(cloudSynchronizer.delete(id).catch((err) => {
             console.error(`Failed to auto-delete character ${id} from cloud:`, err);
         }));
+    } else if (archiveOwner()) {
+        addPendingDelete(id, new Date().toISOString());
     }
 }
 
 /** Remove a character from local storage only (no cloud deletion). Used when the cloud says it was deleted. */
 export function removeLocalCharacter(id: string): void {
-    saveCharacters(loadCharacters().filter((c) => c.id !== id), { immediate: true });
     pendingCloudSaves.delete(id);
+    saveCharacters(loadCharacters().filter((c) => c.id !== id), { immediate: true });
     inflightSaves.delete(id);
     removePendingSave(id);
 }
@@ -609,20 +721,30 @@ export function removeLocalCharacter(id: string): void {
  * At its next sign-in the sync checks the cloud and then either puts them back into the queue (`commitParkedDelete`) or forgets them
  * (`dropParkedDelete`); without `ownerUid` they are dropped as before.
  */
-export function clearLocalCharacters(options: { ownerUid?: string } = {}): void {
+export function clearLocalCharacters(options: { ownerUid?: string; memoryOnly?: boolean } = {}): void {
     clearTimer();
     if (cloudSaveTimer !== null) {
         clearTimeout(cloudSaveTimer);
         cloudSaveTimer = null;
     }
     pendingCloudSaves.clear();
+    inflightCloudOps.clear();
     inflightSaves.clear();
     cache = null;
+    cachedRaw = undefined;
     dirty = false;
     unsavedIds.clear();
     unsavedDeletes.clear();
     storedKeys.clear();
     setSaveError(null);
+    if (options.memoryOnly) {
+        for (const queue of [pendingDeletesQueue, pendingSavesQueue]) {
+            clearDeltas(queue);
+            forgetFailedCustomKey(queue.key);
+            if (queue.timesKey) forgetFailedCustomKey(queue.timesKey);
+        }
+        return;
+    }
     try {
         localStorage.removeItem(CHARACTERS_STORAGE_KEY);
     } catch (error) {
@@ -752,8 +874,10 @@ function wipeIdQueue(queue: IdQueue): void {
 
 /** Test helper: reset module state. */
 export function _resetCharacterStorageForTests(): void {
+    bindArchive(undefined);
     clearTimer();
     cache = null;
+    cachedRaw = undefined;
     dirty = false;
     unsavedIds.clear();
     unsavedDeletes.clear();

@@ -5,6 +5,8 @@
  */
 import { LANGUAGE_REGISTRY, getLanguageInfo, languageSlug, type LanguageRarity } from '../data/languages';
 import type { Character } from '../types/character';
+import { chooseLanguages } from './chosenLanguages';
+import { getLanguageChoices } from './recalcMovementSenses';
 
 /** free: pickable | fixed: automatically known (ancestry, feats...) | taken: already chosen in another slot */
 export type LanguageRowState = 'free' | 'fixed' | 'taken';
@@ -64,14 +66,13 @@ export function filterLanguagePickerRows(rows: LanguagePickerRow[], filter: { se
 }
 
 /**
- * New `chosenLanguages` after putting `picked` ('' empties the slot) in slot `slotIndex`: same rule as the generic
- * choice modal, choices beyond the currently active slots survive a drop of level / Intelligence.
+ * New `chosenLanguages` after putting `picked` ('' empties the slot) in slot `slotIndex`; the other slots stay as they are
+ * (same rule as the generic choice modal, see chosenLanguages.ts).
  */
-export function applyLanguageSlot(character: Character, input: { fixedLanguages: string[]; chosenLanguages: string[]; totalSlots: number }, slotIndex: number, picked: string): string[] {
-    const values = Array.from({ length: input.totalSlots }, (_, i) => input.chosenLanguages[i] || '');
+export function applyLanguageSlot(character: Character, input: { fixedLanguages: string[]; totalSlots: number }, slotIndex: number, picked: string): string[] {
+    const values: Array<string | undefined> = [];
     values[slotIndex] = picked;
-    const stored = (character.chosenLanguages || []).filter(l => l && !input.fixedLanguages.some(k => k.toLowerCase() === l.toLowerCase()));
-    return values.filter(Boolean).concat(stored.slice(values.length));
+    return chooseLanguages(character.chosenLanguages, input.fixedLanguages, input.totalSlots, values, getLanguageChoices(character).fixedLanguages);
 }
 
 export interface LanguageTally {

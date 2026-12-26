@@ -17,7 +17,7 @@ import type { Character } from '../types/character';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getFeatById } from '../data/pf2e-loader';
 import { getFeatChoiceValue } from './featChoiceParsing';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export const MIND_WEAPON_ID = 'mind-weapon';
 export const MIND_SMITH_DEDICATION_SLUG = 'mind-smith-dedication';
@@ -39,8 +39,8 @@ export const MIND_FORGE_TRAIT_LABELS: Record<string, { en: string; it: string }>
     grapple: { en: 'Grapple', it: 'Lotta' },
     modular: { en: 'Modular', it: 'Modulare' },
     nonlethal: { en: 'Nonlethal', it: 'Non letale' },
-    shove: { en: 'Shove', it: 'Spinta' },
-    trip: { en: 'Trip', it: 'Sgambetto' },
+    shove: { en: 'Shove', it: 'Spingere' },
+    trip: { en: 'Trip', it: 'Sbilanciare' },
 };
 /** Daily damage type of the Dedication, with the group that goes with it (labels of the situational panel). */
 export const MIND_WEAPON_DAMAGE_LABELS: Record<string, { en: string; it: string }> = {
@@ -71,7 +71,7 @@ type MindSmithCharacter = Pick<Character, 'feats' | 'level'> & Partial<Pick<Char
 
 /** The character's copy of a feat (by slug) that is active at the character's level, with its loaded data. */
 function findActiveFeat(character: MindSmithCharacter, slug: string): { owned: OwnedFeat; loaded: NonNullable<ReturnType<typeof getFeatById>> } | undefined {
-    for (const owned of getActiveFeats(character)) {
+    for (const owned of getEffectiveFeats(character)) {
         if (owned.level > (character.level || 1)) continue;
         const loaded = getFeatById(owned.featId);
         if (loaded && loaded.id === slug) return { owned, loaded };

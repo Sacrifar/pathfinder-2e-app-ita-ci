@@ -32,27 +32,27 @@ const strMod = (c: Character) => Math.floor((c.abilityScores.str - 10) / 2);
 
 describe('Battle Scars (Hellbreaker 10): resistenza contundente/tagliente pari a meta del livello', () => {
     it('spenta: nessuna resistenza applicata, solo voci situazionali (diavoli)', () => {
-        const c = build('Fighter', 20, ['Battle Scars']);
+        const c = build('Fighter', 20, ['Hellbreaker Dedication', 'Battle Scars']);
         expect(applied(c, 'bludgeoning')).toEqual([]);
         expect(applied(c, 'slashing')).toEqual([]);
         expect(situational(c, 'bludgeoning')).toEqual([10]);
         expect(situational(c, 'slashing')).toEqual([10]);
     });
     it('accesa: contundente e tagliente 10 a livello 20, 5 a livello 10, niente perforante', () => {
-        const c20 = build('Fighter', 20, ['Battle Scars'], [SCARS]);
+        const c20 = build('Fighter', 20, ['Hellbreaker Dedication', 'Battle Scars'], [SCARS]);
         expect(applied(c20, 'bludgeoning')).toEqual([10]);
         expect(applied(c20, 'slashing')).toEqual([10]);
         expect(applied(c20, 'piercing')).toEqual([]);
-        const c10 = build('Fighter', 10, ['Battle Scars'], [SCARS]);
+        const c10 = build('Fighter', 10, ['Hellbreaker Dedication', 'Battle Scars'], [SCARS]);
         expect(applied(c10, 'bludgeoning')).toEqual([5]);
         expect(applied(c10, 'slashing')).toEqual([5]);
     });
     it('la spunta sta nel pannello con la resistenza giusta; senza il talento non c\'e\'', () => {
-        const g = group(build('Fighter', 20, ['Battle Scars']), SCARS)!;
+        const g = group(build('Fighter', 20, ['Hellbreaker Dedication', 'Battle Scars']), SCARS)!;
         expect(g.on).toBe(false);
         expect(g.effects.map(e => [e.kind, e.type, e.value])).toEqual([['resistance', 'bludgeoning, slashing', 10]]);
-        expect(group(build('Fighter', 20, ['Battle Scars'], [SCARS]), SCARS)!.on).toBe(true);
-        expect(group(build('Fighter', 20, []), SCARS)).toBeUndefined();
+        expect(group(build('Fighter', 20, ['Hellbreaker Dedication', 'Battle Scars'], [SCARS]), SCARS)!.on).toBe(true);
+        expect(group(build('Fighter', 20, ['Hellbreaker Dedication']), SCARS)).toBeUndefined();
     });
 });
 

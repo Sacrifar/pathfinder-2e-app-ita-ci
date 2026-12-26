@@ -61,7 +61,7 @@ const versatile = (className: string, featId: string, level = 5, raw = false) =>
     recalculateCharacter(applyHeritageFeat(sheet(className, 'Human', level, [], { heritageId: heritageId('Versatile Human') }), heritageId('Versatile Human'), feat(featId, raw)));
 
 describe('copia al livello della concessione di classe', () => {
-    it.each([['slug', false], ['_id', true]] as const)('Q01: Guerriero con Blocco con lo Scudo al 1° dall’Umano Versatile (%s)', (_label, raw) => {
+    it.each([['slug', false], ['_id', true]] as const)('Q01: Guerriero con Parare con lo Scudo al 1° dall’Umano Versatile (%s)', (_label, raw) => {
         const character = versatile('Fighter', 'shield-block', 5, raw);
         expect(copies(character, 'shield-block')).toEqual(['1@' + heritageId('Versatile Human')]);
         expect(notes(character, 'it')).toEqual([{ row: 'heritageFeat', note: itDict['featChoice.alreadyFromClass'] }]);
@@ -79,7 +79,7 @@ describe('copia al livello della concessione di classe', () => {
         expect(recalculateCharacter(character).feats).toEqual(character.feats);
     });
 
-    it('in un posto di talento generale al 1° (posto aggiunto a mano)', () => {
+    it('in un posto di talento generico al 1° (posto aggiunto a mano)', () => {
         const character = sheet('Fighter', 'Human', 5, [inSlot('shield-block', 1, 'general')], { extraFeatSlots: [{ type: 'general', level: 1 }] });
         expect(copies(character, 'shield-block')).toEqual(['1@general']);
         expect(noteTexts(character)).toEqual([itDict['featChoice.alreadyFromClass']]);

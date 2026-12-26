@@ -109,7 +109,7 @@ describe('prepared snares (multiply rules)', () => {
         expect(getPreparedSnareSlots(withCrafting(ubiq, 'legendary'), 'snareSpecialist')).toBe(16);
     });
     it('Plentiful Snares doubles the Snarecrafter entry only', () => {
-        const ch = withCrafting(build('Fighter', 12, [feat('Plentiful Snares', 12)]), 'trained');
+        const ch = withCrafting(build('Fighter', 12, [feat('Snarecrafter Dedication', 2), feat('Plentiful Snares', 12)]), 'trained');
         expect(getPreparedSnareSlots(ch, 'snarecrafter')).toBe(8);
         expect(getPreparedSnareSlots(ch, 'snareSpecialist')).toBe(4);
     });

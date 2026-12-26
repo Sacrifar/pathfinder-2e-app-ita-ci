@@ -33,37 +33,38 @@ describe('talenti archetipo con incantesimo di focalizzazione scelto sul talento
     });
 
     it('Hallowed Initiate: scegli Call of the Grave, +1 punto focus; preso due volte con l\'altro incantesimo +2', () => {
-        const one = mk(4, [cf('Hallowed Initiate', 4, 'Call of the Grave')]);
+        const one = mk(4, [cf('Hallowed Necromancer Dedication', 2), cf('Hallowed Initiate', 4, 'Call of the Grave')]);
         expect(getArchetypeFeatFocusSpellIds(one).map(spellName)).toEqual(['Call of the Grave']);
         expect(getArchetypeFeatFocusPoints(one, 0)).toBe(1);
-        const two = mk(8, [cf('Hallowed Initiate', 4, 'Call of the Grave'), cf('Hallowed Initiate', 8, "Death's Call")]);
+        const two = mk(8, [cf('Hallowed Necromancer Dedication', 2), cf('Hallowed Initiate', 4, 'Call of the Grave'), cf('Hallowed Initiate', 8, "Death's Call")]);
         expect(getArchetypeFeatFocusSpellIds(two).map(spellName)).toEqual(['Call of the Grave', "Death's Call"]);
         expect(getArchetypeFeatFocusPoints(two, 0)).toBe(2);
     });
 
     it('senza scelta nessun incantesimo e nessun punto; sopra il livello il talento e ignorato ma resta', () => {
-        expect(getArchetypeFeatFocusGrants(mk(6, [cf('Deathly Secrets', 6)])).map(g => g.spellId)).toEqual([undefined]);
-        expect(getArchetypeFeatFocusPoints(mk(6, [cf('Deathly Secrets', 6)]), 0)).toBe(0);
-        const ch = recalculateCharacter(mk(10, [cf('Deathly Secrets', 6, 'Eyes of the Dead'), cf('Greater Deathly Secrets', 10, 'Grasping Grave')]));
+        expect(getArchetypeFeatFocusGrants(mk(6, [cf('Reanimator Dedication', 2), cf('Deathly Secrets', 6)])).map(g => g.spellId)).toEqual([undefined]);
+        expect(getArchetypeFeatFocusPoints(mk(6, [cf('Reanimator Dedication', 2), cf('Deathly Secrets', 6)]), 0)).toBe(0);
+        const ch = recalculateCharacter(mk(10, [cf('Reanimator Dedication', 2), cf('Deathly Secrets', 6, 'Eyes of the Dead'), cf('Greater Deathly Secrets', 10, 'Grasping Grave')]));
         expect(ch.spellcasting?.focusPool?.max).toBe(2);
         const low = recalculateCharacter({ ...ch, level: 6 });
-        expect(chosenFeats(low.feats)).toHaveLength(2);
+        expect(chosenFeats(low.feats)).toHaveLength(3);
         expect(low.spellcasting?.focusPool?.max).toBe(1);
         expect(calculateMaxFocusPoints(recalculateCharacter({ ...low, level: 10 }))).toBe(2);
     });
 
     it('Wyldsinger e Primal Guardian: un punto per incantesimo (Player Core p. 298), tradizione primal', () => {
-        const ch = recalculateCharacter(mk(8, [cf('Wyldsinger', 4, 'Valiant Anthem'), cf('Primal Guardian', 8, 'Vicious Howl')]));
+        const ch = recalculateCharacter(mk(8, [cf('Wylderheart Dedication', 2), cf('Wyldsinger', 4, 'Valiant Anthem'), cf('Primal Guardian', 8, 'Vicious Howl')]));
         expect(ch.spellcasting?.focusPool?.max).toBe(2);
         expect(ch.spellcasting?.focusSpells?.map(spellName)).toEqual(expect.arrayContaining(['Valiant Anthem', 'Vicious Howl']));
         expect(ch.spellcasting?.tradition).toBe('primal');
     });
 
     it('talenti a incantesimo fisso: Master of the Dead, Immortal Lightness e Achaekek\'s Grip danno il loro punto anche a una riserva che c\'è', () => {
-        expect(getArchetypeFeatFocusSpellIds(mk(12, [cf('Master of the Dead', 12)])).map(spellName)).toEqual(['Shambling Horror']);
-        expect(getArchetypeFeatFocusPoints(mk(12, [cf('Master of the Dead', 12)]), 0)).toBe(1);
-        expect(getArchetypeFeatFocusSpellIds(mk(8, [cf("Achaekek's Grip", 8)])).map(spellName)).toEqual(["Achaekek's Clutch"]);
-        expect(getArchetypeFeatFocusPoints(mk(4, [cf('Immortal Lightness', 4)]), 0)).toBe(1);
-        expect(getArchetypeFeatFocusPoints(mk(4, [cf('Immortal Lightness', 4)]), 1)).toBe(1);
+        const master = mk(12, [cf('Reanimator Dedication', 2), cf('Master of the Dead', 12)]);
+        expect(getArchetypeFeatFocusSpellIds(master).map(spellName)).toEqual(['Shambling Horror']);
+        expect(getArchetypeFeatFocusPoints(master, 0)).toBe(1);
+        expect(getArchetypeFeatFocusSpellIds(mk(8, [cf('Red Mantis Assassin Dedication', 2), cf("Achaekek's Grip", 8)])).map(spellName)).toEqual(["Achaekek's Clutch"]);
+        expect(getArchetypeFeatFocusPoints(mk(4, [cf('Cultivator Dedication', 2), cf('Immortal Lightness', 4)]), 0)).toBe(1);
+        expect(getArchetypeFeatFocusPoints(mk(4, [cf('Cultivator Dedication', 2), cf('Immortal Lightness', 4)]), 1)).toBe(1);
     });
 });

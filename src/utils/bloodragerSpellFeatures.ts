@@ -211,7 +211,7 @@ export function getBloodRageSpellModifiers(character: Character, spell: Pick<Loa
         selectors: ['spell-damage'],
         conditions: [],
         source: `Blood Rage: ${parts}, applies even on a failure`,
-        sourceIt: `Furia di Sangue: ${parts.replace('Drained', 'Prosciugato')}, vale anche se fallisci`,
+        sourceIt: `Furia di Sangue: ${parts.replace('Drained', 'Risucchiato')}, vale anche se fallisci`,
     }];
 }
 
@@ -254,7 +254,7 @@ export function pruneHarvestBloodToggle(character: Character): Character {
 
 /**
  * Drained dovuto ai lanci del Bloodrager: se il repertorio non c'e' piu' (cambio istinto, Dedizione tolta) la condizione
- * non ha piu' senso e va tolta. Solo quella marcata `bloodrager`: un Prosciugato messo a mano (o da altre fonti) resta.
+ * non ha piu' senso e va tolta. Solo quella marcata `bloodrager`: un Risucchiato messo a mano (o da altre fonti) resta.
  * Restituisce lo stesso oggetto se non cambia nulla.
  */
 export function pruneBloodragerDrained(character: Character): Character {

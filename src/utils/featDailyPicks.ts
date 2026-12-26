@@ -5,7 +5,7 @@
  * and the player changes it from the situational panel (no pick = no effect).
  */
 import type { Character } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatById } from '../data/pf2e-loader';
 import { camelFlag } from './itemRuleChoices';
 import { isOathTraitForbidden } from './allyOfferChoices';
@@ -191,7 +191,7 @@ function pickFeedsPredicates(rules: unknown, option: string, options: string[]):
 function allowedMutationDamage(character: Character, damageFlag: string): ReadonlySet<string> {
     const out = new Set(['bludgeoning', 'piercing', 'slashing']);
     if (character.level < 8) return out;
-    for (const entry of getActiveFeats(character)) {
+    for (const entry of getEffectiveFeats(character)) {
         if (entry.level > character.level || getFeatById(entry.featId)?.id !== 'versatile-mutation') continue;
         const chosen = [...Object.entries(entry.choiceMap ?? {}).filter(([flag]) => flag !== damageFlag).map(([, v]) => v), ...((entry as { choices?: unknown[] }).choices ?? [])];
         for (const value of chosen) if (typeof value === 'string') out.add(value.toLowerCase());
@@ -201,7 +201,7 @@ function allowedMutationDamage(character: Character, damageFlag: string): Readon
 
 export function listFeatDailyPicks(character: Character): FeatDailyPick[] {
     const out: FeatDailyPick[] = [];
-    for (const cf of getActiveFeats(character)) {
+    for (const cf of getEffectiveFeats(character)) {
         if (cf.level > character.level) continue;
         const feat = getFeatById(cf.featId);
         // Godling, Claim Cardinal Domains: the domain drawn on today; it feeds the focus spells (archetypeSpellFeats), not a rule
@@ -257,7 +257,7 @@ export function listFeatDailyPicks(character: Character): FeatDailyPick[] {
         if (feat?.id === GHOST_BLADE_SLUG) {
             if (getMindWeapon(character) && !out.some(o => o.featId === cf.featId && o.flag === GHOST_BLADE_FLAG)) {
                 out.push({ featId: cf.featId, featName: feat.name, flag: GHOST_BLADE_FLAG, options: [GHOST_BLADE_ON], kind: 'option',
-                    optionLabels: { [GHOST_BLADE_ON]: { en: 'Ghost touch for 1 minute (once per hour)', it: 'Tocco Spettrale per 1 minuto (una volta all\'ora)' } },
+                    optionLabels: { [GHOST_BLADE_ON]: { en: 'Ghost touch for 1 minute (once per hour)', it: 'Tocco Fantasma per 1 minuto (una volta all\'ora)' } },
                     value: isGhostBladeOn(character) ? GHOST_BLADE_ON : undefined });
             }
             continue;
@@ -291,9 +291,10 @@ export function listFeatDailyPicks(character: Character): FeatDailyPick[] {
             // Oath of the Defender: no celestial for a holy champion, no fiend for an unholy one (the suboption predicate reads `self:trait:holy`, which this list does not evaluate)
             const p = feat.id === 'oath-of-the-defender' ? { ...picked, options: picked.options.filter(o => !isOathTraitForbidden(character, o)) }
                 : feat.id === 'versatile-mutation' ? { ...picked, options: picked.options.filter(o => allowedMutationDamage(character, picked.flag).has(o)) } : picked;
-            const daily = text.includes(`rulesSelections.${p.flag}}`);
             const option = optionOf.get(p.flag);
-            const moment = !daily && !!option && p.options.length >= 2 && (pickFeedsPredicates(feat.rules, option, p.options) || MOMENT_PICK_OPTIONS.has(option));
+            const reaction = feat.actionType === 'reaction';
+            const daily = !reaction && text.includes(`rulesSelections.${p.flag}}`);
+            const moment = !daily && !!option && p.options.length >= 2 && (reaction || pickFeedsPredicates(feat.rules, option, p.options) || MOMENT_PICK_OPTIONS.has(option));
             if (!daily && !moment) continue;
             if (out.some(o => o.featId === cf.featId && o.flag === p.flag)) continue;
             const def = option ? DEFAULT_OPTION_PICKS[option] : undefined;
@@ -312,7 +313,7 @@ export function listFeatDailyPicks(character: Character): FeatDailyPick[] {
  * 'picked': every such atom matches the stored pick; 'unpicked': at least one does not (no pick, or another value).
  */
 export function featRulePickState(character: Character, featId: string, predicate: unknown): 'none' | 'picked' | 'unpicked' {
-    const cf = getActiveFeats(character).find(f => f.featId === featId);
+    const cf = getEffectiveFeats(character).find(f => f.featId === featId);
     const feat = cf ? getFeatById(cf.featId) : undefined;
     if (!cf || !feat || !Array.isArray(feat.rules)) return 'none';
     const options = (feat.rules as Array<Record<string, unknown>>)
@@ -336,7 +337,7 @@ export function featRulePickState(character: Character, featId: string, predicat
  * city or metropolis), so such a rule offers nothing until the pick is made.
  */
 export function featRuleNeedsMissingPick(character: Character, featId: string, predicate: unknown): boolean {
-    const cf = getActiveFeats(character).find(f => f.featId === featId);
+    const cf = getEffectiveFeats(character).find(f => f.featId === featId);
     const feat = cf ? getFeatById(cf.featId) : undefined;
     if (!cf || !feat || !Array.isArray(feat.rules)) return false;
     const options = (feat.rules as Array<Record<string, unknown>>)
@@ -352,7 +353,7 @@ export function featRuleNeedsMissingPick(character: Character, featId: string, p
  * default)? Then the rule cannot apply yet and the panel lists nothing (Web Walker: no "webbing" row before choosing).
  */
 export function featRuleReadsEmptyPick(character: Character, featId: string, predicate: unknown): boolean {
-    const cf = getActiveFeats(character).find(f => f.featId === featId);
+    const cf = getEffectiveFeats(character).find(f => f.featId === featId);
     const feat = cf ? getFeatById(cf.featId) : undefined;
     if (!cf || !feat || !Array.isArray(feat.rules)) return false;
     const options = (feat.rules as Array<Record<string, unknown>>)
@@ -364,7 +365,7 @@ export function featRuleReadsEmptyPick(character: Character, featId: string, pre
 
 /** Is the roll atom the feat's own pick option (`counterclockwork-focus`, `web-walker:webbing`)? It is settled by the pick, not by the roll. */
 export function isFeatOwnOptionAtom(character: Character, featId: string, atom: string): boolean {
-    const cf = getActiveFeats(character).find(f => f.featId === featId);
+    const cf = getEffectiveFeats(character).find(f => f.featId === featId);
     const feat = cf ? getFeatById(cf.featId) : undefined;
     if (!feat || !Array.isArray(feat.rules)) return false;
     return (feat.rules as Array<Record<string, unknown>>).some(r => r?.key === 'RollOption' && typeof r.option === 'string'
@@ -373,8 +374,12 @@ export function isFeatOwnOptionAtom(character: Character, featId: string, atom: 
 
 /** Store (or clear, with an empty value) the daily pick of a feat. */
 export function setFeatDailyPick(character: Character, featId: string, flag: string, value: string): Character {
+    const feat = !value && getFeatById(featId);
+    const cleared = feat && feat.actionType === 'reaction' && feat.rules?.find(r =>
+        r.key === 'RollOption' && typeof r.option === 'string' && camelFlag(r.option) === flag)?.option;
     return {
         ...character,
+        ...(cleared && character.activeToggles?.includes(cleared) ? { activeToggles: character.activeToggles.filter(a => a !== cleared) } : {}),
         // feats-grezzo: scrive la scelta sulla voce, nella lista completa (le voci inattive restano com'erano)
         feats: (character.feats || []).map(cf => {
             if (cf.featId !== featId) return cf;

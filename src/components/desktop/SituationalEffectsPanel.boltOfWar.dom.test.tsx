@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
- * Lotto H7 (revisione di #178): la riga del pannello di Bolt of War (Jistkan War Crossbow) non dice «+10 al danno»: i 10 sono danno da schizzo, si tirano a parte
- * (pulsante «Danno da schizzo» del Colpo) e non entrano nel totale. Testo in italiano e in inglese.
+ * Lotto H7 (revisione di #178): la riga del pannello di Bolt of War (Jistkan War Crossbow) non dice «+10 al danno»: i 10 sono danno da spargimento, si tirano a parte
+ * (pulsante «Danno da spargimento» del Colpo) e non entrano nel totale. Testo in italiano e in inglese.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act } from 'react';
@@ -41,11 +41,11 @@ afterEach(async () => {
     localStorage.clear();
 });
 
-describe('Bolt of War nel pannello situazionale: 10 danni da schizzo a parte', () => {
-    it('italiano: «+10 danni da schizzo di tipo perforante, a parte»', async () => {
+describe('Bolt of War nel pannello situazionale: 10 danni da spargimento a parte', () => {
+    it('italiano: «+10 danni da spargimento di tipo perforante, a parte»', async () => {
         await mount('it');
-        expect(container.textContent).toContain('+10 danni da schizzo di tipo perforante, a parte');
-        expect(container.textContent).toContain('schizzo');
+        expect(container.textContent).toContain('+10 danni da spargimento di tipo perforante, a parte');
+        expect(container.textContent).toContain('spargimento');
     });
     it('inglese: «+10 piercing splash damage, rolled apart»', async () => {
         await mount('en');

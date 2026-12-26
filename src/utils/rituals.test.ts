@@ -17,8 +17,8 @@ describe('rituals in Italian', () => {
 
     it('translates the checks of the known list', () => {
         expect(localizeRitualCheck('Occultism (trained)', 'it')).toBe('Occultismo (addestrato)');
-        expect(localizeRitualCheck('Deception, Performance, Occultism, or Thievery', 'it')).toBe('Inganno, Intrattenere, Occultismo o Furto');
-        expect(localizeRitualCheck('Fungus Lore (trained), Nature (expert)', 'it')).toBe('Conoscenza (Funghi) (addestrato), Natura (esperto)');
+        expect(localizeRitualCheck('Deception, Performance, Occultism, or Thievery', 'it')).toBe('Inganno, Esibizione, Occultismo o Furto');
+        expect(localizeRitualCheck('Fungus Lore (trained), Nature (expert)', 'it')).toBe('Sapienza (Funghi) (addestrato), Natura (esperto)');
         expect(localizeRitualCheck('Religion (expert; you must be an angel)', 'it')).toBe('Religione (esperto; devi essere un angelo)');
         expect(localizeRitualCheck('Arcana (Expert) or Occultism (Expert)', 'it')).toBe('Arcano (esperto) o Occultismo (esperto)');
         expect(localizeRitualCheck('Arcana (master), Nature (master), Occultism (master), or Religion (master)', 'it'))

@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useMemo, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useReportEditing } from '../../hooks/useReportEditing';
@@ -403,7 +404,7 @@ export const CustomPetEditor: React.FC<{ onChanged?: () => void; onEditingChange
         changed();
     };
     const remove = (def: CustomPetDef) => {
-        if (!window.confirm(t('customPackUi.deleteConfirm').replace('{name}', def.name))) return;
+        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: def.name }))) return;
         removeCustomPet(kind, def.id);
         changed();
     };

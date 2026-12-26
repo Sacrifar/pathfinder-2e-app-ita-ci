@@ -63,12 +63,13 @@ export const ECCEZIONI: Array<{ elenco: string; voci: string; motivo: string }> 
             + 'held human-size humanoid hunted immobile inanimate intelligent living magic metal mindless mounted non-hostile non-magical '
             + 'other petrified physical rope-like sentient siege similar sleeping sling solid specific stone touched triggering unattended '
             + 'unconscious undead unholy willing wooden your',
-        motivo: 'Combinazione di Incantesimi usa queste parole per riconoscere i vincoli del bersaglio. Anche slashing, piercing e force qualificano il bersaglio e non offrono una scelta di danno.',
+        motivo: 'Incantesimi Combinati usa queste parole per riconoscere i vincoli del bersaglio. Anche slashing, piercing e force qualificano il bersaglio e non offrono una scelta di danno.',
     },
     { elenco: 'src/icons/damageTypes.ts#chiavi di DAMAGE_TYPE_ICON', voci: 'precision', motivo: 'tabella delle icone: l\'icona del danno di precisione, non una scelta' },
     { elenco: 'src/data/damageTypes.ts#chiavi di OTHER_DAMAGE_TYPE_IT', voci: 'evil good holy negative nonlethal physical positive unholy', motivo: 'parole riconosciute nelle schede già salvate (tipo personalizzato e danni di prima del Remaster): non offre scelte' },
     { elenco: 'src/data/damageTypes.ts#valori di OTHER_DAMAGE_TYPE_IT', voci: 'evil good holy negative nonlethal physical positive unholy', motivo: 'le stesse parole in italiano, riconosciute nelle schede già salvate: non offre scelte' },
     { elenco: 'src/utils/monsterDisplay.ts#ALIGNMENT_TRAITS', voci: 'chaotic evil good lawful', motivo: 'tratti di allineamento delle creature Pre-Remaster da NON mostrare (QA n241 FL5, FL11): è il filtro che li toglie, non offre scelte' },
+    { elenco: 'src/utils/monsterDisplay.ts#damageNames', voci: 'holy unholy', motivo: 'parole riconosciute dopo un danno fisso nei testi d\'attacco già scritti («1d8 perforante più 1 sacro»), per tirarlo con i dadi: il GM scrive testo libero, l\'archivio non le usa come tipo; non offre scelte' },
     { elenco: 'src/utils/spellDescriptionDamage.ts#rollOfTag', voci: 'healing persistent precision splash', motivo: 'categorie di un tag @Damage che non sono il tipo del danno, saltate per trovarlo: non offre scelte' },
     { elenco: 'src/utils/criticalDeck.ts#HIT_COLUMNS', voci: 'bombspell', motivo: 'colonne delle carte del mazzo dei colpi critici: «bomba o incantesimo» è una colonna della carta, non un tipo di danno; non offre scelte' },
 ];

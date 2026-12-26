@@ -110,6 +110,61 @@
         "file": "src/certificazione/strati/numeri.cert.test.ts",
         "test": "25 identifica le voci senza copione nel piano completo"
       }
+    },
+    {
+      "id": "k3-talento-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: la voce concessa da un talento la scrive solo applyGrantedFeats quando il talento si prende. Nessuna funzione ensure* la ridà: un salvataggio che l’ha persa non la riha riaprendo.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-talento-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-talento-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: il talento scelto dal retaggio lo scrive solo pickHeritageFeat. heritageChoice ne tiene il nome, ma nessuna funzione ensure* lo usa per ridare la voce.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-retaggio-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-prescient",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo talento predictive-purchase-rogue voce.grantedBy,voce.slotType",
+      "motivo": "Predictive Purchase concede per due vie. Se la voce manca nel salvataggio, ensureRogueGrantedFeats la rigenera con fonte e posto diversi da quelli scritti da applyGrantedFeats alla presa. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "Prescient Planner e Prescient Consumable, tolti dal salvataggio, tornano da Predictive Purchase con un’altra etichetta"
+      }
     }
   ]
 }

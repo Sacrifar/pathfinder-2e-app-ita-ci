@@ -20,6 +20,18 @@ import { getDevotionSpellsForCharacter } from '../data/devotionSpellSources';
 import { getHeritageById, getAncestryById, getFeats, getFeatById, getWeapons, getSpells, getSpellById, getArmor, type LoadedArmor } from '../data/pf2e-loader';
 import { getArmorProficiencyRank } from './armorItemProficiency';
 import { getDeityById } from '../data/deities';
+import { getClassIdByName } from '../data/classMetadata';
+import { calculateSpellSlots, getSpellcasterConfig } from '../data/spellSlotProgression';
+import { REMASTER_ALIASES } from '../data/remasterAliases.generated';
+import { getPreparableSpellIds, getPreparationSource } from './preparedSlots';
+import { getMaxSlotRank } from './spellRanks';
+import { getSpellBySlug, getSpellByStoredId, spellNameSlug } from './spellSlug';
+import { SPELL_SLUG_ALIASES } from './spellModifications';
+import { getSacredListSpellIds } from './sacredSpells';
+import { archetypeRepertoire, getEffectiveRepertoire } from './esotericPolymath';
+import { getAllArcaneSchools } from './wizardArcaneSchool';
+import { ANIMIST_APPARITIONS, bondedSpellIds } from './animistApparitions';
+import { getApparitionSlotCounts, getFeatRepertoireSpells, isAnimistClass } from './animistApparitionCasting';
 import { fixKnownFeatPrerequisites } from '../data/errataSystem';
 import { isTerrainLoreName } from '../data/terrainLores';
 import { hasCompanionFeat, type CompanionSource } from './animalCompanion';
@@ -34,6 +46,7 @@ import { checkDruidOrderPrereq } from './druidOrderSystem';
 import { getCustomFeatById, getCustomSpecialById, getUnmetCustomRequirements, describeCustomRequirement, isCustomId } from './customPack';
 import { buildSheetFacts, evaluateSheetPredicate, getClassFeatureRules } from './activeRules';
 import { isOwnClassDedication, OWN_CLASS_DEDICATION_PREREQ } from './featAvailability';
+import { dedicationRequirement, isMonkFormLock, type LeadingCondition } from './dedicationRequirements';
 import { getSpellBaseProficiency, getSpellSources, type SpellSourceStats } from './spellSources';
 import { secondaryClassModalView } from './secondaryClassView';
 import { getSorcererBloodlineFocusSpells } from './sorcererBloodlineSpells';
@@ -221,7 +234,7 @@ function buildSlugFeatIds(character: Character): Character {
  * for certain actions and prerequisites
  */
 export function hasVersatilePerformance(character: Character): boolean {
-    // getEffectiveFeats, non getActiveFeats: è un EFFETTO (Performance al posto di Diplomazia/Intimidire/Inganno), non un prerequisito;
+    // getEffectiveFeats, non getActiveFeats: è un EFFETTO (Performance al posto di Diplomazia/Intimidazione/Inganno), non un prerequisito;
     // sotto il livello del talento (invariante del builder) la voce resta ma non dà nulla
     return getEffectiveFeats(character).some(feat =>
         featIdToSlug(feat.featId).includes('versatile-performance')
@@ -260,10 +273,23 @@ function survivalAsCrafting(character: Character): Character {
 const isSnarecrafterFeat = (feat: LoadedFeatLike): boolean =>
     feat.id === 'snarecrafter-dedication' || feat.prerequisites.some(p => p.toLowerCase() === 'snarecrafter dedication');
 
+/** What a Custom Pack requirement asks before its Dedication: "Double Slice or ...", "level 4 and ...", "Strength or Dexterity 14, ...". */
+function checkLeadingCondition({ text, kind }: LeadingCondition, character: Character): SinglePrereqResult {
+    if (kind === 'feat') return { met: getUnmetCustomRequirements(character, [{ type: 'feat', featName: text }], id => getFeatById(id)?.name).length === 0 };
+    const lower = text.toLowerCase();
+    if (kind === 'text') return parseAndCheckPrereq(lower, character);
+    const number = /\+?\d+/.exec(lower)![0];
+    if (lower.includes('level')) return { met: character.level >= Number(number) };
+    // The score is written once for all the abilities listed before it
+    const abilities = lower.split(number)[0].split(/[\s,]+/).filter(word => word in ABILITY_ALIASES);
+    const met = (ability: string) => parseAndCheckPrereq(`${ability} ${number}`, character).met;
+    return { met: / and /.test(lower) ? abilities.every(met) : abilities.some(met) };
+}
+
 /**
  * Check if a character meets the prerequisites for a feat
  */
-export function checkPrerequisites(feat: LoadedFeatLike, rawCharacter: Character): PrereqResult {
+export function checkPrerequisites(feat: LoadedFeatLike, rawCharacter: Character, slotClassId?: string | null): PrereqResult {
     const character = withSlugFeatIds(rawCharacter);
     const unmetReasons: string[] = [];
     const unmetPrereqs: string[] = [];
@@ -288,9 +314,29 @@ export function checkPrerequisites(feat: LoadedFeatLike, rawCharacter: Character
     const customDef = customDef0;
     if (customDef) {
         const reqs = 'requirements' in customDef ? customDef.requirements : [];
-        const unmet = getUnmetCustomRequirements(character, reqs, id => getFeatById(id)?.name);
+        const unverified = new Set<(typeof reqs)[number]>();
+        const unmet = reqs.filter(r => {
+            if (r.type !== 'feat' || !/\bdedication\W*$/i.test(r.featName)) {
+                return getUnmetCustomRequirements(character, [r], id => getFeatById(id)?.name).length > 0;
+            }
+            // A pack can put a list of alternatives in one feat requirement.
+            // Resolve actual names, since a custom id survives a rename.
+            const owned = new Set(getActiveFeats(character).map(f => getFeatById(f.featId)?.name.toLowerCase()));
+            // Without its Dedication an archetype feat is suspended (getFeatsWithMissingDedication): an alternative before it is not enough.
+            const suspended = !!feat.traits?.some(t => t.toLowerCase() === 'archetype') && !/ dedication$/i.test(customDef.name);
+            const meets = (condition: LeadingCondition) => {
+                const result = checkLeadingCondition(condition, character);
+                if (result.warnings?.length) unverified.add(r);
+                return result.met;
+            };
+            return !dedicationRequirement(r.featName).some(({ names, before }) => {
+                const has = names.some(name => owned.has(name.toLowerCase()));
+                return (has || !suspended) && before.reduceRight((met, condition) => condition.or
+                    ? met || meets(condition) : met && meets(condition), has);
+            });
+        });
         for (const r of unmet) { const text = describeCustomRequirement(r); unmetReasons.push(text); unmetPrereqs.push(text); }
-        for (const r of reqs) if (r.type === 'special') warnings.push(r.text);
+        for (const r of reqs) if (r.type === 'special' || (unverified.has(r) && !unmet.includes(r))) warnings.push(describeCustomRequirement(r));
         return {
             met: unmetReasons.length === 0,
             reasons: unmetReasons,
@@ -306,6 +352,7 @@ export function checkPrerequisites(feat: LoadedFeatLike, rawCharacter: Character
 
     // Check each prerequisite
     for (const prereq of mergeSplitHeritagePrereqs(fixKnownFeatPrerequisites(feat.id, feat.prerequisites))) {
+        if (prereq === 'Wrestler Dedication' && isMonkFormLock(feat.id, rawCharacter, slotClassId)) continue;
         let result = parseAndCheckPrereq(prereq.toLowerCase(), seenBy(character));
         // Dual Class (Gamemastery Guide p. 193): the character has the class features of BOTH classes. A prerequisite the first class
         // does not meet (a muse, an order, an instinct) or only warns about (a class feature it does not have: non-blocking) is checked
@@ -1415,28 +1462,6 @@ function checkSpellcastingPrereq(prereq: string, character: Character): SinglePr
         return wanted.some(w => have.has(w)) ? { met: true } : fail();
     }
 
-    // "ability to cast humanoid form or illusory disguise": any of the named spells
-    const spells = text.match(new RegExp(`^${verb}\\s+(.+?\\s+or\\s+.+)$`));
-    if (spells) {
-        const names = spells[1].split(/,\s*(?:or\s+)?|\s+or\s+/).map(n => n.trim()).filter(Boolean);
-        if (names.every(name => getSpells().some(s => s.name.toLowerCase() === name))) {
-            return collectCastableSpells(character, false)
-                .some(id => names.includes(getSpellById(id)?.name.toLowerCase() ?? id.replace(/-/g, ' ')))
-                ? { met: true } : fail();
-        }
-    }
-
-    // "ability to cast animate dead with a spell slot": the spell sits in an entry that has slots
-    const named = text.match(new RegExp(`^${verb}\\s+(.+?)\\s+with\\s+a\\s+spell\\s+slot$`));
-    if (named) {
-        const slug = named[1].trim().replace(/\s+/g, '-');
-        // Legacy prerequisites name pre-Remaster spells: Reanimator Dedication's "animate dead" is Summon Undead
-        const wanted = new Set([slug, LEGACY_SPELL_SLUGS[slug] ?? slug]);
-        return collectCastableSpells(character, true)
-            .some(id => wanted.has(id) || wanted.has(getSpellById(id)?.name.toLowerCase().replace(/\s+/g, '-') ?? ''))
-            ? { met: true } : fail();
-    }
-
     // "ability to cast at least one polymorph spell", "... one spell with the darkness trait"
     const trait = text.match(new RegExp(`^${verb}\\s+at\\s+least\\s+one\\s+(?:spell\\s+with\\s+the\\s+(\\w+)\\s+trait|(\\w+)\\s+spell)$`));
     if (trait) {
@@ -1447,11 +1472,26 @@ function checkSpellcastingPrereq(prereq: string, character: Character): SinglePr
             .some(id => getSpellById(id)?.traits.some(x => wanted.includes(x.toLowerCase())))
             ? { met: true } : fail();
     }
-    return null;
+    // One named spell or alternatives. Only decide when the entire phrase resolves.
+    const named = text.match(new RegExp(`^${verb}\\s+(.+?)(\\s+with\\s+a\\s+spell\\s+slot)?$`));
+    if (!named) return null;
+    const names = named[1].includes(' or ') ? named[1].split(/,\s*(?:or\s+)?|\s+or\s+/) : [named[1]];
+    // The generic "and" parser would otherwise check just Heal in "cast heal and harm".
+    if (named[1].includes(' and ')) return { met: true, warnings: [prereq] };
+    // Both editions can still exist in the data and in saved repertoires.
+    const spells = names.map(name => {
+        const slug = spellNameSlug(name);
+        return [getSpellBySlug(slug), getSpellBySlug(legacySpells.get(slug))]
+            .flatMap(spell => spell && !spell.isRitual ? [spell.id] : []);
+    });
+    if (spells.some(matches => matches.length === 0)) return null;
+    const available = collectCastableSpells(character, !!named[2]);
+    return spells.some(matches => matches.some(id => available.includes(id))) ? { met: true } : fail();
 }
 
-/** Pre-Remaster spell names still written in legacy prerequisites -> the slug of the spell that replaced them */
-const LEGACY_SPELL_SLUGS: Record<string, string> = { 'animate-dead': 'summon-undead' };
+const legacySpells = new Map(REMASTER_ALIASES.spells.map(([old, current]) => [spellNameSlug(old), current]));
+for (const [old, current] of Object.entries(SPELL_SLUG_ALIASES)) legacySpells.set(old, current);
+const castableCache = new WeakMap<Character, { all?: string[]; slots?: string[] }>();
 
 /**
  * Spell ids the character can cast, from the data we have. Traits are read on the loaded spell, so a heightened
@@ -1460,20 +1500,67 @@ const LEGACY_SPELL_SLUGS: Record<string, string> = { 'animate-dead': 'summon-und
  * their spell list (knownSpells / spellbook): "can prepare" counts as "can cast" for a prerequisite.
  */
 function collectCastableSpells(character: Character, slotOnly: boolean): string[] {
+    const cache = castableCache.get(character) ?? {};
+    const key = slotOnly ? 'slots' : 'all';
+    if (cache[key]) return cache[key];
     const ids = new Set<string>();
     const sc = character.spellcasting;
+    // The daily apparitionEntry may be absent or hold only today's repertoire. Any attunement
+    // is possible, but only apparition slots can cast these spells (War of Immortals pp. 12–14).
+    if (sc && isAnimistClass(character)) {
+        const slots = getApparitionSlotCounts(character.level);
+        const repertoire = [...ANIMIST_APPARITIONS.flatMap(a => a.spells), ...getFeatRepertoireSpells(character)];
+        for (const { name, rank } of repertoire) {
+            if (rank > 0 && !slots[rank - 1]) continue;
+            const spell = getSpellBySlug(name);
+            if (spell) ids.add(spell.id);
+        }
+    }
     for (const entry of getCastingEntries(character)) {
         const hasSlots = Object.values(entry.spellSlots ?? {}).some(slot => (slot?.max ?? 0) > 0);
         if (slotOnly && !hasSlots) continue;
-        entry.knownSpells?.forEach(id => ids.add(id));
+        const archetype = 'archetype' in entry ? entry.archetype : entry.archetypeCasting?.replace(/ Archetype$/, '');
+        const classId = archetype ? getClassIdByName(archetype) : character.classId;
+        const config = classId ? getSpellcasterConfig(classId) : undefined;
+        // Basic Red Mantis Magic grants the list and the first slots together. The
+        // dedication alone has no cantrips, even if the sheet has an empty entry.
+        if (archetype === 'Red Mantis' && !hasSlots) continue;
+        if (entry.spellcastingType === 'prepared' && (config?.type === 'prepared' || archetype === 'Red Mantis')) {
+            // A plan view changes the level without replacing the main block's saved slots.
+            const slots = !archetype && config ? calculateSpellSlots(config.classId, character.level) : entry.spellSlots;
+            const max = getMaxSlotRank({ spellcasting: { spellSlots: slots } });
+            const book = config && getPreparationSource(config) === 'book';
+            const learned = book && !archetype ? getPreparableSpellIds(character) : entry.knownSpells;
+            const deity = !archetype && config?.className === 'Cleric' && character.deityId ? getDeityById(character.deityId) : undefined;
+            const extra = archetype === 'Animist'
+                ? bondedSpellIds(character, 'archetype' in entry ? entry : undefined)
+                : new Set(!archetype && !book ? getSacredListSpellIds(character) : []);
+            if (archetype === 'Red Mantis') {
+                // Basic Red Mantis Magic adds the curriculum to this divine list, not the school's focus spells.
+                const school = getAllArcaneSchools().find(s => s.name === 'Red Mantis Magic School');
+                if (school) for (const id of Object.values(school.curriculumSpells).flat()) extra.add(id);
+            }
+            for (const id of learned ?? []) {
+                const spell = getSpellByStoredId(id) ?? getSpellBySlug(legacySpells.get(id));
+                // A former bond can leave a non-divine pick saved. Only the current bond extends this list.
+                if (archetype === 'Animist' && !spell?.traditions.includes(entry.tradition)) continue;
+                if (spell && spell.rank <= max) ids.add(spell.id);
+            }
+            if (!book) for (const spell of getSpells()) {
+                if (spell.rank > max || spell.isRitual || spell.traits.includes('focus')) continue;
+                if ((spell.rarity === 'common' && spell.traditions.includes(entry.tradition))
+                    || extra.has(spell.id) || deity?.spells?.some(s => s.name === spell.name)) ids.add(spell.id);
+            }
+            continue;
+        }
+        const repertoire = 'archetypeSlug' in entry ? archetypeRepertoire(character, entry).ids : getEffectiveRepertoire(character);
+        repertoire.forEach(id => ids.add(id));
         if (entry === sc) {
+            character.wizardSpellbook?.spells.forEach(sp => ids.add(sp.spellId));
             sc.preparedSpells?.forEach(p => ids.add(p.spellId));
             Object.values(sc.preparedSlots ?? {}).forEach(slots => slots.forEach(slot => slot.spellId && ids.add(slot.spellId)));
+            sc.heightenedSpells?.forEach(sp => { if (!sp._esotericPolymath) ids.add(sp.spellId); });
         }
-    }
-    if (sc && (!slotOnly || Object.values(sc.spellSlots ?? {}).some(slot => (slot?.max ?? 0) > 0))) {
-        character.wizardSpellbook?.spells.forEach(sp => ids.add(sp.spellId));
-        sc.heightenedSpells?.forEach(sp => ids.add(sp.spellId));
     }
     if (!slotOnly) {
         sc?.innateSpells?.forEach(sp => ids.add(sp.spellId));
@@ -1481,7 +1568,12 @@ function collectCastableSpells(character: Character, slotOnly: boolean): string[
         sc?.archetypeFocusSpells?.forEach(id => ids.add(id));
         cachedDevotionSpells(character).forEach(id => ids.add(id));
     }
-    return [...ids];
+    cache[key] = [...ids].flatMap(id => {
+        const spell = getSpellByStoredId(id) ?? getSpellBySlug(legacySpells.get(id));
+        return slotOnly && spell?.rank === 0 ? [] : [spell?.id ?? id];
+    });
+    castableCache.set(character, cache);
+    return cache[key];
 }
 
 const weaponSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

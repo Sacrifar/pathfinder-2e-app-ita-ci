@@ -14,10 +14,14 @@ import { getFeatById } from '../../data';
 import { getFeatPlanChoices } from '../../utils/featPlanChoices';
 import { checkSlotFeatPrerequisites } from '../../utils/featOffers';
 import { createEmptyCharacter } from '../../types/character';
-import { getSpells } from '../../data';
+import { getHeritages, getSpells } from '../../data';
 import type { PlanChoice } from '../../utils/planChoiceTypes';
 import { caratteristicheEidolon, sceltaDiChiave, elencoChiuso, talentiDellaMusa, prerequisitiAttesi, verificaAvviso, verificaRiempimento, verificaInnati, nuoviIncantesimi,
-    debolezza, righeAggiuntive, occupante, figlie, costruisci, verificaPiano, stessaLista, valoriAperti, enLabels, type Costruito } from './scelte';
+    completaExtra, debolezza, righe, righeAggiuntive, occupante, figlie, costruisci, verificaPiano, stessaLista, valoriAperti, firmeRegolari, enLabels, type Costruito } from './scelte';
+import { scheda, talento } from '../contratti/scenari';
+import * as pianoTalenti from '../../utils/featPlanChoices';
+import { prepareCharacterUpdate } from '../../utils/characterUpdate';
+import type { Character, CharacterFeat } from '../../types/character';
 
 let dom: EnvironmentReturn;
 beforeAll(async () => { dom = await builtinEnvironments['happy-dom'].setup(globalThis, {}); });
@@ -302,6 +306,36 @@ const casella = (flag: string, valori: string[]) => ({
     id: 'feat-0-' + flag, parentId: 'feat-0', level: 2, options: opzioni(...valori).map((o,i) => ({ ...o, value: valori[i] })),
 } as PlanChoice);
 
+it('la risposta che sposta i talenti nella lista non passa per una persa, quella persa o cambiata resta rossa', () => {
+    const con = talento({ tipo: 'ancestry', livello: 13 }, 'multitalented', 'alchemist-dedication').metti(scheda('rogue', 'racket_thief'))!;
+    const heritageId = getHeritages().find(h => h.name === 'Skilled Human')!.id;
+    const c = prepareCharacterUpdate({ ...con, level: 20, heritageId, feats: [...con.feats, { featId: 'ornate-tattoo', level: 17, source: 'general', slotType: 'general' }] });
+    const tatuaggio = (pg: Character) => getFeatPlanChoices(pg, enLabels).find(b => b.id.endsWith('-spell')
+        && getFeatById(pg.feats[Number(b.parentId.slice(5))].featId)?.id === 'ornate-tattoo')!;
+    const [uno, due] = tatuaggio(c).options;
+    const pg = prepareCharacterUpdate(tatuaggio(c).select(c, uno.value));
+    const leggi = pianoTalenti.getFeatPlanChoices;
+    const posizioni = new Set<number>();
+    for (const [caso, guasta, atteso] of [
+        ['intatta', x => x, false],
+        ['persa', x => ({ ...x, choices: undefined, choiceMap: undefined }), true],
+        ['cambiata', x => ({ ...x, choices: undefined, choiceMap: { 'ornate-tattoo_spell_0': due.value } }), true],
+    ] as Array<[string, (f: CharacterFeat) => CharacterFeat, boolean]>) {
+        const spia = vi.spyOn(pianoTalenti, 'getFeatPlanChoices').mockImplementation((...x) => leggi(...x).map(b => ({ ...b, select: (...y) => {
+            const dopo = b.select(...y);
+            const i = dopo.feats.findIndex(f => getFeatById(f.featId)?.id === 'ornate-tattoo');
+            posizioni.add(i);
+            return { ...dopo, feats: dopo.feats.map((f, j) => i === j ? guasta(f) : f) };
+        } })));
+        const errori = completaExtra(pg, pianoTalenti.getFeatPlanChoices(pg, enLabels), righe(pg), { scelte: [] });
+        expect(errori.filter(e => e.includes('risposta non conservata')), caso)
+            .toEqual(atteso ? ['ornate-tattoo/17/general/general/#0-spell risposta non conservata'] : []);
+        spia.mockRestore();
+    }
+    // La prova vale se la risposta alla Dedizione ha davvero spostato il tatuaggio
+    expect([...posizioni]).not.toContain(pg.feats.findIndex(f => getFeatById(f.featId)?.id === 'ornate-tattoo'));
+});
+
 it('02 esclude la musa principale e quelle delle altre copie', () => {
     const muse = ['maestro', 'enigma', 'warrior'];
     expect(elencoChiuso('multifarious-muse', muse, opzioni('Enigma'), ['maestro', 'warrior'])).toBe(true);
@@ -468,6 +502,25 @@ it('17 distingue capacità di Pet e firme di rango successivo', () => {
     expect(valoriAperti([{ prima, dopo, azione: { a: 'firma', livello: 5, variante: 0 } }])).toEqual([
         { chiave: 'Signature Spells|3', valore: firme[2] },
     ]);
+});
+
+it('i distintivi stanno nel repertorio, compreso l’incantesimo della musa', () => {
+    const id = (nome: string) => getSpells().find(s => s.name === nome)!.id;
+    const vuoto = scheda('bard', 'muse_warrior');
+    const prima = prepareCharacterUpdate({ ...vuoto, level: 3,
+        spellcasting: { ...vuoto.spellcasting!, knownSpells: [id('Alarm'), id('Animated Assault')] } });
+    const con = (...nomi: string[]) => ({ ...prima, spellcasting: { ...prima.spellcasting!, signatureSpells: nomi.map(id) } });
+    const musa = atteso.classi.bard.subclasses.find(s => s.slug === 'warrior')!.grants.filter(g => g.type === 'repertoireSpell').map(g => g.id!);
+    expect(musa).toEqual([id('Fear')]);
+    const esito = (dopo: Character, spetta = musa) => firmeRegolari(prima, dopo, 2, spetta);
+    expect.soft(esito(con('Fear', 'Animated Assault'))).toBe(true);
+    expect.soft(esito(con('Alarm', 'Animated Assault'))).toBe(true);
+    // Fuori dal repertorio, uno in meno, e la musa di un altro
+    expect.soft(esito(con('Soothe', 'Animated Assault'))).toBe(false);
+    expect.soft(esito(con('Fear'))).toBe(false);
+    expect.soft(esito(con('Alarm', 'Animated Assault'), [id('Soothe')])).toBe(false);
+    // Con il 1° rango già preso la musa non è più da offrire
+    expect(firmeRegolari(con('Alarm'), con('Alarm', 'Animated Assault'), 2, musa)).toBe(true);
 });
 
 it('21 riparte sempre dal solo originale anche se la costruzione è in memoria', () => {

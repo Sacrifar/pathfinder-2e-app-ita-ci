@@ -213,7 +213,16 @@
   "activeConditionalDamage": [],
   "resistances": [],
   "immunities": [],
-  "customResources": [],
+  "customResources": [
+    {
+      "id": "wizard-drain-bonded-item",
+      "name": "Drain Bonded Item",
+      "max": 1,
+      "current": 1,
+      "frequency": "daily",
+      "description": "Azione: oggetto legato su di te; in questo turno lanci senza slot un incantesimo preparato oggi e gia lanciato. / Bonded item on you: this turn, cast one spell you prepared today and already cast, without a slot."
+    }
+  ],
   "pets": [],
   "kineticistJunctions": {},
   "variantRules": {

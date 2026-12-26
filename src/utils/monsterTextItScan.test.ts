@@ -18,6 +18,8 @@ import { describe, expect, it } from 'vitest';
 import type { FoundryCreature } from '../data/creatureIndex';
 import { foundryCreatureToGMMonster } from './foundryCreatureToGMMonster';
 import { monsterDamageTextIt } from './monsterTextIt';
+import { attackDamage } from './monsterDisplay';
+import { loadSummonTexts } from './summonTexts';
 
 /** Parole inglesi di danno, di effetto e di collegamento che non devono comparire in una voce tradotta (lista chiusa). */
 const ENGLISH_WORDS = [
@@ -49,6 +51,7 @@ const PIECE_SPLIT = /\s+plus\s+|\s+più\s+|,\s*/i;
 describe('monsterTextIt - scansione di tutte le righe di Colpo dell\'archivio creature', () => {
     it('nessuna voce di Colpo esce dalla resa italiana tradotta a meta\' (salvo whitelist motivata)', async () => {
         const damages = new Set<string>();
+        await loadSummonTexts();
         const files = readdirSync(SHARD_DIR).filter(file => /^shard-\d+\.js$/.test(file)).sort();
         expect(files.length, 'shard dell\'archivio non generati: npm run generate:pf2e-data').toBeGreaterThan(0);
         let creatureCount = 0;
@@ -69,6 +72,7 @@ describe('monsterTextIt - scansione di tutte le righe di Colpo dell\'archivio cr
         const offenders: string[] = [];
         for (const damage of damages) {
             const italian = monsterDamageTextIt(damage);
+            expect(attackDamage(italian), damage + ' → ' + italian).toEqual(attackDamage(damage));
             const before = damage.split(PIECE_SPLIT);
             const after = italian.split(PIECE_SPLIT);
             // Stesso numero di voci in ingresso e in uscita (le virgole tra parentesi restano al loro posto in entrambi)

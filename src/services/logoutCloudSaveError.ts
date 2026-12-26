@@ -1,6 +1,6 @@
 /** Thrown by `logoutAndClearLocal` when the final cloud save fails: the logout was cancelled and nothing was cleared. */
 export class LogoutCloudSaveError extends Error {
-    constructor(cause: unknown) {
+    constructor(cause: unknown, readonly retryable: string[] = [], readonly divergent: string[] = []) {
         super('Cloud save failed: logout cancelled, local data untouched', { cause });
         this.name = 'LogoutCloudSaveError';
     }
@@ -24,6 +24,11 @@ export class UnsavedLocalChangesError extends Error {
 
 export function isUnsavedLocalChangesError(error: unknown): error is UnsavedLocalChangesError {
     return error instanceof UnsavedLocalChangesError;
+}
+
+/** Same warning for a background save and a manual sync. */
+export function cloudRejectionMessage(names: string[], t: (key: string) => string): string {
+    return t('auth.syncRejected').replace('{names}', () => names.map(name => name?.trim() || t('character.unnamed')).join(', '));
 }
 
 /** UI string key to show when a logout attempt rejects (cloud save failure vs. any other failure). */

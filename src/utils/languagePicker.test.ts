@@ -77,7 +77,7 @@ describe('language slot save', () => {
     });
 
     it('empties a slot and keeps choices beyond the active slots', () => {
-        expect(applyLanguageSlot(character, choices, 1, '')).toEqual(['Draconic']);
+        expect(applyLanguageSlot(character, choices, 1, '')).toEqual(['∅2', 'Draconic']); // the second slot stays empty (chosenLanguages.ts)
         const shrunk = { fixedLanguages: ['Common'], chosenLanguages: ['Draconic'], totalSlots: 1 };
         const many = { ...createEmptyCharacter(), chosenLanguages: ['Draconic', 'Elven', 'Iruxi'] };
         expect(applyLanguageSlot(many, shrunk, 0, 'Dwarven')).toEqual(['Dwarven', 'Elven', 'Iruxi']);

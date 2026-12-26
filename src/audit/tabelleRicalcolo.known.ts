@@ -94,13 +94,15 @@ export const RICALCOLO_NOTI: Readonly<Record<string, string>> = {};
 
 const SCELTA = 'legge un valore scritto da una scelta del personaggio (flag di Foundry), non una statistica calcolata: il suo cambio non è provato qui';
 
-/** oggetto che legge una statistica che non è una Velocità -> perché il CAMBIO di quel valore non è provato (primo e secondo ricalcolo sì) */
+const PATRONO = 'legge l’abilità del patrono della Strega, una scelta e non una statistica calcolata: il bonus a quell’abilità e il cambio di patrono sono provati in src/utils/lostItemBonuses.test.ts';
+
+/** oggetto che legge una statistica che non è una Velocità -> perché il CAMBIO di quel valore non è provato qui (primo e secondo ricalcolo sì) */
 export const LETTURE_SENZA_VELOCITA: Readonly<Record<string, string>> = {
     'Backfire Mantle': 'legge `{actor|signature}`, l’identificativo del personaggio in Foundry: non è una statistica',
     'Backfire Mantle (Greater)': 'legge `{actor|signature}`, l’identificativo del personaggio in Foundry: non è una statistica',
-    'Crown of Witchcraft': SCELTA,
-    'Crown of Witchcraft (Greater)': SCELTA,
-    'Hexing Jar': SCELTA,
+    'Crown of Witchcraft': PATRONO,
+    'Crown of Witchcraft (Greater)': PATRONO,
+    'Hexing Jar': PATRONO,
     'Pact of the Herald and Host': SCELTA,
 };
 

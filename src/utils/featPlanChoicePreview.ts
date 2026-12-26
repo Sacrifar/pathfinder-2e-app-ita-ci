@@ -1,6 +1,7 @@
 import { createEmptyCharacter, type Character } from '../types';
 import { getFeatById } from '../data';
 import { getFeatPlanChoices } from './featPlanChoices';
+import { isInactiveSecondClassGrant } from './featSlotUsage';
 import { getFeaturePlanChoices } from './featurePlanChoices';
 import type { PlanChoiceLabels } from './planChoiceTypes';
 
@@ -9,7 +10,7 @@ export function featHasPlanChildren(featId: string, character: Character | undef
     const feat = getFeatById(featId);
     if (!feat) return false;
     const current = character || createEmptyCharacter();
-    const ownedIndex = current.feats.findIndex(entry => getFeatById(entry.featId)?.id === feat.id);
+    const ownedIndex = current.feats.findIndex(entry => !isInactiveSecondClassGrant(current, entry) && getFeatById(entry.featId)?.id === feat.id);
     const index = ownedIndex >= 0 ? ownedIndex : current.feats.length;
     const preview = ownedIndex >= 0 ? current : { ...current, feats: [...current.feats, {
         featId: feat.id, level: feat.level, source: 'bonus' as const,

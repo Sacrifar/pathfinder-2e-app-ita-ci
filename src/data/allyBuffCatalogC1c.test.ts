@@ -59,7 +59,7 @@ describe('stendardi magici applicabili (C1c)', () => {
         expect(spellResistance(twice)).toEqual([5]); // stesso concedente: una sola voce
     });
 
-    it('Faro del Fuoco dell\'Alba (Maggiore): +1 di stato opzionale ai TS contro effetti empi', () => {
+    it('Faro del Fuoco dell\'Alba (Maggiore): +1 di stato opzionale ai TS contro effetti sacrileghi', () => {
         const from = giver([item(DAWNFIRE, 'Dawnfire Beacon (Major)')]);
         const c = receive(from, KEY.dawn);
         const mods = listOptionalRollModifiers(c).filter(m => m.bonus !== 0 && /Dawnfire/.test(`${m.name} ${m.source}`));

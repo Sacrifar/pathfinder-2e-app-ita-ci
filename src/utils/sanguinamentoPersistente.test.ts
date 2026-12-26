@@ -37,7 +37,12 @@ const feat = (name: string): CharacterFeat => {
     return { featId: f.id, level: Number(f.level) || 1, source: 'class', slotType: 'class' };
 };
 const make = (cls: string, level: number, feats: string[] = [], toggles: string[] = [], extra: Partial<Character> = {}): Character => {
-    let c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName(cls)!, level, ancestryId: ancestries.find(a => a.name === 'Human')!.id, feats: feats.map(feat), ...extra } as Character);
+    const dedication: Record<string, string> = {
+        'Fiendish Brand': 'Sister of the Golden Erinys', 'Prayer Attack': 'Red Mantis Assassin',
+        'Discerning Strike': 'Pathfinder Agent', 'Sacred Weapon': 'Wylderheart',
+    };
+    const picks = feats.flatMap(name => dedication[name] ? [feat(name), feat(dedication[name] + ' Dedication')] : [feat(name)]);
+    let c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName(cls)!, level, ancestryId: ancestries.find(a => a.name === 'Human')!.id, feats: picks, ...extra } as Character);
     for (const t of toggles) c = recalculateCharacter(setSituationToggle(c, t, true));
     return c;
 };
@@ -108,7 +113,7 @@ describe('dadi dell\'arma che esistono solo sul critico: spunta «solo con un cr
         expect(critDice(modsOf(make('Barbarian', 18, ['Brutal Critical']), 'Greataxe'), 'Brutal Critical')).toEqual(['1d12']);
     });
 
-    it('Sacred Weapon: 1 dado in più sul critico, solo contro un immondo', () => {
+    it('Sacred Weapon: 1 dado in più sul critico, solo contro un nefando', () => {
         const mods = modsOf(make('Fighter', 18, ['Sacred Weapon']), 'Longsword');
         expect(critDice(mods, 'Sacred Weapon')).toEqual(['1d8']);
         expect(mods.find(m => m.source === 'Sacred Weapon')!.conditions).toContain('target:trait:fiend');
@@ -211,7 +216,7 @@ describe('azioni con sanguinamento o spirito persistente: pulsante proprio', () 
         expect(persistentStrikeButtons(mods)[0].sourceIt).toContain('6 m');
     });
 
-    it('Cutthroat Grapple: 1d6 persistente, e la penalità a Fuggire resta sulla spunta', () => {
+    it('Cutthroat Grapple: 1d6 persistente, e la penalità a Sfuggire resta sulla spunta', () => {
         const mods = getStrikeActionTicks(make('Rogue', 16, ['Cutthroat Grapple']), weaponNamed('Longsword') as never, { ranged: false, weaponDice: 1 });
         expect(bleedButtons(mods)).toEqual(everyHit('1d6'));
         expect(mods.some(m => !m.persistentRoll && /Escape/.test(m.degreeNote ?? ''))).toBe(true);

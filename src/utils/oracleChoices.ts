@@ -7,7 +7,8 @@ import type { Character } from '@/types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { getDeities, getDeityById } from '../data/deities';
 import { getSpellIdByName } from './magusSpellcasting';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
+import { getAutoHeightenRank } from './spellRanks';
 import { getAllMysteries, getMysteryById, findMysterySpell } from './oracleMystery';
 
 const DIVERSE_IDS = ['diverse-mystery'];
@@ -19,7 +20,7 @@ function isOracleClass(character: Character): boolean {
 }
 function hasFeat(character: Character, ids: string[]): boolean {
     const level = character.level || 1;
-    return getActiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 1) <= level);
+    return getEffectiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 1) <= level);
 }
 function ownMystery(character: Character) {
     const id = Array.isArray(character.classSpecializationId) ? character.classSpecializationId[0] : character.classSpecializationId;
@@ -56,7 +57,7 @@ export function getDivineAccessSpellIds(character: Character): string[] {
     if (!hasDivineAccess(character)) return [];
     const choices = character.oracleChoices;
     if (!choices?.divineAccessDeityId) return [];
-    const maxRank = Math.max(1, Math.ceil((character.level || 1) / 2));
+    const maxRank = getAutoHeightenRank(character.level);
     const allowed = new Map(getDivineAccessOptions(choices.divineAccessDeityId).map(o => [o.spellId, o.rank]));
     return (choices.divineAccessSpells || []).slice(0, DIVINE_ACCESS_MAX_SPELLS)
         .filter(id => allowed.has(id) && (allowed.get(id) ?? 99) <= maxRank);

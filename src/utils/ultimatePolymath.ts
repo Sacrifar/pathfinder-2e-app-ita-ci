@@ -7,11 +7,14 @@ import { Character } from '@/types/character';
 import { getClassNameById } from '../data/classSpecializations';
 import { getEffectiveFeats } from './featSlotUsage';
 import { museMatches } from './bardMuse';
+import { getActiveSecondaryClassId } from './secondaryClassView';
 
 /**
  * Check if a character has the Ultimate Polymath feat
  */
 export function hasUltimatePolymath(character: Character): boolean {
+    const other = getActiveSecondaryClassId(character);
+    if (other && getClassNameById(other) === 'Bard') return false;
     return getEffectiveFeats(character).some(feat =>
         feat.featId === 'ultimate-polymath' || feat.featId === 'QSBuAkJ5GMLcuZg9'
     ) || false;

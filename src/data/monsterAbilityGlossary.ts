@@ -23,7 +23,7 @@ export interface GlossaryStrike {
     /** «Improved»: azione gratuita subito dopo il Colpo che lo elenca. */
     improved: boolean;
     check: GlossaryCheck;
-    /** Mostra la CD di Fuga (CD di Atletica del mostro): solo per la presa. */
+    /** Mostra la CD per Sfuggire (CD di Atletica del mostro): solo per la presa. */
     escape: boolean;
     /** Termine italiano dell'app per la manovra (Afferrare, Sgambettare, Spingere, Tirare). */
     nameIt: string;
@@ -138,6 +138,10 @@ export interface AttackEffect {
 }
 
 const EFFECT_PATTERN = /^(improved[\s-]+)?(grab|knockdown|push|pull)\b/i;
+// Match the longest Italian label first («Afferrare Migliorato» before «Afferrare»).
+const italianStrikes = GLOSSARY_ENTRIES.filter(e => e.strike)
+    .map(entry => ({ entry, name: entry.strike!.nameIt.toLowerCase() }))
+    .sort((a, b) => b.name.length - a.name.length);
 
 /** Chiave del testo breve per un effetto di Colpo («improved-grab», «Push 10 feet»); `undefined` se non è un effetto del glossario. */
 export function explainAttackEffect(effect: string): string | undefined {
@@ -146,7 +150,10 @@ export function explainAttackEffect(effect: string): string | undefined {
 
 function attackEffectEntry(effect: string): GlossaryEntry | undefined {
     const match = EFFECT_PATTERN.exec(effect.trim());
-    if (!match) return undefined;
+    if (!match) {
+        const text = effect.trim().toLowerCase();
+        return italianStrikes.find(({ name }) => text.startsWith(name) && !/^\p{L}/u.test(text.slice(name.length)))?.entry;
+    }
     // «improved pull» non esiste nel glossario: in quel caso nessuna spiegazione, meglio che una sbagliata
     return bySlug.get(`${match[1] ? 'improved-' : ''}${match[2].toLowerCase()}`);
 }
@@ -157,13 +164,12 @@ function attackEffectEntry(effect: string): GlossaryEntry | undefined {
  */
 export function parseAttackEffects(damage: string): AttackEffect[] {
     const found: AttackEffect[] = [];
-    for (const token of damage.split(/\s+plus\s+|,\s*/i)) {
+    for (const token of damage.split(/\s+(?:plus|più)\s+|,(?!\d)\s*/i)) {
         const trimmed = token.trim();
         // «Push or Pull 5 feet» (B467): due effetti alternativi con la stessa distanza, entrambi riconosciuti (stesso testo)
-        const either = /^(?:improved[\s-]+)?(push|pull)\s+or\s+(push|pull)\b/i.exec(trimmed);
-        const items = either
-            ? [attackEffectEntry(either[0].split(/\s+or\s+/i)[0]), attackEffectEntry(either[2])]
-            : [attackEffectEntry(trimmed)];
+        const [first, second] = trimmed.split(/\s+(?:or|o)\s+/i, 2);
+        const main = attackEffectEntry(first);
+        const items = main && second ? [main, attackEffectEntry(second)] : [main];
         for (const item of items) {
             if (item && !found.some(other => other.entry === item)) found.push({ entry: item, token: trimmed });
         }
@@ -203,6 +209,8 @@ const NOTES: Readonly<Record<StrikeEffectBase, readonly ManeuverDegree[]>> = {
  * effetti un numero accanto al nome non è una distanza.
  */
 export function strikeDistanceFeet(token: string): number | null {
+    const metric = /^(?:spingere|tirare)\b.*?\b(\d+(?:[.,]\d+)?)\s*m\b/i.exec(token.trim());
+    if (metric) return Number(metric[1].replace(',', '.')) * 5 / 1.5;
     const match = /^(?:improved[\s-]+)?(?:push|pull)\b.*?\b(\d+)[-\s]*(?:feet|foot|ft)\b/i.exec(token.trim());
     return match ? Number(match[1]) : null;
 }
@@ -232,7 +240,7 @@ export function maneuverOutcome({ effect, total, natural, dc, distanceFeet }: { 
     return { degree, conditions: outcomeConditions(effect, degree), noteKey: outcomeNoteKey(effect, degree, distanceFeet), distanceFeet: distanceFeet ?? null };
 }
 
-/** CD di Fuga dalla presa di un mostro = 10 + modificatore di Atletica (anche «Atletica» per i mostri creati a mano); `null` se manca. */
+/** CD per Sfuggire alla presa di un mostro = 10 + modificatore di Atletica (anche «Atletica» per i mostri creati a mano); `null` se manca. */
 export function escapeDcFromSkills(skills: string): number | null {
     const bonus = athleticsBonusFromSkills(skills);
     return bonus === null ? null : 10 + bonus;

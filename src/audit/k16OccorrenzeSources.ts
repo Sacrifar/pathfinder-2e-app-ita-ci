@@ -186,14 +186,16 @@ function ancestryOwner(feature: ReturnType<typeof getAncestryFeatures>[number]):
     const feat = getFeats().find(f => (f.rules ?? []).some(r => r?.key === 'GrantItem' && typeof r.uuid === 'string'
         && foundrySlug(r.uuid.replace(/^Compendium\.pf2e\.ancestryfeatures\.Item\./, '')) === slug && r.uuid.includes('.ancestryfeatures.')));
     if (!feat) return undefined;
+    const withFeats = (base: Character, added: Array<typeof feat>): Character => ({
+        ...base, feats: [...(base.feats ?? []), ...added.map(f => ({ featId: f.rawId || f.id, level: Math.min(base.level, f.level), source: 'class', slotType: 'class' }))] as Character['feats'],
+    });
+    // Un talento d'archetipo vale solo con la Dedizione dei suoi prerequisiti; la controprova tiene la Dedizione e toglie il solo talento
+    const dedications = getFeats().filter(f => / Dedication$/.test(f.name) && feat.prerequisites.includes(f.name));
     return {
         path: `talento ${feat.name}`,
         reached: true,
-        without: withoutFields(fighter, 'talento', c => c),
-        build: level => {
-            const base = reference(fighter, level);
-            return withProbeWeapons({ ...base, feats: [...(base.feats ?? []), { featId: feat.rawId || feat.id, level: Math.min(level, feat.level), source: 'class', slotType: 'class' }] as Character['feats'] });
-        },
+        without: withoutFields(fighter, ['talento', ...dedications.map(f => f.id)].join(':'), c => withFeats(c, dedications)),
+        build: level => withProbeWeapons(withFeats(reference(fighter, level), [...dedications, feat])),
     };
 }
 

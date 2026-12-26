@@ -58,7 +58,7 @@ describe('regole dietro due interruttori', () => {
     it('RollOption col prerequisito spento: nessuna spunta, anche con la sua ancora accesa', () => {
         fake = [];
         const feat = getFeats().find(f => f.name === 'Stalwart Song')!;
-        const singer = (activeToggles: string[]) => human(8, { feats: [{ featId: feat.rawId || feat.id, level: 4, source: 'class' }], activeToggles } as Partial<Character>);
+        const singer = (activeToggles: string[]) => human(8, { feats: [{ featId: 'stalwart-defender-dedication', level: 2, source: 'class' }, { featId: feat.rawId || feat.id, level: 4, source: 'class' }], activeToggles } as Partial<Character>);
         expect(ticks(singer(['self:effect:tenacious-stance', 'stalwart-song']), 'Stalwart Song')).toEqual([2]);
         expect(ticks(singer(['stalwart-song']), 'Stalwart Song')).toEqual([]);
     });

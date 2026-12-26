@@ -265,7 +265,7 @@ function impostaSchermo(telefono: boolean): void {
 
 export interface Montaggio { contenitore: HTMLDivElement; root: Root; rotto: () => string | null; smonta: () => Promise<void> }
 
-const IN_CARICAMENTO = '[data-audit-loading], .page-loader, .game-data-gate';
+const IN_CARICAMENTO = '[data-audit-loading], .page-loader, .game-data-gate, .mobile-sheet-host > .sheet-loading, .phone-sheet > .mobile-sheet-content > .sheet-loading';
 
 /** L'archivio creature segnala il caricamento di indice e schede solo con il testo: nessuna classe che lo distingua dagli altri avvisi. */
 const MESSAGGI_DI_CARICAMENTO: ReadonlySet<string> = new Set([itDict, enDict].flatMap(d => [d['gm.archive.loading'], d['gm.archive.statblockLoading']]));

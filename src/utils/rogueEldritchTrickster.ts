@@ -10,8 +10,11 @@ import type { Character } from '../types/character';
 import { getFeatById } from '../data/pf2e-loader';
 import { ensureGrantedFeats } from './ensureGrantedFeat';
 import { viewForClass } from './classFeatureOf';
+import { getClassNameById } from '../data/classMetadata';
+import { SECOND_CLASS_GRANT_PREFIX } from './grantTags';
 
 export const ELDRITCH_TRICKSTER_GRANT = 'eldritch-trickster';
+const suspendedGrant = SECOND_CLASS_GRANT_PREFIX + ELDRITCH_TRICKSTER_GRANT;
 
 import { ELDRITCH_TRICKSTER_ARCHETYPES } from './rogueRacketData';
 export { ELDRITCH_TRICKSTER_ARCHETYPES };
@@ -28,16 +31,38 @@ export function getEldritchDedicationSlug(character: Character): string | undefi
     return ELDRITCH_TRICKSTER_ARCHETYPES.some(a => a.id === id) ? `${id}-dedication` : undefined;
 }
 
+/** Il piano conserva anche la scelta del Ladro come seconda classe a variante spenta. */
+export function plannedEldritchDedication(character: Character) {
+    const suspended = !character.variantRules?.dualClass && character.secondaryClassId !== character.classId
+        && !!character.secondaryClassId && getClassNameById(character.secondaryClassId) === 'Rogue'
+        && character.secondaryClassSpecializationId === 'racket_eldritch_trickster';
+    const slug = suspended
+        ? getEldritchDedicationSlug({ ...character, classSpecializationId: character.secondaryClassSpecializationId })
+        : getEldritchDedicationSlug(character);
+    return { suspended, slug };
+}
+
 /** Pure: restituisce lo stesso oggetto se non cambia nulla. */
 export function ensureEldritchTricksterDedication(character: Character): Character {
     // feats-grezzo: ensureGrantedFeats rigenera la voce concessa sulla lista completa (indici e copie inattive comprese)
     const feats = character.feats || [];
-    const slug = getEldritchDedicationSlug(character);
+    // Keep an existing second-class grant dormant, including its choices. Only
+    // the active racket creates a grant or uses its ordinary tag (skill baselines).
+    const { suspended, slug } = plannedEldritchDedication(character);
+    const tag = suspended ? suspendedGrant : ELDRITCH_TRICKSTER_GRANT;
+    const previous = suspended ? ELDRITCH_TRICKSTER_GRANT : suspendedGrant;
+    const entries = feats.some(f => f.grantedBy === previous)
+        ? feats.map(f => f.grantedBy === previous ? { ...f, grantedBy: tag } : f) : feats;
     // slug/_id, own copy redundant only when already active at level 1 (the racket's level; a copy taken higher does not
     // cover the grant) and rebuild when racket or choice change: ensureGrantedFeats
     const rawId = slug ? getFeatById(slug)?.rawId : undefined;
+    // A new level-one copy must not retire the dormant entry and its answers.
+    if (suspended) {
+        const kept = entries.filter(f => f.grantedBy !== tag || f.featId === slug || f.featId === rawId);
+        return entries === feats && kept.length === feats.length ? character : { ...character, feats: kept };
+    }
     const wanted = slug ? [{ slug, rawIds: rawId ? [rawId] : [], level: 1, slotType: 'archetype' as const }] : [];
-    const next = ensureGrantedFeats(feats, ELDRITCH_TRICKSTER_GRANT, wanted, character);
+    const next = ensureGrantedFeats(entries, tag, wanted, character);
     return next === feats ? character : { ...character, feats: next };
 }
 

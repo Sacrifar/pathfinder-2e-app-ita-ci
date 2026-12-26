@@ -116,7 +116,7 @@ export const PERSISTENT_DAMAGE_SLUGS: readonly string[] = ['acid', 'bleed', 'col
 
 /** Words outside the table that a weapon's extra or custom damage can name (typed by hand, or saved by older versions of the extra damage select): slug → Italian word */
 export const OTHER_DAMAGE_TYPE_IT: Readonly<Record<string, string>> = {
-  positive: 'positivo', negative: 'negativo', good: 'buono', evil: 'malvagio', physical: 'fisico', holy: 'sacro', unholy: 'empio', nonlethal: 'non letale',
+  positive: 'positivo', negative: 'negativo', good: 'buono', evil: 'malvagio', physical: 'fisico', holy: 'sacro', unholy: 'sacrilego', nonlethal: 'non letale',
 };
 
 type TypedWord = [word: string, slug: string];

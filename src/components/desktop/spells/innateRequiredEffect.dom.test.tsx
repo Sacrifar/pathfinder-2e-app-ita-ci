@@ -29,9 +29,13 @@ afterEach(() => {
     localStorage.clear();
 });
 
-const withFeat = (featId: string, extra: Partial<Character> = {}): Character => recalculateCharacter({
+/** Il talento d'archetipo con la Dedizione che richiede */
+const withFeat = (featId: string, dedication: string, extra: Partial<Character> = {}): Character => recalculateCharacter({
     ...createEmptyCharacter(), id: 'pg-innati-stato', level: 12, ...extra,
-    feats: [{ featId, level: 8, source: 'class', slotType: 'class', choices: [] }],
+    feats: [
+        { featId: dedication, level: 2, source: 'class', slotType: 'class', choices: [] },
+        { featId, level: 8, source: 'class', slotType: 'class', choices: [] },
+    ],
 });
 
 function Harness({ start }: { start: Character }) {
@@ -52,7 +56,7 @@ const texts = (testId: string) => Array.from(container.querySelectorAll(`[data-t
 describe('innati che aspettano uno stato', () => {
     // Accursed Magic: «only while within your curse maelstrom state» (nessun effetto in libreria: spunta sulla riga)
     it('Accursed Magic: Lancia spento finché non spunti lo stato; la spunta vale per le tre righe', async () => {
-        await mount(withFeat('accursed-magic'));
+        await mount(withFeat('accursed-magic', 'curse-maelstrom-dedication'));
         expect(castButtons().map(b => b.disabled)).toEqual([true, true, true]);
         expect(texts('innate-state')[0]).toContain('solo nello stato di Vortice della Maledizione');
         await act(async () => { container.querySelector<HTMLInputElement>('[data-testid="innate-state"] input')!.click(); });
@@ -62,13 +66,13 @@ describe('innati che aspettano uno stato', () => {
     // Desperate Wish: «only while in sentinel form»: lo stato è l'effetto Trasformazione Stellare della libreria
     it('Desperate Wish: aspetta l’effetto della libreria, che esiste davvero', async () => {
         expect(getEffectById('JmAYeBSVvr5QMNis')?.name).toBe('Starlit Transformation');
-        await mount(withFeat('desperate-wish'));
+        await mount(withFeat('desperate-wish', 'starlit-sentinel-dedication'));
         expect(castButtons().map(b => b.disabled)).toEqual([true]);
         expect(texts('innate-needs-effect')[0]).toContain('attiva l’effetto «');
     });
 
     it('Desperate Wish con l’effetto attivo: si lancia', async () => {
-        await mount(withFeat('desperate-wish', { activeEffects: [{ id: 'x', effectId: 'JmAYeBSVvr5QMNis' }] }));
+        await mount(withFeat('desperate-wish', 'starlit-sentinel-dedication', { activeEffects: [{ id: 'x', effectId: 'JmAYeBSVvr5QMNis' }] }));
         expect(castButtons().map(b => b.disabled)).toEqual([false]);
         expect(texts('innate-needs-effect')).toEqual([]);
     });

@@ -23,12 +23,13 @@ import { ownsAuraFeat } from './championAuraAllies';
 import { endPreviousCompositionCards, keepsPreviousCompositions } from './compositionLimit';
 import { getAlteredWornArmor } from './armorAlterations';
 import { getArmorProficiencyRank } from './armorItemProficiency';
-import { isHeldShieldBroken } from './shieldStats';
+import { cannotRaiseHeldShield, isHeldShieldBroken } from './shieldStats';
 import { getShields } from '../data/pf2e-loader';
 import { getRaisedShieldAcBonus } from './sheetStats';
 import { hasParagonBenefit } from './thaumaturgeImplement';
 import { classViewOf, hasClassFeatureOf } from './classFeatureOf';
 import { getPreparedTacticByName } from './commanderTactics';
+import { getAutoHeightenRank } from './spellRanks';
 
 /**
  * aura = sempre attiva per regola (derivata dal possesso); composition = composizione del Bardo; spell = incantesimo con durata;
@@ -134,7 +135,7 @@ export interface AllyBuffEntry {
     rounds?: number;
     /**
      * Trucchetto di composizione di durata 1 round: con il talento Lingering Composition il concedente puo' offrirlo per 3 o 4 round
-     * (successo / successo critico della prova di Intrattenere, B466). Il tetto di rete e' `LINGERING_MAX_ROUNDS`; senza il talento resta `rounds`.
+     * (successo / successo critico della prova di Esibizione, B466). Il tetto di rete e' `LINGERING_MAX_ROUNDS`; senza il talento resta `rounds`.
      */
     lingers?: boolean;
     /** Grado minimo/massimo accettato per gli effetti scalabili */
@@ -194,7 +195,7 @@ export interface AllyBuffEntry {
      * Cacciatore: PAM di Fitta e dadi di Precisione). Mai per le voci di libreria: le loro regole di quel tipo restano ignorate.
      */
     extraRuleKeys?: boolean;
-    /** Condividi Cacciatore: la voce si puo' offrire solo se il vantaggio del cacciatore del concedente (anche quello di Vantaggio Multiplo) e' questo */
+    /** Condividi Cacciatore: la voce si puo' offrire solo se il vantaggio del cacciatore del concedente (anche quello di Molteplici Vantaggi) e' questo */
     requiresHuntersEdge?: 'flurry' | 'outwit' | 'precision' | 'vindication';
     /** Solo per le aure: privilegio di classe (nome inglese della classe, da livello 1): il concedente di quella classe genera l'offerta (alternativa a `grantedBy`; lotto C1c: stendardo del Comandante) */
     grantedByClass?: string;
@@ -227,7 +228,9 @@ export function maxOfferRoundsFor(character: Pick<Character, 'level'>, entry: Al
 
 /** Le condizioni del concedente oltre al possesso della fonte: il vantaggio del cacciatore (Condividi Cacciatore) e lo scudo in mano o alzato */
 export function meetsOfferRequirements(character: Character, entry: AllyBuffEntry): boolean {
-    if (entry.requiresShield && (!character.equippedShield || isHeldShieldBroken(character) || (entry.requiresShield === 'raised' && character.shieldState?.raised !== true))) return false;
+    // Lo scudo implemento rotto si alza ancora (Taumaturgo): le voci che lo chiedono alzato restano, con il bonus ridotto; per quelle che lo chiedono solo in mano rotto non vale
+    if (entry.requiresShield && (!character.equippedShield
+        || (entry.requiresShield === 'raised' ? character.shieldState?.raised !== true || cannotRaiseHeldShield(character) : isHeldShieldBroken(character)))) return false;
     const from = entry.ownedBy;
     if (from && 'tactic' in from && !getPreparedTacticByName(character, from.tactic)) return false;
     return entry.requiresHuntersEdge === undefined || getEffectiveEdgeType(character) === entry.requiresHuntersEdge;
@@ -238,9 +241,13 @@ function stillMeetsOfferRequirements(character: Character, entry: AllyBuffEntry)
     return meetsOfferRequirements(character, entry.shieldOnlyToOffer ? { ...entry, requiresShield: undefined } : entry);
 }
 
-/** Il bonus di circostanza che lo scudo alzato da' sulla scheda (stesso conto della CA: Mettersi al Riparo compreso), nei limiti della voce: e' il numero di «il bonus del tuo scudo» */
-function shieldBonusRank(character: Character, entry: AllyBuffEntry): number {
+/**
+ * Il bonus di circostanza che lo scudo alzato da' sulla scheda (stesso conto della CA: Andare in Copertura compreso), nei limiti della voce: e' il numero di «il bonus del tuo scudo».
+ * `null` = nessun bonus da dare (Brocchiere implemento rotto): niente da offrire.
+ */
+function shieldBonusRank(character: Character, entry: AllyBuffEntry): number | null {
     const raw = getRaisedShieldAcBonus(character, getShields().find(s => s.id === character.equippedShield));
+    if (raw < 1) return null;
     return Math.max(entry.minRank ?? 1, Math.min(entry.maxRank ?? raw, raw));
 }
 
@@ -349,6 +356,7 @@ export function getAllyOffers(character: Character): PublishedOffer[] {
             const thaumaturge = classViewOf(character, 'Thaumaturge');
             if (!thaumaturge || !hasParagonBenefit(thaumaturge, entry.grantedByParagon)) continue;
             const rank = featAuraRank(entry, character);
+            if (rank === null) continue;
             offers.push({ key: entry.key, kind: 'aura', ...(typeof rank === 'number' ? { rank } : {}) });
         } else if (entry.grantedByClass) {
             // Dual Class: the granting class may be the second one
@@ -398,7 +406,7 @@ const isValidRounds = (rounds: unknown): rounds is number => typeof rounds === '
  *   se quel massimo e' sotto `minRank` il concedente non puo' lanciare la voce: ritorna `undefined` (offerta da non pubblicare);
  * - voce `rankIsLevel` (effetti degli impulsi): il tetto e' il LIVELLO del concedente (non `ceil(livello / 2)`), `maxRank` fino a 20; senza grado richiesto vale il livello;
  * - voce con `minLevel`: sotto quel livello del concedente ritorna `undefined`;
- * - composizione scalabile (trucchetto che si potenzia da solo, es. Inno di Raccolta): il grado e' sempre `min(maxRank, ceil(livello / 2))`, quello richiesto e' ignorato;
+ * - composizione scalabile (trucchetto che si potenzia da solo, es. Inno di Raduno): il grado e' sempre `min(maxRank, ceil(livello / 2))`, quello richiesto e' ignorato;
  * - `rounds` solo per le voci con durata: intero positivo limitato alla durata del catalogo; se manca vale la durata del catalogo.
  * Round non validi (non interi o <= 0): con `strict` ritorna `undefined` (offerta da scartare), altrimenti si usa la durata del catalogo.
  */
@@ -414,11 +422,13 @@ export function normalizeManualAllyOffer(
     if (entry.minLevel !== undefined && character.level < entry.minLevel) return undefined;
     if (entry.rankFrom === 'shield-bonus') {
         // Imposto dallo scudo in mano: serve la scheda intera (chi offre la passa sempre)
-        out.rank = shieldBonusRank(character as Character, entry);
+        const rank = shieldBonusRank(character as Character, entry);
+        if (rank === null) return undefined;
+        out.rank = rank;
     } else if (entry.maxRank !== undefined) {
         const lowest = entry.minRank ?? 1;
         // rankIsLevel: il numero e' il livello del concedente (tetto = livello, fino a maxRank), non un grado d'incantesimo
-        const highest = Math.min(entry.maxRank, entry.rankIsLevel ? character.level : Math.ceil(character.level / 2));
+        const highest = Math.min(entry.maxRank, entry.rankIsLevel ? character.level : getAutoHeightenRank(character.level));
         if (highest < lowest) return undefined;
         if (entry.category === 'composition') out.rank = highest;
         else if (typeof offer.rank === 'number' && Number.isFinite(offer.rank)) out.rank = Math.max(lowest, Math.min(highest, Math.trunc(offer.rank)));

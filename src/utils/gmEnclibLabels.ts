@@ -1,3 +1,5 @@
+import { formatMessage } from './formatMessage';
+
 /** Etichette della libreria incontri del GM (F6 QF3): plurali corretti e pulsanti di importazione. Funzioni pure. */
 
 /** Forma di plurale per en e it: 1 -> `one`, ogni altro numero (anche 0) -> `other`. */
@@ -15,9 +17,7 @@ export function countLabel(
     count: number,
     vars: Record<string, string | number> = {},
 ): string {
-    let text = t(`${baseKey}.${pluralForm(count)}`).replace('{count}', String(count));
-    for (const [name, value] of Object.entries(vars)) text = text.replace(`{${name}}`, String(value));
-    return text;
+    return formatMessage(t(`${baseKey}.${pluralForm(count)}`), { ...vars, count });
 }
 
 /** Quali pulsanti mostrare nell'anteprima di importazione: «solo i nuovi» solo se ce ne sono, «sovrascrivi» solo se ci sono diversi. */

@@ -111,7 +111,7 @@ describe('getStrikeRows (print sheet)', () => {
         expect(row.damage).toBe('1d6 piercing');
     });
 
-    it('Italian sheet: Longsword is "Spada Lunga" and the flat Str damage modifier keeps its numbers', () => {
+    it('Italian sheet: Longsword is "Spada d\'Arme" and the flat Str damage modifier keeps its numbers', () => {
         // Fighter L6, Str 16: attack 6 + 4 + 3 = 13, MAP -5/-10; damage 1d8 + Str 3
         const sword = longsword();
         const fighter: Character = {
@@ -125,7 +125,7 @@ describe('getStrikeRows (print sheet)', () => {
         sword.nameIt = getContentNameIt('equipment', 'Longsword');
         try {
             const row = getStrikeRows(fighter, { language: 'it' }).find(r => r.id === sword.id)!;
-            expect(row.name).toBe('Spada Lunga');
+            expect(row.name).toBe('Spada d\'Arme');
             expect(row.attackWithMAP).toBe('+13/+8/+3');
             expect(row.damage).toBe('1d8+3 tagliente');
         } finally {

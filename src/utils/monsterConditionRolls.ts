@@ -5,7 +5,7 @@
  */
 import { getConditions } from '../data/pf2e-loader';
 import { getConditionNameIt } from '../data/translations';
-import { skills } from '../data/skills';
+import { FORMER_SKILL_NAMES_IT, skills } from '../data/skills';
 import type { AbilityName } from '../types';
 import type { RollLabelPart } from './rollLabel';
 import {
@@ -89,8 +89,9 @@ const fold = (text: string) => text.trim().toLowerCase().normalize('NFD').replac
 let skillAbilityByName: Map<string, AbilityName> | null = null;
 
 /**
- * Key ability of a skill of a stat block ("Acrobatics", "Acrobazia", "Stealth", "Furtività", "Arcana Lore", "Conoscenza Arcana").
- * Names come from the game data (`src/data/skills.ts`, English and Italian); a Lore is Intelligence. Unknown skills have none.
+ * Key ability of a skill of a stat block ("Acrobatics", "Acrobazia", "Stealth", "Furtività", "Arcana Lore", "Sapienza Arcana").
+ * Names come from the game data (`src/data/skills.ts`, English and Italian, also the Italian ones of older versions that a saved
+ * creature may hold); a Lore is Intelligence. Unknown skills have none.
  */
 export function monsterSkillAbility(name: string): AbilityName | undefined {
     if (!skillAbilityByName) {
@@ -99,9 +100,10 @@ export function monsterSkillAbility(name: string): AbilityName | undefined {
             if (skill.id === 'lore') continue;
             for (const label of [skill.id, skill.name, skill.nameIt]) skillAbilityByName.set(fold(label), skill.ability);
         }
+        for (const [label, id] of Object.entries(FORMER_SKILL_NAMES_IT)) skillAbilityByName.set(fold(label), skills.find(s => s.id === id)!.ability);
     }
     const key = fold(name);
-    if (/\blore$/.test(key) || /^conoscenza\b/.test(key)) return 'int';
+    if (/\blore$/.test(key) || /^(?:sapienza|conoscenza)\b/.test(key)) return 'int';
     return skillAbilityByName.get(key);
 }
 

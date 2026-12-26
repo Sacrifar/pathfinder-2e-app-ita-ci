@@ -1,5 +1,5 @@
 /**
- * Agile Hand (Spell Trickster, livello 4): «you take a -2 penalty to your Thievery check» per Scassinare una Serratura e Disabilitare un Dispositivo con la
+ * Agile Hand (Spell Trickster, livello 4): «you take a -2 penalty to your Thievery check» per Scassinare una Serratura e Disattivare un Congegno con la
  * Mano Telecinetica; «if you critically fail, the spell ends and you can't use this modification again for 24 hours».
  * La spunta sul tiro di Furto è la conferma del giocatore, qualunque sia la modifica scelta per Telekinetic Hand (Agile Hand sta anche nel selettore
  * «Normale / Modifica» dell'incantesimo, spellModifications.ts, per «una sola modifica alla volta»: spellModifications.test.ts). Mai nei totali sempre attivi.
@@ -14,8 +14,9 @@ import { recalculateCharacter } from './characterRecalculator';
 import { getOptionalRollModifiers, listOptionalRollModifiers, modifierAppliesToRoll } from './situationalEffects';
 
 const feat = (featId: string, level: number) => ({ featId, level, source: 'class', slotType: 'class' });
+/** Sempre con la Dedizione che Agile Hand richiede: senza, il talento non ha effetto */
 const build = (level: number, feats: Array<ReturnType<typeof feat>>): Character =>
-    recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Wizard')!, level, feats } as Character);
+    recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Wizard')!, level, feats: [feat('spell-trickster-dedication', 2), ...feats] } as Character);
 const agile = (c: Character, selector = 'skill-thievery') => getOptionalRollModifiers(c, selector).filter(m => m.source === 'Agile Hand');
 
 describe('Agile Hand: -2 al tiro di Furto come spunta sul tiro', () => {

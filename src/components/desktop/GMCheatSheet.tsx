@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -352,7 +353,7 @@ type RankSource = 'spell' | 'level';
 /** Numero intero scritto in un campo (anche negativo); vuoto o non valido = `undefined`. */
 const parseIntField = (text: string): number | undefined => (/^-?\d{1,3}$/.test(text.trim()) ? Number(text.trim()) : undefined);
 
-/** Grado di controbilanciamento da un campo: `undefined` se il campo non e' valido per la sorgente scelta. */
+/** Grado di contrasto da un campo: `undefined` se il campo non e' valido per la sorgente scelta. */
 function rankFromField(source: RankSource, text: string): number | undefined {
   const value = parseIntField(text);
   if (value === undefined) return undefined;
@@ -394,7 +395,7 @@ function RankField({ label, valueKey, source, onSource, value, onValue, summary,
   );
 }
 
-/** Calcolatore di controbilanciamento: grado, prova e CD in ingresso, esito e se il bersaglio e' controbilanciato in uscita. */
+/** Calcolatore di contrasto: grado, prova e CD in ingresso, esito e se il bersaglio e' contrastato in uscita. */
 export function CounteractCalculator() {
   const { t } = useLanguage();
   const dice = useDiceRoller();
@@ -869,7 +870,7 @@ export function GMCheatSheetContent({ query, onQueryChange }: { query: string; o
         </nav>
         <div className="gm-cheat-body" ref={bodyRef} onScroll={syncCurrent}>
           {sections.length === 0 && (
-            <p className="gm-cheat-none" role="status">{t('gmCheat.ui.noResults').replace('{query}', query.trim())}</p>
+            <p className="gm-cheat-none" role="status">{formatMessage(t('gmCheat.ui.noResults'), { query: query.trim() })}</p>
           )}
           {sections.map((s) => (
             <section key={s.id} className="gm-cheat-section" ref={(el) => { sectionRefs.current[s.id] = el; }} aria-labelledby={`gm-cheat-h-${s.id}`}>

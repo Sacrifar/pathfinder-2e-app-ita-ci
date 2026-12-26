@@ -166,7 +166,7 @@ export function applySpellcastingModifier(damage: string | null | undefined, mod
 /** "Rank 3" / "Cantrip" badge */
 export function localizeRankBadge(rank: number, language: string): string {
     if (language !== 'it') return rank === 0 ? 'Cantrip' : `Rank ${rank}`;
-    return rank === 0 ? 'Trucchetto' : `Rango ${rank}`;
+    return rank === 0 ? 'Trucchetto' : `Grado ${rank}`;
 }
 
 let featNamesByLower: Map<string, string> | null = null;
@@ -242,22 +242,23 @@ const FIXED_PREREQUISITES_IT: Record<string, string> = {
     'evil alignment': 'allineamento malvagio',
     'you have a familiar': 'Hai un famiglio.',
     'trained in at least one skill': "addestrato in almeno un'abilità",
-    'trained in at least one skill to decipher writing': "addestrato in almeno un'abilità per Decifrare scritture",
+    'trained in at least one skill to decipher writing': "addestrato in almeno un'abilità per Decifrare Scritti",
     'trained in nature, charisma +1': 'addestrato in Natura, Carisma +1',
     'trained in diplomacy as well as either arcana, nature occultism, or religion': 'addestrato in Diplomazia e in Arcano, Natura, Occultismo o Religione',
     'trained in arcana, nature, occultism, or religion': 'addestrato in Arcano, Natura, Occultismo o Religione',
     'trained in deception and at least one firearm': "addestrato in Inganno e in almeno un'arma da fuoco",
+    'at least one firearm': "addestrato in almeno un'arma da fuoco",
     'trained in at least one type of one-handed firearm': 'addestrato in almeno un tipo di arma da fuoco a una mano',
     'trained in at least one type of weapon in the bow or firearm groups': 'addestrato in almeno un tipo di arma dei gruppi archi o armi da fuoco',
     'expert in at least one weapon from the bow or crossbow weapon group': "esperto in almeno un'arma del gruppo archi o balestre",
     'expert with at least one type of firearm': 'esperto in almeno un tipo di arma da fuoco',
-    'at least one spell with the air, cold, earth, fire, plant, or water trait': 'almeno un incantesimo con il tratto aria, freddo, terra, fuoco, pianta o acqua',
+    'at least one spell with the air, cold, earth, fire, plant, or water trait': 'almeno un incantesimo con il tratto aria, freddo, terra, fuoco, vegetale o acqua',
     // Feybound (8.7.0)
-    'trained in either nature or fey lore': `addestrato in Natura o in Conoscenza (${loreSubtypeTranslations.Fey})`,
-    'trained in legal lore or religion': `addestrato in Conoscenza (${loreSubtypeTranslations.Legal}) o in Religione`,
+    'trained in either nature or fey lore': `addestrato in Natura o in Sapienza (${loreSubtypeTranslations.Fey})`,
+    'trained in legal lore or religion': `addestrato in Sapienza (${loreSubtypeTranslations.Legal}) o in Religione`,
     'expert in one of nature, stealth, or survival': 'esperto in una tra Natura, Furtività o Sopravvivenza',
-    "can't be an aberration, undead, or unholy": "non puoi essere un'aberrazione, un non morto o empio",
-    'can’t be an aberration, undead, or unholy': "non puoi essere un'aberrazione, un non morto o empio",
+    "can't be an aberration, undead, or unholy": "non puoi essere un'aberrazione, un non morto o sacrilego",
+    'can’t be an aberration, undead, or unholy': "non puoi essere un'aberrazione, un non morto o sacrilego",
     'trained in light or medium armor': 'addestrato nelle armature leggere o medie',
     'tiny size': 'taglia Minuscola',
     'ability to communicate with some type of animals (such as bats or arthropods)': 'capacità di comunicare con alcuni tipi di animali (come pipistrelli o artropodi)',
@@ -266,7 +267,7 @@ const FIXED_PREREQUISITES_IT: Record<string, string> = {
 
 /** Bard muses ("trickster muse"): same Italian names as classSpecializations */
 const MUSE_IT: Record<string, string> = {
-    enigma: 'Enigma', maestro: 'Maestro', polymath: 'Polimata', warrior: 'Guerriero', zoophonia: 'Zoofonia', trickster: 'Truffatore',
+    enigma: 'Enigmatica', maestro: 'Virtuosismo', polymath: 'Eclettismo', warrior: 'Combattente', zoophonia: 'Zoofonia', trickster: 'Truffatore',
 };
 
 let heritageNamesByLower: Map<string, string> | null = null;
@@ -309,14 +310,14 @@ function localizeHeritagePrerequisite(t: string): string | undefined {
             const key = [...heritageIndex().keys()].filter(k => k.startsWith(`${p.toLowerCase()} `));
             return key.length === 1 ? heritageIndex().get(key[0])! : cap1(p);
         });
-        return `qualsiasi retaggio tranne ${names.join(' o ')}`;
+        return `qualsiasi lignaggio tranne ${names.join(' o ')}`;
     }
     const m = /^(.+?) heritage$/i.exec(t);
     if (m) {
         const alone = ancestryIndex().get(m[1].trim().toLowerCase());
-        if (alone) return `retaggio di ${alone}`;
+        if (alone) return `lignaggio di ${alone}`;
         const names = heritageListIt(m[1]);
-        return names ? `retaggio ${names.join(' o ')}` : undefined;
+        return names ? `lignaggio ${names.join(' o ')}` : undefined;
     }
     // Fragment without the word "heritage" ("dryad or lampad" + "nymph heritage" as two list items): a list of lineage names of one ancestry
     if (/^[a-z'-]+(?:\s+or\s+[a-z'-]+)+$/i.test(t)) {
@@ -343,7 +344,7 @@ const PROFICIENCY_SUBJECT_IT: Record<string, string> = {
     perception: 'in Percezione',
 };
 
-const SPELL_TRADITION_IT: Record<string, string> = { arcane: 'arcani', divine: 'divini', occult: 'occulti', primal: 'primordiali' };
+const SPELL_TRADITION_IT: Record<string, string> = { arcane: 'arcani', divine: 'divini', occult: 'occulti', primal: 'primevi' };
 const SPELL_SCHOOL_IT: Record<string, string> = {
     abjuration: 'abiurazione', conjuration: 'evocazione', divination: 'divinazione', enchantment: 'ammaliamento',
     evocation: 'invocazione', illusion: 'illusione', necromancy: 'necromanzia', transmutation: 'trasmutazione',
@@ -358,7 +359,7 @@ function localizeCastingPrerequisite(t: string): string | undefined {
     if (body === 'spells') return `${base} incantesimi`;
     if (/^spells (?:from|using) spell slots$/.test(body)) return `${base} incantesimi con slot incantesimo`;
     const ranked = /^(\d+)(?:st|nd|rd|th)-rank or higher spells from spell slots$/.exec(body);
-    if (ranked) return `${base} incantesimi di rango ${ranked[1]} o superiore con slot incantesimo`;
+    if (ranked) return `${base} incantesimi di grado ${ranked[1]} o superiore con slot incantesimo`;
     const tradition = /^(arcane|divine|occult|primal) spells$/.exec(body);
     if (tradition) return `${base} incantesimi ${SPELL_TRADITION_IT[tradition[1]]}`;
     const school = /^at least one (\w+) spell$/.exec(body);
@@ -399,7 +400,7 @@ export function localizePrerequisite(text: string, language: string): string {
     const worshipper = /^worshipper of (.+?)\.?$/i.exec(t);
     if (worshipper) return /^a specific deity$/i.test(worshipper[1]) ? 'adoratore di una divinità specifica' : `adoratore di ${worshipper[1]}`;
     if (/^(?:expert|trained|master|legendary) in any lore skill$/i.test(t)) {
-        return `${PROFICIENCY_IT[t.split(' ')[0].toLowerCase()]} in una qualsiasi abilità di Conoscenza`;
+        return `${PROFICIENCY_IT[t.split(' ')[0].toLowerCase()]} in una qualsiasi abilità di Sapienza`;
     }
     const muse = /^(\w+) muse$/i.exec(t);
     if (muse && MUSE_IT[muse[1].toLowerCase()]) return `musa ${MUSE_IT[muse[1].toLowerCase()]}`;
@@ -419,7 +420,7 @@ export function localizePrerequisite(text: string, language: string): string {
     const deity = /^(?:your )?deity is (.+?)\.?$/i.exec(t);
     if (deity) return `La tua divinità è ${deity[1]}.`;
     // Class-archetype Dedications: the Rogue racket / Ranger hunter's edge they belong to
-    if (/^avenger$/i.test(t)) return 'Vendicatore (Ladro)';
+    if (/^avenger$/i.test(t)) return 'Vendicatore (Canaglia)';
     if (/^vindicator$/i.test(t)) return 'Giustiziere (Cacciatore)';
     if (/^esoterica methodology$/i.test(t)) return 'Metodologia Esoterica (Investigatore)';
     if (/^member of the Red Mantis assassins\.?$/i.test(t)) return 'Membro degli assassini della Mantide Rossa';
@@ -494,6 +495,12 @@ export function localizePrerequisite(text: string, language: string): string {
         });
         if (names.length > 0 && names.every(Boolean)) return `${PROFICIENCY_IT[prof[1].toLowerCase()]} in ${names.map(n => n!.toLowerCase()).join(joiner)}`;
     }
+    // «expert in Religion or Undead Lore»: a rank in a Lore is the skill of the sheet, never the class feature with the same name
+    // (split into alternatives, «Undead Lore» alone would read as the Necromancer's feature)
+    if (prof && /\bLore\b/i.test(prof[2])) {
+        const lores = localizePrerequisitePhrase(t);
+        if (lores) return lores;
+    }
     // «empiricism or interrogation methodology»: l'elenco di nomi di sottoclasse si traduce intero, prima della divisione in alternative
     const subclass = subclassPhrase(t);
     if (subclass) return subclass;
@@ -547,7 +554,7 @@ export function localizeUnmetPrerequisites(unmet: string[] | undefined, language
 
 /**
  * A prerequisite as an item of a list («…, controlla tu: a; b»): the Italian second-person sentence that `localizePrerequisite` writes as a
- * sentence of its own («Sei morto e sei tornato come fantasma.») loses the capital and the full stop. Proper names («Inno Coraggioso») and
+ * sentence of its own («Sei morto e sei tornato come fantasma.») loses the capital and the full stop. Proper names («Inno di Coraggio») and
  * a text left in English are unchanged (QA ondata 3 giro 3, Q21b).
  */
 export function localizePrerequisiteInList(text: string, language: string): string {
@@ -632,7 +639,7 @@ export function localizeSpellDuration(duration: string | null | undefined, langu
         'instantaneous': 'istantanea',
         'permanent': 'permanente',
         'sustained': 'mantenuto',
-        'until dismissed': 'finché non viene congedato',
+        'until dismissed': 'finché non viene interrotto',
         'until the end of your next turn': 'fino alla fine del tuo prossimo turno',
         'until the start of your next turn': "fino all'inizio del tuo prossimo turno",
         'a year and a day': 'un anno e un giorno',
@@ -674,7 +681,7 @@ const DURATION_PHRASES_IT: Array<[RegExp, string]> = [
     [/\bsee text\b/gi, 'vedi testo'],
 ];
 const DURATION_UNTIL_IT: Record<string, string> = {
-    dismissed: 'viene congedato', discharged: 'viene scaricato', expended: 'viene esaurito', fulfilled: 'viene adempiuto', used: 'viene usato',
+    dismissed: 'viene interrotto', discharged: 'viene scaricato', expended: 'viene esaurito', fulfilled: 'viene adempiuto', used: 'viene usato',
 };
 
 function localizeDurationPhrases(text: string): string {

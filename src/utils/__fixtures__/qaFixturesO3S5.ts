@@ -41,7 +41,7 @@ const ATTESO_RITO = {
     tempoDiLancio: '1 ora',
     voci: [
         'Primario: Occultismo (addestrato)',
-        'Secondario: Inganno, Intrattenere, Occultismo o Furto ×1',
+        'Secondario: Inganno, Esibizione, Occultismo o Furto ×1',
         'Costo: costumi, oggetti di scena e reagenti, più stoffa per un valore totale di 10 mo × il livello del bersaglio',
     ],
 };
@@ -55,7 +55,7 @@ const dettaglioRito = (spell: NonNullable<ReturnType<typeof spellOf>>) => ({
     durata: localizeSpellDuration(spell.duration, 'it'),
     tradizioni: spell.traditions,
 });
-const ATTESO_DETTAGLIO = { titolo: NOME_IT, distintivo: 'Rango 1', gittata: '3 m', area: null, durata: '1 giorno', tradizioni: [] as string[] };
+const ATTESO_DETTAGLIO = { titolo: NOME_IT, distintivo: 'Grado 1', gittata: '3 m', area: null, durata: '1 giorno', tradizioni: [] as string[] };
 
 export const QA_SPECS_O3S5: QaSpec[] = [
     {
@@ -80,7 +80,7 @@ export const QA_SPECS_O3S5: QaSpec[] = [
     },
     {
         file: 'O3S5-mago-un-rito-L5', no: 601, name: 'QA3 Mago con un rito L5', cls: 'Wizard', level: 5, classKey: 'int',
-        note: 'FA2: Incantesimi > Rituali con un rito gia\' imparato (rango, tempo di lancio, Primario / Secondario / Costo, ✕ «Rimuovi rito»)',
+        note: 'FA2: Incantesimi > Rituali con un rito gia\' imparato (grado, tempo di lancio, Primario / Secondario / Costo, ✕ «Rimuovi rito»)',
         patch: c => ({ spellcasting: addBrowserSpellTo(c, spellOf(qaSpellId(RITO))!, CTX_RITI).spellcasting }),
         check: (c: Character) => {
             const spell = spellOf(qaSpellId(RITO))!;
@@ -148,7 +148,7 @@ export const QA_SPECS_O3S5: QaSpec[] = [
     },
     {
         file: 'O3S5-guerriero-background-L1', no: 604, name: 'QA3 Esploratore delle Terre desolate L1', cls: 'Fighter', level: 1, background: 'Badlands Scout',
-        note: '3E5: Sfoglia > Background; il background «Esploratore delle Terre desolate» e i nomi italiani approvati nella 3E (Via Sussurrante, Distese del Mana, tempo parziale)',
+        note: '3E5: Sfoglia > Background; il background «Esploratore delle Terre desolate» e i nomi italiani approvati nella 3E (Via Sussurrante, Distese del Mana, Guardia del Porto)',
         check: (c: Character) => {
             // La scheda ha davvero quel background (il costruttore lo controlla anche per nome)
             expect(backgrounds.find(b => b.id === c.backgroundId)?.name).toBe('Badlands Scout');
@@ -158,14 +158,14 @@ export const QA_SPECS_O3S5: QaSpec[] = [
             // Quello che la pagina Sfoglia > Background scrive: nome italiano, nome originale sotto, prima abilita' addestrata, descrizione italiana
             const riga = (name: string) => ({ nome: bg(name).nameIt, originale: bg(name).name, abilita: bg(name).trainedSkills[0] });
             expect(riga('Badlands Scout')).toEqual({ nome: 'Esploratore delle Terre desolate', originale: 'Badlands Scout', abilita: 'survival' });
-            expect(riga('Harbor Guard Moonlighter')).toEqual({ nome: 'Guardia Portuale a tempo parziale', originale: 'Harbor Guard Moonlighter', abilita: 'athletics' });
+            expect(riga('Harbor Guard Moonlighter')).toEqual({ nome: 'Guardia del Porto con Secondo Lavoro', originale: 'Harbor Guard Moonlighter', abilita: 'athletics' });
             expect(riga('Whispering Way Scion')).toEqual({ nome: 'Rampollo della Via Sussurrante', originale: 'Whispering Way Scion', abilita: 'religion' });
             expect(riga('Mana Wastes Refugee')).toEqual({ nome: 'Profugo delle Distese del Mana', originale: 'Mana Wastes Refugee', abilita: 'arcana' });
             expect(riga('Gold Falls Regular')).toEqual({ nome: 'Frequentatore di Gold Falls', originale: 'Gold Falls Regular', abilita: 'performance' });
-            // Il tag della Conoscenza nel dettaglio (BrowsePage: getLoreNameIt(trainedLore))
-            expect([bg('Badlands Scout').trainedLore, getLoreNameIt(bg('Badlands Scout').trainedLore)]).toEqual(['Badlands Lore', 'Conoscenza (Terre desolate)']);
-            expect([bg('Whispering Way Scion').trainedLore, getLoreNameIt(bg('Whispering Way Scion').trainedLore)]).toEqual(['Undead Lore', 'Conoscenza (Non Morti)']);
-            expect(plain(bg('Badlands Scout').descriptionIt)).toContain('Sei addestrato nell\'abilità Sopravvivenza e nella Conoscenza (Terre desolate).');
+            // Il tag della Sapienza nel dettaglio (BrowsePage: getLoreNameIt(trainedLore))
+            expect([bg('Badlands Scout').trainedLore, getLoreNameIt(bg('Badlands Scout').trainedLore)]).toEqual(['Badlands Lore', 'Sapienza (Terre desolate)']);
+            expect([bg('Whispering Way Scion').trainedLore, getLoreNameIt(bg('Whispering Way Scion').trainedLore)]).toEqual(['Undead Lore', 'Sapienza (Non Morti)']);
+            expect(plain(bg('Badlands Scout').descriptionIt)).toContain('Sei addestrato nell\'abilità Sopravvivenza e nella Sapienza (Terre desolate).');
             expect(plain(bg('Whispering Way Scion').descriptionIt)).toContain('Prerequisito Regione - Occhio del Terrore');
             expect(plain(bg('Whispering Way Scion').descriptionIt)).toContain('nota come Via Sussurrante');
             expect(plain(bg('Circuit Judge').descriptionIt)).toContain('nelle Distese del Mana');

@@ -3,8 +3,9 @@
  * Loads and transforms data from src/data/pf2e FoundryVTT-style JSON files
  */
 
-import { getCustomPackRevision } from '../utils/customPack';
-import { registerFeatSlugResolver } from '../utils/featSlotUsage';
+import { getCustomClasses, getCustomPackRevision } from '../utils/customPack';
+import { registerFeatSlugResolver, type FeatRef } from '../utils/featSlotUsage';
+import { getRequiredDedications, indexDedications, registerDedicationCatalog } from '../utils/dedicationRequirements';
 import { isRepeatableFeat } from '../utils/repeatableFeat';
 import { getCustomGearRevision } from '../utils/customGear';
 import { getCustomLoadedWeapons, getCustomLoadedArmors, getCustomLoadedShields } from './customGearLoaded';
@@ -12,7 +13,7 @@ import { getCustomLoadedFeats, getCustomLoadedHeritages, getCustomLoadedBackgrou
 import { getCustomLoadedSpells } from './customSpellsLoaded';
 import { getCustomLoadedAncestries } from './customAncestryLoaded';
 import { getCustomLoadedClasses } from './customClassLoaded';
-import { fixKnownTypos, fixKnownFeatDescription, fixKnownRuleTypos, fixKnownFeatPrerequisites, fixKnownFeatRules, fixKnownGearRuleTypes, fixKnownGearCarry, fixKnownWeaponRules, fixKnownHeritageRuleTypes, fixKnownBackgroundRules, fixKnownAncestryFeatureRules, withGearRulesOnlyInText } from './errataSystem';
+import { fixKnownTypos, fixKnownFeatActionType, fixKnownFeatDescription, fixKnownRuleTypos, fixKnownFeatPrerequisites, fixKnownFeatRules, fixKnownGearRuleTypes, fixKnownGearRuleSelectors, fixKnownGearCarry, fixKnownGearPrice, fixKnownGearBulk, fixKnownBackpack, fixKnownShieldStats, fixKnownWeaponRules, fixKnownHeritageRuleTypes, fixKnownBackgroundRules, fixKnownAncestryFeatureRules, withGearRulesOnlyInText } from './errataSystem';
 import { withSupplementRules, withSupplementPrerequisites } from './featSupplementRules';
 import { agreeItalianArticleBeforeTemplate, checkDcWords, cleanAndParseDescription, cleanInlineCommands, dropRepeatedLeadingWord, dropSaidPersistentType, englishHealing,followsEnglishSaveLabel, isSaveCheckType, labelEnglishActionLinks, labelEnglishFlatChecks,italianPersistentDamage, italianSaveWordsAfter, ITALIAN_SAVE_HEAD, ITALIAN_TRANSLATIONS, normalizeFlatCheckHead, tightenAfterAnnotation, parseCheckAnnotation, parseDamageAnnotation, parseUUIDAnnotation, repeatedCheckNameLength, uuidItemName, journalPageLinkText, resolveJournalPageLinks, replaceFoundryAnnotation, separateAdjacentChecks, dropEffectOnlyParagraphs } from '../utils/pf2eAnnotationParser';
 import { resolveEmbeds } from '../utils/embedResolver';
@@ -20,8 +21,8 @@ import { stripFoundryUiNotes } from '../utils/foundryUiNotes';
 import { getContentNameIt, getContentDescriptionIt } from './translations';
 import { matchesRemasterAlias } from './remasterAliases';
 import type { ContentCategory } from './i18n';
-import type { Buff } from '../types/character';
-import { getGameData } from './gameDataStore';
+import type { Buff, EquippedItem } from '../types/character';
+import { getGameData, isGameDataReady } from './gameDataStore';
 import { SPELL_PERSISTENT_FROM_TEXT, SPELL_PERSISTENT_MARK, SPELLS_PERSISTENT_ONLY, getConditionalPersistentEntries, type PersistentTrigger } from './spellPersistentFromText';
 import { formatDistance } from '../utils/formatDistance';
 import { descriptionRollsOnlyHealing } from '../utils/spellTextHealing';
@@ -262,7 +263,7 @@ interface RawBackgroundSystem {
 
 interface RawGearSystem {
     baseItem: string | null;
-    bulk: { value: number; capacity?: number; ignored?: number };
+    bulk: { value: number; capacity?: number; ignored?: number; heldOrStowed?: number };
     category?: string;
     /** Wands with a fixed spell: the slim step keeps only name and rank (lotto I3) */
     spell?: { name: string; rank: number };
@@ -378,6 +379,10 @@ export interface LoadedWeapon extends LocalizedContentFields {
     apex?: AbilityName;
     /** Set by the Inventor weapon innovation (utils/inventorWeapon.ts) */
     innovation?: boolean;
+    /** `damage` already carries the one increase a weapon's damage die can get (weaponDie.ts). Set only on the Strike's copy */
+    dieIncreased?: boolean;
+    /** The die of the two-hand trait was counted from the increased one (Dynamic Weighting): in two hands too the increase is already in it */
+    twoHandDieIncreased?: boolean;
     /** Special materials the Inventor weapon innovation gains (Manifold Alloy: cold-iron, silver) */
     innovationMaterials?: string[];
     /** Materials added by class features (Monk Metal/Adamantine Strikes); derived on the sheet, not stored in the data */
@@ -761,6 +766,8 @@ export interface LoadedGear extends LocalizedContentFields {
     bulk: number;
     /** Projectiles per listed Bulk (Player Core / Guns & Gears ammunition tables). Magazines are individual units. */
     bulkPer?: number;
+    /** Bulk when carried or stowed instead of worn. Zero is a valid value. */
+    heldOrStowed?: number;
     traits: string[];
     /** Foundry classification tags (e.g. alchemical-food), separate from game traits. */
     otherTags?: string[];
@@ -770,10 +777,12 @@ export interface LoadedGear extends LocalizedContentFields {
     description: string;
     rawDescription?: string;
     category: 'equipment' | 'consumable' | 'treasure' | 'backpack' | 'kit';
+    /** Pieces per listed Price. Inventory quantities always count individual pieces. */
     qty?: number;
-    isContainer?: boolean;  // Whether this item can hold other items (stowing=true in JSON)
+    isContainer?: boolean;  // Whether this item can hold other items
     capacity?: number;      // Bulk capacity of this container
     bulkReduction?: number; // Amount of bulk ignored for items inside (e.g., 2 for backpack)
+    sharesBackpackLimit?: boolean;
     rules?: any[];          // FlatModifier and other rules that provide bonuses
     apex?: AbilityName;     // Apex items that boost ability scores (e.g., Belt of Giant Strength)
     acBonus?: number;       // Direct AC bonus (e.g., Armored Cloak)
@@ -1063,10 +1072,8 @@ function transformFeat(raw: RawPF2eItem): LoadedFeat | null {
     const sys = raw.system as unknown as RawFeatSystem;
 
     // Determine action type
-    let actionType: LoadedFeat['actionType'] = 'passive';
-    if (sys.actionType?.value === 'action') actionType = 'action';
-    else if (sys.actionType?.value === 'reaction') actionType = 'reaction';
-    else if (sys.actionType?.value === 'free') actionType = 'free';
+    const type = fixKnownFeatActionType(raw._id, sys.actionType?.value);
+    const actionType = type === 'action' || type === 'reaction' || type === 'free' ? type : 'passive';
 
     // Get action cost for action types
     let actionCost: number | null = null;
@@ -1304,14 +1311,16 @@ function transformShield(raw: RawPF2eItem): LoadedShield | null {
     const sys = raw.system as unknown as RawShieldSystem;
     const price = sys.price?.value || {};
     const priceGp = (price.gp || 0) + (price.sp || 0) / 10 + (price.cp || 0) / 100;
+    const inText = fixKnownShieldStats(raw._id);
+    const reinforcing = inText?.reinforcingRune ?? sys.runes?.reinforcing;
 
     return {
         id: raw._id,
         name: raw.name,
         acBonus: sys.acBonus || 0,
-        hardness: sys.hardness || 0,
-        hp: sys.hp?.value || 0,
-        maxHp: sys.hp?.max || 0,
+        hardness: inText?.hardness ?? (sys.hardness || 0),
+        hp: inText?.hp ?? (sys.hp?.value || 0),
+        maxHp: inText?.hp ?? (sys.hp?.max || 0),
         speedPenalty: sys.speedPenalty || 0,
         bulk: sys.bulk?.value || 0,
         priceGp,
@@ -1323,8 +1332,8 @@ function transformShield(raw: RawPF2eItem): LoadedShield | null {
         rawDescription: sys.description?.value || '',
         rules: itemRulesOf(sys),
         ...(sys.baseItem ? { baseItem: sys.baseItem } : {}),
-        ...(sys.runes?.reinforcing && sys.runes.reinforcing >= 1 && sys.runes.reinforcing <= 6
-            ? { baseRunes: { reinforcingRune: sys.runes.reinforcing as 1 | 2 | 3 | 4 | 5 | 6 } }
+        ...(reinforcing && reinforcing >= 1 && reinforcing <= 6
+            ? { baseRunes: { reinforcingRune: reinforcing as 1 | 2 | 3 | 4 | 5 | 6 } }
             : {}),
     };
 }
@@ -1755,7 +1764,7 @@ function cleanCheckReferences(text: string, italian = false): string {
         // Skill / Perception / flat / lore checks are not saves: "Athletics DC 20", never "Athletics save"
         if (!isSaveCheckType(saveType)) {
             const shown = parseCheckAnnotation(content, italian ? 'it' : 'en', before);
-            // "una prova di @Check[performance|dc:10] di Intrattenere": the skill is not named twice
+            // "una prova di @Check[performance|dc:10] di Esibizione": the skill is not named twice
             const repeated = italian ? repeatedCheckNameLength(content, after) : 0;
             // "Diplomazia @Check[diplomacy|dc:@self.level]." leaves nothing: no space before the full stop either
             const trimBefore = !shown && /^[\s.,;:)!?]/.test(after.slice(repeated));
@@ -1964,24 +1973,22 @@ function transformGear(raw: RawPF2eItem): LoadedGear | null {
     else if (raw.type === 'backpack') category = 'backpack';
     else if (raw.type === 'kit') category = 'kit';
 
-    // Determine if this is a container (backpack type with stowing=true)
-    const isContainer = raw.type === 'backpack' && sys.stowing === true;
+    // Foundry also gives the Sack, Misdirecting Haversack and Pathfinder's Pouch
+    // a general storage capacity even though they don't set the stowing flag.
     const capacity = sys.bulk?.capacity;
+    const isContainer = raw.type === 'backpack' && (sys.stowing === true || (capacity ?? 0) > 0);
     const bulkReduction = sys.bulk?.ignored;
 
     // PC / G&G / Treasure Vault list L per ten for these projectiles;
     // their upstream JSON incorrectly says negligible Bulk.
     const correctedLightBundle = raw.type === 'ammo' && ['blowgun-darts', 'backpack-ballista-bolts', 'wooden-taws'].includes(sys.baseItem ?? '');
-    // Guns & Gears lists ordinary firearm rounds in bundles of ten, or five for
-    // the heavier rounds. Do not use quantity/price.per for magazines: each is L.
-    const bulkPer = raw.type === 'ammo'
-        ? sys.baseItem?.startsWith('rounds-')
-            ? sys.price?.per ?? 10
-            : ['arrows', 'bolts', 'sling-bullets', 'blowgun-darts', 'cutlery', 'backpack-ballista-bolts', 'backpack-catapult-stones', 'wooden-taws'].includes(sys.baseItem ?? '') && sys.price?.per === 10 ? 10 : undefined
-        : undefined;
+    // The price can specify a bundle even when quantity is one (Candle, Spray Pellets).
+    // Gear Bulk is per piece (PC p.287). Ammunition tables list Bulk per bundle.
+    const qty = Math.max(1, sys.price?.per ?? sys.quantity ?? 1);
+    const bulkPer = qty > 1 && (raw.type === 'ammo' || raw.name === 'Spray Pellets') ? qty : undefined;
 
     // Parse rules array (if present)
-    const rules = withGearRulesOnlyInText(raw.name, sys.rules ? fixKnownGearCarry(raw.name, fixKnownGearRuleTypes(raw.name, fixKnownRuleTypos([...sys.rules]))) : undefined);
+    const rules = withGearRulesOnlyInText(raw.name, sys.rules ? fixKnownGearCarry(raw.name, fixKnownGearRuleSelectors(raw.name, fixKnownGearRuleTypes(raw.name, fixKnownRuleTypos([...sys.rules])))) : undefined);
 
     // Parse apex attribute (for items like Belt of Giant Strength)
     const apex = sys.apex?.attribute as AbilityName | undefined;
@@ -2005,8 +2012,9 @@ function transformGear(raw: RawPF2eItem): LoadedGear | null {
         id: raw._id,
         name: raw.name,
         level: sys.level?.value || 0,
-        priceGp,
-        bulk: correctedLightBundle ? 0.1 : sys.bulk?.value ?? 0,
+        priceGp: fixKnownGearPrice(raw.name, priceGp),
+        bulk: fixKnownGearBulk(raw.name, correctedLightBundle ? 0.1 : sys.bulk?.value ?? 0),
+        ...(sys.bulk?.heldOrStowed !== undefined ? { heldOrStowed: sys.bulk.heldOrStowed } : {}),
         ...(bulkPer ? { bulkPer } : {}),
         traits,
         otherTags: sys.traits?.otherTags || [],
@@ -2016,10 +2024,11 @@ function transformGear(raw: RawPF2eItem): LoadedGear | null {
         set description(v: string) { setOwn(this, 'description', v); },
         rawDescription: sys.description?.value || '',
         category,
-        qty: sys.quantity ?? sys.uses?.value ?? 1,
+        qty,
         isContainer,
         capacity,
         bulkReduction,
+        ...fixKnownBackpack(raw.name),
         rules,
         apex,
         acBonus,
@@ -2036,6 +2045,7 @@ let cachedWeapons: LoadedWeapon[] | null = null;
 let cachedActions: LoadedAction[] | null = null;
 let cachedSpells: LoadedSpell[] | null = null;
 let cachedFeats: LoadedFeat[] | null = null;
+let cachedFeatModules: unknown;
 let cachedConditions: LoadedCondition[] | null = null;
 let cachedArmor: LoadedArmor[] | null = null;
 let cachedShields: LoadedShield[] | null = null;
@@ -2044,6 +2054,7 @@ let cachedHeritages: LoadedHeritage[] | null = null;
 let cachedClasses: LoadedClass[] | null = null;
 let cachedBackgrounds: LoadedBackground[] | null = null;
 let cachedGear: LoadedGear[] | null = null;
+let gearById: Map<string, LoadedGear> | undefined;
 
 // ============ Public API ============
 
@@ -2245,7 +2256,7 @@ export function getFeats(): LoadedFeat[] {
 
 function getBaseFeats(): LoadedFeat[] {
     const featModules = getGameData('getFeats').feats;
-    if (cachedFeats) return cachedFeats;
+    if (cachedFeats && cachedFeatModules === featModules) return cachedFeats;
 
     const feats: LoadedFeat[] = [];
 
@@ -2270,6 +2281,9 @@ function getBaseFeats(): LoadedFeat[] {
         return a.name.localeCompare(b.name);
     });
 
+    indexDedications(feats);
+    cachedFeatModules = featModules;
+    mergedFeats = null;
     cachedFeats = feats;
     return feats;
 }
@@ -2295,14 +2309,21 @@ export function getFeatById(id: string | undefined | null): LoadedFeat | undefin
 
 // featSlotUsage (read by customPack, which this module imports) cannot import the loader without an import cycle: it gets the lookup here.
 // `repeatable` reads the whole description: remembered per feat, as getEffectiveFeats asks at every call
-const featRefs = new WeakMap<LoadedFeat, { id: string; repeatable: boolean; prerequisites: string[]; level: number }>();
+const featRefs = new WeakMap<LoadedFeat, FeatRef>();
+registerDedicationCatalog(() => isGameDataReady() ? getFeats() : undefined, () => getCustomClasses().map(c => c.name), id => {
+    const custom = getCustomClasses().find(c => c.id === id);
+    const name = custom?.name ?? getClassById(id)?.name;
+    return name ? [name.toLowerCase(), ...(custom?.additionalFeatTraits ?? [])] : [];
+});
 registerFeatSlugResolver(id => {
     const feat = getFeatById(id);
     if (!feat) return undefined;
     let ref = featRefs.get(feat);
-    if (!ref) featRefs.set(feat, ref = { id: feat.id, repeatable: isRepeatableFeat(feat), prerequisites: feat.prerequisites, level: feat.level });
+    if (!ref) featRefs.set(feat, ref = { id: feat.id, repeatable: isRepeatableFeat(feat), prerequisites: feat.prerequisites,
+        requiredDedications: getRequiredDedications(feat),
+        level: feat.level, name: feat.name, traits: feat.traits, ids: feat.rawId ? [feat.id, feat.rawId] : [feat.id] });
     return ref;
-});
+}, getFeats);
 
 export function getFeatsByCategory(category: LoadedFeat['category']): LoadedFeat[] {
     return getFeats().filter(f => f.category === category);
@@ -2489,7 +2510,34 @@ export function getGear(): LoadedGear[] {
     gear.sort((a, b) => a.name.localeCompare(b.name));
 
     cachedGear = gear;
+    gearById = new Map(gear.map(g => [g.id, g]));
     return gear;
+}
+
+export function getGearById(id: string): LoadedGear | undefined {
+    getGear();
+    return gearById?.get(id);
+}
+
+/** Only an unrecognized old entry may rely on a name. A custom item's checkbox is authoritative. */
+export function isInventoryContainer(item: EquippedItem): boolean {
+    if (item.custom) return !!item.isContainer;
+    const ready = isGameDataReady();
+    const gear = ready ? getGearById(item.id) : undefined;
+    if (gear) return !!gear.isContainer;
+    if (!item.isContainer && !/backpack|pouch|bag of/i.test(item.name)) return false;
+    return !ready || !(getWeapons().some(w => w.id === item.id)
+        || getArmor().some(a => a.id === item.id) || getShields().some(s => s.id === item.id));
+}
+
+/** Restore catalog storage before splitting copies, without altering unknown or homebrew gear. */
+export function withCatalogStorage(item: EquippedItem): EquippedItem {
+    if (item.custom || !isGameDataReady()) return item;
+    const gear = getGearById(item.id);
+    if (gear?.isContainer) return { ...item, isContainer: true, capacity: gear.capacity };
+    if (!item.isContainer || isInventoryContainer(item)) return item;
+    const { isContainer: _flag, capacity: _capacity, bulkReduction: _reduction, ...rest } = item;
+    return rest;
 }
 
 export function getGearByCategory(category: LoadedGear['category']): LoadedGear[] {
@@ -2811,7 +2859,7 @@ export function getFamiliarAbilities(): FamiliarAbility[] {
         {
             id: 'fam_darkvision',
             name: 'Darkvision',
-            nameIt: 'Visione Oscura',
+            nameIt: 'Scurovisione',
             description: 'Your familiar can see in darkness as if it were bright light.',
             descriptionIt: 'Il tuo famiglio può vedere al buio come se fosse luce brillante.',
             type: 'passive',
@@ -2849,7 +2897,7 @@ export function getFamiliarAbilities(): FamiliarAbility[] {
             name: 'Effortless Training',
             nameIt: 'Addestramento Senza Sforzo',
             description: 'Your familiar can use a single action to Command an Animal.',
-            descriptionIt: 'Il tuo famiglio può usare un\'azione singola per Comandare un Animale.',
+            descriptionIt: 'Il tuo famiglio può usare un\'azione singola per Comandare Animali.',
             type: 'passive',
             source: 'Player Core',
         },
@@ -2894,7 +2942,7 @@ export function getFamiliarAbilities(): FamiliarAbility[] {
             name: 'Mobility',
             nameIt: 'Mobilità',
             description: 'Your familiar gains a +10-foot status bonus to all its Speeds.',
-            descriptionIt: 'Il tuo famiglio guadagna un bonus di stato di +3 m a tutte le sue Velocità.',
+            descriptionIt: 'Il tuo famiglio guadagna un bonus di status di +3 m a tutte le sue Velocità.',
             type: 'passive',
             source: 'Player Core',
         },

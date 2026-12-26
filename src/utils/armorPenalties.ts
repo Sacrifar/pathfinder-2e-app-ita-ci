@@ -67,6 +67,7 @@ export interface ArmorPenaltyResult {
     strengthMet: boolean;
     checkPenalty: number;            // applied penalty, <= 0
     speedPenalty: number;            // applied penalty in feet, <= 0
+    hinderingPenalty?: number;       // separate from the reducible Speed penalty (Treasure Vault p. 8)
     baseCheckPenalty: number;
     baseSpeedPenalty: number;
     /** Armor has the noisy trait: its (base) check penalty applies to Stealth even when the Strength requirement is met */
@@ -104,6 +105,7 @@ export function getArmorPenalties(
         strengthMet,
         checkPenalty,
         speedPenalty,
+        ...(traits.includes('hindering') ? { hinderingPenalty: -5 } : {}),
         baseCheckPenalty: baseCheck,
         baseSpeedPenalty: baseSpeed,
         noisy: traits.includes('noisy'),

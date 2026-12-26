@@ -77,11 +77,11 @@ describe('BattleFormTab: Sacred Form, armamento o arma preferita', () => {
         await choose('longsword');
         expect(current.sacredFormWeapon).toBe('longsword');
         const name = strikeEl('sacred-armament')!.querySelector('.battle-form-row-name')!.textContent!;
-        expect(name.toLowerCase()).toContain('spada lunga');
+        expect(name.toLowerCase()).toContain('spada d\'arme');
         expect(damageButton('sacred-armament').textContent).toContain('3d8+8+1d6');
         await act(async () => { damageButton('sacred-armament').click(); });
         expect(rollDice.mock.calls[0][0]).toBe('3d8+8+1d6');
-        expect(rollDice.mock.calls[0][1].toLowerCase()).toContain('spada lunga');
+        expect(rollDice.mock.calls[0][1].toLowerCase()).toContain('spada d\'arme');
         await choose('');
         expect(current.sacredFormWeapon).toBeUndefined();
         expect(damageButton('sacred-armament').textContent).toContain('3d6+8+1d6');

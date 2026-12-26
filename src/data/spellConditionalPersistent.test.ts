@@ -175,7 +175,7 @@ describe('B250 gruppo 2: solo danno persistente, senza danno iniziale', () => {
     it('Spray of Salt: fallimento e fallimento critico (4d4, +2d4 per rango), nota senza «raddoppia»', () => {
         expect(rolls('Spray of Salt', 2)).toEqual(['failure:2d4 persistent spirit', 'criticalFailure:4d4 persistent spirit']);
         expect(rolls('Spray of Salt', 3)).toEqual(['failure:3d4 persistent spirit', 'criticalFailure:6d4 persistent spirit']);
-        expect(getSpellPersistentRolls(spell('Spray of Salt'), 2)[0].note?.it).toBe('solo se il bersaglio è melma, empio o acqua');
+        expect(getSpellPersistentRolls(spell('Spray of Salt'), 2)[0].note?.it).toBe('solo se il bersaglio è melma, sacrilego o acqua');
     });
     it('tag misti con persistentOnly: il danno normale della descrizione resta il tiro base, il persistente è a parte', () => {
         for (const name of ['Incarnate Wild Rose', 'Implement of Destruction', 'Weaponize Secret']) {

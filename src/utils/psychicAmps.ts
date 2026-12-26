@@ -8,12 +8,14 @@
  */
 
 import type { Character, Buff, RestrictedSlot } from '../types/character';
+import { addBuffToCharacter } from './customBuff';
 import { getSpells, getFeats } from '../data';
 import { getClassNameById } from '../data/classSpecializations';
 import { getPsychicConsciousMind, getPsiCantrips } from './psychicConsciousMind';
 import { getEffectiveFeats } from './featSlotUsage';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { isPsycheUnleashed } from './psychicUnleashPsyche';
+import { getAutoHeightenRank } from './spellRanks';
 import {
     ALTERNATE_AMPS, getAlternateAmp, getStandardAmp,
     type AlternateAmp, type AlternateAmpId, type AmpNumeric, type StandardAmp,
@@ -29,7 +31,7 @@ export function isPsychic(character: Character): boolean {
 
 /** Rank of a psi cantrip (automatic heightening: half the level rounded up). */
 export function getPsiCantripRank(character: Character): number {
-    return Math.max(1, Math.ceil((character.level || 1) / 2));
+    return getAutoHeightenRank(character.level);
 }
 
 let nameToSpell: Map<string, ReturnType<typeof getSpells>[number]> | null = null;
@@ -83,7 +85,7 @@ export function getPsiCantripSpellIds(character: Character): string[] {
 export function getConsciousMindGrantedSpells(character: Character): Array<{ spellId: string; rank: number; name: string }> {
     const mind = isPsychic(character) ? getPsychicConsciousMind(character) : null;
     if (!mind) return [];
-    const maxRank = Math.max(1, Math.ceil((character.level || 1) / 2));
+    const maxRank = getAutoHeightenRank(character.level);
     const out: Array<{ spellId: string; rank: number; name: string }> = [];
     Object.values(mind.grantedSpells).forEach((name, i) => {
         const rank = i + 1;
@@ -259,8 +261,7 @@ export function getActiveAmpSelfBuffs(character: Character): Buff[] {
 export function applyActiveAmpToSelf(character: Character): Character {
     const buffs = getActiveAmpSelfBuffs(character);
     if (buffs.length === 0) return character;
-    const ids = new Set(buffs.map(b => b.id));
-    return { ...character, buffs: [...(character.buffs || []).filter(b => !ids.has(b.id)), ...buffs] };
+    return buffs.reduce(addBuffToCharacter, character);
 }
 
 export function hasAmpSelfBuffsOnSheet(character: Character): boolean {

@@ -12,10 +12,10 @@ describe('testi completi delle rune', () => {
             /Critical Failure The giant is Enfeebled 4 for the next minute and takes 4d10 mental damage\./,
         ]) expect(description).toMatch(degree);
         for (const degree of [
-            'Successo critico: Infiacchito 1 fino alla fine del tuo turno successivo.',
-            'Successo: Infiacchito 2 fino alla fine del tuo turno successivo e 1d10 danni mentali.',
-            'Fallimento: Infiacchito 2 per 1 minuto e 2d10 danni mentali.',
-            'Fallimento critico: Infiacchito 4 per 1 minuto e 4d10 danni mentali.',
+            'Successo critico: Indebolito 1 fino alla fine del tuo turno successivo.',
+            'Successo: Indebolito 2 fino alla fine del tuo turno successivo e 1d10 danni mentali.',
+            'Fallimento: Indebolito 2 per 1 minuto e 2d10 danni mentali.',
+            'Fallimento critico: Indebolito 4 per 1 minuto e 4d10 danni mentali.',
         ]) expect(descriptionIt).toContain(degree);
     });
 

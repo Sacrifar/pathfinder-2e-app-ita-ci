@@ -63,7 +63,11 @@
  */
 
 import type { Character, CharacterFeat, InnateSpell } from '../types';
-import { isInactiveArchetypeFeat } from '../utils/featSlotUsage';
+import { HARROW_CHOSEN_ID, SIGN_BOUND_ID, ZODIAC_BOUND_ID } from '../utils/backgroundBoostRule';
+import { CARAVAN_SIGNS, savedSign } from './backgroundSigns';
+import { getEffectiveFeats } from '../utils/featSlotUsage';
+import { innateFeatSlot } from '../utils/innateRows';
+import { isRepeatableFeat } from '../utils/repeatableFeat';
 import { ANCESTRY_INNATE_SPELL_SOURCES } from './innateSpellSourcesAncestry';
 import { ARCHETYPE_INNATE_SPELL_SOURCES } from './innateSpellSourcesArchetype';
 import { ARCHETYPE_INNATE_SPELL_SOURCES_E2 } from './innateSpellSourcesArchetype2';
@@ -203,6 +207,8 @@ export interface InnateSpellSource {
     traditionFromFeat?: { featId: string; flag: string; traditions: Record<string, InnateTradition> };
     // Spellcasting attribute of the source's spells when the text says one (default Charisma): Soul Warden, Dream Magic
     keyAbility?: InnateSpell['keyAbility'];
+    // The same, but only for who does not already cast spells of that tradition (Words of Unraveling); the others keep Charisma
+    keyAbilityIfNotCasting?: { tradition: InnateTradition; keyAbility: InnateSpell['keyAbility'] };
     // The picks come from a list that depends on an answer: the Runelord's sin, the draconic benefactor's type (innateSpellPools)
     pool?: InnateSpellPool;
 }
@@ -261,13 +267,13 @@ export function getSavedSelection(entry: { choices?: string[]; choiceMap?: Recor
 
 /**
  * The ACTIVE feats of a character-like object: the entries of an archetype slot taken by hand with Free Archetype off (and what
- * only they granted) do not count (`getActiveFeats` of featSlotUsage, for the loose shapes this registry accepts).
+ * only they granted) do not count. Legacy partial builds without a level include future entries.
  */
 function activeInnateFeats<T extends { featId: string; slotType?: CharacterFeat['slotType']; grantedBy?: string }>(
     character: { variantRules?: Character['variantRules']; feats?: T[] }
 ): T[] {
-    const asCharacter = character as unknown as Pick<Character, 'variantRules'> & { feats?: Character['feats'] };
-    return (character.feats || []).filter(f => !isInactiveArchetypeFeat(asCharacter, f)); // feats-grezzo: e' il filtro stesso (getActiveFeats per forme di personaggio parziali)
+    const view = character as unknown as Partial<Character>;
+    return getEffectiveFeats({ ...view, level: view.level ?? Infinity }) as unknown as T[];
 }
 
 function isSuppressedByFeat(
@@ -520,8 +526,26 @@ export const INNATE_SPELL_SOURCES: Record<string, InnateSpellSource> = {
         name: 'Zodiac Bound',
         nameIt: 'Legato allo Zodiaco',
         spells: (zodiacSign: string) => {
-            return ZODIAC_SPELLS[zodiacSign] || [];
+            return savedSign(ZODIAC_SPELLS, zodiacSign) ?? [];
         },
+    },
+    [SIGN_BOUND_ID]: { // sign-bound
+        id: SIGN_BOUND_ID,
+        type: 'background',
+        name: 'Sign Bound',
+        nameIt: 'Legato dai Segni',
+        spells: choice => {
+            const sign = savedSign(CARAVAN_SIGNS, choice);
+            return sign ? [{ spellId: sign.spellId, frequency: sign.frequency, tradition: 'occult' }] : [];
+        },
+    },
+    [HARROW_CHOSEN_ID]: { // harrow-chosen
+        id: HARROW_CHOSEN_ID,
+        type: 'background',
+        name: 'Harrow-Chosen',
+        nameIt: "Prescelto dell'Harrow",
+        spells: [],
+        spellSelection: { tradition: 'occult', frequency: 'at-will', filter: { traditions: ['occult'], rank: 0, rarity: 'common' } },
     },
 
     // ================================
@@ -533,7 +557,7 @@ export const INNATE_SPELL_SOURCES: Record<string, InnateSpellSource> = {
         id: 'D3hTAqgwSank8OyO', // fey-touched-gnome
         type: 'heritage',
         name: 'Fey-Touched Gnome',
-        nameIt: 'Gnomo Toccato dalle Fate',
+        nameIt: 'Gnomo Fatato',
         spells: [],
         spellSelection: {
             frequency: 'at-will',
@@ -601,7 +625,7 @@ export const INNATE_SPELL_SOURCES: Record<string, InnateSpellSource> = {
         id: '1FmcZqnmDm8H0DRB', // budding-speaker-centaur
         type: 'heritage',
         name: 'Budding Speaker Centaur',
-        nameIt: 'Centauro Oratore Nascente',
+        nameIt: 'Centauro Oratore in Erba',
         spells: [],
         spellSelection: {
             frequency: 'at-will',
@@ -755,7 +779,7 @@ export const INNATE_SPELL_SOURCES: Record<string, InnateSpellSource> = {
         id: 'bHgGh3vtXL7fkhIy', // ghost-bull-minotaur
         type: 'heritage',
         name: 'Ghost Bull Minotaur',
-        nameIt: 'Minotauro Toro Fantasma',
+        nameIt: 'Minotauro Fantasma',
         spells: [
             { spellId: 'tXa5vOu5giBNCjdR', frequency: 'at-will', tradition: 'occult' }, // Know the Way
         ],
@@ -889,7 +913,7 @@ export const INNATE_SPELL_SOURCES: Record<string, InnateSpellSource> = {
         ['af2fSePLvqMNNp0r', 'wildborn-magic', 'Wildborn Magic', 'Magia Selvatica', 'primal', ['primal']],
         ['gsDDw5KAb7qlPkms', 'shrouded-magic', 'Shrouded Magic', 'Magia Velata', 'occult', ['occult']],
         ['mAAlean6DuWd3wDT', 'open-mind', 'Open Mind', 'Mente Aperta', 'occult', ['occult']],
-        ['O8FRS2PI66r73fBZ', 'pantheon-magic', 'Pantheon Magic', 'Magia del Pantheon', 'divine', ['divine']],
+        ['O8FRS2PI66r73fBZ', 'pantheon-magic', 'Pantheon Magic', 'Magia del Panteon', 'divine', ['divine']],
         ['fLDhS0e6fBDjiCUA', 'bone-magic', 'Bone Magic', 'Magia delle Ossa', 'primal', ['primal', 'occult']],
     ] as const).map(([id, _slug, name, nameIt, tradition, traditions]): [string, InnateSpellSource] => [id, {
         id, // slug: see key comment
@@ -932,7 +956,7 @@ export const INNATE_SPELL_SOURCES: Record<string, InnateSpellSource> = {
         id: 'ZhXlvowfVIAr8E2x',
         type: 'feat',
         name: 'Apprentice Sea Witch',
-        nameIt: 'Apprendista Strega del Mare',
+        nameIt: 'Apprendista Fattucchiere Marino',
         sharedUse: true,
         spells: [
             { spellId: 'WzLKjSw6hsBhuklC', frequency: 'once-per-day', tradition: 'primal' }, // Create Water
@@ -1006,7 +1030,7 @@ export const INNATE_SPELL_SOURCES: Record<string, InnateSpellSource> = {
         id: 'e2tvXcAf6cOXkw3A',
         type: 'feat',
         name: 'Final Union (10th-rank Bind Heroic Spirit)',
-        nameIt: 'Unione Finale (Vincolare Spirito Eroico di 10° rango)',
+        nameIt: 'Unione Finale (Legare lo Spirito Eroico di 10° grado)',
         spells: [
             { spellId: 'NjSzfuDu5i4rUR3a', frequency: 'at-will', tradition: 'occult', heightenedRank: 10 }, // Bind Heroic Spirit (constant, 10th rank)
         ],
@@ -1191,6 +1215,7 @@ export interface InnateSpellContext {
     heritageId?: string;                  // the character's heritage (grants limited to certain heritages)
     voidHealing?: boolean;                // healed by void energy (generalStats.negativeHealing)
     skills?: ReadonlyArray<{ name: string; proficiency: string }>; // ranks that follow a skill
+    castTraditions?: readonly string[];   // traditions of the spells the character casts from a class or a dedication (keyAbilityIfNotCasting)
 }
 
 /**
@@ -1282,7 +1307,9 @@ export function getInnateSpellsFromSource(
             : (choiceValue ? (choiceValue[SINGLE_SPELL_KEY] || Object.values(choiceValue)[0]) : undefined);
         const singleId = savedId ? source.renamedPicks?.[savedId] ?? savedId : savedId;
         // `choices[0]` may belong to another question of the feat (the Runelord's skill): only a spell is a spell pick
-        if (singleId && (getSpellById(singleId) ?? getSpellBySlug(singleId)) && isPickInPool(source, SINGLE_SPELL_KEY, ctx?.poolAnswer, singleId)) {
+        const spell = singleId && (getSpellById(singleId) ?? getSpellBySlug(singleId));
+        if (singleId && spell && isPickInPool(source, SINGLE_SPELL_KEY, ctx?.poolAnswer, singleId)
+            && (source.type !== 'background' || filterSpellsByConfig([spell], source.spellSelection.filter).length)) {
             spellGrants = [{
                 spellId: singleId,
                 frequency: source.spellSelection.frequency,
@@ -1342,6 +1369,9 @@ export function getInnateSpellsFromSource(
         return proficiency === 'legendary' ? { ...grant, heightenedRank: rule.legendary } : proficiency === 'master' ? { ...grant, heightenedRank: rule.master } : grant;
     });
 
+    const unlessCasting = source.keyAbilityIfNotCasting;
+    const keyAbility = unlessCasting && !ctx?.castTraditions?.includes(unlessCasting.tradition) ? unlessCasting.keyAbility : source.keyAbility;
+
     return spellGrants.map(grant => {
         // Casting restrictions written only in the source's text (innateSpellConditions.ts); a grant's own condition wins
         const condition = grant.conditionKey ? undefined : getInnateCondition(source.id, getSpellById(grant.spellId)?.name);
@@ -1349,7 +1379,7 @@ export function getInnateSpellsFromSource(
             ...innateSpellGrantToCharacterSpell(tradition ? { ...grant, tradition } : grant, sourceName, sourceType, ctx?.level),
             sourceKey: source.id,
             ...(source.sharedUse && grant.frequency !== 'at-will' ? { usesGroup: source.id } : {}),
-            ...(source.keyAbility ? { keyAbility: source.keyAbility } : {}),
+            ...(keyAbility ? { keyAbility } : {}),
             ...(source.mythicProficiency ? { mythicProficiency: true } : {}),
             ...(condition ? { conditionKey: `spells.innate.condition.${condition.key}` } : {}),
             ...(condition?.effectId ? { requiresEffectId: condition.effectId } : {}),
@@ -1376,6 +1406,7 @@ const FEAT_SLUG_ALIASES: Record<string, string> = {
  * Returns the id unchanged when no registry entry matches either form.
  */
 export function resolveInnateSourceKey(featId: string): string {
+    if (featId === ZODIAC_BOUND_ID) return 'zodiac-bound';
     if (innateSpellRegistry.has(featId)) return featId;
     const alias = FEAT_SLUG_ALIASES[featId];
     if (alias) return alias;
@@ -1407,6 +1438,7 @@ export function getAllInnateSpellsForCharacter(character: {
     heritageChoice?: string;
     backgroundId?: string;
     backgroundChoice?: string;
+    backgroundChoices?: Character['backgroundChoices'];
     level?: number;
     classId?: string;
     secondaryClassId?: string;
@@ -1415,6 +1447,7 @@ export function getAllInnateSpellsForCharacter(character: {
     feats?: Array<{ featId: string; level?: number; choices?: string[]; choiceMap?: Record<string, string>; slotType?: CharacterFeat['slotType']; grantedBy?: string }>;
     generalStats?: { negativeHealing?: boolean };
     skills?: InnateSpellContext['skills'];
+    castTraditions?: InnateSpellContext['castTraditions'];
 }): InnateSpell[] {
     const innateSpells: InnateSpell[] = [];
 
@@ -1433,11 +1466,13 @@ export function getAllInnateSpellsForCharacter(character: {
     }
 
     // Background innate spells
-    if (character.backgroundId && isInnateSpellSource(character.backgroundId)) {
+    const background = character.backgroundId && getInnateSpellSource(character.backgroundId);
+    if (background && background.type === 'background') {
+        const pick = background.spellSelection ? character.backgroundChoices?.[SINGLE_SPELL_KEY] : character.backgroundChoice;
         const backgroundSpells = getInnateSpellsFromSource(
-            character.backgroundId,
+            background.id,
             'background',
-            character.backgroundChoice,
+            typeof pick === 'string' ? pick : undefined,
             { level: character.level, heritageId: character.heritageId }
         );
         innateSpells.push(...backgroundSpells);
@@ -1459,6 +1494,7 @@ export function getAllInnateSpellsForCharacter(character: {
                     heritageId: character.heritageId,
                     voidHealing: character.generalStats?.negativeHealing,
                     skills: character.skills,
+                    castTraditions: character.castTraditions,
                     choiceMap: feat.choiceMap,
                     poolAnswer: getPoolAnswer(innateSpellRegistry.get(feat.featId), feat.choiceMap,
                         activeInnateFeats(character).filter(f => character.level === undefined || f.level === undefined || f.level <= character.level)),
@@ -1467,11 +1503,14 @@ export function getAllInnateSpellsForCharacter(character: {
                         : getTraditionFromFeat(innateSpellRegistry.get(feat.featId)!,
                             activeInnateFeats(character).filter(f => character.level === undefined || f.level === undefined || f.level <= character.level)),
                 };
-                const divine = divineLizardfolk && !!getFeatById(feat.featId)?.traits.includes('lizardfolk');
+                const definition = getFeatById(feat.featId);
+                const divine = divineLizardfolk && !!definition?.traits.includes('lizardfolk');
+                const repeatable = definition && isRepeatableFeat(definition);
                 const boost = innateSpellRegistry.get(feat.featId)?.rankWithFeatChoice;
                 const rank = boost && (character.level ?? 0) >= boost.minLevel && meetsFeatChoiceRequirement({ requiresFeatChoice: boost }, character) ? boost.rank : undefined;
                 const add = (spells: InnateSpell[]) => innateSpells.push(...spells.map(spell => ({
                     ...spell,
+                    ...(repeatable && spell.maxUses < 999 ? { copyKey: innateFeatSlot(rawFeat) } : {}),
                     ...(divine ? { tradition: 'divine' as const } : {}),
                     ...(rank ? { heightenedRank: rank } : {}),
                 })));

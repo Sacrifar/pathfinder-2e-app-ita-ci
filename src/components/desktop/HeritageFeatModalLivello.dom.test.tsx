@@ -62,7 +62,7 @@ describe('HeritageFeatModal: il prerequisito di livello vale solo dove il retagg
         expect(getHeritageFeatChoices(heritage('Nascent').id)[0].filter.level).toBe(1);
     });
 
-    it('Umano Versatile a livello 1: si offrono solo talenti generali di livello 1 (nessuno di livello 3) e «Seleziona» si attiva su uno di livello 1', async () => {
+    it('Umano Versatile a livello 1: si offrono solo talenti generici di livello 1 (nessuno di livello 3) e «Seleziona» si attiva su uno di livello 1', async () => {
         await openHeritage(fighter('Versatile Human', 'Human'));
         const level3General = getFeats().find(f => f.category === 'general' && f.level === 3 && f.traits.includes('general'))!;
         expect(level3General).toBeTruthy();

@@ -180,7 +180,7 @@ describe('Altri talenti con subfeatures.proficiencies.spellcasting', () => {
     it('Perfect Ki (rank 2 / 2 / 3) alza la base come gli altri: Blessed One esperto con Perfect Ki Expert, maestro con il Grandmaster; la regola «solo occulto» (B092 / SR8b / SR21) e\' superata', () => {
         const c = sheet('Fighter', 10, ['Blessed One Dedication', 'Perfect Ki Expert'], {});
         expect(layOnHands(c)).toBe('expert');
-        expect(layOnHands(sheet('Fighter', 18, ['Blessed One Dedication', 'Perfect Ki Grandmaster']))).toBe('master');
+        expect(layOnHands(sheet('Fighter', 18, ['Blessed One Dedication', 'Student of Perfection Dedication', 'Perfect Ki Grandmaster']))).toBe('master');
         // sotto il 10° il talento non agisce (resta nella scheda)
         expect(layOnHands(recalculateCharacter({ ...c, level: 8 } as Character))).toBe('trained');
     });

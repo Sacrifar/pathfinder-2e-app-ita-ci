@@ -1,9 +1,10 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { Icon } from '../common/Icon';
 import React, { useSyncExternalStore } from 'react';
 import { getArmedModifiers, subscribeArmedModifiers } from '../../utils/optionalRollStore';
 import { CUSTOM_BUFF_SOURCE_PREFIX } from '../../utils/customEffects';
 import { isListedBuff } from '../../utils/derivedBuffs';
-import { Character } from '../../types';
+import { type Buff, Character } from '../../types';
 import { getEffectById, effectNameIt } from '../../data/effectLibrary';
 import { AllyEffectDescription } from './AllyEffectDescription';
 import { describeActiveEffect } from '../../utils/effectDescribe';
@@ -25,6 +26,7 @@ import { persistentRecoveryByType } from '../../utils/persistentRecovery';
 import { localizedRuleSourceName } from '../../utils/ruleSourceName';
 import { hasToughToKill } from '../../utils/guardianToughToKill';
 import { formatBuffDetail } from '../../utils/customBuff';
+import { appliedCustomBuffIdOfBuff } from '../../utils/customBuffLibrary';
 import { getBuffDisplayName } from '../../utils/buffDisplayName';
 import { formatEffectDuration } from '../../utils/effectDuration';
 import { IKON_BUFF_SOURCE } from '../../utils/exemplarImmanence';
@@ -37,6 +39,7 @@ interface ActiveConditionsProps {
     onRemoveCondition: (conditionId: string) => void;
     onUpdateConditionValue: (conditionId: string, value: number) => void;
     onRemoveBuff: (buffId: string) => void;
+    onToggleBuff?: (buff: Buff) => void;
     /** Removes a switched-on library effect (the only way to switch it off) */
     onRemoveEffect?: (effectInstanceId: string) => void;
     onUpdateBuffDuration: (buffId: string, duration: number) => void;
@@ -66,6 +69,7 @@ type ListedEffect = {
     source?: string;
     bonus?: number;
     bonusType?: string;
+    toggle?: Buff;
     /** false: rebuilt by recalculation from its source, so the X would do nothing (hidden) */
     removable?: boolean;
     /** A buff lasting until the next daily preparations (no round counter) */
@@ -77,6 +81,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
     onRemoveCondition,
     onUpdateConditionValue,
     onRemoveBuff,
+    onToggleBuff,
     onRemoveEffect,
     onUpdateBuffDuration,
     onToughToKillChange,
@@ -110,6 +115,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
             .filter(isListedBuff) // Hide feat-, equipment- and library-effect-derived buffs (the effect itself is listed below)
             // A conditional buff ("+1 status, only against magical creatures") is an optional roll modifier: listed as active only while ticked
             .filter(b => !b.condition || armed.some(a => a.id === `buff:${b.id}`))
+            .concat(onToggleBuff ? (character.pausedBuffs ?? []).filter(b => appliedCustomBuffIdOfBuff(character, b)) : [])
             .map(b => {
                 // Custom-pack buffs are rebuilt by every recalculation from their source (feat, item, material...): the card names it, the X can't remove it
                 const derivedFromPack = !!b.source?.startsWith(CUSTOM_BUFF_SOURCE_PREFIX);
@@ -119,7 +125,10 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                 // Resistance buff: say which damage type, the bare "+5" would be ambiguous
                 // Exemplar ikon immanence buffs carry the technical key `exemplar-ikon-immanence`: show a readable label instead
                 const sourceText = localizedFeature ? `${t('effects.classFeatureSource')}: ${localizedFeature}` : b.source === IKON_BUFF_SOURCE ? t('exemplar.immanenceSource') : derivedFromPack ? undefined : b.source;
-                const resistanceSource = formatBuffDetail(b, t, sourceText);
+                const appliedId = derivedFromPack && appliedCustomBuffIdOfBuff(character, b);
+                const model = appliedId ? character.customBuffs?.find(m => m.id === appliedId) : undefined;
+                const modelSource = language === 'it' && model?.descriptionIt || model?.description;
+                const resistanceSource = formatBuffDetail(b, t, sourceText ?? modelSource);
                 return {
                 id: b.id,
                 type: 'buff' as const,
@@ -127,6 +136,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                 description: resistanceSource,
                 bonus: b.bonus,
                 bonusType: b.type,
+                toggle: model ? b : undefined,
                 duration: b.duration,
                 daily: b.expiry === 'daily',
                 source: resistanceSource,
@@ -238,7 +248,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                 <div key={`granted-${chip.id}`} className="active-effect-card condition granted-condition">
                     <div className="effect-header">
                         <div className="effect-info">
-                            <span className="effect-name">{t('condition.grantedBy').replace('{name}', chip.name).replace('{source}', chip.grantedBy)}</span>
+                            <span className="effect-name">{formatMessage(t('condition.grantedBy'), { name: chip.name, source: chip.grantedBy })}</span>
                         </div>
                     </div>
                 </div>
@@ -251,15 +261,15 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                             <span className="effect-name">{effect.name}</span>
                             {effect.rank !== undefined && effect.inactiveMinLevel === undefined && <span className="effect-type-badge">{t(effect.rankIsLevel ? 'effects.activeLevel' : 'effects.activeRank').replace('{rank}', String(effect.rank))}</span>}
                             {effect.inactiveMinLevel !== undefined && <span className="effect-type-badge">{t('effects.activeInactive').replace('{min}', String(effect.inactiveMinLevel))}</span>}
-                            {effect.fromAlly && <span className="effect-ally-from">{t('effects.fromAlly').replace('{name}', effect.fromAlly.name || t('character.unnamed'))}</span>}
+                            {effect.fromAlly && <span className="effect-ally-from">{formatMessage(t('effects.fromAlly'), { name: effect.fromAlly.name || t('character.unnamed') })}</span>}
                             {effect.fromAlly?.unconfirmed && <span className="effect-ally-unconfirmed" title={t('effects.allyUnconfirmedHint')}>{t('effects.allyUnconfirmed')}</span>}
                         </div>
                         <button
                             className="remove-effect-btn"
                             onClick={() => onRemoveEffect?.(effect.id)}
                             disabled={!onRemoveEffect}
-                            title={t('effects.removeNamed').replace('{name}', effect.name)}
-                            aria-label={t('effects.removeNamed').replace('{name}', effect.name)}
+                            title={formatMessage(t('effects.removeNamed'), { name: effect.name })}
+                            aria-label={formatMessage(t('effects.removeNamed'), { name: effect.name })}
                         >
                             <Icon name="close" />
                         </button>
@@ -272,11 +282,11 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                     {effect.roundsLeft !== undefined && (
                         <div className="duration-control">
                             {(effect.maxRounds ?? 1) > 1 && (
-                                <button type="button" aria-label={t('effects.roundsLess').replace('{name}', effect.name)} onClick={() => onSetEffectRounds?.(effect.id, effect.roundsLeft! - 1)} disabled={!onSetEffectRounds || effect.roundsLeft <= 1}>-</button>
+                                <button type="button" aria-label={formatMessage(t('effects.roundsLess'), { name: effect.name })} onClick={() => onSetEffectRounds?.(effect.id, effect.roundsLeft! - 1)} disabled={!onSetEffectRounds || effect.roundsLeft <= 1}>-</button>
                             )}
                             <span>{allyDurationLabel(t, 'situational.offerRoundsLeft', effect.roundsLeft, language)}</span>
                             {(effect.maxRounds ?? 1) > 1 && (
-                                <button type="button" aria-label={t('effects.roundsMore').replace('{name}', effect.name)} onClick={() => onSetEffectRounds?.(effect.id, effect.roundsLeft! + 1)} disabled={!onSetEffectRounds || effect.roundsLeft >= effect.maxRounds!}>+</button>
+                                <button type="button" aria-label={formatMessage(t('effects.roundsMore'), { name: effect.name })} onClick={() => onSetEffectRounds?.(effect.id, effect.roundsLeft! + 1)} disabled={!onSetEffectRounds || effect.roundsLeft >= effect.maxRounds!}>+</button>
                             )}
                         </div>
                     )}
@@ -284,10 +294,10 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                     {effect.spiritHp && (
                         <div className="duration-control spirit-hp-control">
                             {[-10, -1].map(step => (
-                                <button key={step} type="button" aria-label={t('effects.spiritHpDamage').replace('{amount}', String(-step)).replace('{name}', effect.name)} onClick={() => onSetSpiritHp?.(effect.id, effect.spiritHp!.current + step)} disabled={!onSetSpiritHp || effect.spiritHp!.current <= 0}>{step}</button>
+                                <button key={step} type="button" aria-label={formatMessage(t('effects.spiritHpDamage'), { amount: -step, name: effect.name })} onClick={() => onSetSpiritHp?.(effect.id, effect.spiritHp!.current + step)} disabled={!onSetSpiritHp || effect.spiritHp!.current <= 0}>{step}</button>
                             ))}
                             <span>{t('effects.spiritHp')}: {effect.spiritHp.current}/{effect.spiritHp.max}</span>
-                            <button type="button" aria-label={t('effects.spiritHpRestore').replace('{amount}', '1').replace('{name}', effect.name)} onClick={() => onSetSpiritHp?.(effect.id, effect.spiritHp!.current + 1)} disabled={!onSetSpiritHp || effect.spiritHp.current >= effect.spiritHp.max}>+1</button>
+                            <button type="button" aria-label={formatMessage(t('effects.spiritHpRestore'), { amount: '1', name: effect.name })} onClick={() => onSetSpiritHp?.(effect.id, effect.spiritHp!.current + 1)} disabled={!onSetSpiritHp || effect.spiritHp.current >= effect.spiritHp.max}>+1</button>
                         </div>
                     )}
                     <MutagenControls controls={effect.mutagen} onAction={onMutagenAction && ((action, checked) => onMutagenAction(effect.id, action, checked))} />
@@ -300,7 +310,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                                 onClick={() => onRenewAllyTempHp?.(effect.id)}
                                 disabled={!onRenewAllyTempHp || !canRenew}
                                 title={canRenew ? t('effects.allyTempHpRenewHint') : t('effects.allyTempHpRenewUpToDate')}
-                                aria-label={t('effects.allyTempHpRenewNamed').replace('{name}', effect.name).replace('{ally}', effect.fromAlly?.name || t('character.unnamed'))}
+                                aria-label={formatMessage(t('effects.allyTempHpRenewNamed'), { name: effect.name, ally: effect.fromAlly?.name || t('character.unnamed') })}
                             >
                                 {t('effects.allyTempHpRenewButton')}
                             </button>
@@ -315,6 +325,10 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                 >
                     <div className="effect-header">
                         <div className="effect-info">
+                            {effect.toggle && onToggleBuff && <input type="checkbox"
+                                aria-label={`${effect.name} ${effect.bonus}`}
+                                checked={character.buffs.includes(effect.toggle)}
+                                onChange={() => onToggleBuff(effect.toggle!)} />}
                             {effect.type === 'buff' && (
                                 <span className="effect-icon buff-icon">+</span>
                             )}
@@ -411,7 +425,7 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
                         <div className="duration-control">
                             <button
                                 onClick={() => onUpdateBuffDuration(effect.id, effect.duration! - 1)}
-                                disabled={effect.duration <= 1}
+                                disabled={effect.duration <= 0}
                             >
                                 -
                             </button>

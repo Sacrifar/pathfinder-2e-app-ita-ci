@@ -29,47 +29,47 @@ export function formatTraitLabel(slug: string, translate?: (baseSlug: string) =>
 /** Italian names for trait slugs (unofficial; see docs/GLOSSARIO-IT.md). */
 export const TRAIT_IT: Record<string, string> = {
     // Action / general
-    attack: 'Attacco', concentrate: 'Concentrazione', manipulate: 'Manipolare', move: 'Movimento',
+    attack: 'Attacco', concentrate: 'Concentrazione', manipulate: 'Maneggiare', move: 'Movimento',
     // Tratto delle regolazioni (Scudo da Lancio…): «Regolazione» (decisione utente 2026-11-20); non è l'«Aggiustamento» élite/debole del GM (gmCheat.col.adjustment)
     adjustment: 'Regolazione',
     // Swashbuckler: bravado is «Spavalderia», as in the translated feat texts; Finisher matches situational.situation.finisher
     bravado: 'Spavalderia', finisher: 'Finalizzatore',
-    flourish: 'Sfoggio', open: 'Aperto', press: 'Pressione', stance: 'Posizione', secret: 'Segreto',
-    exploration: 'Esplorazione', downtime: 'Intermezzo', general: 'Generale', skill: 'Abilità',
+    flourish: 'Ostentazione', open: 'Aperto', press: 'Pressione', stance: 'Posizione', secret: 'Segreto',
+    exploration: 'Esplorazione', downtime: 'Pausa', general: 'Generico', skill: 'Abilità',
     auditory: 'Uditivo', visual: 'Visivo', olfactory: 'Olfattivo', linguistic: 'Linguistico',
     emotion: 'Emozione', fear: 'Paura', mental: 'Mentale', incapacitation: 'Incapacitazione',
     rage: 'Furia', fortune: 'Fortuna', misfortune: 'Sfortuna', detection: 'Individuazione',
-    illusion: 'Illusione', prediction: 'Predizione', revelation: 'Rivelazione', scrying: 'Scrutamento',
-    teleportation: 'Teletrasporto', polymorph: 'Polimorfismo', morph: 'Trasformazione',
+    illusion: 'Illusione', prediction: 'Predizione', revelation: 'Rivelazione', scrying: 'Scrutare',
+    teleportation: 'Teletrasporto', polymorph: 'Metamorfosi', morph: 'Morfosi',
     possession: 'Possessione', curse: 'Maledizione', death: 'Morte', disease: 'Malattia', poison: 'Veleno',
     nonlethal: 'Non letale', sleep: 'Sonno', summon: 'Convocazione', healing: 'Guarigione', necromancy: 'Necromanzia',
     evocation: 'Invocazione', abjuration: 'Abiurazione', conjuration: 'Evocazione', divination: 'Divinazione',
     enchantment: 'Ammaliamento', transmutation: 'Trasmutazione',
-    subtle: 'Celato', spellshape: 'Plasmaggio', cantrip: 'Trucchetto', focus: 'Focalizzazione', ritual: 'Rituale', spell: 'Incantesimo', cursebound: 'Vincolato alla maledizione',
+    subtle: 'Inavvertibile', spellshape: 'Magimorfico', cantrip: 'Trucchetto', focus: 'Focalizzato', ritual: 'Rituale', spell: 'Incantesimo', cursebound: 'Vincolato alla maledizione',
     // Rarity
     common: 'Comune', uncommon: 'Non comune', rare: 'Raro', unique: 'Unico',
     // Traditions
-    arcane: 'Arcano', divine: 'Divino', occult: 'Occulto', primal: 'Primordiale',
+    arcane: 'Arcano', divine: 'Divino', occult: 'Occulto', primal: 'Primevo',
     // Energy / damage / elements
     fire: 'Fuoco', cold: 'Freddo', acid: 'Acido', electricity: 'Elettricità', sonic: 'Sonoro', force: 'Forza',
-    vitality: 'Vitalità', void: 'Vuoto', positive: 'Positivo', negative: 'Negativo', holy: 'Sacro', unholy: 'Empio',
+    vitality: 'Vitalità', void: 'Vuoto', positive: 'Positivo', negative: 'Negativo', holy: 'Sacro', unholy: 'Sacrilego',
     air: 'Aria', earth: 'Terra', water: 'Acqua', wood: 'Legno', metal: 'Metallo', light: 'Luce', darkness: 'Oscurità',
     // Alignment
     good: 'Buono', evil: 'Malvagio', lawful: 'Legale', chaotic: 'Caotico',
     // Items
-    magical: 'Magico', alchemical: 'Alchemico', consumable: 'Consumabile', item: 'Oggetto', bomb: 'Bomba',
-    splash: 'Schizzo', elixir: 'Elisir', potion: 'Pozione', oil: 'Olio', talisman: 'Talismano', staff: 'Bastone',
+    magical: 'Magico', alchemical: 'Alchemico', consumable: 'Monouso', item: 'Oggetto', bomb: 'Bomba',
+    splash: 'Spargimento', elixir: 'Elisir', potion: 'Pozione', oil: 'Olio', talisman: 'Talismano', staff: 'Bastone',
     wand: 'Bacchetta', scroll: 'Pergamena', trap: 'Trappola', artifact: 'Artefatto', cursed: 'Maledetto',
-    invested: 'Investito', apex: 'Apice', tattoo: 'Tatuaggio', rune: 'Runa', precious: 'Prezioso',
+    invested: 'Investito', apex: 'Apex', tattoo: 'Tatuaggio', rune: 'Runa', precious: 'Prezioso',
     companion: 'Compagno', clothing: 'Abbigliamento', contract: 'Contratto', intelligent: 'Intelligente',
     // Weapons / armor
-    concealable: 'Occultabile', agile: 'Agile', finesse: 'Accurata', reach: 'Portata', thrown: 'Da lancio', versatile: 'Versatile',
-    deadly: 'Letale', fatal: 'Fatale', forceful: 'Vigorosa', sweep: 'Spazzata', trip: 'Sgambetto', disarm: 'Disarmo',
-    grapple: 'Lotta', shove: 'Spinta', parry: 'Parata', backswing: 'Colpo di ritorno', backstabber: 'Pugnalata alle spalle',
-    twin: 'Gemella', volley: 'Raffica', propulsive: 'Propulsiva', ranged: 'A distanza', melee: 'In mischia',
-    unarmed: "Senz'armi", monk: 'Monaco', brace: 'Puntellare', capacity: 'Capacità', combination: 'Combinata',
+    concealable: 'Nascondibile', agile: 'Agile', finesse: 'Accurata', reach: 'Portata', thrown: 'Lancio', versatile: 'Versatile',
+    deadly: 'Micidiale', fatal: 'Fatale', forceful: 'Impeto', sweep: 'Spazzare', trip: 'Sbilanciare', disarm: 'Disarmare',
+    grapple: 'Lotta', shove: 'Spingere', parry: 'Parata', backswing: 'Recupero', backstabber: 'Vile',
+    twin: 'Gemella', volley: 'Parabola', propulsive: 'Propulsivo', ranged: 'A distanza', melee: 'In mischia',
+    unarmed: 'Disarmato', monk: 'Monaco', brace: 'Puntellare', capacity: 'Capacità', combination: 'Combinata',
     // Tratti d'arma senza voce nei dati italiani (fix QA L): fonti nel glossario; sentence case come «Mano libera», «A due mani»
-    'fatal-aim': 'Mira fatale', 'ranged-trip': 'Sgambetto a distanza', relic: 'Reliquia', inhaled: 'Inalato', cobbled: 'Raffazzonata', recovery: 'Recupero',
+    'fatal-aim': 'Mira fatale', 'ranged-trip': 'Sbilanciare a distanza', relic: 'Reliquia', inhaled: 'Inalato', cobbled: 'Raffazzonata', recovery: 'Ripresa',
     'double-barrel': 'Doppia canna', clockwork: 'A orologeria', injection: 'Iniezione', resonant: 'Risonante',
     shadow: 'Ombra', extradimensional: 'Extradimensionale', tech: 'Tecnologico', vehicular: 'Veicolare', climbing: 'Da scalata', training: 'Addestramento', infused: 'Infuso',
     'versatile-spirit': 'Versatile spirituale', 'versatile-vitality': 'Versatile vitale',
@@ -77,8 +77,8 @@ export const TRAIT_IT: Record<string, string> = {
     mutagen: 'Mutageno', ingested: 'Ingerito', eidolon: 'Eidolon', dream: 'Sogno', fulu: 'Fulu',
     // Tratti degli oggetti (lotto L3, 2026-11-24; docs/GLOSSARIO-IT.md). «snare» è la trappola artigianale, distinta da «trap» = Trappola. Le chiavi con parametri stanno intere.
     spellheart: 'Cuore incantato', catalyst: 'Catalizzatore', gadget: 'Congegno', snare: 'Trappola artigianale', mechanical: 'Meccanico', grimoire: 'Grimorio',
-    'harrow-court': "Corte dell'Harrow", injury: 'Da ferita', focused: 'Focalizzato', graft: 'Innesto', whetstone: 'Cote', drug: 'Droga', structure: 'Struttura',
-    contact: 'Da contatto', coda: 'Coda', expandable: 'Espandibile', processed: 'Lavorato', lozenge: 'Pastiglia', spellgun: 'Pistola incantata', virulent: 'Virulento',
+    'harrow-court': "Corte dell'Harrow", injury: 'Ferimento', focused: 'Focalizzante', graft: 'Innesto', whetstone: 'Cote', drug: 'Droga', structure: 'Struttura',
+    contact: 'Contatto', coda: 'Coda', expandable: 'Espandibile', processed: 'Lavorato', lozenge: 'Pastiglia', spellgun: 'Pistola incantata', virulent: 'Virulento',
     missive: 'Missiva', 'bottled-breath': 'Respiro in bottiglia', shroud: 'Sudario', 'shield-throw': 'Scudo da lancio', tea: 'Tè', adjusted: 'Adattata',
     aquadynamic: 'Idrodinamica', inscribed: 'Iscritto', figurehead: 'Polena', barding: 'Bardatura', censer: 'Incensiere', 'entrench-melee': 'Trincerarsi in mischia',
     'entrench-ranged': 'Trincerarsi a distanza', 'integrated-1d6': 'Integrato 1d6', 'integrated-1d6-s-versatile': 'Integrato 1d6 (versatile T)', ponderous: 'Ponderoso',
@@ -86,53 +86,53 @@ export const TRAIT_IT: Record<string, string> = {
     'deflecting-slashing': 'Deviante (tagliente)', incorporeal: 'Incorporeo', consecration: 'Consacrazione', 'launching-dart': 'Lancia dardi', foldaway: 'Ripiegabile',
     harnessed: 'Imbracato', hefty: 'Massiccio',
     concussive: 'Concussiva', kickback: 'Contraccolpo', tethered: 'Vincolata', hampering: 'Ostacolante', tearing: 'Lacerante', 'free-hand': 'Mano libera', 'two-hand': 'A due mani', jousting: 'Giostra',
-    modular: 'Modulare', razing: 'Demolizione', reload: 'Ricarica', repeating: 'A ripetizione', scatter: 'Dispersione',
-    shield: 'Scudo', attached: 'Attaccato', 'attached-to-shield': 'Attaccato allo Scudo',
-    'attached-to-a-thrown-weapon': "Attaccato a un'Arma da Lancio", 'attached-to-crossbow-or-firearm': 'Attaccato a una Balestra o Arma da Fuoco',
-    'attached-to-crossbow-or-firearm-firing-mechanism': 'Attaccato al Meccanismo di Sparo di una Balestra o Arma da Fuoco',
-    'attached-to-crossbow-or-firearm-scope': 'Attaccato al Mirino di una Balestra o Arma da Fuoco', 'attached-to-firearm': "Attaccato a un'Arma da Fuoco",
-    'attached-to-firearm-scope': "Attaccato al Mirino di un'Arma da Fuoco", 'attached-to-melee-weapon': "Attaccato a un'Arma da Mischia",
-    'attached-to-ships-bow': 'Attaccato alla Prua di una Nave', noisy: 'Rumorosa', bulwark: 'Baluardo', comfort: 'Comoda',
+    modular: 'Modulare', razing: 'Demolitrice', reload: 'Ricarica', repeating: 'A ripetizione', scatter: 'Dispersione',
+    shield: 'Scudo', attached: 'Unita', 'attached-to-shield': 'Unita allo Scudo',
+    'attached-to-a-thrown-weapon': "Unita a un'Arma da Lancio", 'attached-to-crossbow-or-firearm': 'Unita a una Balestra o Arma da Fuoco',
+    'attached-to-crossbow-or-firearm-firing-mechanism': 'Unita al Meccanismo di Sparo di una Balestra o Arma da Fuoco',
+    'attached-to-crossbow-or-firearm-scope': 'Unita al Mirino di una Balestra o Arma da Fuoco', 'attached-to-firearm': "Unita a un'Arma da Fuoco",
+    'attached-to-firearm-scope': "Unita al Mirino di un'Arma da Fuoco", 'attached-to-melee-weapon': "Unita a un'Arma da Mischia",
+    'attached-to-ships-bow': 'Unita alla Prua di una Nave', noisy: 'Rumorosa', bulwark: 'Baluardo', comfort: 'Confortevole',
     flexible: 'Flessibile', hindering: 'Ingombrante', laminar: 'Laminare',
     // Class / ancestry / creature
     archetype: 'Archetipo', dedication: 'Dedizione', multiclass: 'Multiclasse', class: 'Classe', ancestry: 'Stirpe',
-    heritage: 'Retaggio', impulse: 'Impulso', infusion: 'Infusione', kineticist: 'Cineticista', overflow: 'Traboccante', gate: 'Portale',
+    heritage: 'Lignaggio', impulse: 'Impulso', infusion: 'Infusione', kineticist: 'Cineticista', overflow: 'Traboccante', gate: 'Portale',
     human: 'Umano', elf: 'Elfo', dwarf: 'Nano', gnome: 'Gnomo', goblin: 'Goblin', halfling: 'Halfling', orc: 'Orco',
     leshy: 'Leshy', lizardfolk: 'Lucertoloide', kobold: 'Coboldo', catfolk: 'Felinide', hobgoblin: 'Hobgoblin',
     ratfolk: 'Rattoide', tengu: 'Tengu', android: 'Androide', automaton: 'Automa', sprite: 'Spiritello',
-    fleshwarp: 'Carnedeforme', poppet: 'Bambola', skeleton: 'Scheletro', centaur: 'Centauro', dragonet: 'Draghetto',
-    jotunborn: 'Nato dai Jotun', merfolk: 'Marinide', changeling: 'Cangiante', minotaur: 'Minotauro', samsaran: 'Samsarano', animal: 'Animale', beast: 'Bestia', dragon: 'Drago', fey: 'Fata',
-    faun: 'Fauno', nymph: 'Ninfa', gremlin: 'Gremlin', fadrim: 'Fadrim', lineage: 'Lignaggio',
-    fiend: 'Immondo', celestial: 'Celestiale', monitor: 'Monitor', undead: 'Non morto', construct: 'Costrutto', elemental: 'Elementale',
-    plant: 'Pianta', fungus: 'Fungo', giant: 'Gigante', humanoid: 'Umanoide', spirit: 'Spirito',
+    fleshwarp: 'Carnedeformato', poppet: 'Bambola', skeleton: 'Scheletro', centaur: 'Centauro', dragonet: 'Draghetto',
+    jotunborn: 'Nato dai Jotun', merfolk: 'Marinide', changeling: 'Changeling', minotaur: 'Minotauro', samsaran: 'Samsarano', animal: 'Animale', beast: 'Bestia', dragon: 'Drago', fey: 'Fatato',
+    faun: 'Fauno', nymph: 'Ninfa', gremlin: 'Gremlin', fadrim: 'Fadrim', lineage: 'Retaggio',
+    fiend: 'Nefando', celestial: 'Celestiale', monitor: 'Osservatore', undead: 'Non morto', construct: 'Costrutto', elemental: 'Elementale',
+    plant: 'Vegetale', fungus: 'Fungo', giant: 'Gigante', humanoid: 'Umanoide', spirit: 'Spirito',
     aberration: 'Aberrazione', ooze: 'Melma', swarm: 'Sciame', aquatic: 'Acquatico', amphibious: 'Anfibio',
     // Tratti del servitore del Campione (Forma Celestiale): Arconte (glossario), Angelo («tratto angelo» nei testi), Azata invariato
     archon: 'Arconte', angel: 'Angelo', azata: 'Azata',
     // Tratto dei celestiali empirei (Forma Angelica): «Empireo», la resa già usata per la lingua (languages.ts) e per le creature evocate
     empyrean: 'Empireo',
-    // Servitore immondo (Forma Immonda): rese del glossario (daemon invariato), le stesse delle condizioni delle righe situazionali
-    devil: 'Diavolo', demon: 'Demone', daemon: 'Daemon',
+    // Servitore nefando (Forma Nefanda): rese del glossario, le stesse delle condizioni delle righe situazionali
+    devil: 'Diavolo', demon: 'Demone', daemon: 'Dàimon',
     // Misc mechanics
-    haunt: 'Infestazione', aura: 'Aura', mythic: 'Mitico', destiny: 'Destino', unstable: 'Instabile', sustain: 'Sostenere', additive: 'Additivo',
+    haunt: 'Infestazione', aura: 'Aura', mythic: 'Mitico', destiny: 'Destino', unstable: 'Instabile', sustain: 'Mantenere', additive: 'Additivo',
     historic: 'Storico', vigilant: 'Vigile',
     // Condizioni usate come tratto di un effetto dai privilegi di stirpe (nomi delle condizioni) e due tratti (docs/GLOSSARIO-IT.md)
-    drained: 'Prosciugato', paralyzed: 'Paralizzato', sickened: 'Nauseato', radiation: 'Radiazioni', mindless: 'Privo di mente',
+    drained: 'Risucchiato', paralyzed: 'Paralizzato', sickened: 'Nauseato', radiation: 'Radiazioni', mindless: 'Privo di intelletto',
     // Classes
     alchemist: 'Alchimista', barbarian: 'Barbaro', bard: 'Bardo', champion: 'Campione', cleric: 'Chierico',
-    druid: 'Druido', fighter: 'Guerriero', ranger: 'Ranger', rogue: 'Ladro', sorcerer: 'Stregone', wizard: 'Mago',
-    witch: 'Strega', oracle: 'Oracolo', swashbuckler: 'Spadaccino', investigator: 'Investigatore',
-    summoner: 'Evocatore', psychic: 'Psichico', thaumaturge: 'Taumaturgo', gunslinger: 'Pistolero',
+    druid: 'Druido', fighter: 'Guerriero', ranger: 'Ranger', rogue: 'Canaglia', sorcerer: 'Stregone', wizard: 'Mago',
+    witch: 'Fattucchiere', oracle: 'Oracolo', swashbuckler: 'Spadaccino', investigator: 'Investigatore',
+    summoner: 'Convocatore', psychic: 'Psichico', thaumaturge: 'Taumaturgo', gunslinger: 'Tiratore',
     inventor: 'Inventore', animist: 'Animista', commander: 'Comandante', guardian: 'Guardiano', exemplar: 'Esemplare',
     // Lotto N2 (2026-11-25, approvati dall'utente; docs/report/lotto-n1-proposte.md). Derivati dai nomi di retaggi e classi già tradotti:
-    nephilim: 'Nefilim', beastkin: 'Bestiale', undine: 'Ondina', dragonblood: 'Sangue di Drago', runesmith: 'Fabbro delle Rune', duskwalker: 'Camminatore del Crepuscolo',
+    nephilim: 'Nephilim', beastkin: 'Bestiale', undine: 'Ondina', dragonblood: 'Sangue di Drago', runesmith: 'Fabbro delle Rune', duskwalker: 'Camminatore del Crepuscolo',
     reflection: 'Riflesso', necromancer: 'Necromante', sylph: 'Silfo', hungerseed: 'Seme della Fame', impossible: 'Impossibile', contingency: 'Contingenza',
-    // Nuovi (thrall = «Schiavo», come il glossario; hex = «Maleficio»; ikon invariato come negli Esemplari):
+    // Nuovi (thrall = «Schiavo», come il glossario; hex = «Fattura», nome della wiki; ikon invariato come negli Esemplari):
     evolution: 'Evoluzione', 'awakened-animal': 'Animale Risvegliato', modification: 'Modifica', apparition: 'Apparizione', reincarnated: 'Reincarnato',
     invocation: 'Invocazione', 'true-name': 'Nome Vero', ikon: 'Ikon', deviant: 'Deviante', 'pervasive-magic': 'Magia Pervasiva', oath: 'Giuramento',
-    psyche: 'Psiche', circus: 'Circo', composite: 'Composito', brandish: 'Brandire', social: 'Sociale', reckless: 'Temerario', wandering: 'Errante',
-    thrall: 'Schiavo', transcendence: 'Trascendenza', composition: 'Composizione', hex: 'Maleficio', trial: 'Prova', incarnate: 'Incarnato',
+    psyche: 'Psiche', circus: 'Circo', composite: 'Composito', brandish: 'Brandire', social: 'Sociale', reckless: 'Spericolato', wandering: 'Errante',
+    thrall: 'Schiavo', transcendence: 'Trascendenza', composition: 'Composizione', hex: 'Fattura', trial: 'Prova', incarnate: 'Incarnazione',
     // Tratti delle creature evocabili (lotto N1, approvati dall'utente 2026-12-02 in blocco; «boggard» e «xulgath» restano in originale: creatures-original.json)
-    dinosaur: 'Dinosauro', minion: 'Tirapiedi', troop: 'Truppa', astral: 'Astrale',
+    dinosaur: 'Dinosauro', minion: 'Servitore', troop: 'Truppa', astral: 'Astrale',
     // Tratti delle creature di Monster Core 1 (lotto N2, approvati dall'utente 2026-12-03 in blocco; docs/report/creature-n2.md).
     // gnoll, duergar e locathah sono gli slug pre-Remaster di Kholo, Hryngar e Athamaru: si mostra il nome Remaster
     aeon: 'Eone', duergar: 'Hryngar', ethereal: 'Etereo', genie: 'Genio', ghost: 'Fantasma', gnoll: 'Kholo', graveknight: 'Cavaliere Tombale',
@@ -151,6 +151,19 @@ export const TRAIT_IT: Record<string, string> = {
     magus: 'Magus', spellshot: 'Spellshot', stamina: 'Stamina', esoterica: 'Esoterica', tandem: 'Tandem', grippli: 'Tripkee', golem: 'Golem',
     // Tratti di creature con il nome italiano già nei nomi delle creature (Caccia Selvaggia, diavolo marino, Araldo, nato dalle spore, piaga)
     'wild-hunt': 'Caccia Selvaggia', 'sea-devil': 'Diavolo Marino', herald: 'Araldo', sporeborn: 'Nato dalle Spore', blight: 'Piaga',
+};
+
+/**
+ * Italian names shown before the official ones of 2026-12-23 (key = lowercase Italian): a trait typed by hand and saved with one still means the same
+ * slug. Only names that no trait has now: «recupero», «retaggio» and «lignaggio» changed trait and are read with their present meaning.
+ */
+export const FORMER_TRAIT_IT: Readonly<Record<string, string>> = {
+    apice: 'apex', comoda: 'comfort', 'da contatto': 'contact', demolizione: 'razing', disarmo: 'disarm', "senz'armi": 'unarmed', fata: 'fey', 'da ferita': 'injury',
+    focalizzazione: 'focus', generale: 'general', vigorosa: 'forceful', celato: 'subtle', incarnato: 'incarnate', 'da lancio': 'thrown', plasmaggio: 'spellshape',
+    manipolare: 'manipulate', polimorfismo: 'polymorph', letale: 'deadly', consumabile: 'consumable', trasformazione: 'morph', occultabile: 'concealable',
+    immondo: 'fiend', sfoggio: 'flourish', intermezzo: 'downtime', primordiale: 'primal', 'privo di mente': 'mindless', propulsiva: 'propulsive',
+    'colpo di ritorno': 'backswing', empio: 'unholy', sgambetto: 'trip', 'sgambetto a distanza': 'ranged-trip', scrutamento: 'scrying', tirapiedi: 'minion',
+    schizzo: 'splash', spazzata: 'sweep', temerario: 'reckless', spinta: 'shove', attaccato: 'attached', pianta: 'plant', 'pugnalata alle spalle': 'backstabber',
 };
 
 /** Letter of the versatile trait's damage type in Italian: contundente C, perforante P, tagliente T */

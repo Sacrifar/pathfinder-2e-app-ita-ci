@@ -12,6 +12,7 @@ import { getFeats, getHeritages, getWeapons } from '../data/pf2e-loader';
 import { getDeities } from '../data/deities';
 import { getClassIdByName } from '../data/classMetadata';
 import { recalculateCharacter } from './characterRecalculator';
+import { getRequiredDedications } from './dedicationRequirements';
 import { getRuleGrantedStrikes } from './grantedUnarmedStrikes';
 import { getWeaponOptionalModifiers, mergePersistentReminders } from './weaponOptionalModifiers';
 import type { OptionalRollModifier } from './situationalEffects';
@@ -39,12 +40,18 @@ const strikingRune = (rune: string | undefined) => (rune ? ({ strikingRune: rune
 const ticksOf = (c: Character, weapon: Parameters<typeof getWeaponOptionalModifiers>[1], source: string, rune?: string) =>
     getWeaponOptionalModifiers(c, weapon, strikingRune(rune), undefined, 'k').filter(m => m.source === source);
 
-/** Personaggio di livello 20 col solo talento (classe e ascendenza dai suoi tratti, altrimenti Guerriero) e le spunte del talento accese. */
+/** La voce di classe del talento, preceduta dalla Dedizione che un talento d'archetipo richiede: senza, il talento non ha effetto e la prova sarebbe vuota. */
+const withDedication = (f: ReturnType<typeof getFeats>[number]): CharacterFeat[] => {
+    const [dedication] = f.traits.includes('archetype') && !f.name.endsWith(' Dedication') ? getRequiredDedications(f) : [];
+    return [...(dedication ? [featEntry(dedication, 'class')] : []), featEntry(f.name, 'class')];
+};
+
+/** Personaggio di livello 20 col solo talento (e la sua Dedizione; classe e ascendenza dai suoi tratti, altrimenti Guerriero) e le spunte del talento accese. */
 const withFeat = (name: string, level = 20): Character => {
     const f = getFeats().find(x => x.name === name)!;
     const traits = (f.traits ?? []).map(t => t.toLowerCase());
     const anc = ancestries.find(a => traits.includes(a.name.toLowerCase()));
-    let c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level, ancestryId: anc?.id, feats: [{ featId: f.rawId || f.id, level: Number(f.level) || 1, source: 'class', slotType: 'class' }] } as Character);
+    let c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level, ancestryId: anc?.id, feats: withDedication(f) } as Character);
     for (const g of collectSituationalEffects(c).groups) if (g.toggle && g.effects.some(e => e.source.name === name)) c = recalculateCharacter(setSituationToggle(c, g.toggle, true));
     return c;
 };
@@ -129,7 +136,7 @@ describe('altre regole `@weapon.*` dei talenti: la stessa strada, un dado di arm
 
     it('la spunta del talento spenta: nessun tick (Commitment to Justice non e\' mai sempre attivo)', () => {
         const f = getFeats().find(x => x.name === 'Commitment to Justice')!;
-        const c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 20, feats: [{ featId: f.rawId || f.id, level: Number(f.level) || 1, source: 'class', slotType: 'class' }] } as Character);
+        const c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 20, feats: withDedication(f) } as Character);
         expect(ticks(c, longsword(), 'Commitment to Justice')).toHaveLength(0);
     });
 

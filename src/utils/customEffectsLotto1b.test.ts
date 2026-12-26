@@ -77,12 +77,13 @@ describe('custom effects: temporary HP grant', () => {
         expect(removed.hitPoints.temporary).toBe(0);
         expect(removed.hitPoints.customTempHpGrant).toBeUndefined();
     });
-    it('manual temp HP above the grant are kept: removal takes back only the grant', () => {
+    // Player Core p. 410: temporary HP come from one source at a time. 12 with a grant of 5 are not the effect's: nothing to take back
+    it('manual temp HP above the grant are from elsewhere: removal leaves them', () => {
         pack([{ kind: 'temp-hp', value: 5 }]);
         const c = calc(fighter());
         const withManual = calc({ ...c, hitPoints: { ...c.hitPoints, temporary: 12 } });
         expect(withManual.hitPoints.temporary).toBe(12);
-        expect(calc({ ...withManual, feats: [] }).hitPoints.temporary).toBe(7);
+        expect(calc({ ...withManual, feats: [] }).hitPoints.temporary).toBe(12);
     });
 });
 

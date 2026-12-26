@@ -329,7 +329,7 @@
         "feats/Megaton Strike|not-read:read-elsewhere:traits": "il tratto `unstable` e' gia' la spunta «Megaton Strike, unstable function» dell'Inventore; leggerlo come AdjustStrike darebbe il tratto a ogni Colpo (lotto D1)",
         "feats/Sanctified Soul|not-read:read-elsewhere:traits": "talento dell'Esemplare: tratto holy/unholy sui Colpi con Spirit Striking gia' applicato da exemplarSpark.ts (getExemplarStrikeTraits) (lotto D1)",
         "feats/Elemental Spark|not-read:item-choice:traits": "tratto dell'elemento sullo sprite's spark solo quando si infligge il tipo versatile scelto al momento del tiro: la scheda non ha la scelta del tipo versatile e il tratto non cambia numeri (triage 251)",
-        "effects/Spell Effect: Conductive Weapon|not-read:item-choice:property-runes": "la runa Scossa e' applicata come i suoi dadi (errata conductiveWeapon: 1d6 elettricita' nel Colpo dell'arma scelta, 1d12 contro il metallo, nota del critico): la regola grezza non serve piu'"
+        "effects/Spell Effect: Conductive Weapon|not-read:item-choice:property-runes": "la runa Folgorante e' applicata come i suoi dadi (errata conductiveWeapon: 1d6 elettricita' nel Colpo dell'arma scelta, 1d12 contro il metallo, nota del critico): la regola grezza non serve piu'"
       }
     },
     "CriticalSpecialization": {

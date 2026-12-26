@@ -1,6 +1,6 @@
 /**
  * K16, concessioni su TUTTI i possessori. L'audit per occorrenza (k16Occorrenze) prova ogni privilegio su un solo personaggio, il primo che lo
- * raggiunge: lo stesso privilegio in un'altra classe (Blocco con lo Scudo di Guerriero e Custode, oltre al Campione) restava fuori. Qui ogni
+ * raggiunge: lo stesso privilegio in un'altra classe (Parare con lo Scudo di Guerriero e Custode, oltre al Campione) restava fuori. Qui ogni
  * strada di classe, al 20° livello, deve avere ogni talento e ogni azione che un privilegio raggiunto concede senza condizioni.
  * La copia del talento che il PG-tipo ha preso per conto suo viene tolta prima del ricalcolo: la sua presenza non dimostrerebbe niente.
  * Si provano i privilegi che la strada generica raggiunge (getReachedClassFeatures): quelli di una scelta che solo codice dedicato legge

@@ -8,7 +8,7 @@ const ORO = 100;
 // Nome composto italiano: nome base, «+N», rune in un'unica parentesi (decisione del coordinatore, commit 8f430def6,
 // docs/report/fix-qa-n257-testi.md; guardia src/utils/armorName.test.ts, che legge questa riga e la confronta con l'app).
 const NOME_ARMATURA = 'Armatura di Cuoio +2 (Resiliente Superiore)';
-const NOME_SCUDO = "Scudo d'Acciaio (Rinforzo Inferiore)";
+const NOME_SCUDO = "Scudo d'Acciaio (Rinforzante Inferiore)";
 
 export default {
   nome: 'rune',
@@ -81,11 +81,11 @@ export default {
       await scegli(/Runa Resiliente \(Liv/, '1');
       await scende();
     });
-    await t.passo('scudo: Rinforzo Minore e poi Inferiore', async () => {
+    await t.passo('scudo: Rinforzante Minore e poi Inferiore', async () => {
       await opzioniScudo();
-      await scegli(/Rinforzo.*Inferiore|\(Inferiore\)/i, '1');
+      await scegli(/Rinforzante.*Inferiore|\(Inferiore\)/i, '1');
       const primo = (await compra().innerText()).trim();
-      t.uguale('il primo Rinforzo costa il prezzo intero', primo, 'Compra (75 mo)');
+      t.uguale('la prima runa Rinforzante costa il prezzo intero', primo, 'Compra (75 mo)');
       await compra().click({ timeout: 10000 });
       await t.aspetta(600);
       await opzioniScudo();
@@ -104,14 +104,14 @@ export default {
 
     await t.passo('nomi ricomposti', async () => {
       await opzioniArmatura();
-      await scegli(/Runa Potenza Armatura \+2|\+2 \(Liv/, '2');
+      await scegli(/Runa di Potenziamento dell'Armatura \+2|\+2 \(Liv/, '2');
       await scegli(/Runa Resiliente \(Liv/, '2');
       await page.locator('.weapon-options-modal button.give-btn').click({ timeout: 10000 });
       await t.aspetta(600);
       const guasti = (testo) => [...new Set((testo.match(/Grande Resiliente|Runa (Resiliente|Potenza)[^()]*Armatura di Cuoio|Leather Armor|Steel Shield/g) || []))];
       const controlla = (dove, testo) => {
         t.vero(`${dove}: il nome dell'armatura è ricomposto`, testo.includes(NOME_ARMATURA), `non c'è «${NOME_ARMATURA}»`);
-        t.vero(`${dove}: lo scudo porta il grado del Rinforzo`, testo.includes(NOME_SCUDO), `non c'è «${NOME_SCUDO}»`);
+        t.vero(`${dove}: lo scudo porta il grado della runa Rinforzante`, testo.includes(NOME_SCUDO), `non c'è «${NOME_SCUDO}»`);
         t.attesa(`${dove}: nessun nome vecchio o inglese`, guasti(testo));
       };
       await t.tab('Difesa', 'defense');

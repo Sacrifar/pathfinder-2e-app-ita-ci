@@ -1,6 +1,7 @@
 import { collection, doc, getDocsFromServer, setDoc } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { auth, db } from './firebase';
+import { archiveIsCurrent, gmReceipt } from '../utils/archiveSession';
 import { GM_ENCOUNTER_LIBRARY_KEY, readGMEncounters, saveGMEncounters, type GMEncounter } from '../utils/gmEncounterLibrary';
 import {
     applyLocalEncounterChangeToTombstones, GM_ENCOUNTER_OWNER_KEY, GM_ENCOUNTER_TOMBSTONES_KEY, GM_ENCOUNTERS_SYNCED_EVENT,
@@ -45,6 +46,22 @@ function discardLocal(): void {
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(GM_ENCOUNTERS_SYNCED_EVENT));
 }
 
+async function downloadEncounters(uid: string) {
+    const snapshot = await getDocsFromServer(collection(db, 'users', uid, COLLECTION));
+    const docs: Array<{ id: string; data: unknown }> = [];
+    snapshot.forEach(d => docs.push({ id: d.id, data: d.data() }));
+    return parseCloudEncounterDocs(docs);
+}
+
+export const encounterRecovery = {
+    key: GM_ENCOUNTER_LIBRARY_KEY, tombstones: GM_ENCOUNTER_TOMBSTONES_KEY, event: GM_ENCOUNTERS_SYNCED_EVENT,
+    readable: () => readGMEncounters().ok,
+    async download(uid: string) {
+        const { encounters, tombstones } = await downloadEncounters(uid);
+        return { rows: encounters, tombstones };
+    },
+};
+
 /**
  * Sincronizzazione in due sensi, prima il locale. L'archivio locale si rilegge subito dopo la lettura del cloud, cosi' le modifiche
  * fatte durante la richiesta si fondono e non si perdono. Incontri solo qui (primo accesso, modifiche offline) vanno su; incontri solo
@@ -56,11 +73,8 @@ async function syncEncounters(isStale: () => boolean, user?: User | null): Promi
     if (!activeUser) return null;
     const owner = readOwner();
     if (owner && owner !== activeUser.uid) discardLocal();
-    const snapshot = await getDocsFromServer(collection(db, 'users', activeUser.uid, COLLECTION));
+    const cloud = await downloadEncounters(activeUser.uid);
     if (isStale()) return null;
-    const docs: Array<{ id: string; data: unknown }> = [];
-    snapshot.forEach(d => docs.push({ id: d.id, data: d.data() }));
-    const cloud = parseCloudEncounterDocs(docs);
 
     const loaded = readGMEncounters();
     if (!loaded.ok) return null; // mai sovrascrivere un archivio che non si riesce a leggere
@@ -71,6 +85,7 @@ async function syncEncounters(isStale: () => boolean, user?: User | null): Promi
     if (merged.changedLocal && saveGMEncounters(merged.encounters, false) && saveEncounterTombstones(merged.tombstones, false)) downloaded = true;
 
     // Un errore su una voce non ferma le altre (le lapidi partono comunque); alla fine il primo errore si rilancia, cosi' si riprova.
+    const { confirm, unchanged } = gmReceipt(GM_ENCOUNTER_LIBRARY_KEY, GM_ENCOUNTER_TOMBSTONES_KEY, activeUser.uid);
     let uploaded = 0;
     // Una scrittura che non si chiude in tempo (offline) ferma anche le successive: aspetterebbero tutte il loro timeout, una dopo l'altra.
     let firstError: unknown;
@@ -86,18 +101,19 @@ async function syncEncounters(isStale: () => boolean, user?: User | null): Promi
         }
     };
     for (const encounter of merged.uploadEncounters) {
-        if (isStale()) return null;
+        if (isStale() || !unchanged()) return null;
         const data = clean({ id: encounter.id, encounter, createdAt: encounter.createdAt, updatedAt: encounter.updatedAt, deleted: false });
         await attempt(encounter.id, data, () => setDoc(doc(db, 'users', activeUser.uid, COLLECTION, encounter.id), data));
     }
     for (const { id, deletedAt } of merged.uploadTombstones) {
-        if (isStale()) return null;
+        if (isStale() || !unchanged()) return null;
         const data = { id, deleted: true, deletedAt, updatedAt: deletedAt };
         await attempt(id, data, () => setDoc(doc(db, 'users', activeUser.uid, COLLECTION, id), data));
     }
     if (isStale()) return null;
     if (downloaded && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(GM_ENCOUNTERS_SYNCED_EVENT));
     if (firstError !== undefined) throw firstError;
+    if (!merged.changedLocal || downloaded) confirm();
     return { uploaded, downloaded };
 }
 
@@ -109,7 +125,7 @@ export const syncGMEncountersThrottled = engine.throttled;
 /** Svuota il lavoro in sospeso prima dell'uscita dall'account; un ultimo invio fallito rifiuta, cosi' chi chiama tiene account e dati locali. */
 export async function flushGMEncountersCloud(): Promise<void> {
     const loaded = readGMEncounters();
-    if (loaded.ok && loaded.encounters.length === 0 && Object.keys(loadEncounterTombstones()).length === 0) return;
+    if (!loaded.ok || (loaded.encounters.length === 0 && Object.keys(loadEncounterTombstones()).length === 0)) return;
     await engine.flush();
 }
 
@@ -120,6 +136,7 @@ export async function flushGMEncountersCloud(): Promise<void> {
  * il proprietario resta vuoto e il primo account che accede li riceve, come il bestiario.
  */
 export function notifyGMEncountersChanged(previous: readonly GMEncounter[], next: readonly GMEncounter[]): void {
+    if (!archiveIsCurrent()) return;
     saveEncounterTombstones(applyLocalEncounterChangeToTombstones(previous, next, loadEncounterTombstones()));
     const signedIn = auth.currentUser;
     if (signedIn && !readOwner()) writeOwner(signedIn.uid);
@@ -127,8 +144,13 @@ export function notifyGMEncountersChanged(previous: readonly GMEncounter[], next
 }
 
 /** Scarta gli incontri locali dell'account precedente senza caricare le cancellazioni. */
-export function clearLocalGMEncounters(): void {
+export function clearLocalGMEncounters(memoryOnly = false): void {
     engine.reset();
+    if (memoryOnly) {
+        forgetFailedCustomKey(GM_ENCOUNTER_LIBRARY_KEY);
+        forgetFailedCustomKey(GM_ENCOUNTER_TOMBSTONES_KEY);
+        return;
+    }
     discardLocal();
     try { localStorage.removeItem(GM_ENCOUNTER_OWNER_KEY); } catch { /* niente da togliere */ }
 }

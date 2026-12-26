@@ -435,9 +435,9 @@
   "note": "Quickened permanente con azione extra usabile solo per un cantrip di composizione da 1 azione: azione extra giocata al tavolo (la scheda non tiene il contatore delle azioni), descrizione completa nel talento; nessun valore sulla scheda da calcolare"
  },
  "Impossible Polymath": {
-  "status": "B",
-  "priority": "L",
-  "note": "solo testo (libro con incantesimi di altre tradizioni)"
+  "status": "A",
+  "priority": "-",
+  "note": "`polymathTraditionFilter` ammette nel libro le tradizioni abilitate da Arcano, Natura e Religione. `polymathPreparation` concede il prestito come occulto fino al riposo e lo sospende se manca il requisito."
  },
  "Pack Performance": {
   "status": "B",

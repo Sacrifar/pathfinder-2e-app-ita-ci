@@ -120,7 +120,7 @@ describe('punto 3: la condizione negata del Mutageno Energetico', () => {
     });
 });
 
-describe('punto 5: Mutageno Cognitivo, abilità «Conoscenza»', () => {
+describe('punto 5: Mutageno Cognitivo, abilità «Sapienza»', () => {
     const drink = () => {
         const def = getEffectByName('Cognitive Mutagen (Major)')!;
         const choices = { ...defaultEffectChoices(def) };
@@ -129,10 +129,10 @@ describe('punto 5: Mutageno Cognitivo, abilità «Conoscenza»', () => {
         return { on, effect: on.activeEffects![0] };
     };
 
-    it('la carta dice «Competenza Conoscenza», come la scelta dell\'effetto, mai «Mutagen Lore»', () => {
+    it('la carta dice «Competenza Sapienza», come la scelta dell\'effetto, mai «Mutagen Lore»', () => {
         const { on, effect } = drink();
         const righe = describeActiveEffect(on, effect, tr('it'), 'it').join(' | ');
-        expect(righe).toContain('Competenza Conoscenza');
+        expect(righe).toContain('Competenza Sapienza');
         expect(righe).not.toMatch(/Mutagen Lore|\(mutageno\)/i);
     });
     it('in inglese «Lore»', () => {
@@ -143,7 +143,7 @@ describe('punto 5: Mutageno Cognitivo, abilità «Conoscenza»', () => {
     });
     it('anche il nome del selettore nel pannello situazionale', () => {
         for (const selector of ['mutagen-lore', 'skill-mutagen-lore']) {
-            expect(formatSelector(selector, { t: tr('it') })).toBe('Conoscenza');
+            expect(formatSelector(selector, { t: tr('it') })).toBe('Sapienza');
             expect(formatSelector(selector, { t: tr('en') })).toBe('Lore');
         }
     });

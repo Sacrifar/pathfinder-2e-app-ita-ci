@@ -55,20 +55,20 @@ describe('nomi talenti hard-coded nelle modali', () => {
 
     it.each([
         ['Improved Familiar', 'Famiglio Migliorato'],
-        ['Improved Familiar (Witch)', 'Famiglio Migliorato (Strega)'],
+        ['Improved Familiar (Witch)', 'Famiglio Migliorato (Fattucchiere)'],
         ['Improved Familiar (Familiar Master)', 'Famiglio Migliorato (Maestro di Famigli)'],
-        ["Familiar's Language", 'Linguaggio del Famiglio'],
+        ["Familiar's Language", 'Lingua del Famiglio'],
         ['Stitched Familiar', 'Famiglio Cucito'],
         ['Breath of the Dragon', 'Soffio del Drago'],
         ['Breath of the Dragon (Dragon Disciple)', 'Soffio del Drago (Discepolo del Drago)'],
         ['Wild Magic', 'Magia Selvaggia'],
         ['Familiar Spell', 'Incantesimo del Famiglio'],
-        ['Werecreature Dedication', 'Dedizione della Creatura Mutaforma'],
-        ['Beastkin Resilience', 'Resilienza Bestiale'],
+        ['Werecreature Dedication', 'Dedizione del Mannaro'],
+        ['Beastkin Resilience', 'Resilienza Teriomorfica'],
         ['Rapid Hybridization', 'Ibridazione Rapida'],
         ['Counterspell (Prepared)', 'Controincantesimo (Preparato)'],
         ['Counterspell (Spontaneous)', 'Controincantesimo (Spontaneo)'],
-        ['Clever Counterspell', 'Controincantesimo Astuto'],
+        ['Clever Counterspell', 'Controincantesimo Ingegnoso'],
         ["Master's Counterspell", 'Controincantesimo del Maestro'],
         ['Sin Counterspell', 'Controincantesimo del Peccato'],
         ['Mythic Counterspell', 'Controincantesimo Mitico'],
@@ -97,11 +97,11 @@ describe('nomi localizzati nei dettagli dopo una scelta', () => {
         ["Elemental Shape", "Forma Elementale"],
         ["Dragon Shape", "Forma di Drago"],
         ["Plant Shape", "Forma Vegetale"],
-        ["Monstrosity Shape", "Forma di Mostro"],
+        ["Monstrosity Shape", "Forma Mostruosa (Druido)"],
         ["Claws of the Dragon", "Artigli del Drago"],
         ["Shape of the Dragon", "Sembianze del Drago"],
-        ["Cackle", "Risata Sguaiata"],
-        ["Hex Focus", "Concentrazione del Maleficio"],
+        ["Cackle", "Risata Beffarda"],
+        ["Hex Focus", "Fatture Focalizzate"],
         ["Greater Revelation", "Rivelazione Maggiore"],
         ["Domain Acumen", "Acume del Dominio"],
     ] as const;
@@ -163,8 +163,8 @@ describe('etichette e dettagli bilingui delle modali', () => {
 
     it('riusa i nomi coerenti nelle descrizioni Hex e nelle etichette', () => {
         expect(italian['label.cantrip']).toBe('Trucchetto');
-        expect(italian['witch.noFocusHexes']).toBe('Nessun maleficio conosciuto');
-        expect(italian['witch.useCackle'].replace('{feat}', getContentNameIt('feat', 'Cackle')!)).toContain('Risata Sguaiata');
+        expect(italian['witch.noFocusHexes']).toBe('Nessuna fattura conosciuta');
+        expect(italian['witch.useCackle'].replace('{feat}', getContentNameIt('feat', 'Cackle')!)).toContain('Risata Beffarda');
         expect(italian['alchemist.elixirEffect.elixir-of-life-minor']).toBe('Recupera 1d8 PF');
         expect(italian['druid.classDescription']).toContain('natura stessa');
     });

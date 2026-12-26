@@ -21,10 +21,13 @@ import { localizeTrait } from '../../utils/traitLabel';
 import { getRecomposedItemName } from '../../utils/inventoryData';
 import { DamageFormula } from '../common/DamageFormula';
 import { DegreeOfSuccessText } from '../common/DegreeOfSuccessText';
+import { GearSectionHeader } from './gear/GearSectionHeader';
 import '../../styles/item-activations.css';
 
 interface Props {
     character: Character;
+    open?: boolean;
+    onToggle?: () => void;
 }
 
 const SAVE_KEYS: Record<string, string> = { reflex: 'saves.reflex', fortitude: 'saves.fortitude', will: 'saves.will' };
@@ -37,7 +40,10 @@ const ACTIVATION_COMPONENT_IT: Record<string, string> = { command: 'Comando', in
  * («Activate—…»): costo in azioni, tratti, frequenza, innesco, requisiti, effetto, danni tirabili e CD delle prove.
  * Gli oggetti personalizzati hanno le proprie attivazioni strutturate (GearPanel) e qui non compaiono.
  */
-export const ItemActivationsSection: React.FC<Props> = ({ character }) => {
+export const ItemActivationsSection: React.FC<Props> = ({ character, open, onToggle }) => {
+    const [localOpen, setLocalOpen] = React.useState(true);
+    const bodyId = React.useId();
+    const expanded = open ?? localOpen;
     const lookup = useMemo(() => {
         const byId = new Map<string, ActivationSourceData>();
         for (const list of [getGear(), getArmor(), getShields(), getWeapons()] as ActivationSourceData[][]) {
@@ -46,11 +52,19 @@ export const ItemActivationsSection: React.FC<Props> = ({ character }) => {
         return (id: string) => byId.get(id);
     }, []);
 
-    const { language } = useLanguage();
-    const groups = collectActiveItemActivations(character, lookup, language === 'it' ? 'it' : 'en');
+    const { language, t } = useLanguage();
+    const groups = useMemo(() => collectActiveItemActivations(character, lookup, language === 'it' ? 'it' : 'en'), [character, lookup, language]);
     // Il tiratore di dadi si legge solo quando c'è qualcosa da mostrare (il pannello si usa anche senza DiceRollerProvider)
     if (groups.length === 0) return null;
-    return <ItemActivationsBody character={character} groups={groups} />;
+    return (
+        <section className="inventory-section item-activations-section" aria-label={t('itemAct.title')}>
+            <GearSectionHeader title={t('itemAct.title')} count={groups.length} open={expanded}
+                onToggle={onToggle ?? (() => setLocalOpen(!localOpen))} bodyId={bodyId} />
+            <div id={bodyId} hidden={!expanded} className={expanded ? 'item-activation-groups' : undefined}>
+                {expanded && <ItemActivationsBody character={character} groups={groups} />}
+            </div>
+        </section>
+    );
 };
 
 const ItemActivationsBody: React.FC<{ character: Character; groups: ActiveItemActivations[] }> = ({ character, groups }) => {
@@ -177,11 +191,7 @@ const ItemActivationsBody: React.FC<{ character: Character; groups: ActiveItemAc
     };
 
     return (
-        <section className="inventory-section item-activations-section" aria-label={t('itemAct.title')}>
-            <div className="section-header">
-                <h4>{t('itemAct.title')}</h4>
-                <span className="section-count">{groups.length}</span>
-            </div>
+        <>
             {groups.map(group => {
                 const itemName = language === 'it' && group.source.nameIt ? group.source.nameIt : group.source.name;
                 return (
@@ -210,7 +220,7 @@ const ItemActivationsBody: React.FC<{ character: Character; groups: ActiveItemAc
                     </div>
                 );
             })}
-        </section>
+        </>
     );
 };
 

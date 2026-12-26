@@ -46,7 +46,7 @@ export const QA_SPECS_INNATI8: QaSpec[] = [
     },
     {
         file: 'I8d-gladiatore-opera-L12', no: 950, name: 'Gladiatore Opera QA L12', cls: 'Fighter', level: 12, background: 'Gladiator',
-        note: 'Avventuriero Operistico: +3 spuntabile sull\'iniziativa solo con Acrobazia, Intimidire o Intrattenere (palco, arena o folla)',
+        note: 'Avventuriero Operistico: +3 spuntabile sull\'iniziativa solo con Acrobazia, Intimidazione o Esibizione (palco, arena o folla)',
         feats: [
             // Impressive Performance, il prerequisito della dedica, lo dà il background Gladiator
             { feat: 'Gladiator Dedication', level: 4 },
@@ -58,7 +58,7 @@ export const QA_SPECS_INNATI8: QaSpec[] = [
             expect(ticks.map(m => [m.bonus, m.conditions])).toEqual([[3, ['terrain:arena', 'terrain:stage', 'terrain:crowd']]]);
             const gain = (stat: string) => initiative(c, stat, 'Operatic Adventurer') - initiative(c, stat);
             expect(['performance', 'acrobatics', 'intimidation', 'perception', 'stealth'].map(gain)).toEqual([3, 3, 3, 0, 0]);
-            // Guerriero 12°: Intrattenere da maestro per il talento (12 + 6) + Carisma 10 = 18; Percezione da maestro (12 + 6) + Saggezza 16 (+3) = 21
+            // Guerriero 12°: Esibizione da maestro per il talento (12 + 6) + Carisma 10 = 18; Percezione da maestro (12 + 6) + Saggezza 16 (+3) = 21
             expect([initiative(c, 'performance'), initiative(c, 'perception')]).toEqual([18, 21]);
         },
     },

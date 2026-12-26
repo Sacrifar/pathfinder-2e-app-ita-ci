@@ -5,6 +5,7 @@ import { it as itDict } from '../../i18n/it';
 import { en as enDict } from '../../i18n/en';
 import type { Member } from '../../services/gmSession';
 import { CUSTOM_ITEM_ID_PREFIX } from '../../utils/customItems';
+import { loadTreasureLedger } from '../../utils/treasure';
 import { GMTreasurePanel } from './GMTreasurePanel';
 
 /* Tesoro del GM: monete (a testa / dividi), oggetto assegnato, riepilogo col GM Core. Servizi finti: nessun Firestore. */
@@ -18,9 +19,10 @@ const store = new Map<string, string>();
 beforeEach(() => {
     lang = 'it';
     store.clear();
-    (globalThis as { localStorage?: unknown }).localStorage = {
+    // Con `stubGlobal`, non assegnato: resterebbe nel processo, e i file dopo ci salverebbero il loro Pacchetto personale (nomiInglesi.test.ts rosso)
+    vi.stubGlobal('localStorage', {
         getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); },
-    };
+    });
 });
 afterEach(async () => {
     await act(async () => { await Promise.resolve(); });
@@ -44,6 +46,21 @@ function mount(extra: Partial<React.ComponentProps<typeof GMTreasurePanel>> = {}
 }
 
 describe('GMTreasurePanel', () => {
+    it('due lotti costano 2 ma e inviano venti frecce in un solo dono', async () => {
+        lang = 'en';
+        const h = mount();
+        change(byId('gm-treasure-search'), 'Arrows');
+        await click(buttonByText('Arrows'));
+        change(byId('gm-treasure-quantity'), '2');
+        expect(planText()).toContain('Quantity × 10 = 20');
+        change(byId('gm-treasure-target'), 'a');
+        await click(buttonByText(enDict['gm.giveItem']));
+        expect(h.onSendItem).toHaveBeenCalledTimes(1);
+        expect(h.onSendItem).toHaveBeenCalledWith('a', expect.objectContaining({ name: 'Arrows', quantity: 20 }), expect.any(String));
+        expect(loadTreasureLedger('ABCD1234')).toMatchObject([{ label: 'Arrows ×20', valueCp: 20 }]);
+        expect(root.find('p').find(n => root.props(n)['data-testid'] === 'gm-treasure-given')!.textContent).toContain('0.2');
+    });
+
     it('«dividi»: 10 mo fra 3 giocatori = 333 mr a testa, resto 1 mr spiegato; la consegna usa un solo id e parti uguali', async () => {
         const h = mount();
         change(byId('gm-treasure-gp'), '10');

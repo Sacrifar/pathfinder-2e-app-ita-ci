@@ -15,7 +15,7 @@ import {
 /**
  * Pagina 4 della stampa (L3c): le righe vengono dagli stessi dati del pannello (getSpellPrintData, già in parità con SpellsPanel
  * nei test di L2d); qui si prova che ogni nome e ogni slot di quei dati compare, che la pagina manca per chi non incanta e che
- * la capienza non toglie mai voci senza dirlo («+N altri»).
+ * la capienza non toglie mai voci.
  */
 // i nomi italiani arrivano dalle traduzioni: caricate prima che la lista degli incantesimi si metta in cache
 await loadContentTranslations();
@@ -68,7 +68,7 @@ describe('buildSpellPageLines: slot ristretti (le etichette si risolvono qui, un
 
     it('italiano: gli slug con chiave diventano i nomi tradotti e l\'ID Foundry il nome dell\'incantesimo', () => {
         const [font, mastery] = restrictedLines('it');
-        expect(font.allowed).toEqual(['Guarigione', 'Danno']);
+        expect(font.allowed).toEqual(['Guarire', 'Ferire']);
         expect(mastery.allowed).toHaveLength(1);
         expect(mastery.allowed[0]).not.toBe(ID.bless);
     });
@@ -89,7 +89,7 @@ describe('buildSpellPageLines: chierico preparato (divino) con focus', () => {
         expect(entry).toMatchObject({ kind: 'entry', entryKind: 'class', tradition: 'divine', spellcastingType: 'prepared', keyAbility: 'wis', attack: 10, dc: 20 });
     });
 
-    it('un\'intestazione di rango per ogni rango con slot e una riga per ogni slot (3 + 3 + 2), nomi e caselle come nei dati', () => {
+    it('un\'intestazione di grado per ogni grado con slot e una riga per ogni slot (3 + 3 + 2), nomi e caselle come nei dati', () => {
         const ranks = lines.filter(l => l.kind === 'rank');
         expect(ranks.map(r => (r as { rank: number }).rank)).toEqual([1, 2, 3]);
         const slotLines = spellLines(lines).filter(l => l.slotBox);
@@ -121,7 +121,7 @@ describe('buildSpellPageLines: chierico preparato (divino) con focus', () => {
         expect((lines[at + 2] as SpellLine).name).toBe('Dazzling Flash');
     });
 
-    it('focus non trucchetto: il rango stampato e\' quello auto-potenziato dal livello del PG (metà, per eccesso), non il rango proprio', () => {
+    it('focus non trucchetto: il grado stampato e\' quello auto-potenziato dal livello del PG (metà, per eccesso), non il grado proprio', () => {
         const rankAt = (character: Character) => {
             const all = buildPrintPage4(character, 'en')!.columns.columns.flat();
             return (all.find(l => l.kind === 'spell' && l.name === 'Dazzling Flash') as SpellLine).rank;
@@ -172,7 +172,7 @@ describe('buildSpellPageLines: stregone spontaneo con potenziati e firma', () =>
     const data = getSpellPrintData(sorcerer);
     const lines = buildSpellPageLines(data, 'en');
 
-    it('ogni incantesimo noto e potenziato del pannello compare sotto il suo rango, con caselle slot (spesi pieni) e repertorio', () => {
+    it('ogni incantesimo noto e potenziato del pannello compare sotto il suo grado, con caselle slot (spesi pieni) e repertorio', () => {
         const rank2 = lines.findIndex(l => l.kind === 'rank' && l.rank === 2);
         expect(lines[rank2]).toMatchObject({ boxes: { max: 3, spent: 1 } });
         const e = data.entries[0];
@@ -231,7 +231,7 @@ describe('buildSpellPageLines: guerriero con Dedica da Mago, innati e rituali', 
     const data = getSpellPrintData(fighter);
     const lines = buildSpellPageLines(data, 'en');
 
-    it('voce di dedica come blocco a sé (nessuna voce di classe), innati con usi e rituali con rango', () => {
+    it('voce di dedica come blocco a sé (nessuna voce di classe), innati con usi e rituali con grado', () => {
         const entries = lines.filter(l => l.kind === 'entry');
         expect(entries).toHaveLength(1);
         expect(entries[0]).toMatchObject({ entryKind: 'archetype', archetype: 'Wizard', keyAbility: 'int', attack: 10, dc: 20 });
@@ -333,8 +333,8 @@ describe('fix-investiti-2: periodi degli oggetti accanto alle caselle', () => {
         expect(usageOf(frequency, language)).toEqual({ mode: 'counted', left: 1, max: 1, period });
     });
 
-    it('riserva di ranghi: nove caselle di ranghi al giorno, non lanci', () => {
-        expect(usageOf('daily', 'it', { rankPool: true, max: 9 })).toEqual({ mode: 'counted', left: 9, max: 9, period: 'ranghi/giorno' });
+    it('riserva di gradi: nove caselle di gradi al giorno, non lanci', () => {
+        expect(usageOf('daily', 'it', { rankPool: true, max: 9 })).toEqual({ mode: 'counted', left: 9, max: 9, period: 'gradi/giorno' });
         expect(usageOf('daily', 'en', { rankPool: true, max: 9 })).toEqual({ mode: 'counted', left: 9, max: 9, period: 'ranks/day' });
         // un giornaliero normale resta senza periodo
         expect(usageOf('daily', 'it')).toEqual({ mode: 'counted', left: 1, max: 1 });
@@ -374,8 +374,8 @@ describe('FL-8: il nome lungo dell\'oggetto non resta una nota troncata a 30 mm'
         expect(rows.filter(l => l.kind === 'item-name')).toHaveLength(1);
     });
 
-    it('nome lungo («Bacchetta Magica (Incantesimo di 1° Rango)»): ha una riga intera sopra l\'incantesimo e nessuna nota da troncare', () => {
-        const long = 'Bacchetta Magica (Incantesimo di 1° Rango)';
+    it('nome lungo («Bacchetta Magica (Incantesimo di 1° Grado)»): ha una riga intera sopra l\'incantesimo e nessuna nota da troncare', () => {
+        const long = 'Bacchetta Magica (Incantesimo di 1° Grado)';
         const rows = itemLines(buildSpellPageLines(itemData('Magic Wand (1st-rank Spell)', long), 'it'));
         expect(rows[0]).toEqual({ kind: 'item-name', item: long }); // non è una riga «item-stats»: quella è degli oggetti con numeri propri
         expect(rows[1]).toMatchObject({ kind: 'spell' });
@@ -409,7 +409,7 @@ describe('capienza: due colonne a altezza fissa', () => {
         expect([...columns[0], ...columns[1]]).toEqual(lines);
     });
 
-    it('se tutto sta in una colonna le due si equilibrano, di preferenza all\'inizio di un rango; nessuna riga persa o spostata', () => {
+    it('se tutto sta in una colonna le due si equilibrano, di preferenza all\'inizio di un grado; nessuna riga persa o spostata', () => {
         const rank = (n: number): SpellPageLine => ({ kind: 'rank', rank: n });
         const lines: SpellPageLine[] = [
             { kind: 'entry', entryKind: 'class', tradition: 'divine', spellcastingType: 'prepared', keyAbility: 'wis', proficiency: 'trained', attack: 5, dc: 15 },
@@ -447,31 +447,40 @@ describe('capienza: due colonne a altezza fissa', () => {
         expect(columns[1][0].kind).toBe('heading');
     });
 
-    it('se non entrano nemmeno nelle due colonne: l\'ultima riga è «+N altri» col numero esatto di voci tolte, e le altezze reggono', () => {
-        const lines = Array.from({ length: 190 }, (_, i) => spell(i));
-        const { columns, hidden } = flowSpellColumns(lines);
-        const shown = spellLines([...columns[0], ...columns[1]]).length;
-        const more = columns[1][columns[1].length - 1];
-        expect(more).toEqual({ kind: 'more', hidden });
-        expect(hidden).toBeGreaterThan(0);
-        expect(shown + hidden).toBe(190);
-        expect(colHeight(columns[1])).toBeLessThanOrEqual(SPELL_COL_MM);
-        // le voci mostrate sono le prime, in ordine
-        expect(spellLines([...columns[0], ...columns[1]]).map(l => l.name)).toEqual(Array.from({ length: shown }, (_, i) => `Incantesimo ${i}`));
+    it('prosegue per più facciate senza perdere righe né lasciare titoli a fondo colonna', () => {
+        const stats: SpellPageLine = { kind: 'stats', keyAbility: 'cha', proficiency: 'expert', attack: 12, dc: 22 };
+        const fill = (n: number) => Array.from({ length: n }, (_, i) => spell(i));
+        const lines: SpellPageLine[] = [
+            ...fill(75), { kind: 'rank', rank: 10, boxes: { max: 1, spent: 0 } }, ...fill(73),
+            { kind: 'heading', id: 'focus', points: { max: 2, spent: 1 } }, stats, ...fill(73),
+            { kind: 'heading', id: 'innate' }, stats, { kind: 'item-name', item: 'Fonte' }, ...fill(160),
+        ];
+        const page = layoutSpellPage(lines);
+        expect(page.columns.hidden).toBe(0);
+        expect(page.additionalPages).toHaveLength(2);
+        const cols = [page.columns, ...page.additionalPages].flatMap(p => p.columns);
+        expect(cols.flat()).toEqual(lines);
+        for (const col of cols) {
+            expect(colHeight(col)).toBeLessThanOrEqual(SPELL_COL_MM);
+            if (col.length) expect(col[col.length - 1].kind).toBe('spell');
+        }
     });
 
     it('layoutSpellPage: le righe vuote da scrivere sono le prime a saltare, mai un incantesimo, e lo dice', () => {
         const blanks = (n: number): SpellPageLine[] => Array.from({ length: n }, () => ({ kind: 'blank' as const }));
-        // 150 incantesimi + 6 righe vuote non stanno (156 > 152 righe): spariscono le vuote, restano tutti i nomi
+        // Se a sforare è solo lo spazio a penna finale, restano le due righe vuote che entravano già.
         const tight = layoutSpellPage([...Array.from({ length: 150 }, (_, i) => spell(i)), ...blanks(6)]);
         expect(tight.blanksDropped).toBe(true);
         expect(tight.columns.hidden).toBe(0);
         expect(spellLines(tight.columns.columns.flat())).toHaveLength(150);
-        // 153 incantesimi non stanno comunque: niente righe vuote e «+N altri» (1 voce)
+        expect(tight.columns.columns[1].slice(-2)).toEqual(blanks(2));
+        expect(tight.additionalPages).toEqual([]);
+        // 153 incantesimi non stanno comunque: il 153° passa alla facciata successiva
         const over = layoutSpellPage([...Array.from({ length: 153 }, (_, i) => spell(i)), ...blanks(3)]);
         expect(over.columns.columns.flat().some(l => l.kind === 'blank')).toBe(false);
-        expect(over.columns.hidden).toBeGreaterThan(0);
-        expect(spellLines(over.columns.columns.flat()).length + over.columns.hidden).toBe(153);
+        expect(over.columns.hidden).toBe(0);
+        expect(spellLines(over.columns.columns.flat())).toHaveLength(152);
+        expect(over.additionalPages[0].columns.flat()).toEqual([spell(152)]);
         // con posto per tutto le righe vuote restano
         const roomy = layoutSpellPage([spell(1), { kind: 'blank' }]);
         expect(roomy.blanksDropped).toBe(false);

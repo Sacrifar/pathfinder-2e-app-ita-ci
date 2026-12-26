@@ -8,7 +8,19 @@ const passo = (job, nome) => job.steps.find(s => s.uses?.startsWith('actions/' +
 const azione = (job, nome) => passo(job, nome).with;
 const ancheDopoErrore = "always() && github.run_attempt == '1'";
 
-for (const id of ['pacchetto', 'salvataggio', 'browser']) {
+test('la macchina passa il suo indice e pubblica le cartelle dei suoi pacchetti anche dopo un errore', () => {
+    const { macchina } = jobs;
+    assert.ok(macchina.steps.some(s => s.run === 'node scripts/giro-banco/macchina.mjs'));
+    assert.equal(macchina.env.CERT_MACCHINA, '${{ matrix.macchina }}');
+    assert.equal(macchina.env.CERT_PUNTA, '${{ needs.piano.outputs.punta }}');
+    const invio = passo(macchina, 'upload-artifact');
+    assert.equal(invio.if, ancheDopoErrore);
+    assert.equal(invio.with.path, macchina.env.CERT_PROGRESSO + '/');
+    // Nessun lavoro aspetta le macchine, tranne il finale: il browser parte appena ha i copioni.
+    assert.deepEqual(Object.keys(jobs).filter(id => [jobs[id].needs].flat().includes('macchina')), ['finale']);
+});
+
+for (const id of ['salvataggio', 'browser']) {
     test(id + ' passa al processo la parte della matrice e pubblica il suo avanzamento anche dopo un errore', () => {
         const job = jobs[id];
         const processo = job.steps.find(s => s.run === 'node scripts/giro-banco/pacchetto.mjs');
@@ -36,7 +48,11 @@ test('il browser riceve solo il copione della sua parte, senza aspettare gli str
 
 test('il finale raccoglie e verifica le tre matrici anche in caso di errore', () => {
     assert.equal(jobs.finale.if, 'always()');
-    assert.equal(azione(jobs.finale, 'download-artifact').pattern, 'parte-*');
+    // Prima quelli da normalizzare se è uno solo, poi le macchine, che portano già una cartella per pacchetto.
+    const scarichi = jobs.finale.steps.filter(s => s.uses?.startsWith('actions/download-artifact@'));
+    assert.deepEqual(scarichi.map(s => s.with), [
+        { pattern: 'parte-*', path: 'pacchetti' }, { pattern: 'macchina-*', path: 'pacchetti', 'merge-multiple': true },
+    ]);
     const normalizza = jobs.finale.steps.find(s => s.run?.includes('pacchetti/esito.json'));
     const controllo = jobs.finale.steps.find(s => s.run?.endsWith('giro-banco/finale.mjs'));
     const pubblica = passo(jobs.finale, 'upload-artifact');
@@ -48,7 +64,7 @@ test('il finale raccoglie e verifica le tre matrici anche in caso di errore', ()
     assert.equal(env.CERT_PREPARAZIONE, '${{ job.status }}');
     assert.equal(jobs.piano.outputs.punta, '${{ steps.piano.outputs.punta }}');
     for (const [id, variabile] of Object.entries({
-        pacchetto: 'CERT_MATRICE', salvataggio: 'CERT_SALVATAGGIO', browser: 'CERT_CHROMIUM',
+        macchina: 'CERT_MATRICE', salvataggio: 'CERT_SALVATAGGIO', browser: 'CERT_CHROMIUM',
     })) {
         assert.ok(jobs.finale.needs.includes(id));
         assert.equal(env[variabile], '${{ needs.' + id + '.result }}');
@@ -56,7 +72,7 @@ test('il finale raccoglie e verifica le tre matrici anche in caso di errore', ()
         assert.equal(jobs[id].strategy.matrix, '${{ fromJSON(needs.piano.outputs.' + id + ') }}');
         assert.equal(jobs[id].strategy['fail-fast'], false);
         const invio = azione(jobs[id], 'upload-artifact');
-        assert.equal(invio.name, 'parte-' + (id === 'pacchetto' ? '${{ matrix.strato }}' : id) + '-${{ matrix.parte }}');
+        assert.equal(invio.name, id === 'macchina' ? 'macchina-${{ matrix.macchina }}' : 'parte-' + id + '-${{ matrix.parte }}');
         assert.ok(!invio.overwrite);
     }
 });

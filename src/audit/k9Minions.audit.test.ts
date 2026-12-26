@@ -124,7 +124,7 @@ const ANCHORS: Record<string, Anchor> = {
     condizioni: { ac: -2, checks: -2, attack: -2, damage: -1 },
     // Eroismo di rango 6 (+2), impreparato (CA -2), Resistere all'Energia di rango 7 (15)
     carte: { ac: -2, checks: 2, attack: 2, damage: 0, resistance: 'fuoco 15' },
-    // Inno Coraggioso (+1 ad attacchi e danni; il +1 ai TS e' solo contro la paura), Nimbo Termico di rango 12 (12)
+    // Inno di Coraggio (+1 ad attacchi e danni; il +1 ai TS e' solo contro la paura), Nimbo Termico di rango 12 (12)
     aure: { ac: 0, checks: 0, attack: 1, damage: 1, resistance: 'freddo 12' },
 };
 

@@ -152,7 +152,7 @@ describe('Bonus dello scudo alzato: lo stesso numero della CA (K9-02)', () => {
         expect(breakdown.shieldBonus).toBe(2);
     });
 
-    it('scudo torre con Mettersi al Riparo: +4; senza la spunta +2', () => {
+    it('scudo torre con Andare in Copertura: +4; senza la spunta +2', () => {
         const c = bearer('Tower Shield');
         const covered: Character = { ...holding(c, 20, true), activeToggles: [TAKE_COVER_TOGGLE] };
         expect(shownBonus(covered).badge).toContain('+4');

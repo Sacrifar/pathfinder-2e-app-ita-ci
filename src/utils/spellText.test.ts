@@ -16,7 +16,7 @@ describe('spellText', () => {
         expect(localizeSpellArea('20-foot burst', 'it')).toBe('esplosione di 6 m');
         expect(localizeSpellSave('basic reflex', 'it')).toBe('Riflessi (base)');
         expect(localizeSpellDamage('6d6 fire + 1d4 persistent bleed', 'it')).toBe('6d6 fuoco + 1d4 sanguinamento persistente');
-        expect(localizeRankBadge(3, 'it')).toBe('Rango 3');
+        expect(localizeRankBadge(3, 'it')).toBe('Grado 3');
         expect(localizeRankBadge(0, 'it')).toBe('Trucchetto');
         expect(localizePrerequisite('Charisma +3', 'it')).toBe('Carisma +3');
         expect(localizePrerequisite('trained in Acrobatics', 'it')).toBe('addestrato in Acrobazia');
@@ -29,7 +29,7 @@ describe('spellText', () => {
             ["you're from Kyonin", 'provieni da Kyonin'],
             ['powerful fist or expert in unarmed attacks', "Pugno Possente o esperto negli attacchi senz'armi"],
             ['ability to cast focus spells', 'capacità di lanciare incantesimi di focalizzazione'],
-            ['expert in any Lore skill', 'esperto in una qualsiasi abilità di Conoscenza'],
+            ['expert in any Lore skill', 'esperto in una qualsiasi abilità di Sapienza'],
             ['any good alignment', 'qualsiasi allineamento buono'],
             ['any non-evil alignment', 'qualsiasi allineamento non malvagio'],
             ['Strength, Dexterity, or Constitution +2', 'Forza, Destrezza o Costituzione +2'],
@@ -88,10 +88,10 @@ describe('spellText', () => {
         expect(localizeSpellArea('30-foot emanation', 'en')).toBe('30-foot emanation');
     });
     it('localizes the 8.7.0 heritage, muse and fixed-phrase prerequisites (display only)', () => {
-        expect(localizePrerequisite('grimple or haniver gremlin heritage', 'it')).toBe('retaggio Gremlin Grimple o Gremlin Haniver');
-        expect(localizePrerequisite('any heritage except mitflit', 'it')).toMatch(/^qualsiasi retaggio tranne /);
+        expect(localizePrerequisite('grimple or haniver gremlin heritage', 'it')).toBe('lignaggio Gremlin Grimple o Gremlin Haniver');
+        expect(localizePrerequisite('any heritage except mitflit', 'it')).toMatch(/^qualsiasi lignaggio tranne /);
         expect(localizePrerequisite('trickster muse', 'it')).toBe('musa Truffatore');
-        expect(localizePrerequisite('trained in either Nature or Fey Lore', 'it')).toBe('addestrato in Natura o in Conoscenza (Fate)');
+        expect(localizePrerequisite('trained in either Nature or Fey Lore', 'it')).toBe('addestrato in Natura o in Sapienza (Fatati)');
         expect(localizePrerequisite('expert in one of Nature, Stealth, or Survival', 'it')).not.toMatch(/expert|Stealth|Survival/);
         expect(localizePrerequisite("can't be an aberration, undead, or unholy", 'it')).not.toMatch(/aberration|undead|unholy/);
     });

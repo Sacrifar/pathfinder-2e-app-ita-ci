@@ -31,7 +31,7 @@ describe('Healing / Harming Hands', () => {
         expect(applyFontHandsDice(mk([]), 'heal', '1d8 vitality')).toBe('1d8 vitality');
     });
 
-    it('con gli incantesimi veri (LoadedSpell.id = _id Foundry) Guarigione e Danno passano a d10', () => {
+    it('con gli incantesimi veri (LoadedSpell.id = _id Foundry) Guarire e Ferire passano a d10', () => {
         const withHands = mk([{ featId: 'healing-hands', level: 1 }, { featId: '1W0a6YCyoYv8dm4e', level: 1 }]);
         const heal = getSpells().find(s => s.name === 'Heal')!;
         const harm = getSpells().find(s => s.name === 'Harm')!;
@@ -42,7 +42,7 @@ describe('Healing / Harming Hands', () => {
         expect(applyFontHandsDice(mk([]), heal.id, heal.damage)).toBe(heal.damage);
     });
 
-    it('resolveSpellDamage (riga, tiro e dettaglio di ogni fonte: slot, repertorio, innato, oggetto) dà d10 a Guarigione e Danno e lascia d8 agli altri', () => {
+    it('resolveSpellDamage (riga, tiro e dettaglio di ogni fonte: slot, repertorio, innato, oggetto) dà d10 a Guarire e Ferire e lascia d8 agli altri', () => {
         const withHands = mk([{ featId: 'healing-hands', level: 1 }, { featId: '1W0a6YCyoYv8dm4e', level: 1 }]);
         const heal = getSpells().find(s => s.name === 'Heal')!;
         const harm = getSpells().find(s => s.name === 'Harm')!;

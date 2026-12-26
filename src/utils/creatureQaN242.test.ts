@@ -12,10 +12,10 @@ describe('QA n242: note delle abilità in italiano', () => {
     });
 
     it('altre note con «to», «with», «for», «against» e due note nella stessa parentesi', () => {
-        expect(monsterSkillsTextIt('Athletics +12 (+14 to Disarm, Grapple, or avoid being Disarmed)')).toBe('Atletica +12 (+14 a Disarmare, Afferrare o evitare di essere disarmato)');
+        expect(monsterSkillsTextIt('Athletics +12 (+14 to Disarm, Grapple, or avoid being Disarmed)')).toBe('Atletica +12 (+14 a Disarmare, Lottare o evitare di essere disarmato)');
         expect(monsterSkillsTextIt('Diplomacy +10 (+12 with demons)')).toBe('Diplomazia +10 (+12 con i demoni)');
         expect(monsterSkillsTextIt('Crafting +9 (+11 to Craft Traps and Snares)')).toBe('Artigianato +9 (+11 a Fabbricare trappole e trappole artigianali)');
-        expect(monsterSkillsTextIt('Stealth +8 (+10 in animal form, +12 in pest form)')).toBe('Furtività +8 (+10 in forma animale, +12 in forma di parassita)');
-        expect(monsterSkillsTextIt('Art Lore (+13 for visual arts) +11')).toBe('Conoscenza (Arte) (+13 per le arti visive) +11');
+        expect(monsterSkillsTextIt('Stealth +8 (+10 in animal form, +12 in pest form)')).toBe('Furtività +8 (+10 in forma animale, +12 in Forma Minuscola)');
+        expect(monsterSkillsTextIt('Art Lore (+13 for visual arts) +11')).toBe('Sapienza (Arte) (+13 per le arti visive) +11');
     });
 });

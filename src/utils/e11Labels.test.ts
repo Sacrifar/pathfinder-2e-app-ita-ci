@@ -34,7 +34,7 @@ describe('E11: prerequisiti localizzati', () => {
 describe('E13b-H: "member of ..." con clausole', () => {
     it('Ulfen Guard + abilita\' addestrate', () => {
         expect(localizePrerequisite('member of the Ulfen Guard, trained in Athletics and Intimidation', 'it'))
-            .toBe('Membro della Guardia Ulfen, addestrato in Atletica e Intimidire');
+            .toBe('Membro della Guardia Ulfen, addestrato in Atletica e Intimidazione');
         expect(localizePrerequisite('member of the Ulfen Guard, trained in Athletics and Intimidation', 'en'))
             .toBe('member of the Ulfen Guard, trained in Athletics and Intimidation');
     });

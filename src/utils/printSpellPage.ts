@@ -1,8 +1,7 @@
 // Pagina 4 della scheda stampabile (/sheet/:id/print): incantesimi. Nessun dato proprio: parte da `getSpellPrintDataOrNull`
 // (printSpells.ts, gli stessi numeri e liste del pannello Incantesimi) e lo trasforma in una sequenza di righe a altezza fissa
 // (voce di incantesimi, trucchetti, ranghi con le caselle degli slot, focus, innati, oggetti, rituali) che si distribuisce su
-// due colonne. Se le righe non stanno nelle due colonne le ultime diventano «+N altri» (mai un taglio muto): la pagina resta una
-// sola, come le altre; le righe vuote da scrivere (repertorio e trucchetti non ancora scelti) sono le prime a saltare.
+// due colonne per facciata. Prima di aggiungere facciate si rinuncia allo spazio facoltativo per scrivere a penna.
 //
 // Le altezze (mm) sono quelle di `print-sheet.css` (classi `ps-sp-*`): se cambiano vanno cambiate in entrambi i posti e si
 // rilancia `PRINT_MODE=route node scripts/qa/print-pdf.mjs` col PG di prova a molti incantesimi.
@@ -36,7 +35,7 @@ export type SpellUsage =
 /** Il periodo di un incantesimo di un oggetto che non è al giorno, con la scritta compatta degli innati */
 function periodOf(frequency: string | undefined, language: PrintLanguage, rankPool?: boolean): { period?: string } {
     // Ring of Spell Turning: the boxes are spell ranks, not casts
-    if (rankPool) return { period: language === 'it' ? 'ranghi/giorno' : 'ranks/day' };
+    if (rankPool) return { period: language === 'it' ? 'gradi/giorno' : 'ranks/day' };
     if (frequency === '10min') return { period: '1/10 min' };
     if (frequency === '30min') return { period: '1/30 min' };
     if (frequency === 'minute') return { period: '1/min' };
@@ -48,6 +47,7 @@ function periodOf(frequency: string | undefined, language: PrintLanguage, rankPo
 }
 
 export type SpellPageLine =
+    | { kind: 'all-signature' }
     | { kind: 'entry'; entryKind: PrintCastingEntry['kind']; archetype?: string; className?: string; tradition: SpellTradition; spellcastingType: 'prepared' | 'spontaneous'; keyAbility: AbilityName; proficiency: Proficiency; attack: number; dc: number }
     | { kind: 'heading'; id: 'cantrips' | 'focus' | 'innate' | 'items' | 'rituals'; count?: string; points?: { max: number; spent: number } }
     /** Attacco e CD di una fonte (focus, innati) */
@@ -80,18 +80,17 @@ export type SpellPageLine =
         /** Testo corto a destra del nome (oggetto, costo del rito) */
         note?: string;
     }
-    | { kind: 'blank' }
-    | { kind: 'more'; hidden: number };
+    | { kind: 'blank' };
 
 /** Colonna: 296 mm di pagina - 16 di padding - 10 di intestazione = 270 mm; 2 mm di margine di sicurezza. */
 export const SPELL_COL_MM = 268;
 
 /** Altezza (mm) di ogni tipo di riga: stessi valori delle classi `ps-sp-*` del CSS. */
-const LINE_MM = { entry: 9, heading: 5.4, stats: 3.6, 'item-stats': 3.6, 'item-name': 3.6, rank: 4.4, restricted: 4.4, spell: 3.5, blank: 3.5, more: 3.5 } as const;
+const LINE_MM = { entry: 9, 'all-signature': 3.6, heading: 5.4, stats: 3.6, 'item-stats': 3.6, 'item-name': 3.6, rank: 4.4, restricted: 4.4, spell: 3.5, blank: 3.5 } as const;
 export const spellLineMm = (line: SpellPageLine): number => LINE_MM[line.kind];
 
 /** Righe che non possono restare sole in fondo a una colonna (introducono quelle dopo). */
-const INTRO_KINDS = new Set<SpellPageLine['kind']>(['entry', 'heading', 'stats', 'item-stats', 'item-name', 'rank']);
+const INTRO_KINDS = new Set<SpellPageLine['kind']>(['entry', 'all-signature', 'heading', 'stats', 'item-stats', 'item-name', 'rank']);
 
 /** `.ps-sp-note` è larga 30 mm a 6 pt corsivo (circa 30 caratteri: «Bacchetta Magica (Incantesimo di 1° Rango)» ne ha 42 e usciva troncata); oltre questa lunghezza il nome sta su una riga sua. */
 const ITEM_NOTE_MAX_CHARS = 24;
@@ -135,7 +134,7 @@ function slotLine(slot: PrintPreparedSlot, language: PrintLanguage): SpellPageLi
 const statsLine = (stats: SpellcastingStats, tradition?: SpellTradition, mythic?: boolean): SpellPageLine =>
     ({ kind: 'stats', ...(tradition ? { tradition } : {}), keyAbility: stats.keyAbility, proficiency: mythic ? 'mythic' : stats.proficiency, attack: stats.spellAttack, dc: stats.spellDC });
 
-function entryLines(e: PrintCastingEntry, language: PrintLanguage): SpellPageLine[] {
+function entryLines(e: PrintCastingEntry, language: PrintLanguage, compact: boolean): SpellPageLine[] {
     const localClass = (name: string) => (language === 'it' ? (classTranslations[name]?.nameIt ?? name) : name);
     const out: SpellPageLine[] = [{
         kind: 'entry', entryKind: e.kind, ...(e.archetype ? { archetype: localClass(e.archetype) } : {}),
@@ -145,6 +144,10 @@ function entryLines(e: PrintCastingEntry, language: PrintLanguage): SpellPageLin
     const blanksFor = (known: number, limit: number): SpellPageLine[] =>
         Array.from({ length: Math.max(0, Math.min(MAX_BLANKS, limit - known)) }, () => ({ kind: 'blank' as const }));
 
+    // I gradi sono in ordine crescente. La prima occorrenza è il grado minimo disponibile
+    // anche per chi ha imparato l'incantesimo più in alto. Ogni fonte ha il suo repertorio.
+    const printed = compact && e.allSignature && e.ranks.some(rb => rb.spells.length) ? new Set<string>() : undefined;
+    if (printed) out.push({ kind: 'all-signature' });
     if (e.cantrips.spells.length > 0 || e.cantrips.limit > 0) {
         const book = e.cantrips.book;
         const t = makePrintTranslator(language);
@@ -168,7 +171,11 @@ function entryLines(e: PrintCastingEntry, language: PrintLanguage): SpellPageLin
         if (rb.preparedSlots) {
             for (const sl of rb.preparedSlots) out.push(slotLine(sl, language));
         } else {
-            for (const r of rb.spells) out.push(refLine(r, language));
+            for (const r of rb.spells) {
+                if (printed?.has(r.spell.id)) continue;
+                printed?.add(r.spell.id);
+                out.push(refLine(r, language));
+            }
             if (rb.knownLimit) out.push(...blanksFor(rb.knownCount ?? rb.spells.length, rb.knownLimit));
         }
     }
@@ -261,15 +268,19 @@ function sectionLines(data: SpellPrintData, language: PrintLanguage, level?: num
 
 /** Tutte le righe della pagina, in ordine di lettura, con le righe vuote da scrivere (`blank`) dove il repertorio non è pieno. */
 export function buildSpellPageLines(data: SpellPrintData, language: PrintLanguage, level?: number): SpellPageLine[] {
-    return [...data.entries.flatMap(e => entryLines(e, language)), ...sectionLines(data, language, level)];
+    const sections = sectionLines(data, language, level);
+    const list = (compact: boolean) => [...data.entries.flatMap(e => entryLines(e, language, compact)), ...sections];
+    const lines = list(false);
+    // Anche le apparizioni hanno un repertorio tutto distintivo. Se l'elenco completo
+    // entra già, conserviamo le stesse righe e la stessa divisione tra le colonne.
+    if (data.entries.some(e => e.allSignature) && layoutSpellPage(lines).additionalPages.length) return list(true);
+    return lines;
 }
-
-const isItem = (l: SpellPageLine) => l.kind === 'spell' || l.kind === 'restricted';
 
 export interface SpellColumns {
     columns: [SpellPageLine[], SpellPageLine[]];
-    /** Voci (incantesimi e slot) che non entrano: l'ultima riga della seconda colonna è il loro «+N altri» */
-    hidden: number;
+    /** Compatibilità con i lettori della prima facciata. Nessuna voce viene più nascosta. */
+    hidden: 0;
 }
 
 /** Sotto questa altezza totale le righe restano in una colonna sola (due colonne per pochi incantesimi sarebbero solo spazio). */
@@ -302,40 +313,36 @@ function balanceColumns(lines: SpellPageLine[]): SpellColumns {
     return { columns: [lines.slice(0, at), lines.slice(at)], hidden: 0 };
 }
 
-/**
- * Riempie le due colonne in ordine (la prima poi la seconda). Un'intestazione non resta sola in fondo a una colonna; se la seconda
- * non basta, il suo fondo diventa «+N altri» (N = incantesimi e slot tolti). Se tutto sta in una colonna le due si equilibrano.
- */
-export function flowSpellColumns(lines: SpellPageLine[], colMm = SPELL_COL_MM): SpellColumns {
+/** Riempie due colonne per volta, tenendo insieme titolo, numeri e prima riga anche a cavallo di facciata. */
+export function flowSpellColumns(lines: SpellPageLine[], colMm = SPELL_COL_MM): SpellColumns & { additionalPages: SpellColumns[] } {
     const totalMm = lines.reduce((s, l) => s + spellLineMm(l), 0);
-    if (totalMm <= colMm && totalMm > BALANCE_MIN_MM) return balanceColumns(lines);
-    const cols: [SpellPageLine[], SpellPageLine[]] = [[], []];
+    if (totalMm <= colMm && totalMm > BALANCE_MIN_MM) return { ...balanceColumns(lines), additionalPages: [] };
     let at = 0;
-    for (let c = 0; c < 2; c++) {
+    function nextColumn() {
+        const start = at;
         let used = 0;
-        while (at < lines.length && used + spellLineMm(lines[at]) <= colMm) { cols[c].push(lines[at]); used += spellLineMm(lines[at]); at++; }
-        if (at < lines.length) {
-            // la riga che introduce non resta sola in fondo: passa alla colonna dopo
-            while (cols[c].length > 0 && INTRO_KINDS.has(cols[c][cols[c].length - 1].kind)) { cols[c].pop(); at--; }
+        while (at < lines.length && used + spellLineMm(lines[at]) <= colMm) {
+            used += spellLineMm(lines[at++]);
         }
+        if (at < lines.length) {
+            const end = at;
+            while (at > start && INTRO_KINDS.has(lines[at - 1].kind)) at--;
+            // Una catena di sole intestazioni più alta della colonna non deve bloccare la stampa.
+            if (at === start) at = Math.max(start + 1, end);
+        }
+        return lines.slice(start, at);
     }
-    if (at >= lines.length) return { columns: cols, hidden: 0 };
-    let hidden = lines.slice(at).filter(isItem).length;
-    if (hidden === 0) return { columns: cols, hidden: 0 };
-    const last = cols[1];
-    const total = () => last.reduce((s, l) => s + spellLineMm(l), 0);
-    while (last.length > 0 && total() + LINE_MM.more > colMm) {
-        const dropped = last.pop()!;
-        if (isItem(dropped)) hidden++;
-    }
-    while (last.length > 0 && INTRO_KINDS.has(last[last.length - 1].kind)) last.pop();
-    last.push({ kind: 'more', hidden });
-    return { columns: cols, hidden };
+    const nextPage = (): SpellColumns => ({ columns: [nextColumn(), nextColumn()], hidden: 0 });
+    const first = nextPage();
+    const additionalPages: SpellColumns[] = [];
+    while (at < lines.length) additionalPages.push(nextPage());
+    return { ...first, additionalPages };
 }
 
 export interface PrintPage4 {
     name: string;
     columns: SpellColumns;
+    additionalPages: SpellColumns[];
     /** Righe vuote da scrivere tolte per far stare gli incantesimi */
     blanksDropped: boolean;
 }
@@ -344,12 +351,18 @@ export interface PrintPage4 {
  * Con le righe vuote da scrivere; se così qualche voce non entra, senza (i nomi hanno la precedenza sullo spazio per scrivere).
  * `blanksDropped` = nella pagina ci sono meno righe vuote di quante ne volesse l'elenco (non toglie voci: sono solo spazio).
  */
-export function layoutSpellPage(lines: SpellPageLine[]): { columns: SpellColumns; blanksDropped: boolean } {
-    const blanksWanted = lines.filter(l => l.kind === 'blank').length;
-    const withBlanks = flowSpellColumns(lines);
-    const columns = withBlanks.hidden === 0 ? withBlanks : flowSpellColumns(lines.filter(l => l.kind !== 'blank'));
-    const blanksShown = columns.columns.flat().filter(l => l.kind === 'blank').length;
-    return { columns, blanksDropped: blanksShown < blanksWanted };
+export function layoutSpellPage(lines: SpellPageLine[]): Omit<PrintPage4, 'name'> {
+    const { additionalPages, ...columns } = flowSpellColumns(lines);
+    if (!additionalPages.length || !lines.some(l => l.kind === 'blank')) {
+        return { columns, additionalPages, blanksDropped: false };
+    }
+    // Se mancano soltanto le ultime righe a penna, lasciamo intatta la prima facciata.
+    const shown = columns.columns[0].length + columns.columns[1].length;
+    if (lines.slice(shown).every(l => l.kind === 'blank')) {
+        return { columns, additionalPages: [], blanksDropped: true };
+    }
+    const { additionalPages: rest, ...first } = flowSpellColumns(lines.filter(l => l.kind !== 'blank'));
+    return { columns: first, additionalPages: rest, blanksDropped: true };
 }
 
 /** Pagina 4 del PG, o `null` se non ha né incantesimi, né focus, né innati, né oggetti con incantesimi, né rituali (pagina omessa). */

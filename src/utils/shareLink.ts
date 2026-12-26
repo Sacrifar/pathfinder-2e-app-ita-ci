@@ -12,7 +12,7 @@
  *
  * This module is deliberately light (no game data): it is loaded at app start to detect an incoming link.
  */
-import { absorbBundledCustomDefinitions, withUsedCustomDefinitions } from './customPack';
+import { readBundledCharacter, withUsedCustomDefinitions } from './customPack';
 import { Character, createEmptyCharacter, migrateCharacter } from '../types';
 import { generateId } from './uuid';
 
@@ -156,7 +156,7 @@ export function toShareableCharacter(character: Character): Record<string, unkno
     const out: Record<string, unknown> = {};
     for (const key of Object.keys(source)) {
         const value = source[key];
-        if (value === undefined) continue;
+        if (value === undefined || key === 'pendingSale') continue;
         const fallback = defaults[key];
         if (!NEVER_REDUCED.has(key) && fallback !== undefined && deepEqual(value, fallback)) continue;
         out[key] = value;
@@ -287,7 +287,8 @@ export async function decodeSharePayload(payload: string): Promise<Character> {
     if (!looksLikeCharacter(raw)) throw new ShareLinkError('invalid');
     try {
         // The definitions bundled in the link go into the library; the character itself never carries them
-        const migrated = migrateCharacter(absorbBundledCustomDefinitions(raw as { customPack?: unknown }) as unknown as Character);
+        const { pendingSale: _, ...character } = readBundledCharacter(raw);
+        const migrated = migrateCharacter(character);
         // The id ends up in storage keys and in the /sheet/:id route: accept only plain ids
         if (typeof migrated.id !== 'string' || !/^[A-Za-z0-9_.-]{1,100}$/.test(migrated.id)) migrated.id = generateId();
         return migrated;

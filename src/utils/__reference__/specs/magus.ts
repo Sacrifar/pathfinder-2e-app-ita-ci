@@ -75,7 +75,7 @@ const spec: ReferenceSpec = {
     // Weapon Specialization (7th), Greater Weapon Specialization (15th)
     specialization: { from: 7, greaterFrom: 15 },
     skills: {
-        // "Trained in Arcana" + "2 plus your Intelligence modifier" (Int +2 al livello 1: quattro). Scelte del PG-tipo (Arcane Scrapper): Atletica, Artigianato, Intimidire, Medicina
+        // "Trained in Arcana" + "2 plus your Intelligence modifier" (Int +2 al livello 1: quattro). Scelte del PG-tipo (Arcane Scrapper): Atletica, Artigianato, Intimidazione, Medicina
         trained: ['Arcana', 'Athletics', 'Crafting', 'Intimidation', 'Medicine'],
         manualTraining: ['Athletics', 'Crafting', 'Intimidation', 'Medicine'],
         // Aumenti di Int (vedi sopra): 5° (+3), 10° (+4) e 20° (+5) danno un'abilità addestrata ciascuno; il 15° è un mezzo aumento

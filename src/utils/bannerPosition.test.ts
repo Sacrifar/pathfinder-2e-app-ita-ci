@@ -97,7 +97,7 @@ describe('posizione dello stendardo', () => {
         expect(rows(at(running, 'pack'))).toHaveLength(1);
     });
 
-    it('offerte: Più Grandi Sono (Sfoggio) si offre solo con lo stendardo in mano', () => {
+    it('offerte: Più Grandi Sono (Ostentazione) si offre solo con lo stendardo in mano', () => {
         const id = tactic('The Bigger They Are').id;
         const c = sheet('Commander', 6, [], { tactics: { known: [id], prepared: [id] } });
         const offered = (x: Character) => getOfferableAllyBuffs(x).some(o => o.sourceNames.includes('The Bigger They Are'));

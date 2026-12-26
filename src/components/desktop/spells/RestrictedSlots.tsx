@@ -19,7 +19,7 @@ interface RestrictedSlotsProps {
 }
 
 /**
- * Slot dedicati a incantesimi precisi (Fonte Divina del Chierico, Conjurer of Corpses): icona libera spende, usata ripristina.
+ * Slot dedicati a incantesimi precisi (Sorgente Divina del Chierico, Conjurer of Corpses): icona libera spende, usata ripristina.
  * Sotto, la riga di ogni incantesimo ammesso, al rango dello slot: il suo «Lancia» spende uno di questi slot.
  */
 export const RestrictedSlots: React.FC<RestrictedSlotsProps> = ({ character, onCharacterUpdate, getSpellFromSlug, getHeightenedDisplay, getFontHandsDisplay, renderSpellRow }) => {

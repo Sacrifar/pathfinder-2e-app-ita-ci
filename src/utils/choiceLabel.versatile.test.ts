@@ -24,8 +24,8 @@ describe('N3: tratti versatili nelle scelte degli oggetti', () => {
         });
     }
     it('gli altri tratti dello Shield Augmentation non cambiano', () => {
-        expect(localizeChoiceValue('trip', 'it', dict('it'))).toBe('Sgambetto');
-        expect(localizeChoiceValue('forceful', 'it', dict('it'))).toBe('Vigorosa');
+        expect(localizeChoiceValue('trip', 'it', dict('it'))).toBe('Sbilanciare');
+        expect(localizeChoiceValue('forceful', 'it', dict('it'))).toBe('Impeto');
         expect(localizeChoiceValue('trip', 'en', dict('en'))).toBe('Trip');
     });
 });

@@ -80,7 +80,7 @@ describe('talenti concessi da background e retaggio con la scelta già fissata',
         expectFixed(recalculateCharacter(character), featId, value);
     });
 
-    it('Conservatore: con Furto l’Assicurazione è su Furto; con Artigianato Riparazione Veloce non riceve scelte', () => {
+    it('Conservatore: con Furto la Garanzia è su Furto; con Artigianato Riparazione Rapida non riceve scelte', () => {
         const thievery = withBackground('Conservator', { backgroundChoices: pair('Conservator', 'conservator', 'thievery') });
         expectFixed(thievery, 'assurance', 'thievery');
         const crafting = recalculateCharacter({ ...thievery, backgroundChoices: pair('Conservator', 'conservator', 'crafting') });
@@ -99,7 +99,7 @@ describe('talenti concessi da background e retaggio con la scelta già fissata',
         expectFixed(withHeritage(name), featId, value);
     });
 
-    it('cambiata l’abilità del background, l’Assicurazione la segue; senza abilità scelta non si chiede nulla e non si salva nulla di grezzo', () => {
+    it('cambiata l’abilità del background, la Garanzia la segue; senza abilità scelta non si chiede nulla e non si salva nulla di grezzo', () => {
         const without = withBackground('Stargazer');
         const entry = entryOf(without, 'assurance')!;
         expect(slotsOf(without, entry)).toEqual([]);
@@ -123,7 +123,7 @@ describe('talenti concessi da background e retaggio con la scelta già fissata',
         expectFixed(recalculateCharacter(saved), featId, value);
     });
 
-    it('un’Assicurazione presa in un posto di talento resta da scegliere', () => {
+    it('una Garanzia presa in un posto di talento resta da scegliere', () => {
         const farmhand = withBackground('Farmhand');
         const own = recalculateCharacter({ ...farmhand, level: 2, feats: [...farmhand.feats, { featId: 'assurance', level: 2, source: 'class', slotType: 'skill' } as CharacterFeat] });
         const slotted = own.feats.find(f => f.featId === 'assurance' && f.level === 2)!;
@@ -144,8 +144,8 @@ describe('opzioni «abilità e talento»: il pulsante dice l’abilità', () => 
         .find(s => s.parentId === 'background' && s.options.some(o => o.value.startsWith('{')))!.options.map(o => o.label);
 
     it.each([
-        ['Conservator', ['Artigianato (Riparazione Veloce)', 'Furto (Assicurazione)'], ['Crafting (Quick Repair)', 'Thievery (Assurance)']],
-        ['Beast Seeker', ['Atletica (Lottatore dei Titani)', 'Furto (Colpo Sporco)'], ['Athletics (Titan Wrestler)', 'Thievery (Dirty Trick)']],
+        ['Conservator', ['Artigianato (Riparazione Rapida)', 'Furto (Garanzia)'], ['Crafting (Quick Repair)', 'Thievery (Assurance)']],
+        ['Beast Seeker', ['Atletica (Lottatore Titanico)', 'Furto (Colpo Sporco)'], ['Athletics (Titan Wrestler)', 'Thievery (Dirty Trick)']],
     ])('%s', (name, inItalian, inEnglish) => {
         expect(options(name, labelsIt)).toEqual(inItalian);
         expect(options(name, labelsEn)).toEqual(inEnglish);

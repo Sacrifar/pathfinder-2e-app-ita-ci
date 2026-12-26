@@ -93,11 +93,11 @@ const forbidden = (it, file = '') => [...glossary, ...extra].filter(r => { if (r
 const FIXED = [
     { en: /Reactive Strike/i, it: /Colpo Reattivo/, nota: 'Reactive Strike = Colpo Reattivo (parentesi in minuscolo)' },
     { en: /Reactive Strike \(/i, it: /Colpo Reattivo \([a-zà-ù]/, nota: 'Reactive Strike (solo …): parentesi in minuscolo' },
-    { en: /Sense Motive/i, it: /Intuire le Intenzioni/, nota: 'Sense Motive = Intuire le Intenzioni' },
+    { en: /Sense Motive/i, it: /Intuire/, nota: 'Sense Motive = Intuire' },
     { en: /Graveknight/i, it: /Cavaliere Tombale|Cavalieri Tombali/, nota: 'Graveknight = Cavaliere Tombale' },
     { en: /\bVines?\b/i, it: /Lian[ae]/i, nota: 'Vine = Liana/Liane' },
     { en: /\bHatchets?\b/i, it: /Accett[ae]/i, nota: 'Hatchet = Accetta' },
-    { en: /Morningstar/i, it: /Mazzafrusto/i, nota: 'Morningstar = Mazzafrusto' },
+    { en: /Morningstar/i, it: /Mazza Chiodata|Mazzafrusto/i, nota: 'Morningstar = Mazza Chiodata (nei nomi di capacità resta Mazzafrusto)' },
     { en: /Thoughtsense/i, it: /Percezione dei Pensieri/i, nota: 'Thoughtsense = Percezione dei Pensieri' },
     { en: /\bRend\b/i, it: /Squarci/i, nota: 'Rend = Squarciare/Squarcio' },
     { en: /\bGrasping\b/i, it: /Aggrappant/i, nota: 'Grasping = Aggrappante (Clutching = Afferrante)' },

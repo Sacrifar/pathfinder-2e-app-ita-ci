@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import React, { useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -161,7 +162,7 @@ export const BuffBrowser: React.FC<BuffBrowserProps> = ({
                                                 refreshLibrary();
                                             }}>{t('customPackUi.copy')}</button>
                                             <button type="button" className="danger" onClick={() => {
-                                                if (window.confirm(t('customBuffUi.deleteConfirm').replace('{name}', customBuffName(def, language)))) {
+                                                if (window.confirm(formatMessage(t('customBuffUi.deleteConfirm'), { name: customBuffName(def, language) }))) {
                                                     removeCustomBuffDef(def.id); refreshLibrary();
                                                     if (selectedId === def.id) setSelectedId(null);
                                                 }
@@ -170,6 +171,7 @@ export const BuffBrowser: React.FC<BuffBrowserProps> = ({
                                         {selectedId === def.id && (
                                             <div className="cpm-preview cbl-preview">
                                                 {customBuffDescription(def, language) && <p>{customBuffDescription(def, language)}</p>}
+                                                {def.duration !== undefined && <p>{def.duration} {t('effects.roundsUnit')}</p>}
                                                 <ul>{def.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t)}</li>)}</ul>
                                             </div>
                                         )}
@@ -182,7 +184,10 @@ export const BuffBrowser: React.FC<BuffBrowserProps> = ({
                                     <ul className="cpm-list">
                                         {character!.customBuffs!.map(b => (
                                             <li key={b.id} className="cpm-row">
-                                                <span className="cpm-row-name"><strong>{language === 'it' && b.nameIt ? b.nameIt : b.name}</strong></span>
+                                                <span className="cpm-row-name">
+                                                    <strong>{language === 'it' && b.nameIt ? b.nameIt : b.name}</strong>
+                                                    {b.duration !== undefined && ` · ${b.duration} ${t('effects.roundsUnit')}`}
+                                                </span>
                                                 <span className="cpm-row-actions">
                                                     <button type="button" className="danger" onClick={() => onRemoveAppliedBuff(b.id)}>{t('customBuffUi.remove')}</button>
                                                 </span>

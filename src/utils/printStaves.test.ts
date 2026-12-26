@@ -17,26 +17,26 @@ const spells = (lines: SpellPageLine[]) => lines.filter((l): l is SpellLine => l
 const itemNames = (lines: SpellPageLine[]) => lines.filter((l): l is Extract<SpellPageLine, { kind: 'item-name' }> => l.kind === 'item-name').map(l => l.item);
 
 describe('stampa: bastoni, bacchette e pergamene (FA5)', () => {
-    it('BP3 (Ladro, non incanta): la pagina esiste; bacchetta e pergamena con l\'uso, bastone con le cariche di un altro e una riga per incantesimo e rango', () => {
+    it('BP3 (Ladro, non incanta): la pagina esiste; bacchetta e pergamena con l\'uso, bastone con le cariche di un altro e una riga per incantesimo e grado', () => {
         const c = fixture('BP3-ladro-ingannare-oggetti-L5');
         expect(buildPrintPage4(c, 'it')).not.toBeNull();
         const lines = buildSpellPageLines(getSpellPrintData(c), 'it', c.level);
         const all = spells(lines);
-        const wand = all.find(l => l.name === 'Sbarramento di Forza')!;
+        const wand = all.find(l => l.name === 'Raffica di Forza')!;
         expect(wand.usage).toEqual({ mode: 'counted', left: 1, max: 1 });
-        const scroll = all.find(l => l.name === 'Soffiare Fuoco' && l.usage)!;
+        const scroll = all.find(l => l.name === 'Respirare Fuoco' && l.usage)!;
         expect(scroll.usage).toEqual({ mode: 'counted', left: 1, max: 1 });
         expect(itemNames(lines)).toEqual([
-            'Bacchetta Magica (Incantesimo di 1° Rango)', // nome lungo: riga sua sopra l'incantesimo (FL-8), nessuna nota accanto
-            'Pergamena di Incantesimo di 1° rango',
+            'Bacchetta Magica (Incantesimo di 1° Grado)', // nome lungo: riga sua sopra l'incantesimo (FL-8), nessuna nota accanto
+            'Pergamena di Incantesimo di 1° grado',
             'Bastone del Fuoco (Superiore) · Cariche 3/3',
         ]);
         expect(wand.note).toBeUndefined();
         const staffRows = all.filter(l => /^\d+ caric|^gratis$/.test(l.note ?? ''));
         expect(staffRows.map(l => `${l.name}|${l.rank ?? 0}|${l.note}`)).toEqual([
-            'Accensione|0|gratis',
-            'Soffiare Fuoco|1|1 carica',
-            'Soffiare Fuoco|2|2 cariche',
+            'Combustione|0|gratis',
+            'Respirare Fuoco|1|1 carica',
+            'Respirare Fuoco|2|2 cariche',
             'Fiamma Fluttuante|2|2 cariche',
             'Fiamma Fluttuante|3|3 cariche',
             'Palla di Fuoco|3|3 cariche',

@@ -16,6 +16,10 @@ import { getItemSelections } from './itemRuleChoices';
 import { customItemRuleTraits, customItemRules } from './customItems';
 import { FEATS_WITH_OWN_STRIKE_TICK } from './ownStrikeTickFeats';
 import { automaticInitiativeStatistic, initiativeSelector } from './initiativeStatistic';
+import { proficiencyLevel } from './proficiencyBonus';
+import { viewForClass } from './classFeatureOf';
+import { getWitchPatronOf } from './witchSpells';
+import { getWitchDedicationPatronSkill } from './featSkillGrantWalk';
 
 /** A rule's `selector` can be a string or an array of strings (one modifier per entry). */
 export function getRuleSelectors(selector: unknown): string[] {
@@ -36,7 +40,7 @@ const FEAT_SELECTORS: Record<string, string> = {
     'ranged-strike-attack-roll': 'ranged-attack',
     damage: 'damage',
     'land-speed': 'speed',
-    // Every skill check (Heroism...). Only the Untrained Improvisation buff is limited to untrained skills, in calculateSkills
+    // Every skill check (Heroism...). Proficiency replacements are filtered in calculateSkills.
     'skill-check': 'skill-*',
 };
 
@@ -149,6 +153,13 @@ const EQUIPMENT_SELECTORS: Record<string, string> = {
     'attack-damage': 'damage',
     // Dexterity-based attack rolls only (Quicksilver Mutagen): pf2e-math and strikeData ask `dex-attack` for a Strike that uses Dexterity
     'dex-attack': 'dex-attack',
+    'str-attack': 'str-attack',
+    'int-attack': 'int-attack',
+    'wis-attack': 'wis-attack',
+    'cha-attack': 'cha-attack',
+    'con-attack': 'con-attack',
+    'dex-damage': 'dex-damage',
+    'str-damage': 'str-damage',
     // Unarmed Strikes only (the weapon card asks `unarmed-attack` for an unarmed weapon: weaponOptionalModifiers.ts)
     'unarmed-attack': 'unarmed-attack',
     'unarmed-attack-roll': 'unarmed-attack',
@@ -244,9 +255,8 @@ export function processFeatFlatModifiers(character: Character, activeFlatRules: 
                     if (rule.type === 'status') type = 'status';
                     else if (rule.type === 'item') type = 'item';
                     else if (rule.type === 'penalty') type = 'penalty';
-                    // Proficiency bonuses behave like circumstance, except Untrained Improvisation: its bonus replaces the untrained skill's proficiency (calculateSkills
-                    // keeps it apart from Eclectic Skill and the effects' proficiency), so it must not compete with a real circumstance bonus: untyped here ('penalty' kind), it stacks
-                    else if (rule.type === 'proficiency') type = feat.id === 'untrained-improvisation' ? 'penalty' : 'circumstance';
+                    // Skill proficiency is resolved separately from typed bonuses, including on initiative and optional rolls.
+                    else if (rule.type === 'proficiency' && rule.selector !== 'skill-check') type = 'circumstance';
                     else if (rule.type === 'circumstance') type = 'circumstance';
 
                     // Calculate bonus value - handle formulas for feats like Untrained Improvisation
@@ -265,6 +275,12 @@ export function processFeatFlatModifiers(character: Character, activeFlatRules: 
                     } else if (typeof rule.value === 'string') {
                         // A value the formula reader cannot resolve (a choice not made yet: `{item|flags.system.rulesSelections.…}`): no bonus, never the raw text as the number (D2)
                         continue;
+                    }
+
+                    // Both the full level and Untrained Improvisation's reduced level disappear as a whole.
+                    if (rule.type === 'proficiency' && rule.selector === 'skill-check' && typeof rule.value === 'string' && rule.value.includes('@actor.level')) {
+                        bonusValue = proficiencyLevel(bonusValue, character.variantRules?.proficiencyWithoutLevel);
+                        if (!bonusValue) continue;
                     }
 
                     // Create one buff per mapped selector
@@ -446,7 +462,7 @@ function weaponRuleForSheet<R extends { selector?: unknown; value?: unknown }>(c
     const invested = getWeapons().find(w => w.id === weaponId)?.traits.some(trait => trait.toLowerCase() === 'invested');
     if (invested && !(character.equipment || []).some(e => e.id === weaponId && e.invested)) return undefined;
     if (evaluateRuleNumber(rule.value, character, selections) === 0) return undefined;
-    const selector = getRuleSelectors(rule.selector).filter(raw => !/attack|damage/.test(mapEquipmentSelector(raw) ?? ''));
+    const selector = getRuleSelectors(rule.selector).filter(raw => !mapGearSelector(raw).some(s => /attack|damage/.test(s)));
     return selector.length ? { ...rule, selector } : undefined;
 }
 
@@ -462,6 +478,24 @@ const EQUIPMENT_SKILL_SELECTORS = new Set([
     'acrobatics', 'arcana', 'athletics', 'crafting', 'deception', 'diplomacy', 'intimidation',
     'medicine', 'nature', 'occultism', 'performance', 'religion', 'society', 'stealth', 'survival', 'thievery',
 ]);
+
+/** How the gear of a witch names the patron skill (Crown of Witchcraft, Hexing Jar) */
+const PATRON_SKILL_REF = '{actor|flags.system.witch.patronSkill}';
+
+/** The skill of the witch's patron (Dual Class included), or of the patron picked in Witch Dedication */
+function getPatronSkill(character: Character): string | undefined {
+    return getWitchPatronOf(viewForClass(character, 'Witch'))?.skill ?? getWitchDedicationPatronSkill(character)?.toLowerCase();
+}
+
+/** The sheet's selectors of a FlatModifier of a piece of gear: every skill of an ability, the damage of the Strikes, else the shared map */
+function mapGearSelector(raw: string): string[] {
+    const abilitySkills = expandAbilityBasedSelector(raw);
+    if (abilitySkills) return abilitySkills;
+    if (raw === 'strike-damage') return ['strike-damage'];
+    if (raw === 'melee-strike-damage') return ['melee-damage'];
+    const selector = mapEquipmentSelector(raw);
+    return selector ? [selector] : [];
+}
 
 export function processEquipmentBonuses(character: Character): Character {
     const updated = { ...character };
@@ -482,6 +516,17 @@ export function processEquipmentBonuses(character: Character): Character {
     updated.buffs = updated.buffs.filter(b => !existingEquipmentBuffIds.has(b.id));
 
     const facts = buildSheetFacts(character);
+
+    /**
+     * One buff per item, selector, type and sign: of two rules that say the same (Wildwood Ink), or of two copies of the item, the higher one counts.
+     * Type and sign enter the id only for a second buff on the same selector, so the ids already saved on the sheets stay the same.
+     */
+    const addBuff = (buff: Buff) => {
+        const ownId = `${buff.id}:${buff.type}${buff.bonus < 0 ? ':minus' : ''}`;
+        const at = updated.buffs.findIndex(b => (b.id === buff.id || b.id === ownId) && b.type === buff.type && (b.bonus < 0) === (buff.bonus < 0));
+        if (at === -1) updated.buffs.push(updated.buffs.some(b => b.id === buff.id) ? { ...buff, id: ownId } : buff);
+        else if (Math.abs(buff.bonus) > Math.abs(updated.buffs[at].bonus)) updated.buffs[at] = { ...buff, id: updated.buffs[at].id };
+    };
 
     /** One FlatModifier rule of a piece of gear -> buffs (one per mapped selector). */
     const addFlatModifierBuffs = (rule: { key?: string; selector?: unknown; value?: unknown; type?: unknown; predicate?: unknown }, gear: { id: string; name: string }, selections: Record<string, unknown>, idSuffix = '') => {
@@ -508,12 +553,9 @@ export function processEquipmentBonuses(character: Character): Character {
             // Create one buff per mapped selector
             for (const rawSelector of getRuleSelectors(rule.selector)) {
                 // Choice-dependent selector (Druid's Crown, Essence Charm): the pick on the item; no pick, no bonus
-                const resolved = resolveSelectionRef(rawSelector, selections);
+                const resolved = rawSelector === PATRON_SKILL_REF ? getPatronSkill(character) : resolveSelectionRef(rawSelector, selections);
                 if (typeof resolved !== 'string') continue;
-                const selector = mapEquipmentSelector(resolved.toLowerCase());
-                if (!selector) continue;
-
-                const buff: Buff = {
+                for (const selector of mapGearSelector(resolved.toLowerCase())) addBuff({
                     id: `equipment:${gear.id}:${selector}${idSuffix}`,
                     name: gear.name,
                     bonus: numeric,
@@ -521,13 +563,7 @@ export function processEquipmentBonuses(character: Character): Character {
                     selector: selector as BonusSelector,
                     source: `equipment:${gear.name}`,
                     slug: typeof (rule as { slug?: unknown }).slug === 'string' && (rule as { slug: string }).slug ? (rule as { slug: string }).slug : foundrySlug(gear.name),
-                };
-
-                // Check if buff with same id already exists (avoid duplicates)
-                const existingBuffIndex = updated.buffs.findIndex(b => b.id === buff.id);
-                if (existingBuffIndex === -1) {
-                    updated.buffs.push(buff);
-                }
+                });
             }
         }
     };
@@ -562,19 +598,7 @@ export function processEquipmentBonuses(character: Character): Character {
 
         // Handle direct AC bonus items (like Armored Cloak)
         if (used && gear.acBonus && gear.acBonus > 0) {
-            const buff: Buff = {
-                id: `equipment:${gear.id}:ac`,
-                name: gear.name,
-                bonus: gear.acBonus,
-                type: 'item',
-                selector: 'ac',
-                source: `equipment:${gear.name}`
-            };
-
-            const existingBuffIndex = updated.buffs.findIndex(b => b.id === buff.id);
-            if (existingBuffIndex === -1) {
-                updated.buffs.push(buff);
-            }
+            addBuff({ id: `equipment:${gear.id}:ac`, name: gear.name, bonus: gear.acBonus, type: 'item', selector: 'ac', source: `equipment:${gear.name}` });
         }
     }
 

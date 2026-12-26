@@ -17,12 +17,12 @@ describe('prerequisiti L3: nomi di azioni, incantesimi, talenti e privilegi', ()
         expect(loc('Breath of the Dragon')).toBe('Soffio del Drago');
         expect(loc('Intercept Attack')).toBe("Intercettare l'Attacco");
         expect(loc('Call Companion')).toBe('Chiamare il Compagno');
-        expect(loc('Mature Animal Companion')).toBe('Compagno Animale Maturo');
-        expect(loc('mature animal companion')).toBe('Compagno Animale Maturo');
+        expect(loc('Mature Animal Companion')).toBe('Compagno Animale Adulto');
+        expect(loc('mature animal companion')).toBe('Compagno Animale Adulto');
         expect(loc('Inner Upheaval')).toBe('Sconvolgimento Interiore');
-        expect(loc('courageous anthem')).toBe('Inno Coraggioso');
-        expect(loc('Drain Bonded Item')).toBe("Prosciugare l'Oggetto Legato");
-        expect(loc('Intercept Attack or Shield Block')).toBe("Intercettare l'Attacco o Blocco con lo Scudo");
+        expect(loc('courageous anthem')).toBe('Inno di Coraggio');
+        expect(loc('Drain Bonded Item')).toBe('Scaricare Oggetto Legato');
+        expect(loc('Intercept Attack or Shield Block')).toBe("Intercettare l'Attacco o Parare con lo Scudo");
         expect(loc('perpetual infusions')).toBe('Infusi Perpetui');
     });
     it('Darkvision in minuscolo: è un senso («scurovisione»)', () => {
@@ -38,33 +38,33 @@ describe('prerequisiti L3: nomi di azioni, incantesimi, talenti e privilegi', ()
 });
 
 describe('prerequisiti L3: regole di frase fatte solo di termini già tradotti', () => {
-    it('sacro / empio e le Fonti del Chierico', () => {
+    it('sacro / sacrilego e le Fonti del Chierico', () => {
         expect(loc('holy')).toBe('sacro');
-        expect(loc('unholy')).toBe('empio');
-        expect(loc('holy or unholy trait')).toBe('tratto sacro o empio');
+        expect(loc('unholy')).toBe('sacrilego');
+        expect(loc('holy or unholy trait')).toBe('tratto sacro o sacrilego');
         expect(loc("You aren't holy")).toBe('Non sei sacro.');
-        expect(loc('healing font')).toBe('Fonte Curativa');
-        expect(loc('harmful font')).toBe('Fonte Dannosa');
-        expect(loc('harmful font or healing font')).toBe('Fonte Dannosa o Fonte Curativa');
+        expect(loc('healing font')).toBe('Sorgente Curativa');
+        expect(loc('harmful font')).toBe('Sorgente Dannosa');
+        expect(loc('harmful font or healing font')).toBe('Sorgente Dannosa o Sorgente Curativa');
         expect(loc('lay on hands')).toBe('Imposizione delle Mani');
         expect(loc('you follow a deity')).toBe('Segui una divinità.');
         expect(loc('you worship a good-aligned deity')).toBe('Adori una divinità di allineamento buono.');
         expect(loc('you worship Milani')).toBe('Adori Milani.');
     });
-    it('competenze: tiri salvezza, Conoscenza e abilità', () => {
+    it('competenze: tiri salvezza, Sapienza e abilità', () => {
         expect(loc('expert in Fortitude saves')).toBe('esperto nei tiri salvezza su Tempra');
         expect(loc('expert in Will')).toBe('esperto nei tiri salvezza su Volontà');
         expect(loc('master in Fortitude or Reflex saves')).toBe('maestro nei tiri salvezza su Tempra o Riflessi');
-        expect(loc('expert in Warfare Lore')).toBe('esperto in Conoscenza (Guerra)');
-        expect(loc('expert in Crafting or Cooking Lore')).toBe('esperto in Artigianato o Conoscenza (Cucina)');
-        expect(loc('trained in Society or Warfare Lore')).toBe('addestrato in Società o Conoscenza (Guerra)');
+        expect(loc('expert in Warfare Lore')).toBe('esperto in Sapienza (Guerra)');
+        expect(loc('expert in Crafting or Cooking Lore')).toBe('esperto in Artigianato o Sapienza (Cucina)');
+        expect(loc('trained in Society or Warfare Lore')).toBe('addestrato in Società o Sapienza (Guerra)');
         expect(loc('legendary Stealth')).toBe('leggendario in Furtività');
-        expect(loc('master in a Recall Knowledge skill')).toBe("maestro in un'abilità con l'azione Ricordare Conoscenza");
-        expect(loc('trained in a skill with the Recall Knowledge action')).toBe("addestrato in un'abilità con l'azione Ricordare Conoscenza");
+        expect(loc('master in a Recall Knowledge skill')).toBe("maestro in un'abilità con l'azione Ricordare Conoscenze");
+        expect(loc('trained in a skill with the Recall Knowledge action')).toBe("addestrato in un'abilità con l'azione Ricordare Conoscenze");
     });
     it('sottoclassi: racket, metodologia, innovazione, mistero con i nomi già tradotti', () => {
         expect(loc('thief racket')).toBe('racket Ladro');
-        expect(loc('mastermind racket')).toBe('racket Mente Criminale');
+        expect(loc('mastermind racket')).toBe('racket Stratega');
         expect(loc('empiricism methodology')).toBe('metodologia Empirismo');
         expect(loc('empiricism or interrogation methodology')).toBe('metodologia Empirismo o Interrogatorio');
         expect(loc('armor, construct, or weapon innovation')).toBe('innovazioni Armatura, Costrutto o Arma');
@@ -73,10 +73,10 @@ describe('prerequisiti L3: regole di frase fatte solo di termini già tradotti',
     });
     it('un testo con una parte senza resa resta intero in inglese (mai tradotto a metà)', () => {
         // Lotto T2 (2026-11-25): i tre esempi di L3 hanno ora la resa decisa dal coordinatore / approvata dall'utente («accompagnatore psicopompo», «incantesimo del Custode
-        // Tratto Animale», «Conoscenza (Zevgavizeb)»); resta intero in inglese un testo che il lotto non copre
+        // Aspetto Animalesco», «Sapienza (Zevgavizeb)»); resta intero in inglese un testo che il lotto non copre
         expect(loc('worships Pharasma or a psychopomp usher')).toBe('adora Pharasma o un accompagnatore psicopompo');
-        expect(loc('animal feature warden spell')).toBe('incantesimo del Custode Tratto Animale');
-        expect(loc('trained in Zevgavizeb Lore')).toBe('addestrato in Conoscenza (Zevgavizeb)');
+        expect(loc('animal feature warden spell')).toBe('incantesimo del Custode Aspetto Animalesco');
+        expect(loc('trained in Zevgavizeb Lore')).toBe('addestrato in Sapienza (Zevgavizeb)');
         expect(loc('trained in Belkzen Lore or Society')).toBe('trained in Belkzen Lore or Society');
         // «affiliation» ed «ethnicity» hanno la resa dal lotto T1 (decisione del coordinatore 2026-11-25: «affiliazione», «etnia»)
         // i rami del Mago sono tradotti ovunque come nel modale (decisione dell'utente 2026-11-25, lotto N2)
@@ -95,8 +95,9 @@ describe('prerequisiti dei talenti non tradotti: lista chiusa (lotto L3)', () =>
     // con «a seconda di…», armature dei Cavalieri Infernali, posizioni con la classe; prima/dopo in prerequisitesT1It.test.ts). Restano 3 nomi propri invariati
     // (Adhyabhau, Ponpoko, Ru-Shi) e i testi senza resa del gruppo (c) di docs/report/lotto-t1-proposte.md.
     // Lotto T2 (2026-11-25): 163/191 → 5/5 (tutti i nomi del gruppo (c) approvati dall'utente; restano Adhyabhau, Ponpoko, Ru-Shi, Megavolt e magnum opus, nomi identici all'inglese)
-    const MAX_DISTINCT = 5;
-    const MAX_OCCURRENCES = 5;
+    // Nomi dei manuali italiani (2026-12-22): 5/5 → 4/4 (magnum opus = «Capolavoro»)
+    const MAX_DISTINCT = 4;
+    const MAX_OCCURRENCES = 4;
 
     it('i prerequisiti rimasti in inglese non crescono', () => {
         const counts = new Map<string, number>();

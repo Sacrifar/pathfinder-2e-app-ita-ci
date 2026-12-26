@@ -27,6 +27,7 @@ import type { SourcedOutcomeNote } from './strikeOutcomeNotes';
 import type { OptionalRollModifier } from './situationalEffects';
 import { getHigherClassOrSpellDC } from './classOrSpellDc';
 import { getEffectiveFeats } from './featSlotUsage';
+import { getAutoHeightenRank } from './spellRanks';
 
 /** A selector or id that names a choice of the effect: `{item|flags.pf2e.rulesSelections.<flag>}` with its suffix */
 const CHOICE_SELECTOR = /^\{item\|flags\.(?:pf2e|system)\.rulesSelections\.([\w-]+)\}-(damage|attack|attack-roll)$/;
@@ -150,7 +151,7 @@ export function weaponPickLabel(character: Character, value: string, language: '
         return strike ? (language === 'it' && (strike as { nameIt?: string }).nameIt) || strike.name : gone;
     }
     const entry = (character.equipment ?? []).find(e => e.instanceId === value);
-    if (entry?.id === HANDWRAPS_ID) return language === 'it' ? 'Fasciature dei Colpi Potenti' : entry.name;
+    if (entry?.id === HANDWRAPS_ID) return language === 'it' ? 'Fasciature dei Colpi Possenti' : entry.name;
     const shield = entry && getShields().find(s => s.id === entry.id);
     if (shield) return (language === 'it' && (shield as { nameIt?: string }).nameIt) || shield.name;
     return designatedLabel(character, value, gone, language);
@@ -384,7 +385,7 @@ const CELESTIAL_ARMAMENTS_IDS = ['celestial-armaments', 'hSm66XVNVjPdbL2c'];
 
 /** The numbers of this sheet in a note: `{rank}` = half the level rounded up; `{dc}` = the DC of the feat's owner, only if the feat is on this sheet (an ally can switch the effect on too) */
 function noteText(character: Character, note: string, language: 'en' | 'it'): string {
-    return note.replace('{rank}', () => String(Math.ceil((character.level || 1) / 2))).replace('{dc}', () => {
+    return note.replace('{rank}', () => String(getAutoHeightenRank(character.level))).replace('{dc}', () => {
         const owner = getEffectiveFeats(character).some(f => CELESTIAL_ARMAMENTS_IDS.includes(f.featId));
         if (!owner) return language === 'it' ? 'la CD di classe o degli incantesimi (la più alta) di chi ha benedetto l\'arma' : 'the class DC or spell DC (the higher) of whoever blessed the weapon';
         const dc = getHigherClassOrSpellDC(character);

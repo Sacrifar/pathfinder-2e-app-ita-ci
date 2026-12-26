@@ -46,7 +46,9 @@ export function calculateCompanionStats(
     if (classCard && stage !== companionData.stage && getCompanionStepFromFeats(master, companionData) === 'incredible') stage = 'mature';
     const specializations = fixedRanks ? [] : resolveCompanionSpecializations(master, companionData.specializations, companionData);
     const apocalypse = getApocalypseMountPerks(master, companionData);
+    const proficiencyWithoutLevel = master.variantRules?.proficiencyWithoutLevel;
     const options = {
+        proficiencyWithoutLevel,
         nightTerror: apocalypse.nightTerror,
         boostedAttack: apocalypse.apocalypseMount ? companionData.apocalypseAttack : undefined,
         specializations,
@@ -59,7 +61,8 @@ export function calculateCompanionStats(
         performanceInsteadOfSpecialization: companionData.performanceInsteadOfSpecialization,
         gigantic: isGiganticMegafauna(master, companionData),
         // Soul Vessel Mount, the minute after the soul is consumed: +20 ft status Speed, unarmed Strikes at mythic proficiency
-        ...(companionData.soulConsumed && hasSoulVesselMount(master, companionData) ? { statusSpeedBonus: 20, strikeProficiencyBonus: mythicProficiencyBonus(companionLevel) } : {}),
+        ...(companionData.soulConsumed && hasSoulVesselMount(master, companionData)
+            ? { statusSpeedBonus: 20, strikeProficiencyBonus: mythicProficiencyBonus(companionLevel, proficiencyWithoutLevel) } : {}),
         // Night Terror's two switches on the mount's card
         inDarkness: companionData.inDarkness,
         maneuveringInFlight: companionData.maneuveringInFlight,

@@ -294,7 +294,7 @@ describe('Wolf Drag (Monaco 6): fatale d12 sulle fauci di lupo nella Posizione d
 describe('Staggering Fire (Arciere 6) e Slay (Vendicatore 12): spunta sul tiro con promemoria', () => {
     const ticks = (c: Character, name: string) => getWeaponOptionalModifiers(c, weapon(name), undefined, undefined, `test:${name}`);
     it('Staggering Fire: solo Colpi a distanza con arco o balestra, penalita\' di Velocita\' -1,5/-3 m', () => {
-        const c = build('Fighter', 6, ['Staggering Fire']);
+        const c = build('Fighter', 6, ['Archer Dedication', 'Staggering Fire']);
         for (const name of ['Shortbow', 'Crossbow']) {
             const m = ticks(c, name).find(t => t.id.includes('strike-staggering-fire'))!;
             expect(m).toBeDefined();
@@ -306,10 +306,10 @@ describe('Staggering Fire (Arciere 6) e Slay (Vendicatore 12): spunta sul tiro c
         }
         expect(ticks(c, 'Longsword').some(t => t.id.includes('strike-staggering-fire'))).toBe(false);
         expect(ticks(c, 'Dart').some(t => t.id.includes('strike-staggering-fire'))).toBe(false);
-        expect(ticks(build('Fighter', 6, []), 'Shortbow').some(t => t.id.includes('strike-staggering-fire'))).toBe(false);
+        expect(ticks(build('Fighter', 6, ['Archer Dedication']), 'Shortbow').some(t => t.id.includes('strike-staggering-fire'))).toBe(false);
     });
     it('Slay: promemoria sul Colpo (4d6 precisione con TS Tempra base, bersaglio con Condannato 2+), niente nel totale', () => {
-        const c = build('Champion', 12, ['Slay']);
+        const c = build('Champion', 12, ['Avenger Dedication', 'Slay']);
         const m = ticks(c, 'Longsword').find(t => t.id.includes('strike-slay'))!;
         expect(m).toBeDefined();
         expect(m.bonus).toBe(0);
@@ -317,6 +317,6 @@ describe('Staggering Fire (Arciere 6) e Slay (Vendicatore 12): spunta sul tiro c
         expect(m.degreeNote).toMatch(/4d6/);
         expect(m.degreeNote).toMatch(/Doomed 2/);
         expect(m.degreeNoteIt).toMatch(/Condannato 2/);
-        expect(ticks(build('Champion', 12, []), 'Longsword').some(t => t.id.includes('strike-slay'))).toBe(false);
+        expect(ticks(build('Champion', 12, ['Avenger Dedication']), 'Longsword').some(t => t.id.includes('strike-slay'))).toBe(false);
     });
 });

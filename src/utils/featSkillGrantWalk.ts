@@ -7,10 +7,11 @@
  */
 
 import { skills } from '../data/skills';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import type { ExtraPick, FeatSkillGrant, GrantRank } from '../data/featSkillGrants';
 import type { Character, CharacterFeat, SkillProficiency } from '../types';
 import { normalizeLoreName, ADDITIONAL_LORE_FEAT_IDS } from './ancestryBackgroundEffects';
+import { hasFixedRankLore } from './fixedRankLores';
 import { fixedGrantedLore } from './grantedLore';
 import { loreKey, loresFromElsewhere } from './loreSources';
 import { getArchetypeWaySkill } from './gunslingerArchetype';
@@ -55,6 +56,8 @@ export interface WalkContext {
     deitySkills?: string[];
     /** Rank for «already trained» checks: ignores a Lore only this very feat gives (its Additional Lore copy) */
     baselineRankOf?: (name: string) => number;
+    /** A Lore whose rank only its own feat sets (fixedRankLores): no pick raises it, so no menu lists it */
+    isFixedRank?: (name: string) => boolean;
 }
 
 export interface WalkResult {
@@ -115,20 +118,22 @@ export function walkSkillGrant(grant: FeatSkillGrant, ctx: WalkContext): WalkRes
         const raw = ctx.picks?.[index]?.trim();
         return raw ? canonicalSkillName(raw, kind) : undefined;
     };
+    const own = grant.excludeGranted
+        ? grant.steps.map(s => (s.skill?.startsWith('@') ? ctx.resolveDynamic?.(s.skill) : s.skill))
+        : [];
     const extraOptions = (e: ExtraPick): string[] | undefined => {
         const listed = e.options === 'trained' ? ctx.trainedSkills() : e.options?.map(o => canonicalSkillName(o));
         // A free skill pick ("another skill of your choice") lists every skill; either way a skill the pick would not raise
         // (already at the rank it gives: trained for 'trained', expert for 'expert') is not offered
         const all = listed ?? (e.kind === 'skill' ? skills.filter(s => s.id !== 'lore').map(s => s.name) : undefined);
-        const own = grant.excludeGranted
-            ? grant.steps.map(s => (s.skill?.startsWith('@') ? ctx.resolveDynamic?.(s.skill) : s.skill))
-            : [];
-        return all?.filter(o => rankValue(e.rank, rank(o)) > rank(o) && !own.includes(o));
+        return all?.filter(o => rankValue(e.rank, rank(o)) > rank(o) && !own.includes(o) && !ctx.isFixedRank?.(o));
     };
     const takeExtra = (e: ExtraPick, after?: Array<[number, keyof typeof AFTER_RANK]>) => {
         // Every extra pick is there because something is already trained
         const v = takePick(e.kind, extraOptions(e), undefined, true);
-        if (v) apply(v, Math.max(rankValue(e.rank, rank(v)), afterRank(v, after)));
+        // A saved replacement now excluded by the menu must not open another replacement.
+        // Two fixed steps granting the same skill (e.g. Turvu) still count separately.
+        if (v && !own.includes(v)) apply(v, Math.max(rankValue(e.rank, rank(v)), afterRank(v, after)));
     };
 
     for (const step of grant.steps) {
@@ -213,7 +218,7 @@ const WITCH_DEDICATION_IDS = ['y0vdu6DGhKKElmE6', 'witch-dedication'];
 
 /** Skill of the tradition of the patron picked in Witch Dedication (Arcana / Nature / Occultism / Religion), if a patron was picked. */
 export function getWitchDedicationPatronSkill(character: Character): string | undefined {
-    const cf = getActiveFeats(character).find(f => WITCH_DEDICATION_IDS.includes(f.featId) && (f.level ?? 1) <= (character.level || 1));
+    const cf = getEffectiveFeats(character).find(f => WITCH_DEDICATION_IDS.includes(f.featId) && (f.level ?? 1) <= (character.level || 1));
     const picked = cf?.choiceMap ? Object.values(cf.choiceMap) : cf?.choices ?? [];
     for (const v of picked) {
         const key = String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -233,7 +238,7 @@ export function getDedicationMystery(entry: Pick<CharacterFeat, 'choices' | 'cho
 }
 
 function oracleDedicationEntry(character: Character): CharacterFeat | undefined {
-    return getActiveFeats(character).find(f => (f.featId === 'oracle-dedication' || f.featId === 'OUNj8nXTHwGcEdlh') && (f.level ?? 1) <= (character.level || 1));
+    return getEffectiveFeats(character).find(f => (f.featId === 'oracle-dedication' || f.featId === 'OUNj8nXTHwGcEdlh') && (f.level ?? 1) <= (character.level || 1));
 }
 
 /** Skill of the mystery picked in Oracle Dedication. */
@@ -292,7 +297,7 @@ function dynamicSkill(name: string, owner: Character, deitySkills: string[]): st
 /** The skill picked in the feat's own choice (Bright Lion: Deception or Diplomacy), for '@ownSkill' steps. */
 function getOwnSkillChoice(owner: Character, featId: string | undefined): string | undefined {
     let def: ReturnType<typeof getFeatById>;
-    const entry = getActiveFeats(owner).find(f => {
+    const entry = getEffectiveFeats(owner).find(f => {
         def = (f.level ?? 1) <= (owner.level || 1) ? getFeatById(f.featId) : undefined;
         return !!def && (def.rawId || def.id) === featId;
     });
@@ -337,7 +342,7 @@ export function buildWalkContext(
     // The Lores of the feat's free Additional Lore copies are not «already trained» for its own steps, unless something else
     // trains them too
     const ownLores = new Set<string>();
-    const copies = additionalLoreCopiesOf(getActiveFeats(character), grantingFeatId);
+    const copies = additionalLoreCopiesOf(getEffectiveFeats(character), grantingFeatId);
     const given = copies.flatMap(f => {
         const lore = f.choices?.[0] || fixedGrantedLore(f.grantedBy);
         return lore ? [loreKey(lore)] : [];
@@ -355,5 +360,6 @@ export function buildWalkContext(
         deitySkills,
         resolveDynamic: name => (name === '@ownSkill' ? getOwnSkillChoice(owner, grantingFeatId) : dynamicSkill(name, owner, deitySkills)),
         baselineRankOf: name => (ownLores.has(skillKey(name)) ? 0 : rankOf(name)),
+        isFixedRank: name => hasFixedRankLore(owner, name),
     };
 }

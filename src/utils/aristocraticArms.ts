@@ -15,7 +15,7 @@ import type { Character, CharacterFeat } from '../types/character';
 import { getFeatById } from '../data/pf2e-loader';
 import { buildSheetFacts, evaluateSheetPredicate, type SheetFacts } from './activeRules';
 import type { PredicateWeapon } from './weaponPredicateFilter';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { ARISTOCRATIC_ARMS_SLUG, aristocraticArmsOptionsFor, designatedAristocraticArmsFor, designatedAristocraticTypesFor, houseListFromRules, weaponTypeOf } from './aristocraticArmsPicks';
 
 export { ARISTOCRATIC_ARMS_SLUG, ARMS_FLAGS } from './aristocraticArmsPicks';
@@ -45,7 +45,7 @@ export function aristocraticArmsGrants(character: Character, weapon: PredicateWe
     const feat = getFeatById(ARISTOCRATIC_ARMS_SLUG);
     if (!feat) return false;
     const level = character.level || 1;
-    for (const entry of getActiveFeats(character)) {
+    for (const entry of getEffectiveFeats(character)) {
         if (entry.level > level || getFeatById(entry.featId)?.id !== ARISTOCRATIC_ARMS_SLUG) continue;
         if ((weapon.proficiencyRank ?? 0) >= 2 && designatedAristocraticTypesFor(character, houseListPredicate(character), entry).includes(weaponTypeOf(weapon))) return true;
     }

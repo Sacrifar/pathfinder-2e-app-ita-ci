@@ -1,15 +1,17 @@
 import { Icon } from '../common/Icon';
 import { useBackToClose } from '../../hooks/useBackToClose';
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ancestries } from '../../data';
+import { getClassIdByName } from '../../data/classMetadata';
 import { Character, AbilityName } from '../../types';
 import { useLanguage } from '../../hooks/useLanguage';
 import { abilityLabel } from '../../utils/uiLabels';
 import { getEffectiveAncestryBoosts, isAlternateBoostsRedundant, sanitizeVoluntaryFlaws } from '../../utils/ancestryBoosts';
 import {
-    boostsFromSources, buildAncestryBoostSource, getBoostSources, previewBoostScores, toggleBoostSource,
+    boostsFromSources, getBoostSources, previewBoostScores, toggleBoostSource,
     toggleVoluntaryFlaw, type BoostRuleOptions, type BoostSource,
 } from '../../utils/boostActions';
+import { getAbilityModifier } from '../../utils/abilityModifier';
 import '../../styles/desktop.css';
 
 interface AbilityBoostModalProps {
@@ -31,8 +33,8 @@ const ABILITIES: { key: AbilityName; name: string; nameIt: string }[] = [
     { key: 'cha', name: 'Charisma', nameIt: 'Carisma' },
 ];
 
-/** A boost source as the window shows it */
-type LabelledSource = BoostSource & { label: string };
+type SourceId = BoostSource['id'];
+type Draft = Partial<Record<SourceId, { key: string; picks: AbilityName[] }>>;
 
 export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
     character,
@@ -40,7 +42,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
     onApply,
 }) => {
     useBackToClose(true, onClose);
-    const { t, language } = useLanguage();
+    const { t } = useLanguage();
 
     const ancestry = useMemo(() =>
         ancestries.find(a => a.id === character.ancestryId),
@@ -54,23 +56,41 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
         getEffectiveAncestryBoosts(ancestries.find(a => a.id === character.ancestryId), character.alternateAncestryBoosts).flaws,
     ));
 
-    // Build boost sources (rebuilt only when what they depend on changes, so the picks in the window are kept)
-    const [boostSources, setBoostSources] = useState<LabelledSource[]>([]);
-    const { ancestryId, backgroundId, classId, abilityBoosts, alternateAncestryBoosts, psychicSubconsciousMind } = character;
-    const { classSpecializationId, eldritchTricksterArchetype } = character;
-
-    useEffect(() => {
-        const labels: Record<BoostSource['id'], string> = {
+    // Keep edits per source. A new sign or deity changes the interpretation of the same draft,
+    // whereas replacing the background or loading different saved picks starts a new draft.
+    const [edits, setEdits] = useState<Draft>({});
+    const keys = useMemo(() => {
+        const { id, ancestryId, classId, backgroundId, abilityBoosts: b } = character;
+        return {
+            ancestry: JSON.stringify([id, ancestryId, b.ancestry]),
+            background: JSON.stringify([id, backgroundId, b.background]),
+            class: JSON.stringify([id, classId, character.classSpecializationId, character.eldritchTricksterArchetype, character.psychicSubconsciousMind, b.class]),
+            free: JSON.stringify([id, b.free]),
+        };
+    }, [character]);
+    // Discard the old draft even if the player switches back before making a new edit.
+    if (edits.background && edits.background.key !== keys.background) {
+        setEdits({ ...edits, background: undefined });
+    }
+    const boostSources = useMemo(() => {
+        const { classId, abilityBoosts: b } = character;
+        const picks = (id: SourceId) => edits[id]?.key === keys[id] ? edits[id]?.picks : undefined;
+        const abilityBoosts = { ...b, ancestry: picks('ancestry') ?? b.ancestry, background: picks('background') ?? b.background };
+        const labels: Record<SourceId, string> = {
             ancestry: t('abilityBoostModal.ancestry'),
             background: t('abilityBoostModal.background'),
-            class: t('abilityBoostModal.class'),
+            class: classId && classId === getClassIdByName('Psychic')
+                ? `${t('abilityBoostModal.class')} (${t('choice.psychicSubconscious')})`
+                : t('abilityBoostModal.class'),
             free: t('abilityBoostModal.free'),
         };
-        setBoostSources(getBoostSources({ ancestryId, backgroundId, classId, abilityBoosts, alternateAncestryBoosts,
-            psychicSubconsciousMind, classSpecializationId, eldritchTricksterArchetype })
-            .map(source => ({ ...source, label: labels[source.id] })));
-    }, [ancestryId, backgroundId, classId, abilityBoosts, alternateAncestryBoosts, psychicSubconsciousMind,
-        classSpecializationId, eldritchTricksterArchetype, language, t]);
+        return getBoostSources({ ...character, alternateAncestryBoosts: alternate, abilityBoosts })
+            .map(source => {
+                // A cleared class pick must stay empty even when opening the window would suggest a key.
+                const selected = source.id === 'class' || source.id === 'free' ? picks(source.id) : undefined;
+                return { ...source, selected: selected ?? source.selected, label: labels[source.id] };
+            });
+    }, [character, alternate, edits, keys, t]);
 
     // Boosts as currently picked in the modal
     const draftBoosts = useMemo(
@@ -88,11 +108,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
     const handleToggleAlternate = (value: boolean) => {
         setAlternate(value);
         // The free picks of one setup make no sense in the other: start the ancestry source again
-        if (ancestry) {
-            setBoostSources(prev => prev.map(src => src.id === 'ancestry'
-                ? { ...buildAncestryBoostSource(ancestry, value, []), label: src.label }
-                : src));
-        }
+        setEdits(prev => ({ ...prev, ancestry: { key: keys.ancestry, picks: [] } }));
         setVoluntaryFlaws(prev => sanitizeVoluntaryFlaws(prev, getEffectiveAncestryBoosts(ancestry, value).flaws));
     };
 
@@ -100,8 +116,10 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
         setVoluntaryFlaws(prev => toggleVoluntaryFlaw(prev, ability, ancestryFlawsNow));
     };
 
-    const toggleBoost = (sourceId: string, ability: AbilityName, slotIndex?: number) => {
-        setBoostSources(prev => prev.map(source => source.id === sourceId ? toggleBoostSource(source, ability, slotIndex) : source));
+    const toggleBoost = (source: BoostSource, ability: AbilityName, slotIndex?: number) => {
+        const next = toggleBoostSource(source, ability, slotIndex);
+        const edit = { key: keys[source.id], picks: next.savedBackground ?? next.selected };
+        setEdits(prev => ({ ...prev, [source.id]: edit }));
     };
 
     const handleApply = () => {
@@ -109,7 +127,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
     };
 
     const getMod = (score: number) => {
-        const mod = Math.floor((score - 10) / 2);
+        const mod = getAbilityModifier(score);
         return mod >= 0 ? `+${mod}` : `${mod}`;
     };
 
@@ -150,7 +168,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
                                             </span>
                                         </div>
 
-                                        {/* First boost: choose from the 2 background options */}
+                                        {/* First boost: choose from the background options */}
                                         <div className="boost-slot">
                                             <div className="slot-label">
                                                 {t('abilityBoostModal.chooseOne')}
@@ -161,7 +179,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
                                                         key={opt}
                                                         className={`boost-option ${source.selected[0] === opt ? 'selected' : ''}`}
                                                         data-testid={`boost-background-0-${opt}`}
-                                                        onClick={() => toggleBoost(source.id, opt, 0)}
+                                                        onClick={() => toggleBoost(source, opt, 0)}
                                                     >
                                                         {abilityLabel(t, opt)}
                                                     </button>
@@ -169,24 +187,23 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
                                             </div>
                                         </div>
 
-                                        {/* Second boost: free (can't be the selected one from first slot) */}
-                                        {hasFree && (
+                                        {source.required === 2 && (
                                             <div className="boost-slot">
                                                 <div className="slot-label">
-                                                    {t('abilityBoostModal.chooseFree')}
+                                                    {t(hasFree ? 'abilityBoostModal.chooseFree' : 'abilityBoostModal.chooseOne')}
                                                 </div>
                                                 <div className="boost-hint">
                                                     {t('abilityBoostModal.notSelected')}
                                                 </div>
                                                 <div className="boost-options">
-                                                    {ABILITIES.filter(a => a.key !== source.selected[0]).map(ability => (
+                                                    {(hasFree ? ABILITIES.map(a => a.key) : backgroundOptions).filter(a => a !== source.selected[0]).map(ability => (
                                                         <button
-                                                            key={ability.key}
-                                                            className={`boost-option ${source.selected[1] === ability.key ? 'selected' : ''}`}
-                                                            data-testid={`boost-background-1-${ability.key}`}
-                                                            onClick={() => toggleBoost(source.id, ability.key, 1)}
+                                                            key={ability}
+                                                            className={`boost-option ${source.selected[1] === ability ? 'selected' : ''}`}
+                                                            data-testid={`boost-background-1-${ability}`}
+                                                            onClick={() => toggleBoost(source, ability, 1)}
                                                         >
-                                                            {abilityLabel(t, ability.key)}
+                                                            {abilityLabel(t, ability)}
                                                         </button>
                                                     ))}
                                                 </div>
@@ -219,7 +236,7 @@ export const AbilityBoostModal: React.FC<AbilityBoostModalProps> = ({
                                                     key={ability.key}
                                                     className={`boost-option ${isSelected ? 'selected' : ''} ${isFixed ? 'fixed' : ''} ${isFlaw ? 'flaw' : ''}`}
                                                     data-testid={`boost-${source.id}-${ability.key}`}
-                                                    onClick={() => !isFixed && canSelect && toggleBoost(source.id, ability.key)}
+                                                    onClick={() => !isFixed && canSelect && toggleBoost(source, ability.key)}
                                                     disabled={isFixed || !canSelect}
                                                 >
                                                     {abilityLabel(t, ability.key)}

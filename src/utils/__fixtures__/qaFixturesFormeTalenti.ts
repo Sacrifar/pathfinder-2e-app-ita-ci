@@ -24,7 +24,7 @@ function preview(c: Pc, choices?: Record<string, string>, family?: string) {
 export const QA_SPECS_FORME_TALENTI: QaSpec[] = [
     {
         file: 'FT1-kitsune-rampaging-form-L17', no: 905, name: 'Kitsune Forma Furiosa QA L17', cls: 'Fighter', level: 17, ancestry: 'Kitsune', heritage: 'Dark Fields Kitsune',
-        note: 'Solo il talento Rampaging Form (nessun incantesimo): linguetta «Forma» con la sola forma di fuoco; in più la volpe dell\'eredità (Forma di Parassita al 1°)',
+        note: 'Solo il talento Rampaging Form (nessun incantesimo): linguetta «Forma» con la sola forma di fuoco; in più la volpe dell\'eredità (Forma Minuscola al 1°)',
         feats: [{ feat: 'Rampaging Form', slot: 'ancestry', level: 17 }],
         effective: ['Rampaging Form'],
         check: c => {
@@ -70,7 +70,7 @@ export const QA_SPECS_FORME_TALENTI: QaSpec[] = [
     },
     {
         file: 'FT4-ratfolk-rat-form-L9', no: 908, name: 'Ratfolk Forma di Ratto QA L9', cls: 'Fighter', level: 9, ancestry: 'Ratfolk', heritage: 'Desert Rat',
-        note: 'Solo il talento Rat Form: linguetta «Forma» con Forma di Parassita al 1° rango invece dell\'elenco di tutte le forme',
+        note: 'Solo il talento Rat Form: linguetta «Forma» con Forma Minuscola al 1° grado invece dell\'elenco di tutte le forme',
         feats: [{ feat: 'Rat Form', slot: 'ancestry', level: 9 }],
         effective: ['Rat Form'],
         check: c => {
@@ -97,7 +97,7 @@ export const QA_SPECS_FORME_TALENTI: QaSpec[] = [
     {
         // Il costruttore delle fixture non ha i retaggi versatili (Beastkin): Animal Shape non ha prerequisiti, basta il talento
         file: 'FT6-guerriero-animal-shape-armatura-L17', no: 910, name: 'Guerriero Assumere Forma Animale QA L17', cls: 'Fighter', level: 17, ancestry: 'Human', heritage: 'Versatile Human',
-        note: 'Guerriero con armatura completa e Animal Shape (Assumere Forma Animale): in Forma Animale la CA resta la sua, più alta di quella della forma (revisione #695, B2)',
+        note: 'Guerriero con armatura completa e Animal Shape (Assumere Forma Animale): in Forma di Animale la CA resta la sua, più alta di quella della forma (revisione #695, B2)',
         items: [{ name: 'Full Plate', kind: 'armor', equip: true }],
         feats: [{ feat: 'Animal Shape', slot: 'ancestry', level: 17 }],
         effective: ['Animal Shape'],
@@ -112,7 +112,7 @@ export const QA_SPECS_FORME_TALENTI: QaSpec[] = [
     },
     {
         file: 'FT7-barbaro-orso-animal-rage-L8', no: 911, name: 'Barbaro Orso Furia Animale QA L8', cls: 'Barbarian', level: 8, classKey: 'str', specialization: 'instinct_animal',
-        note: 'Barbaro dell\'istinto animale (orso) con Animal Rage: Forma Animale (Orso) al 3°, solo in Furia, con le sue statistiche; la Furia che finisce chiude la forma (lotto 2)',
+        note: 'Barbaro dell\'istinto animale (orso) con Animal Rage: Forma di Animale (Orso) al 3°, solo in Furia, con le sue statistiche; la Furia che finisce chiude la forma (lotto 2)',
         patch: { barbarianInstinctChoice: { animal: 'bear' } } as Partial<Character>,
         feats: [{ feat: 'Animal Rage', level: 8 }],
         effective: ['Animal Rage'],
@@ -143,7 +143,7 @@ export const QA_SPECS_FORME_TALENTI: QaSpec[] = [
     },
     {
         file: 'FT9-druido-true-shapeshifter-L20', no: 913, name: 'Druido Vero Mutaforma QA L20', cls: 'Druid', level: 20, classKey: 'wis',
-        note: 'Druido con True Shapeshifter e Plant Shape, senza Nature Incarnate preparato: la linguetta «Forma» offre Natura Incarnata al 10° dal talento, una volta al giorno, uomo verde o kaiju',
+        note: 'Druido con True Shapeshifter e Plant Shape, senza Nature Incarnate preparato: la linguetta «Forma» offre Incarnare Natura al 10° dal talento, una volta al giorno, uomo verde o kaiju',
         feats: [{ feat: 'Untamed Form', level: 1 }, { feat: 'Plant Shape', level: 10 }, { feat: 'Dragon Shape', level: 12 }, { feat: 'True Shapeshifter', level: 20 }],
         effective: ['Plant Shape', 'True Shapeshifter'],
         check: c => {

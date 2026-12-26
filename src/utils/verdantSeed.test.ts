@@ -48,6 +48,31 @@ const seed = (c: Character) => c.equipment.filter(e => e.instanceId === VERDANT_
 const entryIndex = (c: Character) => c.feats.findIndex(f => ['verdant-weapon', 'qPFWEyihvbWsCcUv'].includes(f.featId));
 
 describe('Arma Verdeggiante: un solo posto di scelta', () => {
+    it('solo l’ultima copia porta via la risposta, l’arma-seme segue il talento attivo', () => {
+        for (const featId of ['verdant-weapon', 'qPFWEyihvbWsCcUv']) {
+            const entry = verdant({ featId, level: 2 });
+            const start = sheet([entry], { equipment: [ownStaff()] });
+            const staff = weaponId('Staff');
+            const picked = boxes(start)[0].select(start, staff);
+            expect(staves(picked)).toHaveLength(2);
+            const other = verdant({ featId, level: 4, slotType: 'archetype' });
+            const both = recalculateCharacter({ ...picked, feats: [entry, other] });
+            const low = recalculateCharacter({ ...both, level: 1 });
+            const off = recalculateCharacter({ ...both, feats: [other] });
+            for (const c of [low, off]) {
+                expect(c.druidVerdantWeapon).toBe(staff);
+                expect(seed(c)).toHaveLength(0);
+                expect(seed(recalculateCharacter({ ...c, level: 4, variantRules: { ...c.variantRules, freeArchetype: true } }))).toHaveLength(1);
+            }
+            const lost = recalculateCharacter({ ...picked, feats: [] });
+            expect(staves(lost)).toEqual([ownStaff()]);
+            expect.soft(lost.druidVerdantWeapon).toBeUndefined();
+            const back = recalculateCharacter({ ...lost, feats: [entry] });
+            expect.soft(boxes(back)[0].value).toBe('');
+            expect.soft(seed(back)).toHaveLength(0);
+        }
+    });
+
     it.each<[string, CharacterFeat, Partial<Character>]>([
         ['Druido', verdant(), {}],
         ['talento salvato con l\'_id Foundry', verdant({ featId: 'qPFWEyihvbWsCcUv' }), {}],
@@ -69,7 +94,7 @@ describe('Arma Verdeggiante: un solo posto di scelta', () => {
     it('solo armi ammesse dal testo, in ordine alfabetico italiano', () => {
         const labels = boxes(sheet([verdant()]))[0].options.map(o => o.label);
         expect(labels).toContain('Bastone');
-        expect(labels).not.toContain('Spada Lunga');
+        expect(labels).not.toContain("Spada d'Arme");
         expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' })));
     });
 

@@ -6,7 +6,9 @@ import type { Character } from '../types';
 import type { LoadedFeat } from '../data/pf2e-loader';
 import { getClassById } from '../data/pf2e-loader';
 import { isCustomId } from './customPack';
+import { getOwnedFeatEntries, isInactiveSecondClassGrant } from './featSlotUsage';
 import { isRepeatableFeat } from './repeatableFeat';
+import { isMonkFormLock } from './dedicationRequirements';
 import {
     isArchetypeDedication,
     isArchetypeEntryFeat,
@@ -17,16 +19,17 @@ import {
 export { isRepeatableFeat };
 
 /** True when the character already has this feat (matches both slug id and Foundry rawId). */
-export function isFeatTaken(character: Pick<Character, 'feats'> | undefined, feat: Pick<LoadedFeat, 'id' | 'rawId'>): boolean {
+export function isFeatTaken(character: Pick<Character, 'feats' | 'variantRules'> | undefined, feat: Pick<LoadedFeat, 'id' | 'rawId'>): boolean {
     if (!character?.feats) return false;
     // feats-grezzo: «gia' preso» vale per il builder anche per un talento inattivo (Archetipo Gratuito spento): resta nello slot e non si riprende
-    return character.feats.some(f => f.featId === feat.id || (!!feat.rawId && f.featId === feat.rawId));
+    return character.feats.some(f => (f.featId === feat.id || (!!feat.rawId && f.featId === feat.rawId))
+        && !isInactiveSecondClassGrant(character, f));
 }
 
 /** Non-dedication archetype feats require the matching dedication. */
-export function hasDedicationFor(character: Pick<Character, 'archetypeDedications'>, feat: LoadedFeat): boolean {
+export function hasDedicationFor(character: Partial<Character>, feat: LoadedFeat, level?: number): boolean {
     const dedications = character.archetypeDedications || {};
-    return Object.keys(dedications).some(arch => isFeatOfArchetype(feat, arch));
+    return Object.keys(dedications).some(arch => isFeatOfArchetype(feat, arch, { character, level }));
 }
 
 export function isArchetypeFeat(feat: LoadedFeat): boolean {
@@ -69,7 +72,8 @@ export function isOwnClassDedication(
 export function isFeatAvailableForCharacter(
     character: Character,
     feat: LoadedFeat,
-    featLevel: number
+    featLevel: number,
+    slotClassId?: string | null,
 ): { available: boolean; reason?: 'taken' | 'missing-dedication' | 'own-class'; warning?: 'dedication-constraint' } {
     if (isFeatTaken(character, feat) && !isRepeatableFeat(feat)) {
         return { available: false, reason: 'taken' };
@@ -79,8 +83,7 @@ export function isFeatAvailableForCharacter(
     }
     // Custom Pack feat: "times selectable" is a hard cap
     if (isCustomId(feat.id) && typeof feat.maxTakable === 'number'
-        // feats-grezzo: il tetto conta le copie nelle voci anche inattive (occupano uno slot e tornano accendendo la variante)
-        && (character.feats ?? []).filter(f => f.featId === feat.id).length >= feat.maxTakable) {
+        && getOwnedFeatEntries(character).filter(f => f.featId === feat.id).length >= feat.maxTakable) {
         return { available: false, reason: 'taken' };
     }
     if (isArchetypeFeat(feat)) {
@@ -90,7 +93,7 @@ export function isFeatAvailableForCharacter(
         } else if (isArchetypeDedication(feat)) {
             const res = canSelectFeatWithDedicationConstraint(character, feat, featLevel);
             if (res.irregular) return { available: true, warning: 'dedication-constraint' };
-        } else if (!hasDedicationFor(character, feat)) {
+        } else if (!isMonkFormLock(feat.id, character, slotClassId) && !hasDedicationFor(character, feat, featLevel)) {
             return { available: false, reason: 'missing-dedication' };
         }
     }

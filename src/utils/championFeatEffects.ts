@@ -9,7 +9,7 @@ import { ARMOR_FUNDAMENTAL_RUNES, ARMOR_PROPERTY_RUNES } from '../data/armorRune
 import type { OptionalRollModifier } from './situationalEffects';
 import { getClassDeitySkills } from './classDeitySkill';
 import { getChampionSanctificationTrait } from './championSanctification';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { featIdMatches } from './featIdMatch';
 
 const rawIdBySlug = new Map<string, string>();
@@ -25,7 +25,7 @@ export function hasChampionFeatSlug(character: Pick<Character, 'feats' | 'level'
         rawIdBySlug.set(slug, f?.rawId ?? '');
     }
     const raw = rawIdBySlug.get(slug);
-    const owned = character.variantRules ? getActiveFeats({ variantRules: character.variantRules, feats: character.feats }) : character.feats;
+    const owned = getEffectiveFeats(character);
     // Livello: una voce presa sopra il livello attuale resta in `feats` ma non dà l'effetto (invariante del builder); i chiamanti con un
     // `level >= N` proprio non bastano: il talento può stare in uno slot più alto di N
     const characterLevel = character.level || 1;
@@ -80,7 +80,7 @@ export function getChampionActorTraits(character: Character): string[] {
     return traits;
 }
 
-/** Il campione e' trained nella abilita' divina del dio (se gia' trained altrove: scelta libera a tavolo). */
+/** Il Campione è addestrato nell'abilità divina. Se è già addestrato, skillTrainingSlots offre un posto sostitutivo. */
 export function applyChampionDivineSkill(character: Character): Character['skills'] {
     return getClassDeitySkills(character);
 }
@@ -94,7 +94,7 @@ export function getChampionCriticalDiceModifiers(character: Character, weaponDam
     const die = String(weaponDamage).match(/d\d+/)?.[0];
     if (!die) return [];
     const reached = (slug: string) => hasChampionFeatSlug(character, slug)
-        && getActiveFeats(character).some(f => (f.featId === slug || f.featId === rawIdOf(slug)) && (f.level ?? 0) <= (character.level || 1));
+        && getEffectiveFeats(character).some(f => (f.featId === slug || f.featId === rawIdOf(slug)) && (f.level ?? 0) <= (character.level || 1));
     const out: OptionalRollModifier[] = [];
     if (reached('instrument-of-zeal')) {
         out.push({
@@ -144,7 +144,7 @@ export function getEquippedArmorLevel(character: Character): number | undefined 
 /** Sacrifice Armor (liv. 8): riduzione del danno fisico per l'armatura indossata, o undefined senza talento/armatura. */
 export function getSacrificeArmorInfo(character: Character): { armorLevel: number; reduction: number; broken: boolean } | undefined {
     const reached = hasChampionFeatSlug(character, 'sacrifice-armor')
-        && getActiveFeats(character).some(f => featIdMatches(f.featId, 'sacrifice-armor') && (f.level ?? 0) <= (character.level || 1));
+        && getEffectiveFeats(character).some(f => featIdMatches(f.featId, 'sacrifice-armor') && (f.level ?? 0) <= (character.level || 1));
     const armorLevel = getEquippedArmorLevel(character);
     if (!reached || armorLevel === undefined) return undefined;
     return { armorLevel, reduction: getSacrificeArmorReduction(armorLevel), broken: character.championData?.sacrificedArmorId === character.equippedArmor };

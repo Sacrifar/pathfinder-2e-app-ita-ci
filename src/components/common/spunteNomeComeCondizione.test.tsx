@@ -28,8 +28,12 @@ const conTalento = (featId: string, classe: string, extra: Partial<Character> = 
     ...createEmptyCharacter(), level: 20, classId: getClassIdByName(classe)!,
     feats: [{ featId, level: 1, source: 'class', slotType: 'class' }], ...extra,
 });
-const spunta = (featId: string, fonte: string) =>
-    listOptionalRollModifiers(conTalento(featId, 'Fighter'), { forStrike: true }).find(m => m.source === fonte)!;
+/** `dedizione`: quella che il talento d'archetipo richiede, senza la quale non ha effetto */
+const spunta = (featId: string, fonte: string, dedizione?: string) => {
+    const pg = conTalento(featId, 'Fighter');
+    const feats = dedizione ? [{ featId: dedizione, level: 2, source: 'class' as const, slotType: 'class' as const }, ...pg.feats] : pg.feats;
+    return listOptionalRollModifiers({ ...pg, feats }, { forStrike: true }).find(m => m.source === fonte)!;
+};
 
 describe('regola generale in formatRollAtoms', () => {
     const ctx = (shownName: string): RollAtomContext => ({
@@ -53,7 +57,7 @@ describe('regola generale in formatRollAtoms', () => {
 
 describe('spunte vere', () => {
     it('Spaventapasseri: il nome una volta sola, senza «solo se» vuoto', () => {
-        const mod = spunta('RivbJYEBUyfLwPh7', 'Scarecrow');
+        const mod = spunta('RivbJYEBUyfLwPh7', 'Scarecrow', 'bellflower-tiller-dedication');
         const it_ = testo(mod, 'it');
         expect(it_.match(/spaventapasseri/gi)).toHaveLength(1);
         expect(it_).not.toContain('solo se');
@@ -61,23 +65,23 @@ describe('spunte vere', () => {
         expect(en_.match(/scarecrow/gi)).toHaveLength(1);
         expect(en_).not.toContain('only if');
     });
-    it('Parola Verace: l\'incantesimo richiesto ha lo stesso nome italiano e resta scritto', () => {
+    it('Lingua Primeva: l\'incantesimo richiesto ha lo stesso nome italiano e resta scritto', () => {
         const mod = spunta('gio13ryyv0SJFHPb', 'Truespeech');
-        expect(testo(mod, 'it').match(/parola verace/gi)).toHaveLength(2);
+        expect(testo(mod, 'it').match(/lingua primeva/gi)).toHaveLength(2);
     });
-    it('Attrezzi da Ladro occultabili: «quale bersaglio» resta scritto anche se porta il nome dell\'oggetto', () => {
+    it('Strumenti da Scasso nascondibili: «quale bersaglio» resta scritto anche se porta il nome dell\'oggetto', () => {
         const attrezzi = getGear().find(g => g.name === "Thieves' Tools (Concealable)")!;
         const personaggio: Character = {
             ...createEmptyCharacter(), level: 5,
             equipment: [{ id: attrezzi.id, name: attrezzi.name, bulk: 0, quantity: 1, invested: true, worn: true }] as Character['equipment'],
         };
         const mod = listOptionalRollModifiers(personaggio).find(m => m.conditions.includes('target:concealable-tools'))!;
-        expect(testo(mod, 'it').match(/Attrezzi da Ladro \(Occultabili\)/g)).toHaveLength(2);
+        expect(testo(mod, 'it').match(/Strumenti da Scasso \(Nascondibili\)/g)).toHaveLength(2);
     });
     it('Arma avvelenata: la condizione è in italiano', () => {
         const ladro = conTalento('poison-weapon', 'Rogue', { roguePoisonWeaponApplied: true });
         const [mod] = getPoisonWeaponModifiers(ladro);
-        expect(testo(mod, 'it')).toContain('(solo se: veleno da ferita)');
+        expect(testo(mod, 'it')).toContain('(solo se: veleno da ferimento)');
         expect(testo(mod, 'it')).not.toMatch(/injury|poison/i);
         expect(testo(mod, 'en')).toContain('(only if: injury poison)');
     });
@@ -88,7 +92,7 @@ describe('spunte vere', () => {
         setArmedModifier(mod, true);
         const { labelSuffix } = applyArmedToFormula('damage', '1d8', [], undefined, true);
         clearArmedModifiers();
-        expect(labelSuffix).toContain('Arma Avvelenata (1d4 veleno)');
+        expect(labelSuffix).toContain('Avvelenare Arma (1d4 veleno)');
         expect(labelSuffix).not.toMatch(/poison/i);
     });
 });

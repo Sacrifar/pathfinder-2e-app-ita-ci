@@ -183,6 +183,12 @@ export function certificationImports(files: Iterable<{ file: string; source: str
     return found;
 }
 
+/** `file -> specificatore` per ogni file che importa fast-check, anche passando dall'aiuto delle prove a sequenze casuali: sta solo nei test. */
+export function fastCheckImports(files: Iterable<{ file: string; source: string }>): string[] {
+    return [...files].filter(({ source }) => /fast-check|sequenzeCasuali/.test(source)).flatMap(({ file, source }) => allSpecifiers(source, file)
+        .filter(specifier => /^fast-check(\/|$)|\/sequenzeCasuali$/.test(specifier)).map(specifier => `${toPosix(file)} -> ${specifier}`));
+}
+
 const key = (component: string[]) => component.join(' | ');
 
 /** Components not in the baseline (new or grown) and baseline entries that disappeared. */
@@ -268,6 +274,15 @@ describe('il codice dell\'app non importa src/certificazione', { timeout: 120000
         expect(existsSync(CERT_DIR), 'cartella del banco spostata: aggiorna CERT_DIR').toBe(true);
         const files = listSourceFiles(SRC_ROOT).map(file => ({ file, source: readFileSync(file, 'utf8') }));
         expect(certificationImports(files)).toEqual([]);
+        expect(fastCheckImports(files), 'fast-check si usa solo nei test').toEqual([]);
+    });
+
+    it('è rossa anche su fast-check, diretto o dall\'aiuto delle prove', () => {
+        expect(fastCheckImports([
+            fake('utils/a.ts', "import * as fc from 'fast-check';"),
+            fake('b.ts', "const pigro = () => import('./utils/__fixtures__/sequenzeCasuali');"),
+            fake('utils/c.ts', "// vedi fast-check\nimport { d } from './fast-check-altro';"),
+        ])).toEqual(['utils/a.ts -> fast-check', 'b.ts -> ./utils/__fixtures__/sequenzeCasuali']);
     });
 });
 

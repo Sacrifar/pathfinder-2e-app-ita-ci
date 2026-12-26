@@ -47,7 +47,7 @@ const mod = (c: Character, id: string) => calculateSkills(c, statContext(c).pena
 
 describe('nome dell’oggetto nelle attivazioni', () => {
     it('scheda vecchia con il nome composto di allora: mostra il nome ricomposto, col grado giusto', () => {
-        // la prima arma del catalogo che, impugnata e investita, ha attivazioni qui e non ha già una Colpo Potente superiore sua
+        // la prima arma del catalogo che, impugnata e investita, ha attivazioni qui e non ha già una runa Poderosa superiore sua
         const lookup = (id: string) => getWeapons().find(w => w.id === id);
         const entryOf = (id: string, name: string, runes?: object) => ({ id, instanceId: 'w', name, bulk: 1, invested: true, wielded: { hands: 1 }, ...(runes ? { runes } : {}) });
         const sheet = (id: string, name: string, runes?: object): Character =>
@@ -61,7 +61,7 @@ describe('nome dell’oggetto nelle attivazioni', () => {
         act(() => { root.render(<ItemActivationsSection character={c} />); });
         const shown = container.querySelector('.item-activation-group strong')!.textContent;
         expect(shown).toBe(getRecomposedItemName(c.equipment[0], 'it'));
-        expect(shown).toContain('Colpo Potente Superiore');
+        expect(shown).toContain('Poderosa Superiore');
         expect(shown).not.toContain('Colpitore');
     });
 });

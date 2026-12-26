@@ -14,6 +14,7 @@ import { isTouchDevice } from '../../hooks/useTouchDevice';
 interface ConditionBrowserProps {
     onClose: () => void;
     onAdd: (condition: LoadedCondition, value?: number) => void;
+    canAdd?: (condition: LoadedCondition, value?: number) => boolean;
     /** Highest value the caller accepts for a valued condition (default 9) */
     maxValue?: (condition: LoadedCondition) => number;
     /** UX-05 (GM tracker): who the condition goes to, written under the title */
@@ -23,6 +24,7 @@ interface ConditionBrowserProps {
 export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
     onClose,
     onAdd,
+    canAdd,
     maxValue,
     subtitle,
 }) => {
@@ -59,10 +61,10 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
         return ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key);
     };
     const highest = selectedCondition && maxValue ? maxValue(selectedCondition) : 9;
+    const chosen = selectedCondition?.isValued ? Math.min(value, highest) : undefined;
+    const redundant = !!selectedCondition && canAdd?.(selectedCondition, chosen) === false;
     const handleAdd = () => {
-        if (selectedCondition) {
-            onAdd(selectedCondition, selectedCondition.isValued ? Math.min(value, highest) : undefined);
-        }
+        if (selectedCondition && !redundant) onAdd(selectedCondition, chosen);
     };
 
     return (
@@ -137,8 +139,8 @@ export const ConditionBrowser: React.FC<ConditionBrowserProps> = ({
                                             />
                                         </label>
                                     )}
-                                    <button className="add-btn" onClick={handleAdd}>
-                                        {t('actions.addCondition') || 'Add Condition'}
+                                    <button className="add-btn" disabled={redundant} onClick={handleAdd}>
+                                        {redundant ? t('feats.alreadyTaken') : t('actions.addCondition') || 'Add Condition'}
                                     </button>
                                 </div>
                             </div>

@@ -35,7 +35,7 @@ describe('spellText: residui inglesi (mini 3a)', () => {
         expect(localizeSpellDuration('1 minute (see text)', 'it')).toBe('1 minuto (vedi testo)');
         expect(localizeSpellDuration('until the end of your turn', 'it')).toBe('fino alla fine del tuo turno');
         expect(localizeSpellDuration('1 minute or until discharged', 'it')).toBe('1 minuto o finché non viene scaricato');
-        expect(localizeSpellDuration('1 year or until dismissed', 'it')).toBe('1 anno o finché non viene congedato');
+        expect(localizeSpellDuration('1 year or until dismissed', 'it')).toBe('1 anno o finché non viene interrotto');
         expect(localizeSpellDuration('until used 10 times or until the target\'s body parts are removed from the doll', 'it'))
             .toBe('finché non viene usato 10 volte o finché le parti del corpo del bersaglio non vengono rimosse dalla bambola');
         expect(localizeSpellDuration('1 or more rounds', 'it')).toBe('1 o più round');

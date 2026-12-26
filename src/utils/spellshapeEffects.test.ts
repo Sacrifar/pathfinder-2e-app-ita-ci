@@ -23,8 +23,11 @@ const entry = (slug: string, level = 16) => {
     return { featId: f.rawId || f.id, level, source: 'class' as const, slotType: 'class' as const };
 };
 const ALL = ['burning-spell', 'dousing-spell', 'growth-spell', 'rockslide-spell', 'wind-tossed-spell', 'reverberating-spell', 'conceal-spell', 'widen-spell', 'spiritual-expansion-spell', 'spiritual-secret'];
+/** Le Dedizioni che i plasmaggi d'archetipo di ALL richiedono (Elementalist per i sei elementali, Seneschal Witch per Spiritual Secret) */
+const DEDICATIONS = ['elementalist-dedication', 'seneschal-witch-dedication'];
+const heroFeats = () => [...DEDICATIONS, ...ALL].map(s => entry(s, 2));
 const hero = (cls = 'Sorcerer', over: Partial<Character> = {}): Character =>
-    ({ ...createEmptyCharacter(), classId: getClassIdByName(cls)!, level: 16, feats: ALL.map(s => entry(s, 2)), ...over }) as Character;
+    ({ ...createEmptyCharacter(), classId: getClassIdByName(cls)!, level: 16, feats: heroFeats(), ...over }) as Character;
 const spell = (name: string) => getSpells().find(s => s.name === name)!;
 const cast = (c: Character, slug: string, name = 'Fireball'): Character => applySpellshapesOnCast(armBarSpellshape(c, slug), spell(name), 3);
 
@@ -213,7 +216,7 @@ describe('il numero scritto nel testo: Burning Spell e Reverberating Spell', () 
 });
 
 describe('un plasmaggio armato sostituisce il chip dell\'ultimo lancio (finestra)', () => {
-    const witchChip = () => cast(hero('Witch', { feats: [...ALL.map(s => entry(s, 2)), entry('quickened-casting', 10)] }), 'spiritual-secret', 'Fireball');
+    const witchChip = () => cast(hero('Witch', { feats: [...heroFeats(), entry('quickened-casting', 10)] }), 'spiritual-secret', 'Fireball');
     it('con niente armato vale il chip legato all\'incantesimo (anche con `armed`)', () => {
         const c = witchChip();
         expect(getActiveSpellshape(c, spell('Fireball'), { armed: true })).toBe('spiritual-secret');
@@ -239,8 +242,8 @@ describe('un plasmaggio armato sostituisce il chip dell\'ultimo lancio (finestra
     });
 });
 
-describe('gli incantesimi sostenuti non si allargano (hanno una durata)', () => {
-    it('Quench (20 piedi, sostenuto, durata vuota nei dati): Widen Spell e Spiritual Expansion non lo allargano; il caricatore porta `sustained`', () => {
+describe('gli incantesimi mantenuti non si allargano (hanno una durata)', () => {
+    it('Quench (20 piedi, mantenuto, durata vuota nei dati): Widen Spell e Spiritual Expansion non lo allargano; il caricatore porta `sustained`', () => {
         const quench = spell('Quench');
         expect(quench.area).toBe('20-foot burst');
         expect(quench.sustained, 'sustained nel LoadedSpell').toBe(true);
@@ -250,7 +253,7 @@ describe('gli incantesimi sostenuti non si allargano (hanno una durata)', () => 
         }
         expect(spellshapeArea(cast(hero(), 'growth-spell', 'Quench'), quench), 'Growth Spell non guarda la durata').toBe('25-foot burst');
     });
-    it('Breath of Drought (sostenuto) idem; Fireball (non sostenuto) si allarga come prima', () => {
+    it('Breath of Drought (mantenuto) idem; Fireball (non mantenuto) si allarga come prima', () => {
         expect(spell('Breath of Drought').sustained).toBe(true);
         expect(spellshapeArea(cast(hero(), 'widen-spell', 'Breath of Drought'), spell('Breath of Drought'))).toBe(spell('Breath of Drought').area);
         expect(spell('Fireball').sustained).toBeUndefined();

@@ -71,7 +71,7 @@ describe('righe di un oggetto con lo stesso incantesimo a più ranghi e un uso i
 });
 
 describe('numeri stampati di una riga con un uso in comune', () => {
-    it('Serithtial: Guarigione si tira con la CD 45 della spada, come scrive la riga', async () => {
+    it('Serithtial: Guarire si tira con la CD 45 della spada, come scrive la riga', async () => {
         const sword = getWeapons().find(i => i.name === 'Serithtial')!;
         const item = { id: sword.id, instanceId: 'i-item', name: sword.name, bulk: 1, quantity: 1, wielded: { hands: 1 } } as EquippedItem;
         await open(recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Wizard')!, level: 20, equipment: [item] } as Character));

@@ -101,7 +101,6 @@ const ALLOWED: Record<string, string> = {
     'utils/archetypeDomainFeats.ts': 'deve vedere tutto: resetGodlingOverchargeOnRest azzera una scelta salvata anche sulle copie inattive (sf2-attivi-motore)',
     'utils/alchemicalCraftingFormulas.ts': 'deve vedere tutto: indice nella lista completa (la conferma riscrive per indice); getAlchemicalCraftingFeatIndex salta gia\' gli inattivi (sf2-attivi-mobile)',
     'utils/commanderSimpleFeats.ts': 'deve vedere tutto: ripiego dichiarato in grantLevel e riscrittura della lista concessa (sf2-attivi-integrato)',
-    'components/desktop/FeatBrowser.tsx': 'deve vedere tutto: ownedFeatIds e controlli di origine: un talento inattivo resta posseduto per il builder (sf2-attivi-componenti)',
     'hooks/useLevelChangeNotice.ts': 'deve vedere tutto: il cambio di livello conserva tutti i talenti, invariante del builder (sf2-attivi-componenti)',
     'utils/heritageFeatChoices.ts': 'deve vedere tutto: sostituisce/rimuove il talento scelto col retaggio e le voci che concede (riscrive la lista; il talento del retaggio non sta in uno slot archetipo) (sf2-attivi-effetti)',
     'utils/backgroundSkillFeat.ts': 'deve vedere tutto: ensureBackgroundSkillFeat riscrive le voci concesse dal background sulla lista completa (sf2-attivi-motore-2)',

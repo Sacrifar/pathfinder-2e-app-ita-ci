@@ -19,6 +19,8 @@ vi.mock('firebase/auth', () => ({ onAuthStateChanged: (_a: unknown, cb: () => vo
 vi.mock('firebase/firestore', () => ({
     collection: vi.fn(), getDoc: (...a: unknown[]) => fb.getDoc(...a), getDocs: vi.fn(), onSnapshot: vi.fn(), query: vi.fn(), orderBy: vi.fn(),
     serverTimestamp: () => 'ts', setDoc: vi.fn(), runTransaction: vi.fn(), arrayUnion: (...values: unknown[]) => ({ union: values }),
+    arrayRemove: (uid: string) => ({ remove: uid }), deleteField: () => 'delete',
+    FieldPath: class { constructor(...parts: string[]) { this.parts = parts; } readonly parts: string[]; },
     writeBatch: () => ({
         update: (...a: unknown[]) => { fb.batched.push(['update', ...a]); }, delete: (...a: unknown[]) => { fb.batched.push(['delete', ...a]); },
         commit: () => fb.commit(),
@@ -86,7 +88,8 @@ describe('removeSessionMember (GM)', () => {
             ['delete', 'gmSessions/ABC/members/p2'],
         ]);
         expect(fb.commit).toHaveBeenCalledTimes(1);
-        expect(fb.updateDoc).toHaveBeenCalledWith('gmSessions/ABC', expect.objectContaining({ hiddenPlayers: ['p3'], manualPlayerInitiatives: { p3: 9 }, currentTurn: '' }));
+        expect(fb.updateDoc).toHaveBeenCalledWith('gmSessions/ABC', 'updatedAt', 'ts',
+            { parts: ['manualPlayerInitiatives', 'p2'] }, 'delete', 'hiddenPlayers', { remove: 'p2' }, 'currentTurn', '');
     });
     it('se il lotto è rifiutato non si pulisce nulla, e l\'errore arriva a chi ha chiesto', async () => {
         fb.commit.mockRejectedValue(new Error('denied'));
@@ -97,7 +100,7 @@ describe('removeSessionMember (GM)', () => {
     it('F6 L17-10: drops the informative conditions of the removed player, keeps the others', async () => {
         fb.getDoc.mockResolvedValue({ exists: () => true, data: () => ({ hiddenPlayers: [], currentTurn: 'p3', playerConditions: { p2: [{ id: 'grabbed' }], p3: [{ id: 'prone' }] } }) });
         await mod.removeSessionMember('ABC', 'p2');
-        expect(fb.updateDoc).toHaveBeenCalledWith('gmSessions/ABC', expect.objectContaining({ playerConditions: { p3: [{ id: 'prone' }] } }));
+        expect(fb.updateDoc).toHaveBeenCalledWith('gmSessions/ABC', 'updatedAt', 'ts', { parts: ['playerConditions', 'p2'] }, 'delete');
     });
     it('does not rewrite the session when nothing refers to the player', async () => {
         fb.getDoc.mockResolvedValue({ exists: () => true, data: () => ({ hiddenPlayers: [], currentTurn: 'p3' }) });

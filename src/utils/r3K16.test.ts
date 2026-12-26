@@ -23,8 +23,8 @@ const feat = (name: string, level: number, source = 'class'): CharacterFeat => {
     return { featId: f.rawId || f.id, level, source, slotType: source } as CharacterFeat;
 };
 
-describe('Elemental Wrath (Elfo 1): concede Acid Splash innato primordiale a volontà', () => {
-    it('il trucchetto è nelle sorgenti innate, a volontà, primordiale', () => {
+describe('Elemental Wrath (Elfo 1): concede Acid Splash innato primevo a volontà', () => {
+    it('il trucchetto è nelle sorgenti innate, a volontà, primevo', () => {
         const spell = getSpells().find(s => s.name === 'Acid Splash')!;
         const out = getAllInnateSpellsForCharacter({ level: 1, feats: [{ featId: 'yMfZulJcoSomQ6dO', level: 1 }] } as Parameters<typeof getAllInnateSpellsForCharacter>[0]);
         expect(out.map(s => `${s.spellId}|${s.maxUses}|${s.tradition}`)).toEqual([`${spell.id}|999|primal`]);

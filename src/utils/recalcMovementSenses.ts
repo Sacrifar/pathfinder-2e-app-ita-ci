@@ -3,22 +3,26 @@
  * Moved out of characterRecalculator.ts (see the builder-mode notes there).
  */
 
-import { getCustomSize, getCustomSpeedModifiers, getCustomSpeedGrants } from './customEffects';
+import {
+    applyCustomAbilityModifiers, applyCustomProficiencies, getCustomLanguages, getCustomSize, getCustomSpeedModifiers, getCustomSpeedGrants,
+} from './customEffects';
+import { applyExtraAbilityIncreases } from './customSlots';
+import { rememberAutomaticLanguages } from './chosenLanguages';
+import { withValidFeats } from './ignoredFeats';
 import { getLigneousSpeedPenalty } from './barbarianFeatEffects';
-import { getEquippedArmorEntry } from './equippedDefense';
 import { hasConstantLevitation } from './psychicSimpleFeats';
 import { hasBardSoulsight } from './bardFeatEffects';
 import { hasSorcererSoulsight } from './sorcererEvolutions';
 import { hasSenseKi } from './monkKiPool';
 import { getClassSpeedBonus } from './classSpeedBonus';
 import type { Character, ConditionalSpeed, CreatureSize, Proficiency, SenseDetail, Speed } from '../types';
-import { recalculateSkills } from './recalcAbilitiesSkills';
+import { recalculateAbilityScores, recalculateSkills } from './recalcAbilitiesSkills';
 import { ancestries, backgrounds } from '../data';
 import { getArmor, getHeritageById, getFeatById, getBackgrounds as getLoadedBackgrounds } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { resolveHeritageLanguages, computeLanguages, type FoundryRule } from './ancestryBackgroundEffects';
 import { getStanceSpeedPenalty } from './grantedUnarmedStrikes';
-import { getEffectiveArmorPenalties } from './inventorArmor';
+import { getEquippedArmorPenalties, getHeldShieldSpeedPenalty } from './inventorArmor';
 import { getConditionSlug, withDerivedConditions } from './conditionModifiers';
 import { applyEncumberedSpeedPenalty, isEncumberedByBulk } from './encumbrance';
 import { characterHasEffectiveFeatId } from './featIdMatch';
@@ -27,13 +31,13 @@ import { classViewOf } from './classFeatureOf';
 import { getRuleSelectors } from './recalcModifiers';
 import { adjustModeOf, adjustModePriority, applyAdjustMode } from './adjustModifierRules';
 import { getItemLanguageSlots } from './equipmentRules';
-import { getAppliedLevelUpBoosts } from './levelUpBoosts';
 import { ruleEquipment } from './grantedItemsActive';
 import { ITEM_CONSTANT_SENSES } from '../data/itemConstantSenses';
 import {
     getActiveRules, getClassFeatureRules, buildSheetFacts, evaluateSheetPredicate, evaluateRuleNumber, resolveSelectionRef,
     normalizeSize, getSizeChoice, type ActiveRule,
 } from './activeRules';
+import { getAbilityModifier } from './abilityModifier';
 
 type MoveType = ConditionalSpeed['type'];
 const MOVE_TYPES: MoveType[] = ['land', 'swim', 'climb', 'fly', 'burrow'];
@@ -188,22 +192,25 @@ export function recalculateSpeed(character: Character): Character {
 
     // Unburdened Iron: «any time you're taking a penalty to your Speed for some other reason (such as from the Encumbered condition or from a spell), deduct 5 feet from the
     // penalty… If your Speed is taking multiple penalties, pick only one penalty to reduce»: the largest one, never the armor's (that one the feat ignores whole).
-    // Candidates: Encumbered (-10), the stance's, and the negative Speed modifiers (effects, spells, curses). A tie goes to Encumbered, then the stance.
+    // Candidates: Encumbered (-10), the held shield's (not an armor), the stance's, and the negative Speed modifiers (effects, spells, curses). A tie goes to the first.
     const unburdened = characterHasEffectiveFeatId(character, 'unburdened-iron');
-    const encumberedNow = withDerivedConditions(character, character.conditions || []).some(c => getConditionSlug(c.id) === 'encumbered') || isEncumberedByBulk(character);
+    const byBulk = isEncumberedByBulk(character);
+    const encumberedNow = withDerivedConditions(character, character.conditions || []).some(c => getConditionSlug(c.id) === 'encumbered') || byBulk;
     const stanceRaw = getStanceSpeedPenalty(character);
-    let reduced: 'encumbered' | 'stance' | SpeedModifier | undefined;
+    const shieldRaw = -getHeldShieldSpeedPenalty(character);
+    let reduced: 'encumbered' | 'shield' | 'stance' | SpeedModifier | undefined;
     if (unburdened) {
         let best = 0;
         if (encumberedNow) { best = 10; reduced = 'encumbered'; }
+        if (shieldRaw > best) { best = shieldRaw; reduced = 'shield'; }
         if (stanceRaw > best) { best = stanceRaw; reduced = 'stance'; }
         for (const mod of new Set(Object.values(mods).flat())) {
             if (mod.value < 0 && -mod.value > best && mod.slug !== 'armor-speed-penalty') { best = -mod.value; reduced = mod; }
         }
         if (typeof reduced === 'object') reduced.value = Math.min(0, reduced.value + 5);
     }
-    // bonuses add to a Speed, they do not give one: «you lose your land Speed» stays 0
-    const landOf = (base: number) => forced === 0 ? 0 : Math.max(0, (forced ?? base) + stackModifiers(mods.land));
+    // bonuses add to a Speed, they do not give one: «you lose your land Speed» stays 0. Otherwise «Penalties can't reduce your Speeds below 5 feet» (Player Core p. 420)
+    const landOf = (base: number) => forced === 0 ? 0 : Math.max(5, (forced ?? base) + stackModifiers(mods.land));
     let land = landOf(landBase);
 
     // Other movement types: BaseSpeed values may be formulas on the land Speed ("fly Speed equal to your Speed", max(30, land)).
@@ -233,7 +240,7 @@ export function recalculateSpeed(character: Character): Character {
             const driven = atZero === undefined ? typeof formula === 'string' && formula.includes('speeds.land') : v !== atZero;
             if (outcome === 'conditional') {
                 // not on the sheet yet: shown with the same calculation as the active branch (value + bonus)
-                pending.push({ type, value: v + bonusOf(type, driven), source: ar.source.name });
+                pending.push({ type, value: Math.max(5, v + bonusOf(type, driven)), source: ar.source.name });
                 continue;
             }
             offer(type, v, driven);
@@ -289,38 +296,21 @@ export function recalculateSpeed(character: Character): Character {
         speed[type] = Math.max(5, ...list.map(c => c.v + bonusOf(type, c.driven)));
     }
 
-    // Armor Speed penalty: applies to every movement type, never below 5 ft (Player Core)
-    if (character.equippedArmor) {
-        const armorItem = getEquippedArmorEntry(character);
-        const custom = armorItem?.customization as { checkPenaltyOverride?: number; speedPenaltyOverride?: number } | undefined;
-        const { speedPenalty } = getEffectiveArmorPenalties(character, equippedArmor, custom);
-        if (speedPenalty) {
-            for (const type of MOVE_TYPES) {
-                const v = speed[type];
-                if (v !== undefined) speed[type] = Math.max(Math.min(v, 5), v + speedPenalty);
-            }
-        }
+    // Penalties to all Speeds, the situational ones too, each never below 5 ft (Player Core p. 420) and added together: worn armor (Hindering after every reduction),
+    // held shield, stance that slows the character (Mountain Stance -5 ft), Encumbered (manual condition or carried Bulk, -10 ft).
+    const { speedPenalty, hinderingPenalty = 0 } = character.equippedArmor ? getEquippedArmorPenalties(character) : { speedPenalty: 0 };
+    const minusReduced = (raw: number, source: 'shield' | 'stance') => Math.max(0, raw - (reduced === source ? 5 : 0));
+    const slow = -(speedPenalty + hinderingPenalty) + minusReduced(shieldRaw, 'shield') + minusReduced(stanceRaw, 'stance');
+    const slowed = (v: number) => {
+        const next = Math.max(Math.min(v, 5), v - slow);
+        return encumberedNow ? applyEncumberedSpeedPenalty(next, reduced === 'encumbered' ? 5 : 0) : next;
+    };
+    for (const type of MOVE_TYPES) {
+        const v = speed[type];
+        if (v !== undefined) speed[type] = slowed(v);
     }
-
-    // Stance that slows the character (Mountain Stance: every Speed -5 ft), never below 5 ft
-    const stancePenalty = Math.max(0, stanceRaw - (reduced === 'stance' ? 5 : 0));
-    if (stancePenalty) {
-        for (const type of MOVE_TYPES) {
-            const v = speed[type];
-            if (v !== undefined) speed[type] = Math.max(Math.min(v, 5), v - stancePenalty);
-        }
-    }
-
-    // Encumbered (manual condition or carried Bulk): -10 ft to all Speeds, never below 5 ft
-    const manualEncumbered = withDerivedConditions(character, character.conditions || []).some(c => getConditionSlug(c.id) === 'encumbered');
-    const byBulk = isEncumberedByBulk(character);
+    for (const entry of conditional) entry.value = slowed(entry.value);
     updated.encumberedByBulk = byBulk || undefined;
-    if (manualEncumbered || byBulk) {
-        for (const type of MOVE_TYPES) {
-            const v = speed[type];
-            if (v !== undefined) speed[type] = applyEncumberedSpeedPenalty(v, reduced === 'encumbered' ? 5 : 0);
-        }
-    }
 
     updated.speed = speed;
     updated.conditionalSpeeds = conditional.length > 0 ? conditional : undefined;
@@ -382,7 +372,7 @@ export function recalculateSenses(character: Character): Character {
     const deferred: Array<{ featId: string; name: string }> = [];
     const fallbackLowLight: Array<{ name: string }> = [];
     const special = new Map<string, NonNullable<SenseData['special']>>();
-    const activeFeats = getActiveFeats(character).filter(cf => cf.level <= character.level);
+    const activeFeats = getEffectiveFeats(character).filter(cf => cf.level <= character.level);
     for (const cf of activeFeats) {
         const feat = getFeatById(cf.featId);
         const senses = (feat?.subfeatures as { senses?: Record<string, SenseData> } | undefined)?.senses;
@@ -480,35 +470,42 @@ export function getAncestrySizeOptions(ancestryId: string | undefined): Creature
  */
 export function recalculateLanguages(character: Character): Character {
     const result = getLanguageChoices(character);
-    return { ...character, languages: result.languages, unassignedLanguageSlots: result.unassignedSlots };
+    const chosenLanguages = rememberAutomaticLanguages(character.chosenLanguages, result.fixedLanguages);
+    return {
+        ...character, languages: result.languages, unassignedLanguageSlots: result.unassignedSlots,
+        ...(chosenLanguages !== character.chosenLanguages ? { chosenLanguages } : {}),
+    };
 }
 
-/** INT score as it stood at `level`: Intelligence boosts taken after it are not applied yet. */
-function intScoreAtLevel(character: Character, level: number): number {
-    let score = character.abilityScores.int;
-    for (const [boostLevel, boosts] of getAppliedLevelUpBoosts(character)) {
-        if (boostLevel <= level) continue;
-        for (const boost of boosts) {
-            if (boost === 'int') score -= score >= 19 ? 1 : 2;
-        }
-    }
-    return score;
-}
+/** The Intelligence the picks saved on the sheet give at its level: same steps as `recalculateCharacter` */
+const savedIntScore = (character: Character) =>
+    applyCustomAbilityModifiers(applyExtraAbilityIncreases(recalculateAbilityScores(character))).abilityScores.int;
 
-/** Language slots as they stand at `level` (Intelligence and Multilingual feats taken by then). */
+const rankOfSociety = (character: Character) => character.skills?.find(s => s.name.toLowerCase() === 'society')?.proficiency;
+
+/**
+ * Language slots as they stand at `level`, below or above the current one: only what the picks saved on the sheet give by then
+ * (Intelligence boosts, Multilingual, Society's rank, Custom Pack), nothing that comes later.
+ */
 export function getLanguageChoices(character: Character, level: number = character.level) {
-    if (level === character.level) return languageChoicesFor(character);
-    // Society as it stood at `level`: increases taken later must not anticipate Multilingual's master/legendary bonus
-    const earlierIncreases = Object.fromEntries(Object.entries(character.skillIncreases ?? {}).filter(([lvl]) => Number(lvl) <= level));
-    const societyRank = level < character.level
-        ? recalculateSkills({ ...character, level, skillIncreases: earlierIncreases }).skills
-            .find(s => s.name.toLowerCase() === 'society')?.proficiency
-        : undefined;
-    return languageChoicesFor({
-        ...character,
-        level,
-        abilityScores: { ...character.abilityScores, int: intScoreAtLevel(character, level) },
-    }, societyRank);
+    const sheet = withValidFeats(character);
+    if (level === character.level) return languageChoicesFor(sheet);
+    const there = withValidFeats({ ...character, level });
+    const int = character.abilityScores.int + savedIntScore(there) - savedIntScore(sheet);
+    const projected = { ...there, abilityScores: { ...character.abilityScores, int } };
+    if (!getEffectiveFeats(projected).some(isMultilingual)) return languageChoicesFor(projected); // Society counts only for it
+    const skillIncreases = Object.fromEntries(Object.entries(character.skillIncreases ?? {}).filter(([lvl]) => Number(lvl) <= level));
+    return languageChoicesFor(projected, rankOfSociety(applyCustomProficiencies(recalculateSkills({ ...projected, skillIncreases }))));
+}
+
+const isMultilingual = (feat: { featId: string }) => feat.featId === 'multilingual' || feat.featId === 'P9HCz0uR6xPHuw72';
+
+/**
+ * The slots as the plan shows them and the window changes them for a card of `cardLevel`: what the sheet has now, or, for a level still
+ * to reach, what it will have there. The number of slots open at a past level comes from `getLanguageChoices(character, level)`.
+ */
+export function getPlannedLanguageChoices(character: Character, cardLevel: number = character.level) {
+    return getLanguageChoices(character, Math.max(cardLevel, character.level));
 }
 
 /** Shared by recalculation and the plan/modal so automatic languages never consume choices. */
@@ -518,14 +515,12 @@ function languageChoicesFor(character: Character, societyRankOverride?: Proficie
     const heritageRules = (character.heritageId ? getHeritageById(character.heritageId)?.rules : undefined) as FoundryRule[] | undefined;
 
     const isActive = (f: { level: number }) => f.level <= character.level;
-    const multilingualCount = getActiveFeats(character).filter(
-        f => isActive(f) && (f.featId === 'multilingual' || f.featId === 'P9HCz0uR6xPHuw72')
-    ).length;
-    const societyRank = societyRankOverride ?? (character.skills || []).find(s => s.name.toLowerCase() === 'society')?.proficiency;
+    const multilingualCount = getEffectiveFeats(character).filter(f => isActive(f) && isMultilingual(f)).length;
+    const societyRank = societyRankOverride ?? rankOfSociety(character);
 
-    // Languages granted outright by feats (subfeatures.languages.granted)
-    const featGranted: string[] = [];
-    for (const cf of getActiveFeats(character)) {
+    // Languages given by the Custom Pack or outright by feats (subfeatures.languages.granted)
+    const featGranted: string[] = getCustomLanguages(character);
+    for (const cf of getEffectiveFeats(character)) {
         if (!isActive(cf)) continue;
         const feat = getFeatById(cf.featId);
         const granted = (feat?.subfeatures as { languages?: { granted?: string[] } } | undefined)?.languages?.granted;
@@ -564,7 +559,7 @@ function languageChoicesFor(character: Character, societyRankOverride?: Proficie
         chosenLanguages: character.chosenLanguages,
         ancestryExtraSlots: typeof ancestry?.bonusLanguages === 'number' ? ancestry.bonusLanguages : 0,
         heritageExtraSlots: heritageLang.extraSlots + backgroundLang.extraSlots + getItemLanguageSlots(character),
-        intMod: Math.floor((character.abilityScores.int - 10) / 2),
+        intMod: getAbilityModifier(character.abilityScores.int),
         multilingualCount,
         societyRank,
     });

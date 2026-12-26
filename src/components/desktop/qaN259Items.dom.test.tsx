@@ -62,7 +62,7 @@ describe('QA n259: dettaglio dell\'arma nello zaino', () => {
         return document.body.textContent ?? '';
     };
 
-    it('ferro freddo basso con Colpo Potente: «Livello 4», non «Livello 0»', () => {
+    it('ferro freddo basso con Poderosa: «Livello 4», non «Livello 0»', () => {
         const text = openDetail(swordEntry({ runes: { potencyRune: 1, strikingRune: 'striking' }, customization: { material: 'coldIron', materialGrade: 'low' } }));
         expect(text).toContain('Livello 4');
         expect(text).not.toContain('Livello 0');

@@ -6,11 +6,12 @@ import { getBackgroundById, getFeatById, getHeritageById } from '../data/pf2e-lo
 import { getItTranslation } from '../data/translations';
 import type { InnateSpell } from '../types/character';
 import { getEsotericaSourceLabel } from './investigatorMethodology';
+import { backgroundDataId } from './backgroundBoostRule';
 
 export function getInnateSourceName(row: Pick<InnateSpell, 'source' | 'sourceKey' | 'sourceType'>, language: 'en' | 'it'): string {
     const kind = row.sourceType === 'heritage' || row.sourceType === 'background' ? row.sourceType : 'feat';
     const lookup = kind === 'heritage' ? getHeritageById : kind === 'background' ? getBackgroundById : getFeatById;
-    const name = row.sourceKey ? lookup(row.sourceKey)?.name : undefined;
+    const name = row.sourceKey ? lookup(kind === 'background' ? backgroundDataId(row.sourceKey) : row.sourceKey)?.name : undefined;
     if (!name) return getEsotericaSourceLabel(row.source, language);
     return (language === 'it' && getItTranslation(kind, name).nameIt) || name;
 }

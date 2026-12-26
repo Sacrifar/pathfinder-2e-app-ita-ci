@@ -35,22 +35,23 @@ describe('archetype feats with a domain picked on the feat', () => {
     });
 
     it('Blessing of the Sun Gods: the chosen domain gives its initial spell and a focus point after recalculation', () => {
-        const ch = recalculateCharacter(mk(4, [cf('Blessing of the Sun Gods', 4, { sunGodsDomain: 'moon' })]));
+        const ch = recalculateCharacter(mk(4, [cf('Bright Lion Dedication', 2), cf('Blessing of the Sun Gods', 4, { sunGodsDomain: 'moon' })]));
         expect(ch.spellcasting?.focusSpells).toContain(DOMAINS.moon.initialSpellId);
         expect(ch.spellcasting?.focusPool?.max).toBe(1);
         // A pool that has just come into being starts full (qa-desktop P4); a point already spent stays spent
         expect(ch.spellcasting?.focusPool?.current).toBe(1);
         const spent = recalculateCharacter({ ...ch, spellcasting: { ...ch.spellcasting!, focusPool: { current: 0, max: 1 } } });
         expect(spent.spellcasting?.focusPool?.current).toBe(0);
-        const none = recalculateCharacter(mk(4, [cf('Blessing of the Sun Gods', 4)]));
+        const none = recalculateCharacter(mk(4, [cf('Bright Lion Dedication', 2), cf('Blessing of the Sun Gods', 4)]));
         expect(none.spellcasting?.focusSpells ?? []).toEqual([]);
     });
 
     it("Listener's Boon: fire / knowledge / protection / travel; a second copy does not offer the first domain", () => {
         expect(getArchetypeDomainOptions(undefined, 'listenersBoonDomain')).toEqual(['fire', 'knowledge', 'protection', 'travel']);
-        const one = mk(8, [cf("Listener's Boon", 4, { listenersBoonDomain: 'travel' })]);
+        const one = mk(8, [cf('Campfire Chronicler Dedication', 2), cf("Listener's Boon", 4, { listenersBoonDomain: 'travel' })]);
         expect(getArchetypeDomainOptions(one, 'listenersBoonDomain')).toEqual(['fire', 'knowledge', 'protection']);
         const two = recalculateCharacter(mk(8, [
+            cf('Campfire Chronicler Dedication', 2),
             cf("Listener's Boon", 4, { listenersBoonDomain: 'travel' }),
             cf("Listener's Boon", 6, { listenersBoonDomain: 'fire' }),
         ]));
@@ -59,10 +60,10 @@ describe('archetype feats with a domain picked on the feat', () => {
     });
 
     it('Archdiabolic Usurpation: only the domains picked with Diabolic Usurpation, advanced spell granted', () => {
-        const base = mk(12, [cf('Diabolic Usurpation', 4, { diabolicDomain: 'tyranny' })]);
+        const base = mk(12, [cf('Infernal Pactbreaker Dedication', 2), cf('Diabolic Usurpation', 4, { diabolicDomain: 'tyranny' })]);
         expect(getArchetypeDomainOptions(base, 'archdiabolicDomain')).toEqual(['tyranny']);
         expect(getArchetypeDomainOptions(undefined, 'diabolicDomain')).toEqual(['fire', 'trickery', 'tyranny']);
-        const ch = mk(12, [cf('Diabolic Usurpation', 4, { diabolicDomain: 'tyranny' }), cf('Archdiabolic Usurpation', 12, { archdiabolicDomain: 'tyranny' })]);
+        const ch = mk(12, [cf('Infernal Pactbreaker Dedication', 2), cf('Diabolic Usurpation', 4, { diabolicDomain: 'tyranny' }), cf('Archdiabolic Usurpation', 12, { archdiabolicDomain: 'tyranny' })]);
         const ids = getArchetypeFeatFocusSpellIds(ch);
         expect(ids).toEqual([DOMAINS.tyranny.initialSpellId, DOMAINS.tyranny.advancedSpellId]);
         // a domain not picked with the base feat grants nothing extra beyond its own initial spell
@@ -71,14 +72,14 @@ describe('archetype feats with a domain picked on the feat', () => {
 
     it("Liberty's Devotion: freedom / truth / zeal from Liberty's Promise, advanced spell", () => {
         expect(getArchetypeDomainOptions(undefined, 'libertyDomain')).toEqual(['freedom', 'truth', 'zeal']);
-        const ch = mk(12, [cf("Liberty's Promise", 6, { libertyDomain: 'zeal' }), cf("Liberty's Devotion", 12, { libertyAdvancedDomain: 'zeal' })]);
+        const ch = mk(12, [cf('Steel Falcon Dedication', 2), cf("Liberty's Promise", 6, { libertyDomain: 'zeal' }), cf("Liberty's Devotion", 12, { libertyAdvancedDomain: 'zeal' })]);
         expect(getArchetypeFeatFocusSpellIds(ch)).toContain(DOMAINS.zeal.advancedSpellId);
     });
 
     it('Advanced Seeker of Truths: the domain of the spell picked with Seeker of Truths', () => {
-        const base = mk(12, [{ ...cf('Seeker of Truths', 4, { archetypeSpell: 'Word of Truth' }) }]);
+        const base = mk(12, [cf('Eldritch Researcher Dedication', 2), cf('Seeker of Truths', 4, { archetypeSpell: 'Word of Truth' })]);
         expect(getArchetypeDomainOptions(base, 'advancedSeekerDomain')).toEqual(['truth'].filter(d => DOMAINS[d].advancedSpellId));
-        const ch = mk(12, [cf('Seeker of Truths', 4, { archetypeSpell: 'Word of Truth' }), cf('Advanced Seeker of Truths', 12, { advancedSeekerDomain: 'truth' })]);
+        const ch = mk(12, [cf('Eldritch Researcher Dedication', 2), cf('Seeker of Truths', 4, { archetypeSpell: 'Word of Truth' }), cf('Advanced Seeker of Truths', 12, { advancedSeekerDomain: 'truth' })]);
         expect(getArchetypeFeatFocusSpellIds(ch)).toContain(DOMAINS.truth.advancedSpellId);
         expect(spellName(DOMAINS.truth.initialSpellId)).toBe('Word of Truth');
     });
@@ -93,7 +94,7 @@ describe('archetype feats with a domain picked on the feat', () => {
         expect(opts(heal.id)).toEqual(['Shields of the Spirit', 'Lay on Hands']);
         expect(opts(harm.id)).toEqual(['Shields of the Spirit', 'Touch of the Void']);
         expect(opts(both.id)).toEqual(['Shields of the Spirit', 'Lay on Hands', 'Touch of the Void']);
-        const ch = recalculateCharacter({ ...mk(4, [cf('Devout Magic', 4, { devoutMagicSpell: 'Lay on Hands' })]), deityId: heal.id } as Character);
+        const ch = recalculateCharacter({ ...mk(4, [cf('Champion Dedication', 2), cf('Devout Magic', 4, { devoutMagicSpell: 'Lay on Hands' })]), deityId: heal.id } as Character);
         expect(ch.spellcasting?.focusSpells?.map(spellName)).toContain('Lay on Hands');
         expect(ch.spellcasting?.focusPool?.max).toBe(1);
         const bad = mk(4, [cf('Devout Magic', 4, { devoutMagicSpell: 'Fireball' })]);
@@ -104,7 +105,7 @@ describe('archetype feats with a domain picked on the feat', () => {
         const deities = getDeities();
         const heal = deities.find(d => d.font === 'heal')!;
         const harm = deities.find(d => d.font === 'harm')!;
-        const base = mk(4, [cf('Devout Magic', 4, { devoutMagicSpell: 'Lay on Hands' })]);
+        const base = mk(4, [cf('Champion Dedication', 2), cf('Devout Magic', 4, { devoutMagicSpell: 'Lay on Hands' })]);
         const withHeal = recalculateCharacter({ ...base, deityId: heal.id } as Character);
         expect(withHeal.spellcasting?.focusSpells?.map(spellName)).toContain('Lay on Hands');
         const withHarm = recalculateCharacter({ ...withHeal, deityId: harm.id } as Character);

@@ -232,7 +232,7 @@ export function scenaGM(bestiario) {
     sessione: { gmUid: 'gm1', showRolls: true, hiddenPlayers: [], currentTurn: righe[0]?.id ?? '', round: 2, monsters: righe, showMonsterHealth: false, manualPlayerInitiatives: { p1: 20, p2: 12, p3: 3 } },
     membri: MEMBRI,
     tiri: [
-      tiro('r1', 'p1', 'Anna', 'Seelah della Fiamma Eterna', 'Tiro per colpire: Spada lunga', 27),
+      tiro('r1', 'p1', 'Anna', 'Seelah della Fiamma Eterna', 'Tiro per colpire: Spada d\'arme', 27),
       tiro('r2', 'p2', 'Bruno', 'Merisiel', 'Furtività', 19),
       tiro('r3', 'gm1', 'Master Prova', 'Goblin', 'Percezione', 15, { visibility: 'gm' }),
     ],

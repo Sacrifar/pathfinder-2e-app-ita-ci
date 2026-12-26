@@ -24,7 +24,7 @@ describe('archetype spell feat table', () => {
         for (const d of ARCHETYPE_SPELL_FEATS) {
             expect(feat(d.feat), `feat ${d.feat}`).toBeTruthy();
             if (d.spell) {
-                const ch = mk('Fighter', 20, [cf(d.feat, 1)]);
+                const ch = mk('Fighter', 20, [{ ...cf(d.feat, 1), customSlot: true }]);
                 expect(getArchetypeFeatFocusGrants(ch)[0].spellId, `${d.feat} -> ${d.spell}`).toBeTruthy();
             }
         }
@@ -132,7 +132,7 @@ describe('focus points', () => {
     });
 
     it('Psi Development grants only a pool', () => {
-        const ch = mk('Fighter', 6, [cf('Psi Development', 6)]);
+        const ch = mk('Fighter', 6, [{ ...cf('Psi Development', 6), customSlot: true }]);
         expect(getArchetypeFeatFocusPoints(ch, 0)).toBe(1);
         expect(getArchetypeFeatFocusSpellIds(ch)).toEqual([]);
     });
@@ -164,8 +164,14 @@ describe('recalculation', () => {
 });
 
 describe('Shadowdancer', () => {
+    it('anche il lettore della focalizzazione aspetta la Dedizione e riprende la scelta salvata', () => {
+        const c = mk('Fighter', 10, [cf('Shadowdancer Dedication', 12), cf('Shadow Magic', 10, { shadowMagicSpell: 'Shadow Jump' }, true)]);
+        expect(getArchetypeFeatFocusGrants(c)).toEqual([]);
+        expect(getArchetypeFeatFocusGrants({ ...c, level: 12 }).map(g => spellName(g.spellId))).toEqual(['Shadow Jump']);
+    });
     it('Shadow Magic + Additional Shadow Magic: two occult focus spells, pool 2, spell stored in choiceMap.shadowMagicSpell', () => {
         const ch = mk('Fighter', 12, [
+            cf('Shadowdancer Dedication', 8),
             cf('Shadow Magic', 10, { shadowMagicSpell: 'Shadow Jump' }),
             cf('Additional Shadow Magic', 12, { shadowMagicSpell: 'Dance of Darkness' }),
         ]);
@@ -176,7 +182,7 @@ describe('Shadowdancer', () => {
         expect(r.spellcasting?.tradition).toBe('occult');
         expect(calculateMaxFocusPoints(r)).toBe(2);
         // Shadow Magic alone: one spell, pool 1
-        const one = mk('Fighter', 10, [cf('Shadow Magic', 10, { shadowMagicSpell: 'Shadow Jump' })]);
+        const one = mk('Fighter', 10, [cf('Shadowdancer Dedication', 8), cf('Shadow Magic', 10, { shadowMagicSpell: 'Shadow Jump' })]);
         expect(calculateMaxFocusPoints(recalculateCharacter(one))).toBe(1);
     });
 

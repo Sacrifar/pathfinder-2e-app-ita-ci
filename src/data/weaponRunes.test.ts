@@ -79,7 +79,7 @@ const weaponGroupsIt = ['axe', 'bow', 'brawling', 'club', 'crossbow', 'dart', 'f
     .map(group => it_[`situational.weaponGroup.${group}`]);
 
 describe('testi delle rune allineati alla description di Foundry', () => {
-    it('Straziante (Remaster): un beneficio alla specializzazione critica per gruppo d\'arma, non sanguinamento a ogni colpo', () => {
+    it('Atroce (Remaster): un beneficio alla specializzazione critica per gruppo d\'arma, non sanguinamento a ogni colpo', () => {
         const { description, descriptionIt } = PROPERTY_RUNES.grievous;
         expect(description).toContain('gains the critical specialization effect');
         for (const group of ['Axe', 'Bow', 'Brawling', 'Club', 'Crossbow', 'Dart', 'Firearm', 'Flail', 'Hammer', 'Knife', 'Pick', 'Polearm', 'Shield', 'Sling', 'Spear', 'Sword']) {
@@ -89,7 +89,7 @@ describe('testi delle rune allineati alla description di Foundry', () => {
         expect(`${description} ${descriptionIt}`).not.toContain('−');
     });
 
-    it('oggetto Straziante: i gruppi d\'arma hanno i nomi dell\'app, i malus il trattino come altrove', () => {
+    it('oggetto Atroce: i gruppi d\'arma hanno i nomi dell\'app, i malus il trattino come altrove', () => {
         const text = equipmentIt.descriptions.qUnDHEXteUQGE8yp;
         expect([...text.matchAll(/<strong>(.*?)<\/strong>/g)].map(m => m[1])).toEqual(weaponGroupsIt);
         expect(text).not.toMatch(/[−–]\d/);
@@ -100,9 +100,9 @@ describe('testi delle rune allineati alla description di Foundry', () => {
         expect(PROPERTY_RUNES.flickering.description).toContain('against attempts to Disarm or Steal it.');
     });
 
-    it('oggetto Straziante, Flagello: il bersaglio non si può allontanare da sé («You can\'t move it away from you»)', () => {
+    it('oggetto Atroce, Mazzafrusto: il bersaglio non si può allontanare da sé («You can\'t move it away from you»)', () => {
         const text = equipmentIt.descriptions.qUnDHEXteUQGE8yp;
-        expect(text).toContain('<strong>Flagelli</strong> Sposti il bersaglio di 1,5 m. Non puoi allontanarlo da te, ma puoi spostarlo in un\'altra direzione a tua scelta.');
+        expect(text).toContain('<strong>Mazzafrusti</strong> Sposti il bersaglio di 1,5 m. Non puoi allontanarlo da te, ma puoi spostarlo in un\'altra direzione a tua scelta.');
     });
 
     it('Conduzione: la frase del persistente sul critico c\'è anche in inglese, senza riferimenti grezzi', () => {

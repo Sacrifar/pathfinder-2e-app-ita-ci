@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * QA n264 (riga 47 e fuori lista E): ciò che cura soltanto dice «Guarigione» nella finestra dei dadi, nel registro e nel
- * suggerimento, con incantesimi e impulsi veri, in italiano e in inglese. Guarigione intensificata non ripete la parola.
+ * suggerimento, con incantesimi e impulsi veri, in italiano e in inglese.
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -72,9 +72,9 @@ const openSpell = async (name: string, language: Lang, heightenedLevel?: number)
     await act(async () => { api.openDiceBoxWithSpell(data); });
 };
 
-describe('Guarigione intensificata: la parola non si ripete nel registro', () => {
+describe('Guarire intensificato: tipo di tiro e nome nel registro', () => {
     it.each([
-        ['it', 'Guarigione', 'Guarigione (Rango 8)'],
+        ['it', 'Guarigione', 'Guarigione: Guarire (Grado 8)'],
         ['en', 'Healing', 'Healing: Heal (Rank 8)'],
     ] as const)('%s', async (language, word, label) => {
         await openSpell('Heal', language, 8);
@@ -82,23 +82,23 @@ describe('Guarigione intensificata: la parola non si ripete nel registro', () =>
         expect(lastLabel()).toBe(label);
     });
 
-    it('«Guarigione Animale» è un altro nome e tiene il prefisso', async () => {
+    it('Guarire Animale', async () => {
         await openSpell('Heal Animal', 'it', 3);
         await click(windowButtons()[0].el);
-        expect(lastLabel()).toBe('Guarigione: Guarigione Animale (Rango 3)');
+        expect(lastLabel()).toBe('Guarigione: Guarire Animale (Grado 3)');
     });
 });
 
 // QA n268: l'intestazione del risultato (e la riga che il GM legge nella sua lingua, dalle `labelParts`) segue il tiro fatto
-describe('Guarigione (Heal): il risultato dice che tiro è stato, anche per chi lo legge nell’altra lingua', () => {
+describe('Guarire (Heal): il risultato dice che tiro è stato, anche per chi lo legge nell’altra lingua', () => {
     const gmReads = (language: Lang) => {
         const dict = (language === 'it' ? itDict : enDict) as Record<string, string>;
         return renderRollLabel(api.rolls[api.rolls.length - 1].labelParts!, key => dict[key] ?? key, language);
     };
 
     it.each([
-        ['it', 'Guarigione', 'Guarigione', 'Healing: Heal', 'Danno', 'Tiro del danno: Guarigione', 'Damage Roll: Heal'],
-        ['en', 'Healing', 'Healing: Heal', 'Guarigione', 'Damage', 'Damage Roll: Heal', 'Tiro del danno: Guarigione'],
+        ['it', 'Guarigione', 'Guarigione: Guarire', 'Healing: Heal', 'Danno', 'Tiro del danno: Guarire', 'Damage Roll: Heal'],
+        ['en', 'Healing', 'Healing: Heal', 'Guarigione: Guarire', 'Damage', 'Damage Roll: Heal', 'Tiro del danno: Guarire'],
     ] as const)('%s', async (language, healWord, healed, healedOther, damageWord, damaged, damagedOther) => {
         const other: Lang = language === 'it' ? 'en' : 'it';
         await openSpell('Heal', language);

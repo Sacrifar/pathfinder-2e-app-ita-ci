@@ -13,19 +13,19 @@ const guard = () => recalculateCharacter({
 });
 
 describe('piano livelli: le opzioni di Lore del background sono localizzate (S16)', () => {
-    it('Guardia in italiano: «Conoscenza (Legge)» / «Conoscenza (Guerra)», valore salvato inglese', () => {
+    it('Guardia in italiano: «Sapienza (Legge)» / «Sapienza (Guerra)», valore salvato inglese', () => {
         const slot = getFeaturePlanChoices(guard(), labelsIt).find(s => s.id === 'background-lore')!;
         expect(slot).toBeTruthy();
         const byValue = Object.fromEntries(slot.options.map(o => [o.value, o.label]));
-        expect(byValue['Legal Lore']).toBe('Conoscenza (Legge)');
-        expect(byValue['Warfare Lore']).toBe('Conoscenza (Guerra)');
+        expect(byValue['Legal Lore']).toBe('Sapienza (Legge)');
+        expect(byValue['Warfare Lore']).toBe('Sapienza (Guerra)');
     });
 
     it('Guardia con scelta salvata: lo slot mostra la stessa etichetta della scheda', () => {
         const ch = { ...guard(), backgroundLoreChoice: 'Warfare Lore' };
         const slot = getFeaturePlanChoices(ch, labelsIt).find(s => s.id === 'background-lore')!;
         expect(slot.value).toBe('Warfare Lore');
-        expect(slot.options.find(o => o.value === slot.value)?.label).toBe('Conoscenza (Guerra)');
+        expect(slot.options.find(o => o.value === slot.value)?.label).toBe('Sapienza (Guerra)');
     });
 
     it('Guardia in inglese: restano «Legal Lore» / «Warfare Lore»', () => {

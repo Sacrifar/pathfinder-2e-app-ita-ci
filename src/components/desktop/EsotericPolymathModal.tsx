@@ -1,5 +1,5 @@
 import { useBackToClose } from '../../hooks/useBackToClose';
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { localizeTrait } from '../../utils/traitLabel';
 import { Icon } from '../common/Icon';
@@ -9,13 +9,12 @@ import { DetailModal } from './DetailModal';
 import { Character } from '../../types/character';
 import {
     getEsotericPolymathAvailableSpells,
+    polymathTraditionFilter,
     setEsotericPolymathDailyPreparation,
     addSpellToEsotericPolymathBook,
     removeSpellFromEsotericPolymathBook,
-    removeManualSpellFromEsotericPolymathBook,
-    initializeEsotericPolymathSpellbook,
-    isManualSpell,
 } from '../../utils/esotericPolymath';
+import { matchesSpellSearch } from '../../utils/spellOffers';
 import { useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
 import { cleanDescriptionForDisplay, getSpells } from '../../data/pf2e-loader';
 
@@ -53,24 +52,15 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
         return getEsotericPolymathAvailableSpells(character);
     }, [character]);
 
-    // Check if a spell is manual (from scroll)
-    const checkIsManual = (spellId: string) => isManualSpell(character, spellId);
+    const currentDailyPrep = spellbookSpells.find(s => s.isDailyPreparation);
 
-    // Get current daily preparation
-    const currentDailyPrep = useMemo(() => {
-        const dailyId = character.spellbook?.esotericPolymath?.dailyPreparation;
-        if (!dailyId) return null;
-        return spellbookSpells.find(s => s.spell.id === dailyId);
-    }, [character, spellbookSpells]);
-
-    // Filter occult spells for adding to spellbook
-    const availableOccultSpells = useMemo(() => {
+    const availableSpells = useMemo(() => {
         const spellbookIds = new Set(spellbookSpells.map(s => s.spell.id));
+        const allowed = polymathTraditionFilter(character);
 
         return allSpells
             .filter(spell => {
-                // Must be occult tradition
-                if (!spell.traditions.includes('occult')) return false;
+                if (!allowed(spell)) return false;
                 // Cantrips (rank 0) cannot be added
                 if (spell.rank === 0) return false;
                 // Already in spellbook
@@ -83,25 +73,10 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
             .filter(spell => {
                 // Apply rank filter
                 if (rankFilter !== 'all' && spell.rank !== rankFilter) return false;
-                // Apply search
-                if (searchQuery) {
-                    const q = searchQuery.toLowerCase();
-                    return spell.name.toLowerCase().includes(q) ||
-                        spell.traits.some(t => t.toLowerCase().includes(q));
-                }
-                return true;
+                return !searchQuery || matchesSpellSearch(spell, searchQuery.toLowerCase());
             })
             .slice(0, 50); // Limit for performance
-    }, [allSpells, spellbookSpells, rankFilter, searchQuery]);
-
-    // Initialize spellbook when modal opens (if not already initialized)
-    useEffect(() => {
-        if (isOpen && !character.spellbook?.esotericPolymath) {
-            const initialized = initializeEsotericPolymathSpellbook(character);
-            onCharacterUpdate(initialized);
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- onCharacterUpdate identity is unstable; adding it could re-trigger init
-    }, [isOpen, character]);
+    }, [character, allSpells, spellbookSpells, rankFilter, searchQuery]);
 
     // Handle selecting daily preparation
     const handleSelectDailyPrep = (spellId: string) => {
@@ -121,67 +96,6 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
         onCharacterUpdate(updated);
         setShowSpellBrowser(false);
         setAddAsManual(false); // Reset after adding
-    };
-
-    // Handle removing spell from spellbook
-    const handleRemoveSpell = (spellId: string, event: React.MouseEvent) => {
-        event.stopPropagation();
-
-        // Check if it's a manual spell and use appropriate removal function
-        if (isManualSpell(character, spellId)) {
-            const updated = removeManualSpellFromEsotericPolymathBook(character, spellId);
-            onCharacterUpdate(updated);
-        } else {
-            const updated = removeSpellFromEsotericPolymathBook(character, spellId);
-            onCharacterUpdate(updated);
-        }
-    };
-
-    // Handle toggling manual status of a spell
-    const handleToggleManual = (spellId: string, event: React.MouseEvent) => {
-        event.stopPropagation();
-
-        const manualSpells = character.spellbook?.esotericPolymath?.manualSpells || [];
-        const isManual = manualSpells.includes(spellId);
-
-        if (isManual) {
-            // Convert to automatic by removing from manual spells list
-            let updated = {
-                ...character,
-                spellbook: {
-                    ...character.spellbook!,
-                    esotericPolymath: {
-                        ...character.spellbook!.esotericPolymath!,
-                        manualSpells: manualSpells.filter(id => id !== spellId),
-                    },
-                },
-            };
-            // Also add to repertoire if not already there
-            const knownSpells = updated.spellcasting?.knownSpells || [];
-            if (!knownSpells.includes(spellId)) {
-                updated = {
-                    ...updated,
-                    spellcasting: {
-                        ...updated.spellcasting!,
-                        knownSpells: [...knownSpells, spellId],
-                    },
-                };
-            }
-            onCharacterUpdate(updated);
-        } else {
-            // Convert to manual
-            const updated = {
-                ...character,
-                spellbook: {
-                    ...character.spellbook!,
-                    esotericPolymath: {
-                        ...character.spellbook!.esotericPolymath!,
-                        manualSpells: [...manualSpells, spellId],
-                    },
-                },
-            };
-            onCharacterUpdate(updated);
-        }
     };
 
     return (
@@ -224,8 +138,7 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                     <div className="esoteric-spellbook-tab">
                         <div className="spellbook-header">
                             <p className="spellbook-description">
-                                {t('esotericPolymath.spellbookDescription') ||
-                                    'Your spellbook contains all the occult spells you have learned. You can add new spells using the Occultism skill.'}
+                                {t('esotericPolymath.spellbookDescription')}
                             </p>
                             <button
                                 className="btn-secondary"
@@ -246,9 +159,7 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                                 gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
                                 gap: '12px'
                             }}>
-                                {spellbookSpells.map(({ spell, isInRepertoire, effect }) => {
-                                    const isManual = checkIsManual(spell.id);
-                                    return (
+                                {spellbookSpells.map(({ spell, signature, isDailyPreparation, fromScroll, removable }) => (
                                     <div key={spell.id} className="esoteric-spell-item" style={{
                                         display: 'flex',
                                         flexDirection: 'column',
@@ -257,38 +168,29 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                                         <div className="spell-header">
                                             <h4 className="spell-name">
                                                 {getLocalizedName(spell)}
-                                                {isInRepertoire && (
+                                                {signature && isDailyPreparation && (
                                                     <span className="repertoire-badge" title={t('esotericPolymath.inRepertoire')}>
                                                         <Icon name="check" /> {t('esotericPolymath.signature') || 'Signature'}
                                                     </span>
                                                 )}
-                                                {isManual && (
-                                                    <span className="manual-badge" title={t('esotericPolymath.manualSpell') || 'From scroll/campaign'}>
-                                                        <Icon name="scroll" /> {t('esotericPolymath.manual') || 'Manual'}
+                                                {fromScroll && (
+                                                    <span className="manual-badge" title={t('esotericPolymath.manualSpell')}>
+                                                        <Icon name="scroll" /> {t('esotericPolymath.manual')}
                                                     </span>
                                                 )}
                                             </h4>
                                             <div className="spell-meta">
                                                 <span className="spell-rank">{t('spell.rank')} {spell.rank}</span>
-                                                <button
-                                                    className="toggle-manual-btn"
-                                                    onClick={(e) => handleToggleManual(spell.id, e)}
-                                                    title={isManual
-                                                        ? (t('esotericPolymath.makeAutomatic') || 'Mark as automatic (from repertoire)')
-                                                        : (t('esotericPolymath.makeManual') || 'Mark as manual (from scroll)')
-                                                    }
-                                                    style={{ marginRight: '8px', fontSize: '11px', padding: '2px 6px' }}
-                                                >
-                                                    {isManual ? <><Icon name="sync" />→Auto</> : <><Icon name="scroll" />{language === 'it' ? '→Manuale' : '→Manual'}</>}
-                                                </button>
-                                                <button
-                                                    className="remove-spell-btn"
-                                                    onClick={(e) => handleRemoveSpell(spell.id, e)}
-                                                    title={t('esotericPolymath.removeFromSpellbook') || 'Remove from spellbook'}
-                                                    aria-label={t('esotericPolymath.removeFromSpellbook') || 'Remove from spellbook'}
-                                                >
-                                                    <Icon name="close" />
-                                                </button>
+                                                {removable && (
+                                                    <button
+                                                        className="remove-spell-btn"
+                                                        onClick={() => onCharacterUpdate(removeSpellFromEsotericPolymathBook(character, spell.id))}
+                                                        title={t('esotericPolymath.removeFromSpellbook')}
+                                                        aria-label={t('esotericPolymath.removeFromSpellbook')}
+                                                    >
+                                                        <Icon name="close" />
+                                                    </button>
+                                                )}
                                             </div>
                                         </div>
                                         <div className="spell-traits">
@@ -298,17 +200,8 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                                                 </span>
                                             ))}
                                         </div>
-                                        {/* Show effect description if not in repertoire, or if we want to explain what signature means */}
-                                        <p className="spell-effect" style={{
-                                            fontSize: '13px',
-                                            color: 'var(--desktop-accent-blue)',
-                                            margin: '0 0 8px 0'
-                                        }}>
-                                            {t(effect) || effect}
-                                        </p>
                                     </div>
-                                    );
-                                })}
+                                ))}
                             </div>
                         )}
 
@@ -372,17 +265,17 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                                                 style={{ cursor: 'pointer' }}
                                             />
                                             <Icon name="scroll" />
-                                            <span>{t('esotericPolymath.addAsManual') || 'Add as scroll spell (protected from removal)'}</span>
+                                            <span>{t('esotericPolymath.addAsManual')}</span>
                                         </label>
                                     </div>
 
                                     <div className="browser-spell-list">
-                                        {availableOccultSpells.length === 0 ? (
+                                        {availableSpells.length === 0 ? (
                                             <p className="no-results">
                                                 {t('search.noResults') || 'No spells found'}
                                             </p>
                                         ) : (
-                                            availableOccultSpells.map(spell => (
+                                            availableSpells.map(spell => (
                                                 <div
                                                     key={spell.id}
                                                     className="browser-spell-item"

@@ -43,7 +43,7 @@ describe('Gate Attenuator', () => {
         ['ioiMUDqv85BI4shY', 'Gate Attenuator', 1, 7, 17],
         [GREATER, 'Gate Attenuator (Greater)', 5, 18, 28],
         [MAJOR, 'Gate Attenuator (Major)', 8, 27, 37],
-    ] as const)('%s %s: per ogni elemento l\'incantesimo, il rango e i numeri della description', (id, name, rank, attack, dc) => {
+    ] as const)('%s %s: per ogni elemento l\'incantesimo, il grado e i numeri della description', (id, name, rank, attack, dc) => {
         const raw = [attenuator, greater, major].find(j => j._id === id)!;
         expect(raw.name).toBe(name);
         const written = [...raw.system.description.value.matchAll(/<strong>(air|earth|fire|metal|water|wood)<\/strong>\s*@UUID\[[^\]]*\.Item\.([^\]]+)\]/g)].map(m => [m[1], spellId(m[2])]);
@@ -60,7 +60,7 @@ describe('Gate Attenuator', () => {
         for (const id of ['ioiMUDqv85BI4shY', GREATER, MAJOR]) {
             for (const c of SPELL_GRANTING_ITEMS[id].choices) {
                 const name = getContentNameIt('spell', getSpellById(c.spellId!)!.name)!;
-                const written = /^Lancia (.+) \(rango \d+\)$/.exec(c.descriptionIt!)?.[1];
+                const written = /^Lancia (.+) \(grado \d+\)$/.exec(c.descriptionIt!)?.[1];
                 if (written !== name) wrong.push(`${written} → ${name}`);
             }
         }
@@ -101,7 +101,7 @@ describe('pulizia dei salvataggi vecchi', () => {
     });
 });
 
-describe('rango degli incantesimi concessi', () => {
+describe('grado degli incantesimi concessi', () => {
     const ranksOf = (id: string, choice?: string) => Object.fromEntries(getItemGrantedSpellEntries({
         equipment: [{ id, name: 'x', quantity: 1, invested: true, ...(choice ? { spellGrant: { selectedChoice: choice } } : {}) }],
     } as unknown as Character).map(e => [getSpellById(e.spellId)!.name, e.rank]));
@@ -110,13 +110,13 @@ describe('rango degli incantesimi concessi', () => {
         expect(ranksOf('h7OCAvvnUnCIM9Aj')).toEqual({ Hypnotize: 3, 'Prismatic Spray': 7 });
     });
 
-    it('Primeval Mistletoe: One with Plants resta di rango 2 (anche nel superiore, che alza solo Anoint al 6)', () => {
+    it('Primeval Mistletoe: One with Plants resta di grado 2 (anche nel superiore, che alza solo Anoint al 6)', () => {
         expect(ranksOf('J5MqY1P3JWrezcQX')).toEqual({ 'Runic Weapon': 1, 'Runic Body': 1, 'One with Plants': 2 });
         // il superiore ha in più «Cultivate»: Campo di Vita, al suo rango (6)
         expect(ranksOf('HZDkF6MlNQ6yYobD')).toEqual({ 'Runic Weapon': 6, 'Runic Body': 6, 'One with Plants': 2, 'Field of Life': 6 });
     });
 
-    it('nessun oggetto concede un incantesimo sotto il suo rango base', () => {
+    it('nessun oggetto concede un incantesimo sotto il suo grado base', () => {
         const low: string[] = [];
         for (const item of Object.values(SPELL_GRANTING_ITEMS)) {
             for (const c of item.choices) {

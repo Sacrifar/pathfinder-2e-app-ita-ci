@@ -87,9 +87,11 @@ describe('le voci nuove della libreria', () => {
     });
 
     it.each([...INVOKES, 'One with the Spirits', 'Trance of Celerity'])('%s è suggerita a chi ha il talento', name => {
-        const owner = build({ level: 16, feats: [feat(name, 16)] });
+        // Trance of Celerity è dell'Oracolo; gli altri sono talenti d'archetipo e valgono solo con la Dedizione, che da sola non li suggerisce
+        const dedication = name === 'Trance of Celerity' ? [] : [feat('Rivethun Invoker Dedication', 2)];
+        const owner = build({ level: 16, feats: [...dedication, feat(name, 16)] });
         expect(getSuggestedEffects(owner).map(s => s.def.name)).toContain(name);
-        expect(getSuggestedEffects(build()).map(s => s.def.name)).not.toContain(name);
+        expect(getSuggestedEffects(build({ feats: dedication })).map(s => s.def.name)).not.toContain(name);
     });
 
     it('l\'anteprima in italiano non mostra chiavi né testo inglese', () => {
@@ -118,7 +120,7 @@ describe('contatori di durata', () => {
         expect(rounds(switchOn(build(), 'Expel Maelstrom (Misfortune)'), 'Expel Maelstrom (Misfortune)')).toBeUndefined();
     });
 
-    it('ogni voce con `countdown` parte davvero col contatore (non oltre 10 minuti, non sostenuta)', () => {
+    it('ogni voce con `countdown` parte davvero col contatore (non oltre 10 minuti, non mantenuta)', () => {
         const wrong = getEffectLibrary().filter(d => d.countdown && !libraryEffectCounter(d)).map(d => `${d.name}: ${d.duration}`);
         expect(wrong).toEqual([]);
     });
@@ -194,7 +196,7 @@ describe('Invocazioni', () => {
 });
 
 describe('Uno con gli Spiriti', () => {
-    it('guarigione rapida 5, occultato, runa Tocco Spettrale sui Colpi', () => {
+    it('guarigione rapida 5, occultato, runa Tocco Fantasma sui Colpi', () => {
         const c = withEffect('One with the Spirits', { level: 16 });
         expect(c.fastHealing).toEqual(expect.arrayContaining([expect.objectContaining({ value: 5 })]));
         expect(getEffectiveConditions(c).map(x => x.id)).toContain('concealed');

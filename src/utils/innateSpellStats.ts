@@ -12,6 +12,8 @@ import { getClassIdByName } from '../data/classMetadata';
 import { mythicProficiencyBonus } from './mythic';
 import { getFeatSpellcastingRank } from './archetypeSpellFeats';
 import { getCustomSpellRankForTradition } from './customEffects';
+import { getAbilityModifier } from './abilityModifier';
+import { getProficiencyBonusForRank } from './proficiencyBonus';
 
 type Tradition = 'arcane' | 'divine' | 'occult' | 'primal';
 
@@ -92,7 +94,7 @@ export type InnateKeyAbility = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 export function getInnateEntryStats(character: Character, entry: { keyAbility?: InnateKeyAbility; tradition?: Tradition; mythicProficiency?: boolean }) {
     const stats = getInnateSpellStats(character, entry.tradition, entry.keyAbility ?? 'cha');
     if (!entry.mythicProficiency) return stats;
-    const spellAttack = stats.keyMod + mythicProficiencyBonus(character.level || 1);
+    const spellAttack = stats.keyMod + mythicProficiencyBonus(character.level || 1, character.variantRules?.proficiencyWithoutLevel);
     return { ...stats, spellAttack, spellDC: 10 + spellAttack };
 }
 
@@ -124,9 +126,7 @@ export function innateStatsMatchHeader(
 /** `keyAbility` defaults to Charisma; sources that say otherwise (Esoterica: Intelligence) pass their own. */
 export function getInnateSpellStats(character: Character, tradition?: Tradition, keyAbility: InnateKeyAbility = 'cha') {
     const proficiency = getInnateSpellProficiency(character, tradition);
-    const rank = ORDER.indexOf(proficiency);
-    const level = character.level || 1;
-    const profBonus = rank === 0 ? 0 : level + rank * 2;
-    const keyMod = Math.floor(((character.abilityScores?.[keyAbility] ?? 10) - 10) / 2);
+    const profBonus = getProficiencyBonusForRank(proficiency, character.level || 1, character.variantRules?.proficiencyWithoutLevel);
+    const keyMod = getAbilityModifier(character.abilityScores?.[keyAbility] ?? 10);
     return { keyAbility, proficiency, keyMod, spellAttack: keyMod + profBonus, spellDC: 10 + keyMod + profBonus };
 }

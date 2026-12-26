@@ -1,5 +1,5 @@
 /**
- * Trick Magic Item (Ingannare Oggetto Magico; Player Core, talento generale di abilità, 1 azione; `PF 2e - Player Core.txt` righe 20383-20417).
+ * Trick Magic Item (Ingannare Oggetti Magici; Player Core, talento generale di abilità, 1 azione; `PF 2e - Player Core.txt` righe 20383-20417).
  *
  * - Prerequisito: addestrato in Arcana, Nature, Occultismo o Religione. «Attempt a check using the skill matching the item's magic tradition, or matching a tradition that has the spell
  *   on its list, if you're trying to cast a spell from the item. The relevant skills are Arcana for arcane, Nature for primal, Occultism for occult, Religion for divine, or any of the four
@@ -25,7 +25,8 @@ import { calculateSkills } from './sheetStats';
 import { statContext } from './defenseDCs';
 import { dcByLevel } from '../data/gmCheatSheet';
 import { getEffectiveFeats } from './featSlotUsage';
-import { getProficiencyBonusForRank } from './spellStats';
+import { getProficiencyBonusForRank, proficiencyLevel } from './proficiencyBonus';
+import { getAbilityModifier } from './abilityModifier';
 
 export type TrickTradition = 'arcane' | 'primal' | 'occult' | 'divine';
 export const TRICK_TRADITIONS: readonly TrickTradition[] = ['arcane', 'primal', 'occult', 'divine'];
@@ -45,7 +46,7 @@ export function hasTrickMagicItem(character: Character): boolean {
     return getEffectiveFeats(character).some(f => featIdMatches(f.featId, 'trick-magic-item'));
 }
 
-const abilityMod = (c: Character, a: AbilityName) => Math.floor(((c.abilityScores?.[a] ?? 10) - 10) / 2);
+const abilityMod = (c: Character, a: AbilityName) => getAbilityModifier(c.abilityScores?.[a] ?? 10);
 const rankOf = (c: Character, skillId: string) => c.skills?.find(s => s.name.toLowerCase() === skillId)?.proficiency ?? 'untrained';
 
 export interface TrickCheck {
@@ -86,7 +87,8 @@ export function getTrickCheck(character: Character, spell: Pick<LoadedSpell, 'tr
         const skill = SKILL_OF[tradition];
         const rank = rankOf(character, skill.id);
         if (rank === 'untrained') continue;
-        const modifier = skillTotal(character, skill.id) ?? abilityMod(character, skill.ability) + getProficiencyBonusForRank(rank, character.level || 1);
+        const modifier = skillTotal(character, skill.id) ?? abilityMod(character, skill.ability)
+            + getProficiencyBonusForRank(rank, character.level || 1, character.variantRules?.proficiencyWithoutLevel);
         if (!best || modifier > best.modifier) best = { tradition, skillName: skill.name, modifier, dc: dcByLevel(Math.max(0, Math.min(25, itemLevel))) };
     }
     return best;
@@ -104,7 +106,9 @@ export interface TrickCastStats { keyAbility: AbilityName; keyMod: number; attac
 export function getTrickCastStats(character: Character, tradition: TrickTradition): TrickCastStats {
     const rank = rankOf(character, SKILL_OF[tradition].id);
     const level = character.level || 1;
-    const prof = level + (rank === 'master' ? 2 : rank === 'legendary' ? 4 : 0);
+    const withoutLevel = character.variantRules?.proficiencyWithoutLevel;
+    const castRank = rank === 'master' ? 'trained' : rank === 'legendary' ? 'expert' : undefined;
+    const prof = castRank ? getProficiencyBonusForRank(castRank, level, withoutLevel) : proficiencyLevel(level, withoutLevel);
     const keyAbility = (['int', 'wis', 'cha'] as const).reduce((best, a) => (abilityMod(character, a) > abilityMod(character, best) ? a : best), 'int' as AbilityName);
     const keyMod = abilityMod(character, keyAbility);
     // Chi sa lanciare la tradizione della prova usa i propri numeri (nessun override: lo decide chi chiama con `character.spellcasting.tradition`)

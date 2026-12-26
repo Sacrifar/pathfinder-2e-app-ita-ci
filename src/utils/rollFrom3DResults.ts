@@ -1,6 +1,6 @@
 import type { DiceRoll } from '../types/dice';
 import { applyRollTwice } from './rollTwice';
-import { multipliedTotal } from './diceFormula';
+import { minimumDamage, multipliedTotal } from './diceFormula';
 
 /** Fortune effects such as Perfected Form: a single d20 below `min` counts as `min` (the shown die is replaced). */
 export function floorSingleD20(rolls: DiceRoll['rolls'], min: number | undefined): void {
@@ -165,7 +165,7 @@ export function recomputeRollFrom3DResults(
         const undoubled = lastRoll.undoubledDice ?? 0;
         const extra = undoubled > 0 ? rollsWithTotal.slice(-undoubled).reduce((sum, die) => sum + die.total, 0) : 0;
         total = multipliedTotal(total, extra + (lastRoll.undoubledFlat ?? 0), lastRoll.damageFactor ?? 2);
-    }
+    } else if (lastRoll.weaponData && lastRoll.damage) total = minimumDamage(total);
 
     // Check for natural crit success/failure on d20 rolls
     let isCritSuccess = false;

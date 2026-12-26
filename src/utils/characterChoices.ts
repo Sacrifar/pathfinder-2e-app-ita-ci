@@ -8,6 +8,8 @@
 import type { Character } from '../types/character';
 import { LANGUAGE_NAMES_BY_ENGLISH_IT, languageNamesByRarity, languageSlug } from '../data/languages';
 import { getClassNameById } from '../data/classMetadata';
+import { skills } from '../data/skills';
+import { savedSkillName } from './loreNames';
 
 export type SaveName = 'fortitude' | 'reflex' | 'will';
 export type AbilityKey = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
@@ -18,7 +20,7 @@ export type AbilityKey = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 
 export const WEAPON_GROUP_NAMES_IT: Record<string, string> = {
     axe: 'Asce', bomb: 'Bombe', bow: 'Archi', brawling: 'Rissa', club: 'Randelli', crossbow: 'Balestre', dart: 'Dardi',
-    firearm: 'Armi da Fuoco', flail: 'Flagelli', hammer: 'Martelli', knife: 'Coltelli', pick: 'Picconi',
+    firearm: 'Armi da Fuoco', flail: 'Mazzafrusti', hammer: 'Martelli', knife: 'Coltelli', pick: 'Picconi',
     polearm: 'Armi in Asta', shield: 'Scudi', sling: 'Fionde', spear: 'Lance', sword: 'Spade',
 };
 
@@ -195,8 +197,42 @@ export const ABP_SKILL_SLOTS: Record<number, AbpSlotKind[]> = {
 };
 export const ABP_SKILL_LEVELS = Object.keys(ABP_SKILL_SLOTS).map(Number).sort((a, b) => a - b);
 
+// The generic Lore category is not a selectable skill.
+const ABP_SKILL_IDS = skills.filter(s => s.id !== 'lore').map(s => s.id);
+const isSpecificLore = (id: string) => id !== 'lore' && /\blore$/.test(id);
+
+/** Skill id of a saved pick; a Lore saved with the name its row had before («lore: warfare lore») is the row of today */
+export function savedAbpSkillId(saved: string | undefined): string {
+    const id = (saved || '').toLowerCase();
+    return isSpecificLore(id) ? savedSkillName(id).toLowerCase() : id;
+}
+
+/** Standalone progressions only have the saved names. On a sheet these must also match an actual Lore row. */
+export function savedAbpLoreIds(choices: Record<number, string[]> | undefined): Set<string> {
+    const ids = new Set<string>();
+    for (const level of ABP_SKILL_LEVELS) {
+        ABP_SKILL_SLOTS[level].forEach((_, i) => {
+            const id = savedAbpSkillId(choices?.[level]?.[i]);
+            if (id && isSpecificLore(id)) ids.add(id);
+        });
+    }
+    return ids;
+}
+
+const progressionSkillIds = (choices: Record<number, string[]> | undefined) => [...ABP_SKILL_IDS, ...savedAbpLoreIds(choices)];
+
+// Each slot increases a skill by one step, starting from exactly this bonus.
+const ABP_REQUIRED_BONUS: Record<AbpSlotKind, number> = { new: 0, to2: 1, to3: 2, to2from1: 1 };
+
+function canApplyAbpPick(kind: AbpSlotKind, skill: string, bonus: Record<string, number>, allSkillIds: string[]): boolean {
+    return (ABP_SKILL_IDS.includes(skill) || isSpecificLore(skill))
+        && allSkillIds.includes(skill) && (bonus[skill] ?? 0) === ABP_REQUIRED_BONUS[kind];
+}
+
 /** Skill potency bonuses (skill id -> +1..+3) that apply at `level` for the stored choices. Invalid picks are ignored. */
-export function computeAbpSkillPotency(level: number, choices: Record<number, string[]> | undefined): Record<string, number> {
+export function computeAbpSkillPotency(
+    level: number, choices: Record<number, string[]> | undefined, allSkillIds = progressionSkillIds(choices)
+): Record<string, number> {
     const bonus: Record<string, number> = {};
     const promoteLone1 = () => {
         const ones = Object.keys(bonus).filter(k => bonus[k] === 1);
@@ -204,20 +240,11 @@ export function computeAbpSkillPotency(level: number, choices: Record<number, st
     };
     for (const lvl of ABP_SKILL_LEVELS) {
         if (lvl > level) break;
-        const picks = (choices?.[lvl] || []).map(s => (s || '').toLowerCase());
+        const picks = (choices?.[lvl] || []).map(savedAbpSkillId);
         if (lvl === 13 || lvl === 15) promoteLone1();
         ABP_SKILL_SLOTS[lvl].forEach((kind, i) => {
             const skill = picks[i];
-            if (!skill) return;
-            if (kind === 'new') {
-                if (!(skill in bonus)) bonus[skill] = 1;
-            } else if (kind === 'to2') {
-                if (bonus[skill] === 1) bonus[skill] = 2;
-            } else if (kind === 'to3') {
-                if (bonus[skill] === 2) bonus[skill] = 3;
-            } else if (kind === 'to2from1') {
-                if (bonus[skill] === 1) bonus[skill] = 2;
-            }
+            if (skill && canApplyAbpPick(kind, skill, bonus, allSkillIds)) bonus[skill] = ABP_REQUIRED_BONUS[kind] + 1;
         });
     }
     return bonus;
@@ -231,16 +258,15 @@ export function abpSkillSlotOptions(
     level: number,
     slotIndex: number,
     choices: Record<number, string[]> | undefined,
-    allSkillIds: string[]
+    allSkillIds = progressionSkillIds(choices)
 ): string[] {
     const kind = ABP_SKILL_SLOTS[level]?.[slotIndex];
     if (!kind) return [];
     // state right before this slot: previous levels fully applied, same level's earlier slots applied
     const partial: Record<number, string[]> = { ...(choices || {}), [level]: (choices?.[level] || []).slice(0, slotIndex) };
-    const prev = computeAbpSkillPotency(level, partial);
-    if (kind === 'new') return allSkillIds.filter(s => !(s in prev));
-    if (kind === 'to2' || kind === 'to2from1') return Object.keys(prev).filter(s => prev[s] === 1);
-    return Object.keys(prev).filter(s => prev[s] === 2);
+    const prev = computeAbpSkillPotency(level, partial, allSkillIds);
+    const candidates = kind === 'new' ? allSkillIds : Object.keys(prev);
+    return candidates.filter(s => canApplyAbpPick(kind, s, prev, allSkillIds));
 }
 
 /** Replace a single ABP pick, keeping all other levels' picks (builder-mode invariant: nothing is cleared). */

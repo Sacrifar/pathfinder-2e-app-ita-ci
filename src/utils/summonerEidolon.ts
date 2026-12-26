@@ -49,7 +49,7 @@ export const EIDOLON_TYPES: Record<EidolonType, EidolonTypeInfo> = {
     'elemental': { id: 'elemental', name: 'Elemental Eidolon', nameIt: 'Eidolon Elementale', tradition: 'primal' },
     'fey': { id: 'fey', name: 'Fey Eidolon', nameIt: 'Eidolon Fatato', tradition: 'primal' },
     'ooze': { id: 'ooze', name: 'Ooze Eidolon', nameIt: 'Eidolon Melma', tradition: 'arcane' },
-    'plant': { id: 'plant', name: 'Plant Eidolon', nameIt: 'Eidolon Pianta', tradition: 'primal' },
+    'plant': { id: 'plant', name: 'Plant Eidolon', nameIt: 'Eidolon Vegetale', tradition: 'primal' },
     'psychopomp': { id: 'psychopomp', name: 'Psychopomp Eidolon', nameIt: 'Eidolon Psicopompo', tradition: 'divine' },
     'swarm': { id: 'swarm', name: 'Swarm Eidolon', nameIt: 'Eidolon Sciame', tradition: 'primal' },
     'undead': { id: 'undead', name: 'Undead Eidolon', nameIt: 'Eidolon Non Morto', tradition: 'divine' },
@@ -188,14 +188,6 @@ export function hasSharedResolve(character: Character): boolean {
 // ============================================
 // EIDOLON PROGRESSION
 // ============================================
-
-/**
- * Get eidolon proficiency bonus
- * Eidolon proficiency matches summoner level
- */
-export function getEidolonProficiencyBonus(character: Character): number {
-    return character.level;
-}
 
 /**
  * Check if summoner has Eidolon Unarmed Expertise (Level 5)

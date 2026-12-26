@@ -8,6 +8,33 @@ import { ancestries } from '../data';
 import { getHeritageById, getFeatById } from '../data/pf2e-loader';
 import { isAncestryFeatInvalid } from './ancestryBackgroundEffects';
 import { getAdoptedAncestrySlugs } from './originGrants';
+import { getRedundantFeats, invalidMuseGrants, isInactiveArchetypeFeat, withoutDedication } from './featSlotUsage';
+
+/**
+ * The saved entries the calculation sets aside: feats of a previous ancestry, archetype / second class entries while their variant
+ * is off (and the muse grants of another pick), extra copies of a non-repeatable feat. They stay in character.feats (builder
+ * invariant) and give nothing. ONE rule for `recalculateCharacter` and for every view that computes ranks or scores on its own
+ * (withValidFeats). Entries above the level are not here: every step skips them by itself.
+ */
+export function getSetAsideFeats(character: Character): NonNullable<Character['feats']> {
+    // feats-grezzo: decide quali voci salvate restano fuori dal calcolo, deve vederle tutte
+    const feats = character.feats ?? [];
+    const ignored = new Set([
+        // feats-grezzo: cerca proprio le voci inattive, per escluderle
+        ...getInvalidAncestryFeats(character), ...feats.filter(f => isInactiveArchetypeFeat(character, f)), ...invalidMuseGrants(feats),
+    ]);
+    // The extra copies of a non-repeatable feat that an origin grants too: both stay listed, the effect applies once
+    const inPlay = feats.filter(f => !ignored.has(f) && (f.level ?? 1) <= (character.level || 1));
+    for (const entry of withoutDedication(inPlay, character)) ignored.add(entry);
+    return [...ignored, ...getRedundantFeats(inPlay.filter(f => !ignored.has(f)))];
+}
+
+/** The build a view calculates on: the saved sheet without the set-aside entries; the same object when there are none */
+export function withValidFeats(character: Character): Character {
+    const aside = getSetAsideFeats(character);
+    // feats-grezzo: toglie solo le voci messe da parte, il livello lo filtra il ricalcolo
+    return aside.length ? { ...character, feats: character.feats.filter(f => !aside.includes(f)) } : character;
+}
 
 export function getInvalidAncestryFeats(character: Character): NonNullable<Character['feats']> {
     if (!character.feats || character.feats.length === 0 || !character.ancestryId) return [];

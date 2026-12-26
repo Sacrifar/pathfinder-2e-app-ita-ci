@@ -6,5 +6,6 @@ export interface SkillDisplay extends SkillDefinition {
     modifier: number;
     proficiency: Proficiency;
     hasPenalty?: boolean;
+    assurance?: number;
     breakdown?: { ability: number; proficiency: number; item: number; armor: number; other: number };
 }

@@ -8,6 +8,7 @@
 import type { Character } from '../types/character';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getRageInstinct, isRaging } from './barbarianRage';
+import { increaseWeaponDie } from './weaponDie';
 
 interface AnimalAttackDef { name: string; nameIt: string; die: number; type: string; traits: string[] }
 
@@ -42,9 +43,6 @@ export const ANIMAL_INSTINCT_ATTACKS: Record<string, AnimalAttackDef[]> = {
 export const ANIMAL_INSTINCT_IDS = Object.keys(ANIMAL_INSTINCT_ATTACKS);
 export const ANIMAL_STRIKE_PREFIX = 'animal-instinct-';
 
-const DIE_STEPS = [4, 6, 8, 10, 12];
-const stepUp = (die: number) => DIE_STEPS[Math.min(DIE_STEPS.indexOf(die) + 1, DIE_STEPS.length - 1)] ?? die;
-
 export function getAnimalChoice(character: Character): string | undefined {
     const a = character.barbarianInstinctChoice?.animal;
     return a && ANIMAL_INSTINCT_ATTACKS[a] ? a : undefined;
@@ -60,12 +58,15 @@ export function getAnimalInstinctStrikes(character: Character): LoadedWeapon[] {
     const animal = getAnimalChoice(character);
     if (!animal || !isBestialRageActive(character)) return [];
     const spec = character.level >= 7;
-    return ANIMAL_INSTINCT_ATTACKS[animal].map(a => ({
-        id: `${ANIMAL_STRIKE_PREFIX}${animal}-${a.name.toLowerCase().replace(/[^a-z]+/g, '-')}`,
-        name: a.name, nameIt: a.nameIt, category: 'unarmed', group: 'brawling',
-        damage: `1d${spec ? stepUp(a.die) : a.die}`, damageType: a.type, traits: a.traits,
-        rarity: 'common', hands: 0, bulk: 0, priceGp: 0, range: null, reload: '', level: 0, description: '',
-    } as LoadedWeapon));
+    return ANIMAL_INSTINCT_ATTACKS[animal].map(a => {
+        const strike = {
+            id: `${ANIMAL_STRIKE_PREFIX}${animal}-${a.name.toLowerCase().replace(/[^a-z]+/g, '-')}`,
+            name: a.name, nameIt: a.nameIt, category: 'unarmed', group: 'brawling',
+            damage: `1d${a.die}`, damageType: a.type, traits: a.traits,
+            rarity: 'common', hands: 0, bulk: 0, priceGp: 0, range: null, reload: '', level: 0, description: '',
+        } as LoadedWeapon;
+        return spec ? increaseWeaponDie(strike) : strike;
+    });
 }
 
 export function isAnimalInstinctStrike(weaponId: string | undefined): boolean {

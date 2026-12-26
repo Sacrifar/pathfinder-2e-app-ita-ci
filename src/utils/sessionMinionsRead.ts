@@ -26,7 +26,7 @@ export interface PublishedMinion {
     hp?: number;
     maxHp?: number;
     tempHp?: number;
-    /** Solo evocazioni da Sostenere: `true` se sostenuta in questo turno del padrone */
+    /** Solo evocazioni da Mantenere: `true` se sostenuta in questo turno del padrone */
     sustained?: boolean;
     /** Solo `kind: 'more'`: quante voci restano fuori */
     count?: number;

@@ -13,8 +13,8 @@ import { initializeSpellcastingForClass } from './spellcastingInitializer';
 const roundTrip = (c: Character): Character => JSON.parse(JSON.stringify(c));
 const goTo = (c: Character, level: number) => recalculateCharacter({ ...roundTrip(c), level });
 
-describe('B335: Prosciugato preso durante la scesa di livello', () => {
-    it('PF parcheggiati, scesa, Prosciugato, risalita: i PF rispettano il massimo ridotto', () => {
+describe('B335: Risucchiato preso durante la scesa di livello', () => {
+    it('PF parcheggiati, scesa, Risucchiato, risalita: i PF rispettano il massimo ridotto', () => {
         const base = MAX_STATE_FIXTURES.champion();
         const drained = getConditions().find(x => x.name === 'Drained')!;
         const full = base.hitPoints.max;
@@ -26,20 +26,20 @@ describe('B335: Prosciugato preso durante la scesa di livello', () => {
         expect(up.hitPoints.max).toBeLessThan(full);
         expect(up.hitPoints.current).toBeLessThanOrEqual(up.hitPoints.max);
         expect(up.hitPoints.current).toBe(up.hitPoints.max);
-        // il valore parcheggiato resta (Prosciugato taglia il massimo, non lo cancella): tolto, torna al piu` quanto si aveva prima
+        // il valore parcheggiato resta (Risucchiato taglia il massimo, non lo cancella): tolto, torna al piu` quanto si aveva prima
         const cleared = recalculateCharacter({ ...up, conditions: [] });
         expect(cleared.hitPoints.max).toBe(full);
         expect(cleared.hitPoints.current).toBe(full - 8);
         expect(cleared.hitPoints.dormantCurrent).toBeUndefined();
     });
-    it('Prosciugato preso mentre i PF sono parcheggiati: il parcheggio resta finche` il livello e` basso', () => {
+    it('Risucchiato preso mentre i PF sono parcheggiati: il parcheggio resta finche` il livello e` basso', () => {
         const base = MAX_STATE_FIXTURES.champion();
         const drained = getConditions().find(x => x.name === 'Drained')!;
         const hurt = recalculateCharacter({ ...base, hitPoints: { ...base.hitPoints, current: base.hitPoints.max - 8 } });
         const down = goTo(hurt, 1);
         const drainedDown = recalculateCharacter({ ...down, conditions: [{ id: drained.id, name: 'Drained', value: 2 }] } as unknown as Character);
         expect(drainedDown.hitPoints.dormantCurrent).toBe(hurt.hitPoints.current);
-        // senza Prosciugato la risalita restituisce i PF parcheggiati
+        // senza Risucchiato la risalita restituisce i PF parcheggiati
         expect(goTo(down, hurt.level).hitPoints.current).toBe(hurt.hitPoints.current);
     });
 });

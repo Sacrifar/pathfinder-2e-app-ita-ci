@@ -123,9 +123,9 @@ describe('01-07: posizione salvata sotto il livello del suo talento (si ignora, 
     });
 });
 
-describe('01-21 / D15: Finale Brutale', () => {
+describe('01-21 / D15: Assalto Brutale', () => {
     const q01 = () => buildQaFixture(QA_SPECS.find(s => s.no === 1)!);
-    it('nessuna riga del pannello situazionale (gruppi, rollModifiers, unresolved) è di Finale Brutale: la spunta sta sulla card dell\'arma', () => {
+    it('nessuna riga del pannello situazionale (gruppi, rollModifiers, unresolved) è di Assalto Brutale: la spunta sta sulla card dell\'arma', () => {
         const fx = collectSituationalEffects(q01());
         const all = [...fx.groups.flatMap(g => g.effects), ...fx.rollModifiers, ...fx.unresolved];
         expect(all.filter(e => /brutal.?finish/i.test(`${e.source.name} ${e.source.slug ?? ''}`)).map(e => e.id)).toEqual([]);
@@ -139,12 +139,12 @@ describe('01-21 / D15: Finale Brutale', () => {
         const sword = { damage: '1d12', traits: ['two-hand-d12'], range: null };
         const tick = getFighterStrikeModifiers(q01(), sword as never).find(m => m.id === 'fighter:brutal-finish')!;
         expect(tick.name).toBe('Brutal Finish (two hands, ends your turn; on a failure 1d12 damage)');
-        expect(tick.nameIt).toBe('Finale Brutale (a due mani, termina il tuo turno; con un fallimento 1d12 danni)');
+        expect(tick.nameIt).toBe('Assalto Brutale (a due mani, termina il tuo turno; con un fallimento 1d12 danni)');
         setActiveLanguage('it');
         try {
             setArmedModifier({ ...tick, id: scopedModifierId('w2', tick.id) }, true);
             const { labelSuffix } = applyArmedToFormula('damage', '1d12+7', [], 'w2', false, undefined, false);
-            expect(labelSuffix).toContain('Finale Brutale (a due mani');
+            expect(labelSuffix).toContain('Assalto Brutale (a due mani');
             expect(labelSuffix).not.toMatch(/two hands/);
         } finally {
             takeFailureDiceModifier('damage', 'w2');
@@ -228,7 +228,7 @@ describe('D5 (Q50): le tre spunte «Impreparato» sono alternative, un solo prom
         const featOf = (name: string) => { const f = getFeats().find(x => x.name === name)!; return { featId: f.rawId || f.id, level: Number(f.level) || 1, source: 'class', slotType: 'class' }; };
         const q50 = recalculateCharacter({
             ...createEmptyCharacter(), level: 14, classId: getClassIdByName('Fighter')!,
-            feats: ['Opportune Opening', 'Tumble Behind (Rogue)', 'We Are One'].map(featOf),
+            feats: ['Blackjacket Dedication', 'Opportune Opening', 'Tumble Behind (Rogue)', 'We Are One'].map(featOf),
         } as unknown as Character);
         const ticks = getStrikeActionTicks(q50, { name: 'Rapier', id: 'rapier', range: null, category: 'martial', group: 'sword' }, { ranged: false, weaponDice: 1 })
             .filter(m => m.id.startsWith('strike-off-guard-'));

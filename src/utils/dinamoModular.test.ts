@@ -158,7 +158,7 @@ describe('Modular Dynamo: configurazione sul Colpo della dinamo', () => {
         const slot = (language: 'en' | 'it') => getFeatPlanChoices(ch, labels(language)).find(s => s.id === 'feat-0-modularDynamoConfig')!;
         expect(slot('en').options.map(o => o.value)).toEqual(['power-driver', 'percussive-striker', 'rotating-sickle', 'entangling-barbs', 'extendable-baton']);
         expect(slot('en').options.map(o => o.label)).toEqual(['Power driver', 'Percussive striker', 'Rotating sickle', 'Entangling barbs', 'Extendable baton']);
-        expect(slot('it').options.map(o => o.label)).toEqual(['Dinamo a leva di potenza', 'Dinamo a percussione', 'Falce rotante', 'Rampini avvolgenti', 'Manganello estensibile']);
+        expect(slot('it').options.map(o => o.label)).toEqual(['Dinamo a leva di potenza', 'Dinamo a percussione', 'Falce rotante', 'Rampini avvolgenti', 'Sfollagente estensibile']);
         // la domanda dello slot e' tradotta (non resta «Dynamo configuration» in italiano)
         expect(slot('en').prompt).toBe('Dynamo configuration');
         expect(slot('it').prompt).toBe('Configurazione della dinamo');

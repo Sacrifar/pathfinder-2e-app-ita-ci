@@ -11,6 +11,7 @@ import type { LoadedWeapon } from '../data/pf2e-loader';
 import type { OptionalRollModifier } from './situationalEffects';
 import { getFeats } from '../data';
 import { getStrikingDice, isRangedWeapon } from './pf2e-math';
+import { countStrikeRuleDice } from './strikeRuleDice';
 import { isStanceActive } from './fighterStanceSystem';
 import { calculateClassDCWithConditions } from './classProficiency';
 import { viewForClass } from './classFeatureOf';
@@ -25,9 +26,7 @@ function hasFeatSlug(character: Character, slug: string): boolean {
 
 /** Numero di dadi di danno dell'arma (base + rune di Striking / bonus ABP). */
 export function getWeaponDamageDiceCount(character: Character, weapon: Pick<LoadedWeapon, 'damage'> & { id?: string }, runes?: WeaponRunes): number {
-    const m = String(weapon.damage || '').match(/^(\d+)d\d+/);
-    if (!m) return 0;
-    return parseInt(m[1], 10) + getStrikingDice(character, weapon, runes?.strikingRune);
+    return countStrikeRuleDice(weapon, getStrikingDice(character, weapon, runes?.strikingRune));
 }
 
 function isMaster(character: Character, skill: string): boolean {
@@ -52,10 +51,10 @@ export function getFighterRollModifiers(character: Character): OptionalRollModif
 export function getFighterStrikeModifiers(
     character: Character, weapon: Pick<LoadedWeapon, 'damage' | 'traits' | 'range'> & { category?: string }, runes?: WeaponRunes,
     /** `hands`: the grip of this Strike (Dual-Handed Assault is for a weapon held in ONE hand); `catalogDamage`: the weapon's damage as the catalogue gives it, before Deadly Simplicity or an innovation */
-    opts: { hands?: 1 | 2; catalogDamage?: string } = {},
+    opts: { hands?: 1 | 2; catalogDamage?: string; damageDice?: number } = {},
 ): OptionalRollModifier[] {
     const out: OptionalRollModifier[] = [];
-    const dice = getWeaponDamageDiceCount(character, weapon, runes);
+    const dice = opts.damageDice ?? getWeaponDamageDiceCount(character, weapon, runes);
 
     if (hasFeatSlug(character, 'advantageous-assault') && dice > 0) {
         for (const hands of [1, 2]) {
@@ -133,8 +132,8 @@ export function getFighterStrikeModifiers(
         const n = level >= 18 ? 2 : 1;
         out.push({
             id: 'fighter:brutal-finish', name: `Brutal Finish (two hands, ends your turn; on a failure ${n}${dieMatch[1]} damage)`,
-            nameIt: `Finale Brutale (a due mani, termina il tuo turno; con un fallimento ${n}${dieMatch[1]} danni)`, bonus: 0, dice: `${n}${dieMatch[1]}`,
-            bonusType: 'untyped', selectors: ['damage'], conditions: [], source: 'Brutal Finish', sourceIt: 'Finale Brutale',
+            nameIt: `Assalto Brutale (a due mani, termina il tuo turno; con un fallimento ${n}${dieMatch[1]} danni)`, bonus: 0, dice: `${n}${dieMatch[1]}`,
+            bonusType: 'untyped', selectors: ['damage'], conditions: [], source: 'Brutal Finish', sourceIt: 'Assalto Brutale',
             // The failure effect is read under the outcome of the attack roll (the tick is armed for this Strike: its notes ride with it)
             outcomeNotes: brutalFinishNotes(`${n}${dieMatch[1]}`), failureDice: true,
         });

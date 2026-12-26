@@ -68,7 +68,7 @@ describe('localizeSourceName', () => {
         expect(localizeSourceName('Fungicidal Hatchet', 'en')).toBe('Fungicidal Hatchet');
     });
     it('names the source of a library effect (Courageous Anthem) in Italian, and keeps English in English', () => {
-        expect(localizeSourceName('Courageous Anthem', 'it')).toBe('Inno Coraggioso');
+        expect(localizeSourceName('Courageous Anthem', 'it')).toBe('Inno di Coraggio');
         expect(localizeSourceName('Courageous Anthem', 'en')).toBe('Courageous Anthem');
         const lib = getEffectLibrary().find(e => !!effectNameIt(e) && effectNameIt(e) !== e.name);
         expect(lib).toBeDefined();

@@ -29,9 +29,9 @@ describe('Etichetta del tiro di danno con un dado di stato: il tipo è l\'icona 
         expect([...c.querySelectorAll('.damage-type-icon .sidebar-sr-only')].map(s => s.textContent)).toEqual(types);
     });
 
-    it('titolo del danno della Spada Lunga: niente parentesi vuote nel testo («Tiro del danno: Spada Lunga (tagliente)»)', () => {
-        const c = render(<DamageLabel text="Tiro del danno: Spada Lunga (tagliente)" language="it" />);
-        expect(c.textContent).toBe('Tiro del danno: Spada Lunga (tagliente)');
+    it('titolo del danno della Spada d\'Arme: niente parentesi vuote nel testo («Tiro del danno: Spada d\'Arme (tagliente)»)', () => {
+        const c = render(<DamageLabel text="Tiro del danno: Spada d'Arme (tagliente)" language="it" />);
+        expect(c.textContent).toBe("Tiro del danno: Spada d'Arme (tagliente)");
         expect(c.textContent).not.toContain('()');
         expect(c.querySelector('.damage-type-icon svg')).not.toBeNull();
         const en = render(<DamageLabel text="Damage Roll: Longsword (slashing) (Critical)" language="en" />);

@@ -10,13 +10,13 @@ import { useBackToClose } from '../../hooks/useBackToClose';
 import { BrowserFiltersToggle } from './BrowserFiltersToggle';
 import { LoadedArmor, LoadedShield, LoadedGear, getArmor, getShields, getGear, cleanDescriptionForDisplay } from '../../data/pf2e-loader';
 import { Character } from '../../types';
-import { canAfford, formatAmount, formatCurrency, getCurrencyUnits } from '../../utils/currency';
+import { canAfford, deductCurrency, formatAmount, formatCurrency, getCurrencyUnits } from '../../utils/currency';
 import { formatBulk } from '../../utils/bulk';
 import { isTouchDevice } from '../../hooks/useTouchDevice';
 import { CustomItemModal } from './CustomItemModal';
 import { CustomGearModal } from './CustomGearModal';
 import { getCustomGearRevision } from '../../utils/customGear';
-import type { CustomItemFormValues } from '../../utils/customItems';
+import { customItemTotalGp, type CustomItemFormValues } from '../../utils/customItems';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
 import { getCatalogShieldStats } from '../../utils/shieldStats';
 
@@ -434,8 +434,9 @@ export const EquipmentBrowser: React.FC<EquipmentBrowserProps> = ({
                     allowPay
                     onClose={() => setShowCustomForm(false)}
                     onSave={(values, pay) => {
-                        if (pay && !canAfford(character, values.priceGp)) {
-                            alert(`${t('errors.insufficientFunds') || 'Insufficient funds'}: ${formatCurrency(character.currency, getCurrencyUnits(t))} < ${formatAmount(values.priceGp, language)} ${t('currency.gp').toLowerCase()}`);
+                        const total = customItemTotalGp(values);
+                        if (pay && !deductCurrency(character, total)) {
+                            alert(`${t('errors.insufficientFunds') || 'Insufficient funds'}: ${formatCurrency(character.currency, getCurrencyUnits(t))} < ${formatAmount(total, language)} ${t('currency.gp').toLowerCase()}`);
                             return;
                         }
                         onCreateCustom(values, pay);

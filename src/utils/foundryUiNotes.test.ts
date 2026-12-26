@@ -24,7 +24,7 @@ describe('note di Foundry sull\'interfaccia (QA n241, FL13)', () => {
             "<p><em>Nota: per creare una pergamena o una bacchetta di un incantesimo specifico, trascina l'incantesimo dal compendio o dal navigatore del compendio nell'inventario di un PG.</em></p>",
         ]) expect(stripFoundryUiNotes(`<p>B</p>${it}`)).toBe('<p>B</p>');
         // le note sull'oggetto restano
-        const price = '<p><em>Nota: Paizo non ha fornito un prezzo per questo oggetto, quindi lo abbiamo fissato per un consumabile di livello 18.</em></p>';
+        const price = '<p><em>Nota: Paizo non ha fornito un prezzo per questo oggetto, quindi lo abbiamo fissato per un oggetto monouso di livello 18.</em></p>';
         expect(stripFoundryUiNotes(price)).toBe(price);
         expect(stripFoundryUiNotes('<p>Niente note</p>')).toBe('<p>Niente note</p>');
     });

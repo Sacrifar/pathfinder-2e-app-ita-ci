@@ -10,7 +10,7 @@ import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getFeatById, getHeritageById, getWeapons } from '../data/pf2e-loader';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { isAnimalFeatureStrike, getAnimalStrengthRunes } from './rangerFeatEffects';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export const FIST_WEAPON_ID = 'fist';
 
@@ -32,8 +32,8 @@ export const FIST_VOID_SOURCES: ReadonlySet<string> = new Set(['Hand of the Lich
 
 function fistSourceNames(character: FistSubject): string[] {
     const level = character.level ?? 20;
-    // getActiveFeats: niente talenti inattivi; il livello (default 20 se manca) lo controlla il filtro qui
-    const names = getActiveFeats(character).filter(f => f.level <= level).map(f => getFeatById(f.featId)?.name ?? '');
+    // getEffectiveFeats: niente talenti inattivi; il livello (default 20 se manca) lo controlla il filtro qui
+    const names = getEffectiveFeats(character).filter(f => f.level <= level).map(f => getFeatById(f.featId)?.name ?? '');
     const heritage = character.heritageId ? getHeritageById(character.heritageId)?.name : undefined;
     return heritage ? [...names, heritage] : names;
 }
@@ -48,7 +48,7 @@ export function hasPowerfulFist(character: FistSubject): boolean {
 /** Arcane Fists (Magus feat, level 1): fist die d6, no -2 for lethal unarmed attacks, unarmed attacks gain the arcane trait. */
 export function hasArcaneFistsFeat(character: Partial<Pick<Character, 'feats' | 'level' | 'variantRules'>>): boolean {
     const level = character.level ?? 20;
-    return getActiveFeats(character).some(f => f.level <= level && (f.featId === 'arcane-fists' || getFeatById(f.featId)?.name === 'Arcane Fists'));
+    return getEffectiveFeats(character).some(f => f.level <= level && (f.featId === 'arcane-fists' || getFeatById(f.featId)?.name === 'Arcane Fists'));
 }
 
 /** The character's fist as a weapon definition (never stored in `equipment`). */

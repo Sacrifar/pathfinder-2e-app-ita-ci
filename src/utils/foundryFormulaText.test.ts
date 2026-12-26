@@ -5,16 +5,16 @@ import { parsePF2EAnnotations } from './pf2eAnnotationParser';
 describe('humanizeFoundryFormula', () => {
     it('keeps the simple cases already used in damage text', () => {
         expect(humanizeFoundryFormula('(ceil(@item.level/2))', 'en')).toBe("half the spell's rank (rounded up)");
-        expect(humanizeFoundryFormula('(ceil(@item.level/2))', 'it')).toBe("metà del rango dell'incantesimo (arrotondato per eccesso)");
+        expect(humanizeFoundryFormula('(ceil(@item.level/2))', 'it')).toBe("metà del grado dell'incantesimo (arrotondato per eccesso)");
         expect(humanizeFoundryFormula('5*@item.level', 'en')).toBe("5 × the spell's rank");
-        expect(humanizeFoundryFormula('@item.level*2', 'it')).toBe("2 × il rango dell'incantesimo");
+        expect(humanizeFoundryFormula('@item.level*2', 'it')).toBe("2 × il grado dell'incantesimo");
         expect(humanizeFoundryFormula('floor(@actor.level/2)', 'en')).toBe('half your level (rounded down)');
     });
 
     it('describes nested ceil/floor formulas (Echoing Weapon, Begone, Wall of Flesh)', () => {
         expect(humanizeFoundryFormula('(ceil(@item.level/2)*2)', 'en')).toBe("2 × (half the spell's rank (rounded up))");
         expect(humanizeFoundryFormula('(5 * ceil((@item.level - 2) / 2))', 'en')).toBe("5 × (half of (the spell's rank - 2) (rounded up))");
-        expect(humanizeFoundryFormula('(5 * ceil((@item.level - 2) / 2))', 'it')).toBe("5 × (metà di (il rango dell'incantesimo - 2) (arrotondato per eccesso))");
+        expect(humanizeFoundryFormula('(5 * ceil((@item.level - 2) / 2))', 'it')).toBe("5 × (metà di (il grado dell'incantesimo - 2) (arrotondato per eccesso))");
         expect(humanizeFoundryFormula('(1+(ceil((@item.level - 4) / 2)))d6', 'en')).toBe("(1 + half of (the spell's rank - 4) (rounded up))d6");
     });
 
@@ -60,7 +60,7 @@ describe('humanizeResidualFormulas (formulas written in free text)', () => {
     it('cleans formulas next to words, with adjacent arithmetic', () => {
         expect(humanizeResidualFormulas("ignoring the target's Hardness if it's @item.level*2 or lower.", 'en'))
             .toBe("ignoring the target's Hardness if it's 2 × the spell's rank or lower.");
-        expect(humanizeResidualFormulas('The target takes 5*@item.level damage', 'it')).toBe("The target takes 5 × il rango dell'incantesimo damage");
+        expect(humanizeResidualFormulas('The target takes 5*@item.level damage', 'it')).toBe("The target takes 5 × il grado dell'incantesimo damage");
         expect(humanizeResidualFormulas('takes floor(@actor.level/2)d6 fire damage', 'en')).toBe('takes (half your level (rounded down))d6 fire damage');
     });
 

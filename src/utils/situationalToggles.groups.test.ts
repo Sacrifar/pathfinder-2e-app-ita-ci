@@ -124,7 +124,7 @@ describe('cascata e requisiti anche per rage, stati di classe e condizioni', () 
     it('rage (caso reale, Guard\'s Fury): `guards-fury-adjacent` richiede self:effect:rage; spegnere l\'ira lo spegne', () => {
         const base = recalculateCharacter({
             ...createEmptyCharacter(), classId: barbarian.id, level: 6, ancestryId: human,
-            feats: [feat('Guard\'s Fury', 4)],
+            feats: [feat('Ulfen Guard Dedication', 2), feat('Guard\'s Fury', 4)],
         } as Character);
         const raging = setSituationToggle(base, 'self:effect:rage', true);
         expect(getEffectiveToggles(raging).has('self:effect:rage')).toBe(true);

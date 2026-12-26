@@ -51,7 +51,9 @@ afterEach(() => clearArmedModifiers());
 describe('bonus sempre validi con la loro statistica: automatici', () => {
     it.each([['Proximity Alert', 1], ['Elven Instincts', 5], ['Ambush Awareness', 5], ['Eye of Ozem', 4]] as const)('%s: +2 alla Percezione senza spunte, niente con Furtività (slug e _id)', (name, level) => {
         for (const featId of [feat(name).id, feat(name).rawId!]) {
-            const c = build({ feats: [entry(featId, level)] });
+            // Eye of Ozem è un talento d'archetipo: vale solo con la sua Dedizione
+            const dedication = name === 'Eye of Ozem' ? [entry('lastwall-sentry-dedication', 2)] : [];
+            const c = build({ feats: [...dedication, entry(featId, level)] });
             expect([bonus(c, 'perception'), bonus(c, 'stealth'), ticks(c, name)], featId).toEqual([2, 0, []]);
         }
     });
@@ -169,7 +171,7 @@ describe('spunte legate a un\'azione', () => {
         for (const [initiative, checkRoll] of found) expect([initiative, checkRoll], name).toEqual([false, true]);
     });
 
-    it('anche le spunte scritte a mano, con l\'azione detta a parole (Maestro Cacciatore di Mostri: Rievocare Conoscenze)', () => {
+    it('anche le spunte scritte a mano, con l\'azione detta a parole (Maestro Cacciatore di Mostri: Ricordare Conoscenze)', () => {
         const c = build({ classId: getClassIdByName('Ranger')!, feats: [entry(feat('Master Monster Hunter').id, 10)], initiativeContext: 'gm' });
         expect(reach(c, 'Master Monster Hunter', 'nature')).toEqual([[false, true]]);
     });
@@ -194,9 +196,9 @@ describe('spunte legate a un\'azione', () => {
 });
 
 describe('bonus con una condizione: spunta, limitata alle sue abilità', () => {
-    const opera = () => build({ feats: [entry(feat('Operatic Adventurer').id, 12)] });
+    const opera = () => build({ feats: [entry('acrobat-dedication', 2), entry(feat('Operatic Adventurer').id, 12)] });
 
-    it('Operatic Adventurer: +3 spuntato con Acrobazia, Intimidire o Intrattenere, mai con altro', () => {
+    it('Operatic Adventurer: +3 spuntato con Acrobazia, Intimidazione o Esibizione, mai con altro', () => {
         const c = opera();
         for (const stat of ['acrobatics', 'intimidation', 'performance']) {
             expect([bonus(c, stat), bonus(c, stat, 'Operatic Adventurer')], stat).toEqual([0, 3]);
@@ -208,8 +210,8 @@ describe('bonus con una condizione: spunta, limitata alle sue abilità', () => {
         const [tick] = ticks(opera(), 'Operatic Adventurer');
         expect(tick.conditions).toEqual(['terrain:arena', 'terrain:stage', 'terrain:crowd']);
         expect(tick.conditionsJoin).toBe('or');
-        const label = (dict: object) => formatSelectors(tick.selectors, { t: k => (dict as Record<string, string>)[k] ?? k, skillName: s => (s === 'performance' ? 'Intrattenere' : undefined) });
-        expect(label(itDict)).toContain('Iniziativa (Intrattenere)');
+        const label = (dict: object) => formatSelectors(tick.selectors, { t: k => (dict as Record<string, string>)[k] ?? k, skillName: s => (s === 'performance' ? 'Esibizione' : undefined) });
+        expect(label(itDict)).toContain('Iniziativa (Esibizione)');
         expect(label(en)).toContain('Initiative (');
         expect(label(itDict)).not.toContain('Initiative');
     });

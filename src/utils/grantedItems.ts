@@ -15,8 +15,8 @@
 import type { Character, EquippedItem } from '../types';
 import { getArmor, getFeatById, getGear, getShields, getWeapons } from '../data/pf2e-loader';
 import { buildSheetFacts, evaluateRuleNumber, evaluateSheetPredicate, getActiveRules, resolveSelectionRef, type RuleSourceKind } from './activeRules';
-import { generateInstanceId } from './equipmentInstance';
-import { equipArmorFromInventory, equipShieldFromInventory, withShieldCurrentHp } from './defenseEquip';
+import { generateInstanceId, isInContainer } from './equipmentInstance';
+import { equipArmorFromInventory, equipShieldFromInventory, replaceRemovedDefenseCopies, withShieldCurrentHp } from './defenseEquip';
 import { activeEquipment } from './grantedItemsActive';
 import { getEquippedShieldEntry } from './equippedDefense';
 
@@ -298,7 +298,10 @@ function syncGrantedItemsCore(character: Character, invalidFeats: Character['fea
     }
     if (!changed && !keysToMigrate && Object.keys(nextLedger).length === Object.keys(ledger).length && Object.entries(nextLedger).every(([k, v]) => ledger[k] === v)) return character;
 
-    let result: Character = { ...character, equipment: next, grantedItemLedger: nextLedger };
+    const removedContainers = gone.filter(e => e.isContainer);
+    const remaining = removedContainers.length ? next.map(item =>
+        removedContainers.some(container => isInContainer(item, container, equipment)) ? { ...item, containerId: undefined } : item) : next;
+    let result: Character = { ...character, equipment: remaining, grantedItemLedger: nextLedger };
     if (Object.keys(nextLedger).length === 0) delete result.grantedItemLedger;
     const takenOff = [...gone, ...deactivated];
     if (character.equippedArmor && takenOff.some(d => d.id === character.equippedArmor && (!character.equippedArmorInstanceId || d.instanceId === character.equippedArmorInstanceId))
@@ -319,6 +322,7 @@ function syncGrantedItemsCore(character: Character, invalidFeats: Character['fea
         && !activeEquipment(next).some(e => e.id === result.equippedShield)) {
         result = { ...result, equippedShield: undefined, equippedShieldInstanceId: undefined, shieldState: undefined };
     }
+    if (gone.length) result = replaceRemovedDefenseCopies(character, result);
     const armorData = autoWear ? getArmor().find(a => a.id === autoWear!.id) : undefined;
     if (autoWear && armorData) result = equipArmorFromInventory(result, armorData, autoWear.instanceId);
     // A granted shield that becomes active again and no shield is carried: carried again (lowered, with the HP saved on its entry)

@@ -1,5 +1,6 @@
 import type { DiceRoll } from '../types/dice';
 import { applyGroupInitiative } from './gmGroupInitiative';
+import { rollTimeAfterClear, type RollClock } from './gmRollTime';
 import { tickCooldowns, type CombatantStats, type HealthBand } from './gmCombatantStats';
 import { sameConditions, type CombatantCondition } from './gmCombatantConditions';
 export { tickCooldowns, startCooldown, useCooldown, markReady, resetCooldown } from './gmCombatantStats';
@@ -11,7 +12,14 @@ export function npcField(isNpc: boolean | undefined): { isNpc?: true } {
 }
 /** D7. The roll as stored in `rolls`/`gmRolls`: ONLY the fields of `SESSION_ROLL_FIELDS` (below), so a reader that uses a field the payload does not carry fails `tsc`. */
 type SessionRollDiceField = Exclude<(typeof SESSION_ROLL_FIELDS)[number], 'monsterId' | 'monsterName' | 'monsterDex' | 'monsterIsNpc'>;
-export interface SessionRoll extends Pick<DiceRoll, SessionRollDiceField> { id: string; uid: string; rollerName: string; characterName: string; kind: 'roll' | 'initiative'; visibility: 'public' | 'gm'; perception: number; monsterId?: string; monsterName?: string; monsterDex?: number; monsterIsNpc?: boolean }
+export interface SessionRoll extends Pick<DiceRoll, SessionRollDiceField> {
+    /** Outbox and Firestore metadata, separate from the dice payload. */
+    createdAt?: RollClock['createdAt'];
+    clearedBySender?: RollClock['clearedBySender'];
+    /** Stored only on gmRolls. Older sessions kept an array on the shared document. */
+    keptSecret?: boolean;
+    id: string; uid: string; rollerName: string; characterName: string; kind: 'roll' | 'initiative'; visibility: 'public' | 'gm'; perception: number; monsterId?: string; monsterName?: string; monsterDex?: number; monsterIsNpc?: boolean;
+}
 /**
  * D7. The only `DiceRoll` fields a reader of the session `rolls` documents uses (GM log in SessionPanel: who/label/total/crit pills/dice text/
  * typed extras/damage icon; initiative order and table sync: kind, total, modifier, timestamp, initiativeSkill, groupResult, monster*).
@@ -21,7 +29,7 @@ export interface SessionRoll extends Pick<DiceRoll, SessionRollDiceField> { id: 
  * for old documents that still carry them) nor a function typed `DiceRoll` that is handed a `SessionRoll`: those keep compiling.
  * Adding a field here means a reader needs it: update docs/MAPPA-APP.md D7 and the test of `sessionRollPayload`.
  */
-export const SESSION_ROLL_FIELDS = ['id', 'kind', 'initiativeSkill', 'formula', 'label', 'labelParts', 'groupResult', 'total', 'rolls', 'modifier', 'isCritSuccess', 'isCritFailure', 'outcomeDegree', 'timestamp', 'doubled', 'damageFactor', 'undoubledText', 'typedExtras', 'damage', 'monsterId', 'monsterName', 'monsterDex', 'monsterIsNpc'] as const;
+export const SESSION_ROLL_FIELDS = ['id', 'kind', 'initiativeSkill', 'formula', 'label', 'labelParts', 'groupResult', 'total', 'rolls', 'modifier', 'isCritSuccess', 'isCritFailure', 'outcomeDegree', 'timestamp', 'initiativeClearedAt', 'rollsClearedAt', 'doubled', 'damageFactor', 'undoubledText', 'typedExtras', 'damage', 'monsterId', 'monsterName', 'monsterDex', 'monsterIsNpc'] as const;
 /** Fields of each dice group a reader uses (`rollDiceText`, natural d20, monster correction). */
 export const SESSION_ROLL_DICE_FIELDS = ['count', 'sides', 'results', 'total', 'discarded'] as const;
 /** Same rule as `isDamageRoll` (components/common/DamageFormula.tsx, not imported: the session service loads eagerly): weapon/impulse/spell/element data without a d20 = damage. */
@@ -52,25 +60,48 @@ export function sessionRollForSender(roll: SessionRoll, isGm: boolean): SessionR
     return visibility === roll.visibility ? roll : { ...roll, visibility };
 }
 /** Ordine automatico: totale piu' alto; a parita' chi ha la priorita' nei pareggi (Elven Instincts, Ambush Awareness, Chronoskimmer: `tiebreakFirst`), poi i mostri, poi la Destrezza, poi l'ordine d'arrivo. */
-export function sortInitiative(entries: InitiativeEntry[]): InitiativeEntry[] {
-    return [...entries].sort((a, b) => b.total - a.total || Number(!!b.tiebreakFirst) - Number(!!a.tiebreakFirst) || Number(b.isMonster) - Number(a.isMonster) || b.dex - a.dex || a.order - b.order);
+function compareInitiative(a: PendingTurn, b: PendingTurn) {
+    return b.total - a.total || Number(!!b.tiebreakFirst) - Number(!!a.tiebreakFirst) || Number(b.isMonster) - Number(a.isMonster) || b.dex - a.dex || a.order - b.order;
 }
-/** Players use their latest initiative roll or GM manual override (0 until they roll); monsters use the GM-entered totals. Initiative rolls older than initiativeClearedAt are ignored. */
+export function sortInitiative(entries: InitiativeEntry[]): InitiativeEntry[] {
+    return [...entries].sort(compareInitiative);
+}
+/** Only public totals survive clearing the log. Never copy a label or an initiative skill here. */
+export type RolledInitiatives = Record<string, { total: number; timestamp: number; initiativeClearedAt?: number }>;
+
+export function latestInitiatives(rolls: SessionRoll[], clearedAt?: number, saved?: RolledInitiatives, server?: number | null) {
+    const latest = new Map<string, RolledInitiatives[string] & { initiativeSkill?: string }>();
+    for (const [uid, value] of Object.entries(saved ?? {})) {
+        if (rollTimeAfterClear(value, clearedAt, server) !== undefined) latest.set(uid, value);
+    }
+    for (const roll of rolls) {
+        if (roll.kind !== 'initiative' || roll.visibility === 'gm' || roll.monsterId || roll.groupResult) continue;
+        const timestamp = rollTimeAfterClear(roll, clearedAt, server);
+        // watchRolls orders by createdAt, with pending local writes last. Their
+        // device clock can't be compared to an already confirmed server time.
+        const pending = roll.createdAt === null;
+        if (timestamp === undefined || (!pending && timestamp < (latest.get(roll.uid)?.timestamp ?? 0))) continue;
+        latest.set(roll.uid, { total: roll.total, timestamp, initiativeClearedAt: roll.initiativeClearedAt, initiativeSkill: roll.initiativeSkill || 'perception' });
+    }
+    return latest;
+}
+
+/** Manual totals take precedence over both live and saved rolls. */
 export function initiativeOrder(
     members: { uid: string; characterName: string; dex: number; tiebreakFirst?: boolean }[],
     rolls: SessionRoll[],
     monsters: InitiativeEntry[],
     manualPlayerInitiatives?: Record<string, number>,
-    initiativeClearedAt?: number
+    initiativeClearedAt?: number,
+    saved?: RolledInitiatives,
+    server?: number | null
 ): InitiativeEntry[] {
+    const latest = latestInitiatives(rolls, initiativeClearedAt, saved, server);
     const players = members.map((m, order) => {
-        const matching = rolls
-            .filter(r => r.uid === m.uid && r.kind === 'initiative' && (!initiativeClearedAt || (r.timestamp ?? 0) > initiativeClearedAt))
-            .sort((a, b) => a.timestamp - b.timestamp);
-        const lastRoll = matching[matching.length - 1];
+        const lastRoll = latest.get(m.uid);
         const manualTotal = manualPlayerInitiatives?.[m.uid];
         const total = manualTotal !== undefined ? manualTotal : (lastRoll?.total ?? 0);
-        return { id: m.uid, name: m.characterName, total, isMonster: false, dex: m.dex ?? 0, order, ...(m.tiebreakFirst ? { tiebreakFirst: true } : {}), ...(manualTotal === undefined && lastRoll ? { initiativeSkill: lastRoll.initiativeSkill || 'perception' } : {}) };
+        return { id: m.uid, name: m.characterName, total, isMonster: false, dex: m.dex ?? 0, order, ...(m.tiebreakFirst ? { tiebreakFirst: true } : {}), ...(manualTotal === undefined && lastRoll?.initiativeSkill ? { initiativeSkill: lastRoll.initiativeSkill } : {}) };
     });
     return sortInitiative([...players, ...monsters.map(m => ({ ...m, isMonster: true, dex: m.dex ?? 0 }))]);
 }
@@ -89,9 +120,9 @@ export function moveInitiativeEntry(ids: string[], id: string, delta: -1 | 1): s
     [next[from], next[to]] = [next[to], next[from]];
     return next;
 }
-export function visibleRolls(rolls: SessionRoll[], gm: boolean, show: boolean, hidden: string[], rollsClearedAt?: number): SessionRoll[] {
+export function visibleRolls(rolls: SessionRoll[], gm: boolean, show: boolean, hidden: string[], rollsClearedAt?: number, server?: number | null): SessionRoll[] {
     return rolls.filter(r => {
-        if (rollsClearedAt && (r.timestamp ?? 0) <= rollsClearedAt) return false;
+        if (rollTimeAfterClear(r, rollsClearedAt, server, 'rollsClearedAt') === undefined) return false;
         return r.visibility === 'gm' ? gm : r.kind === 'initiative' || (show && !hidden.includes(r.uid));
     });
 }
@@ -110,14 +141,15 @@ export function monsterInitiativeEntry(roll: SessionRoll): InitiativeEntry {
 export type MonsterRollStatus = 'pending' | 'secret' | 'table';
 /** A roll is in the table once its entry exists; it is secret once the GM chose to keep it hidden; otherwise the GM has not decided yet. */
 export function monsterRollStatus(roll: SessionRoll, monsters: InitiativeEntry[], secretRollIds: string[]): MonsterRollStatus {
+    const kept = roll.keptSecret || secretRollIds.includes(roll.id);
     // A group roll sets existing combatants (it adds none): it is in the table once one of them carries it (they all do, unless removed since)
     if (roll.groupResult) {
         const members = monsters.filter(m => roll.groupResult!.memberIds.includes(m.id));
         if (members.length === 0 || members.some(m => m.groupRollId === roll.id)) return 'table';
-        return secretRollIds.includes(roll.id) ? 'secret' : 'pending';
+        return kept ? 'secret' : 'pending';
     }
     if (monsters.some(m => m.id === roll.id)) return 'table';
-    return secretRollIds.includes(roll.id) ? 'secret' : 'pending';
+    return kept ? 'secret' : 'pending';
 }
 // Same suffixes as `baseCombatantName` (" 2", " #3", " A"): a numbered name carries its number, a lettered one ("Lupo A") is
 // a namesake of "Lupo" that numbering never renames.
@@ -237,9 +269,69 @@ export function keepMonsterRollSecret(secretRollIds: string[], roll: SessionRoll
     return secretRollIds.includes(roll.id) ? secretRollIds : [...secretRollIds, roll.id];
 }
 
+/** Removing a row must not start anyone else's turn until the next click. */
+export type PendingTurn = Pick<InitiativeEntry, 'id' | 'total' | 'isMonster' | 'dex' | 'order' | 'tiebreakFirst'> & {
+    /** Rows above the vacancy at removal. Absent on older tables. */
+    actedIds?: string[];
+    /** Only for a saved manual position: rows still due below it. */
+    waitingIds?: string[];
+};
+
+export function turnAfterRemoval(order: InitiativeEntry[], current: string | PendingTurn, removed: string, manual = false) {
+    if (current && typeof current === 'object') {
+        if (order.length === 1 && order[0].id === removed) return { currentTurn: '' };
+        if (!current.actedIds?.includes(removed) && !current.waitingIds?.includes(removed)) return {};
+        return { currentTurn: {
+            ...current,
+            ...(current.actedIds && { actedIds: current.actedIds.filter(id => id !== removed) }),
+            ...(current.waitingIds && { waitingIds: current.waitingIds.filter(id => id !== removed) }),
+        } };
+    }
+    if (current !== removed) return {};
+    const index = order.findIndex(e => e.id === removed);
+    const entry = order[index];
+    if (!entry || order.length < 2) return { currentTurn: '' };
+    // Never copy the GM's private fields into the public turn.
+    const { id, total, isMonster, dex = 0, order: position = 0, tiebreakFirst } = entry;
+    const actedIds = order.slice(0, index).map(e => e.id);
+    const waiting = manual ? { waitingIds: order.slice(index + 1).map(e => e.id) } : {};
+    return { currentTurn: { id, total, isMonster, dex, order: position, actedIds, ...waiting, ...(tiebreakFirst ? { tiebreakFirst } : {}) } };
+}
+
+function vacantIndex(entries: InitiativeEntry[], pending: PendingTurn, manualIds: string[]) {
+    // Older turns may have only the bare id in the manual order.
+    const oldIndex = pending.actedIds ? -1 : manualIds.indexOf(pending.id);
+    const acted = new Set(pending.actedIds ?? manualIds.slice(0, Math.max(0, oldIndex)));
+    const waiting = pending.waitingIds ?? (oldIndex < 0 ? undefined : manualIds.slice(oldIndex + 1));
+    let start = 0;
+    if (manualIds.length) {
+        // A swap across the vacancy leaves both rows above it.
+        for (let i = 0; i < entries.length; i++) if (acted.has(entries[i].id)) start = i + 1;
+        if (waiting) {
+            // A returning row can occupy the old manual position, above the rows still due.
+            const due = new Set(waiting);
+            const first = entries.findIndex((e, i) => i >= start && due.has(e.id));
+            if (first >= 0) return first;
+            if (start) return start;
+        }
+    }
+    // A later arrow elsewhere must not displace reinforcements around an automatic vacancy.
+    const next = entries.findIndex((e, i) => i >= start && compareInitiative(e, pending) >= 0);
+    return next < 0 ? entries.length : next;
+}
+
+/** Only real rows belong to the manual order, even during a pending turn. */
+export function moveVisibleEntry(entries: InitiativeEntry[], id: string, delta: -1 | 1) {
+    return moveInitiativeEntry(entries.map(e => e.id), id, delta);
+}
+
 /** Given the ordered list of entries, current turn ID and current round number, calculates the next turn ID and updated round number. */
-export function nextTurn(entries: InitiativeEntry[], currentTurnId: string, currentRound: number = 1): { nextTurnId: string; round: number } {
+export function nextTurn(entries: InitiativeEntry[], currentTurnId: string, currentRound: number = 1, pending?: PendingTurn, manualIds: string[] = []): { nextTurnId: string; round: number } {
     if (!entries.length) return { nextTurnId: '', round: currentRound || 1 };
+    if (!currentTurnId && pending?.id) {
+        const next = entries[vacantIndex(entries, pending, manualIds)];
+        return { nextTurnId: (next ?? entries[0]).id, round: (currentRound || 1) + (next ? 0 : 1) };
+    }
     const currentIndex = entries.findIndex(e => e.id === currentTurnId);
     if (currentIndex === -1 || currentIndex >= entries.length - 1) {
         return { nextTurnId: entries[0].id, round: (currentRound || 1) + (currentIndex >= 0 ? 1 : 0) };

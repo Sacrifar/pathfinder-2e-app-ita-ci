@@ -18,7 +18,7 @@ import { getDeityById } from '../data/deities';
 import { getWeapons } from '../data/pf2e-loader';
 import { getClassNameById } from '../data/classMetadata';
 import { isVindicator } from './rangerHuntersEdge';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats, isInactiveSecondClassGrant } from './featSlotUsage';
 import { featIdMatches } from './featIdMatch';
 import { isBattleCreed } from './clericBattleCreed';
 import { getSyncretismDomains } from './clericSyncretism';
@@ -624,7 +624,7 @@ export function getSelectedDomains(character: Character): string[] {
     const lvl = character.level || 1;
     const selectedDomains: string[] = [];
     // Domains with an initial domain spell: Domain Initiate (any number of copies) and Expanded Domain Initiate
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getEffectiveFeats(character)) {
         if (feat.level > lvl) continue;
         if (!isDomainInitiateId(feat.featId) && !isExpandedDomainId(feat.featId)) continue;
         if (feat.choices?.[0] && !selectedDomains.includes(feat.choices[0])) selectedDomains.push(feat.choices[0]);
@@ -644,7 +644,7 @@ export function getAdvancedDomainPicks(character: Character): string[] {
     const lvl = character.level || 1;
     const initial = getSelectedDomains(character);
     const out: string[] = [];
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getEffectiveFeats(character)) {
         if (feat.level > lvl || !isAdvancedDomainId(feat.featId)) continue;
         const d = feat.choices?.[0];
         if (d && initial.includes(d) && !out.includes(d)) out.push(d);
@@ -919,7 +919,7 @@ export function getDeityDomainIds(character: Character): string[] {
 export function getDomainInitiateSlots(character: Character): Array<{ index: number; domain?: string; granted: boolean }> {
     const out: Array<{ index: number; domain?: string; granted: boolean }> = [];
     (character.feats || []).forEach((f, index) => {
-        if (!isDomainInitiateId(f.featId)) return;
+        if (!isDomainInitiateId(f.featId) || isInactiveSecondClassGrant(character, f)) return;
         out.push({ index, domain: f.choices?.[0], granted: f.grantedBy === CLOISTERED_DOMAIN_GRANT });
     });
     return out;
@@ -929,11 +929,11 @@ export function getDomainInitiateSlots(character: Character): Array<{ index: num
 export function setDomainInitiateChoice(character: Character, featIndex: number, domainId: string): Character {
     const feats = character.feats || [];
     const feat = feats[featIndex];
-    if (!feat || !isDomainInitiateId(feat.featId) || !DOMAINS[domainId]) return character;
+    if (!feat || !isDomainInitiateId(feat.featId) || isInactiveSecondClassGrant(character, feat) || !DOMAINS[domainId]) return character;
     // Uniqueness is checked on what is STORED (the complete list), not on the active feats: a copy in an archetype slot with Free
     // Archetype off still holds its domain, so switching the variant on later never leaves two copies on the same domain.
     const stored = feats
-        .filter((f, i) => i !== featIndex && (isDomainInitiateId(f.featId) || isExpandedDomainId(f.featId)))
+        .filter((f, i) => i !== featIndex && !isInactiveSecondClassGrant(character, f) && (isDomainInitiateId(f.featId) || isExpandedDomainId(f.featId)))
         .map(f => f.choices?.[0]);
     const used = [...stored, ...getSyncretismDomains(character)];
     if (used.includes(domainId)) return character;

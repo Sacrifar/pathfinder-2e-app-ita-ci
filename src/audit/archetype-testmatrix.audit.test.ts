@@ -18,7 +18,7 @@ import type { Character, CharacterFeat } from '../types';
 import { classes, ancestries } from '../data';
 import { getAdditionalFeatOffer } from '../data/archetypeAdditionalFeats';
 import { getAllArcaneSchools } from '../utils/wizardArcaneSchool';
-import { getFeats, getWeapons } from '../data/pf2e-loader';
+import { getFeats, getSpellById, getWeapons } from '../data/pf2e-loader';
 import type { LoadedFeat } from '../data/pf2e-loader';
 import { recalculateCharacter } from '../utils/characterRecalculator';
 import {
@@ -31,8 +31,11 @@ import { applyFeatSelection } from '../utils/featSelection';
 import { getWeaponProficiencyIndexForWeapon, matchesWeaponPredicate } from '../utils/weaponFamiliarity';
 import { isInnateSpellSource } from '../data/innateSpellSources';
 import { isInactiveArchetypeFeat } from '../utils/featSlotUsage';
+import { getRequiredDedications } from '../utils/dedicationRequirements';
 import { getFeatSkillGrantByName } from '../data/featSkillGrants';
 import { ARCHETYPE_SPELL_FEATS } from '../utils/archetypeSpellFeats';
+import { isEsotericCasting } from '../utils/featSpellChoices';
+import { getFeatChoiceValue } from '../utils/featChoiceParsing';
 
 const OUT = process.env.AUDIT_OUT ?? 'audit-out';
 const REPORT_MD = 'docs/audit/archetype-testmatrix.md';
@@ -75,7 +78,7 @@ const SPELL_TEXT_EXCEPTIONS: Record<string, string> = {
     'knight-reclaimant-dedication': 'B9 falso positivo: abilita Furtivita/Sopravvivenza (ActiveEffectLike) e bonus ai TS; nessun incantesimo',
     'magic-warrior-dedication': 'B9 falso positivo: Animal Form e solo il riferimento alla maschera; nessun incantesimo',
     'tactile-magic-feedback': 'B9 falso positivo: senso impreciso spellsense (non un incantesimo)',
-    'innate-magical-intuition': 'B9 falso positivo: Ricordare Conoscenza su incantesimi innati altrui',
+    'innate-magical-intuition': 'B9 falso positivo: Ricordare Conoscenze su incantesimi innati altrui',
     'soulforger-dedication': 'B9 falso positivo: armamento soulforged; nessun incantesimo',
     'wylderheart-dedication': 'B9 falso positivo: concede Additional Lore e iniziativa; i focus spell arrivano da altri talenti wylderheart',
     "pirate's-pet": 'B9 non modellabile: sceglie un incantesimo comune di 1°/2° grado che ha come bersaglio il famiglio (o Phase Familiar); scelta libera su filtro non esprimibile',
@@ -135,6 +138,12 @@ function uiAdd(ch: Character, f: LoadedFeat, lvl: number, slot: 'class' | 'arche
     let cs = parseFeatChoices(f).filter(c => c.minLevel === undefined || ch.level >= c.minLevel);
     if (isArchetypeDedication(f)) cs = [...cs, ...calculateDedicationAdditionalChoices(f, ch)];
     const choices: Record<string, string> = {};
+    // The first spell and the tradition are not independent picks. Greater must
+    // also use a tradition the character actually gained from the base feat.
+    const esoteric = isEsotericCasting(f);
+    let traditions: string[] = f.id === 'greater-esoteric-spellcasting'
+        ? ch.spellcasting?.innateSpells?.flatMap(r => r.sourceKey === byId('esoteric-spellcasting').rawId && r.tradition ? [r.tradition] : []) ?? []
+        : cs.find(c => c.type === 'spell')?.filter?.traditions ?? [];
     cs.forEach((c, i) => {
         if (c.showWhen) {
             const idx = cs.findIndex(x => x.flag === c.showWhen!.flag);
@@ -142,6 +151,12 @@ function uiAdd(ch: Character, f: LoadedFeat, lvl: number, slot: 'class' | 'arche
         }
         let opts: unknown[] = [];
         try { opts = getChoiceOptions(c, ch, choices) as unknown[]; } catch { /* nessuna opzione */ }
+        if (esoteric && c.type === 'spell') {
+            opts = opts.filter(o => typeof o === 'string' && getSpellById(o)?.traditions.some(t => traditions.includes(t)));
+            const spell = getSpellById(opts[0] as string);
+            if (spell) traditions = traditions.filter(t => spell.traditions.includes(t));
+        }
+        if (esoteric && c.flag === 'tradition') opts = opts.filter(o => typeof o === 'string' && traditions.includes(o));
         const first = opts.find(o => o !== undefined && o !== null);
         if (first !== undefined) {
             const v = typeof first === 'string' || typeof first === 'number' ? first : (first as { value?: string | number }).value;
@@ -177,8 +192,15 @@ function sanity(ch: Character, base: Character): Array<{ code: string; detail: s
 const dedFor = (f: LoadedFeat): LoadedFeat | undefined => {
     if (isArchetypeDedication(f)) return undefined;
     const traits = f.traits.map(t => t.toLowerCase());
-    return dedications.find(d => traits.includes(getArchetypeNameFromDedication(d.name))) ||
-        dedications.find(d => isFeatOfArchetype(f, getArchetypeNameFromDedication(d.name), 0, false));
+    const byTrait = dedications.find(d => traits.includes(getArchetypeNameFromDedication(d.name)));
+    // Un tratto col nome di un archetipo può indicare solo la classe (Form Lock: tratto `monk`, talento del Lottatore):
+    // se la Dedizione richiesta è un'altra, vale quella.
+    const required = getRequiredDedications(f);
+    if (byTrait && required.length && !required.includes(byTrait.name)) {
+        const named = dedications.find(d => required.includes(d.name));
+        if (named) return named;
+    }
+    return byTrait || dedications.find(d => isFeatOfArchetype(f, getArchetypeNameFromDedication(d.name), 0, false));
 };
 const groups = new Map<string, { ded: LoadedFeat | null; members: LoadedFeat[] }>();
 for (const d of dedications) groups.set(d.id, { ded: d, members: [] });
@@ -197,6 +219,12 @@ const results = new Map<string, FeatResult>(); // featId -> risultato
 const archFindings = new Map<string, Finding[]>(); // groupKey -> finding a livello archetipo
 
 function analyseFeat(f: LoadedFeat, ded: LoadedFeat | null): FeatResult {
+    // Shared feats have no single owning archetype. Test the effect with one of
+    // the listed alternatives, keeping the shared group for removal checks.
+    if (!ded && !isArchetypeDedication(f)) {
+        const alternatives = getRequiredDedications(f);
+        ded = dedications.find(d => alternatives.includes(d.name)) ?? null;
+    }
     const res: FeatResult = { f, findings: [], exceptions: [] };
     const add = (code: string, detail: string) => res.findings.push({ code, featId: f.id, featName: f.name, detail });
     const lvl = Math.max(2, f.level);
@@ -270,7 +298,7 @@ function analyseFeat(f: LoadedFeat, ded: LoadedFeat | null): FeatResult {
         // testo (solo passivi, nessuna regola utile)
         const txt = strip(f.description);
         // TEXT_SKILL: frasi "you become/are trained|expert in ..." che nominano davvero un'abilita o una Lore (non CA/armi/DC incantesimi/classe)
-        const skillSentence = (txt.match(/[^.]*byou (?:become|are) (?:trained|expert) inb[^.]*\./gi) || []).some(x => /b(Acrobatics|Arcana|Athletics|Crafting|Deception|Diplomacy|Intimidation|Medicine|Nature|Occultism|Performance|Religion|Society|Stealth|Survival|Thievery|Lore|skills?)b/.test(x));
+        const skillSentence = (txt.match(/[^.]*\byou (?:become|are) (?:trained|expert) in\b[^.]*\./gi) || []).some(x => /\b(Acrobatics|Arcana|Athletics|Crafting|Deception|Diplomacy|Intimidation|Medicine|Nature|Occultism|Performance|Religion|Society|Stealth|Survival|Thievery|Lore|skills?)\b/.test(x));
         const skillExc = SKILL_TEXT_EXCEPTIONS[f.id];
         const curated = !!getFeatSkillGrantByName(f.name);
         if (skillExc && skillSentence) res.exceptions.push(skillExc);
@@ -535,6 +563,15 @@ describe('matrice archetipi', () => {
 // ---------------------------------------------------------------- casi minimi espliciti (it.fails: verdi finche' il bug esiste)
 
 const byId = (id: string) => all.find(f => f.id === id)!;
+it('Esoteric Spellcasting nella matrice sceglie una tradizione compatibile con il primo incantesimo', () => {
+    const feat = byId('esoteric-spellcasting');
+    const base = uiAdd(mkBase('Wizard', 4), byId('palatine-detective-dedication'), 2, 'class');
+    const ch = uiAdd(base, feat, 4, 'class');
+    const entry = ch.feats.find(f => f.featId === feat.rawId || f.featId === feat.id)!;
+    const spell = getSpellById(getFeatChoiceValue(entry, feat, 'spell1'))!;
+    expect(spell.traditions, spell.name).toContain(getFeatChoiceValue(entry, feat, 'tradition'));
+    expect(ch.spellcasting?.innateSpells?.map(r => r.spellId)).toContain(spell.id);
+});
 describe('casi minimi: bug corretti (regressione) e bug aperti (it.fails: quando falliscono -> corretto, rimuovere it.fails)', () => {
     it('REGRESSIONE A1: rimuovere Cleric Dedication non cancella i talenti di classe condivisi del Mago', () => {
         const ded = byId('cleric-dedication');
@@ -543,6 +580,17 @@ describe('casi minimi: bug corretti (regressione) e bug aperti (it.fails: quando
         ch = { ...ch, feats: [...ch.feats, { featId: shared.rawId || shared.id, level: 2, source: 'class', slotType: 'class' } as never] };
         const r = removeDedicationAndArchetypeFeats(ch, ded.id);
         expect(r.character.feats.some(x => x.featId === (shared.rawId || shared.id))).toBe(true);
+    });
+    it('Form Lock sta nel gruppo del Lottatore e se ne va con la sua Dedizione (il tratto monk è la classe)', () => {
+        const ded = byId('wrestler-dedication');
+        const lock = byId('form-lock');
+        expect([...groups.values()].filter(g => g.members.includes(lock)).map(g => g.ded?.id)).toEqual([ded.id]);
+        const base = uiAdd(mkBase('Fighter', 20, { variantRules: FA_VR } as Partial<Character>), ded, 2, 'class');
+        for (const slot of ['class', 'archetype'] as const) {
+            const picked = uiAdd(base, lock, lock.level, slot);
+            expect(hasFeat(picked, lock), slot).toBe(true);
+            expect(hasFeat(removeDedicationAndArchetypeFeats(picked, ded.id).character, lock), slot).toBe(false);
+        }
     });
     it('REGRESSIONE B1: Rogue Dedication rende Stealth/Thievery addestrata, nessuna abilita fasulla', () => {
         const base = mkBase('Fighter', 2);
@@ -555,7 +603,9 @@ describe('casi minimi: bug corretti (regressione) e bug aperti (it.fails: quando
     });
     it('REGRESSIONE B6: Trained Swimmer da velocita di nuoto', () => {
         const f = byId('trained-swimmer');
-        const ch = uiAdd(mkBase('Fighter', 8), f, 8, 'class');
+        const base = uiAdd(mkBase('Fighter', 8), byId('undersea-privateer-dedication'), 2, 'class');
+        expect(base.speed.swim).toBeFalsy();
+        const ch = uiAdd(base, f, 8, 'class');
         expect(ch.speed.swim).toBeGreaterThan(0);
     });
     it('REGRESSIONE B9: Arcane School Spell aggiunge il focus spell della scuola scelta (Scuola di Magia da Battaglia)', () => {

@@ -60,7 +60,7 @@ export function prettifyFoundryLabel(key: string): string {
  *  - amp-spell «Amp»: `psychic.amp.tab` (it.ts); blood-magic «Magia del Sangue»: `sorcerer.bloodMagic`; second-blood-magic: `sorcerer.bloodMagicSecond`;
  *  - spell-shift «Mutaincantesimi»: «Dedizione Mutaincantesimi» (translations.ts, Spellshifter Dedication); spell-trickster «Truffatore Magico»: glossary;
  *  - spell-type: «Codice della Distruzione e del Rinnovamento» (equipment.it.json); worldsphere-type: «Gravità della Sfera del Mondo» (Worldsphere Gravity);
- *  - unstable-state «Funzione Instabile»: `invDistract.noUnstable` (it.ts, «funzione instabile»); walking-cauldron-walking: «Calderone Ambulante» (equipment.it.json).
+ *  - unstable-state «Funzione Instabile»: `invDistract.noUnstable` (it.ts, «funzione instabile»); walking-cauldron-walking: «Calderone Semovente» (equipment.it.json).
  * To approve (no name in the data, proposed from the glossary): alternate-amp «Amp alternativo», environment:severe-cold «Freddo intenso» (cold = freddo).
  */
 const ROLL_OPTION_NAME: Record<string, { it: string; en: string }> = {
@@ -82,14 +82,14 @@ const ROLL_OPTION_NAME: Record<string, { it: string; en: string }> = {
     'spell-type': { it: 'Codice della Distruzione e del Rinnovamento', en: 'Codex of Destruction and Renewal' },
     'worldsphere-type': { it: 'Gravità della Sfera del Mondo', en: 'Worldsphere Gravity' },
     'unstable-state': { it: 'Funzione Instabile', en: 'Unstable Function' },
-    'walking-cauldron-walking': { it: 'Calderone Ambulante', en: 'Walking Cauldron' },
+    'walking-cauldron-walking': { it: 'Calderone Semovente', en: 'Walking Cauldron' },
     // Interruttori che accendono un terreno (Root Boots, Violin of the Waves, Staff of the Dreamlands): l'etichetta Foundry è un testo inglese.
     // Nomi approvati dall'utente il 2026-11-26; come condizione l'atomo resta «Terreno: …»
     'terrain:forest': { it: 'Foresta', en: 'Forests' },
     'terrain:ocean': { it: "Vicino all'oceano", en: 'Near the Ocean' },
     'terrain:dreamlands': { it: 'Nelle Terre dei Sogni', en: 'In the Dreamlands' },
-    // Azione «Take Cover» (translations.ts: «Mettersi al Riparo») con lo scudo torre alzato: riga del pannello situazionale (lotto I4)
-    'take-cover': { it: 'Mettersi al Riparo', en: 'Take Cover' },
+    // Azione «Take Cover» (translations.ts: «Andare in Copertura») con lo scudo torre alzato: riga del pannello situazionale (lotto I4)
+    'take-cover': { it: 'Andare in Copertura', en: 'Take Cover' },
     // Copertura maggiore da prono (errataSystem coverRules): il bonus alla CA vale solo contro gli attacchi a distanza
     'self:effect:cover-vs-ranged': { it: 'Contro attacchi a distanza', en: 'Against ranged attacks' },
     // Decisa dal coordinatore: l'etichetta Foundry è un testo letterale e l'attivazione non ha una resa nei dati (l'oggetto: «Balestra da Guerra Jistkan», equipment.it.json)
@@ -99,26 +99,26 @@ const ROLL_OPTION_NAME: Record<string, { it: string; en: string }> = {
     // Interruttori propri delle armi (fix QA giro I, revisione di #210): «oggetto (equipment.it.json) – attivazione», nomi approvati dall'utente
     'drink-life': { it: 'Lama Succhiasangue – Bere la Vita', en: 'Blood-Drinker Blade - Drink Life' },
     'chop-down': { it: 'Intagliatore – Abbattere', en: 'Carver-cutter - Chop Down' },
-    'chimera-flail:pouncing-whirl': { it: 'Flagello della Chimera – Turbine Balzante', en: 'Chimera Flail - Pouncing Whirl' },
-    'chimera-flail:stride-half': { it: 'Flagello della Chimera – Mezza Falcata', en: 'Chimera Flail - Stride Half' },
-    'chimera-flail:charging-horns': { it: "Flagello della Chimera – Corna all'Assalto", en: 'Chimera Flail - Charging Horns' },
-    'chimera-flail:bursting-breath-used': { it: 'Flagello della Chimera – Soffio Esplosivo usato', en: 'Chimera Flail - Bursting Breath Used' },
-    'chimera-flail:pouncing-whirl-used': { it: 'Flagello della Chimera – Turbine Balzante usato', en: 'Chimera Flail - Pouncing Whirl Used' },
-    'chimera-flail:charging-horns-used': { it: "Flagello della Chimera – Corna all'Assalto usate", en: 'Chimera Flail - Charging Horns Used' },
+    'chimera-flail:pouncing-whirl': { it: 'Mazzafrusto Chimerico – Turbine Balzante', en: 'Chimera Flail - Pouncing Whirl' },
+    'chimera-flail:stride-half': { it: 'Mazzafrusto Chimerico – Avanzare a Metà', en: 'Chimera Flail - Stride Half' },
+    'chimera-flail:charging-horns': { it: "Mazzafrusto Chimerico – Corna all'Assalto", en: 'Chimera Flail - Charging Horns' },
+    'chimera-flail:bursting-breath-used': { it: 'Mazzafrusto Chimerico – Soffio Esplosivo usato', en: 'Chimera Flail - Bursting Breath Used' },
+    'chimera-flail:pouncing-whirl-used': { it: 'Mazzafrusto Chimerico – Turbine Balzante usato', en: 'Chimera Flail - Pouncing Whirl Used' },
+    'chimera-flail:charging-horns-used': { it: "Mazzafrusto Chimerico – Corna all'Assalto usate", en: 'Chimera Flail - Charging Horns Used' },
     'alkenstar-criminal': { it: 'Difensore del Ducato – Concentrato su un criminale di Alkenstar', en: 'Duchy Defender - Focused on an Alkenstar Criminal' },
     'lit-fire-poi': { it: 'Poi di Fuoco – Acceso', en: 'Fire Poi - Lit' },
     'grow-icicles': { it: 'Martello del Ghiacciaio – Far Crescere Ghiaccioli', en: 'Glacier Hammer - Grow Icicles' },
-    'reactive-snap': { it: "Clava a Testa d'Idra – Morso Reattivo", en: 'Hydra Head Club - Reactive Snap' },
+    'reactive-snap': { it: "Randello a Testa d'Idra – Morso Reattivo", en: 'Hydra Head Club - Reactive Snap' },
     'mageslayer': { it: 'Ammazzamaghi – contro incantatori arcani', en: 'Mageslayer - vs. Arcane casters' },
     'target:oathbow': { it: 'Arco del Giuramento – Il bersaglio è quello giurato', en: "Oathbow - Target is Oathbow's sworn target" },
-    'retribution-axe': { it: "Ascia della Retribuzione – Il bersaglio è l'ultima creatura che ti ha ferito", en: 'Retribution Axe - Target was last creature to damage you' },
+    'retribution-axe': { it: "Ascia del Castigo – Il bersaglio è l'ultima creatura che ti ha ferito", en: 'Retribution Axe - Target was last creature to damage you' },
     'stoke-flames': { it: 'Spada Fumante – Attizzare le Fiamme', en: 'Smoking Sword - Stoke Flames' },
     'electrify': { it: 'Martello della Tempesta – Elettrizzare', en: 'Storm Hammer - Electrify' },
     'hunters-bow-extra-dice': { it: 'Arco del Cacciatore – Dadi Extra', en: "Hunter's Bow - Extra Dice" },
     'used-elemental-form': { it: 'Lama Dorata di Mzali – Forma Elementale usata', en: 'Golden Blade of Mzali - Elemental Form Used' },
     'tear-teeth': { it: 'Mazza Rosso Sangue – Strappare i Denti', en: 'Blood Red Bludgeon - Tear Teeth' },
     // «Doppio Colpo Velenoso» approvato dall'utente il 2026-11-27
-    'twin-venom-strike': { it: "Fasce alle Mani dell'Anfisbena – Doppio Colpo Velenoso", en: 'Amphisbaena Handwraps - Twin Venom Strike' },
+    'twin-venom-strike': { it: "Fasciature di Anfesibena – Doppio Colpo Velenoso", en: 'Amphisbaena Handwraps - Twin Venom Strike' },
     'expanded-buckler': { it: 'Scudo di Virgulto – Brocchiere Espanso', en: 'Sapling Shield - Expanded Buckler' },
     'unexpected-strike': { it: 'Marchio della Testa Fessa – Colpo Inaspettato', en: 'Cleft Head Marking - Unexpected Strike' },
     'bored-weapon': { it: 'Cacciatore Vanitoso – Annoiato', en: 'Boastful Hunter - Bored' },

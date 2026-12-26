@@ -47,10 +47,10 @@ const withWeapon = (name: string, level = 12): Character => recalculateCharacter
 } as Character);
 
 describe('Potent Nectar: la scelta si fa dal talento e le due opzioni hanno un nome leggibile (fix QA giro H, parte C, riga 8f)', () => {
-    it('«Danno da schizzo» / «Danno persistente» in italiano, «Splash damage» / «Persistent damage» in inglese (non la chiave di Foundry)', () => {
+    it('«Danno da spargimento» / «Danno persistente» in italiano, «Splash damage» / «Persistent damage» in inglese (non la chiave di Foundry)', () => {
         const tIt = (k: string) => k;
         const getName = (e: { name: string; nameIt?: string }) => e.nameIt ?? e.name;
-        expect(localizeFoundryOptionLabel('PF2E.SpecificRule.Ardande.PotentNectar.SplashDamage', 'it', tIt, getName)).toBe('Danno da schizzo');
+        expect(localizeFoundryOptionLabel('PF2E.SpecificRule.Ardande.PotentNectar.SplashDamage', 'it', tIt, getName)).toBe('Danno da spargimento');
         expect(localizeFoundryOptionLabel('PF2E.SpecificRule.Ardande.PotentNectar.PersistentDamage', 'it', tIt, getName)).toBe('Danno persistente');
         expect(localizeFoundryOptionLabel('PF2E.SpecificRule.Ardande.PotentNectar.SplashDamage', 'en', tIt, getName)).toBe('Splash damage');
         expect(localizeFoundryOptionLabel('PF2E.SpecificRule.Ardande.PotentNectar.PersistentDamage', 'en', tIt, getName)).toBe('Persistent damage');
@@ -86,8 +86,8 @@ describe('Steelhoof (centauro, retaggio Ironhoof): «Your hoof attack deals 1d8 
     });
 });
 
-describe('Danno da schizzo: ogni regola di schizzo su un selettore proprio che il rilevatore K16 dà per letta produce un pulsante (nessuna fiducia a vuoto)', () => {
-    it('armi e munizioni dei dati: per ogni oggetto con regole di schizzo `isWeaponOwnDamageRule`, i pezzi diventano un tiro `splash` non moltiplicato', () => {
+describe('Danno da spargimento: ogni regola di schizzo su un selettore proprio che il rilevatore K16 dà per letta produce un pulsante (nessuna fiducia a vuoto)', () => {
+    it('armi e munizioni dei dati: per ogni oggetto con regole di spargimento `isWeaponOwnDamageRule`, i pezzi diventano un tiro `splash` non moltiplicato', () => {
         const items = [...getGear(), ...getWeapons()] as unknown as Array<{ id: string; name: string; rules?: Array<Record<string, unknown>> }>;
         const withSplash = items.filter(x => (x.rules ?? []).some(r => (r.category === 'splash' || r.damageCategory === 'splash') && isWeaponOwnDamageRule(r as never)));
         // Elemental Ammunition ×15, Freeze Ammunition, Jistkan War Crossbow, Tidal Crossbow (i dati di oggi): se ne arriva una nuova senza lettore questo test lo dice
@@ -101,7 +101,7 @@ describe('Danno da schizzo: ogni regola di schizzo su un selettore proprio che i
     });
 });
 
-describe('Danno da schizzo: un tiro a parte, mai nel totale e mai moltiplicato sul critico', () => {
+describe('Danno da spargimento: un tiro a parte, mai nel totale e mai moltiplicato sul critico', () => {
     it('Tidal Crossbow: lo schizzo 1d4 contundente c\'è solo come «con un colpo critico» (al posto del danno extra), non si moltiplica e non è un tick', () => {
         const { mods, buttons } = splashButtons(withWeapon('Tidal Crossbow'), 'Tidal Crossbow');
         expect(buttons).toHaveLength(1);
@@ -115,7 +115,7 @@ describe('Danno da schizzo: un tiro a parte, mai nel totale e mai moltiplicato s
         expect(getStrikeLine(c, getEquippedStrikeItems(c, getWeapons()).find(i => (i as { id?: string }).id === w.id)!, { language: 'en', t: k => k }).damageText).not.toContain('1d4');
         expect(mods.filter(m => m.persistentRoll?.splash).every(m => !m.dice && !m.bonus)).toBe(true);
     });
-    it('Jistkan War Crossbow, Bolt of War: 10 perforanti da schizzo solo con l\'interruttore acceso, uguali sul critico (nessun ×2)', () => {
+    it('Jistkan War Crossbow, Bolt of War: 10 perforanti da spargimento solo con l\'interruttore acceso, uguali sul critico (nessun ×2)', () => {
         const c = withWeapon('Jistkan War Crossbow');
         // l'interruttore si accende DAL PANNELLO: la riga `bolt-of-war` deve esistere (revisione di #178), e accenderla fa comparire il pulsante
         const rows = groupsForPanel(collectSituationalEffects(c).groups);
@@ -136,7 +136,7 @@ describe('Danno da schizzo: un tiro a parte, mai nel totale e mai moltiplicato s
     });
 });
 
-describe('Potent Nectar (Ardande): la scelta «schizzo» dà 1d4 acido da schizzo al Colpo del nettare, «persistente» il persistente; mai nel totale', () => {
+describe('Potent Nectar (Ardande): la scelta «schizzo» dà 1d4 acido da spargimento al Colpo del nettare, «persistente» il persistente; mai nel totale', () => {
     const nectar = (choice?: string): Character => {
         const potent = featEntry('Potent Nectar');
         return recalculateCharacter({
@@ -160,7 +160,7 @@ describe('Potent Nectar (Ardande): la scelta «schizzo» dà 1d4 acido da schizz
         const wd = (item as unknown as { weaponData: Parameters<typeof getWeaponOptionalModifiers>[1] }).weaponData;
         return persistentStrikeButtons(getWeaponOptionalModifiers(c, wd, undefined, undefined, 'k'));
     };
-    it('scelta «splash»: un pulsante «Danno da schizzo» 1d4 acido, non moltiplicato; nessun persistente', () => {
+    it('scelta «splash»: un pulsante «Danno da spargimento» 1d4 acido, non moltiplicato; nessun persistente', () => {
         const b = buttons(nectar('splash'));
         expect(b.filter(x => x.splash)).toMatchObject([{ kind: 'base', formula: '1d4', damageType: 'acid', splash: true }]);
         expect(b.filter(x => !x.splash && x.damageType === 'acid')).toEqual([]);
@@ -169,7 +169,7 @@ describe('Potent Nectar (Ardande): la scelta «schizzo» dà 1d4 acido da schizz
         const without = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 17, feats: [featEntry('Caustic Nectar')] } as Character);
         expect(damageOf(nectar('splash'))).toBe(damageOf(without));
     });
-    it('scelta «persistent»: il persistente c\'è (1d4 acido) e lo schizzo no', () => {
+    it('scelta «persistent»: il persistente c\'è (1d4 acido) e lo spargimento no', () => {
         const b = buttons(nectar('persistent'));
         expect(b.filter(x => x.splash)).toEqual([]);
         expect(b.filter(x => !x.splash && x.damageType === 'acid').length).toBeGreaterThan(0);

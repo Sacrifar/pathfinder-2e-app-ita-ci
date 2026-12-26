@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { RichDescription } from '../common/RichDescription';
 import { getDisplayedSpellDamage } from '../../utils/spellDisplayDamage';
 import { getSpellPersistentRolls, persistentRollText } from '../../utils/spellFailurePersistent';
@@ -19,6 +20,7 @@ import { BloodragerSpellBox } from './BloodragerSpellBox';
 import { useDiceRoller } from '../../hooks/useDiceRoller';
 import { Character, Proficiency, InnateSpell } from '../../types';
 import { getSpellcastingStats } from '../../utils/spellStats';
+import { proficiencyLevel } from '../../utils/proficiencyBonus';
 import { getFocusSpellStats } from '../../utils/spellPanelStats';
 import { formatResolvedSpellDamage, getSpellDamageRank, resolveSpellDamage } from '../../utils/spellRollModifiers';
 import type { SpellCastSource } from '../../utils/spellVariantKey';
@@ -28,19 +30,20 @@ import { getClassIdByName, getClassNameById } from '../../data/classSpecializati
 import { applySecondaryClassViewUpdate, secondaryClassView } from '../../utils/secondaryClassView';
 import { classes } from '../../data';
 import { getEmptySpellCount, getOfferedSpells, getRankSpellLimit, getSpellBrowserState } from '../../utils/spellOffers';
+import { mainSpellRepertoire } from '../../utils/mainSpellRepertoire';
 import {
-    buildSpellSlugIndex, resolveSpellSlug, getValidKnownSpellIds, getSpellsKnownLimits, getCantripsKnownLimit, groupSpellsByRank,
+    buildSpellSlugIndex, resolveSpellSlug, getValidKnownSpellIds, getSpellsKnownLimits, getCantripsKnownLimit,
     getFocusSpellList, splitFocusSpells, getRitualList, getInnateSpellList, getItemSpellList,
     getArchetypeEntries, dirgeCantrips, setDirgeCantrip, repertoireView,
     type InnateSpellRow,
 } from '../../utils/spellListData';
-import { innateRowKey, spendInnateUse } from '../../utils/innateRows';
+import { innateRowKey, spendInnateUse, usesOnSheet } from '../../utils/innateRows';
 import { innateStatsMatchHeader } from '../../utils/innateSpellStats';
 import type { InnateSummonLaunch } from '../../utils/summonRules';
 import { spendCustomItemSpell, getCustomItemInnateSpells } from '../../utils/customItems';
 import {
+    getAutoHeightenRank,
     getHeightenedSpellData,
-    getSpontaneousHeightenedSpells,
     getSignatureSpellBreakdown,
 } from '../../utils/spellHeightening';
 import { getSignatureSpellState } from '../../utils/signatureSpellRules';
@@ -52,7 +55,7 @@ import { applySpellshapeDamageType, spellshapeAddedTraits, spellshapeExtraNote }
 import { renderShapedArea } from './spellshapeAreaCell';
 import { EsotericPolymathModal } from './EsotericPolymathModal';
 import { SpellRow, SpellRowHandlers } from './SpellRow';
-import { getActiveSpellModification, spellHasAttackRoll as spellHasAttackRollWithModification } from '../../utils/spellModifications';
+import { getActiveSpellModification, getSpellSave, spellHasAttackRoll as spellHasAttackRollWithModification } from '../../utils/spellModifications';
 import { renderSpellActionIcon } from './spellActionIcon';
 import { Icon } from '../common/Icon';
 import { SpellSlotIcons } from './SpellSlotIcons';
@@ -75,7 +78,7 @@ import { ArchetypeSpellEntry, DirgeControls } from './spells/ArchetypeSpellEntry
 import { abilityAbbrev, formatModifier } from './spells/spellFormat';
 import {
     readRankChoices, writeRankChoices, defaultRankOpen, canMakeSignatureSpell, toggleSignatureSpellOf, addHeightenedVersionOf, fullDeepLoreRanks,
-    removeHeightenedVersionOf, repeatPreparationOf, readVariantActions, writeVariantActions,
+    removeHeightenedVersionOf, repeatPreparationOf, readVariantActions, writeVariantActions, withoutDedicationSpell,
     type RankOpenChoices, type VariantActions,
 } from '../../utils/spellsPanelState';
 
@@ -272,6 +275,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
 
     // Handle removing a heightened version
     const handleRemoveHeightenedVersion = (spellId: string, heightenedLevel: number, event: React.MouseEvent) => {
+        if (spellcasting.spellRanks?.[spellId] === heightenedLevel) return handleRemoveSpell(spellId, event);
         event.stopPropagation();
         onCharacterUpdate(removeHeightenedVersionOf(character, spellId, heightenedLevel));
     };
@@ -331,6 +335,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
     // Spell attack and DC: one pure function (spellStats.ts) for every source (class, archetype entries, innate rows). It already
     // applies buffs (attack + spell-attack share one pool per type; spell-dc) and conditions (frightened, sickened, stupefied...)
     const { keyAbility: mainKeyAbility, keyMod, profBonus, spellAttack, spellDC, proficiency: mainProficiency } = getSpellcastingStats(character);
+    const levelPart = profBonus ? proficiencyLevel(character.level || 1, character.variantRules?.proficiencyWithoutLevel) : 0;
     // the badges show the rank the numbers use (the one base statistic can be above the stored block: spellStats.ts)
     const profLevel = getProficiencyLevel(mainProficiency);
     // Damage buffs apply to every damage roll, so also to the initial damage of a spell (not pure healing, persistent, splash).
@@ -383,7 +388,8 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
     );
 
     // Group known spells by level
-    const knownSpellsByLevel = useMemo(() => groupSpellsByRank(validKnownSpells, getSpellFromSlug), [validKnownSpells, getSpellFromSlug]);
+    const { byRank: knownSpellsByLevel, extraAtRank, placesAt, entries } = useMemo(
+        () => mainSpellRepertoire(repertoire, validKnownSpells, getSpellFromSlug), [repertoire, validKnownSpells, getSpellFromSlug]);
 
     // Separate focus spells from regular spells
     const focusSpells = useMemo(
@@ -393,7 +399,9 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
 
     const focusSpellIdSet = useMemo(() => new Set(focusSpells.map(s => s.id)), [focusSpells]);
     // Modifier of the attribute used by a spell for its numbers: a focus spell reads its own source (not the header block)
-    const keyModForSpell = (spell: { id: string }): number => focusSpellIdSet.has(spell.id) ? getFocusSpellStats(character, spell.id).keyMod : keyMod;
+    // and a spell opened from an innate or item row carries the one of its row (InnateSpellsTab)
+    const keyModForSpell = (spell: { id: string }): number => (spell as { rowKeyMod?: number }).rowKeyMod
+        ?? (focusSpellIdSet.has(spell.id) ? getFocusSpellStats(character, spell.id).keyMod : keyMod);
 
     // Focus cantrips vs focus spells
     // Note: Composition cantrips (like Courageous Anthem) have 'cantrip' and 'composition' traits
@@ -482,7 +490,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
 
     // Handle consuming a spell slot when casting
     // Wizard Elemental Defense / Energy Ablation: armed spellshape applies to the spell actually cast (no-op otherwise)
-    const cantripRank = Math.ceil((character.level || 1) / 2);
+    const cantripRank = getAutoHeightenRank(character.level);
     const handleConsumeSpellSlot = (spellRank: number, event: React.MouseEvent, spell?: LoadedSpell) => {
         event.stopPropagation();
 
@@ -564,7 +572,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
         event.stopPropagation();
         const { spellId, itemGrantKey } = row;
         // Every cast consumes the armed generic spellshape (spellshapeBar.ts); the class bars keep their own rules for these casts
-        if (itemGrantKey) {
+        if (itemGrantKey && !usesOnSheet(row)) {
             const afterItemCast = consumeArmedSpellshape(spendCustomItemSpell(character, itemGrantKey), getSpellFromSlug(spellId), 'item', getCustomItemInnateSpells(character).find(s => s.itemGrantKey === itemGrantKey)?.heightenedRank);
             onCharacterUpdate(afterItemCast);
             return afterItemCast;
@@ -573,7 +581,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
         // Access raw innate spells from spellcasting: the row of this source, not just the first one of this spell
         const rawInnateSpells = spellcasting.innateSpells || [];
         const rowKey = innateRowKey(row);
-        const innateSpell = rawInnateSpells.find(is => !is.itemGrantKey && innateRowKey(is) === rowKey);
+        const innateSpell = rawInnateSpells.find(is => usesOnSheet(is) && innateRowKey(is) === rowKey);
 
         if (!innateSpell) {
             return; // Spell not found
@@ -585,7 +593,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
 
         // Cantrips (unlimited uses) don't consume uses
         // Also check for effectively infinite uses (>= 999)
-        if ((spell && spell.rank === 0) || innateSpell.maxUses >= 999) {
+        if ((!itemGrantKey && spell?.rank === 0) || innateSpell.maxUses >= 999) {
             // A casting that costs a Mythic Point spends it from the Hero Point counter, whose place Mythic Points take
             const points = character.heroPoints ?? 1;
             if (innateSpell.castCost && points <= 0) return;
@@ -608,7 +616,9 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
             },
         };
 
-        onCharacterUpdate(consumeArmedSpellshape(updatedCharacter, spell, 'innate', castRank));
+        const afterCast = consumeArmedSpellshape(updatedCharacter, spell, 'innate', castRank);
+        onCharacterUpdate(afterCast);
+        return afterCast;
     };
 
     // Check if spell requires an attack roll (has 'attack' trait and no save), or the modification the character casts it with adds one (Spell Trickster: Forceful Push,
@@ -746,14 +756,15 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
 
         const slot = dirge?.slots.findIndex(s => s?.id === spellId) ?? -1;
         const next = slot < 0 ? character : setDirgeCantrip(character, slot, null);
-        const updatedKnownSpells = spellcasting.knownSpells.filter(id =>
-            id !== spellId && (!dirge || getSpellFromSlug(id)?.id !== spellId));
+        const remaining = spellcasting.archetypeCasting ? withoutDedicationSpell(spellcasting, spellId) : {
+            knownSpells: spellcasting.knownSpells.filter(id => id !== spellId && (!dirge || getSpellFromSlug(id)?.id !== spellId)),
+            ...(spellcasting.heightenedSpells && { heightenedSpells: spellcasting.heightenedSpells.filter(h => h.spellId !== spellId) }),
+        };
         const updatedCharacter = {
             ...next,
             spellcasting: {
                 ...next.spellcasting!,
-                knownSpells: updatedKnownSpells,
-                ...(spellcasting.heightenedSpells && { heightenedSpells: spellcasting.heightenedSpells.filter(h => h.spellId !== spellId) }),
+                ...remaining,
             },
         };
         onCharacterUpdate(updatedCharacter);
@@ -780,6 +791,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
             fullRanks={fullRanks}
             restrictedIndex={restrictedIndex}
             spell={spell}
+            repertoireEntry={spell ? entries.get(spell.id) : undefined}
             isPlaceholder={isPlaceholder}
             heightenedLevel={heightenedLevel}
             slotRank={slotRank}
@@ -796,13 +808,13 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
     );
 
     // Render spell level group with fire icons for slots
-    const renderSpellLevelGroup = (level: number, spells: LoadedSpell[], limit: number, extraSpells: LoadedSpell[] = []) => {
+    const renderSpellLevelGroup = (level: number, spells: LoadedSpell[], limit: number, extraSpells: LoadedSpell[] = [], places = spells.length) => {
         const slotData = spellcasting.spellSlots[level];
         const slotsAvailable = slotData ? slotData.max - slotData.used : 0;
         const slotsMax = slotData?.max || 0;
 
         // Calculate empty slots (placeholders) - based only on actual known spells
-        const emptySlots = getEmptySpellCount(repertoire, level, limit, spells.length, extraSpells);
+        const emptySlots = getEmptySpellCount(repertoire, level, limit, places);
 
         // Combine spells for display
         const displaySpells = [...spells, ...extraSpells];
@@ -889,9 +901,9 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
                     <div className="stat-breakdown">
                         <span>{getAbilityAbbrev(spellcasting.keyAbility)} {formatModifier(keyMod)}</span>
                         <span className="separator">|</span>
-                        <span>{t('ui.profShort')} {formatModifier(profBonus - (character.level || 1))}</span>
+                        <span>{t('ui.profShort')} {formatModifier(profBonus - levelPart)}</span>
                         <span className="separator">|</span>
-                        <span>{t('ui.levelShort')} {formatModifier(profBonus > 0 ? (character.level || 1) : 0)}</span>
+                        <span>{t('ui.levelShort')} {formatModifier(levelPart)}</span>
                         <span className="separator">|</span>
                         <span>{t('ui.item0')}</span>
                     </div>
@@ -908,10 +920,11 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
             {/* Incantesimi distintivi di troppo (schede salvate): sceglie il giocatore quali tenere, nulla si toglie da solo */}
             {spellcasting.spellcastingType === 'spontaneous' && signatureState.conflicts.map(conflict => (
                 <p key={conflict.spellIds.join()} className="signature-conflict" data-testid="signature-conflict" role="alert">
-                    <Icon name="warning" /> {t(conflict.ranks.length ? 'spell.signatureRankConflict' : 'spell.signatureTooMany')
-                        .replace('{ranks}', conflict.ranks.join(', '))
-                        .replace('{names}', conflict.spellIds.map(id => { const spell = getSpellFromSlug(id); return spell ? getName(spell) : id; }).join(', '))
-                        .replace('{keep}', String(conflict.keep))}
+                    <Icon name="warning" /> {formatMessage(t(conflict.ranks.length ? 'spell.signatureRankConflict' : 'spell.signatureTooMany'), {
+                        ranks: conflict.ranks.join(', '),
+                        names: conflict.spellIds.map(id => { const spell = getSpellFromSlug(id); return spell ? getName(spell) : id; }).join(', '),
+                        keep: conflict.keep,
+                    })}
                 </p>
             ))}
 
@@ -1003,11 +1016,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
                     }
                     const limit = getRankSpellLimit(character, level, spellsKnownLimits);
 
-                    const heightenedSpellsForLevel = getSpontaneousHeightenedSpells(repertoire, validKnownSpells
-                        .map(id => getSpellFromSlug(id))
-                        .filter((s): s is LoadedSpell => !!s), level);
-
-                    return renderSpellLevelGroup(level, knownSpellsByLevel[level] || [], limit, heightenedSpellsForLevel);
+                    return renderSpellLevelGroup(level, knownSpellsByLevel[level] || [], limit, extraAtRank(level), placesAt(level));
                 })}
             </div>
 
@@ -1237,12 +1246,16 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
                                     </div>
                                 )}
 
-                                {viewingSpell.save && (
-                                    <div className="detail-stat-box">
-                                        <span className="stat-label">{t('spell.save') || 'Save'}</span>
-                                        <span className="stat-value">{localizeSpellSave(viewingSpell.save, language)}</span>
-                                    </div>
-                                )}
+                                {(() => {
+                                    // A modification that attacks instead (Toppling Tentacles) leaves no save to the target
+                                    const save = getSpellSave(character, viewingSpell, getSpellDamageRank(character, viewingSpell, viewingSpell.heightenedLevel));
+                                    return save && (
+                                        <div className="detail-stat-box">
+                                            <span className="stat-label">{t('spell.save') || 'Save'}</span>
+                                            <span className="stat-value">{localizeSpellSave(save, language)}</span>
+                                        </div>
+                                    );
+                                })()}
 
                                 {viewingSpell.damage && (
                                     <div className="detail-stat-box full-width">

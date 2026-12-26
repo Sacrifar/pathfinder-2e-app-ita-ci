@@ -26,8 +26,8 @@ const CASES: Array<[atom: string, italian: string]> = [
     ['weapon-of-false-illusions', 'Arma delle False Ferite'], ['same-affiliation', 'stessa affiliazione'],
     ['armor', 'Armatura'], ['item:type:armor', 'Armatura'], ['jewelry', 'gioielleria'], ['metalworking', 'lavorazione dei metalli'],
     ['tiefling-version-of-self', 'la tua versione tiefling'], ['identify-celestial-body', 'identificare un corpo celeste'],
-    ['associated-business', 'attività collegata'], ['target:concealable-tools', 'Attrezzi da Ladro (Occultabili)'],
-    ['item:material:abysium', 'Abisio'], ['item:material:dawnsilver', "Argento dell'Alba"], ['item:material:keep-stone', 'Pietra della Rocca'],
+    ['associated-business', 'attività collegata'], ['target:concealable-tools', 'Strumenti da Scasso (Nascondibili)'],
+    ['item:material:abysium', 'Abisio'], ['item:material:dawnsilver', 'Argentalba'], ['item:material:keep-stone', 'Pietra della Rocca'],
     ['item:material:sovereign-steel', 'Acciaio Sovrano'],
     ['target:tag:reptile', 'rettile'], ['target:pony', 'pony'], ['target:riding-dog', 'Cane da Sella'], ['target:goblin-dog', 'Cane dei Goblin'],
     ['target:wolf', 'Lupo'], ['target:tag:bat', 'Pipistrello'], ['target:tag:rat', 'ratto'], ['target:tag:wolf', 'Lupo'],
@@ -36,7 +36,7 @@ const CASES: Array<[atom: string, italian: string]> = [
     ['using-physiology', 'usando la fisiologia'], ['initiative', 'Iniziativa'], ['check:type:initiative', 'Iniziativa'],
     ['self-activated', 'attivato da te'], ['accurate-reading', 'lettura accurata'], ['act-against-will', 'agire contro la propria volontà'],
     ['activate-the-owl', 'attivi Il Gufo'], ['affected-by-mental-spell', "sotto l'effetto di un incantesimo mentale"],
-    ['affliction', 'afflizione'], ['alchemical-vapors', 'vapori alchemici'], ['avoid-disarm', 'contro il disarmo'],
+    ['affliction', 'afflizione'], ['alchemical-vapors', 'vapori alchemici'], ['avoid-disarm', 'contro Disarmare'],
     ['calvarys-commander-lance', 'Lancia del Comandante di Cavalleria'], ['can-see-stars', 'vedi le stelle'], ['night-time', 'di notte'],
     ['climbing-cavern-wall-or-tree', 'scalando una parete di caverna o un albero'], ['curved-bolt', 'quadrello curvo'],
     ['damaging-effect', 'effetto che infligge danni'], ['dead-body', 'cadavere'], ['target:dead', 'creatura morta'],
@@ -58,9 +58,9 @@ const CASES: Array<[atom: string, italian: string]> = [
     ['using-stars', 'orientandoti con le stelle'], ['using-the-chair', 'usando la sedia'], ['while-squeezing', 'mentre ti infili'],
     ['with-subsist', 'con Sussistere'], ['target:contents', 'il contenuto'], ['target:disguised', 'travestito'],
     ['target:marked-creature', 'creatura segnata'], ['target:level', 'livello'], ['origin:level', 'livello'], ['parent:level', 'livello'],
-    ['item:tag:object', 'oggetto'], ['item:tag:food', 'cibo'], ['item:tag:drink', 'bevanda'], ['item:tag:witchs-armaments', 'Armamenti della Strega'],
+    ['item:tag:object', 'oggetto'], ['item:tag:food', 'cibo'], ['item:tag:drink', 'bevanda'], ['item:tag:witchs-armaments', 'Armamenti del Fattucchiere'],
     ['item:slug:eldritch-nails', 'Unghie occulte'], ['witchs-armaments:nails', 'unghie'], ['wild-witchs-armaments:nails', 'unghie'],
-    ['item:slug:sunlight-healing', 'Guarigione alla Luce del Sole'], ['spell-effect:tongues', 'Parola Verace'],
+    ['item:slug:sunlight-healing', 'Guarigione alla Luce del Sole'], ['spell-effect:tongues', 'Lingua Primeva'],
     ['spellcasting:innate', 'innato'], ['spellcasting:category:innate', 'innato'], ['damage:category:persistent', 'persistente'],
     ['origin:enemy', 'da un nemico'], ['destructive-vengeance:enemy', 'da un nemico'], ['origin:ally', 'da un alleato'],
     ['origin:tag:outer-rifts', 'Squarci Esterni'], ['origin:effect:exalted-reaction-desecrator', 'Reazione Esaltata del dissacratore'],
@@ -76,11 +76,11 @@ const CASES: Array<[atom: string, italian: string]> = [
     ['summiting-dragonblood:existing-climb-speed', 'hai già una Velocità di scalata'], ['summiting-dragonblood:no-climb-speed', 'non hai una Velocità di scalata'],
     ['bloodline-mutation-benefit:resistance', 'Resistenza'], ['guided-by-the-stars:saving-throw', 'tiro salvezza'],
     // con l'etichetta davanti
-    ['action:battle-medicine', 'Azione: Medicina da Battaglia'], ['action:bon-mot', 'Azione: Battuta Pungente'],
+    ['action:battle-medicine', 'Azione: Medicina di Combattimento'], ['action:bon-mot', 'Azione: Battuta Pungente'],
     ['action:dance-of-intercession', "Azione: Danza dell'Intercessione"], ['action:divine-disharmony', 'Azione: Disonanza Divina'],
     ['action:engulf', 'Azione: Inglobare'], ['action:identify', 'Azione: identificare'], ['action:lift-heavy-object', 'Azione: sollevare un oggetto pesante'],
     ['action:retch', 'Azione: vomitare'], ['action:reverse-engineer', 'Azione: Ingegnerizzare a Ritroso'],
-    ['action:trick-magic-item', 'Azione: Ingannare un Oggetto Magico'],
+    ['action:trick-magic-item', 'Azione: Ingannare Oggetti Magici'],
     ['inflicts:paralysis', 'Infligge: Paralisi'], ['check:statistic:base:perception', 'Prova di: Percezione'],
     ['check:statistic:initiative', 'Prova di: Iniziativa'], ['check:statistic:will', 'Prova di: Volontà'],
     ['check:type:saving-throw', 'tiro salvezza'],
@@ -90,9 +90,9 @@ const CASES: Array<[atom: string, italian: string]> = [
     ['target:trait:possessed', 'Tratto bersaglio: posseduto'], ['target:trait:psychopomp', 'Tratto bersaglio: Psicopompo'],
     ['target:trait:stone', 'Tratto bersaglio: pietra'], ['target:mark:ride-them-down', 'Bersaglio marcato: Lancia del Comandante di Cavalleria'],
     // approvati dall'utente il 2026-11-30
-    ['serene-mutagen-dc-penalty', 'incantesimo offensivo'], ['panache-granting', 'azione che dà panache'], ['item:tag:diamond-fists-dice-upgrade', "l'attacco aveva già Letale d10 o Vigorosa"],
+    ['serene-mutagen-dc-penalty', 'incantesimo offensivo'], ['panache-granting', 'azione che dà panache'], ['item:tag:diamond-fists-dice-upgrade', "l'attacco aveva già Micidiale d10 o Impeto"],
     // tratti con un numero: i nomi di traitLabel, le distanze in metri
-    ['dice:slug:deadly-d4', 'Letale d4'], ['dice:slug:deadly-d12', 'Letale d12'], ['volley-30', 'Raffica 9 m'], ['reload-0', 'Ricarica 0'],
+    ['dice:slug:deadly-d4', 'Micidiale d4'], ['dice:slug:deadly-d12', 'Micidiale d12'], ['volley-30', 'Parabola 9 m'], ['reload-0', 'Ricarica 0'],
 ];
 
 describe('T05: le condizioni «solo se» con le parole approvate', () => {

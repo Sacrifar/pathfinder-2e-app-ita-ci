@@ -425,7 +425,7 @@ export const DruidModal: React.FC<DruidModalProps> = ({
                                         <label className="form-option">
                                             <input type="checkbox" checked={formControl} onChange={e => setFormControl(e.target.checked)} />
                                             {language === 'it'
-                                                ? ' Controllo della Forma: incantesimo di 2 ranghi inferiore, durata 1 ora' + (hasPerfectFormControl(character) ? ' (illimitata)' : '')
+                                                ? ' Controllare Forma: incantesimo di 2 gradi inferiore, durata 1 ora' + (hasPerfectFormControl(character) ? ' (illimitata)' : '')
                                                 : ' Form Control: cast 2 ranks lower, lasts 1 hour' + (hasPerfectFormControl(character) ? ' (unlimited)' : '')}
                                         </label>
                                     )}

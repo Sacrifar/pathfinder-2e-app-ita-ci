@@ -33,7 +33,7 @@ const STUDY_TEXTS: Record<string, { nameIt: string; description: string; descrip
     'aloof-firmament': {
         nameIt: 'Firmamento Distaccato',
         description: 'Light swordplay: Cat Fall (no shield, light or no armor); in the stance you gain Quick Jump and flying or jumping does not trigger reactions. After such a move, your next one-handed sword Strike with a free hand deals Cascade extra damage 4 (6 / 8 with weapon specialization / greater).',
-        descriptionIt: 'Scherma leggera: Caduta del Gatto (senza scudo, armatura leggera o nulla); nella posizione ottieni Salto Rapido e volare o saltare non provoca reazioni. Dopo tale movimento, il tuo prossimo Colpo con spada a una mano e mano libera infligge danno extra della Cascata 4 (6 / 8 con Specializzazione nelle Armi / Specializzazione nelle Armi Maggiore).',
+        descriptionIt: 'Scherma leggera: Caduta Felina (senza scudo, armatura leggera o nulla); nella posizione ottieni Salto Rapido e volare o saltare non provoca reazioni. Dopo tale movimento, il tuo prossimo Colpo con spada a una mano e mano libera infligge danno extra della Cascata 4 (6 / 8 con Specializzazione con le Armi / Specializzazione con le Armi Superiore).',
     },
     'inexorable-iron': {
         nameIt: 'Ferro Inesorabile',
@@ -43,17 +43,17 @@ const STUDY_TEXTS: Record<string, { nameIt: string; description: string; descrip
     'laughing-shadow': {
         nameIt: 'Ombra Ridente',
         description: 'In the stance you gain a +5 ft status bonus to Speed (+10 ft if unarmored). Striking an off-guard creature with a completely free other hand raises the Cascade extra damage to 3 (5 / 7 with weapon specialization / greater).',
-        descriptionIt: 'Nella posizione ottieni un bonus di stato di +1,5 m alla Velocità (+3 m se senza armatura). Colpire una creatura Impreparata con l\'altra mano completamente libera porta il danno extra della Cascata a 3 (5 / 7 con Specializzazione nelle Armi / Specializzazione nelle Armi Maggiore).',
+        descriptionIt: 'Nella posizione ottieni un bonus di status di +1,5 m alla Velocità (+3 m se senza armatura). Colpire una creatura Impreparata con l\'altra mano completamente libera porta il danno extra della Cascata a 3 (5 / 7 con Specializzazione con le Armi / Specializzazione con le Armi Superiore).',
     },
     'resurgent-maelstrom': {
         nameIt: 'Maelstrom Resurgente',
         description: 'Improvised weapons: no -2 item penalty, water trait, minimum damage die d6 (d4 if agile), runes of your unarmed attacks apply, one-handed gain backstabber, two-handed gain forceful; in the stance they gain the versatile traits for the other damage types.',
-        descriptionIt: 'Armi improvvisate: niente penalità di -2 all\'oggetto, tratto acqua, dado di danno minimo d6 (d4 se agile), si applicano le rune dei tuoi attacchi senz\'armi, a una mano ottengono pugnalata alle spalle, a due mani vigorosa; nella posizione ottengono i tratti versatile per gli altri tipi di danno.',
+        descriptionIt: 'Armi improvvisate: niente penalità di -2 all\'oggetto, tratto acqua, dado di danno minimo d6 (d4 se agile), si applicano le rune dei tuoi attacchi senz\'armi, a una mano ottengono il tratto vile, a due mani impeto; nella posizione ottengono i tratti versatile per gli altri tipi di danno.',
     },
     'sparkling-targe': {
         nameIt: 'Rinforziatore Scintillante',
         description: 'Shield defense: you gain Shield Block; in the stance with the shield raised, its circumstance bonus to AC also applies to saves against spells and magical effects, and Shield Block works on magical damage (Hardness increased by your Cascade resistance).',
-        descriptionIt: 'Difesa con lo scudo: ottieni Blocco con lo Scudo; nella posizione con lo scudo alzato il suo bonus di circostanza alla CA si applica anche ai tiri salvezza contro incantesimi ed effetti magici, e Blocco con lo Scudo funziona anche sul danno magico (Durezza aumentata della resistenza della Cascata).',
+        descriptionIt: 'Difesa con lo scudo: ottieni Parare con lo Scudo; nella posizione con lo scudo alzato il suo bonus di circostanza alla CA si applica anche ai tiri salvezza contro incantesimi ed effetti magici, e Parare con lo Scudo funziona anche sul danno magico (Durezza aumentata della resistenza della Cascata).',
     },
     'starlit-span': {
         nameIt: 'Campitura Stellata',
@@ -63,17 +63,17 @@ const STUDY_TEXTS: Record<string, { nameIt: string; description: string; descrip
     'twisting-tree': {
         nameIt: 'Albero Tortuoso',
         description: 'Staff: one-handed it gains agile and a d6 damage die; two-handed it gains parry, reach and trip. In the stance, once per round you can change your grip as a free action.',
-        descriptionIt: 'Bastone: a una mano ottiene agile e dado di danno d6; a due mani ottiene parata, portata e sgambetto. Nella posizione, una volta per round puoi cambiare impugnatura come azione gratuita.',
+        descriptionIt: 'Bastone: a una mano ottiene agile e dado di danno d6; a due mani ottiene parata, portata e sbilanciare. Nella posizione, una volta per round puoi cambiare impugnatura come azione gratuita.',
     },
     'twofold-tine': {
         nameIt: 'Doppia Punta',
         description: 'Two weapons: in the stance, after a melee Strike you can raise the Cascade extra damage of another melee weapon in your other hand to 2 until the end of the turn (4 / 6 with weapon specialization / greater).',
-        descriptionIt: 'Due armi: nella posizione, dopo un Colpo in mischia puoi portare a 2 il danno extra della Cascata di un\'altra arma da mischia nell\'altra mano fino a fine turno (4 / 6 con Specializzazione nelle Armi / Specializzazione nelle Armi Maggiore).',
+        descriptionIt: 'Due armi: nella posizione, dopo un Colpo in mischia puoi portare a 2 il danno extra della Cascata di un\'altra arma da mischia nell\'altra mano fino a fine turno (4 / 6 con Specializzazione con le Armi / Specializzazione con le Armi Superiore).',
     },
     'unfurling-brocade': {
         nameIt: 'Vestito Srotolante',
         description: 'Qi-infused fabric (up to 1 Bulk) used as a bladed scarf, one-handed with a d4 die; in the stance it gains grapple and improves Disarm, Grapple and Trip.',
-        descriptionIt: 'Tessuto intriso di qi (fino a 1 Ingombro) usato come sciarpa-lama, a una mano con dado d4; nella posizione ottiene lotta e migliora Disarmare, Lottare e Sgambettare.',
+        descriptionIt: 'Tessuto intriso di qi (fino a 1 Volume) usato come sciarpa-lama, a una mano con dado d4; nella posizione ottiene lotta e migliora Disarmare, Lottare e Sbilanciare.',
     },
     'volatile-spark': {
         nameIt: 'Scintilla Volatile',

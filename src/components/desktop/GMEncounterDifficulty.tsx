@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import {
@@ -227,9 +228,7 @@ export function GMEncounterDifficulty({ entries, memberLevels, levelOf, sessionC
                         <ul className="gm-encounter-issues">
                             {result.issues.map(issue => (
                                 <li key={`${issue.kind}-${issue.index}`} className="gm-encounter-warning" role="status">
-                                    {t(issueKeys[issue.status])
-                                        .replace('{name}', issue.name ?? '?')
-                                        .replace('{level}', String(issue.level))}
+                                    {formatMessage(t(issueKeys[issue.status]), { name: issue.name ?? '?', level: issue.level })}
                                 </li>
                             ))}
                         </ul>

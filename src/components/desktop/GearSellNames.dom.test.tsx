@@ -1,6 +1,8 @@
+// @vitest-environment happy-dom
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getWeapons } from '../../data/pf2e-loader';
+import { _resetCharacterStorageForTests } from '../../utils/characterStorage';
 import { getInventoryEntryOptions, getInventoryItemName } from '../../utils/inventoryData';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { mountFake, type FakeNode, type FakeRoot } from '../../hooks/fakeReactRoot';
@@ -18,10 +20,10 @@ const entry = (instanceId: string, extra: object = {}) => ({ id: sword().id, ins
 let root: FakeRoot | null = null;
 beforeEach(() => {
     vi.stubGlobal('confirm', () => true);
-    vi.stubGlobal('localStorage', { getItem: () => 'it', setItem: () => undefined });
-    vi.stubGlobal('window', { event: undefined, addEventListener: () => undefined, removeEventListener: () => undefined, dispatchEvent: () => true, HTMLIFrameElement: class {} });
+    // «Vendi» rilegge il personaggio salvato: serve una pagina vera (happy-dom), non un `window` a meta'
+    localStorage.setItem('pf2e-language', 'it');
 });
-afterEach(() => { root?.unmount(); root = null; vi.unstubAllGlobals(); });
+afterEach(() => { root?.unmount(); root = null; vi.unstubAllGlobals(); localStorage.clear(); _resetCharacterStorageForTests(); });
 
 const text = (n: FakeNode): string => (n.childNodes.length ? n.childNodes.map(text).join('') : n.nodeValue ?? n.textContent ?? '');
 

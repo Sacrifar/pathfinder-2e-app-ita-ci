@@ -14,7 +14,7 @@ import {
     SHIELD_FUNDAMENTAL_RUNES,
     SHIELD_PROPERTY_RUNES,
 } from '../../data/shieldRunes';
-import { getShieldDraftStats, getShieldSavedMaxHp } from '../../utils/shieldStats';
+import { getShieldDraftStats, getShieldSavedMaxHp, lowestShieldHp } from '../../utils/shieldStats';
 import { canAfford, formatAmount, formatCurrency, getCurrencyUnits } from '../../utils/currency';
 
 interface ShieldOptionsModalProps {
@@ -61,7 +61,9 @@ export const ShieldOptionsModal: React.FC<ShieldOptionsModalProps> = ({
     // The live HP of the worn shield (damage taken in play) wins over the value saved when it was last stowed
     const isWornShield = character.equippedShield === equippedShield.id
         && (!character.equippedShieldInstanceId || !equippedShield.instanceId || character.equippedShieldInstanceId === equippedShield.instanceId);
-    const liveHp = isWornShield ? character.shieldState?.currentHp : undefined;
+    // (a shield implement saved at 0 HP shows 1, as in the Defense panel; a sheet with no HP written has a whole shield: the panel hands its maximum over)
+    const writtenHp = isWornShield ? character.shieldState?.currentHp : undefined;
+    const liveHp = Number.isFinite(writtenHp) ? Math.max(lowestShieldHp(character), writtenHp!) : undefined;
     const [currentHP, setCurrentHP] = useState<number>(
         liveHp ?? (equippedShield.customization as ShieldCustomization)?.currentHP ?? applyShieldMaterialStats({ hardness: shield.hardness, maxHp: shield.hp }, (equippedShield.customization as ShieldCustomization)?.material, (equippedShield.customization as ShieldCustomization)?.materialGrade).maxHp
     );
@@ -152,7 +154,10 @@ export const ShieldOptionsModal: React.FC<ShieldOptionsModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [equippedShield.id, equippedShield.instanceId]);
     // A shield at full HP stays full at the new maximum (material / rune / override change); a damaged one keeps its damage
-    const effectiveCurrentHP = hpTouched ? currentHP : reconcileShieldCurrentHp(currentHP, savedMaxHP, shieldStats.maxHP);
+    // The field left empty is not a number: the HP stay the ones the window was opened with
+    const hpEmptied = Number.isNaN(currentHP);
+    const effectiveCurrentHP = hpTouched && !hpEmptied ? currentHP
+        : reconcileShieldCurrentHp(hpEmptied ? liveHp ?? savedShield?.currentHP ?? undefined : currentHP, savedMaxHP, shieldStats.maxHP);
 
     const handleSaveGive = () => {
         const updatedItem: EquippedItem = {
@@ -354,7 +359,7 @@ export const ShieldOptionsModal: React.FC<ShieldOptionsModalProps> = ({
                                     <label>{t('shield.currentHP') || 'Current HP'}</label>
                                     <input
                                         type="number"
-                                        value={effectiveCurrentHP}
+                                        value={hpEmptied ? '' : effectiveCurrentHP}
                                         onChange={(e) => { setHpTouched(true); setCurrentHP(parseInt(e.target.value)); }}
                                         max={shieldStats.maxHP}
                                         min={0}

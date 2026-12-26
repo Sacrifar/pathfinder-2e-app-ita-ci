@@ -7,6 +7,7 @@
 
 import { restoreAllSlotUses } from './dormantSlots';
 import { processClassSpellExtras, carryDormantSlotUses } from './classSpellExtras';
+import { applyAncestralMage, applySorcererEvolutionSpells } from './sorcererEvolutions';
 import { Character, SpellSlots } from '../types';
 import {
     isSpellcasterClass,
@@ -27,7 +28,7 @@ import {
     getArchetypeSpellKeyAbility,
     isDevotionSpellSource,
 } from '../data/devotionSpellSources';
-import { getDedicationSpellcasting } from './dedicationSpellcasting';
+import { savedDedicationEntries } from './recalcSpells';
 import { resetPreparedSlots } from './preparedSlots';
 import { getClassExemplarTradition } from './bloodlineSkills';
 import { getSecondaryCasterClassId, restoreSecondarySpellSlots } from './secondaryClassView';
@@ -40,11 +41,17 @@ function carriedOver(character: Character): Partial<SpellcastingBlock> {
     // Focus spells come from the old class (class grants, school/bloodline spells...) or from feats the character still has.
     // Recalculation re-adds what the new class and the feats grant, so only feat-sourced ones are worth keeping.
     const featFocus = new Set(getDevotionSpellsForCharacter(character));
+    // Let buildDedicationEntries assign the books to their new positions by slug after the class change.
+    const entries = savedDedicationEntries(sc, true);
     return {
+        ...(entries.length ? { dormantArchetypeEntries: entries } : {}),
         focusPool: sc.focusPool,
+        ...(sc.focusSpentSources ? { focusSpentSources: sc.focusSpentSources } : {}),
         focusSpells: (sc.focusSpells || []).filter(id => featFocus.has(id)),
         rituals: sc.rituals || [],
+        ...(sc.reanimatorRitual && { reanimatorRitual: true }),
         innateSpells: sc.innateSpells,
+        dormantInnateSpells: sc.dormantInnateSpells,
         itemGrantedSpells: sc.itemGrantedSpells,
     };
 }
@@ -68,41 +75,20 @@ function clearOldClassData(character: Character): Character {
     return c;
 }
 
-/** Old block -> base for a different caster class: an archetype entry survives, an archetype-only block becomes an entry. */
-function rebaseForNewClass(character: Character): Partial<SpellcastingBlock> {
-    const sc = character.spellcasting!;
-    const base = carriedOver(character);
-    if (sc.archetypeEntry) {
-        base.archetypeEntry = sc.archetypeEntry;
-    } else if (sc.archetypeCasting) {
-        const ded = getDedicationSpellcasting(character, getClassNameById(character.classId) ?? undefined);
-        if (ded) {
-            const spellSlots: SpellSlots = {};
-            for (const [rank, count] of Object.entries(ded.slots)) spellSlots[Number(rank)] = { max: count, used: 0 };
-            base.archetypeEntry = {
-                archetype: ded.archetype, archetypeSlug: ded.archetypeSlug, tradition: ded.tradition,
-                spellcastingType: ded.type, keyAbility: ded.keyAbility, proficiency: ded.proficiency,
-                spellSlots, knownSpells: sc.knownSpells || [], cantrips: ded.cantrips,
-            };
-        }
-    }
-    return base;
-}
-
-/** Caster class -> non-caster: drop the class entry; a caster dedication entry becomes the archetype-only block. */
+/** Non-caster: leave the main block empty until recalculation chooses its first active dedication. */
 function stripClassSpellcasting(character: Character): Character {
     const sc = character.spellcasting!;
     const base = carriedOver(character);
     const { spellcasting: _drop, ...rest } = clearOldClassData(character);
-    const ded = sc.archetypeEntry ? getDedicationSpellcasting(character) : null;
-    const hasKept = (base.focusSpells?.length ?? 0) > 0 || (base.innateSpells?.length ?? 0) > 0 ||
+    const hasKept = !!base.dormantArchetypeEntries || (base.focusSpells?.length ?? 0) > 0 || (base.innateSpells?.length ?? 0) > 0 ||
+        (base.dormantInnateSpells?.length ?? 0) > 0 || base.focusPool?.dormantCurrent !== undefined ||
         (base.rituals?.length ?? 0) > 0 || (base.itemGrantedSpells?.length ?? 0) > 0;
-    if (!ded && !hasKept) return rest as Character;
+    if (!hasKept) return rest as Character;
     const block = {
-        tradition: ded?.tradition ?? sc.tradition,
-        spellcastingType: ded?.type ?? sc.spellcastingType,
-        keyAbility: ded?.keyAbility ?? sc.keyAbility,
-        proficiency: ded?.proficiency ?? 'untrained',
+        tradition: sc.tradition,
+        spellcastingType: sc.spellcastingType,
+        keyAbility: sc.keyAbility,
+        proficiency: 'untrained',
         spellSlots: {},
         knownSpells: [],
         ...base,
@@ -110,11 +96,6 @@ function stripClassSpellcasting(character: Character): Character {
         // Marks the block as not built for any caster class, so a later caster class rebuilds it (tradition included)
         builtForClassId: character.classId,
     } as SpellcastingBlock;
-    if (ded) {
-        for (const [rank, count] of Object.entries(ded.slots)) block.spellSlots[Number(rank)] = { max: count, used: 0 };
-        block.archetypeCasting = `${ded.archetype} Archetype`;
-        block.knownSpells = sc.archetypeEntry?.knownSpells ?? [];
-    }
     return { ...rest, spellcasting: block } as Character;
 }
 
@@ -141,17 +122,16 @@ export function initializeSpellcastingForClass(character: Character): Character 
         return character;
     }
 
-    // Was the existing block built for another class? Only a marked block can be judged foreign for a caster class:
-    // a legacy block without builtForClassId is adopted (marker set below), never rebuilt, so user data is never dropped on load.
-    // For a non-caster, a marker-less block is judged by its shape (clearOldClassData is a no-op without a marker).
-    const foreignClassBlock = !!sc && (sc.builtForClassId
-        ? sc.builtForClassId !== classId
-        : !sc.archetypeCasting && (isCaster
-            // marker-less block with slots or spells is a legacy save: adopt. A slot-less, spell-less one that does not match
-            // the class (recalculation's empty leftover of a non-caster) holds nothing to lose and is rebuilt.
-            ? Object.keys(sc.spellSlots || {}).length === 0 && !sc.knownSpells?.length && !sc.preparedSpells &&
-                (sc.tradition !== config?.tradition || sc.spellcastingType !== config?.type)
-            : Object.keys(sc.spellSlots || {}).length > 0));
+    // A dedication can own a marker-less main block. A caster must give it a separate entry.
+    // Other legacy caster saves with spells or slots are adopted, never rebuilt on load.
+    let foreignClassBlock = !!sc?.builtForClassId && sc.builtForClassId !== classId;
+    if (sc && !sc.builtForClassId) {
+        const hasSlots = Object.keys(sc.spellSlots || {}).length > 0;
+        const empty = !hasSlots && !sc.knownSpells?.length && !sc.preparedSpells;
+        foreignClassBlock = isCaster
+            ? !!sc.archetypeCasting || (empty && (sc.tradition !== config?.tradition || sc.spellcastingType !== config?.type))
+            : !sc.archetypeCasting && hasSlots;
+    }
 
     if (!isCaster) {
         if (!sc) return character;
@@ -160,8 +140,12 @@ export function initializeSpellcastingForClass(character: Character): Character 
         }
         const keep =
             (sc.innateSpells?.length ?? 0) > 0 ||
+            (sc.dormantInnateSpells?.length ?? 0) > 0 ||
             (sc.focusSpells?.length ?? 0) > 0 ||
             (sc.knownSpells?.length ?? 0) > 0 ||
+            // A dedication can have preparations but no book or slots at the current level.
+            !!sc.preparedSlots || !!sc.lastPreparedSlots || !!sc.preparedSpells?.length ||
+            !!sc.signatureSpells?.length || !!sc.heightenedSpells?.length || Object.keys(sc.spellRanks ?? {}).length > 0 ||
             Object.keys(sc.spellSlots || {}).length > 0 ||
             (sc.rituals?.length ?? 0) > 0 ||
             // An empty main dedication can coexist with another book, preparations or spent slots.
@@ -190,7 +174,7 @@ export function initializeSpellcastingForClass(character: Character): Character 
 
     // Class changed: rebuild the class entry from scratch, keeping only what does not belong to the old class
     const sameClass = !foreignClassBlock;
-    const existingSpellcasting = (foreignClassBlock ? rebaseForNewClass(character) : sc) as Partial<SpellcastingBlock> | undefined;
+    const existingSpellcasting = foreignClassBlock ? carriedOver(character) : sc;
 
     // Calculate spell slots for current level
     // Spent slots are state, not derived data: a reload (prepareStoredCharacter) must not refill them. Only for the same class
@@ -354,7 +338,9 @@ export function updateSpellSlotsForLevel(character: Character): Character {
         },
     };
     // Re-derive class extras (wizard school slot, divine font, ...) in the same place as recalculation, never patch state
-    return carryDormantSlotUses(character.spellcasting, processClassSpellExtras(result));
+    const rebuilt = carryDormantSlotUses(character.spellcasting, processClassSpellExtras(result));
+    // Rebuilding the bloodline also clears the grants added after innate spells in recalculateCharacter.
+    return className === 'Sorcerer' ? applySorcererEvolutionSpells(applyAncestralMage(rebuilt)) : rebuilt;
 }
 
 /**
@@ -434,10 +420,11 @@ export function initializeArchetypeSpellcasting(character: Character): Character
             spellSlots: {}, // No spell slots from archetype (focus spells only)
             knownSpells: [], // No known spells (focus spells go in focusSpells)
             preparedSpells: [],
-            focusPool: { current: 1, max: 1 }, // Start with 1 focus point
+            focusPool: character.spellcasting?.focusPool ?? { current: 1, max: 1 },
             focusSpells: devotionSpells, // Devotion spells from archetype
             rituals: [],
             innateSpells: character.spellcasting?.innateSpells || [],
+            dormantInnateSpells: character.spellcasting?.dormantInnateSpells,
             heightenedSpells: character.spellcasting?.heightenedSpells || [],
             signatureSpells: character.spellcasting?.signatureSpells || [],
         },

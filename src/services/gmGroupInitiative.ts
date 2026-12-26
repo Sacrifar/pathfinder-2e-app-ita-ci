@@ -1,5 +1,6 @@
 import type { DiceRoll, GroupInitiativeGroup } from '../types/dice';
 import type { InitiativeEntry } from './gmSessionLogic';
+import { rollTimeAfterClear, type RollClock } from './gmRollTime';
 
 /**
  * Iniziativa di gruppo per TIPOLOGIA: i mostri restano combattenti separati (PF, righe, turni propri), ma tutti quelli della
@@ -132,6 +133,8 @@ export function expandGroupInitiativeRoll(roll: DiceRoll & { id: string; visibil
             isCritSuccess: die === 20,
             isCritFailure: die === 1,
             timestamp: roll.timestamp,
+            initiativeClearedAt: roll.initiativeClearedAt,
+            rollsClearedAt: roll.rollsClearedAt,
             kind: 'initiative' as const,
             initiativeSkill: group.skill,
             ...(roll.visibility ? { visibility: roll.visibility } : {}),
@@ -144,11 +147,12 @@ export function expandGroupInitiativeRoll(roll: DiceRoll & { id: string; visibil
 /** Public group roll: sets its members in the table, once and only if the initiative was not cleared since. Same array when nothing changes. */
 export function syncGroupInitiative(
     monsters: InitiativeEntry[],
-    roll: Pick<DiceRoll, 'groupResult' | 'kind' | 'total' | 'timestamp' | 'initiativeSkill'> & { id: string; visibility: 'public' | 'gm' },
+    roll: Pick<DiceRoll, 'groupResult' | 'kind' | 'total' | 'initiativeSkill'> & RollClock & { id: string; visibility: 'public' | 'gm' },
     initiativeClearedAt?: number,
+    server?: number | null,
 ): InitiativeEntry[] {
     if (!roll.groupResult || roll.kind !== 'initiative' || roll.visibility !== 'public') return monsters;
-    if (initiativeClearedAt !== undefined && roll.timestamp <= initiativeClearedAt) return monsters;
+    if (rollTimeAfterClear(roll, initiativeClearedAt, server) === undefined) return monsters;
     const members = new Set(roll.groupResult.memberIds);
     if (!monsters.some(entry => members.has(entry.id))) return monsters;
     return applyGroupInitiative(monsters, [{ memberIds: roll.groupResult.memberIds, total: roll.total, order: roll.groupResult.order, rollId: roll.id, skill: roll.initiativeSkill }]);

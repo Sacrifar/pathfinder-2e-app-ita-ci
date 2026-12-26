@@ -51,17 +51,17 @@ export interface SchoolSpellData {
     advanced: string; // Spell ID for advanced school spell (gained at level 8)
 }
 
-// Italian names (our own translation; there is no official Italian Remaster book)
+// Italian names: the Italian Remaster wiki where it has them (docs/report/nomi-lotto3.md), our own translation for the others
 const SCHOOL_NAME_IT: Record<string, string> = {
-    'School of Battle Magic': 'Scuola di Magia di Battaglia',
-    'School of Civic Wizardry': 'Scuola di Magia Civica',
+    'School of Battle Magic': 'Scuola della Magia Bellica',
+    'School of Civic Wizardry': 'Scuola della Magia Civile',
     'School of Kalistrade': 'Scuola di Kalistrade',
-    'School of Mentalism': 'Scuola di Mentalismo',
-    'School of Protean Form': 'Scuola della Forma Protea',
+    'School of Mentalism': 'Scuola del Mentalismo',
+    'School of Protean Form': 'Scuola della Forma Protean',
     'School of Rooted Wisdom': 'Scuola della Saggezza Radicata',
-    'School of Ars Grammatica': 'Scuola di Ars Grammatica',
+    'School of Ars Grammatica': "Scuola dell'Ars Grammatica",
     'School of Gates': 'Scuola dei Portali',
-    'School of the Boundary': 'Scuola del Confinamento',
+    'School of the Boundary': 'Scuola del Confine',
     'School of the Reclamation': 'Scuola della Riconquista',
     'School of Unified Magical Theory': 'Scuola della Teoria Magica Unificata',
     'School of Magical Technologies': 'Scuola delle Tecnologie Magiche',

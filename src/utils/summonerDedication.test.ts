@@ -71,7 +71,7 @@ describe('Dedizione dell\'Evocatore: la scelta dell\'eidolon', () => {
         expect(rank(dragon, 'Occultism')).toBe('trained');
     });
 
-    it('il drago senza tradizione dà solo Intimidire, senza scelte in più', () => {
+    it('il drago senza tradizione dà solo Intimidazione, senza scelte in più', () => {
         const c = hero([dedication('dragon')]);
         expect([rank(c, 'Intimidation'), rank(c, 'Arcana')]).toEqual(['trained', 'untrained']);
         // le scelte in più si calcolano sul personaggio senza il talento, come fa la scheda
@@ -85,7 +85,7 @@ describe('Dedizione dell\'Evocatore: la scelta dell\'eidolon', () => {
         expect(c.spellcasting?.knownSpells ?? []).toEqual([]);
     });
 
-    it('dà il grado di addestrato nelle abilità dell\'eidolon (il drago: Intimidire e quella della tradizione)', () => {
+    it('dà il grado di addestrato nelle abilità dell\'eidolon (il drago: Intimidazione e quella della tradizione)', () => {
         const angel = hero([dedication('angel')]);
         expect([rank(angel, 'Diplomacy'), rank(angel, 'Religion')]).toEqual(['trained', 'trained']);
         const dragon = hero([dedication('dragon', 'primal')]);

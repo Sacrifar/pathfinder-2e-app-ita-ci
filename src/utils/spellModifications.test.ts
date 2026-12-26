@@ -22,8 +22,12 @@ const featEntry = (slug: string, level = 4, over: Record<string, unknown> = {}) 
     const f = getFeats().find(x => x.id === slug)!;
     return { featId: f.rawId || f.id, level, source: 'class' as const, slotType: 'class' as const, ...over };
 };
-const build = (feats: Array<ReturnType<typeof featEntry>>, over: Partial<Character> = {}, level = 12): Character =>
-    recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Wizard')!, level, feats, ...over } as Character);
+/** Con Spell Trickster Dedication al 2° in un posto di classe (i talenti la richiedono), salvo che la prova metta la propria (concessa, o nello slot d'archetipo). */
+const build = (feats: Array<ReturnType<typeof featEntry>>, over: Partial<Character> = {}, level = 12): Character => {
+    const dedication = featEntry('spell-trickster-dedication', 2);
+    const all = feats.some(f => f.featId === dedication.featId) ? feats : [dedication, ...feats];
+    return recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Wizard')!, level, feats: all, ...over } as Character);
+};
 const spell = (name: string) => getSpells().find(s => s.name === name)!;
 const slugs = (c: Character, name: string) => getSpellModificationsFor(c, spell(name)).map(m => m.feat).sort();
 
@@ -64,9 +68,18 @@ describe('i dati: la tabella delle modifiche', () => {
     it('ogni incantesimo si risolve con lo slug di Foundry (getSpellBySlug); `floating-disk` da solo no: l\'alias su Carryall è giustificato', () => {
         for (const m of SPELL_MODIFICATIONS) expect(getSpellBySlug(m.spell), `${m.spell}: incantesimo nei dati`).toBeTruthy();
         expect(getSpellBySlug('floating-disk')).toBeUndefined();
-        expect(SPELL_SLUG_ALIASES).toEqual({ 'floating-disk': 'carryall' });
+        expect(SPELL_SLUG_ALIASES).toEqual({ 'floating-disk': 'carryall', 'black-tentacles': 'slither' });
         expect(getSpellBySlug('carryall')!.name).toBe('Carryall');
         expect(SPELL_MODIFICATIONS.find(m => m.feat === 'disk-rider')!.spell).toBe('carryall');
+    });
+    it('Toppling Tentacles resta disponibile sulla copia Legacy e si può scegliere su Slither', () => {
+        const c = build([featEntry('toppling-tentacles', 10)]);
+        const old = setSpellModification(c, spell('Black Tentacles'), 'toppling-tentacles');
+        expect(getChosenSpellModification(old, spell('Black Tentacles'))?.feat).toBe('toppling-tentacles');
+        expect(slugs(old, 'Slither')).toEqual(['toppling-tentacles']);
+        const both = setSpellModification(old, spell('Slither'), 'toppling-tentacles');
+        expect(getChosenSpellModification(both, spell('Slither'))?.addsAttackRoll).toBe(true);
+        expect(getChosenSpellModification(both, spell('Black Tentacles'))?.addsAttackRoll).toBeUndefined();
     });
     it('la chiave di un incantesimo è lo slug del nome (come `item:slug` di Foundry): stessa funzione di spellSlug.ts', () => {
         expect(spellNameSlug('Fireball')).toBe('fireball');
@@ -104,9 +117,11 @@ describe('quali modifiche ha il personaggio (invariante del builder)', () => {
         expect(slugs(build([]), 'Fireball')).toEqual([]);
     });
     it('un talento sopra il livello del personaggio non conta (resta nell\'elenco, torna salendo)', () => {
-        const c = build([featEntry('scattered-fire', 8)], {}, 6);
+        const scattered = featEntry('scattered-fire', 8);
+        const c = build([scattered], {}, 6);
         expect(slugs(c, 'Fireball')).toEqual([]);
-        expect(c.feats).toHaveLength(1);
+        // la sola voce del talento: accanto c'e' la Dedizione che richiede
+        expect(c.feats.filter(f => f.featId === scattered.featId)).toHaveLength(1);
         expect(slugs({ ...c, level: 8 }, 'Fireball')).toEqual(['scattered-fire']);
     });
     it('si riconosce per _id Foundry e per slug', () => {
@@ -226,7 +241,7 @@ describe('lo stato: Character.spellModification', () => {
             expect(getActiveSpellModification(owned, spell('Sigil'), rank) !== undefined, `Sigil a livello ${level} (rango ${rank})`).toBe(applies);
         }
     });
-    it('Disk Rider NON ha rango minimo: la durata sostenuta vale a ogni rango (solo la voce «Heightened (3rd)» è condizionata)', () => {
+    it('Disk Rider NON ha rango minimo: la durata mantenuta vale a ogni rango (solo la voce «Heightened (3rd)» è condizionata)', () => {
         const c = setSpellModification(build([featEntry('disk-rider', 6)]), spell('Carryall'), 'disk-rider');
         expect(getActiveSpellModification(c, spell('Carryall'), 1)?.feat).toBe('disk-rider');
         expect(SPELL_MODIFICATIONS.find(m => m.feat === 'disk-rider')!.minRank).toBeUndefined();

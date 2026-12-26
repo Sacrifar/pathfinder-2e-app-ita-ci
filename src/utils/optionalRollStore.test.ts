@@ -46,7 +46,7 @@ describe('optional roll modifiers: typed stacking', () => {
     });
 });
 
-describe('spunta condivisa tra più tiri dello stesso lancio (Potenza stregonesca su Guarigione)', () => {
+describe('spunta condivisa tra più tiri dello stesso lancio (Potenza stregonesca su Guarire)', () => {
     afterEach(() => clearArmedModifiers());
     const potency: OptionalRollModifier = { id: 'class:sorcerous-potency', name: 'Sorcerous Potency', bonus: 2, bonusType: 'status', selectors: ['spell-damage', 'spell-healing'], sharedAcross: ['spell-damage', 'spell-healing'], conditions: [], source: 'Sorcerous Potency' };
 

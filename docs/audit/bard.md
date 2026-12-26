@@ -1,7 +1,7 @@
-<!-- audit-summary: {"name":"bard","kind":"class","total":97,"A":55,"B":31,"C":11,"D":0,"P":0,"V":97} -->
+<!-- audit-summary: {"name":"bard","kind":"class","total":97,"A":56,"B":30,"C":11,"D":0,"P":0,"V":97} -->
 # Audit classe: bard
 
-Generato da `scripts/audit-class.mjs` (euristico: non sostituisce la lettura del testo). Voci: 97 · A 55 · B 31 · C 11 · D 0 · P 0. **Verificate a mano: 97/97**; le altre sono stime (colonna Fonte E) e possono essere sbagliate.
+Generato da `scripts/audit-class.mjs` (euristico: non sostituisce la lettura del testo). Voci: 97 · A 56 · B 30 · C 11 · D 0 · P 0. **Verificate a mano: 97/97**; le altre sono stime (colonna Fonte E) e possono essere sbagliate.
 Legenda: A = probabile (regole lette o riferimento nel codice di calcolo), B = solo testo, C = solo UI/toggle/azione, D = assente, P = parziale (una parte calcolata, una no). Fonte: V = verificata leggendo il codice (`docs/audit/overrides/<nome>.json`), E = stima automatica. Pri: H/M/L. Tipo: CF class feature, T talento, Az azione. Rif.: file in `src` che citano voce; † = file non importato da nessuno (codice morto, non conta).
 
 ## Class feature (22)
@@ -100,7 +100,7 @@ Legenda: A = probabile (regole lette o riferimento nel codice di calcolo), B = s
 | Deep Lore | 18 | P | A | V | senza regole; deepLore.applyDeepLoreEffects in characterRecalculator aggiunge un incantesimo scelto per ogni rango al repertorio (DeepLoreModal, SpellsPanel); meetsDeepLorePrerequisites confronta 'enigma' con l'id reale 'muse_enigma' ma non e' usata; rif: SpellsPanel, deepLore, featurePlanChoices | - |
 | Discordant Voice | 18 | P | B | V | regole: RollOption; +1d6 sonico ai Strike degli ALLEATI sotto Courageous Anthem: non riguarda i tiri del Bardo ne' la sua scheda (alleati e bersagli sono al tavolo); descrizione completa nel talento; nessun rif. | L |
 | Eternal Composition | 18 | P | B | V | regole: GrantItem+ItemAlteration; Quickened permanente con azione extra usabile solo per un cantrip di composizione da 1 azione: azione extra giocata al tavolo (la scheda non tiene il contatore delle azioni), descrizione completa nel talento; nessun valore sulla scheda da calcolare; rif: bardSimpleFeats† | L |
-| Impossible Polymath | 18 | P | B | V | senza regole; solo testo (libro con incantesimi di altre tradizioni); nessun rif. | L |
+| Impossible Polymath | 18 | P | A | V | `polymathTraditionFilter` ammette nel libro le tradizioni abilitate da Arcano, Natura e Religione. `polymathPreparation` concede il prestito come occulto fino al riposo e lo sospende se manca il requisito. | - |
 | Pack Performance | 18 | R | B | V | senza regole; solo testo (azione/reazione senza calcolo); rif: bardSimpleFeats† | L |
 | Fatal Aria | 20 | P | A | V | senza regole; archetypeSpellFeats: focus spell di composizione + 1 punto focus; rif: archetypeSpellFeats | - |
 | Head of the Night Parade | 20 | 3a | B | V | senza regole; solo testo (azione/reazione senza calcolo); nessun rif. | L |

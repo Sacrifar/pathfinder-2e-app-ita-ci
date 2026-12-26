@@ -5,6 +5,7 @@
 
 import { Character, Proficiency } from '@/types/character';
 import { getEffectiveFeats } from './featSlotUsage';
+import { proficiencyLevel } from './proficiencyBonus';
 
 /**
  * Check if a character has the Eclectic Skill feat
@@ -115,7 +116,7 @@ export function getEclecticSkillProficiencyBonus(
 
     // Only applies to untrained skills
     if (!skill || skill.proficiency === 'untrained') {
-        return character.level || 1;
+        return proficiencyLevel(character.level || 1, character.variantRules?.proficiencyWithoutLevel);
     }
 
     return null;
@@ -133,5 +134,5 @@ export function shouldUseLevelBonusForSkill(
     character: Character,
     skillName: string
 ): boolean {
-    return getEclecticSkillProficiencyBonus(character, skillName) !== null;
+    return !!getEclecticSkillProficiencyBonus(character, skillName);
 }

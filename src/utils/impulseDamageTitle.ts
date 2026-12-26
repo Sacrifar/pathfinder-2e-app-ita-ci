@@ -1,6 +1,6 @@
 /**
  * Titolo dei bottoni di danno degli impulsi nella finestra dadi: la stessa formula del tiro (`armImpulseDamage`), con le
- * spunte armate di quella finestra (Inno Coraggioso…) ma SENZA consumarle, e ogni termine seguito dal suo tipo di danno
+ * spunte armate di quella finestra (Inno di Coraggio…) ma SENZA consumarle, e ogni termine seguito dal suo tipo di danno
  * ("2d6+1 fuoco + 1d4 fuoco persistente"), come il titolo dei bottoni di danno delle armi.
  */
 import type { ImpulseRollData } from '../types/dice';

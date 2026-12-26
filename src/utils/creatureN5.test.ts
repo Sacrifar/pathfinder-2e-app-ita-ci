@@ -52,7 +52,7 @@ describe('N5: Colpi', () => {
         expect(strikeTableNameIt('Hot Oil')).toBe('Olio Bollente');
         expect(strikeTableNameIt('Scalding Oil')).toBe('Olio Ustionante');
         expect(strikeTableNameIt('Pinion')).toBe('Remigante');
-        expect(strikeTableNameIt('Greater Frost Rapier')).toBe('Stocco Gelido Superiore');
+        expect(strikeTableNameIt('Greater Frost Rapier')).toBe('Spada da Lato Gelida Superiore');
         expect(strikeTableNameIt('Flame Of Justice')).toBe('Fiamma della Giustizia');
         expect(strikeTableNameIt('Flame of Justice')).toBe('Fiamma della Giustizia');
         expect(strikeTableNameIt('Hunk Of Meat')).toBe(strikeTableNameIt('Hunk of Meat'));

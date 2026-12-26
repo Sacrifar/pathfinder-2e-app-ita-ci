@@ -45,6 +45,28 @@ const expectList = (items: string[]) => {
     for (const item of items) expect(item, item).not.toMatch(/^[A-Z]|\.$/);
 };
 
+describe('banco: testi del catalogo dei talenti', () => {
+    it('Composizione Eterna concede Accelerato', async () => {
+        const f = feat('Eternal Composition');
+        await act(async () => {
+            root.render(<LanguageProvider><FeatBrowser onClose={() => undefined} onSelect={() => undefined}
+                characterLevel={18} allowedFeatIds={[f.id]} preSelectedFeatId={f.id} /></LanguageProvider>);
+        });
+        expect(container.querySelector('.granted-item-name')?.textContent).toBe('Accelerato');
+    });
+
+    it('Dedizione dell’Agente di Alkenstar mostra in italiano anche il solo avviso sull’arma', async () => {
+        const character = sheet();
+        character.skills = [{ name: 'deception', ability: 'cha', proficiency: 'trained' }];
+        await act(async () => {
+            root.render(<LanguageProvider><FeatBrowser onClose={() => undefined} onSelect={() => undefined}
+                character={character} characterLevel={10} allowedFeatIds={[feat('Alkenstar Agent Dedication').id]} /></LanguageProvider>);
+        });
+        expect(container.querySelector('[data-testid="feat-prereq-unverifiable"]')?.getAttribute('title'))
+            .toContain("addestrato in almeno un'arma da fuoco");
+    });
+});
+
 describe('riga «Prerequisiti:» con più prerequisiti: voci d\'elenco', () => {
     it('catalogo dei talenti, dettaglio di Beast Gunner Dedication', async () => {
         await act(async () => {

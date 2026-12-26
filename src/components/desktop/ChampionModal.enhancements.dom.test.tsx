@@ -68,7 +68,7 @@ describe('Campione: descrizioni dei potenziamenti delle benedizioni', () => {
         expect(await blessingsText(champion(['divine-reflexes'], 14), 'it')).toContain(reflexes.descriptionIt);
     });
 
-    it('lo Scudo del Giudizio dice anche lo Speciale della reazione aggiuntiva', () => {
+    it('lo Scudo della Resa dei Conti dice anche lo Speciale della reazione aggiuntiva', () => {
         const reckoning = BLESSING_ENHANCEMENTS.find(e => e.featId === 'shield-of-reckoning')!;
         expect(reckoning.descriptionIt).toContain('reazione aggiuntiva');
         expect(reckoning.description).toContain('additional reaction');

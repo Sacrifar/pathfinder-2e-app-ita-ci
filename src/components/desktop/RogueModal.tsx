@@ -500,7 +500,7 @@ export const RogueModal: React.FC<RogueModalProps> = ({
                             <h4>{t('rogue.allRogueFeats')}</h4>
                             <p className="feats-count">
                                 {language === 'it'
-                                    ? (rogueFeats.length === 1 ? 'Hai 1 talento del Ladro' : `Hai ${rogueFeats.length} talenti del Ladro`)
+                                    ? (rogueFeats.length === 1 ? 'Hai 1 talento della Canaglia' : `Hai ${rogueFeats.length} talenti della Canaglia`)
                                     : `You have ${rogueFeats.length} Rogue ${rogueFeats.length === 1 ? 'feat' : 'feats'}`}
                             </p>
                             {rogueFeats.length > 0 ? (

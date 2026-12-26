@@ -52,8 +52,9 @@ describe('Treat Wounds', () => {
         const failure = applyTreatWounds(original, dc, 'failure', 999);
         expect(failure.hitPoints.current).toBe(20);
         expect(failure.conditions).toEqual(original.conditions);
+        // 7 damage: 5 from the temporary HP, 2 from the others
         const criticalFailure = applyTreatWounds(original, dc, 'criticalFailure', 7);
-        expect(criticalFailure.hitPoints.current).toBe(13);
+        expect(criticalFailure.hitPoints).toEqual({ current: 18, max: 100, temporary: 0 });
         expect(criticalFailure.conditions).toEqual(original.conditions);
         expect(getTreatWoundsRoll(dc, 'criticalFailure').formula).toBe('1d8');
         expect(original.hitPoints.current).toBe(20);
@@ -66,6 +67,17 @@ describe('Treat Wounds', () => {
         for (const degree of ['success', 'criticalSuccess'] as const) {
             expect(applyTreatWounds(original, 15, degree, 10).conditions).toEqual([{ id: 'frightened', value: 1 }]);
         }
+    });
+
+    // Player Core p. 410: damage is taken from temporary Hit Points first
+    it.each([[10, 40, 5], [5, 40, 0], [3, 38, 0], [0, 35, 0]])('critical failure, 5 damage at 40 HP with %i temporary: %i and %i', (temporary, current, left) => {
+        const base = patient(40);
+        const sleeping = { ...base, hitPoints: { ...base.hitPoints, temporary }, conditions: [{ id: idOf('Unconscious') }] };
+        const hurt = applyTreatWounds(sleeping, 15, 'criticalFailure', 5);
+        expect(hurt.hitPoints).toEqual({ current, max: 100, temporary: left });
+        // Damage wakes the patient even when the temporary HP absorb all of it
+        expect(slugsOf(hurt.conditions)).toEqual(['prone']);
+        expect(applyTreatWounds(sleeping, 15, 'failure', 0).hitPoints).toEqual(sleeping.hitPoints);
     });
 
     it('clamps HP to 0..max and preserves temporary HP', () => {

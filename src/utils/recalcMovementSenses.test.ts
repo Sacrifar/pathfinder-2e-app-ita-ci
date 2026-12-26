@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { createEmptyCharacter } from '../types';
 import type { Character, CharacterFeat, EquippedItem } from '../types';
 import { ancestries, classes } from '../data';
-import { getBackgrounds, getFeats, getGear, getHeritages } from '../data/pf2e-loader';
+import { getArmor, getBackgrounds, getFeats, getGear, getHeritages } from '../data/pf2e-loader';
+import { getClassFeatureByName } from '../data/classFeatures';
 import { recalculateCharacter } from './characterRecalculator';
 import { getAncestrySizeOptions, getCharacterSize, getLanguageChoices, stackModifiers } from './recalcMovementSenses';
 
@@ -22,6 +23,28 @@ const build = (extra: Partial<Character>): Character =>
     recalculateCharacter({ ...createEmptyCharacter(), classId: fighter.id, level: 1, ancestryId: ancestry('Human'), ...extra } as Character);
 
 describe('speeds (BaseSpeed / FlatModifier)', () => {
+    it('Hindering stacks with armor, stops at 5 and vanishes on removal without creating movement types', () => {
+        const armor = getArmor().find(a => a.name === 'Lamellar Breastplate')!;
+        const ch = build({ equippedArmor: armor.id, ancestryId: ancestry('Merfolk') });
+        expect(ch.speed).toEqual({ land: 5, swim: 15 });
+        expect(recalculateCharacter(ch).speed).toEqual(ch.speed);
+        expect(recalculateCharacter({ ...ch, equippedArmor: undefined }).speed).toEqual({ land: 5, swim: 25 });
+        const strong = build({ equippedArmor: armor.id, abilityBaseScores: { str: 18, con: 10, dex: 10, cha: 10, int: 10, wis: 10 } });
+        expect(strong.abilityScores.str).toBeGreaterThanOrEqual(16);
+        expect(strong.speed).toEqual({ land: 20 });
+    });
+
+    it('Hindering survives Unburdened Iron on all five armors and applies once to fixed and derived speeds', () => {
+        const armors = getArmor().filter(a => a.traits.includes('hindering'));
+        expect(armors.map(a => a.name).sort()).toEqual(['Bastion Plate', 'Bastion of the Inheritor', 'Highhelm Stronghold Plate', 'Immortal Bastion', 'Lamellar Breastplate']);
+        for (const armor of armors) {
+            const ch = build({ equippedArmor: armor.id, level: 18, classId: classes.find(c => c.name === 'Kineticist')!.id,
+                classSpecializationId: getClassFeatureByName('Earth Gate')!.id,
+                feats: [feat('Unburdened Iron'), feat('Undersea Privateer Dedication', 2), feat('Trained Swimmer', 4), feat('Skilled Climber', 5), feat('Hellbound Aspirant Dedication', 2), feat("Devil's Wings", 16), feat('Elemental Apotheosis', 18)] });
+            expect(ch.speed, armor.name).toEqual({ land: 20, swim: 10, climb: 5, fly: 20, burrow: 15 });
+            expect(ch.conditionalSpeeds?.find(s => s.type === 'climb')?.value).toBe(20);
+        }
+    });
     it('Merfolk ancestry: land 5, swim 25', () => {
         const ch = build({ ancestryId: ancestry('Merfolk') });
         expect(ch.speed).toEqual({ land: 5, swim: 25 });
@@ -53,7 +76,7 @@ describe('speeds (BaseSpeed / FlatModifier)', () => {
     });
 
     it('Trained Swimmer (swim-speed selector) gives swim 15 only from its level', () => {
-        const feats = [feat('Trained Swimmer', 4)];
+        const feats = [feat('Undersea Privateer Dedication', 2), feat('Trained Swimmer', 4)];
         expect(build({ level: 8, feats }).speed.swim).toBe(15);
         expect(build({ level: 3, feats }).speed.swim).toBeUndefined();
     });
@@ -64,12 +87,12 @@ describe('speeds (BaseSpeed / FlatModifier)', () => {
     });
 
     it("Devil's Wings: fly Speed equal to the land Speed (data typo `value0`)", () => {
-        const ch = build({ level: 16, feats: [feat("Devil's Wings", 16)] });
+        const ch = build({ level: 16, feats: [feat('Hellbound Aspirant Dedication', 2), feat("Devil's Wings", 16)] });
         expect(ch.speed.fly).toBe(ch.speed.land);
     });
 
     it("Scout's Speed is absent below level 6 and stacks with untyped Fleet", () => {
-        const feats = [feat('Fleet', 1), feat("Scout's Speed", 6)];
+        const feats = [feat('Fleet', 1), feat('Scout Dedication', 2), feat("Scout's Speed", 6)];
         expect(build({ level: 5, feats }).speed.land).toBe(30); // 25 + Fleet 5
         expect(build({ level: 6, feats }).speed.land).toBe(40); // + status 10
     });
@@ -135,7 +158,7 @@ describe('senses', () => {
     });
 
     it('Worm Sense tremorsense range follows the level formula', () => {
-        const ch = build({ level: 12, feats: [feat('Worm Sense', 4)] });
+        const ch = build({ level: 12, feats: [feat('Worm Caller Dedication', 2), feat('Worm Sense', 4)] });
         expect(ch.senseDetails?.find(s => s.type === 'tremorsense')?.range).toBe(15);
     });
 

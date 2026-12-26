@@ -6,7 +6,7 @@
  */
 import type { Character } from '../types/character';
 import type { LoadedArmor } from '../data/pf2e-loader';
-import { getArmor, getFeatById, getSpellById } from '../data/pf2e-loader';
+import { getArmor, getFeatById, getShields, getSpellById } from '../data/pf2e-loader';
 import { getInnovationSuit } from './classFeatureChoices';
 import { getActiveWeaponModifications } from './inventorWeapon';
 import { getEquippedArmorEntry } from './equippedDefense';
@@ -19,6 +19,7 @@ import { characterHasEffectiveFeatId } from './featIdMatch';
 import { applyWornArmorAlterations } from './armorAlterations';
 import { getArmorPenalties, type ArmorPenaltyOverrides, type ArmorPenaltyResult } from './armorPenalties';
 import { getArmorProficiencyRank } from './armorItemProficiency';
+import { getAbilityModifier } from './abilityModifier';
 
 const HEAVY_CONSTRUCTION_TRAITS = ['bulwark', 'entrench-melee', 'entrench-ranged'];
 
@@ -138,7 +139,7 @@ export function getEffectiveArmorPenalties(
     armor: LoadedArmor | undefined,
     overrides?: ArmorPenaltyOverrides,
 ): ArmorPenaltyResult {
-    const strMod = Math.floor(((character.abilityScores?.str ?? 10) - 10) / 2);
+    const strMod = getAbilityModifier(character.abilityScores?.str ?? 10);
     const adjusted = applyHeavyConstruction(character, applyWornArmorAlterations(character, armor));
     // The special material of the worn armor (dawnsilver / duskwood) is read from its inventory entry, so callers need not pass it
     const material = overrides?.material ?? (getEquippedArmorEntry(character)?.customization as { material?: string } | undefined)?.material;
@@ -148,8 +149,31 @@ export function getEffectiveArmorPenalties(
     // Vapor Form / Body of Air: the armor loses "all other effects and bonuses from armor" (check penalty, Speed reduction, noisy)
     // (the base values and the Strength requirement go too, so no Stealth leftover and no penalty line in the Defense panel)
     if (isArmorSuppressedByForm(character)) {
-        return { ...result, strengthRequirement: 0, strengthMet: true, checkPenalty: 0, speedPenalty: 0, baseCheckPenalty: 0, baseSpeedPenalty: 0, noisy: false };
+        return { ...result, strengthRequirement: 0, strengthMet: true, checkPenalty: 0, speedPenalty: 0, hinderingPenalty: 0, baseCheckPenalty: 0, baseSpeedPenalty: 0, noisy: false };
     }
     if (applyHeavyConstruction(character, armor) !== armor && strMod >= 3 && !overrides?.speedPenaltyOverride) return { ...result, speedPenalty: 0 };
     return result;
+}
+
+/**
+ * Speed penalty of the shield in hand (Tower Shield -5, Fortress Shield -10, custom ones), in feet, <= 0. Player Core p. 274: «A shield's Speed penalty applies whenever
+ * your character is holding the shield, whether they have raised it or not», so a broken one counts too, and no Strength threshold reduces it (only armor has one).
+ * None in a battle form: the gear is absorbed, nothing is held.
+ */
+export function getHeldShieldSpeedPenalty(character: Character): number {
+    if (!character.equippedShield || isInBattleForm(character)) return 0;
+    return Math.min(0, -Math.abs(getShields().find(s => s.id === character.equippedShield)?.speedPenalty ?? 0));
+}
+
+/**
+ * Penalties of the worn armor as the sheet counts them (skills, Speeds, print, DCs): catalog armor, overrides typed in the armor options, alterations.
+ * Single source: pass `getEffectiveArmorPenalties` an armor only to preview another one. An armor that cannot be read gives no penalty.
+ */
+export function getEquippedArmorPenalties(character: Character): ArmorPenaltyResult {
+    try {
+        const armor = character.equippedArmor ? getArmor().find(a => a.id === character.equippedArmor) : undefined;
+        return getEffectiveArmorPenalties(character, armor, getEquippedArmorEntry(character)?.customization as ArmorPenaltyOverrides | undefined);
+    } catch {
+        return getArmorPenalties(0, null);
+    }
 }

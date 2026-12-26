@@ -100,6 +100,7 @@ describe('GM monster dice and session publishing', () => {
         vi.clearAllMocks();
         firebase.setDoc.mockReset().mockResolvedValue(undefined);
         firebase.writeBatch.mockReset();
+        firebase.txUpdate.mockReset();
         firebase.state = { gmUid: 'gm', monsters: [] } as unknown as Session;
         firebase.skills = null;
         firebase.stats = null;
@@ -159,6 +160,7 @@ describe('GM monster dice and session publishing', () => {
         const written: Array<Record<string, unknown>> = [];
         beforeEach(() => {
             written.length = 0;
+            firebase.txUpdate.mockImplementation((_ref, data) => written.push(data));
             firebase.writeBatch.mockReturnValue({ update: (_ref: string, data: Record<string, unknown>) => { written.push(data); }, set: vi.fn(), commit: vi.fn(async () => {}) } as never);
             firebase.getDoc.mockImplementation(async (ref: string) => String(ref).includes('/gmState/')
                 ? { exists: () => false }
@@ -214,6 +216,7 @@ describe('GM monster dice and session publishing', () => {
         const tableOf = (data: Record<string, unknown>) => data.monsters as Array<{ id: string; conditions?: Array<{ id: string; value?: number }>; hp?: unknown }>;
         beforeEach(() => {
             written.length = 0;
+            firebase.txUpdate.mockImplementation((_ref, data) => written.push(data));
             firebase.writeBatch.mockReturnValue({ update: (_ref: string, data: Record<string, unknown>) => { written.push(data); }, set: vi.fn(), commit: vi.fn(async () => {}) } as never);
             firebase.getDoc.mockImplementation(async (ref: string) => String(ref).includes('/gmState/')
                 ? { exists: () => false }
@@ -400,6 +403,7 @@ describe('GM monster dice and session publishing', () => {
         const nextCode = () => `STATS${++n}`;
         beforeEach(() => {
             written.length = 0;
+            firebase.txUpdate.mockImplementation((_ref, data) => written.push(data));
             firebase.statsWriteError = null; firebase.statsWriteErrorOnce = false; firebase.beforeStatsCommit = null; firebase.statsRetries = 0;
             firebase.onSnapshot.mockReset();
             firebase.writeBatch.mockReturnValue({ update: (_ref: string, data: Record<string, unknown>) => { written.push(data); }, set: vi.fn(), commit: vi.fn(async () => {}) } as never);
@@ -904,7 +908,7 @@ describe('GM monster dice and session publishing', () => {
                 const code = nextCode();
                 firebase.state = { gmUid: 'gm', showMonsterHealth: true, monsters: [row('a', 'Goblin 1', { healthBand: 'unhurt' })] } as unknown as Session;
                 firebase.stats = { a: { hp: hp(12) } };
-                firebase.writeBatch.mockReturnValue({ update: vi.fn(), set: vi.fn(), commit: vi.fn(async () => { throw new Error('offline'); }) } as never);
+                firebase.txUpdate.mockImplementationOnce(() => { throw new Error('offline'); });
                 await expect(updateSessionMonsterStats(code, 'a', damage(7))).resolves.toBeUndefined();
                 expect(firebase.stats.a.hp).toEqual(hp(5));
                 warn.mockRestore();
@@ -1066,7 +1070,8 @@ describe('GM monster dice and session publishing', () => {
         it('keeps a secret throw in the GM log only: the table is untouched until the GM adds it', async () => {
             shareSessionRoll(groupRoll('gm'));
             await drained();
-            expect(firebase.setDoc).toHaveBeenCalledWith('gmSessions/1234ABCD/gmRolls/g1-g1', expect.objectContaining({ visibility: 'gm', total: 19, groupResult: expect.objectContaining({ memberIds: ['w0', 'w1'] }) }));
+            // A 3D correction writes the same id again. Keep the GM's private keptSecret decision.
+            expect(firebase.setDoc).toHaveBeenCalledWith('gmSessions/1234ABCD/gmRolls/g1-g1', expect.objectContaining({ visibility: 'gm', total: 19, groupResult: expect.objectContaining({ memberIds: ['w0', 'w1'] }) }), { merge: true });
             expect(firebase.setDoc).toHaveBeenCalledTimes(2);
             expect(firebase.txUpdate).not.toHaveBeenCalled();
             expect(firebase.state.monsters.every(m => m.total === 0)).toBe(true);
@@ -1082,5 +1087,13 @@ describe('GM monster dice and session publishing', () => {
             shareSessionRoll(groupRoll('public'));
             expect(outbox()).toEqual([]);
         });
+    });
+
+    it('omette i campi facoltativi assenti e rifiuta elenchi annidati prima della scrittura', async () => {
+        firebase.updateDoc.mockResolvedValue(undefined);
+        await changeSession('1234ABCD', { round: 3, currentTurn: undefined });
+        expect.soft(firebase.updateDoc.mock.calls[0][1]).toStrictEqual({ round: 3, updatedAt: 'server-time' });
+        await expect(changeSession('1234ABCD', { hiddenPlayers: [['io']] as never })).rejects.toThrow('nested-array');
+        expect(firebase.updateDoc).toHaveBeenCalledTimes(1);
     });
 });

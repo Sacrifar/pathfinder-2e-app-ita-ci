@@ -64,7 +64,7 @@ function cardTexts(character: Character, language: 'it' | 'en'): string[] {
 }
 
 const EXPECTED = {
-    it: ['Tratti: Pianta, Bestia, Servitore di Nethys', 'Tratti: Costrutto', 'Tratti: Fata', 'Tratti: Spirito'],
+    it: ['Tratti: Vegetale, Bestia, Servitore di Nethys', 'Tratti: Costrutto', 'Tratti: Fatato', 'Tratti: Spirito'],
     en: ['Traits: Plant, Beast, Servitore di Nethys', 'Traits: Construct', 'Traits: Fey', 'Traits: Spirit'],
 };
 
@@ -91,6 +91,18 @@ describe('tratti dei compagni personalizzati', () => {
         };
         const stats = calculateCompanionStats({ ...pet, data: { ...pet.data, specializations: ['peerless-mascot'] } }, commander)!;
         expect(stats.addedTraits).toEqual(['plant', 'beast', 'Servitore di Nethys']);
+    });
+
+    // Le schede salvate prima del lotto 3b hanno i nomi vecchi dei tratti scritti a mano
+    it('un tratto scritto in italiano si riconosce col nome di oggi e con quello di prima', () => {
+        const typed = (traits: string[]) => {
+            setCustomPets({ ...emptyCustomPets(), animalCompanions: [{ ...animal, traits }] });
+            const pet = createAnimalCompanion('Felce', animal.id, 4);
+            if (!isAnimalCompanionPet(pet)) throw new Error('not a companion');
+            return calculateCompanionStats(pet, { ...createEmptyCharacter(), level: 4 })!.addedTraits;
+        };
+        expect(typed(['Vegetale', 'Fatato', 'nefando', 'Sacrilego'])).toEqual(['plant', 'fey', 'fiend', 'unholy']);
+        expect(typed(['Pianta', 'Fata', 'immondo', 'Empio'])).toEqual(['plant', 'fey', 'fiend', 'unholy']);
     });
 
     it('un famiglio normale non ha la riga dei tratti', () => {

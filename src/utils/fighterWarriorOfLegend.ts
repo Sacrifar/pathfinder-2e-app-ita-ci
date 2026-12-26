@@ -14,6 +14,7 @@ import { getFeatsInPlay } from './featSlotUsage';
 import { WARRIOR_OF_LEGEND_GRANT } from './grantTags';
 import { featIdMatches } from './featIdMatch';
 import { viewForClass } from './classFeatureOf';
+import { effectiveLegendGroup } from './characterChoices';
 import { isAvenger } from './rogueAvenger';
 
 export const WARRIOR_OF_LEGEND_TYPES = ['bludgeoning', 'piercing', 'slashing'] as const;
@@ -27,7 +28,7 @@ export const WARRIOR_OF_LEGEND_WEAPON_GROUPS = ['spear', 'polearm'] as const;
 
 /**
  * Il tipo per il personaggio intero: il Guerriero puo' essere la prima o (Classe Doppia) la seconda classe. Solo per cio' che si
- * applica una volta al personaggio (debolezza, Duro a Morire); quello che appartiene a una classe (armature, Blocco con lo Scudo,
+ * applica una volta al personaggio (debolezza, Duro a Morire); quello che appartiene a una classe (armature, Parare con lo Scudo,
  * armi, abilita') legge `getWarriorOfLegendType` sulla vista di quella classe, o toglierebbe qualcosa anche all'altra.
  */
 export function getCharacterWarriorOfLegendType(character: Character): WarriorOfLegendType | undefined {
@@ -40,6 +41,17 @@ export function getWarriorOfLegendType(character: Pick<Character, 'classId' | 'f
     if (!t || !(WARRIOR_OF_LEGEND_TYPES as readonly string[]).includes(t)) return undefined;
     if (!character.classId || character.classId !== getClassIdByName('Fighter')) return undefined;
     return t as WarriorOfLegendType;
+}
+
+/** Gruppi effettivi dei due privilegi, anche se il Guerriero è la seconda classe.
+ * Le scelte ordinarie restano salvate finché l'archetipo le sostituisce. */
+export function getFighterWeaponGroups(character: Character) {
+    if (getCharacterWarriorOfLegendType(character)) {
+        return { fixed: true, fighterWeaponGroup: WARRIOR_OF_LEGEND_WEAPON_GROUPS, fighterWeaponLegend: WARRIOR_OF_LEGEND_WEAPON_GROUPS };
+    }
+    const mastery = character.fighterWeaponGroup;
+    const legend = effectiveLegendGroup(character);
+    return { fixed: false, fighterWeaponGroup: mastery ? [mastery] : [], fighterWeaponLegend: legend ? [legend] : [] };
 }
 
 /**
@@ -63,6 +75,10 @@ export function getWarriorOfLegendSkills(character: Character): string[] {
 
 /** Diehard (bonus feat) e debolezza maledetta; idempotente. La Dedizione e' concessa dallo step generico dei class archetype. */
 export function applyWarriorOfLegend(character: Character): Character {
+    return applyWarriorOfLegendWeakness(ensureWarriorOfLegendFeat(character));
+}
+
+export function ensureWarriorOfLegendFeat(character: Character): Character {
     const type = getCharacterWarriorOfLegendType(character);
     // feats-grezzo: rigenerazione della voce concessa (Diehard bonus): parte dalla lista completa e la restituisce completa
     let feats = character.feats || [];
@@ -77,6 +93,11 @@ export function applyWarriorOfLegend(character: Character): Character {
     } else if (!wanted && hasGrant) {
         feats = feats.filter(f => f.grantedBy !== WARRIOR_OF_LEGEND_GRANT);
     }
+    return feats === character.feats ? character : { ...character, feats };
+}
+
+export function applyWarriorOfLegendWeakness(character: Character): Character {
+    const type = getCharacterWarriorOfLegendType(character);
     const base = (character.weaknesses || []).filter(w => w.id !== WARRIOR_OF_LEGEND_WEAKNESS_ID);
     let weaknesses: Weakness[] = base;
     if (type) {
@@ -85,11 +106,8 @@ export function applyWarriorOfLegend(character: Character): Character {
             origin: 'derived', source: { kind: 'feat', name: 'Warrior of Legend', nameIt: 'Guerriero Leggendario' },
         } as Weakness];
     }
-    // feats-grezzo: confronto di identita' con la lista completa di partenza (nessuna lettura di possesso)
-    const featsSame = feats === (character.feats || []);
     const weakSame = weaknesses.length === (character.weaknesses || []).length && !type;
-    if (featsSame && weakSame) return character;
-    return { ...character, feats, weaknesses };
+    return weakSame ? character : { ...character, weaknesses };
 }
 
 /** Took damage of the cursed type: Doomed 2 unless the doomed value is already higher. */

@@ -3,7 +3,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import { settleSheetPanels, unmountSheet } from './sheetPanelTestUtils';
+import { settleSheetPanels, signedOutSheet, unmountSheet } from './sheetPanelTestUtils';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
@@ -18,6 +18,7 @@ import * as sheetPanels from './sheetPanels';
 let container: HTMLDivElement;
 let root: Root;
 
+beforeEach(signedOutSheet);
 beforeEach(() => {
     localStorage.clear();
     localStorage.setItem('pf2e-language', 'it');
@@ -43,6 +44,7 @@ const mount = async (mobile: boolean) => {
             <DesktopCharacterLayout mobile={mobile} character={fixture('DC2-guerriero-mago-L5')} onCharacterUpdate={vi.fn()} onOpenSelection={vi.fn()} />
         </DiceRollerProvider></LanguageProvider></MemoryRouter>);
     });
+    if (mobile) await settleSheetPanels();
 };
 const labels = () => [...container.querySelectorAll('.turn-controls button')].map(b => b.textContent);
 
@@ -56,6 +58,8 @@ describe('comandi di turno sulla scheda', () => {
     });
 
     it('al telefono, nella linguetta Difesa', async () => {
+        // Solo la classica ospita i comandi di turno in Difesa.
+        localStorage.setItem('pf2e-mobile-ui', 'attuale');
         // I tasti stanno nello stesso riquadro in attesa del pannello Difesa, chiesto a richiesta: dopo altri file della stessa
         // copia dei moduli quel caricamento può restare appeso. Qui il pannello non interessa: se ne mette uno vuoto
         vi.spyOn(sheetPanels as { DefensePanel: unknown }, 'DefensePanel', 'get').mockReturnValue(() => null);
@@ -67,4 +71,14 @@ describe('comandi di turno sulla scheda', () => {
         for (let i = 0; i < 500 && labels().length === 0; i++) await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
         expect(labels()).toEqual(['Inizio turno', 'Fine turno', 'Fine incontro']);
     }, 60000);
+
+    it('sul telefono senza preferenza, una volta sola in Azioni', async () => {
+        await mount(true);
+        await settleSheetPanels();
+        expect(labels()).toEqual([]);
+        const actions = [...container.querySelectorAll<HTMLButtonElement>('.phone-dock button')].find(b => b.textContent === 'Azioni')!;
+        await act(async () => { actions.click(); });
+        await settleSheetPanels();
+        expect(labels()).toEqual(['Inizio turno', 'Fine turno', 'Fine incontro']);
+    });
 });

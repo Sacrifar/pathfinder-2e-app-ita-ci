@@ -17,25 +17,21 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 
 | Lotto | Riserva | PR | Revisione | CI | Unita |
 |---|---|---|---|---|---|
-| Unite dopo il deploy: #786-#799 (#789: regole Firestore prima del deploy, ok utente) | varie | — | ok | verde | sì |
-| Ripasso 794+795 | Codex A | #801 | ok (verifica 6; D1 ai seguiti) | verde | sì |
-| Ripasso 796 | Codex C | #800 | ok (verifica 5) | verde | sì |
-| L6 sessione | Codex C | #802 | ok (verifica finale 3/3; eccezioni da 40 a 16) | verde | sì |
-| Bug del banco 2 | Codex D | #804 | ok (verifica 2) | verde | sì |
-| Bug del banco 3 (Secret Speech, Pet, Quah Bond) | Codex D | #805 | ok (verifica 3: 10/10; fuori ambito nei seguiti) | verde | sì |
-| L7 numeri | Codex A | #806 | ok (2 correttivi + ritocco; giro intero 55 verde; residui nei seguiti; 5 difetti app per causa → bug-banco-4) | verde | sì |
-| L8 scelte e proprietà | Codex B | #807 | ok (correttivo 2 per causa, 64→17; ritocco; giro intero verde; residui nei seguiti) | verde | sì |
-| L9 scheda | Codex C | #808 | ok (eccezioni 53; R6, R12 nei seguiti); 23 PG mancanti verdi. **Buco:** «apre e richiude» mai verde sui PG 0-31 (crash l9b prima dell'expect, ritocco2 dopo): lo copre il giro intero di bug-banco-4 | verde | sì |
-| Avanzamento del giro intero (% leggibile, richiesta utente) | Codex C | #809 | ok (2 correttivi; verifica2 APPROVED, impronta valida) | verde | sì |
-| Idee da Council negli script delle code (ok utente 2026-12-16) | coordinatore | — | fatte: codex-revisione.sh + esito.cjs (JSON validato, impronta, registro con ID stabili, revisioni senza app/plugin/hook/MCP, esiti fuori dallo SP), catena 3 su coda-c; prima prova reale ok sulla #809 | — | sì |
-| Bug del banco 4 (21 cause di app da L7-L9) | Codex C | #810 | ok (15 correttivi; verifica10 Codex e 11 Claude a 0; impronta valida); giro intero 57 PG verde su 85e0ba015 (copre il buco di L9); rifiuti nei seguiti | verde | sì |
+| Test 4a: editor personalizzati | `local_3037567c` | `claude/test-zone-4a` | rinforzo | — | no |
+| Difetti dei contenuti personalizzati | Codex | `claude/codex-z4a` | 2 rilievi | sì | no |
+
+Unite dopo l'ultimo deploy, #786-#824: righe in [coda-chiusa-e-online.md](handoff/diario/coda-chiusa-e-online.md) e nel Diario. **#789: pubblicare le regole Firestore prima del deploy** (ok utente).
 
 ## Coda
 <!-- Ordine fisso (utente 2026-12-15, «fare ordine»): si passa al punto dopo solo a punto chiuso. -->
 Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'ambito e le regressioni nostre sulle varianti (correzione minima). Il resto va in [seguiti-in-attesa.md](report/seguiti-in-attesa.md). Se un giro apre ancora casi nuovi, ci si ferma e si analizza.
 1. Nightly verde dal 18/12 (#813): controllare la prima notturna programmata.
-2. L12 ([progetto-banco.md](certificazione/progetto-banco.md) §4); atteso-2.
-3. Giro completo, QA, deploy.
+2. Contratti C1-C4 uniti ([contratti.md](certificazione/contratti.md)). Codex corregge i difetti dell'app trovati dai contratti, il resto lo fa Opus (utente 2026-12-23).
+   - Gruppo 4 unito; i difetti preesistenti trovati per strada vanno in seguiti-in-attesa.md. Da verificare: scudo implemento rotto del Taumaturgo (`revisione-703`).
+   - Ora: test per le zone che nessuno prova (ok utente 24/12; copertura-test.md §2).
+   - Banco: misura su PG nuovi, Chierico e Guerriero.
+   - Nomi: far riconoscere alla ricerca i nomi vecchi; «+1 poderosa» → «poderosa +1» come la wiki.
+3. Giro completo, QA (nomi lunghi a 1440 e 375), deploy.
 4. Dopo il pilota: [piano-oltre-pilota.md](certificazione/piano-oltre-pilota.md) (metodo deciso dall'utente il 2026-12-16: meccanismi e incastri, non voci), seguiti in attesa; dal 2026-12-20 i tre piani contro i bug.
 5. Dal 2026-12-20 torna disponibile Gemini: oltre ai tre piani, fa da terzo revisore a contesto pulito (diff contro brief, mai chi ha scritto o verificato) sulle PR grosse, con gli script delle code.
 
@@ -55,15 +51,22 @@ Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'a
 
 ## Diario
 <!-- Una riga per evento, la più recente in alto, formato «AAAA-MM-GG hh:mm — testo» (max 300 caratteri). Oltre le 15 righe le più vecchie vanno in handoff/diario/<fase>.md. -->
-- 2026-12-19 00:10 — #815 unita (L11): job del browser a 10 parti nel giro, regola delle fughe, documenti. 3 correttivi (il 3° sul copione: attesa dei pulsanti degli aumenti alla riapertura), Codex verifica3 e Claude a 0; CI verde, giro banco 9 strati 57/57 verde.
-- 2026-12-18 17:10 — #814 unita (L10): strato salvataggio, copione e confronto col browser. 4 correttivi, Codex verifica3 e Claude a 0; CI verde, giro banco 8 strati 57/57 verde.
-- 2026-12-18 12:15 — #813 unita: nightly verde (2 run, seme del rosso e casuale). Hook B6 su Linux; timeout `fetch` = import dinamici pendenti a fine file (attesa in testSetup e prima di smontare). 3 correttivi, Codex e Claude a 0.
-- 2026-12-18 09:35 — #812 unita: CI normale e nightly a lavori paralleli con lavoro finale di controllo. Stessa punta: 2093 file e 34.707 test superati (43 saltati) in entrambe; CI da ~26 a ~7 minuti. 2 correttivi, Codex verifica2 e Claude a 0.
-- 2026-12-18 08:00 — #811 unita: giro intero del banco a matrice in CI (20 pacchetti, ~35 min). Equivalenza col PC, ripetibilità e difetto reintrodotto (rosso su rogue-07/08/33 come sul PC) superate; 3 correttivi + ritocco, Codex verifica4 e Claude a 0. Il giro intero non va più sul PC.
-- 2026-12-18 05:40 — #810 unita: 21 cause di app da L7-L9, eccezioni 53→10, 15 correttivi (R35 sbagliava il banco: PC p. 29, ordine libero). Giro intero 57 PG verde, CI verde. Rifiuti R27, R23, N1 e note nei seguiti. Il clear delle 00:33 aveva ucciso catene e giro: ora lanciati staccati.
-- 2026-12-17 08:10 — #809 unita: avanzamento del giro intero con `CERT_PROGRESSO` e `node scripts/progresso-banco.mjs`, 7 strati. È la prima PR con le revisioni nuove (JSON, impronta, registro). Trovate e tolte due catene doppie su coda-c: tutte le code ora sono sulla catena 3, con il lucchetto.
-- 2026-12-17 06:20 — #808 (L9 scheda) unita: il giro mirato sui 23 PG mancanti (CERT_PARTI=55, parti 32-54) è verde, la CI pubblica è verde, i test mirati sono 417/417. Eccezioni 53. Nuova regola dell'utente: ogni giro lungo parte con una guardia (LEZIONI-AGENTI).
-- 2026-12-14 — Deploy becd2811d (solo hosting): #744-#785, fix dei QA n264-n265 e degli audit. Giro completo, audit intero 66/66, CI integrata, LL 304, flussi 16 verdi; QA pre-deploy 7/8 (1 KO basso arrivato dopo il deploy, lotto css-1). Gemini senza quota: seconda revisione Codex.
+- 2026-12-26 19:08 — Uniti (c57793ace) zaino, contenitori, lotti e prezzi (Codex) e test 4b: zero rilievi, CI e banco verdi ([zaino](report/difetti-z4b-codex.md), [test](report/test-zone-4b.md)). Emulatore in CI.
+- 2026-12-26 12:18 — Uniti (d4b44ceec) strumenti del GM e gesti della scheda (Codex) e test 3a, 3b: tutto verde ([GM](report/difetti-z3-gm-codex.md), [scheda](report/difetti-z3-scheda5-codex.md)).
+- 2026-12-26 10:35 — Uniti (5bf341e57) incantesimi dei talenti e scudi, riposo, durate (Codex): zero rilievi, CI e banco verdi ([talenti](report/seguiti-g4-incantesimi-codex.md), [scudi](report/seguiti-g4-scheda-codex.md)).
+- 2026-12-26 04:35 — Uniti (4670a35bc) tavolo del GM (Codex, 12 giri: iniziativa, «Svuota», Tesoro) e test 2a: zero rilievi, CI e banco verdi ([tavolo](report/difetti-z2a-tavolo-codex.md), [test](report/test-zone-2a.md)).
+- 2026-12-26 03:00 — Uniti (61c479115) Bardo, cambio di classe, Guardiano, PF, cloud, stampa (Codex) e test 2b: tutto verde ([Bardo](report/difetti-z2-bardo-codex.md), [cloud](report/difetti-z2-cloud-codex.md), [stampa](report/difetti-z2-stampa-codex.md)).
+- 2026-12-25 16:48 — Vendita divisa corretta (Codex) e primo gruppo di test (doni, vendita, rune) uniti (bbe985699): zero rilievi, CI e banco verdi ([vendita](report/vendita-divisa-codex.md), [test](report/test-zone-1.md)).
+- 2026-12-25 12:10 — Gruppo 4, secondo lotto, unito: copie, archetipi, risorse, numeri; zero rilievi, banco 57 PG su 57 ([4d](report/difetti-4d-codex.md), [4e](report/difetti-4e-codex.md), [4f](report/difetti-4f-codex.md), [4g](report/difetti-4g1-codex.md)).
+- 2026-12-24 16:50 — Difetti dell'app, gruppo 4, primo lotto (Codex) unito (b8d53ccb4): zero rilievi al nono controllo, CI e banco verdi ([difetti-4c-codex.md](report/difetti-4c-codex.md)). Cinetisti vecchi: grado degli innati corretto.
+- 2026-12-24 04:50 — Maschera dell'oracolo unita (dfbda4b08): misure giudicate sugli oggetti dal 52,7% al 61,7%, PG a zero da 8 a 0; CI e banco verdi ([maschera-oracolo.md](report/maschera-oracolo.md)).
+- 2026-12-24 02:58 — Copertura dei test misurata e unita (e3efb3484): righe 90,0%, rami 83,0%, 20 zone meno provate; zero rilievi aperti, CI verde ([copertura-test.md](report/copertura-test.md)).
+- 2026-12-24 01:28 — Banco più veloce unito (c3daaa88d): 27 minuti invece di 47, stesse prove, CI e banco verdi ([banco-veloce.md](report/banco-veloce.md)).
+- 2026-12-23 21:55 — Formule uniche e variante «Competenza senza livello» unite (b2d267c30): zero rilievi, CI e banco verdi ([formule-uniche.md](report/formule-uniche.md), [difetti-4a-codex.md](report/difetti-4a-codex.md)).
+- 2026-12-23 18:40 — fast-check nei test unito: sequenze casuali su concessioni e risorse, ritrova i sei difetti noti; CI verde ([fast-check.md](report/fast-check.md)).
+- 2026-12-23 17:35 — Difetti dell'app, gruppo 3 (Codex) unito (4bf6762fc): zero rilievi dopo tre correttivi, CI e banco verdi ([difetti-3-codex.md](report/difetti-3-codex.md)).
+- 2026-12-23 17:05 — Nomi lotto 5 (oggetti) unito (fdbd6395e): 700 nomi e circa 2.700 testi, rilievi chiusi, CI e banco verdi ([nomi-lotto5.md](report/nomi-lotto5.md)). Le schede salvate ritrovano gli oggetti dal nome vecchio.
+
 ## Archivio
 Regole per tenere il file snello (anche in [COORDINATORE.md](COORDINATORE.md) §8):
 - Solo le sezioni sopra, in quest'ordine. Righe di testo al massimo 300 caratteri; file al massimo 10 KB.

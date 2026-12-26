@@ -120,7 +120,7 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({
         </button>
     );
     const isReanimatorGrant = (spellId: string) => isReanimatorArchetypeSignature(character, archetypeEntry, spellId);
-    const { ranks, cantrips, spellsAtRank, dirge } = getArchetypeEntryView(archetypeEntry, getSpellById, isReanimatorGrant, character);
+    const { ranks, cantrips, spellsAtRank, dirge, preparation, forms, bardSignature } = getArchetypeEntryView(archetypeEntry, getSpellById, isReanimatorGrant, character);
     return (
         <div className="archetype-spellcasting-section">
             <h4>{archetypeEntry.readOnly ? t('spells.apparitionSpellcasting') : archetypeSpellcastingHeading(archetypeEntry.archetype, language, t('spells.archetypeSpellcasting') || 'Archetype Spellcasting', localizeArchetypeEntryName)}</h4>
@@ -185,11 +185,12 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({
                                 <div key={sp.id} className="spell-row">
                                     <span className="spell-row-name">
                                         {getName(sp)}{renderTraditionWarning(sp, archetypeEntry)}
+                                        {bardSignature(sp.id) && <span className="signature-icon" title={t('ui.signatureSpell')}><Icon name="star" label={t('ui.signatureSpell')} /></span>}
                                         {isReanimatorGrant(sp.id) && <span className="signature-icon" title={t('reanimator.signature')}> <Icon name="star" label={t('reanimator.signature')} /></span>}
                                     </span>
                                     {diceButton(sp, rank)}
                                     {actionSelect(sp)}
-                                    {!archetypeEntry.readOnly && !isReanimatorGrant(sp.id) && ranks.some(r => r > sp.rank) && (
+                                    {!archetypeEntry.readOnly && !forms.includes(sp.id) && preparation?.id !== sp.id && !isReanimatorGrant(sp.id) && ranks.some(r => r > sp.rank) && (
                                         <select
                                             className="spell-rank-select"
                                             value={rank}
@@ -200,7 +201,7 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({
                                             {!ranks.includes(rank) && <option value={rank}>{rank}</option>}
                                         </select>
                                     )}
-                                    {!archetypeEntry.readOnly && <button className="spell-remove-btn" onClick={() => handleRemoveSpell(archetypeEntry, sp.id)} aria-label={t('actions.removeSpell') || 'Remove Spell'}><Icon name="close" /></button>}
+                                    {!archetypeEntry.readOnly && !forms.includes(sp.id) && !(preparation?.id === sp.id && !preparation.isInRepertoire) && <button className="spell-remove-btn" onClick={() => handleRemoveSpell(archetypeEntry, sp.id)} aria-label={t('actions.removeSpell') || 'Remove Spell'}><Icon name="close" /></button>}
                                     {/* Spell Trickster: a full-width line under the row, at the rank this entry casts the spell at */}
                                     <SpellModificationSelect character={character} spell={sp} rank={rank} onCharacterUpdate={onCharacterUpdate} />
                                 </div>

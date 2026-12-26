@@ -5,12 +5,13 @@
  * Rage-state toggles that are plain bonuses live in featSupplementRules.ts (Desperate Wrath, Come and Get Me...).
  */
 import type { Character } from '../types/character';
+import { addBuffToCharacter } from './customBuff';
 import { getFeatById, getConditions } from '../data/pf2e-loader';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { getRageInstinct, isRaging, stopRaging } from './barbarianRage';
 import { formTempHpReplaced } from './rageTempHp';
 import { getAbilityModifier } from './pf2e-math';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /** The Barbarian class, first or (Dual Class) second */
 export function isBarbarian(character: Character): boolean {
@@ -19,7 +20,7 @@ export function isBarbarian(character: Character): boolean {
 
 /** The character has the feat (slug or Foundry id) at its level. */
 export function hasBarbarianFeat(character: Pick<Character, 'feats' | 'level' | 'variantRules'>, slug: string): boolean {
-    return getActiveFeats(character).some(f => f.level <= character.level && (f.featId === slug || getFeatById(f.featId)?.id === slug));
+    return getEffectiveFeats(character).some(f => f.level <= character.level && (f.featId === slug || getFeatById(f.featId)?.id === slug));
 }
 
 /** Brutality (Barbarian 5): while raging, critical specialization for melee weapons and unarmed attacks. */
@@ -74,14 +75,10 @@ export function applyFuriousFinish(character: Character): Character {
     const ended = stopRaging(character);
     const fatigued = getConditions().find(c => c.name.toLowerCase() === 'fatigued');
     const conditions = ended.conditions || [];
-    return {
+    return addBuffToCharacter({
         ...ended,
-        buffs: [
-            ...(ended.buffs || []).filter(b => b.id !== FURIOUS_FINISH_BUFF_ID),
-            { id: FURIOUS_FINISH_BUFF_ID, name: 'Furious Finish', bonus, type: 'circumstance', selector: 'damage', duration: 1, expiry: 'turn-end', source: 'Furious Finish' },
-        ],
         conditions: fatigued && !conditions.some(c => c.id === fatigued.id) ? [...conditions, { id: fatigued.id }] : conditions,
-    };
+    }, { id: FURIOUS_FINISH_BUFF_ID, name: 'Furious Finish', bonus, type: 'circumstance', selector: 'damage', duration: 1, expiry: 'turn-end', source: 'Furious Finish' });
 }
 
 /** Bloodrager (Blood Rage): physical attacks while raging deal persistent bleed equal to half the Rage damage (1/2/4). */

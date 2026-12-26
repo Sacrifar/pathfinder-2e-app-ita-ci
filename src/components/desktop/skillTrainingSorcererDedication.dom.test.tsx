@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * Dedizione dello Stregone su abilità già scelte al 1° livello: la sostituzione sta sotto il talento, e le scelte del 1° restano scelte.
- * Guerriero con Intimidire e Occultismo (le due della stirpe Aberrante) che al 2° prende la Dedizione.
+ * Guerriero con Intimidazione e Occultismo (le due della stirpe Aberrante) che al 2° prende la Dedizione.
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { act } from 'react';

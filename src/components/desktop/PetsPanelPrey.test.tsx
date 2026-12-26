@@ -86,7 +86,7 @@ describe('carta del Pet: benefici contro la preda cacciata', () => {
         expect(panel(rangerWithPet('outwit', 18))).not.toContain('+4 if the companion is master');
     });
 
-    it('Vantaggio Multiplo attivo: niente Masterful Companion sulla carta', () => {
+    it('Molteplici Vantaggi attivo: niente Masterful Companion sulla carta', () => {
         const feats: Array<[string, number]> = [['animal-companion-ranger', 1], ['masterful-companion', 18], ['manifold-edge', 18]];
         const c = { ...rangerWithPet('flurry', 18, feats), rangerManifoldEdge: 'precision' as const };
         const plain = panel(recalculateCharacter(c));

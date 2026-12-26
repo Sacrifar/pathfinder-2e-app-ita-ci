@@ -19,14 +19,14 @@ const boxes = (c: Character) => getFeaturePlanChoices(c, labels).filter(s => s.i
 const pick = (c: Character, id: string, value: string) => boxes(c).find(b => b.id === id)!.select(c, value);
 const planes = ['Air', 'Earth', 'Fire', 'Metal', 'Water', 'Wood'].map(p => `Plane of ${p} Lore`);
 
-describe('BE-04: il testo fa scegliere tra più Conoscenze', () => {
+describe('BE-04: il testo fa scegliere tra più Sapienze', () => {
     const closed: Array<[string, string[]]> = [
         ['Elementally Infused', planes],
         ['Hammered by Fate', ['Daemon Lore', 'Demon Lore', 'Devil Lore']],
         ['Keys to Destiny', ['Art', 'Engineering', 'Farming', 'Herbalism', 'Labor', 'Mercantile', 'Scribing', 'Theater', 'Warfare'].map(l => `${l} Lore`)],
         ['Savior of Air', ['Elemental Lords Lore', ...planes]],
     ];
-    it.each(closed)('%s: casella con la lista del testo; senza scelta nessuna Conoscenza', (name, options) => {
+    it.each(closed)('%s: casella con la lista del testo; senza scelta nessuna Sapienza', (name, options) => {
         const c = sheet(name);
         expect(lores(c)).toEqual([]);
         const [box, ...others] = boxes(c);
@@ -48,9 +48,9 @@ describe('BE-04: il testo fa scegliere tra più Conoscenze', () => {
 
     it('Savior of Air, Hammered by Fate: etichette italiane', () => {
         const savior = boxes(sheet('Savior of Air'))[0].options.map(o => o.label);
-        expect(savior).toContain('Conoscenza (Signori Elementali)');
-        expect(savior).toContain("Conoscenza (Piano dell'Aria)");
-        expect(boxes(sheet('Hammered by Fate'))[0].options.map(o => o.label)).toContain('Conoscenza (Daemon)');
+        expect(savior).toContain('Sapienza (Signori Elementali)');
+        expect(savior).toContain("Sapienza (Piano dell'Aria)");
+        expect(boxes(sheet('Hammered by Fate'))[0].options.map(o => o.label)).toContain('Sapienza (Daemon)');
     });
 
     it('Night Watch: Legal Lore o la città natale (testo libero, Legal Lore proposta per prima)', () => {
@@ -69,7 +69,7 @@ describe('BE-04: il testo fa scegliere tra più Conoscenze', () => {
         expect(boxes(c).map(b => b.id)).toEqual(['background-lore', 'background-lore-2', 'background-lore-3', 'background-lore-4']);
         // Il menu segue il nome italiano: conta che ci siano tutti
         expect(boxes(c)[0].options.map(o => o.value).sort()).toEqual([...planes].sort());
-        const byName = ['del Fuoco', 'del Legno', 'del Metallo', "dell'Acqua", "dell'Aria", 'della Terra'].map(p => `Conoscenza (Piano ${p})`);
+        const byName = ['del Fuoco', 'del Legno', 'del Metallo', "dell'Acqua", "dell'Aria", 'della Terra'].map(p => `Sapienza (Piano ${p})`);
         expect(boxes(c)[0].options.map(o => o.label)).toEqual(byName);
         c = pick(c, 'background-lore', planes[0]);
         expect(boxes(c)[1].options.map(o => o.label)).toEqual(byName.filter(l => !l.includes('Aria')));
@@ -88,13 +88,13 @@ describe('BE-04: il testo fa scegliere tra più Conoscenze', () => {
     });
 });
 
-describe('BE-05: «X Lore o una Conoscenza a tua scelta»', () => {
+describe('BE-05: «X Lore o una Sapienza a tua scelta»', () => {
     const fallback: Array<[string, string]> = [
         ['Academic Scion', 'Academia Lore'], ['Convocation Scout', 'Politics Lore'], ['Ghostwriter', 'Scribing Lore'],
         ['Party Scholar', 'Alcohol Lore'], ['Respected Mentor', 'Academia Lore'], ['School Medic', 'Academia Lore'],
         ['Star Athlete', 'Games Lore'], ['Waste Walker', 'Mana Wastes Lore'], ['Working Student', 'Labor Lore'],
     ];
-    it.each(fallback)('%s: senza scelta resta %s; la casella accetta un’altra Conoscenza', (name, lore) => {
+    it.each(fallback)('%s: senza scelta resta %s; la casella accetta un’altra Sapienza', (name, lore) => {
         const c = sheet(name);
         expect(lores(c)).toEqual([lore.toLowerCase()]);
         const [box] = boxes(c);
@@ -104,7 +104,7 @@ describe('BE-05: «X Lore o una Conoscenza a tua scelta»', () => {
         expect(lores(pick(c, 'background-lore', 'Taldor Lore'))).toEqual(['taldor lore']);
     });
 
-    it('Sandswept Survivor: Conoscenza libera di un tipo di non morto', () => {
+    it('Sandswept Survivor: Sapienza libera di un tipo di non morto', () => {
         const c = sheet('Sandswept Survivor');
         expect(lores(c)).toEqual([]);
         expect(boxes(c)[0].text).toBe(true);
@@ -118,7 +118,7 @@ describe('BE-05: «X Lore o una Conoscenza a tua scelta»', () => {
     });
 
     // the background picker passes only the id: the Lore of the background left behind does not follow into a free-text box
-    it.each([['Working Student', ['labor lore']], ['Night Watch', []], ['Sandswept Survivor', []]])('cambiando background in %s la Conoscenza scritta prima non resta', (name, expected) => {
+    it.each([['Working Student', ['labor lore']], ['Night Watch', []], ['Sandswept Survivor', []]])('cambiando background in %s la Sapienza scritta prima non resta', (name, expected) => {
         const scout = sheet('Scout', { backgroundLoreChoice: 'Forest Lore' });
         expect(lores(scout)).toEqual(['forest lore']);
         const next = recalculateCharacter(applyBackgroundSelection(scout, background(name), undefined, undefined)!);
@@ -135,7 +135,7 @@ describe('BE-05: «X Lore o una Conoscenza a tua scelta»', () => {
         }
     });
 
-    it('un background con una sola Conoscenza fissa ignora ancora una scelta estranea', () => {
+    it('un background con una sola Sapienza fissa ignora ancora una scelta estranea', () => {
         expect(lores(sheet('Herbalist', { backgroundLoreChoice: 'Sailing Lore' }))).toEqual(['herbalism lore']);
     });
 });

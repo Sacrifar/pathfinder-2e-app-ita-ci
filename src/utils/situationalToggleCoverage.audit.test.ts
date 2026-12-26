@@ -2,7 +2,7 @@
  * Audit: ogni talento PG con una RollOption `toggleable` deve avere un posto nel pannello situazionale.
  *
  * Per ogni talento di getFeats() con una regola `RollOption` `toggleable` (booleana: `toggleable: true`) il test costruisce un
- * personaggio di livello 20 con quel solo talento (la classe e l'ascendenza si deducono dai tratti del talento, altrimenti Guerriero)
+ * personaggio di livello 20 con quel solo talento, piu' la Dedizione che un talento d'archetipo richiede (la classe e l'ascendenza si deducono dai tratti del talento, altrimenti Guerriero)
  * e controlla che la sua opzione compaia nel pannello (SituationalEffectsPanel):
  *   - come GRUPPO di `collectSituationalEffects` (`group.toggle === option`: la spunta che accende gli effetti), oppure
  *   - come SCELTA giornaliera/del momento (`listFeatDailyPicks`: opzioni con `suboptions`).
@@ -29,6 +29,7 @@ import { createEmptyCharacter, type Character } from '../types/character';
 import { ancestries, classes } from '../data';
 import { getFeats } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
+import { getRequiredDedications } from './dedicationRequirements';
 import { collectSituationalEffects, listOptionalRollModifiers, type SituationalEffects } from './situationalEffects';
 import { listFeatDailyPicks } from './featDailyPicks';
 import { classifyAtom, positivePredicateAtoms, setSituationToggle } from './situationalToggles';
@@ -97,9 +98,12 @@ function characterWithFeat(feat: ReturnType<typeof getFeats>[number], states: st
     // Talenti con un ikon da scegliere: senza ikon le righe sotto l'interruttore non ci sono (featRuleAwaitsPick), quindi se ne sceglie uno di prova
     const boxes = ((feat.rules ?? []) as Array<{ key?: string; choices?: unknown }>).filter(r => r?.key === 'ChoiceSet');
     const ikonPicks = boxes.some(r => r.choices === 'flags.system.exemplar.ikons') ? boxes.map(r => (r.choices === 'flags.system.exemplar.ikons' ? 'test-ikon' : '')) : undefined;
+    // Un talento d'archetipo senza la Dedizione che richiede non ha effetto: la sua Dedizione sta nella scheda, al suo livello
+    const required = traits.includes('archetype') && !feat.name.endsWith(' Dedication') ? getRequiredDedications(feat)[0] : undefined;
+    const dedication = required ? getFeats().find(f => f.name === required) : undefined;
     const base = recalculateCharacter({
         ...createEmptyCharacter(), classId: cls.id, level: 20, ancestryId: ancestry?.id,
-        feats: [{ featId: feat.rawId || feat.id, level, source: 'class', ...(ikonPicks ? { choices: ikonPicks } : {}) }],
+        feats: [...(dedication ? [{ featId: dedication.rawId || dedication.id, level: dedication.level, source: 'class' }] : []), { featId: feat.rawId || feat.id, level, source: 'class', ...(ikonPicks ? { choices: ikonPicks } : {}) }],
         // Mutaforma: le forme esistono solo col tipo scelto nel suo slot (senza tipo il pannello non offre niente, vedi WerecreatureNoType.test.tsx)
         ...(feat.id === 'werecreature-dedication' ? { werecreatureArchetype: { selectedType: 'werewolf', currentForm: 'humanoid' } } : {}),
     } as unknown as Character);
@@ -176,7 +180,7 @@ const KNOWN_MISSING: Record<string, string> = {
     'choking-smoke|spell-trickster': 'eccezione: gestito altrove (src/utils/spellModifications.ts, src/components/desktop/SpellModificationSelect.tsx): selettore «Normale / Modifica» dell\'incantesimo; i dadi della DamageAlteration sono applicati da resolveSpellDamage (rango 6+, lotto 3a)',
     'cleansing-spell|spellshape': 'eccezione: gestito altrove (src/utils/spellshapeBar.ts, src/components/desktop/SpellsPanel.tsx): barra «Plasmaggio»',
     'compliant-gold|compliant-gold-extra-reach': 'eccezione: gestito altrove (src/utils/exemplarSpark.ts)',
-    'conceal-spell|spellshape': 'eccezione: gestito altrove (src/utils/spellshapeBar.ts, src/components/desktop/SpellsPanel.tsx): barra «Plasmaggio»; il tratto celato aggiunto è nel titolo e nel dettaglio (spellshapeEffects.ts, lotto 4)',
+    'conceal-spell|spellshape': 'eccezione: gestito altrove (src/utils/spellshapeBar.ts, src/components/desktop/SpellsPanel.tsx): barra «Plasmaggio»; il tratto inavvertibile aggiunto è nel titolo e nel dettaglio (spellshapeEffects.ts, lotto 4)',
     'conduit-of-void-and-vitality|conduit-of-void-and-vitality': 'eccezione: gestito altrove (src/utils/oracleSimpleFeats.ts)',
     'confounding-image|spell-trickster': 'eccezione: gestito altrove (src/utils/spellModifications.ts, src/components/desktop/SpellModificationSelect.tsx): selettore «Normale / Modifica» dell\'incantesimo',
     'contagious-spell|spellshape': 'eccezione: gestito altrove (src/utils/spellshapeBar.ts, src/components/desktop/SpellsPanel.tsx): barra «Plasmaggio»',
@@ -192,6 +196,7 @@ const KNOWN_MISSING: Record<string, string> = {
     'current-spell|spellshape': 'eccezione: gestito altrove (src/utils/druidGaps.ts, src/utils/druidSimpleFeats.ts)',
     'cutthroat-grapple|cutthroat-grapple': 'eccezione: gestito altrove (src/utils/strikeActionTicks.ts): promemoria sul Colpo in mischia (sanguinamento persistente, -4 alla fuga)',
     'darklands-light|darklands-light': 'eccezione: non riguarda la scheda del PG (solo luce del token)',
+    'advantageous-assault|advantageous-assault': 'eccezione: gestito altrove (src/utils/fighterStrikeModifiers.ts): spunta del Colpo coi dadi e le mani di quell\'arma; la riga del pannello era un doppione (difetti 4g1b)',
     'dual-handed-assault|dual-handed-assault': 'eccezione: gestito altrove (src/utils/fighterStrikeModifiers.ts): UNA spunta del Colpo (dado + bonus) consumata dal tiro del danno; niente interruttore generale (lotto F1)',
     'dazing-blow|dazing-blow':'eccezione: gestito altrove (src/utils/fighterSimpleFeats.ts, src/utils/fighterStrikeModifiers.ts)',
     'deadly-aim|deadly-aim': 'eccezione: gestito altrove (src/utils/strikeOutcomeTicks.ts, ownStrikeTickFeats.ts): spunta «Mira Mortale» sulle card delle armi a distanza (−2 al tiro per colpire, +4/+6/+8 al danno, spesa dopo il Colpo); nessun interruttore nel pannello',
@@ -207,9 +212,9 @@ const KNOWN_MISSING: Record<string, string> = {
     'dismantle-spell|spell-shift': 'eccezione: testo: variante di un\'azione concessa (Shift Spell), non un plasmaggio né una modifica di un incantesimo; la descrizione sta sul talento',
     'distracting-explosion|unstable-state': 'eccezione: gestito altrove (src/utils/inventorSimpleFeats.ts)',
     'diverse-mystery|used-diverse-mystery': 'eccezione: gestito altrove (src/utils/oracleChoices.ts, src/utils/oracleSimpleFeats.ts)',
-    'divine-castigation|divine-castigation': 'eccezione: gestito altrove (src/utils/spellModifications.ts, src/components/desktop/SpellModificationSelect.tsx): selettore «Normale / Castigazione Divina» su Harm e Heal, solo con tratto sacro/empio; il ramo danno diventa spirituale',
+    'divine-castigation|divine-castigation': 'eccezione: gestito altrove (src/utils/spellModifications.ts, src/components/desktop/SpellModificationSelect.tsx): selettore «Normale / Castigazione Divina» su Harm e Heal, solo con tratto sacro/sacrilego; il ramo danno diventa spirituale',
     'divine-infusion|spellshape': 'eccezione: gestito altrove (src/utils/spellshapeBar.ts, src/components/desktop/SpellsPanel.tsx): barra «Plasmaggio»',
-    'divine-rebuttal|divine-rebuttal': 'eccezione: il beneficio (+2/+3 al TS) e\' degli alleati; sul PG resta solo il tratto sacro/empio sull\'arma preferita (AdjustStrike), senza numero sul suo tiro',
+    'divine-rebuttal|divine-rebuttal': 'eccezione: il beneficio (+2/+3 al TS) e\' degli alleati; sul PG resta solo il tratto sacro/sacrilego sull\'arma preferita (AdjustStrike), senza numero sul suo tiro',
     'dousing-spell|spellshape': 'eccezione: gestito altrove (src/utils/spellshapeBar.ts, src/components/desktop/SpellsPanel.tsx): barra «Plasmaggio»; il tratto acqua aggiunto è nel titolo e nel dettaglio, e dà il colore ai dadi solo se l\'incantesimo non ha già un tratto elementale (spellshapeEffects.ts, lotto 4)',
     'dragon-roar|dragon-roar': 'eccezione: gestito altrove (src/utils/monkStrikeAlterations.ts: spunta sul tiro +4 circostanza, il bersaglio spaventato lo sa il giocatore)',
     'drenching-mist|spell-trickster': 'eccezione: gestito altrove (src/utils/spellModifications.ts, src/components/desktop/SpellModificationSelect.tsx): selettore «Normale / Modifica» dell\'incantesimo',
@@ -286,7 +291,7 @@ const KNOWN_MISSING: Record<string, string> = {
     'commander-dedication|commanders-banner': 'eccezione: la riga dipende dal folio: c\'è solo con una tattica che chiede l\'aura, che il personaggio del test non ha (CommanderArchetype.test.tsx, fix3dDefaultOn.test.ts)',
     'megaton-strike|unstable-state': 'eccezione: gestito altrove (src/utils/classFeatureStrikes.ts, inventorWeapon.ts): il dado instabile è la spunta «Megaton Strike, unstable function» sulla card dell\'arma innovata; la riga «aumenta di 1» del pannello sarebbe un doppione (situationalEffects.ts, DICE_ALTERATION_HANDLED_ELSEWHERE)',
     'megaton-strike|megaton-strike': 'eccezione: toggle condizionato (predicato): il test non riproduce lo stato richiesto, verifica a mano',
-    'melodious-spell|spellshape': 'eccezione: gestito altrove (src/utils/spellshapeBar.ts, src/components/desktop/SpellsPanel.tsx): barra «Plasmaggio», tratto celato (spellshapeEffects.ts)',
+    'melodious-spell|spellshape': 'eccezione: gestito altrove (src/utils/spellshapeBar.ts, src/components/desktop/SpellsPanel.tsx): barra «Plasmaggio», tratto inavvertibile (spellshapeEffects.ts)',
     'mental-balm|alternate-amp': 'eccezione: toggle condizionato (disabledIf): il test non riproduce lo stato richiesto, verifica a mano',
     'mobile-finisher|finisher': 'eccezione: gestito altrove (src/utils/swashbucklerSimpleFeats.ts)',
     'myriad-forms|change-shape': 'da implementare (bassa): opzione non letta da nessuna regola del talento, nessun codice la usa',
@@ -376,7 +381,7 @@ const KNOWN_MISSING: Record<string, string> = {
     'the-bigger-they-are|the-bigger-they-are': 'eccezione: gestito altrove (src/utils/swashbucklerSimpleFeats.ts)',
     'thunderclap-spell|spellshape': 'eccezione: gestito altrove (src/utils/druidGaps.ts, src/utils/druidSimpleFeats.ts)',
     'tiger-slash|tiger-slash': 'eccezione: gestito altrove (src/utils/monkStrikeAlterations.ts: spunte sul Colpo di artiglio di tigre, dadi extra e Str al sanguinamento sul critico)',
-    'toppling-tentacles|spell-trickster': 'eccezione: gestito altrove (src/utils/spellModifications.ts, src/components/desktop/SpellModificationSelect.tsx): selettore «Normale / Modifica» dell\'incantesimo; solo testo del talento: il tiro per colpire c\'è già dal tratto `attack` di Black Tentacles e il danno sostitutivo (3d6, poi 1d6 a fine turno) non è nei numeri (D8), nessun dado aggiunto',
+    'toppling-tentacles|spell-trickster': 'eccezione: gestito altrove (src/utils/spellModifications.ts, src/components/desktop/SpellModificationSelect.tsx): il selettore «Normale / Modifica» dà a Slither il tiro per colpire e 3d6 contundenti, già presenti su Black Tentacles. L’1d6 a fine turno resta solo nel testo',
     'tracing-sigil|spell-trickster': 'eccezione: gestito altrove (src/utils/spellModifications.ts, src/components/desktop/SpellModificationSelect.tsx): selettore «Normale / Modifica» dell\'incantesimo',
     'triangulate|triangulate': 'eccezione: gestito altrove (src/utils/weaponRange.ts, GlobalDiceDisplay.tsx): spunta sul tiro d\'attacco a distanza con balestra o arma da fuoco («tu e l\'osservatore vedete il bersaglio» e\' una condizione sul bersaglio) che porta la scala di gittata di Triangulate nella scelta dell\'incremento',
     'triple-shot|triple-shot': 'eccezione: toggle condizionato (disabledIf): il test non riproduce lo stato richiesto, verifica a mano',

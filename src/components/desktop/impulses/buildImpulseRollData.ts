@@ -65,7 +65,7 @@ export function buildBlastRollData(input: {
         isAgile: isAgile,
         isMelee: isMelee,
         isTwoActions: isTwoActions,
-        // Inno Coraggioso del Bardo (dedica del Cinetista): spunta per l'attacco e per i danni, legata a questa finestra (Esplosione a 1 o 2 azioni);
+        // Inno di Coraggio del Bardo (dedica del Cinetista): spunta per l'attacco e per i danni, legata a questa finestra (Esplosione a 1 o 2 azioni);
         // la Cos a 2 azioni e Consume Power sono bonus di stato nello stesso pool
         // + the sheet's ticks of the attack roll (`impulseAttackTicks`; Ill Omen «Critical Failure» applies by itself: `degreeStatics`)
         optionalModifiers: [...anthem.modifiers, ...impulseAttackTicks(character)],
@@ -88,10 +88,10 @@ export function buildImpulseRollData(input: {
     const element = primaryElementOf(impulse);
 
     // Stessa formula della card (danno iniziale; i tiri a parte hanno il loro bottone). Il termine iniziale resta
-    // separato da persistente e cure: le spunte armate sul tiro (Inno Coraggioso) vanno solo a quello
+    // separato da persistente e cure: le spunte armate sul tiro (Inno di Coraggio) vanno solo a quello
     const damageParts = getImpulseDamageParts(character, impulse);
     const { damage, ...damageSplit } = splitImpulseDamage(damageParts, getImpulseDamageBuffs(character, consumePower));
-    // Consume Power è già nel pool di stato: la spunta dell'Inno Coraggioso aggiunge solo la differenza
+    // Consume Power è già nel pool di stato: la spunta dell'Inno di Coraggio aggiunge solo la differenza
     const anthem = getCourageousAnthemScopedRollModifiers(character, 'impulse', `impulse:${impulse.data.name}`, consumePower);
     return {
         impulseType: isAttack ? 'attack' : 'damage',
@@ -105,7 +105,7 @@ export function buildImpulseRollData(input: {
         isAgile: false,
         isMelee: false,
         isTwoActions: false,
-        // Inno Coraggioso del Bardo: spunta sull'attacco (impulsi d'attacco) e sui danni (se l'impulso ne ha), legata a questo impulso
+        // Inno di Coraggio del Bardo: spunta sull'attacco (impulsi d'attacco) e sui danni (se l'impulso ne ha), legata a questo impulso
         // (non sulle cure: non sono danno)
         // + for an attack impulse, the sheet's ticks of the attack roll (`impulseAttackTicks`)
         optionalModifiers: [

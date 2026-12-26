@@ -57,10 +57,10 @@ describe('nomi italiani delle forme', () => {
     // le traduzioni italiane di massa si caricano a richiesta
     beforeAll(async () => { await loadContentTranslations(); });
 
-    it('famiglia tradotta + variante tra parentesi: «Forma Animale (Orso)», senza variante «Forma di Drago»', () => {
-        expect(getBattleFormNameIt(def(ANIMAL_BEAR))).toBe('Forma Animale (Orso)');
+    it('famiglia tradotta + variante tra parentesi: «Forma di Animale (Orso)», senza variante «Forma di Drago»', () => {
+        expect(getBattleFormNameIt(def(ANIMAL_BEAR))).toBe('Forma di Animale (Orso)');
         expect(getBattleFormNameIt(def(DRAGON_FORM))).toBe('Forma di Drago');
-        expect(getBattleFormNameIt(def(PEST_FORM))).toBe('Forma di Parassita');
+        expect(getBattleFormNameIt(def(PEST_FORM))).toBe('Forma Minuscola');
     });
 
     it('tutte le famiglie hanno un nome italiano proprio (nessun nome inglese rimasto come prefisso); le forme di campagna sono tradotte a mano', () => {

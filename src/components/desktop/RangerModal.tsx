@@ -158,7 +158,7 @@ export const RangerModal: React.FC<RangerModalProps> = ({
     const companionPrey = useMemo(() => getCompanionHuntPreyBenefit(character), [character]);
     const effectiveEdgeType = useMemo(() => getEffectiveEdgeType(character), [character]);
     const edgeLabel = (e: AlternateEdge | string) => { const d = HUNTERS_EDGES[e as keyof typeof HUNTERS_EDGES]; return d ? (language === 'it' ? d.nameIt : d.name) : e; };
-    const SKILL_NAMES: Record<string, [string, string]> = { deception: ['Deception', 'Inganno'], intimidation: ['Intimidation', 'Intimidire'], stealth: ['Stealth', 'Furtività'] };
+    const SKILL_NAMES: Record<string, [string, string]> = { deception: ['Deception', 'Inganno'], intimidation: ['Intimidation', 'Intimidazione'], stealth: ['Stealth', 'Furtività'] };
     const masterfulCompanionLines = (): string[] => {
         const b = masterfulCompanion;
         if (!b) return [];

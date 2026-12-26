@@ -2,6 +2,7 @@
  * Righe in sola lettura «Maldestro 1 (da Giant Catch Pole)» delle condizioni che un oggetto, un talento o un effetto impongono al personaggio
  * (condizioni derivate con la fonte, grantedConditions.ts): le stesse nell'elenco desktop (ActiveConditions) e in quello mobile.
  */
+import { formatMessage } from './formatMessage';
 import type { Character } from '../types/character';
 import { getConditions } from '../data/pf2e-loader';
 import { getConditionNameIt } from '../data/translations';
@@ -17,6 +18,6 @@ export function getSourcedConditionLines(character: Character, t: (key: string) 
         const slug = getConditionSlug(c.id);
         const valued = all.find(ac => getConditionSlug(ac.id) === slug)?.isValued;
         const name = `${label(slug)}${valued ? ` ${c.value ?? 1}` : ''}`;
-        return { id: `${slug}-${c.source}`, text: t('condition.grantedBy').replace('{name}', name).replace('{source}', (language === 'it' && c.sourceIt) || c.source!) };
+        return { id: `${slug}-${c.source}`, text: formatMessage(t('condition.grantedBy'), { name, source: (language === 'it' && c.sourceIt) || c.source! }) };
     });
 }

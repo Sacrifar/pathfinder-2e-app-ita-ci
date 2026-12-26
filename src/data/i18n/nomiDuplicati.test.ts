@@ -86,9 +86,9 @@ describe('nomi duplicati nei file attuali', () => {
         expect(WHITELIST.filter((e) => !foundIds.has(groupId(e))).map(groupId)).toEqual([]);
     });
 
-    it('il caso B007 è risolto: Longsword «Spada Lunga», Greatsword «Spadone»', () => {
+    it('il caso B007 è risolto: Longsword «Spada d\'Arme», Greatsword «Spadone»', () => {
         const equipment = loadNamesByCategory().equipment;
-        expect(equipment.Longsword).toBe('Spada Lunga');
+        expect(equipment.Longsword).toBe('Spada d\'Arme');
         expect(equipment.Greatsword).toBe('Spadone');
         expect(WHITELIST.some((e) => e.it === 'Spadone')).toBe(false);
     });
@@ -97,31 +97,31 @@ describe('nomi duplicati nei file attuali', () => {
         const names = loadNamesByCategory();
         const renamed: Array<[string, string, string, string, string]> = [
             // categoria, voce rinominata, nuovo nome, voce che resta, nome che resta
-            ['equipment', 'Longsword', 'Spada Lunga', 'Greatsword', 'Spadone'],
+            ['equipment', 'Longsword', 'Spada d\'Arme', 'Greatsword', 'Spadone'],
             ['equipment', 'Warning Snare', "Trappola d'Avvertimento", 'Alarm Snare', "Trappola d'Allarme"],
-            ['equipment', 'Scourge', 'Gatto a Nove Code', 'Flail', 'Flagello'],
+            ['equipment', 'Scourge', 'Gatto a Nove Code', 'Flail', 'Mazzafrusto'],
             ['equipment', 'Blink Blade', 'Lama del Balzo', 'Flashblade', 'Lama Lampo'],
             ['equipment', 'Demolishing', 'Demolitrice', 'Wrecker', 'Demolitore'],
             ['equipment', 'Lance', 'Lancia da Cavaliere', 'Spear', 'Lancia'],
-            // Decisione utente 2026-11-14: Security «Sicurezza», Assurance «Assicurazione» (Lasting Protection resta «Protezione Duratura»).
-            ['feats', 'Security', 'Sicurezza', 'Assurance', 'Assicurazione'],
-            ['feats', 'Battering Wings', 'Ali Percuotenti', 'Beating Wings', 'Ali Battenti'],
+            // Decisione utente 2026-11-14: Security «Sicurezza», Assurance «Garanzia» (Lasting Protection resta «Protezione Duratura»).
+            ['feats', 'Security', 'Sicurezza', 'Assurance', 'Garanzia'],
+            ['feats', 'Battering Wings', 'Battere le Ali', 'Beating Wings', 'Ali Battenti'],
             ['feats', 'Targeting Strike', 'Colpo di Puntamento', 'Called Shot', 'Colpo Mirato'],
             ['feats', 'Careful Explorer', 'Esploratore Accorto', 'Cautious Delver', 'Esploratore Cauto'],
-            ['feats', 'Slay', 'Trucidare', 'Cast Down', 'Abbattere'],
+            ['feats', 'Slay', 'Trucidare', 'Cast Down', 'Scagliare a Terra'],
             ['feats', 'Daunting Spell', 'Incantesimo Scoraggiante', 'Intimidating Spell', 'Incantesimo Intimidatorio'],
-            ['feats', 'Staggering Blow', 'Colpo Barcollante', 'Dazing Blow', 'Colpo Stordente'],
+            ['feats', 'Staggering Blow', 'Colpo Barcollante', 'Dazing Blow', 'Botta Frastornante'],
             ['feats', 'Redirecting Shot', 'Colpo Reindirizzante', 'Deflecting Shot', 'Colpo Deviante'],
             ['feats', 'Loyal Warhorse', 'Destriero da Guerra Leale', 'Faithful Steed', 'Destriero Fedele'],
             ['feats', 'Ward Mind', 'Mente Custodita', 'Guarded Mind', 'Mente Protetta'],
             ['feats', 'Haphazard Repair', 'Riparazione Approssimativa', 'Improvised Repair', 'Riparazione Improvvisata'],
             ['feats', 'Miniaturize', 'Miniaturizzare', 'Shrink Down', 'Rimpicciolire'],
             ['feats', 'Quick Spring', 'Slancio Rapido', 'Swift Leap', 'Balzo Rapido'],
-            ['feats', 'Thrash', 'Scossone', 'Swipe', 'Sferzata'],
+            ['feats', 'Thrash', 'Scossone', 'Swipe', 'Fendente Poderoso'],
             ['feats', 'Terrifying Mien', 'Portamento Terrificante', 'Terrifying Countenance', 'Aspetto Terrificante'],
             ['spells', 'Soothe', 'Lenire', 'Calm', 'Calmare'],
-            ['spells', 'Gale Blast', 'Turbine di Vento', 'Gust of Wind', 'Raffica di Vento'],
-            ['spells', 'Gentle Landing', 'Atterraggio Dolce', 'Soft Landing', 'Atterraggio Morbido'],
+            ['spells', 'Gale Blast', 'Turbine di Vento', 'Gust of Wind', 'Folata di Vento'],
+            ['spells', 'Gentle Landing', 'Atterraggio Morbido', 'Soft Landing', 'Atterraggio Soffice'],
         ];
         expect(renamed).toHaveLength(24);
         for (const [cat, en, itNew, enKept, itKept] of renamed) {
@@ -134,8 +134,8 @@ describe('nomi duplicati nei file attuali', () => {
         const names = loadEffectiveNamesByCategory();
         const renamed: Array<[string, string, string, string, string]> = [
             // categoria, voce rinominata, nuovo nome, voce che resta, nome che resta
-            ['feats', 'Ride On', 'Continua a Cavalcare', 'Ride', 'Cavalcare'],
-            ['feats', 'Felling Shot', 'Tiro Abbattente', 'Felling Strike', 'Colpo Abbattente'],
+            ['feats', 'Ride On', 'Galoppata Instancabile', 'Ride', 'Cavalcare'],
+            ['feats', 'Felling Shot', 'Abbattere con un Colpo', 'Felling Strike', 'Atterrare con un Colpo'],
             ['feats', 'Bond Companion', 'Legame col Compagno', 'Bonded Companion', 'Compagno Legato'],
             // Catfolk si chiama «Felinide» nell'app (ancestryTranslations).
             ['feats', 'Catfolk Dance', 'Danza dei Felinidi', 'Feline Dance', 'Danza Felina'],
@@ -143,21 +143,21 @@ describe('nomi duplicati nei file attuali', () => {
             ['feats', 'Dragon Shape', 'Forma di Drago', 'Form of the Dragon', 'Forma del Drago'],
             ['feats', 'Shape of the Dragon', 'Sembianze del Drago', 'Form of the Dragon', 'Forma del Drago'],
             ['feats', 'Cleansing Spell', 'Incantesimo Mondante', 'Purifying Spell', 'Incantesimo Purificante'],
-            ['feats', 'Friendly Fling', 'Proiezione Amichevole', 'Friendly Toss', 'Lancio Amichevole'],
-            ['feats', 'Fiendish Magic', 'Magia Immonda', 'Infernal Magic', 'Magia Infernale'],
+            ['feats', 'Friendly Fling', 'Lancio Amichevole', 'Friendly Toss', 'Lancio tra Amici'],
+            ['feats', 'Fiendish Magic', 'Magia Nefanda', 'Infernal Magic', 'Magia Infernale'],
             ['feats', 'Swift Swimmer', 'Nuotatore Rapido', 'Fast Swimmer', 'Nuotatore Veloce'],
-            ['feats', 'Sure Feet', 'Piedi Sicuri', 'Sure-Footed', 'Passo Sicuro'],
-            ['feats', 'Scar-Thick Skin', 'Pelle Spessa Cicatrizzata', 'Scarred Hide', 'Pelle Cicatrizzata'],
+            ['feats', 'Sure Feet', 'Piede Saldo', 'Sure-Footed', 'Passo Sicuro'],
+            ['feats', 'Scar-Thick Skin', 'Cicatrici Spesse', 'Scarred Hide', 'Pelle Sfregiata'],
             ['feats', 'Animal Fleetness', 'Velocità Animale', 'Animal Swiftness', 'Rapidità Animale'],
-            ['feats', 'Quick Recovery', 'Ripresa Veloce', 'Fast Recovery', 'Recupero Rapido'],
+            ['feats', 'Quick Recovery', 'Ripresa Veloce', 'Fast Recovery', 'Ripresa Rapida'],
             ['feats', 'Desperate Revival', 'Risveglio Disperato', 'Desperate Resuscitation', 'Rianimazione Disperata'],
-            ['feats', 'Running Recharge', 'Riattivazione in Corsa', 'Running Reload', 'Ricarica in Corsa'],
+            ['feats', 'Running Recharge', 'Riattivazione in Corsa', 'Running Reload', 'Ricarica in Movimento'],
             ['feats', 'Mesmerizing Gaze', 'Sguardo Ammaliante', 'Hypnotic Gaze', 'Sguardo Ipnotico'],
             ['feats', 'Fading', 'Dissolvenza', 'Fade Away', 'Svanire'],
             ['feats', 'One with the Land', 'Uno con il Territorio', 'One with Earth', 'Uno con la Terra'],
             ['feats', 'Voice of Elements', 'Voce Elementale', 'Voice of the Elements', 'Voce degli Elementi'],
             ['backgrounds', 'Deckhand', 'Mozzo', 'Sailor', 'Marinaio'],
-            ['feats', 'Fleet', 'Piè Veloce', 'Swift', 'Rapido'],
+            ['feats', 'Fleet', 'Agile', 'Swift', 'Rapido'],
             // Debilitating Shot non ha un'altra voce: la chiave morta «Debilitating Strike» è stata tolta (test sotto).
             ['feats', 'Debilitating Shot', 'Tiro Debilitante', 'Debilitating Shot', 'Tiro Debilitante'],
             // I tre casi verificati sul testo: talenti diversi (stirpi diverse / effetto diverso).
@@ -191,15 +191,16 @@ describe('nomi duplicati nei file attuali', () => {
         expect(loadNamesByCategory().feats['Wild Magic']).toBe('Magia Selvaggia');
     });
 
-    it('l\'unico gruppo «voluto» in whitelist è Bane/Flail «Flagello» (decisione utente 2026-11-13)', () => {
-        const voluti = WHITELIST.filter((e) => e.stato === 'voluto');
-        expect(voluti.map(groupId)).toEqual(['equipment | Flagello <- Bane / Flail']);
+    it('nessun gruppo «voluto»: Bane «Anatema» e Flail «Mazzafrusto» hanno due nomi (lotto 5, utente 2026-12-23)', () => {
+        expect(WHITELIST.filter((e) => e.stato === 'voluto').map(groupId)).toEqual([]);
+        const { Bane, Flail } = loadNamesByCategory().equipment;
+        expect([Bane, Flail]).toEqual(['Anatema', 'Mazzafrusto']);
     });
 
-    it('Security «Sicurezza», Assurance «Assicurazione» e Lasting Protection «Protezione Duratura» sono tre nomi distinti (decisione utente 2026-11-14)', () => {
+    it('Security «Sicurezza», Assurance «Garanzia» e Lasting Protection «Protezione Duratura» sono tre nomi distinti (decisione utente 2026-11-14)', () => {
         const feats = loadEffectiveNamesByCategory().feats;
         expect(feats.Security).toBe('Sicurezza');
-        expect(feats.Assurance).toBe('Assicurazione');
+        expect(feats.Assurance).toBe('Garanzia');
         expect(feats['Lasting Protection']).toBe('Protezione Duratura');
         expect(feats['Greater Security']).toBe('Sicurezza Superiore');
     });
@@ -213,7 +214,7 @@ describe('nomi duplicati nei file attuali', () => {
         expect(stale).toEqual([]);
     });
 
-    it('nessuna descrizione italiana nomina «Assurance» in testo semplice (il talento è «Assicurazione»)', () => {
+    it('nessuna descrizione italiana nomina «Assurance» in testo semplice (il talento è «Garanzia»)', () => {
         const stale: string[] = [];
         for (const file of fs.readdirSync(__dirname).filter((f) => f.endsWith('.it.json'))) {
             const data = JSON.parse(fs.readFileSync(path.join(__dirname, file), 'utf8')) as Record<string, unknown>;

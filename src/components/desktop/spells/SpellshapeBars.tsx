@@ -16,6 +16,7 @@ import {
 import { deactivateEffect } from '../../../utils/effectActivation';
 import { TERRAIN_ATTUNEMENT, TERRAIN_TRAIT_LABEL, getTerrainAttunement, getTerrainEffectDef } from '../../../utils/geomancerAttunement';
 import { activateTerrainAttunementEffect, getActiveTerrainEffect } from '../../../utils/terrainAttunementEffect';
+import { getAutoHeightenRank } from '../../../utils/spellRanks';
 import { generateId } from '../../../utils/uuid';
 import { wizardBarShown } from '../../../utils/spellsPanelState';
 
@@ -238,7 +239,7 @@ export const TerrainAttunementBar: React.FC<TerrainBarProps> = ({ character, onC
     const on = active?.effect;
     const onOtherTerrain = !!active && active.terrain !== attunement.terrain;
     const trait = TERRAIN_TRAIT_LABEL[info.trait];
-    const maxRank = Math.max(1, Math.min(10, Math.ceil((character.level || 1) / 2)));
+    const maxRank = Math.min(10, getAutoHeightenRank(character.level));
     const rank = Math.min(Math.max(1, attunementRank), maxRank);
     return (
         <div className="wizard-spellshape-bar" data-testid="geomancer-attunement-bar">

@@ -1,6 +1,6 @@
 /**
  * Lotto C1d: nomi italiani approvati dall'utente (2026-11-21) e le due aure rimaste senza offerta agli alleati:
- * Rapidita' Benedetta (benedizione del Campione, `grantedByFeature`) e Athamaru Speranzoso (retaggio, `grantedByHeritage`).
+ * Rapidita' Benedetta (benedizione del Campione, `grantedByFeature`) e Athamaru Aspirante (retaggio, `grantedByHeritage`).
  * Ogni voce: il concedente la offre dal possesso -> `acceptAllyOffer` -> `recalculateCharacter` -> numero atteso sulla scheda dell'alleato; il concedente non cambia.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -48,14 +48,14 @@ describe('nomi italiani approvati (2026-11-21)', () => {
         expect(getAllyBuffEntry(NIMBUS)).toMatchObject({ name: 'Ascended Celestial Nimbus', nameIt: 'Nimbo del Celeste Asceso' });
         expect(getAllyBuffEntry(FIELD)).toMatchObject({ name: 'Overwatch Field', nameIt: 'Campo di Sorveglianza' });
         expect(getAllyBuffEntry(SWIFT)).toMatchObject({ name: 'Blessed Swiftness', nameIt: 'Rapidità Benedetta' });
-        expect(getAllyBuffEntry(HOPE)).toMatchObject({ name: 'Hopeful Athamaru', nameIt: 'Athamaru Speranzoso' });
+        expect(getAllyBuffEntry(HOPE)).toMatchObject({ name: 'Hopeful Athamaru', nameIt: 'Athamaru Aspirante' });
     });
 
     it('le traduzioni dell\'app danno gli stessi nomi (effetti di libreria e retaggio)', () => {
         expect(effectNameIt({ name: 'Ascended Celestial Nimbus', category: 'feat' })).toBe('Nimbo del Celeste Asceso');
         expect(effectNameIt({ name: 'Overwatch Field', category: 'feat' })).toBe('Campo di Sorveglianza');
         expect(effectNameIt({ name: 'Blessed Swiftness', category: 'feat' })).toBe('Rapidità Benedetta');
-        expect(heritageTranslations['Hopeful Athamaru']?.nameIt).toBe('Athamaru Speranzoso');
+        expect(heritageTranslations['Hopeful Athamaru']?.nameIt).toBe('Athamaru Aspirante');
     });
 
     it('le chiavi di rete non sono cambiate', () => {
@@ -113,7 +113,7 @@ describe('Rapidità Benedetta (benedizione del Campione, grantedByFeature)', () 
     });
 });
 
-describe('Athamaru Speranzoso (retaggio, grantedByHeritage)', () => {
+describe('Athamaru Aspirante (retaggio, grantedByHeritage)', () => {
     beforeAll(async () => { await loadContentTranslations(); });
 
     it('forma: un solo modo di possesso, aura di 3 m', () => {

@@ -7,10 +7,42 @@
 import type { Character, WeaponCustomization, WeaponExtraDamage, WeaponRunes } from '../types';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import { weaponStrikeDamageType } from '../data/damageTypes';
-import { getWeaponDamageParts, formatWeaponDamage, isRangedWeapon, type WeaponDamageParts } from './pf2e-math';
+import { getWeaponDamageParts, formatWeaponDamageParts, getStrikingDice, getStrikingGrade, isRangedWeapon, type WeaponDamageParts } from './pf2e-math';
 import { getEffectMeleeExtraDamage } from './recalcEffects';
-import { getStrikeRuleDice, type StrikeRuleDice } from './strikeRuleDice';
+import { countStrikeRuleDice, hasNoDirectDamage } from './strikeRuleDice';
+import { getGripStrikeWeapon } from './weaponCalculations';
+import { getClassFeatureStrikeDamage } from './classFeatureStrikes';
+import { getAppliedDamageDice } from './situationalEffects';
 import { partitionExtraFlat, splitExtraDamage } from './weaponCustomOptions';
+
+export interface StrikeRuleDice {
+    /** The weapon as the class features read it: grip die, dice count, striking dice and grade */
+    strikeWeapon: ReturnType<typeof getGripStrikeWeapon>;
+    classStrike: ReturnType<typeof getClassFeatureStrikeDamage>;
+    applied: ReturnType<typeof getAppliedDamageDice>;
+}
+
+/** `weapon` carries the Strike's effective traits already (`getStrikeTraits`). */
+function getStrikeRuleDice(
+    character: Character,
+    weapon: LoadedWeapon,
+    isTwoHanded: boolean,
+    equipped: { instanceId?: string; runes?: WeaponRunes; customization?: WeaponCustomization },
+    parts: WeaponDamageParts | null,
+): StrikeRuleDice {
+    const strikingBonus = getStrikingDice(character, weapon, equipped.runes?.strikingRune);
+    const damageDice = countStrikeRuleDice(weapon, strikingBonus);
+    // The Strike keeps the inventory entry it is built from (the armor innovation's Offensive Boost reaches one chosen entry)
+    const strikeWeapon = getGripStrikeWeapon(
+        character, equipped.instanceId ? { ...weapon, instanceId: equipped.instanceId } : weapon, isTwoHanded,
+        { damageDice, strikingBonus, strikingGrade: getStrikingGrade(character, equipped.runes?.strikingRune, weapon) },
+        { customization: equipped.customization },
+    );
+    if (!parts && hasNoDirectDamage(weapon.damage)) return { strikeWeapon, classStrike: { flat: [], dice: [], optional: [] }, applied: [] };
+    const classStrike = getClassFeatureStrikeDamage(character, strikeWeapon);
+    const applied = getAppliedDamageDice(character, { ranged: isRangedWeapon(weapon), weaponDie: parts?.die ? `d${parts.die}` : undefined, weaponTraits: weapon.traits, weapon: { name: weapon.name, ruleSlug: weapon.ruleSlug, tags: weapon.tags, baseItem: weapon.baseItem } });
+    return { strikeWeapon, classStrike, applied };
+}
 
 export interface StrikeDamageEquipped {
     instanceId?: string;
@@ -21,12 +53,12 @@ export interface StrikeDamageEquipped {
 }
 
 export interface StrikeDamageSources {
-    /** Null for a weapon whose damage has no die (a flat bomb): `weapon.damage` is then the whole base damage */
+    /** Null for an unrecognised formula or no direct damage. */
     parts: WeaponDamageParts | null;
-    /** The roll's own dice and fixed bonus written as the roll writes them ("1d8 + 3"); `weapon.damage` for a flat weapon */
+    /** The roll's base including the fixed bonus ("1d8 + 3" or "2"). */
     baseDamage: string;
-    /** The manual bonus of a flat weapon (0 for a weapon with parts: there it is inside `parts.fixed`) */
-    flatCustom: number;
+    /** A custom amount supplies the Strike's damage on a hit. */
+    onHitOnly?: boolean;
     ruleDice: StrikeRuleDice;
     /** The rules' and class features' always-on dice, in the order they are rolled */
     ruleDiceList: Array<{ name: string; dice: string; damageType?: string }>;
@@ -42,17 +74,25 @@ export interface StrikeDamageSources {
 export function getStrikeDamageSources(character: Character, weapon: LoadedWeapon, isTwoHanded: boolean, equipped: StrikeDamageEquipped): StrikeDamageSources {
     const own = { ...(equipped.instanceId ? { instanceId: equipped.instanceId } : {}), runes: equipped.runes, customization: equipped.customization };
     const parts = getWeaponDamageParts(character, weapon, isTwoHanded, own);
-    const ruleDice = getStrikeRuleDice(character, weapon, isTwoHanded, own);
+    const ruleDice = getStrikeRuleDice(character, weapon, isTwoHanded, own, parts);
+    if (!parts && hasNoDirectDamage(weapon.damage)) {
+        return { parts, baseDamage: '', effectiveType: weapon.damageType, ruleDice, ruleDiceList: [],
+            customExtra: { dice: [], flat: [] }, extraFlat: { same: [], other: [] } };
+    }
     // Decided here, not on the Strike item: the thrown Strike of a melee weapon is a ranged one and shares the item
     const meleeExtra = isRangedWeapon(weapon) ? [] : getEffectMeleeExtraDamage(character);
-    const customExtra = splitExtraDamage(equipped.customization, [...(equipped.ruleExtraDamage ?? []), ...meleeExtra]);
-    const effectiveType = weaponStrikeDamageType(weapon, equipped.customization?.customDamageType);
-    const flatCustom = parts ? 0 : equipped.customization?.bonusDamage || 0;
+    // The custom base has already consumed one player entry. Rules still add their own damage.
+    const remaining = parts?.customBase?.remaining;
+    const extras = splitExtraDamage(remaining ? undefined : equipped.customization, [...(equipped.ruleExtraDamage ?? []), ...meleeExtra]);
+    const customExtra = remaining ? {
+        dice: [...remaining.dice, ...extras.dice],
+        flat: [...remaining.flat, ...extras.flat],
+    } : extras;
+    const effectiveType = parts?.customBase?.damageType ?? weaponStrikeDamageType(weapon, equipped.customization?.customDamageType);
     return {
         parts,
-        // A flat weapon (bomb) has no parts: only the player's manual bonus applies to it, like on the other weapons
-        baseDamage: parts ? formatWeaponDamage(`${parts.diceCount}d${parts.die}`, parts.fixed) : (/^\d+$/.test(weapon.damage) ? formatWeaponDamage(weapon.damage, flatCustom) : weapon.damage),
-        flatCustom,
+        baseDamage: parts ? formatWeaponDamageParts(parts) : weapon.damage,
+        onHitOnly: !!parts?.customBase,
         ruleDice,
         ruleDiceList: [...ruleDice.applied, ...ruleDice.classStrike.dice],
         customExtra,

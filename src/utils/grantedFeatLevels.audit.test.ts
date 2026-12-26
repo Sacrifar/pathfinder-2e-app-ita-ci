@@ -88,7 +88,7 @@ const exemplarLeap = (src: number, level: number): Character => {
 };
 
 // Combattente: Combat Flexibility (slot 9 / 15 / Ultimate Flexibility 20), un talento temporaneo per slot
-const FLEX_POOL = ['sudden-charge', 'power-attack', 'double-slice'];
+const FLEX_POOL = ['sudden-charge', 'vicious-swing', 'double-slice'];
 const flexibility = (src: number, level: number): Character => {
     const position = src === 9 ? 0 : src === 15 ? 1 : 2;
     return HUMAN_FIGHTER(level, {
@@ -266,7 +266,8 @@ const CASES: Case[] = [
       grants: [{ slug: 'trailblazing-stride', level: same }] },
     // ----- Talenti che concedono Iniziato al Dominio con un dominio ristretto: la voce segue il livello del talento -----
     { mechanism: 'ensureDomainInitiateGrants', name: 'Diabolic Usurpation: Iniziato al Dominio', sources: [4, 8],
-      build: (src, level) => recalculateCharacter({ ...takeFeat(char('Fighter', Math.max(level, src)), 'Diabolic Usurpation', src), level }),
+      build: (src, level) => recalculateCharacter({ ...takeFeat(takeFeat(char('Fighter', Math.max(level, src)),
+          'Infernal Pactbreaker Dedication', 2), 'Diabolic Usurpation', src), level }),
       grants: [{ slug: 'domain-initiate', level: same }] },
     ...archetypeCases(),
 ];
@@ -410,7 +411,7 @@ const PARTIAL: Record<string, string> = {
 };
 /** apply* che la scansione vede (grantedBy + feats nel corpo) ma che non concedono talenti con un livello proprio: motivo. */
 const APPLY_OTHER: Record<string, string> = {
-    applyWarriorOfLegend: 'Diehard concesso a livello 1 fisso dalla Dedizione Warrior of Legend; non provato qui (vedi WRITER_FILES)',
+    ensureWarriorOfLegendFeat: 'Diehard concesso a livello 1 fisso dalla Dedizione Warrior of Legend; non provato qui (vedi WRITER_FILES)',
     ensureGrantedFeats: 'helper condiviso (ensureGrantedFeat.ts): scrive le voci concesse per conto di Ladro, Comandante, Esemplare, Taumaturgo e dei privilegi di classe senza un modulo proprio, coperti dai loro casi in tabella (ensureRogueGrantedFeats, ensureCommanderShieldBlock, ensureExemplarShieldBlock, ensureExemplarLeapFeats, ensureThaumaturgeShieldBlock, ensureRunesmithGrantedFeats, ensureClassFeatureFeats)',
     migrateKineticistPlanChoices: 'coperta dal caso migrateFeatPlanChoices, che la chiama',
     applyKineticistJunctionSelection: 'scelta immediata del junction (kineticistJunctionSelection.ts): livello = livello del junction (fisso 5/9/13), nessuna sorgente che cambia livello; non provato qui (vedi WRITER_FILES)',

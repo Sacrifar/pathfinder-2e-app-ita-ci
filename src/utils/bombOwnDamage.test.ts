@@ -65,7 +65,7 @@ describe('persistente e schizzo propri della bomba', () => {
         expect(frost.some(x => x.id.endsWith('bomb:persistent'))).toBe(false);
         expect(frost.find(x => x.id.endsWith('bomb:splash'))!.persistentRoll).toMatchObject({ base: '1', damageType: 'cold', splash: true });
     });
-    it('bombe senza schizzo (Glue Bomb) e armi che non sono bombe: nessuna voce', () => {
+    it('bombe senza spargimento (Glue Bomb) e armi che non sono bombe: nessuna voce', () => {
         expect(mods(build('Fighter', 1), 'Glue Bomb (Lesser)').some(x => x.id.endsWith('bomb:splash'))).toBe(false);
         expect(mods(build('Fighter', 1), 'Dagger').some(x => /^bomb:/.test(x.id.replace(/^[^:]*:/, '')))).toBe(false);
     });

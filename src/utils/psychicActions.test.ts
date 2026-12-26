@@ -38,6 +38,7 @@ describe('psyche actions', () => {
         const r = applyPsycheAction(c, 'calculate-threats');
         expect(r.error).toBeUndefined();
         expect(isPsycheActionActive(r.character, 'calculate-threats')).toBe(true);
+        expect(r.character.buffs.map(b => b.initialDuration)).toEqual([1, 1]);
         expect(r.character.buffs!.filter(b => b.bonus === 2 && b.type === 'circumstance').map(b => b.selector).sort()).toEqual(['ac', 'reflex']);
         // using it twice does not stack
         expect(applyPsycheAction(r.character, 'calculate-threats').character.buffs).toHaveLength(2);

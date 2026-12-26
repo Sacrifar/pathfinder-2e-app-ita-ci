@@ -12,7 +12,9 @@ export function weaponDamageLabelParts(opts: {
     critical?: boolean;
     /** With `critical`: 3 = «triplo danno» (×3), label «(Triplo ×3)» instead of «(Critico)» */
     factor?: 2 | 3;
-    /** typed extras and situational suffix, already text (e.g. " (+1 Fire)") */
+    /** Keep both languages for the roll history. */
+    typedNote?: { en: string; it: string };
+    /** Situational suffix, already localised. */
     suffix?: string;
 }): RollLabelPart[] {
     const type = opts.damageType?.trim();
@@ -22,6 +24,7 @@ export function weaponDamageLabelParts(opts: {
         ...opts.nameParts,
         ...(type ? [{ s: ' (' }, { en: type, it: localizeSpellDamage(type, 'it') }, { s: ')' }] : []),
         ...(opts.critical ? [opts.factor === 3 ? { en: ' (Triple ×3)', it: ' (Triplo ×3)' } : { en: ' (Critical)', it: ' (Critico)' }] : []),
+        ...(opts.typedNote ? [{ s: ' (' }, opts.typedNote, { s: ')' }] : []),
         { s: opts.suffix ?? '' },
     ];
 }

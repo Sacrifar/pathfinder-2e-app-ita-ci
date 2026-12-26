@@ -587,7 +587,7 @@ export const ExemplarModal: React.FC<ExemplarModalProps> = ({
                         {getSanctifiedSoulTrait(character) && (
                             <p className="spark-sanctified">
                                 {language === 'it'
-                                    ? `${featLabel('sanctified-soul')}: il personaggio ha il tratto ${getSanctifiedSoulTrait(character) === 'holy' ? 'sacro' : 'empio'}; i Colpi con ${getClassFeatureNameIt('Spirit Striking') ?? 'Spirit Striking'} e le abilità di Esemplare che infliggono danno spirituale sono «santificati»${getActiveEnergizedType(character) ? ` (sospeso: ${featLabel('energized-spark')} attiva)` : ''}.`
+                                    ? `${featLabel('sanctified-soul')}: il personaggio ha il tratto ${getSanctifiedSoulTrait(character) === 'holy' ? 'sacro' : 'sacrilego'}; i Colpi con ${getClassFeatureNameIt('Spirit Striking') ?? 'Spirit Striking'} e le abilità di Esemplare che infliggono danno spirituale sono «santificati»${getActiveEnergizedType(character) ? ` (sospeso: ${featLabel('energized-spark')} attiva)` : ''}.`
                                     : `Sanctified Soul: your character has the ${getSanctifiedSoulTrait(character)} trait; Spirit Striking Strikes and exemplar abilities dealing spirit damage are sanctified${getActiveEnergizedType(character) ? ' (suspended: Energized Spark active)' : ''}.`}
                             </p>
                         )}

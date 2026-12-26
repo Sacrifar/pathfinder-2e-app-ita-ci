@@ -26,6 +26,7 @@ interface CombatColumnProps {
     character: Character;
     onCharacterUpdate: (character: Character) => void;
     skills: SkillDisplay[];
+    phoneSkills?: boolean;
     initiativeSkills?: SkillDisplay[];
     /** Character buffs already counted in the displayed skill and perception values */
     buffs?: ExistingBonuses;
@@ -68,6 +69,7 @@ const getLocalizedSkillName =(skill: SkillDisplay, language: string): string =>
 // Componente memoizzato per render singolo skill
 const SkillItem = React.memo<{
     skill: SkillDisplay;
+    phoneSkills: boolean;
     t: (key: string) => string;
     language: string;
     formatModifier: (val: number) => string;
@@ -75,18 +77,19 @@ const SkillItem = React.memo<{
     getProficiencyColor: (prof: string) => string;
     onSkillClick?: (skillName: string) => void;
     onSkillRoll?: (skill: SkillDisplay) => void;
-}>(({ skill, t, language, formatModifier, getProficiencyIcon, getProficiencyColor, onSkillClick, onSkillRoll }) => {
+}>(({ skill, phoneSkills, t, language, formatModifier, getProficiencyIcon, getProficiencyColor, onSkillClick, onSkillRoll }) => {
     const displayName = getLocalizedSkillName(skill, language);
     return (
         <div className="skill-item-wrapper">
             <div
                 className={`skill-item ${onSkillClick ? 'clickable' : ''}`}
-                onClick={() => onSkillClick?.(skill.name)}
-                style={onSkillClick ? { cursor: 'pointer' } : undefined}
+                onClick={onSkillClick && (() => onSkillClick(skill.name))}
             >
-                <span className="skill-name">
+                {phoneSkills && onSkillClick ? <button className="skill-name" type="button" aria-haspopup="dialog">
                     {displayName}
-                </span>
+                    {skill.assurance !== undefined &&
+                        <small className="mobile-assurance">{t('mobileSheet.assurance')} {skill.assurance}</small>}
+                </button> : <span className="skill-name">{displayName}</span>}
                 <div className="skill-modifier-container">
                     <span
                         className="skill-proficiency"
@@ -120,6 +123,7 @@ export const CombatColumn: React.FC<CombatColumnProps> = React.memo(({
     character,
     onCharacterUpdate,
     skills,
+    phoneSkills = false,
     initiativeSkills = skills,
     buffs = [],
     onSkillClick,
@@ -309,6 +313,7 @@ export const CombatColumn: React.FC<CombatColumnProps> = React.memo(({
                         <SkillItem
                             key={index}
                             skill={skill}
+                            phoneSkills={phoneSkills}
                             t={t}
                             formatModifier={formatModifier}
                             getProficiencyIcon={getProficiencyIcon}
@@ -330,7 +335,7 @@ export const CombatColumn: React.FC<CombatColumnProps> = React.memo(({
                         </div>
                         <div className="modal-content" style={{ padding: '20px' }}>
                             <p style={{ margin: '0 0 16px 0', fontSize: '0.9rem', color: '#9ca3af', lineHeight: 1.4 }}>
-                                Hai lanciato un dado vero al tavolo? Inserisci il risultato del dado (d20) oppure direttamente il punteggio totale.
+                                {t('gm.manualInitiativeHint')}
                             </p>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', margin: '20px 0', flexWrap: 'wrap' }}>
                                 <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#9ca3af' }}>
@@ -370,7 +375,7 @@ export const CombatColumn: React.FC<CombatColumnProps> = React.memo(({
                         </div>
                         <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                             <button type="button" className="btn btn-ghost" onClick={() => setShowManualModal(false)}>
-                                Annulla
+                                {t('actions.cancel')}
                             </button>
                             <button
                                 type="button"

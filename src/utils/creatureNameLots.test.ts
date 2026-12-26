@@ -107,7 +107,7 @@ describe('lotti dei nomi delle creature: disciplina dei file', () => {
         expect(creatureNameIt('Bhanyada Scavenger')).toBe('Rovistatore Bhanyada');
         expect(creatureNameIt('Kaneepo the Slim')).toBe('Kaneepo lo Snello');
         expect(creatureNameIt('Princess Sweetie')).toBe('Principessa Sweetie');
-        expect(strikeNameIt('Keen Striking Arquebus')).toBe('Archibugio Affilato di Colpo Potente');
+        expect(strikeNameIt('Keen Striking Arquebus')).toBe('Archibugio Affilato Poderoso');
         expect(creatureNameIt('Locust Swarm')).toBe('Sciame di Locuste');
         expect(creatureNameIt('Shurrizih')).toBe('Shurrizih');
         expect(strikeNameIt('Pewter Mug')).toBe('Boccale di Peltro');
@@ -183,11 +183,11 @@ describe('lotti dei nomi delle creature: organizzazioni tradotte (docs/GLOSSARIO
 });
 
 describe('tabelle dei Colpi: armi con Striking', () => {
-    // Nelle tabelle dei Colpi (nome dell'attacco) la runa si scrive «… di Colpo Potente» (lotto testi allineati); nella prosa
-    // dei testi resta «+1 colpo potente» (decisione 2026-12-04, guardia formeTestiIt).
-    it('ogni resa con «Colpo Potente» ha «di» davanti', () => {
+    // Nelle tabelle dei Colpi (nome dell'attacco) la runa segue il nome e si accorda con lui, come nella prosa: «Spada del Tempio +1 Poderosa»,
+    // «Artigli Selvaggi +1 Poderosi» (lotto 5; prima «… di Colpo Potente»).
+    it('ogni resa dice «Poderoso», mai «Colpo Potente»', () => {
         const found: string[] = [];
-        const check = (en: string, it: string) => { if (/Colpo Potente/.test(it) && !/ di Colpo Potente/.test(it)) found.push(`${en} -> ${it}`); };
+        const check = (en: string, it: string) => { if (/\bStriking\b/.test(en) && !/(?<!di )\bPoderos[oaie]\b/.test(it)) found.push(`${en} -> ${it}`); };
         for (const lot of CREATURE_NAME_LOT_FILES) for (const [en, it] of Object.entries(lot.strikes)) check(en, it);
         for (const [en, it] of Object.entries((creaturesIt as { strikes: Record<string, string> }).strikes)) check(en, it);
         expect(found).toEqual([]);

@@ -154,7 +154,7 @@ describe('runa: danno persistente a ogni colpo, fuori dal danno del Colpo', () =
 
     it('la scheda stampata lo scrive a parte, sotto il Colpo', () => {
         const rows = (rune: string) => getStrikeRows(build([entry('Longsword', 'spada', [rune])], []), { language: 'it' }).find(r => r.key === 'spada')!.persistentNotes;
-        expect(rows('wounding')).toEqual(['Danno persistente: 1d6 sanguinamento - Ferente']);
+        expect(rows('wounding')).toEqual(['Danno persistente: 1d6 sanguinamento - Ferimento']);
         expect(rows('demolishing')).toEqual([
             'Danno persistente: 1d6 forza - Demolitrice (solo se: il bersaglio è un costrutto)',
             'Danno persistente (solo su colpo critico): 1d12 forza - Demolitrice (solo se: il bersaglio è un costrutto)',

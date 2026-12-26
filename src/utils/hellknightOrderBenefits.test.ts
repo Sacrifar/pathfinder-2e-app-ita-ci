@@ -159,7 +159,7 @@ describe('incantesimi innati dei benefici', () => {
         expect(innate(crossed)).toContainEqual({ name: 'Locate', max: 1, rank: undefined, tradition: 'arcane' });
     });
 
-    it('Devil Allies: Evoca Immondo di 6° rango, un rango in più al 14° e ogni 2 livelli', () => {
+    it('Devil Allies: Evoca Nefando di 6° rango, un rango in più al 14° e ogni 2 livelli', () => {
         const at = (level: number) => innate(trained('gate', level)).find(s => s.name === 'Summon Fiend')?.rank;
         expect([at(12), at(14), at(16), at(18), at(20)]).toEqual([6, 7, 8, 9, 10]);
     });

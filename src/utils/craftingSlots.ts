@@ -7,11 +7,12 @@
 import type { Character } from '../types';
 import { buildSheetFacts, evaluateSheetPredicate, getActiveRules, type SheetFacts } from './activeRules';
 import { characterHasEffectiveFeatId, featIdMatches } from './featIdMatch';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { evaluateFormula, type FormulaContext } from './formulaEvaluator';
 import { classes } from '../data';
 import { classViews } from './classFeatureOf';
 import { calculateClassDCWithConditions, normalizeKeyAbilityOptions } from './classProficiency';
+import { getAbilityModifier } from './abilityModifier';
 
 const PROF_RANK: Record<string, number> = { untrained: 0, trained: 1, expert: 2, master: 3, legendary: 4 };
 const MODE_ORDER = ['multiply', 'add', 'downgrade', 'upgrade', 'override'];
@@ -19,7 +20,7 @@ const MODE_ORDER = ['multiply', 'add', 'downgrade', 'upgrade', 'override'];
 function evalValue(value: unknown, character: Character, timesTaken: number): number | undefined {
     if (typeof value === 'number') return value;
     if (typeof value !== 'string') return undefined;
-    const abilityMod = (k: string) => Math.floor((((character.abilityScores as unknown) as Record<string, number>)[k] - 10) / 2);
+    const abilityMod = (k: string) => getAbilityModifier(((character.abilityScores as unknown) as Record<string, number>)[k]);
     let f = value.replace(/@item\.timesTaken/g, String(timesTaken));
     f = f.replace(/@actor\.(?:system\.)?abilities\.(\w+)\.mod/g, (_m, k: string) => String(abilityMod(k)));
     f = f.replace(/@actor\.system\.skills\.(\w+)\.rank/g, (_m, k: string) => {
@@ -125,6 +126,6 @@ export function getPreparedGadgetSlots(character: Character): number {
     const rank = PROF_RANK[(character.skills || []).find(s => s.name.toLowerCase() === 'crafting')?.proficiency ?? 'untrained'] ?? 0;
     const base = getCraftingEntryValue(character, 'gadgetSpecialist', 'maxSlots', Math.max(2, rank));
     // getCraftingEntryValue counts a repeated feat once: add the extra Ubiquitous Gadgets takes by hand
-    const takes = getActiveFeats(character).filter(f => (featIdMatches(f.featId, 'ny0nfGTDUE4p8TtO')) && f.level <= character.level).length;
+    const takes = getEffectiveFeats(character).filter(f => (featIdMatches(f.featId, 'ny0nfGTDUE4p8TtO')) && f.level <= character.level).length;
     return base + 2 * Math.max(0, takes - 1);
 }

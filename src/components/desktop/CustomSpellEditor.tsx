@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useMemo, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useReportEditing } from '../../hooks/useReportEditing';
@@ -191,7 +192,7 @@ export const CustomSpellEditor: React.FC<{ onChanged?: () => void; onEditingChan
                             }}>{t('customPackUi.copy')}</button>
                             <button type="button" onClick={() => edit(draftFromSpell(s, language))}>{t('customPackUi.edit')}</button>
                             <button type="button" className="danger" onClick={() => {
-                                if (!window.confirm(t('customPackUi.deleteConfirm').replace('{name}', s.name))) return;
+                                if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: s.name }))) return;
                                 removeCustomSpell(s.id);
                                 changed();
                             }}>{t('customPackUi.delete')}</button>

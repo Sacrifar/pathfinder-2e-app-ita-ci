@@ -21,7 +21,7 @@ const cf = (name: string, level: number, choiceMap?: Record<string, string>) => 
     featId: feat(name).id, level, source: 'class', ...(choiceMap ? { choiceMap } : {}),
 });
 const fighter = (level: number, feats: unknown[]) => ({
-    ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level, feats,
+    ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level, feats: [...feats, cf('Rose Warden Dedication', 2)],
 }) as unknown as Character;
 
 describe('Holy Bloom / Holy Flower (Rose Warden): freedom or zeal domain', () => {

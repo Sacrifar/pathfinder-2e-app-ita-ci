@@ -70,9 +70,13 @@ describe('campione: talenti in slot archetype (Champion Dedication multiclasse)'
         expect(getSacrificeArmorInfo(mk(false))).toBeUndefined();
         expect(getSacrificeArmorInfo(mk(true))).toMatchObject({ armorLevel: armor!.level ?? 0, reduction: expect.any(Number), broken: false });
         expect(getSacrificeArmorInfo({ ...mk(false), feats: mk(false).feats.map(f => ({ ...f, slotType: 'class' as const })) })).toBeDefined();
-        // un oggetto senza variantRules (chiamanti parziali) vale tutte le voci
-        // (il livello ora serve: la voce sopra il livello del PG non dà l'effetto; il `level` è nel tipo, così `tsc` trova i chiamanti parziali)
-        expect(hasChampionFeatSlug({ feats: [arch('divine-health')], level: 20 }, 'divine-health')).toBe(true);
+        // un oggetto senza variantRules (chiamanti parziali) si legge come con l'Archetipo Gratuito spento: decide il lettore unico
+        // (getEffectiveFeats), quindi lo slot 'archetype' non dà l'effetto. Prima valeva tutte le voci; le schede vere hanno sempre variantRules
+        // (il livello serve: la voce sopra il livello del PG non dà l'effetto; il `level` è nel tipo, così `tsc` trova i chiamanti parziali)
+        const partial = { feats: [arch('champion-dedication'), arch('divine-health')], level: 20 };
+        expect(hasChampionFeatSlug(partial, 'divine-health')).toBe(false);
+        // lo stesso oggetto con la variante accesa: l'effetto c'è
+        expect(hasChampionFeatSlug({ ...partial, variantRules: { ...createEmptyCharacter().variantRules, freeArchetype: true } }, 'divine-health')).toBe(true);
     });
 });
 

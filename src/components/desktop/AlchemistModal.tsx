@@ -161,7 +161,7 @@ export const AlchemistModal: React.FC<AlchemistModalProps> = ({
     };
     const conditionLabel = (id: string) => {
         const speed = id.match(/^speed-(\d+)$/);
-        if (speed) return language === 'it' ? `penalità di stato di -${formatDistance(Number(speed[1]), 'it')} alle Velocità` : `-${speed[1]}-foot status penalty to Speeds`;
+        if (speed) return language === 'it' ? `penalità di status di -${formatDistance(Number(speed[1]), 'it')} alle Velocità` : `-${speed[1]}-foot status penalty to Speeds`;
         const m = id.match(/^([a-z-]+)-(\d+)$/);
         const base = m ? m[1] : id;
         const label = language === 'it' ? conditionNameTranslations[base] ?? base : base;

@@ -56,6 +56,10 @@ vi.mock('../../hooks/useLanguage', () => ({ useLanguage: () => ({ t: (k: string)
 vi.mock('../../hooks/useMediaQuery', () => ({ useMediaQuery: () => false }));
 vi.mock('../common/Icon', () => ({ Icon: () => null }));
 vi.mock('./SessionLink', () => ({ SessionLink: () => null }));
+// Questi due non servono alle prove, ma veri caricherebbero altre utils (effectActivation...) legate ai mock di effectLibrary, coinPurse e
+// characterStorage qui sotto: con isolate:false resterebbero nel worker e il file dopo (sessionGiftDelivery.test.ts) le troverebbe cosi'
+vi.mock('./TacticSignalNotices', () => ({ TacticSignalNotices: () => null }));
+vi.mock('../../utils/inventoryData', () => ({ getInventoryItemName: () => '' }));
 vi.mock('../common/SessionRemovedNotice', () => ({ SessionRemovedNotice: () => null }));
 vi.mock('../../services/gmSession', () => ({
     flushSessionRolls: () => {}, heartbeatSession: () => {},

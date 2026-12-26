@@ -7,19 +7,11 @@
 import type { Character } from '../types/character';
 import { classes } from '../data';
 import { activeSecondClassView as secondClassView } from './classFeatureOf';
-import { getClassTrainedSkills } from './classTrainedSkills';
+import { getClassSkillChoice, getClassTrainedSkills } from './classTrainedSkills';
 import { getSpecializationTrainedSkills } from './specializationSkills';
 import { getBloodlineTrainedSkills } from './bloodlineSkills';
 import { getEpithetTrainedSkills } from './exemplarEpithets';
-import { getWarriorOfLegendSkills } from './fighterWarriorOfLegend';
 import { isAvenger } from './rogueAvenger';
-
-/** The class's level-1 skill choice when it is one of the class's options (a stale value is ignored, not deleted). */
-export function validClassSkillChoice(classData: { skillChoices?: { options: string[] } } | undefined, choice: string | undefined): string | undefined {
-    if (!choice || !classData?.skillChoices) return undefined;
-    const lower = choice.toLowerCase();
-    return classData.skillChoices.options.some(o => o.toLowerCase() === lower) ? choice : undefined;
-}
 
 /**
  * Skills the active second class trains for free: its fixed skills, its level-1 skill choice, its specialization's (racket, style,
@@ -31,11 +23,10 @@ export function getSecondClassTrainedSkills(character: Partial<Character>): stri
     const classData = classes.find(c => c.id === view.classId);
     return [
         ...getClassTrainedSkills(classData, view),
-        validClassSkillChoice(classData, view.classSkillChoice),
+        getClassSkillChoice(classData, view).selected,
         ...getSpecializationTrainedSkills(view),
         ...getBloodlineTrainedSkills(view, { classOnly: true }),
         ...getEpithetTrainedSkills(view),
-        ...getWarriorOfLegendSkills(view),
     ].filter((s): s is string => !!s);
 }
 

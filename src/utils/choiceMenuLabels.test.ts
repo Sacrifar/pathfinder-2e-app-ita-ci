@@ -33,7 +33,7 @@ function slotsOf(featName: string, language: Lang) {
 }
 const labelsOf = (featName: string, language: Lang, slot: number) => slotsOf(featName, language)[slot].options.map(o => o.label);
 
-describe('nomi di armi, stirpi e retaggi', () => {
+describe('nomi di armi, stirpi e lignaggi', () => {
     it('nome italiano dei dati e categoria con le parole della scheda', () => {
         const option = { label: 'Air Repeater (simple)', value: 'Air Repeater', nameKind: 'equipment' as const };
         expect(namedOptionLabel(option, 'it', tOf('it'))).toBe('Ripetitore ad Aria (semplice)');
@@ -51,22 +51,22 @@ describe('nomi di armi, stirpi e retaggi', () => {
 
 describe('domande sugli incantesimi', () => {
     it.each([
-        ['1st-rank divine spell', 'Incantesimo divino di 1° rango'],
-        ['Choose 2nd-rank or lower arcane innate spell', 'Scegli un incantesimo arcano innato di 2° rango o inferiore'],
-        ['Choose 5th-rank or lower arcane innate spell (enhancement)', 'Scegli un incantesimo arcano innato di 5° rango o inferiore (potenziamento)'],
-        ['Choose 3rd-rank occult spell (enchantment/illusion)', 'Scegli un incantesimo occulto di 3° rango (ammaliamento o illusione)'],
-        ['Choose 1st-rank occult or divine spell', 'Scegli un incantesimo occulto o divino di 1° rango'],
+        ['1st-rank divine spell', 'Incantesimo divino di 1° grado'],
+        ['Choose 2nd-rank or lower arcane innate spell', 'Scegli un incantesimo arcano innato di 2° grado o inferiore'],
+        ['Choose 5th-rank or lower arcane innate spell (enhancement)', 'Scegli un incantesimo arcano innato di 5° grado o inferiore (potenziamento)'],
+        ['Choose 3rd-rank occult spell (enchantment/illusion)', 'Scegli un incantesimo occulto di 3° grado (ammaliamento o illusione)'],
+        ['Choose 1st-rank occult or divine spell', 'Scegli un incantesimo occulto o divino di 1° grado'],
     ])('%s', (english, italian) => {
         expect(spellQuestionIt(english)).toBe(italian);
     });
 
     it('arrivano nel menu del talento', () => {
-        expect(slotsOf('Minor Deific Power', 'it').map(s => s.prompt)).toEqual(['Trucchetto divino', 'Incantesimo divino di 1° rango']);
-        expect(slotsOf('Core Attunement', 'it')[1].prompt).toBe('Scegli un incantesimo arcano innato di 2° rango o inferiore');
+        expect(slotsOf('Minor Deific Power', 'it').map(s => s.prompt)).toEqual(['Trucchetto divino', 'Incantesimo divino di 1° grado']);
+        expect(slotsOf('Core Attunement', 'it')[1].prompt).toBe('Scegli un incantesimo arcano innato di 2° grado o inferiore');
     });
 
     it('Sputo di Drago non offre il trucchetto di prima del Remaster, che non concede nulla', () => {
-        expect(labelsOf('Dragon Spit', 'it', 0)).toEqual(['Accensione', 'Arco Elettrico', 'Raggio di Gelo', 'Spruzzo Acido']);
+        expect(labelsOf('Dragon Spit', 'it', 0)).toEqual(['Arco Elettrico', 'Combustione', 'Raggio di Gelo', 'Spruzzo Acido']);
     });
 
     it('se era già scelto, la domanda torna aperta', () => {
@@ -99,7 +99,7 @@ describe('scelta dell\'arma del seme', () => {
         const entry = character.feats.findIndex(f => f.featId === feat.id);
         const slot = getFeatPlanChoices(character, labelsFor('it')).find(s => s.parentId === `feat-${entry}`)!;
         const labels = slot.options.map(o => o.label);
-        expect(labels).toEqual(expect.arrayContaining(['Bastone', 'Clava', 'Falcetto', 'Lancia']));
+        expect(labels).toEqual(expect.arrayContaining(['Bastone', 'Randello', 'Falcetto', 'Lancia']));
         expect(labels).not.toContain('Staff');
         expect(slot.options.find(o => o.value === slot.value)?.label).toBe('Bastone');
         expect(getFeatChoiceDisplayLabels(character, labelsFor('it')).get(entry)).toEqual(['Bastone']);
@@ -128,7 +128,7 @@ describe('oggetti, forme di battaglia, geni', () => {
         }
     });
 
-    it('l\'ordine non cambia con gli altri talenti: «Conoscenza» è un\'abilità, un mistero e un dominio', () => {
+    it('l\'ordine non cambia con gli altri talenti: «Sapienza» è un\'abilità, un mistero e un dominio', () => {
         const entry = (name: string) => ({ featId: getFeats().find(f => f.name === name)!.id, level: 2, source: 'class', slotType: 'class', choices: [] });
         const boxes = (...names: string[]) => getFeatPlanChoices({ ...createEmptyCharacter(), level: 20, feats: names.map(entry) } as unknown as Character, labelsFor('it'));
         const listed = (all: ReturnType<typeof boxes>) => all.filter(s => s.parentId === 'feat-0').map(s => s.options.map(o => o.label));

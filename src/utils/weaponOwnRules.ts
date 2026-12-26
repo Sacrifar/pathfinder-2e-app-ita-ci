@@ -3,8 +3,10 @@
  * critical hit, doubled by Tear Teeth), Callooh Callay (+2d6 bleed against linnorms and the Tane), Fungicidal Hatchet (+1 poison,
  * +1d6 against fungi). The generic rule readers drop them (the selector names the weapon, not a roll), so this module offers
  * them as optional modifiers of that weapon's Strike only, never always on: every one of these depends on the target or on a critical hit.
+ * The same for a number the weapon's own rules add to its attack rolls (`{item|id}-attack`): in the Strike's row, or a tick when it depends on the target.
  */
 
+import type { Buff } from '../types';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import type { OptionalRollModifier } from './situationalEffects';
 import { camelFlag, getItemSelections } from './itemRuleChoices';
@@ -150,6 +152,51 @@ export function isWeaponOwnDamageRule(rule: Rule): boolean {
     if (rule.key === 'DamageDice') return (ruleDieSize(rule) !== undefined || (rule.dieSize === undefined && rule.diceSize === undefined)) && (typeof rule.diceNumber === 'number' ? rule.diceNumber : 1) >= 1;
     // A `@weapon.*` formula (1 bleed per weapon die) is read per weapon too: the number is worked out by weaponOptionalModifiers.ts
     return rule.key === 'FlatModifier' && ((typeof rule.value === 'number' && rule.value !== 0) || usesWeaponFormula(rule.value));
+}
+
+/**
+ * A number a weapon's own rule adds to the attack rolls with THAT weapon (`{item|id}-attack`): Caress of the Great Serpent -2, Dragon's Crest -1, Boastful
+ * Hunter -1. A formula is not one: the Versatile Vial's is its item bonus by level (`LoadedWeapon.attackBonus`).
+ */
+export function isWeaponOwnAttackRule(rule: Rule): boolean {
+    return rule.key === 'FlatModifier' && typeof rule.value === 'number' && rule.value !== 0
+        && selectorsOf(rule, 'selector').some(s => s === '{item|id}-attack' || s === '{item|_id}-attack');
+}
+
+/**
+ * The weapon's own attack rules with the conditions its own switches leave open: none = in the Strike's row (`weaponOwnAttackBuffs`), some = a tick of the
+ * attack roll (`getWeaponOwnAttackModifiers`: Boastful Hunter, bored, only against a target that is no animal). A switch that says no drops the rule.
+ */
+function ownAttackRules(weapon: Pick<LoadedWeapon, 'rules'>, toggles: ReadonlySet<string>): Array<{ rule: Rule; index: number; bonusType?: 'circumstance' | 'status' | 'item'; conditions: string[] }> {
+    const rules = (weapon.rules ?? []) as Rule[];
+    const own = ownToggleOptions(rules);
+    return rules.flatMap((rule, index) => {
+        if (!isWeaponOwnAttackRule(rule)) return [];
+        const atoms = predicateConditions(rule.predicate);
+        const settled = (atom: string) => own.has(atom.replace(/^not:/, ''));
+        if (atoms.some(a => settled(a) && toggles.has(a.replace(/^not:/, '')) === a.startsWith('not:'))) return [];
+        const bonusType = rule.type === 'circumstance' || rule.type === 'status' || rule.type === 'item' ? rule.type : undefined;
+        return [{ rule, index, bonusType, conditions: atoms.filter(a => !settled(a)) }];
+    });
+}
+
+/** The weapon's own bonuses and penalties to its attack rolls that hold now, as buffs of this Strike only (`LoadedWeapon.effectBuffs`) */
+export function weaponOwnAttackBuffs(weapon: Pick<LoadedWeapon, 'id' | 'name' | 'rules'>, toggles: ReadonlySet<string>): Buff[] {
+    return ownAttackRules(weapon, toggles).filter(r => r.conditions.length === 0).map(({ rule, index, bonusType }) => ({
+        // no type = untyped, the stacking kind (`penalty`), as for the other gear
+        id: `weapon-rule:${weapon.id}:${index}`, name: weapon.name, source: weapon.name, bonus: rule.value as number, type: bonusType ?? 'penalty', selector: 'strike-attack',
+    }));
+}
+
+/** The weapon's own bonuses and penalties to its attack rolls that depend on something the player confirms on the roll */
+export function getWeaponOwnAttackModifiers(weapon: Pick<LoadedWeapon, 'id' | 'name' | 'rules'>, toggles: ReadonlySet<string>): OptionalRollModifier[] {
+    return ownAttackRules(weapon, toggles).filter(r => r.conditions.length > 0).map(({ rule, index, bonusType, conditions }) => {
+        const join = conditions.length > 1 ? rollAtomsJoinOf(rule.predicate, a => conditions.includes(a)) : undefined;
+        return {
+            id: `weapon-rule:${weapon.id}:${index}`, name: weapon.name, source: weapon.name, bonus: rule.value as number, bonusType: bonusType ?? 'untyped',
+            selectors: ['attack', 'ranged-attack'], conditions, ...(join ? { conditionsJoin: join } : {}),
+        };
+    });
 }
 
 /** A predicate over the weapon's picked modes only (`chimera-flail:head:dragon` with `chimera-flail:head` = dragon); any other atom does not hold. */

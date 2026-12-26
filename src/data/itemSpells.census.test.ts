@@ -125,7 +125,7 @@ describe('censimento degli oggetti che lanciano incantesimi', () => {
         expect(casting().length).toBeGreaterThanOrEqual(645);
         // 180 che danno solo l'effetto (4 già registrati)
         expect(effecting().length).toBeGreaterThanOrEqual(180);
-        // le formule viste: quella che mancava (Vischio Primevo) e le simili; «such as» non è una concessione
+        // le formule viste: quella che mancava (Vischio Primordiale) e le simili; «such as» non è una concessione
         const link = (name: string) => `@UUID[Compendium.pf2e.spells-srd.Item.${name}]`;
         expect([
             `replicating the effects of a ${link('Field of Life')} spell.`,

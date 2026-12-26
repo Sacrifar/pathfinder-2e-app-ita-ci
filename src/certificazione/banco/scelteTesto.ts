@@ -30,7 +30,7 @@ export const REVISIONE: Readonly<Record<string, VoceTesto>> = {
     // — scelte di costruzione —
     'Adapted Cantrip': [3, ['incantesimo'], 'un trucchetto di un\'altra tradizione; le altre due frasi sono la preparazione e la sostituzione'],
     'Adaptive Adept': [2, ['incantesimo'], 'un trucchetto o un incantesimo di 1° rango della stessa tradizione'],
-    'Additional Lore': [2, ['abilita'], 'la sottocategoria di Conoscenza'],
+    'Additional Lore': [2, ['abilita'], 'la sottocategoria di Sapienza'],
     'Adopted Ancestry': [2, ['altro'], 'l\'ascendenza adottata'],
     'Alchemical Crafting': [1, ['formula'], 'quattro formule comuni al momento di prendere il talento'],
     'Animist Dedication': [1, ['percorso'], 'l\'apparizione'],
@@ -53,7 +53,7 @@ export const REVISIONE: Readonly<Record<string, VoceTesto>> = {
     'Magical Crafting': [1, ['formula'], 'quattro oggetti magici comuni'],
     'Magus Dedication': [2, ['incantesimo'], 'quattro trucchetti arcani; la seconda frase è il caso «già addestrata»'],
     'Necromancer Dedication': [2, ['incantesimo'], 'quattro trucchetti occulti e il caso già addestrato in Occultismo'],
-    'Masterful Obfuscation': [1, ['abilita'], 'un\'abilità con Ricordare Conoscenza in cui si è maestri'],
+    'Masterful Obfuscation': [1, ['abilita'], 'un\'abilità con Ricordare Conoscenze in cui si è maestri'],
     'Mastermind': [2, ['abilita', 'chiave'], 'Società e un\'abilità a scelta fra quattro; Intelligenza come chiave'],
     'Minor Magic': [1, ['tradizione', 'incantesimo'], 'la tradizione e due trucchetti comuni'],
     'Multifarious Muse': [2, ['sottoclasse'], 'una musa diversa dalla propria; la seconda frase è la ripetibilità'],
@@ -94,7 +94,7 @@ export const REVISIONE: Readonly<Record<string, VoceTesto>> = {
 
     // — scelte che si fanno giocando —
     'All of the Animal': [1, ['tavolo'], 'la carcassa da usare'],
-    'Ambush Tactics': [1, ['tavolo'], 'se tirare l\'iniziativa con Conoscenza'],
+    'Ambush Tactics': [1, ['tavolo'], 'se tirare l\'iniziativa con Sapienza'],
     'Battle Assessment': [1, ['tavolo'], 'il nemico'],
     'Bloody Debilitation': [1, ['tavolo'], 'una debilitazione in più fra cui scegliere in gioco'],
     'Bon Mot': [1, ['tavolo'], 'il bersaglio'],

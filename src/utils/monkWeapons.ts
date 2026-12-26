@@ -107,7 +107,7 @@ export function getAllMonkWeapons(): MonkWeapon[] {
         {
             id: 'bo-staff',
             name: 'Bo Staff',
-            nameIt: 'Bō',
+            nameIt: 'Bastone Bō',
             damage: '1d4',
             damageType: 'bludgeoning',
             traits: ['monk', 'parry', 'reach', 'two-hand-d8', 'trip'],
@@ -139,7 +139,7 @@ export function getAllMonkWeapons(): MonkWeapon[] {
         {
             id: 'spiked-gauntlet',
             name: 'Spiked Gauntlet',
-            nameIt: 'Guantale con Spine',
+            nameIt: "Guanto d'Arme Chiodato",
             damage: '1d4',
             damageType: 'piercing',
             traits: ['agile', 'finesse', 'unarmed'],
@@ -156,7 +156,7 @@ export function getAllMonkWeapons(): MonkWeapon[] {
             group: 'Club',
             level: 2,
             description: 'A short club used for blocking and striking.',
-            descriptionIt: 'Un breve clava usata per bloccare e colpire.',
+            descriptionIt: 'Un corto randello usato per bloccare e colpire.',
         },
         {
             id: 'hooked-sword',
@@ -221,7 +221,7 @@ export function getAllMonkWeapons(): MonkWeapon[] {
         {
             id: 'tiger-fork',
             name: 'Tiger Fork',
-            nameIt: 'Forca della Tigre',
+            nameIt: 'Forchetta della Tigre',
             damage: '1d6',
             damageType: 'piercing',
             traits: ['finesse', 'monk', 'reach', 'trip'],

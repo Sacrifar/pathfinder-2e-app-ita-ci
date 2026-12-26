@@ -6,7 +6,8 @@
 import { Character } from '@/types/character';
 import { Pet, FamiliarData } from '@/types/character';
 import { generateId } from './uuid';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
+import { getAbilityModifier } from './abilityModifier';
 
 // ============================================
 // FAMILIAR ABILITIES
@@ -46,7 +47,7 @@ export const FAMILIAR_ABILITIES: AlchemicalFamiliarAbility[] = [
 export function hasAlchemicalFamiliar(character: Character): boolean {
     const level = character.level || 1;
     // Attivo (Archetipo Gratuito) e preso a un livello gia' raggiunto: un talento sopra il livello corrente non da' effetto
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'alchemical-familiar' || feat.featId === 'loC0wIyIrsG43Zrd') && (feat.level ?? 1) <= level
     );
 }
@@ -79,7 +80,7 @@ export function getAlchemicalFamiliarAbilities(character: Character): Alchemical
  */
 export function getFamiliarIntelligenceBonus(character: Character): number {
     if (!hasAlchemicalFamiliar(character)) return 0;
-    return Math.floor(((character.abilityScores?.int ?? 10) - 10) / 2);
+    return getAbilityModifier(character.abilityScores?.int ?? 10);
 }
 
 // ============================================

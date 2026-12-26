@@ -3,6 +3,7 @@ import type { DiceRoll } from '../types/dice';
 import type { RollLabelPart } from '../utils/rollLabel';
 import { multipliedTotal } from '../utils/diceFormula';
 import { monsterInitiativeEntry, npcField, type InitiativeEntry, type SessionRoll } from './gmSessionLogic';
+import { rollTimeAfterClear } from './gmRollTime';
 
 export interface MonsterSkillCheck { text: string; name: string; bonus: number }
 /** `note`: why the bonus is not the printed one (F6 L5, conditions applied), appended to the label of the roll in the session log. */
@@ -218,9 +219,10 @@ export function rollOwnerCreature(
 export function syncMonsterInitiative(
     monsters: InitiativeEntry[],
     roll: SessionRoll,
-    initiativeClearedAt?: number
+    initiativeClearedAt?: number,
+    server?: number | null
 ): InitiativeEntry[] {
-    if (!roll.monsterId || roll.kind !== 'initiative' || (initiativeClearedAt !== undefined && roll.timestamp <= initiativeClearedAt)) return monsters;
+    if (!roll.monsterId || roll.kind !== 'initiative' || rollTimeAfterClear(roll, initiativeClearedAt, server) === undefined) return monsters;
     const existing = monsters.find(entry => entry.id === roll.id);
     if (!existing && roll.visibility === 'gm') return monsters;
     // A late correction of the dice must not wipe the public conditions the GM put on the combatant (F6 L4), nor its published health band (F6 L3)

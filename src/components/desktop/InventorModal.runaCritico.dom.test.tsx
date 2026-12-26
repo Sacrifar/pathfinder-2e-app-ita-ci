@@ -69,19 +69,19 @@ describe('Inventore: runa Infuocata sul critico del costrutto', () => {
         expect(persistentButtons()).toEqual([]);
     });
 
-    it('Ferente: senza spunta del danno, ogni Colpo ha comunque i tiri del persistente (normale, ×2, ×3)', async () => {
+    it('Ferimento: senza spunta del danno, ogni Colpo ha comunque i tiri del persistente (normale, ×2, ×3)', async () => {
         await open(construct({ runicRune: 'weapon:wounding' }));
         expect(document.body.querySelector('[data-construct-choice="rune-damage"]')).toBeNull();
         const buttons = persistentButtons();
         expect(buttons.length).toBe(6);
-        expect(buttons[0].textContent).toContain('Ferente');
+        expect(buttons[0].textContent).toContain('Ferimento');
         act(() => { buttons[0].click(); });
         expect(rollDice).toHaveBeenCalledWith('1d6 persistent bleed', expect.stringContaining('Compagno costrutto - '), expect.objectContaining({ element: 'bleed' }));
     });
 
     // Unholy Bloodshed is a reaction, and the construct is a minion: «A minion has only 2 actions and 0 reactions per turn» (Player Core). The Runic Keystone
     // gives the rune's properties, not reactions to the minion: no roll, on the screen or in print (decision of 2026-12-13; it replaces the roll of #753)
-    it('Empia: nessun tiro di Spargimento di Sangue Empio sul costrutto (è una reazione), né a schermo né in stampa', async () => {
+    it('Sacrilega: nessun tiro di Spargimento di Sangue Sacrilego sul costrutto (è una reazione), né a schermo né in stampa', async () => {
         const c = construct({ runicRune: 'weapon:unholy', runicDamage: true });
         await open(c);
         expect(persistentButtons()).toEqual([]);
@@ -102,7 +102,7 @@ describe('Inventore: runa Infuocata sul critico del costrutto', () => {
     });
 
     it('Vitalizzante: la nota del critico arriva al tiro del costrutto', async () => {
-        expect((await attackNotes('vitalizing'))?.notes).toEqual(['criticalSuccess: Se è un non morto, è Infiacchito 1 fino alla fine del tuo prossimo turno - Vitalizzante']);
+        expect((await attackNotes('vitalizing'))?.notes).toEqual(['criticalSuccess: Se è un non morto, è Indebolito 1 fino alla fine del tuo prossimo turno - Vitalizzante']);
     });
 
     // «Fascinated with the weapon's wielder»: here the wielder is the construct, not «you»; it has no critical specialization to choose

@@ -31,8 +31,8 @@ describe('oggetti investiti che lanciano incantesimi', () => {
         expect(getSpellGrantingItem(gear('Accompaniment Cloak').id)?.printedStats).toEqual({ dc: 28 });
     });
 
-    it('pietra dell\'eone: il trucchetto risonante è a volontà, l\'incantesimo risonante una volta al giorno (nel Trovastrada Birisonante, due posti)', () => {
-        // fix-investiti-2: «An invested aeon stone slotted in a wayfinder also grants its resonant power» (Wayfinder): senza Trovastrada niente righe risonanti
+    it('pietra dell\'eone: il trucchetto risonante è a volontà, l\'incantesimo risonante una volta al giorno (nel Navimagnete Birisonante, due posti)', () => {
+        // fix-investiti-2: «An invested aeon stone slotted in a wayfinder also grants its resonant power» (Wayfinder): senza Navimagnete niente righe risonanti
         expect(rows(wearing(['Aeon Stone (Crescent)', 'Aeon Stone (Clear Quartz Octagon)']))).toEqual([]);
         const slotted = wearing(['Aeon Stone (Crescent)', 'Aeon Stone (Clear Quartz Octagon)', 'Bi-Resonant Wayfinder']);
         const inWayfinder = recalculateCharacter({ ...slotted, equipment: slotted.equipment.map(i => (i.name.startsWith('Aeon Stone') ? { ...i, affixedTo: 'i-2' } : i)) });
@@ -73,7 +73,7 @@ describe('oggetti investiti che lanciano incantesimi', () => {
         expect(getItemGrantedSpellEntries(after).map(e => e.castsLeft)).toEqual([0, 0]);
     });
 
-    it('Maschera di Razmiri: Purificare Afflizione a metà del livello (almeno 2), tre volte al giorno; Scoppio Solare resta di rango 8', () => {
+    it('Maschera di Razmiri: Purificare Afflizione a metà del livello (almeno 2), tre volte al giorno; Esplosione Solare resta di rango 8', () => {
         expect(rows(wearing(['Razmiri Mask (Silver)'], true, 'Wizard', 12))).toEqual([['Cleanse Affliction', 6, 'daily', 3]]);
         expect(rows(wearing(['Razmiri Mask (Silver)'], true, 'Wizard', 13))).toEqual([['Cleanse Affliction', 6, 'daily', 3]]);
         expect(rows(wearing(['Razmiri Mask (Silver)'], true, 'Wizard', 3))).toEqual([['Cleanse Affliction', 2, 'daily', 3]]);
@@ -92,7 +92,7 @@ describe('oggetti investiti che lanciano incantesimi', () => {
         expect(getItemGrantedSpellEntries(after).map(e => e.castsLeft)).toEqual([0, 0, 0, 0, 0, 0]);
     });
 
-    it('«gli effetti di»: Terzo Occhio con Vista Verace e la riga costante di Individuazione (fix-investiti-2), Anello dei Congegni Maniacali superiore con un uso condiviso', () => {
+    it('«gli effetti di»: Terzo Occhio con Visione del Vero e la riga costante di Individuazione (fix-investiti-2), Anello dei Congegni Maniacali superiore con un uso condiviso', () => {
         expect(rows(wearing(['Third Eye']))).toEqual([['Truesight', 8, 'daily', 1], ['Detect Magic', 9, 'constant', 999]]);
         const character = wearing(['Ring of Maniacal Devices (Greater)']);
         expect(rows(character)).toEqual([['Howling Blizzard', 7, 'daily', 1], ['Fireball', 7, 'daily', 1]]);
@@ -113,12 +113,12 @@ describe('oggetti investiti che lanciano incantesimi', () => {
         expect(getItemGrantedSpellEntries(wearing(['Faith Tattoo'])).map(e => [getSpellById(e.spellId)?.name, e.access?.canCast ?? true])).toEqual([['Harm', true], ['Heal', true]]);
     });
 
-    // fix-investiti-2: «In addition to the effects of a Wayfinder» / «the usual functions of a Wayfinder»: anche la Luce del Trovastrada
+    // fix-investiti-2: «In addition to the effects of a Wayfinder» / «the usual functions of a Wayfinder»: anche la Luce del Navimagnete
     it.each([
         'Hummingbird Wayfinder', 'Vanishing Wayfinder', 'Wayfinder of Rescue',
         'Elemental Wayfinder (Air)', 'Elemental Wayfinder (Earth)', 'Elemental Wayfinder (Fire)', 'Elemental Wayfinder (Water)',
         'Bi-Resonant Wayfinder', 'Chronicler Wayfinder', 'Fashionable Wayfinder', 'Homeward Wayfinder',
-    ])('%s: ha la riga Luce del Trovastrada base, allo stesso rango e senza limite', name => {
+    ])('%s: ha la riga Luce del Navimagnete base, allo stesso rango e senza limite', name => {
         const [baseLight] = rows(wearing(['Wayfinder']));
         expect(baseLight[0]).toBe('Light');
         expect(rows(wearing([name]))).toContainEqual(baseLight);
@@ -126,7 +126,7 @@ describe('oggetti investiti che lanciano incantesimi', () => {
         expect(rows(wearing([name])).length).toBe(getSpellGrantingItem(gear(name).id)!.choices[0].extraSpellIds!.length + 1);
     });
 
-    it('Trovastrada Splendente («instead of an activation to cast light») e Trovastrada Arcaico (bussola e trucchetto riposto) non hanno la Luce', () => {
+    it('Navimagnete Splendente («instead of an activation to cast light») e Navimagnete Arcaico (bussola e trucchetto riposto) non hanno la Luce', () => {
         expect(rows(wearing(['Shining Wayfinder'])).map(r => r[0])).toEqual(['Guidance', 'Bless']);
         expect(rows(wearing(['Archaic Wayfinder']))).toEqual([]);
     });

@@ -21,6 +21,7 @@ const mk = (className: string, level: number, feats: unknown[] = [], extra: Part
 
 const LAY_ON_HANDS = 'zNN9212H2FGfM7VS';
 const blessed = () => cf('Blessed One Dedication', 2, undefined, 'archetype');
+const roseWarden = () => cf('Rose Warden Dedication', 2, undefined, 'archetype');
 const efreeti = () => cf('Efreeti Magic', 1, undefined, 'ancestry');
 const ded = cf('Student of Perfection Dedication', 2, { houseOfPerfectionElement: 'fire' }, 'archetype');
 const pk = (level: number) => [cf('Perfect Ki Adept', 6), cf('Perfect Ki Expert', 10), cf('Perfect Ki Exemplar', 14), cf('Perfect Ki Grandmaster', 18)].filter(f => f.level <= level);
@@ -52,7 +53,7 @@ describe('SR17 punto 1: intestazione e tiri dei focus dalla fonte (B419)', () =>
     });
 
     it('due fonti focus (Blessed One divino/Car + Holy Bloom divino/Sag): due righe con le proprie caratteristiche', () => {
-        const c = recalculateCharacter(mk('Fighter', 10, [blessed(), cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' })]));
+        const c = recalculateCharacter(mk('Fighter', 10, [blessed(), roseWarden(), cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' })]));
         const bloomSpell = c.spellcasting!.focusSpells!.find(id => id !== LAY_ON_HANDS)!;
         const groups = getFocusStatsGroups(c, [LAY_ON_HANDS, bloomSpell]);
         expect(groups.map(g => [g.tradition, g.stats.keyAbility])).toEqual([['divine', 'cha'], ['divine', 'wis']]);
@@ -97,7 +98,7 @@ describe('SR21 punto 2: strisce focus uguali raggruppate per valori', () => {
     });
 
     it('fonti con valori diversi restano separate (Blessed One divino/Car, Holy Bloom divino/Sag)', () => {
-        const c = recalculateCharacter(mk('Fighter', 10, [blessed(), cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' })]));
+        const c = recalculateCharacter(mk('Fighter', 10, [blessed(), roseWarden(), cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' })]));
         const bloomSpell = c.spellcasting!.focusSpells!.find(id => id !== LAY_ON_HANDS)!;
         expect(getFocusStatsGroups(c, [LAY_ON_HANDS, bloomSpell])).toHaveLength(2);
     });

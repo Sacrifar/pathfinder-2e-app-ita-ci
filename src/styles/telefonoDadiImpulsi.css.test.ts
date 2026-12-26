@@ -37,7 +37,7 @@ describe('telefono: finestra dei dadi, impulsi e danno persistente', () => {
         expect(regola(css, '.dice-box-panel .weapon-actions-grid:has(> .text-roll-triple)')).toContain('grid-auto-rows: auto;');
     });
 
-    it('i tiri dal testo senza terna (Esercito Empio, due colonne) non spezzano le parole: «sanguinamento» entra anche a 320', () => {
+    it('i tiri dal testo senza terna (Esercito Sacrilego, due colonne) non spezzano le parole: «sanguinamento» entra anche a 320', () => {
         const tasto = regola(telefono('./components.css'), '.dice-box-panel .weapon-actions-grid > .weapon-action-btn.text-roll');
         expect(tasto).toContain('overflow-wrap: normal;');
         expect(tasto).toContain('padding-inline: 2px;');

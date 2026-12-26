@@ -1,13 +1,15 @@
 /**
  * Label of a granted item that is a dynamic reference to a pick of the feat itself ("{item|flags.system.rulesSelections.blessing}"):
  * the flag's name in the UI language, so the detail «Talenti concessi» never shows the English flag («Blessing»).
- * Undefined for any other reference. A flag named after its feat (basicDevotion, naturalAmbition...) is not listed: FeatBrowser
+ * Also handles fixed class feature and condition references. A flag named after its feat (basicDevotion, naturalAmbition...) is not listed: FeatBrowser
  * shows the feat's own name. Class features picked by tag (bloodline, patron...) are not listed either: parseGrantedItems skips them.
  */
 import type { LoadedFeat } from '../data/pf2e-loader';
 import { getClassFeatureById, getClassFeatureByName } from '../data/classFeatures';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
+import { getConditionNameIt } from '../data/translations';
 import { defaultChoiceFlag, type GrantedItem } from './featChoiceParsing';
+import { conditionSlugOfUuid } from './reminderConditions';
 
 const FLAG_LABEL_KEYS: Record<string, string> = {
     mkFeatMaster: 'featChoice.skillFeatMaster',
@@ -40,6 +42,9 @@ const FLAG_LABEL_KEYS: Record<string, string> = {
 const flagOf = (uuid: string): string => uuid.replace(/[{}]/g, '').split('.').pop() ?? '';
 
 export function grantedFlagLabel(uuid: string, t: (key: string) => string, language?: string): string | undefined {
+    if (language === 'it' && uuid.startsWith('Compendium.pf2e.conditionitems.Item.')) {
+        return getConditionNameIt(conditionSlugOfUuid(uuid));
+    }
     const prefix = 'Compendium.pf2e.classfeatures.Item.';
     if (uuid.startsWith(prefix)) {
         const ref = uuid.slice(prefix.length);

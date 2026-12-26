@@ -9,7 +9,8 @@ import { calculateCompanionStats, type AnimalCompanionPet } from './petStats';
 
 const master = (level: number, featId?: string): Character => ({
     ...createEmptyCharacter(), level,
-    feats: featId ? ([{ featId, level: 10, source: 'class', slotType: 'class' }] as unknown as Character['feats']) : [],
+    feats: [['beastmaster-dedication', 2], ...(featId ? [[featId, 10]] : [])]
+        .map(([id, at]) => ({ featId: id, level: at, source: 'class', slotType: 'class' })) as unknown as Character['feats'],
 });
 const has = (type: string, c: Character) => calculateCompanionStats(createAnimalCompanion('X', type, c.level) as AnimalCompanionPet, c)!
     .abilities.some(a => a.id === 'ac-ferocious-charge');

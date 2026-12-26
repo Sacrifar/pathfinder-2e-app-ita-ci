@@ -1,5 +1,5 @@
 /**
- * Mantello del Pipistrello (fix-oggetti-altri): «una volta al giorno … ali oppure Forma di Parassita». Accendere le ali spende l'uso
+ * Mantello del Pipistrello (fix-oggetti-altri): «una volta al giorno … ali oppure Forma Minuscola». Accendere le ali spende l'uso
  * della riga del mantello; senza usi non si accendono più. Il Superiore non ha limiti.
  */
 import { describe, expect, it } from 'vitest';
@@ -22,7 +22,7 @@ const left = (c: Character) => getItemGrantedSpellEntries(c)[0].castsLeft;
 const active = (c: Character) => (c.activeEffects ?? []).length;
 
 describe('ali del Mantello del Pipistrello', () => {
-    it("accenderle spende l'uso del giorno, che è lo stesso di Forma di Parassita", () => {
+    it("accenderle spende l'uso del giorno, che è lo stesso di Forma Minuscola", () => {
         const on = activate(wearing('Cloak of the Bat'));
         expect([active(on), left(on)]).toEqual([1, 0]);
         expect(isItemEffectSpent(on, wings().id)).toBe(true);
@@ -31,7 +31,7 @@ describe('ali del Mantello del Pipistrello', () => {
         expect(left(resetItemGrantedSpellsOnRest(on))).toBe(1);
     });
 
-    it('dopo Forma di Parassita le ali sono già spese', () => {
+    it('dopo Forma Minuscola le ali sono già spese', () => {
         const c = wearing('Cloak of the Bat');
         const row = getItemGrantedSpellEntries(c)[0];
         const cast = spendItemGrantedSpell(c, row.castItemKey!, row.spellId);

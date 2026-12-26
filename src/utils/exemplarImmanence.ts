@@ -25,7 +25,7 @@ import { getActiveImbues, getImbueDef, getImbuedIkonId, getOwnedImbueFeats, isHa
 import { isExemplarCharacter } from './exemplarStrikes';
 import type { OptionalRollModifier } from './situationalEffects';
 import { ensureGrantedFeats } from './ensureGrantedFeat';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { damageTypeIt, persistentDamageIt } from '../data/damageTypes';
 import { localizeSourceName } from './sourceNameLabel';
 
@@ -52,8 +52,7 @@ export function getImmanentIkonId(character: Character): string | undefined {
     return isSparkIn(character, active) ? active : undefined;
 }
 
-/** Buff dell'immanenza dell'ikon con la scintilla (ricostruiti ad ogni ricalcolo). */
-/** Nome del buff di penalità di Warped by Rage (EN, salvato sul personaggio) e la sua forma italiana (solo visualizzazione). */
+/** Legacy display names. New sheets derive Clumsy through grantedConditions. */
 export const WARPED_BY_RAGE_BUFF_NAME = 'Warped by Rage (Enlarge: Clumsy 1)';
 export const WARPED_BY_RAGE_BUFF_NAME_IT = 'Distorto dalla Furia (Ingrandire: Maldestro 1)';
 /** Warped by Rage (immanenza): Enlarge di 4o rango attivo se il talento e' impresso nell'ikon con la scintilla e non rinunci. */
@@ -70,25 +69,18 @@ export function isWarpedByRageActive(character: Character): boolean {
 const RESTLESS_EPITHET_NAME = 'Restless as the Tide';
 
 /**
- * Nome italiano di una voce fissa del danno del Colpo (`getExemplarStrikeEffects().flat`): «Gleaming Blade (splash)» → «Lama Scintillante (da schizzo)»,
+ * Nome italiano di una voce fissa del danno del Colpo (`getExemplarStrikeEffects().flat`): «Gleaming Blade (splash)» → «Lama Scintillante (da spargimento)»,
  * «Warped by Rage (Enlarge)» → «Distorto dalla Furia (Ingrandire)». `undefined` se il nome non è di una voce dell'Esemplare (il chiamante tiene il suo).
  */
 export function exemplarFlatNameIt(name: string): string | undefined {
     if (name === 'Warped by Rage (Enlarge)') return 'Distorto dalla Furia (Ingrandire)';
     const m = /^(.*?)( \(splash\))?( \(persistent\))?$/.exec(name);
     const ikon = m && (m[2] || m[3] || EXEMPLAR_IKONS.some(i => i.name === m[1])) ? EXEMPLAR_IKONS.find(i => i.name === m[1]) : undefined;
-    return ikon?.nameIt ? `${ikon.nameIt}${m![2] ? ' (da schizzo)' : ''}${m![3] ? ' (persistente)' : ''}` : undefined;
+    return ikon?.nameIt ? `${ikon.nameIt}${m![2] ? ' (da spargimento)' : ''}${m![3] ? ' (persistente)' : ''}` : undefined;
 }
 
 export function getExemplarImmanenceBuffs(character: Character): Buff[] {
     const out: Buff[] = [];
-    // Warped by Rage: Huge (Enlarge 4th rank), Clumsy 1 -> -1 to Dex-based AC, Reflex, attacks and skills
-    if (isWarpedByRageActive(character)) {
-        const pen = (selector: Buff['selector']): void => {
-            out.push({ id: `${IKON_BUFF_SOURCE}:warped-by-rage:${selector}`, name: WARPED_BY_RAGE_BUFF_NAME, bonus: -1, type: 'penalty', selector, source: IKON_BUFF_SOURCE });
-        };
-        for (const s of ['ac', 'reflex', 'dex-attack', 'skill-acrobatics', 'skill-stealth', 'skill-thievery'] as const) pen(s);
-    }
     const ikonId = getImmanentIkonId(character);
     if (!ikonId) return out;
     const name = getIkonById(ikonId)?.name ?? 'Ikon';
@@ -176,7 +168,7 @@ function weaponLink(character: Character, ikonId: string, weapon: IkonStrikeWeap
 function ownedImbueIkon(character: Character, slug: string): string | undefined {
     const def = getImbueDef(slug);
     if (!def) return undefined;
-    const has = getActiveFeats(character).some(f => (f.featId === def.slug || f.featId === def.rawId) && (f.level ?? 1) <= (character.level || 1));
+    const has = getEffectiveFeats(character).some(f => (f.featId === def.slug || f.featId === def.rawId) && (f.level ?? 1) <= (character.level || 1));
     return has && (character.level || 1) >= def.level ? (getImbuedIkonId(character, def) ?? '') : undefined;
 }
 
@@ -239,7 +231,7 @@ export function getExemplarStrikeEffects(character: Character, weapon: IkonStrik
                     degreeNote: `+${value} persistent spirit damage (${value * 2} on a critical hit), taken at the end of the target's turns: not part of this roll's total`,
                     degreeNoteIt: `+${persistentDamageIt(String(value), ['spirit'])} (${value * 2} con un colpo critico), ${value === 1 ? 'subito a fine turno del bersaglio: non fa' : 'subiti a fine turno del bersaglio: non fanno'} parte del totale di questo tiro`,
                 }
-                : { damageType: 'spirit', sourceIt: `${ikon.nameIt}${per.splash ? ' (da schizzo)' : ''}: +${value} spirituale` };
+                : { damageType: 'spirit', sourceIt: `${ikon.nameIt}${per.splash ? ' (da spargimento)' : ''}: +${value} spirituale` };
             // Con arma legata il danno fisso si applica sempre; senza arma legata e' una scelta sul Colpo; il persistente sempre opzionale
             if (link === 'linked' && !per.persistent) result.flat.push({ name: label, value, damageType: 'spirit' });
             else opt(`ikon:${ikonId}:base`, per.persistent ? `${label}: ${value} spirit` : `${label}: +${value} spirit`, per.persistent ? 0 : value, extra);
@@ -339,11 +331,11 @@ export function getExemplarStrikeEffects(character: Character, weapon: IkonStrik
         });
     }
 
-    // Restless as the Tide (epiteto di dominio): su un Colpo critico, danni contundenti ad area = numero di dadi dell'arma
+    // Restless as the Tide (epiteto di dominio): su un Colpo critico, danni contundenti da spargimento = numero di dadi dell'arma
     if (character.exemplarEpithets?.dominion === 'restless-as-the-tide' && (character.level || 1) >= 7) {
         opt('epithet:restless-as-the-tide', `Restless as the Tide: splash (+${diceCount} bludgeoning)`, diceCount, {
             damageType: 'bludgeoning', critical: true,
-            sourceIt: `${localizeSourceName(RESTLESS_EPITHET_NAME, 'it')}: danni da schizzo (+${diceCount} contundenti)`,
+            sourceIt: `${localizeSourceName(RESTLESS_EPITHET_NAME, 'it')}: danni da spargimento (+${diceCount} contundenti)`,
         });
     }
     return result;
@@ -384,7 +376,7 @@ export function getExemplarRollModifiers(character: Character): OptionalRollModi
             id: 'exemplar:transcend:break-free', name: 'Break Free: +2 status to the Escape check', bonus: 2, bonusType: 'status',
             selectors: ['skill-athletics', 'skill-acrobatics'], conditions: ['Escape (Break Free)'], source: 'Break Free (Bands of Imprisonment)',
             sourceIt: `${localizeSourceName('Break Free', 'it')} (${getIkonById(IKON.bands)?.nameIt ?? 'Bands of Imprisonment'})`,
-            nameIt: `${localizeSourceName('Break Free', 'it')}: +2 di stato alla prova di Fuggire`,
+            nameIt: `${localizeSourceName('Break Free', 'it')}: +2 di status alla prova per Sfuggire`,
         }];
     }
     return [];
@@ -419,7 +411,7 @@ export function ensureExemplarLeapFeats(character: Character): Character {
     // The grant arrives with the Leap the Falls feat entry: not before the level at which it was taken (builder invariant),
     // and the granted skill feats carry that level (never below the feat's own level 2).
     // (an entry in an inactive archetype slot, Free Archetype off, does not count: `feats` stays the full list for the grant sync)
-    const leapEntry = getActiveFeats(character).find(f => f.featId === 'leap-the-falls' || f.featId === 'U13oe5dQFLvgNkUG');
+    const leapEntry = getEffectiveFeats(character).find(f => f.featId === 'leap-the-falls' || f.featId === 'U13oe5dQFLvgNkUG');
     const grantLevel = Math.max(2, leapEntry?.level ?? 2);
     const want = isExemplarCharacter(character) && grantLevel <= (character.level || 1) && getActiveImbues(character).some(a => a.def.effect === 'skill-feats');
     // slug/_id, copia propria ridondante solo se a livello <= grantLevel (una copia piu' in alto non copre, resta in elenco),

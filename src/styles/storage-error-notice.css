@@ -36,7 +36,9 @@ html[data-storage-notice] :is(
     .skills-list-box > .skills-list,
     .level-sections-container,
     .impulse-panel,
-    .spells-tab-content,
+    /* On the new phone sheet Restore Slots follows the spell list. */
+    .spells-tab-content:where(:not(.phone-sheet *)),
+    .phone-sheet > .mobile-tab-spells,
     :is(.main-content-area, .mobile-sheet-content):not(:has(.impulse-panel, .spells-tab-content))
 )::after {
     content: '';

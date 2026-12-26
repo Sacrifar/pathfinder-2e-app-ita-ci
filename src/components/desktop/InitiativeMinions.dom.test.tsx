@@ -81,17 +81,17 @@ const views = [
 
 const lines = () => [...container.querySelectorAll('.initiative-minion')].map(li => [...li.children].map(c => c.textContent).join(' | '));
 
-describe.each(views)('tirapiedi sotto il PG — %s', (_name, show) => {
+describe.each(views)('servitore sotto il PG — %s', (_name, show) => {
     it('in italiano: nome, genere, PF, azioni; a 0 PF niente azioni; dentro la riga del padrone', async () => {
         language = 'it';
         await show();
         expect(lines()).toEqual([
             'Zanna | Compagno animale | PF 30/36 | 2 azioni',
             'Famiglio | PF 15/15 | 2 azioni',
-            expect.stringContaining('Evocato | PF 4/4 (+2) | 2 azioni · Da sostenere'),
+            expect.stringContaining('Evocato | PF 4/4 (+2) | 2 azioni · Da mantenere'),
             expect.stringContaining('Evocato | PF 0/20'),
             // l'incantesimo spirituale non è un tirapiedi: niente azioni
-            'Guardiano Spirituale | Incantesimo sostenuto | PF 40/50',
+            'Guardiano Spirituale | Incantesimo mantenuto | PF 40/50',
             '+3 non in elenco',
         ]);
         expect(lines()[3]).not.toContain('azioni');

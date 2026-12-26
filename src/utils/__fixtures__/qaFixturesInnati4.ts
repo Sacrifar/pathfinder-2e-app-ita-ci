@@ -66,10 +66,10 @@ export const QA_SPECS_INNATI4: QaSpec[] = [
     },
     {
         file: 'I4c-kitsune-hellmouth-L14', no: 929, name: 'Kitsune Hellmouth QA L14', cls: 'Fighter', level: 14, ancestry: 'Kitsune',
-        note: 'Kitsune Spell Familiarity (Parvenza) e Commandeer Hellmouth (due righe con un uso solo)',
+        note: 'Kitsune Spell Familiarity (Figmento) e Commandeer Hellmouth (due righe con un uso solo)',
         feats: [
             { feat: 'Kitsune Spell Familiarity', slot: 'ancestry', level: 1, choiceMap: { spell: qaSpellId('Figment') } },
-            { feat: 'Commandeer Hellmouth', level: 14 },
+            { feat: 'Commandeer Hellmouth', customSlot: true, level: 14 },
         ],
         effective: ['Kitsune Spell Familiarity', 'Commandeer Hellmouth'],
         check: c => {
@@ -78,7 +78,7 @@ export const QA_SPECS_INNATI4: QaSpec[] = [
     },
     {
         file: 'I4d-sprite-kirakor-L5', no: 930, name: 'Sprite Kirakor QA L5', cls: 'Fighter', level: 5, ancestry: 'Sprite', heritage: 'Kirakor Sprite',
-        note: 'Kirakor Sprite + Fey Cantrips: una riga sola di Parvenza, senza il limite dei soli suoni',
+        note: 'Kirakor Sprite + Fey Cantrips: una riga sola di Figmento, senza il limite dei soli suoni',
         feats: [{ feat: 'Fey Cantrips', slot: 'ancestry', level: 1 }],
         effective: ['Fey Cantrips'],
         check: c => {

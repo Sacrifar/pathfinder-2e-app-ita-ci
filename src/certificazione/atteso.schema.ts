@@ -104,14 +104,14 @@ export function statisticaNota(stat: unknown): boolean {
     if (gruppo) return contiene(gruppo[1] === 'skill' ? ABILITA : COMPETENZE, gruppo[2]);
     return contiene(STATISTICHE, stat);
 }
-/** Nome di una Conoscenza: parole minuscole separate da un trattino (`bardic`, `sea-and-sky`), mai un trattino solo. */
-const NOME_CONOSCENZA = '[a-z]+(?:-[a-z]+)*';
-const CONOSCENZA_DI_VOCE = new RegExp(`^lore:${NOME_CONOSCENZA}$`);
-const CONOSCENZA_DI_TABELLA = new RegExp(`^(${NOME_CONOSCENZA})-lore$`);
+/** Nome di una Sapienza: parole minuscole separate da un trattino (`bardic`, `sea-and-sky`), mai un trattino solo. */
+const NOME_SAPIENZA = '[a-z]+(?:-[a-z]+)*';
+const SAPIENZA_DI_VOCE = new RegExp(`^lore:${NOME_SAPIENZA}$`);
+const SAPIENZA_DI_TABELLA = new RegExp(`^(${NOME_SAPIENZA})-lore$`);
 export const abilitaDiVoceNota = (abilita: unknown): boolean =>
-    contiene(ABILITA, abilita) || contiene(DIPENDE_DA, abilita) || (typeof abilita === 'string' && CONOSCENZA_DI_VOCE.test(abilita));
-/** La Conoscenza si scrive `lore:<nome>`; le tabelle di classe usano lo slug Foundry `<nome>-lore`. */
-export const abilitaCanonica = (abilita: string): string => abilita.replace(CONOSCENZA_DI_TABELLA, 'lore:$1');
+    contiene(ABILITA, abilita) || contiene(DIPENDE_DA, abilita) || (typeof abilita === 'string' && SAPIENZA_DI_VOCE.test(abilita));
+/** La Sapienza si scrive `lore:<nome>`; le tabelle di classe usano lo slug Foundry `<nome>-lore`. */
+export const abilitaCanonica = (abilita: string): string => abilita.replace(SAPIENZA_DI_TABELLA, 'lore:$1');
 const COSA_SI_SCEGLIE = ['10th-rank spells', '1st-rank spells', 'cantrips', 'debilitation (in play)', 'keyAbility', 'muse',
     'racket', 'signature spells', 'swap one spell or cantrip of the repertoire for another of the same rank',
     'trainedSkills'] as const;
@@ -179,9 +179,9 @@ const sottoclasse = oggetto({
     remaster: booleano,
     keyAbilityOptions: forse(elenco(caratteristica)),
     trainedSkills: forse(oggetto({
-        // Le tabelle di classe scrivono la Conoscenza come `bardic-lore`, le voci dei talenti come `lore:bardic`.
+        // Le tabelle di classe scrivono la Sapienza come `bardic-lore`, le voci dei talenti come `lore:bardic`.
         fixed: elenco(((v, p, e) => {
-            if (!(typeof v === 'string' && CONOSCENZA_DI_TABELLA.test(v))) abilita(v, p, e);
+            if (!(typeof v === 'string' && SAPIENZA_DI_TABELLA.test(v))) abilita(v, p, e);
         }) as Schema<string>),
         chooseOne: forse(elenco(abilita, { min: 2 })),
         replaceBase: forse(booleano),
@@ -222,6 +222,19 @@ const requisito = oggetto({
     trigger: forse(nome),
 });
 
+// Differenze esaustive rispetto al PG a riposo. Una mappa vuota dichiara
+// esplicitamente «nessuna», come changes: "none", anche per una fonte obbligatoria.
+// situationDeltas vale per tutti i PG della classe. Per prove o misure che
+// dipendono dalle scelte usare situationDeltasByCharacter[id del copione].
+const deltaSituazione = mappa(/^\S.*$/, intero(-10000, 10000));
+const deltaPerProva = mappa(/^(?:condizione|stato|effetto|composizione|debilitazione|iniziativa)\/\S+$/, deltaSituazione);
+const CONDIZIONI = new Set((
+    'blinded broken clumsy concealed confused controlled cursebound dazzled deafened doomed drained dying encumbered enfeebled ' +
+    'fascinated fatigued fleeing friendly frightened grabbed helpful hidden hostile immobilized indifferent invisible observed ' +
+    'off-guard paralyzed persistent-damage petrified prone quickened restrained sickened slowed stunned stupefied unconscious ' +
+    'undetected unfriendly unnoticed wounded'
+).split(' '));
+const variazione = { when: nome, changes: nome, delta: forse(deltaSituazione) };
 const tabellaClasse = oggetto({
     schemaVersion: uno(1),
     class: oggetto({ name: nome, slug, id: foundryId, source: nome }),
@@ -242,7 +255,11 @@ const tabellaClasse = oggetto({
     levels: elenco(riga, { esatte: 20 }),
     subclassTag: slug,
     subclasses: elenco(sottoclasse, { min: 1 }),
-    situations: elenco(oggetto({ source: slug, from: livello, when: nome, changes: nome })),
+    situations: elenco(oggetto({ source: slug, from: livello, ...variazione })),
+    situationDeltas: forse(deltaPerProva),
+    // piano.ts usa padStart(2). La classe si controlla nelle invarianti,
+    // l'esistenza dell'id sul piano intero in numeri.cert.test.ts.
+    situationDeltasByCharacter: forse(mappa(/^[a-z][a-z-]*-\d{2,}$/, deltaPerProva, true)),
     classArchetypes: elenco(oggetto({
         name: nome,
         slug,
@@ -329,7 +346,7 @@ const voceTalento = oggetto({
         filter: forse(nome),
         options: forse(elenco(nome, { min: 1 })),
     })),
-    situational: elenco(oggetto({ when: nome, changes: nome })),
+    situational: elenco(oggetto(variazione)),
     divergence: forse(nome),
     expectedPrerequisites: forse(elenco(nome)),
 });
@@ -510,6 +527,23 @@ function invariantiScelte(t: TabellaClasse, errori: string[]): void {
 
 function invariantiClasse(t: TabellaClasse, errori: string[]): void {
     invariantiScelte(t, errori);
+    const domini: Record<string, Set<string>> = {
+        condizione: CONDIZIONI, iniziativa: new Set(ABILITA),
+        debilitazione: new Set(t.choiceLists.debilitations?.map(d => d.key === 'weakness' ? 'weakness-vicious' : d.key)),
+    };
+    const validaProve = (dove: string, prove: NonNullable<TabellaClasse['situationDeltas']>) => {
+        for (const nome of Object.keys(prove)) {
+            const tipo = nome.slice(0, nome.indexOf('/'));
+            if (domini[tipo] && !domini[tipo].has(nome.slice(tipo.length + 1)))
+                segnala(errori, di(dove, nome), 'situazione sconosciuta');
+        }
+    };
+    validaProve('situationDeltas', t.situationDeltas ?? {});
+    for (const [id, prove] of Object.entries(t.situationDeltasByCharacter ?? {})) {
+        const dove = 'situationDeltasByCharacter.' + id;
+        if (id.slice(0, id.lastIndexOf('-')) !== t.class.slug) segnala(errori, dove, 'copione di altra classe');
+        validaProve(dove, prove);
+    }
     const incantatore = t.base.spellcasting !== undefined;
     // L'Attacco Furtivo c'è in `state` a ogni livello se, e solo se, la classe prende il privilegio.
     const furtivo = t.levels.some((l) => l.gains.features.some((f) => f.slug === 'sneak-attack'));
@@ -746,7 +780,7 @@ export const caricaAtteso = (): Atteso => componiAtteso(leggiGrezzo());
 
 /** Le parti del banco che possono dichiarare un'eccezione (progetto §2.1). */
 export const CONTROLLI = ['inventario', 'piano', 'sessione', 'numeri', 'situazioni', 'scelte', 'proprieta', 'scheda', 'comandi',
-    'salvataggio'] as const;
+    'salvataggio', 'rimozione', 'stato', 'offerta', 'apertura', 'copie', 'oggetti'] as const;
 export type Controllo = (typeof CONTROLLI)[number];
 
 const eccezione = oggetto({
@@ -755,6 +789,8 @@ const eccezione = oggetto({
     controllo: uno(...CONTROLLI),
     /** Chiave del rilievo come la produce il controllo: il confronto è esatto. */
     voce: nome,
+    /** Solo per una causa che vale in più casi (contratti/scenari.ts): l'elenco chiuso di quelli noti. Un caso in più è un rilievo nuovo. */
+    casi: forse(elenco(nome, { min: 1 })),
     motivo: testo(/\S\s+\S/),
     /** Test positivo: dimostra come la cosa esclusa è comunque provata, o perché non può esserlo. */
     prova: oggetto({
@@ -772,6 +808,14 @@ export type Eccezione = Infer<typeof eccezione>;
 export const validaEccezioni = valida(oggetto({ schemaVersion: uno(1), eccezioni: elenco(eccezione) }), (t, errori) => {
     ripetuti(t.eccezioni.map((e) => e.id), (i) => `eccezioni[${i}].id`, errori);
     ripetuti(t.eccezioni.map((e) => `${e.controllo}/${e.classe}/${e.voce}`), (i) => `eccezioni[${i}].voce`, errori);
+    t.eccezioni.forEach((e, i) => {
+        ripetuti(e.casi ?? [], (n) => `eccezioni[${i}].casi[${n}]`, errori);
+        // Le voci degli scenari le legge solo contratti/scenari.cert.test.ts, che confronta i casi: scritte altrove non le controlla nessuno.
+        const scenario = e.voce.startsWith('scenario ');
+        if (scenario && e.controllo !== 'rimozione') errori.push(`eccezioni[${i}].controllo: una voce «scenario » vuole «rimozione»`);
+        if (scenario && !e.casi) errori.push(`eccezioni[${i}].casi: manca, una voce «scenario » elenca i suoi casi`);
+        if (!scenario && e.casi) errori.push(`eccezioni[${i}].casi: ammesso solo con una voce «scenario »`);
+    });
 });
 
 export function caricaEccezioni(): Eccezione[] {

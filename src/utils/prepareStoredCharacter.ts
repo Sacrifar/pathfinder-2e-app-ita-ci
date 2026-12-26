@@ -1,11 +1,19 @@
 import { migrateCharacter } from '../types/character';
 import type { Character } from '../types/character';
 import { recalculateCharacter } from './characterRecalculator';
+import { fixStoredManualMaxHp } from './recalcDefenses';
 import { initializeSpellcastingForClass } from './spellcastingInitializer';
 import { recalculateDedicationTracking, reconcileDedicationTracking, migrateFeatIds } from './archetypeDedication';
 import { addMissingRepeatableGrants } from './featSelection';
+import { dropRepeatedGrants } from './grantOwnership';
+import { restoreCorrectedShields } from './shieldStats';
+import { syncBlessedShieldHp } from './blessedShieldHp';
+import { restoreHardlightHp } from './hardlightBuckler';
 
-/** Passi con cui la scheda prepara un personaggio letto da localStorage / import / cloud (usata da CharacterSheetPage). */
+/**
+ * Passi con cui la scheda prepara un personaggio letto da localStorage / import / cloud (CharacterSheetPage) o che riceve un dono (sessionGiftDelivery).
+ * È l'unico punto che corregge le schede salvate da una versione vecchia: chi ricalcola una scheda salvata passa da qui, non da `recalculateCharacter`.
+ */
 export const prepareStoredCharacter = (found: Character): Character => {
     let migrated = migrateCharacter(found);
 
@@ -36,8 +44,9 @@ export const prepareStoredCharacter = (found: Character): Character => {
     migrated.perception = 'trained';
 
     // Initialize spellcasting first so recalculation (patron tradition, granted spells) has the final say
-    migrated = recalculateCharacter(initializeSpellcastingForClass(migrated));
+    const restored = restoreHardlightHp(restoreCorrectedShields(fixStoredManualMaxHp(migrated)));
+    migrated = recalculateCharacter(initializeSpellcastingForClass(syncBlessedShieldHp(restored, true)));
     // Recover skipped grants after recalculation, including those hidden by future manual picks.
-    const completed = addMissingRepeatableGrants(migrated, true);
+    const completed = addMissingRepeatableGrants(dropRepeatedGrants(migrated), true);
     return completed === migrated ? migrated : recalculateCharacter(completed);
 };

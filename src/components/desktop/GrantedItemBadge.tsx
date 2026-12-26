@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import type { Character, EquippedItem } from '../../types';
@@ -21,7 +22,7 @@ export const GrantedItemBadge: React.FC<GrantedItemBadgeProps> = ({ character, i
     return (
         <>
             <span className="granted-badge">
-                {source ? t('grantedItem.grantedBy').replace('{source}', source) : t('grantedItem.grantedByUnknown')}
+                {source ? formatMessage(t('grantedItem.grantedBy'), { source }) : t('grantedItem.grantedByUnknown')}
             </span>
             {isInactiveGrantedItem(item) && (
                 <span className="granted-badge inactive" title={t('grantedItem.inactiveTitle')}>

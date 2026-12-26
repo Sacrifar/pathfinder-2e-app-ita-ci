@@ -40,7 +40,7 @@ export const EXEMPLAR_EPITHETS: ExemplarEpithet[] = [
     // Root (liv. 3): abilita' + effetto dopo Spark Transcendence
     { id: 'the-brave', tier: 'root', name: 'The Brave', nameIt: 'Il Coraggioso', skill: 'athletics',
         description: 'Trained in Athletics. After you Spark Transcendence, Stride up to half your Speed in a straight line toward an enemy as a free action (once per enemy per 10 minutes).',
-        descriptionIt: 'Addestrato in Atletica. Dopo aver usato la Scintilla della Trascendenza, usi Muoversi fino a metà Velocità in linea retta verso un nemico come azione gratuita (una volta per nemico ogni 10 minuti).' },
+        descriptionIt: 'Addestrato in Atletica. Dopo aver usato la Scintilla della Trascendenza, usi Avanzare fino a metà Velocità in linea retta verso un nemico come azione gratuita (una volta per nemico ogni 10 minuti).' },
     { id: 'the-cunning', tier: 'root', name: 'The Cunning', nameIt: 'L\'Astuto', skill: 'deception',
         description: 'Trained in Deception. After you Spark Transcendence, you can attempt a Deception action as a free action.',
         descriptionIt: 'Addestrato in Inganno. Dopo aver usato la Scintilla della Trascendenza, puoi compiere un\'azione di Inganno come azione gratuita.' },
@@ -52,7 +52,7 @@ export const EXEMPLAR_EPITHETS: ExemplarEpithet[] = [
         descriptionIt: 'Addestrato in Diplomazia. Dopo aver usato la Scintilla della Trascendenza, un nemico entro 9 m che l\'ha visto è Abbagliato fino all\'inizio del tuo prossimo turno, poi immune per 10 minuti (emozione, mentale).' },
     { id: 'the-proud', tier: 'root', name: 'The Proud', nameIt: 'Il Fiero', skill: 'intimidation',
         description: 'Trained in Intimidation. After you Spark Transcendence, boast to one enemy within 30 feet: until the start of your next turn it takes a -1 status penalty to attacks, damage and skill checks against creatures other than you and gains +1 status bonus to them against you.',
-        descriptionIt: 'Addestrato in Intimidire. Dopo aver usato la Scintilla della Trascendenza, ti vanti con un nemico entro 9 m: fino all\'inizio del tuo prossimo turno subisce penalità di stato -1 a attacchi, danni e prove di abilità contro creature diverse da te e ottiene bonus di stato +1 contro di te.' },
+        descriptionIt: 'Addestrato in Intimidazione. Dopo aver usato la Scintilla della Trascendenza, ti vanti con un nemico entro 9 m: fino all\'inizio del tuo prossimo turno subisce penalità di status -1 a attacchi, danni e prove di abilità contro creature diverse da te e ottiene bonus di status +1 contro di te.' },
     { id: 'the-radiant', tier: 'root', name: 'The Radiant', nameIt: 'Il Radioso', skill: 'diplomacy',
         description: 'Trained in Diplomacy. After you Spark Transcendence, an ally within 30 feet regains Hit Points equal to 2 + double your level (mental, emotion), then is temporarily immune for 10 minutes.',
         descriptionIt: 'Addestrato in Diplomazia. Dopo aver usato la Scintilla della Trascendenza, un alleato entro 9 m recupera Punti Ferita pari a 2 + il doppio del tuo livello (mentale, emozione), poi è immune per 10 minuti.' },
@@ -65,7 +65,7 @@ export const EXEMPLAR_EPITHETS: ExemplarEpithet[] = [
         descriptionIt: 'Scintilla Energizzata (freddo, fuoco, vuoto o legno). Con un Colpo critico puoi fare un Passo come azione gratuita. Con la Scintilla della Trascendenza ottieni Punti Ferita temporanei pari a metà livello fino all\'inizio del tuo prossimo turno.' },
     { id: 'of-verse-unbroken', tier: 'dominion', name: 'Of Verse Unbroken', nameIt: 'Di Versi Ininterrotti',
         description: 'Energized Spark (sonic or vitality). A critical Strike makes the target Stupefied 1 unless it saves against your class DC. When you Spark Transcendence, allies starting their turn within 30 feet can hum to Sustain an effect.',
-        descriptionIt: 'Scintilla Energizzata (sonoro o vitalità). Un Colpo critico rende il bersaglio Stupefatto 1 a meno che superi un TS contro la tua CD di classe. Con la Scintilla della Trascendenza gli alleati che iniziano il turno entro 9 m possono canticchiare per Mantenere un effetto.' },
+        descriptionIt: 'Scintilla Energizzata (sonoro o vitalità). Un Colpo critico rende il bersaglio Sbigottito 1 a meno che superi un TS contro la tua CD di classe. Con la Scintilla della Trascendenza gli alleati che iniziano il turno entro 9 m possono canticchiare per Mantenere un effetto.' },
     { id: 'peerless-under-heaven', tier: 'dominion', name: 'Peerless under Heaven', nameIt: 'Impareggiabile sotto il Cielo',
         description: 'A critical Strike grants you the critical specialization effect of the weapon group. After you Spark Transcendence, an enemy within 30 feet must save against your class DC or be Frightened 1.',
         descriptionIt: 'Un Colpo critico ti concede l\'effetto di specializzazione critica del gruppo dell\'arma. Dopo la Scintilla della Trascendenza un nemico entro 9 m deve superare un TS contro la tua CD di classe o essere Spaventato 1.' },
@@ -74,10 +74,10 @@ export const EXEMPLAR_EPITHETS: ExemplarEpithet[] = [
         descriptionIt: 'Scintilla Energizzata (veleno o sonoro). Un Colpo critico ti dà Punti Ferita temporanei pari a metà del livello della creatura per 1 minuto. Con la Scintilla della Trascendenza ottieni occultamento fino all\'inizio del tuo prossimo turno.' },
     { id: 'restless-as-the-tide', tier: 'dominion', name: 'Restless as the Tide', nameIt: 'Inquieto come la Marea',
         description: 'Energized Spark (water or cold). A critical Strike deals bludgeoning splash damage equal to the number of weapon dice to the target and creatures within 10 feet. When you Spark Transcendence you can Step or push an enemy 5 feet.',
-        descriptionIt: 'Scintilla Energizzata (acqua o freddo). Un Colpo critico infligge danni contundenti ad area pari al numero di dadi dell\'arma al bersaglio e alle creature entro 3 m. Con la Scintilla della Trascendenza puoi fare un Passo o spingere un nemico di 1,5 m.' },
+        descriptionIt: 'Scintilla Energizzata (acqua o freddo). Un Colpo critico infligge danni contundenti da spargimento pari al numero di dadi dell\'arma al bersaglio e alle creature entro 3 m. Con la Scintilla della Trascendenza puoi fare un Passo o spingere un nemico di 1,5 m.' },
     { id: 'trespasser-in-deaths-realm', tier: 'dominion', name: 'Trespasser In Death\'s Realm', nameIt: 'Intruso nel Regno della Morte',
         description: 'Energized Spark (vitality or void). A critical Strike forces a Will save against your class DC or the target is Enfeebled 1 for 1 minute. When you Spark Transcendence, living enemies adjacent to you take damage until the start of your next turn.',
-        descriptionIt: 'Scintilla Energizzata (vitalità o vuoto). Un Colpo critico impone un TS su Volontà contro la tua CD di classe o il bersaglio è Infiacchito 1 per 1 minuto. Con la Scintilla della Trascendenza i nemici viventi adiacenti subiscono danni fino all\'inizio del tuo prossimo turno.' },
+        descriptionIt: 'Scintilla Energizzata (vitalità o vuoto). Un Colpo critico impone un TS su Volontà contro la tua CD di classe o il bersaglio è Indebolito 1 per 1 minuto. Con la Scintilla della Trascendenza i nemici viventi adiacenti subiscono danni fino all\'inizio del tuo prossimo turno.' },
     { id: 'whose-cry-is-thunder', tier: 'dominion', name: 'Whose Cry is Thunder', nameIt: 'Il cui Grido è Tuono',
         description: 'Energized Spark (electricity or sonic). A critical Strike forces a save against your class DC or the target is knocked prone and deafened for 1 minute. When you Spark Transcendence you become charged: creatures that hit you with unarmed or non-reach melee attacks take electricity damage.',
         descriptionIt: 'Scintilla Energizzata (elettricità o sonoro). Un Colpo critico impone un TS contro la tua CD di classe o il bersaglio è Prono e Assordato per 1 minuto. Con la Scintilla della Trascendenza ti carichi: le creature che ti colpiscono con attacchi disarmati o da mischia senza portata subiscono danni da elettricità.' },
@@ -87,7 +87,7 @@ export const EXEMPLAR_EPITHETS: ExemplarEpithet[] = [
         descriptionIt: 'Dopo la Scintilla della Trascendenza, le creature consenzienti o svenute in un\'emanazione di 9 m: quelle Morenti perdono Morente e restano incoscienti a 0 PF, le altre ottengono 10 Punti Ferita temporanei fino all\'inizio del tuo prossimo turno (guarigione, vitalità).' },
     { id: 'teacher-of-heroes', tier: 'sovereignty', name: 'Teacher of Heroes', nameIt: 'Maestro di Eroi',
         description: 'After you Spark Transcendence, Recall Knowledge about an enemy as a free action and share what you learn with allies within 60 feet (the first piece is always its immunities).',
-        descriptionIt: 'Dopo la Scintilla della Trascendenza, usi Ricordare Conoscenza su un nemico come azione gratuita e condividi ciò che scopri con gli alleati entro 18 m (la prima informazione riguarda sempre le sue immunità).' },
+        descriptionIt: 'Dopo la Scintilla della Trascendenza, usi Ricordare Conoscenze su un nemico come azione gratuita e condividi ciò che scopri con gli alleati entro 18 m (la prima informazione riguarda sempre le sue immunità).' },
     { id: 'the-last-ruler', tier: 'sovereignty', name: 'The Last Ruler', nameIt: 'L\'Ultimo Sovrano',
         description: 'After you Spark Transcendence, until the start of your next turn, when an enemy fails an attack roll against you, you can Intimidate it as a free action.',
         descriptionIt: 'Dopo la Scintilla della Trascendenza, fino all\'inizio del tuo prossimo turno, quando un nemico fallisce un tiro per colpire contro di te puoi Intimidirlo come azione gratuita.' },
@@ -167,11 +167,11 @@ export function getEpithetTranscendenceEffects(character: Character): EpithetTra
             out.push({ id: e.id, name: e.name, nameIt: e.nameIt, summary, summaryIt, ...extra });
         };
         switch (e.id) {
-            case 'the-brave': add('Free Stride up to half your Speed toward an enemy.', "Muoversi gratuito fino a metà Velocità verso un nemico.", { tenMinuteImmunity: true }); break;
+            case 'the-brave': add('Free Stride up to half your Speed toward an enemy.', "Avanzare gratuito fino a metà Velocità verso un nemico.", { tenMinuteImmunity: true }); break;
             case 'the-cunning': add('One Deception action (Create a Diversion or Feint) as a free action.', "Un'azione di Inganno (Creare un Diversivo o Fintare) gratuita."); break;
             case 'the-deft': add('One Thievery action as a free action; free Interact to reload or draw a weapon ikon.', "Un'azione di Furto gratuita; Interagire gratuito per ricaricare o estrarre un ikon arma."); break;
             case 'the-mournful': add('One enemy within 30 ft that saw it is dazzled until your next turn.', "Un nemico entro 9 m che l'ha visto è Abbagliato fino al tuo prossimo turno.", { tenMinuteImmunity: true }); break;
-            case 'the-proud': add('Enemy within 30 ft: -1 status to attacks, damage and checks against others, +1 against you, until your next turn.', "Nemico entro 9 m: -1 di stato ad attacchi, danni e prove contro altri, +1 contro di te, fino al tuo prossimo turno."); break;
+            case 'the-proud': add('Enemy within 30 ft: -1 status to attacks, damage and checks against others, +1 against you, until your next turn.', "Nemico entro 9 m: -1 di status ad attacchi, danni e prove contro altri, +1 contro di te, fino al tuo prossimo turno."); break;
             case 'the-radiant': {
                 const heal = 2 + 2 * level;
                 add(`An ally within 30 ft regains ${heal} HP (mental, emotion).`, `Un alleato entro 9 m recupera ${heal} PF (mentale, emozione).`, { tenMinuteImmunity: true });
@@ -190,7 +190,7 @@ export function getEpithetTranscendenceEffects(character: Character): EpithetTra
             case 'trespasser-in-deaths-realm': add('Living enemies that start their turn adjacent to you (or enter adjacent) take damage until your next turn.', "I nemici viventi che iniziano il turno adiacenti a te (o vi entrano) subiscono danni fino al tuo prossimo turno."); break;
             case 'whose-cry-is-thunder': add('You may become charged until your next turn: creatures hitting you with unarmed or non-reach melee attacks take electricity damage.', "Puoi caricarti fino al tuo prossimo turno: chi ti colpisce con attacchi disarmati o da mischia senza portata subisce danni da elettricità."); break;
             case 'healer-of-the-world': add('Willing creatures in a 30-ft emanation: dying ones lose Dying (stay unconscious at 0 HP), others gain 10 temporary HP until your next turn.', "Creature consenzienti in un'emanazione di 9 m: i Morenti perdono Morente (restano incoscienti a 0 PF), gli altri ottengono 10 PF temporanei fino al tuo prossimo turno."); break;
-            case 'teacher-of-heroes': add('Free Recall Knowledge on an enemy, shared with allies within 60 ft (immunities first).', "Ricordare Conoscenza gratuito su un nemico, condiviso con gli alleati entro 18 m (prima le immunità)."); break;
+            case 'teacher-of-heroes': add('Free Recall Knowledge on an enemy, shared with allies within 60 ft (immunities first).', "Ricordare Conoscenze gratuito su un nemico, condiviso con gli alleati entro 18 m (prima le immunità)."); break;
             case 'the-last-ruler': add('Until your next turn, when an enemy fails an attack roll against you, Intimidate it as a free action.', "Fino al tuo prossimo turno, quando un nemico fallisce un attacco contro di te, puoi Intimidirlo come azione gratuita."); break;
             case 'thief-of-moonlight': add('Free Thievery check to Disarm or Steal an item from an enemy within 30 ft; it appears in your hand.', "Prova di Furto gratuita per Disarmare o Rubare un oggetto a un nemico entro 9 m; compare nella tua mano."); break;
             default: break;

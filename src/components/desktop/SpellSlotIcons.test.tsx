@@ -39,8 +39,8 @@ describe('SpellSlotIcons (S03)', () => {
 });
 
 describe('tratto Spellshape (S26)', () => {
-    it('è «Plasmaggio» in italiano e «Spellshape» in inglese', () => {
-        expect(localizeTrait('spellshape', 'it')).toBe('Plasmaggio');
+    it('è «Magimorfico» in italiano e «Spellshape» in inglese', () => {
+        expect(localizeTrait('spellshape', 'it')).toBe('Magimorfico');
         // C2 (2I, T28): in inglese l'etichetta, mai lo slug
         expect(localizeTrait('spellshape', 'en')).toBe('Spellshape');
     });

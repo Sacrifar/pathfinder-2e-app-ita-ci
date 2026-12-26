@@ -18,6 +18,7 @@ import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { equipArmorFromInventory, equipShieldFromInventory } from '../../utils/defenseEquip';
 import { activateHardlightBarrier } from '../../utils/hardlightBuckler';
 import { getEquippedArmorEntry, getEquippedShieldEntry } from '../../utils/equippedDefense';
+import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
 import { DefensePanel } from './DefensePanel';
 import { GearPanel } from './GearPanel';
 
@@ -122,6 +123,49 @@ const fromSlot = (character: Character, button: 'stow-btn' | 'unequip-btn'): Cha
     click(slot(1).querySelector<HTMLElement>(`.${button}`) ?? undefined, `pulsante ${button}`);
     return result();
 };
+
+describe('«-» dell’inventario sullo scudo in mano: resta in mano coi suoi PF', () => {
+    /** Inventario: il «-» dell’ennesima riga con quel nome, poi il salvataggio della scheda */
+    const minus = (character: Character, name: string, nth = 0): Character => {
+        const saved: Character[] = [];
+        mount(<GearPanel character={character} onAddGear={() => undefined} onCharacterUpdate={c => saved.push(c)} />);
+        click(all('.gear-item').filter(n => (n.textContent ?? '').includes(name))[nth]?.querySelector<HTMLElement>('.quantity-btn.minus') ?? undefined, `«-» di «${name}»`);
+        return recalculateCharacter(saved.at(-1)!);
+    };
+    const holding = (name: string, currentHp: number, extra: Partial<EquippedItem> = {}, others: EquippedItem[] = []) => {
+        const shield = shieldByName(name);
+        return recalculateCharacter({ ...equipShieldFromInventory(fighter({ equipment: [entry(shield, 'a', extra), ...others] }), shield, 'a'), shieldState: { currentHp, raised: false } });
+    };
+
+    it.each([['Worldscale Shield', 0], ['Forge Warden', 40], ['Vambrace of Gorum', 128], ['Steel Shield', 0]])('%s danneggiato a %i: PF invariati, anche riaprendo', (name, hp) => {
+        const after = minus(holding(name, hp), name);
+        expect(copies(after, shieldByName(name).id)).toHaveLength(0);
+        expect(after.equippedShield).toBe(shieldByName(name).id);
+        expect(after.shieldState?.currentHp).toBe(hp);
+        const reopened = prepareStoredCharacter(JSON.parse(JSON.stringify(after)) as Character);
+        expect(reopened.shieldState?.currentHp).toBe(hp);
+    });
+
+    it('con la voce se ne vanno runa e massimo a mano: uno scudo intero è intero sul massimo che resta, uno danneggiato non lo supera', () => {
+        const rune = { runes: { reinforcingRune: 1 } } as Partial<EquippedItem>;
+        expect(minus(holding('Steel Shield', 64, rune), 'Steel Shield').shieldState?.currentHp).toBe(20);
+        expect(minus(holding('Steel Shield', 50, rune), 'Steel Shield').shieldState?.currentHp).toBe(20);
+        expect(minus(holding('Steel Shield', 11, rune), 'Steel Shield').shieldState?.currentHp).toBe(11);
+        const low = { customization: { maxHPOverride: 10 } } as Partial<EquippedItem>;
+        expect(minus(holding('Steel Shield', 10, low), 'Steel Shield').shieldState?.currentHp).toBe(20);
+        expect(minus(holding('Steel Shield', 9, low), 'Steel Shield').shieldState?.currentHp).toBe(9);
+    });
+
+    it('con un’altra copia uguale nello zaino: prende il posto quella, coi suoi PF; «-» sull’altra non tocca lo scudo in mano', () => {
+        const two = holding('Steel Shield', 5, {}, [entry(steel(), 'b', { customization: { currentHP: 17 } })]);
+        const swapped = minus(two, 'Steel Shield', 0);
+        expect(swapped.equippedShieldInstanceId).toBe('b');
+        expect(swapped.shieldState?.currentHp).toBe(17);
+        const kept = minus(two, 'Steel Shield', 1);
+        expect(kept.equippedShieldInstanceId).toBe('a');
+        expect(kept.shieldState?.currentHp).toBe(5);
+    });
+});
 
 describe('lo scudo che esce conserva i suoi PF: strade dai pulsanti', () => {
     it('«Scambia» dal dettaglio nell’inventario, poi di nuovo con A: A resta a 11', () => {

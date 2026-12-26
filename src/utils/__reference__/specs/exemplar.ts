@@ -135,7 +135,7 @@ const spec: ReferenceSpec = {
     },
     known: [],
     skillAnchors: {
-        // Leather: penalità alle prove ignorata (Forza +3 ≥ requisito +0). Religione dalla classe; Atletica, Intimidire e Acrobazia dalle tre abilità libere.
+        // Leather: penalità alle prove ignorata (Forza +3 ≥ requisito +0). Religione dalla classe; Atletica, Intimidazione e Acrobazia dalle tre abilità libere.
         1: { religion: 1 + (1 + 2), athletics: 3 + (1 + 2), intimidation: 0 + (1 + 2), acrobatics: 2 + (1 + 2), arcana: 0, medicine: 1, stealth: 2 },
         5: { religion: 2 + (5 + 4), athletics: 4 + (5 + 4), intimidation: 0 + (5 + 2), acrobatics: 3 + (5 + 2), arcana: 0, medicine: 2, stealth: 3 },
         10: { religion: 3 + (10 + 6), athletics: 4 + (10 + 4), intimidation: 0 + (10 + 4), acrobatics: 4 + (10 + 2), arcana: 0, medicine: 3, stealth: 4 },

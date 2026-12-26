@@ -41,7 +41,7 @@ describe('chi ha le tattiche', () => {
         expect(hasTactics(sheet(1, [], { secondaryClassId: getClassIdByName('Commander')!, variantRules: { dualClass: true } as Character['variantRules'] }))).toBe(true);
     });
 
-    it('la Dedizione non fa del personaggio un Comandante (Blocco con lo Scudo e altri privilegi restano della classe)', () => {
+    it('la Dedizione non fa del personaggio un Comandante (Parare con lo Scudo e altri privilegi restano della classe)', () => {
         expect(isCommander(sheet(2, [dedication()]))).toBe(false);
     });
 });
@@ -124,14 +124,14 @@ describe('quello che viene con la Dedizione', () => {
         expect(getCommanderFeats(sheet(6, [dedication(), entry('Tactical Expansion', 4)]))).toEqual(['Tactical Expansion']);
     });
 
-    it('Tattiche Ingannevoli presa con l’Addestramento sul Campo dà Diversione Prolungata, come al Comandante', () => {
+    it('Tattiche Ingannevoli presa con l’Addestramento sul Campo dà Diversivo Durevole, come al Comandante', () => {
         const lengthy = getFeats().find(f => f.name === 'Lengthy Diversion')!;
         const has = (c: Character) => c.feats.some(f => f.featId === lengthy.id || f.featId === lengthy.rawId);
         expect(has(sheet(4, [dedication(), entry('Deceptive Tactics', 4)]))).toBe(true);
     });
 });
 
-describe('Conoscenza (Guerra) con l’Ufficiale (B755)', () => {
+describe('Sapienza (Guerra) con l’Ufficiale (B755)', () => {
     const lore = (c: Character, name = 'Warfare Lore') => c.skills.find(s => s.name === name)?.proficiency;
     const expertise = () => entry('Officer\'s Expertise', 12);
     const mastery = () => entry('Officer\'s Mastery', 18);
@@ -151,15 +151,15 @@ describe('Conoscenza (Guerra) con l’Ufficiale (B755)', () => {
         expect(lore(sheet(18, [dedication(), mastery()]))).toBe('master');
     });
 
-    it('già esperto da un altro talento: chiede un’altra Conoscenza e la applica', () => {
+    it('già esperto da un altro talento: chiede un’altra Sapienza e la applica', () => {
         const feats = [dedication(), additionalWarfare(), expertise()];
         expect(loreSlot(sheet(12, feats), expertise())).toBeDefined();
         const picked = sheet(12, [dedication(), additionalWarfare(), { ...expertise(), choices: ['Sailing Lore'] }]);
         expect(lore(picked, 'Sailing Lore')).toBe('trained');
-        expect(lore(picked)).toBe('master'); // Conoscenza Aggiuntiva: maestro dal 7°
+        expect(lore(picked)).toBe('master'); // Sapienza Aggiuntiva: maestro dal 7°
     });
 
-    it('già maestro: l’altra Conoscenza sale di un grado, fino a maestro', () => {
+    it('già maestro: l’altra Sapienza sale di un grado, fino a maestro', () => {
         const sailing = { ...expertise(), choices: ['Sailing Lore'] };
         const up = { ...mastery(), choices: ['Sailing Lore'] };
         const c = sheet(18, [dedication(), additionalWarfare(), sailing, up]);

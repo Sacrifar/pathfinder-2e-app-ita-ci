@@ -2,7 +2,7 @@ import type { Character } from '../types/character';
 import type { LoadedSpell } from '../data/pf2e-loader';
 import { getFeatById } from '../data/pf2e-loader';
 import { getFeatChoiceValue } from './featChoiceParsing';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /**
  * Elemental Wrath (Elfo 1, Lost Omens Character Guide): «select acid, cold, electricity, or fire. You can … cast the Acid Splash cantrip as an innate primal spell at will, except the spell has only
@@ -14,7 +14,7 @@ export type WrathElement = typeof ELEMENTS[number];
 
 /** The element chosen with Elemental Wrath, or undefined (feat not owned or no pick made) */
 export function getElementalWrathElement(character: Pick<Character, 'feats' | 'level' | 'variantRules'>): WrathElement | undefined {
-    for (const owned of getActiveFeats(character)) {
+    for (const owned of getEffectiveFeats(character)) {
         if ((owned.level ?? 1) > (character.level || 1)) continue;
         const feat = getFeatById(owned.featId);
         if (!feat || feat.name !== 'Elemental Wrath') continue;
@@ -81,7 +81,7 @@ const DRAGON_SPIT_ENERGY: Readonly<Record<string, string>> = {
  */
 export function withDragonPrince(character: Pick<Character, 'feats' | 'level' | 'variantRules'>, spell: LoadedSpell, rowSource: string): LoadedSpell {
     if (rowSource !== 'Dragon Prince' || spell.name !== 'Dragon Breath') return spell;
-    for (const owned of getActiveFeats(character)) {
+    for (const owned of getEffectiveFeats(character)) {
         if ((owned.level ?? 1) > (character.level || 1)) continue;
         const feat = getFeatById(owned.featId);
         if (!feat || feat.name !== 'Dragon Spit') continue;

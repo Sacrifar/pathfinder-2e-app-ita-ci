@@ -207,6 +207,13 @@
       "source": "bonus",
       "slotType": "general",
       "grantedBy": "class:druid:shield-block"
+    },
+    {
+      "featId": "pet",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "class",
+      "grantedBy": "leshy-familiar"
     }
   ],
   "skillIncreases": {},
@@ -270,8 +277,8 @@
     "knownSpells": [],
     "preparedSlots": {},
     "focusPool": {
-      "current": 1,
-      "max": 1
+      "max": 1,
+      "current": 1
     },
     "focusSpells": [
       "vQuwLqtFFYt0K15N"

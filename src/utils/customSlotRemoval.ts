@@ -8,7 +8,7 @@ import { getFeatById } from '../data/pf2e-loader';
 import { getCharacterFeatSlots } from './levelingSchedule';
 import { isClassArchetypeDedicationGrant } from './classArchetypeDedication';
 import { occupiesFeatSlot } from './featSlotUsage';
-import { grantsLeavingWith } from './grantOwnership';
+import { planGrantedFeatRemoval } from './grantOwnership';
 import { reconcileCraftingChoices } from './alchemicalCraftingFormulas';
 import {
     isArchetypeDedication, isArchetypeEntryFeat, removeDedicationAndArchetypeFeats,
@@ -72,12 +72,10 @@ function withoutExtraSlot(character: Character, extraIndex: number): Character {
         // A Dedication that is also granted (Eldritch Trickster) and stored twice: only this copy goes
         const single = removeSingleDedicationEntry(base, entry.featId, featIdx);
         if (single) return single;
-        const kept = { ...base, feats: base.feats.filter((_, i) => i !== featIdx) };
-        const result = removeDedicationAndArchetypeFeats(kept, def.id);
+        const result = removeDedicationAndArchetypeFeats(base, def.id);
         return reconcileDedicationTracking(updateDedicationTrackingOnRemove(result.character, def.id));
     }
 
-    const leaving = new Set([entry, ...grantsLeavingWith(base.feats, [entry])]);
-    const feats = base.feats.filter(f => !leaving.has(f));
+    const { feats } = planGrantedFeatRemoval(base, [entry]);
     return reconcileDedicationTracking(updateDedicationTrackingOnRemove({ ...base, feats }, entry.featId));
 }

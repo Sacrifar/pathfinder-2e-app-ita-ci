@@ -323,7 +323,7 @@ export const InvestigatorModal: React.FC<InvestigatorModalProps> = ({
                                     <div className="methodology-abilities">
                                         <h4><Icon name="forensic-medicine" /> {language === 'it' ? 'Medicina Forense' : 'Forensic Medicine'}</h4>
                                         <p>
-                                            {language === 'it' ? 'Bonus Medicina da Battaglia' : 'Battle Medicine Bonus'}: +{getBattleMedicineBonus(character)}
+                                            {language === 'it' ? 'Bonus Medicina di Combattimento' : 'Battle Medicine Bonus'}: +{getBattleMedicineBonus(character)}
                                         </p>
                                     </div>
                                 )}
@@ -456,7 +456,7 @@ export const InvestigatorModal: React.FC<InvestigatorModalProps> = ({
                                                 {language === 'it' ? 'Ricerche Approfondite' : 'Thorough Research'}
                                             </span>
                                             <span className="feat-effect">
-                                                {language === 'it' ? 'Più informazioni su Ricordare Conoscenza' : 'Extra info on Recall Knowledge'}
+                                                {language === 'it' ? 'Più informazioni su Ricordare Conoscenze' : 'Extra info on Recall Knowledge'}
                                             </span>
                                         </div>
                                     )}
@@ -530,7 +530,7 @@ export const InvestigatorModal: React.FC<InvestigatorModalProps> = ({
                                 title={language === 'it' ? 'Talenti Livello 6' : 'Level 6 Feats'}
                                 feats={[
                                     { name: 'Read the Dust', nameIt: 'Leggere la Polvere', has: hasReadTheDust(character) },
-                                    { name: 'Predictive Purchase', nameIt: 'Acquisto Predittivo', has: hasPredictivePurchase(character) },
+                                    { name: 'Predictive Purchase', nameIt: 'Acquisto Profetico', has: hasPredictivePurchase(character) },
                                 ]}
                                 language={language}
                             />
@@ -587,7 +587,7 @@ export const InvestigatorModal: React.FC<InvestigatorModalProps> = ({
                                 title={language === 'it' ? 'Talenti Livello 16' : 'Level 16 Feats'}
                                 feats={[
                                     { name: 'Didactic Strike', nameIt: 'Colpo Didattico', has: hasDidacticStrike(character) },
-                                    { name: 'Implausible Purchase', nameIt: 'Acquisto Improbabile', has: hasImplausiblePurchase(character) },
+                                    { name: 'Implausible Purchase', nameIt: 'Acquisto Inverosimile', has: hasImplausiblePurchase(character) },
                                 ]}
                                 language={language}
                             />

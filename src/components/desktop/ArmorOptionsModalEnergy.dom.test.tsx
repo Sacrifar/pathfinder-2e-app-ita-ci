@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** Rune Resistente all'Energia / Assorbi Energia: il tipo di danno si sceglie nella finestra dell'armatura e si salva nella voce d'inventario. */
+/** Rune Resistenza all'Energia / Assorbi Energia: il tipo di danno si sceglie nella finestra dell'armatura e si salva nella voce d'inventario. */
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';

@@ -120,6 +120,6 @@ describe('bonus types "proficiency" and "ability"', () => {
         expect(m.en['buff.type.proficiency']).toBe('Proficiency');
         expect(m.italian['buff.type.proficiency']).toBe('Competenza');
         expect(m.en['buff.type.ability']).toBe('Ability');
-        expect(m.italian['buff.type.ability']).toBe('Caratteristica');
+        expect(m.italian['buff.type.ability']).toBe('Attributo');
     });
 });

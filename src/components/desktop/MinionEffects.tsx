@@ -2,6 +2,7 @@
  * What is on a minion (animal companion, familiar, construct, summoned creature): its conditions and effects, plus the auras and the
  * «you and your allies» effects of the character. The numbers of the card above already include them (utils/minionView.ts).
  */
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -62,14 +63,17 @@ export const MinionEffects: React.FC<MinionEffectsProps> = ({ character, onChara
     });
     const offerLine = (offer: ReceivedOffer): string => {
         const entry = getAllyBuffEntry(offer.key)!;
-        return t('situational.allyOfferLine').replace('{name}', language === 'it' ? entry.nameIt : entry.name)
-            .replace('{ally}', offer.fromName || t('character.unnamed')).replace('{range}', language === 'it' ? entry.rangeIt : entry.range);
+        return formatMessage(t('situational.allyOfferLine'), {
+            name: language === 'it' ? entry.nameIt : entry.name,
+            ally: offer.fromName || t('character.unnamed'),
+            range: language === 'it' ? entry.rangeIt : entry.range,
+        });
     };
 
     const origin = (card: MinionCard): string | undefined => {
         if (card.kind === 'aura') return t('minion.aura');
         if (card.kind === 'offer') return t('minion.fromMaster');
-        return card.effect?.fromAlly ? t('minion.fromAlly').replace('{name}', card.effect.fromAlly.name) : undefined;
+        return card.effect?.fromAlly ? formatMessage(t('minion.fromAlly'), { name: card.effect.fromAlly.name }) : undefined;
     };
     const modifierText = (modifier: MinionModifier, source: string): string => {
         const atoms = formatAtoms(modifier.atoms ?? [], source, 'or', undefined, modifier.selectors);
@@ -103,13 +107,13 @@ export const MinionEffects: React.FC<MinionEffectsProps> = ({ character, onChara
                                 <span className="minion-effects-name">{label}{value ? ` ${value}` : ''}</span>
                                 {value !== undefined && (
                                     <>
-                                        <button type="button" className="minion-effects-icon" aria-label={t('minion.lower').replace('{name}', label)}
+                                        <button type="button" className="minion-effects-icon" aria-label={formatMessage(t('minion.lower'), { name: label })}
                                             onClick={() => onCharacterUpdate(setMinionConditionValue(character, minionId, row.id, value - 1))}>−</button>
-                                        <button type="button" className="minion-effects-icon" aria-label={t('minion.raise').replace('{name}', label)}
+                                        <button type="button" className="minion-effects-icon" aria-label={formatMessage(t('minion.raise'), { name: label })}
                                             onClick={() => onCharacterUpdate(setMinionConditionValue(character, minionId, row.id, value + 1))}>+</button>
                                     </>
                                 )}
-                                <button type="button" className="minion-effects-icon minion-effects-remove" aria-label={t('minion.remove').replace('{name}', label)}
+                                <button type="button" className="minion-effects-icon minion-effects-remove" aria-label={formatMessage(t('minion.remove'), { name: label })}
                                     onClick={() => onCharacterUpdate(removeMinionCondition(character, minionId, row.id))}>×</button>
                                 {row.immune && <p className="minion-effects-warning">{t('minion.immune')}</p>}
                                 {!row.immune && getConditionSlug(row.id) === 'drained' && <p className="minion-effects-note">{t('minion.drainedNote')}</p>}
@@ -129,7 +133,7 @@ export const MinionEffects: React.FC<MinionEffectsProps> = ({ character, onChara
                                     {!!rounds && <span className="minion-effects-from"> · {t('minion.rounds').replace('{n}', String(rounds))}</span>}
                                 </span>
                                 {card.kind === 'card' && (
-                                    <button type="button" className="minion-effects-icon minion-effects-remove" aria-label={t('minion.remove').replace('{name}', label)}
+                                    <button type="button" className="minion-effects-icon minion-effects-remove" aria-label={formatMessage(t('minion.remove'), { name: label })}
                                         onClick={() => onCharacterUpdate(removeMinionEffect(character, minionId, card.key))}>×</button>
                                 )}
                                 {card.blocked && <p className="minion-effects-warning">{t(card.blocked === 'mindless' ? 'minion.mindless' : 'minion.language')}</p>}

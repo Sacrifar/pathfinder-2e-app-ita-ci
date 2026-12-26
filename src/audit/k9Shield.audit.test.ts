@@ -71,11 +71,31 @@ function shieldBearer(shieldName: string, patch?: (entry: EquippedItem) => Equip
     return recalculateCharacter({ ...equipped, equipment });
 }
 
+/** Lo stesso portatore, Taumaturgo con lo scudo come primo implemento */
+const thaumaturge = (shieldName: string): Character => recalculateCharacter({
+    ...shieldBearer(shieldName), classId: getClassIdByName('Thaumaturge')!, thaumaturgeImplements: { implements: ['shield', 'amulet'], esotericaPool: 0 },
+} as Character);
+
+/**
+ * Lo scudo in mano è un implemento, letto qui dalla scheda e non dalla funzione dell'app. Class feature Shield (Thaumaturge): «If your shield implement would
+ * be reduced to 0 Hit Points, it's instead reduced to 1 Hit Point, its circumstance bonus to AC when you Raise a Shield is reduced by 1 (this can't reduce
+ * the bonus below 0)»; «You can choose only shields with a Bulk of 1 or less as an implement». Il secondo implemento arriva al 5°, il terzo al 15°.
+ */
+function isShieldImplement(character: Character): boolean {
+    const at = character.classId === getClassIdByName('Thaumaturge') ? (character.thaumaturgeImplements?.implements ?? []).indexOf('shield') : -1;
+    const bulk = getShields().find(s => s.id === character.equippedShield)?.bulk ?? Infinity;
+    return at >= 0 && character.level >= [1, 5, 15][at] && bulk <= 1;
+}
+
 /** Scudi costruiti in memoria: liscio, specifico con runa incorporata, runa di rinforzo, materiale, materiale personalizzato con soglia propria */
 const BUILT: Array<{ name: string; build: () => Character }> = [
     { name: 'memoria:Steel Shield', build: () => shieldBearer('Steel Shield') },
     { name: 'memoria:Buckler', build: () => shieldBearer('Buckler') },
     { name: 'memoria:Tower Shield', build: () => shieldBearer('Tower Shield') },
+    // Taumaturgo: implemento +2 -> +1, implemento +1 -> 0, e uno scudo troppo ingombrante per essere un implemento
+    { name: 'memoria:Taumaturgo, Steel Shield implemento', build: () => thaumaturge('Steel Shield') },
+    { name: 'memoria:Taumaturgo, Buckler implemento', build: () => thaumaturge('Buckler') },
+    { name: 'memoria:Taumaturgo, Tower Shield', build: () => thaumaturge('Tower Shield') },
     { name: 'memoria:Steel Shield + runa di rinforzo 3', build: () => shieldBearer('Steel Shield', e => ({ ...e, runes: { reinforcingRune: 3 } as EquippedItem['runes'] })) },
     { name: 'memoria:Sturdy Shield (Greater)', build: () => shieldBearer('Sturdy Shield (Greater)') },
     { name: 'memoria:Steel Shield adamantio', build: () => shieldBearer('Steel Shield', e => ({ ...e, customization: { material: 'adamantine', materialGrade: 'high' } as EquippedItem['customization'] })) },
@@ -123,16 +143,20 @@ async function compareShield(character: Character, subject: string, variant: str
         collector.same(panel.maxHp, String(printed?.maxHp ?? '(assente)'), { ...id, pair: 'scudo:PF massimi Difesa↔stampa' });
         collector.same(panel.bt, String(printed?.breakThreshold ?? '(assente)'), { ...id, pair: 'scudo:soglia di rottura Difesa↔stampa' });
 
-        // La soglia che il pannello DICE e il comportamento della CA: scudo alzato, 1 PF sopra la soglia dà il bonus, alla soglia no
+        // La soglia che il pannello DICE e il comportamento della CA: scudo alzato, 1 PF sopra la soglia dà il bonus; alla soglia niente, o un punto in
+        // meno se è lo scudo implemento
         const bt = Number(panel.bt);
         const lowered = acOf(withShieldHp(character, Number(panel.maxHp), false));
         const above = acOf(withShieldHp(character, bt + 1, true)) - lowered;
         const atThreshold = acOf(withShieldHp(character, bt, true)) - lowered;
-        collector.check(above > 0 && atThreshold === 0, {
+        const broken = isShieldImplement(character) ? Math.max(0, above - 1) : 0;
+        collector.check(above > 0 && atThreshold === broken, {
             ...id, pair: 'scudo:soglia di rottura Difesa↔calcolo della CA',
-            shown: `soglia ${bt}: bonus sopra, niente alla soglia`, used: `bonus alla CA a ${bt + 1} PF ${above}, a ${bt} PF ${atThreshold}`,
+            shown: `soglia ${bt}: bonus sopra, ${broken || 'niente'} alla soglia`, used: `bonus alla CA a ${bt + 1} PF ${above}, a ${bt} PF ${atThreshold}`,
         });
-        if (panel.raisedBonus !== '(non alzato)') collector.same(panel.raisedBonus, String(above), { ...id, pair: 'scudo:bonus di Alzare lo Scudo Difesa↔CA' });
+        if (panel.raisedBonus !== '(non alzato)') {
+            collector.same(panel.raisedBonus, String(Number(panel.hp) > bt ? above : atThreshold), { ...id, pair: 'scudo:bonus di Alzare lo Scudo Difesa↔CA' });
+        }
 
         // «Opzioni scudo»: due voci, «PF attuali: x / max» e «Durezza: n»
         const options = view.el.querySelector('.shield-hp-section')?.closest('.equipment-slot')?.querySelector<HTMLButtonElement>('button.options-btn');

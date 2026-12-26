@@ -20,6 +20,10 @@ export interface WeaponRollData {
     /** The name as label parts (name/nameIt), rendered in the language of whoever reads the session log; `weaponName` stays the roller's own text */
     nameParts?: RollLabelPart[];
     damage: string;  // Damage formula (e.g., "1d8+3")
+    /** Original flat amount if the displayed damage was raised to 1. Apply ticks before the minimum. */
+    damageBeforeMinimum?: string;
+    /** The Strike deals direct damage only through a custom amount on a hit. */
+    onHitOnly?: boolean;
     damageType: string;  // Damage type (e.g., "slashing")
     attackBonus: number;  // Base attack bonus without MAP
     isTwoHanded: boolean;  // Whether weapon is in two-handed mode
@@ -61,7 +65,7 @@ export interface WeaponRollData {
 }
 
 /** What one mode of a Strike changes in the roll data of a weapon: the melee and the thrown Strike of a melee weapon that can be thrown (weaponStrikeView.ts) */
-export type StrikeView = Pick<WeaponRollData, 'attackBonus' | 'damage' | 'diceGroupTypes' | 'extraTypedDice' | 'extraTypedDamage' | 'labelTypedDamage' | 'isRanged' | 'optionalModifiers' | 'existingBonuses' | 'critOnNatural' | 'criticalDice' | 'fatalDie' | 'degreeStatics' | 'outcomeNotes'>;
+export type StrikeView = Pick<WeaponRollData, 'attackBonus' | 'damage' | 'damageBeforeMinimum' | 'onHitOnly' | 'diceGroupTypes' | 'extraTypedDice' | 'extraTypedDamage' | 'labelTypedDamage' | 'isRanged' | 'optionalModifiers' | 'existingBonuses' | 'critOnNatural' | 'criticalDice' | 'fatalDie' | 'degreeStatics' | 'outcomeNotes'>;
 
 export interface ImpulseRollData {
     impulseType: 'blast' | 'attack' | 'damage';
@@ -183,6 +187,9 @@ export interface DiceRoll {
     /** Natural d20 value from which the roll is flagged as critical success (Keen Flair: 19); default 20 */
     critOnNatural?: number;
     timestamp: number;
+    /** Table seen at throw time, before waiting for 3D dice or connectivity. Zero means never cleared. */
+    initiativeClearedAt?: number;
+    rollsClearedAt?: number;
     /** Manual roll (physical d20 typed in, prepared total): already final, no 3D dice are thrown and it is shared at once */
     manual?: boolean;
     /** UX-02 (GM tracker initiative): the roll does not open the dice window; use with `manual` (no 3D dice, shared at once) */

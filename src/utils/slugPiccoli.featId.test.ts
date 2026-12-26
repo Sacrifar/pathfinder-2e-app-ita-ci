@@ -96,11 +96,27 @@ const ROWS: Row[] = [
     row('getAdvancedThaumaturgyCount', getAdvancedThaumaturgyCount, 'advanced-thaumaturgy'),
 ];
 
-/** La scheda di prova: livello 20 (nessun talento sopra il livello), con o senza il talento salvato come `featId`. */
+/** I talenti d'archetipo della tabella con la Dedizione che richiedono (prerequisiti dei dati): senza, il talento non ha effetto. */
+const DEDICATION_OF: Record<string, string> = {
+    ...Object.fromEntries(['basic-psychic-spellcasting', 'expert-psychic-spellcasting', 'master-psychic-spellcasting', 'basic-thoughtform', 'advanced-thoughtform', 'psi-development']
+        .map(slug => [slug, 'psychic-dedication'])),
+    ...Object.fromEntries(['basic-shooting', 'advanced-shooting', 'slinger\'s-readiness', 'practiced-reloads', 'advanced-firearm-familiarity', 'eagle-eye']
+        .map(slug => [slug, 'gunslinger-dedication'])),
+    ...Object.fromEntries(['swashbuckler\'s-riposte', 'swashbuckler\'s-speed'].map(slug => [slug, 'swashbuckler-dedication'])),
+    ...Object.fromEntries(['basic-thaumaturgy', 'implement-initiate', 'resolute', 'advanced-thaumaturgy'].map(slug => [slug, 'thaumaturge-dedication'])),
+};
+
+/**
+ * La scheda di prova: livello 20 (nessun talento sopra il livello), con o senza il talento salvato come `featId`.
+ * La Dedizione richiesta c'e' in entrambi i casi: la differenza misura il solo talento.
+ */
 const build = (row: Row, featId: string | undefined): Character => ({
     ...createEmptyCharacter(), level: 20,
     ...(typeof row.over === 'function' ? row.over() : row.over),
-    feats: featId ? [{ featId, level: 1, source: 'class' as const, ...row.featOver }] : [],
+    feats: [
+        ...(DEDICATION_OF[row.slug] ? [{ featId: DEDICATION_OF[row.slug], level: 2, source: 'class' as const }] : []),
+        ...(featId ? [{ featId, level: 1, source: 'class' as const, ...row.featOver }] : []),
+    ],
 }) as unknown as Character;
 
 describe('lotto «file piccoli»: talento riconosciuto per slug e per _id Foundry', () => {
@@ -121,7 +137,7 @@ describe('lotto «file piccoli»: talento riconosciuto per slug e per _id Foundr
 
     it('Advanced Thaumaturgy è ripetibile: due voci (una per _id, una per slug) valgono 2', () => {
         const rawId = getFeatById('advanced-thaumaturgy')!.rawId!;
-        const c = { ...createEmptyCharacter(), level: 20, feats: [{ featId: rawId, level: 1, source: 'class' }, { featId: 'advanced-thaumaturgy', level: 2, source: 'class' }] } as unknown as Character;
+        const c = { ...createEmptyCharacter(), level: 20, feats: [{ featId: 'thaumaturge-dedication', level: 2, source: 'class' }, { featId: rawId, level: 1, source: 'class' }, { featId: 'advanced-thaumaturgy', level: 2, source: 'class' }] } as unknown as Character;
         expect(getAdvancedThaumaturgyCount(c)).toBe(2);
     });
 

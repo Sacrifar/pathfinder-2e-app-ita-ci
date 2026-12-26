@@ -101,7 +101,7 @@ describe('N09: proprietà dei Colpi', () => {
         for (const s of view('Cosmic Form', 7, { 'cosmic-form': 'sun' }).strikes) expect(s.properties).toEqual([]);
     });
 
-    it('Unicorno: tutti i Colpi hanno l\'effetto della runa Tocco Spettrale', () => {
+    it('Unicorno: tutti i Colpi hanno l\'effetto della runa Tocco Fantasma', () => {
         for (const s of view('Fey Form', 4, { 'fey-form': 'unicorn' }).strikes) expect(s.properties).toEqual(['ghost-touch']);
         for (const s of view('Fey Form', 4, { 'fey-form': 'dryad' }).strikes) expect(s.properties).toEqual([]);
     });

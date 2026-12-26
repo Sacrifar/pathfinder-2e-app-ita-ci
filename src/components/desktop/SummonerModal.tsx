@@ -67,7 +67,7 @@ export const SummonerModal: React.FC<SummonerModalProps> = ({
         <DetailModal
             isOpen={isOpen}
             onClose={onClose}
-            title={language === 'it' ? 'Gestione Evocatore' : 'Summoner Management'}
+            title={language === 'it' ? 'Gestione Convocatore' : 'Summoner Management'}
             subtitle={
                 activeTab === 'overview'
                     ? (eidolon
@@ -77,7 +77,7 @@ export const SummonerModal: React.FC<SummonerModalProps> = ({
                         ? language === 'it' ? 'Eidolon & Evoluzioni' : 'Eidolon & Evolutions'
                         : activeTab === 'abilities'
                             ? language === 'it' ? 'Abilità Condivise' : 'Shared Abilities'
-                            : `${language === 'it' ? 'Talenti Evocatore' : 'Summoner Feats'} (${featCount})`
+                            : `${language === 'it' ? 'Talenti Convocatore' : 'Summoner Feats'} (${featCount})`
             }
             actions={
                 <div className="modal-actions">
@@ -122,7 +122,7 @@ export const SummonerModal: React.FC<SummonerModalProps> = ({
                 {activeTab === 'overview' && (
                     <div className="class-info">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Evocatore' : 'Summoner'}
+                            {language === 'it' ? 'Convocatore' : 'Summoner'}
                         </h2>
                         <p className="class-description">
                             {language === 'it'
@@ -303,7 +303,7 @@ export const SummonerModal: React.FC<SummonerModalProps> = ({
                 {activeTab === 'feats' && (
                     <div className="feats-tab">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Talenti Evocatore' : 'Summoner Feats'}
+                            {language === 'it' ? 'Talenti Convocatore' : 'Summoner Feats'}
                             <span className="feat-count">({featCount})</span>
                         </h2>
 
@@ -318,7 +318,7 @@ export const SummonerModal: React.FC<SummonerModalProps> = ({
                         ) : (
                             <p className="no-feats">
                                 {language === 'it'
-                                    ? 'Nessun talento Evocatore selezionato.'
+                                    ? 'Nessun talento Convocatore selezionato.'
                                     : 'No Summoner feats selected.'
                                 }
                             </p>

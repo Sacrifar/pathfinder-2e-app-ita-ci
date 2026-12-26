@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 /**
  * Slot ristretti (Fonte divina del Chierico e gli altri): oltre alle icone, il gruppo ha la riga di ogni incantesimo che lo slot può contenere,
- * al rango dello slot. La riga è quella di tutte le altre (dettaglio, azioni 1/2/3 di Guarigione/Danno, finestra dei dadi) e il suo «Lancia»
- * spende lo slot ristretto, non uno slot normale (Player Core p. 111, Divine Font: slot in più al rango più alto, solo Guarigione o Danno).
+ * al rango dello slot. La riga è quella di tutte le altre (dettaglio, azioni 1/2/3 di Guarire/Ferire, finestra dei dadi) e il suo «Lancia»
+ * spende lo slot ristretto, non uno slot normale (Player Core p. 111, Divine Font: slot in più al rango più alto, solo Guarire o Ferire).
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, useState } from 'react';
@@ -131,9 +131,9 @@ describe('Fonte divina del Chierico: la riga dell\'incantesimo ammesso', () => {
         expect(container.querySelector('.spell-detail-modal .spell-rank-badge')!.textContent).toMatch(/3/);
     });
 
-    it('in italiano la riga è «Guarigione»; al 1° livello è di rango 1 (1d8), con Healing Hands usa i d10', async () => {
+    it('in italiano la riga è «Guarire»; al 1° livello è di rango 1 (1d8), con Healing Hands usa i d10', async () => {
         await mount(cleric(1, { feats: [feat('healing-hands', 1)] }), 'it');
-        expect(names()).toEqual(['Guarigione']);
+        expect(names()).toEqual(['Guarire']);
         expect(damageOf(rows()[0])).toContain('1d10');
     });
 
@@ -146,7 +146,7 @@ describe('Fonte divina del Chierico: la riga dell\'incantesimo ammesso', () => {
         expect(count()).toBe('3/5');
     });
 
-    it('Fonte versatile (Guarigione e Danno): due righe che spendono lo stesso gruppo di slot', async () => {
+    it('Fonte versatile (Guarire e Ferire): due righe che spendono lo stesso gruppo di slot', async () => {
         await mount(cleric(5, { feats: [feat('versatile-font', 2)] }));
         expect(names().sort()).toEqual(['Harm', 'Heal']);
         await click(castBtn(rows()[0]));

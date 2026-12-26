@@ -259,8 +259,8 @@
     "signatureSpells": [],
     "itemGrantedSpells": [],
     "focusPool": {
-      "current": 2,
-      "max": 2
+      "max": 2,
+      "current": 2
     },
     "focusSpells": [
       "i8PBZsnoCrK7IWph",

@@ -7,12 +7,15 @@
 import { Character, type CharacterFeat } from '../types';
 import { getFeats, LoadedFeat, getFeatById } from '../data/pf2e-loader';
 import { getClassNameById } from '../data/classMetadata';
+import {
+    ARCHETYPE_ENTRY_FEATS, additionalPickOwner, archetypesForPick, getArchetypeNameFromDedication,
+    isArchetypeDedication, isArchetypeEntryFeat, isNativeClassPick,
+} from './dedicationRequirements';
 import { getDedicationRuleException } from '../data/dedicationRuleExceptions';
 import { getClassArchetypeDedications, isClassArchetypeDedicationGrant } from './classArchetypeDedication';
-import { getAdditionalFeatOffer, isAdditionalFeatOfArchetype, isAnyAdditionalFeat } from '../data/archetypeAdditionalFeats';
-import { getCustomClassById } from './customPack';
-import { getActiveFeats } from './featSlotUsage';
-import { grantedChoiceFlag, planGrantedFeatRemoval, withGrantParent } from './grantOwnership';
+import { isAdditionalFeatOfArchetype } from '../data/archetypeAdditionalFeats';
+import { getActiveFeats, getFeatsInPlay, getOwnedFeatEntries, isInactiveSecondClassGrant } from './featSlotUsage';
+import { featAliases, grantedChoiceFlag, planGrantedFeatRemoval } from './grantOwnership';
 import { isBackgroundOwnEntry } from './backgroundOwnEntry';
 import { getFeatChoiceValue, parseGrantedItems } from './featChoiceParsing';
 import { resolveGrantedFeat } from './originGrants';
@@ -21,6 +24,7 @@ import { normalizeLoreName } from './ancestryBackgroundEffects';
 
 // Cache for the UUID to name-based ID mapping
 let uuidToNameIdMap: Record<string, string> | null = null;
+let uuidMapSource: LoadedFeat[] | undefined;
 
 /**
  * Build a mapping from old UUID-based IDs to new name-based IDs
@@ -28,17 +32,18 @@ let uuidToNameIdMap: Record<string, string> | null = null;
  * NOTE: Uses rawId from already-loaded feats instead of re-loading JSON files
  */
 function buildUuidToNameIdMap(): Record<string, string> {
-    if (uuidToNameIdMap) {
+    const allFeats = getFeats();
+    if (uuidToNameIdMap && uuidMapSource === allFeats) {
         return uuidToNameIdMap;
     }
 
     const map: Record<string, string> = {};
-    const allFeats = getFeats();
+    uuidMapSource = allFeats;
 
     // Build map using the rawId property already available in loaded feats
     // This avoids loading 5,800+ JSON files again
     for (const feat of allFeats) {
-        if (feat.rawId) {
+        if (feat.rawId && feat.id !== 'keep-up-the-good-fight') {
             map[feat.rawId] = feat.id;
         }
     }
@@ -63,6 +68,15 @@ export function migrateFeatIds(character: Character): Character {
 
     // Migrate all feat IDs in the character's feat list
     const migratedFeats = updated.feats.map(feat => {
+        // Two different feats share this slug. Preserve explicit IDs and disambiguate old saves by slot.
+        if (feat.featId === 'keep-up-the-good-fight') {
+            const slot = feat.slotType ?? feat.source;
+            const owner = slot === 'secondClass' ? character.secondaryClassId : slot === 'class' ? character.classId : undefined;
+            const guardian = owner && getClassNameById(owner) === 'Guardian'
+                || character.feats.filter(f => f.featId === feat.featId).length > 1;
+            hasMigrated = true;
+            return { ...feat, featId: guardian ? 'DYayudEG8sZRB3Ot' : 'xdv75qkv5TOFlHmM' };
+        }
         // If this feat ID is in the UUID map, replace it with the name-based ID
         if (uuidMap[feat.featId]) {
             hasMigrated = true;
@@ -90,40 +104,7 @@ export interface ArchetypeDedicationInfo {
     remainingFeatsNeeded: number;
 }
 
-/**
- * Check if a feat is an Archetype Dedication feat
- */
-export function isArchetypeDedication(feat: LoadedFeat): boolean {
-    const name = feat.name.toLowerCase();
-    if (!name.endsWith(' dedication')) return false; // not "Dedication to the Five" / halfling "Unassuming Dedication"
-    const traits = feat.traits.map(t => t.toLowerCase());
-    // Standard archetypes carry `archetype`; Sanguimancer only `dedication`; the mythic destiny archetypes
-    // (Archfiend, Godling, Wildspell...) carry `destiny` + `mythic`. Halfling's Unassuming Dedication has none of them.
-    return traits.includes('archetype') || traits.includes('dedication') || (traits.includes('destiny') && traits.includes('mythic'));
-}
-
-/**
- * Extract the archetype name from a dedication feat name
- * e.g., "Bastion Dedication" -> "bastion"
- */
-export function getArchetypeNameFromDedication(featName: string): string {
-    return featName.toLowerCase().replace('dedication', '').trim();
-}
-
-/**
- * Item archetypes (artifacts) have no Dedication: their level-2 feat is the entry point, and the archetype is
- * not subject to the two-feat rule of Dedications. Entry feat name -> archetype name (lowercase).
- */
-export const ARCHETYPE_ENTRY_FEATS: Readonly<Record<string, string>> = {
-    'First Frost': 'gelid shard',
-    'Spectral Dagger': 'splinter of finality',
-    'Ursine Avenger Form': 'ursine avenger hood',
-};
-
-/** The entry feat of an item archetype (no Dedication), if this feat is one. */
-export function isArchetypeEntryFeat(feat: LoadedFeat): boolean {
-    return !!feat.archetypeFolder && ARCHETYPE_ENTRY_FEATS[feat.name] !== undefined && feat.traits.some(t => t.toLowerCase() === 'archetype');
-}
+export { ARCHETYPE_ENTRY_FEATS, getArchetypeNameFromDedication, isArchetypeDedication, isArchetypeEntryFeat };
 
 /** True for an item archetype (lowercase name, e.g. "gelid shard"). */
 export function isItemArchetype(archetypeNameLower: string): boolean {
@@ -135,94 +116,19 @@ export function archetypeNameOfEntry(feat: LoadedFeat): string {
     return isArchetypeEntryFeat(feat) ? ARCHETYPE_ENTRY_FEATS[feat.name] : getArchetypeNameFromDedication(feat.name);
 }
 
-let dedicationFolderByArchetype: Map<string, string> | null = null;
-let dedicationFolderSource: LoadedFeat[] | null = null;
+type PickContext = Partial<Pick<Character, 'feats' | 'level' | 'classId' | 'secondaryClassId' | 'variantRules'>>;
 
-/** Archetype name ("war mage") -> folder its Dedication is filed in under `feats/archetype/`. */
-function getDedicationFolder(archetypeNameLower: string): string | undefined {
-    const feats = getFeats();
-    if (!dedicationFolderByArchetype || dedicationFolderSource !== feats) {
-        dedicationFolderByArchetype = new Map();
-        for (const f of feats) {
-            if (f.archetypeFolder && isArchetypeDedication(f)) dedicationFolderByArchetype.set(getArchetypeNameFromDedication(f.name), f.archetypeFolder);
-            else if (isArchetypeEntryFeat(f)) dedicationFolderByArchetype.set(ARCHETYPE_ENTRY_FEATS[f.name], f.archetypeFolder!);
-        }
-        dedicationFolderSource = feats;
-    }
-    return dedicationFolderByArchetype.get(archetypeNameLower);
+function pickView(character?: PickContext, level = character?.level ?? Infinity) {
+    return character && { character, level, inPlay: () => getFeatsInPlay({ ...character, level }), resolve: getFeatById };
 }
 
-/** True when the prerequisite names exactly that Dedication (a clause of the text), not a longer one ending in the same words. */
-function namesDedication(prerequisite: string, dedicationNameLower: string): boolean {
-    return prerequisite.toLowerCase().split(/\s*(?:[;,]|\s+or\s+|\s+and\s+)\s*/).some(clause => {
-        const text = clause.trim();
-        return text === dedicationNameLower || text.startsWith(`${dedicationNameLower} `) || text.startsWith(`${dedicationNameLower}(`);
-    });
-}
-
-let featsByLowerName: Map<string, LoadedFeat[]> | null = null;
-let featsByLowerNameSource: LoadedFeat[] | null = null;
-
-/** Feats with that lowercase name, in data order (index: the prerequisite chain walk used to scan every feat per prerequisite). */
-function featsWithLowerName(nameLower: string): LoadedFeat[] {
-    const feats = getFeats();
-    if (!featsByLowerName || featsByLowerNameSource !== feats) {
-        featsByLowerName = new Map();
-        for (const f of feats) {
-            const key = f.name.toLowerCase();
-            const list = featsByLowerName.get(key);
-            if (list) list.push(f); else featsByLowerName.set(key, [f]);
-        }
-        featsByLowerNameSource = feats;
-    }
-    return featsByLowerName.get(nameLower) ?? [];
-}
-
-/**
- * Check if a feat belongs to a specific archetype
- * This checks if the feat has the archetype's name as a trait,
- * or if the feat name starts with the archetype name,
- * or if the feat has the archetype's dedication as a prerequisite
- */
-export function isFeatOfArchetype(feat: LoadedFeat, archetypeName: string, depth = 0, allowAdditional = true): boolean {
-    const archNameLower = archetypeName.toLowerCase().trim();
-    const featTraits = feat.traits.map(t => t.toLowerCase());
-
-    // Additional Feats the archetype offers as its own (Wrestler: Crushing Grab, Palatine Detective: Cast Out...).
-    // `allowAdditional` false for an owned feat taken natively: the Monk's own class-slot Crushing Grab
-    // is no feat of the Wrestler archetype (it must not count toward the Dedication or go with it when removed).
-    if (allowAdditional && isAdditionalFeatOfArchetype(feat.name, archNameLower)) return true;
-
-    // Only archetype feats belong to an archetype: class/skill/ancestry feats also carry class or ancestry
-    // traits (Reach Spell has `wizard`), and must never be counted or deleted with a dedication.
-    // Mythic destiny archetypes (Archfiend...) tag their feats `mythic` instead, but only those filed in an archetype folder:
-    // the general mythic feats (Avenger of Envy...) must never be taken for archetype feats by name.
-    if (!featTraits.includes('archetype') && !(featTraits.includes('mythic') && feat.archetypeFolder)) return false;
-
-    // The feat has the archetype name as a trait
-    if (featTraits.includes(archNameLower)) return true;
-
-    // Filed in the folder of the archetype's Dedication (authoritative: covers feats whose prerequisite is a general
-    // feat or a long chain, e.g. War Mage's Battlefield Arcana after Steady Spellcasting)
-    if (feat.archetypeFolder && feat.archetypeFolder === getDedicationFolder(archNameLower)) return true;
-
-    // The feat name starts with the archetype name as a whole word ("Marshall ..." is not "marshal")
-    const featNameLower = feat.name.toLowerCase();
-    const escaped = archNameLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (new RegExp(`^${escaped}(?![a-z])`).test(featNameLower)) return true;
-
-    // The feat has the archetype's dedication as a prerequisite (e.g. "Herbalist Dedication")
-    const dedicationName = `${archNameLower} dedication`;
-    // (whole phrase: "Avenging Runelord Dedication" is not "Runelord Dedication")
-    if (feat.prerequisites.some(prereq => namesDedication(prereq, dedicationName))) return true;
-
-    // A higher feat of the archetype names a lower one as prerequisite (Advanced Trickery needs Basic Trickery)
-    if (depth >= 3) return false;
-    return feat.prerequisites.some(prereq => {
-        const prereqName = prereq.trim().toLowerCase();
-        const lower = featsWithLowerName(prereqName).find(f => f.id !== feat.id);
-        return !!lower && isFeatOfArchetype(lower, archetypeName, depth + 1, allowAdditional);
-    });
+/** A numeric third argument is the old depth parameter. Without a sheet only catalog membership is known. */
+export function isFeatOfArchetype(feat: LoadedFeat, archetypeName: string,
+    context?: number | { character?: PickContext; level?: number }, allowAdditional = true): boolean {
+    const name = archetypeName.toLowerCase().trim();
+    const view = typeof context === 'number' ? undefined : context;
+    return archetypesForPick(feat, pickView(view?.character, view?.level)).archetypes.includes(name)
+        || (allowAdditional && isAdditionalFeatOfArchetype(feat.name, name));
 }
 
 /**
@@ -271,7 +177,7 @@ export function localizeArchetypeName(archetypeNameLower: string, getName: (feat
     if (!dedication) return capitalised;
     if (language !== 'it') return capitalised;
     const localized = getName(dedication);
-    const stripped = localized.replace(/^Dedizione\s+(?:(?:del|dello|della|dell['’]|dei|degli|delle|di|d['’])\s*)?/i, '').trim();
+    const stripped = localized.replace(/^Dedizione\s+(?:(?:del|dello|della|dei|degli|delle|di)\s+|(?:dell|d)['’]\s*)?/i, '').trim();
     return stripped && stripped !== localized ? stripped : capitalised;
 }
 
@@ -398,25 +304,12 @@ function dedicationPlan(active: CharacterFeat[], warnings?: DedicationConstraint
 /** Ordinary membership wins in every slot, including older picks below the printed level.
  * Only infer an Additional Feat offer when no owned archetype claims the feat directly. */
 function owningArchetype(character: Character, entry: CharacterFeat, feat: LoadedFeat, tracking: DedicationTracking): string | undefined {
-    const names = Object.keys(tracking).filter(name => tracking[name].dedicationLevel <= entry.level);
-    const ordinary = names.find(name => isFeatOfArchetype(feat, name, 0, false));
-    if (ordinary || !isAnyAdditionalFeat(feat.name)) return ordinary;
-    if (entry.slotType !== 'archetype') {
-        if (entry.slotType && entry.slotType !== 'class' && entry.slotType !== 'secondClass') return undefined;
-        if (entry.grantedBy || entry.source === 'bonus' || entry.source === 'heritage') return undefined;
-        const classId = entry.slotType === 'secondClass' ? character.secondaryClassId : character.classId;
-        const custom = getCustomClassById(classId);
-        const name = (custom?.name ?? (classId && getClassNameById(classId)))?.toLowerCase();
-        if (feat.traits.some(t => t.toLowerCase() === name || custom?.additionalFeatTraits?.includes(t.toLowerCase()))) return undefined;
-    }
-    let owner: string | undefined;
-    for (const name of names) {
-        const { dedicationLevel } = tracking[name];
-        if (owner && tracking[owner].dedicationLevel <= dedicationLevel) continue;
-        const offer = getAdditionalFeatOffer(feat.name, [name]);
-        if (offer && offer.level <= entry.level) owner = name;
-    }
-    return owner;
+    if (isNativeClassPick(feat.id, character, entry)) return undefined;
+    const names = Object.keys(tracking).filter(name => tracking[name].dedicationLevel <= entry.level)
+        .sort((a, b) => tracking[a].dedicationLevel - tracking[b].dedicationLevel);
+    const { archetypes, ordinary } = archetypesForPick(feat, pickView(character, entry.level));
+    return (ordinary && names.find(name => ordinary.includes(name)))
+        ?? names.find(name => archetypes.includes(name)) ?? additionalPickOwner(character, entry, feat, names);
 }
 
 /** A feat can belong to the archetype even when the exception excludes it from the count. */
@@ -520,7 +413,8 @@ function linkLegacyGrants(character: Character, removed?: LoadedFeat[], ties?: M
         && !((f.level ?? 1) <= 1 && isBackgroundOwnEntry(character.backgroundId, f)));
     if (!eligible.length) return feats;
     const targets = new Set<string>();
-    const grants = feats.flatMap(f => {
+    const owned = getOwnedFeatEntries(character);
+    const grants = owned.flatMap(f => {
         const def = getFeatById(f.featId);
         if (!def) return [];
         const claims = legacyGrants(def, f);
@@ -531,7 +425,7 @@ function linkLegacyGrants(character: Character, removed?: LoadedFeat[], ties?: M
     });
     // Removing a custom slot can take the parent off the sheet before calling us.
     for (const def of removed ?? []) {
-        if (feats.some(f => getFeatById(f.featId)?.id === def.id)) continue;
+        if (owned.some(f => getFeatById(f.featId)?.id === def.id)) continue;
         const claims = legacyGrants(def);
         claims.forEach(g => targets.add(g.id));
         grants.push(...claims);
@@ -545,7 +439,7 @@ function linkLegacyGrants(character: Character, removed?: LoadedFeat[], ties?: M
         pending.set(same ?? grant, (same ? pending.get(same)! : 0) + 1);
     }
     const links = new Map<CharacterFeat, string>();
-    const bonuses = [...eligible, ...feats.filter(f => f.source === 'bonus' && f.grantedBy)];
+    const bonuses = [...eligible, ...owned.filter(f => f.source === 'bonus' && f.grantedBy)];
     const matches = bonuses.flatMap(entry => [...pending.keys()].flatMap(grant => {
         if (entry.grantedBy && getFeatById(entry.grantedBy)?.id !== grant.grantedBy) return [];
         const rank = legacyMatchRank(entry, grant);
@@ -605,10 +499,7 @@ export function completeLegacyGrants(character: Character, missing: Map<Characte
     return { ...character, feats: [...feats, ...additions] };
 }
 
-/**
- * Remove an archetype dedication and ALL its associated feats
- * This is used when completely removing a dedication from the character
- */
+/** Remove the Dedication and its picks unless another planned entry still declares them. */
 export function removeDedicationAndArchetypeFeats(
     character: Character,
     dedicationFeatId: string
@@ -624,41 +515,69 @@ export function removeDedicationAndArchetypeFeats(
 
     // The archetype's own feats (other archetypes' dedications stay)
     const feats = linkLegacyGrants(character, [dedicationFeat]);
+    // The only visible Dedication can be a manual copy covering another feat's grant.
+    // In that case the archetype itself stays, including its other picks.
+    const owned = getOwnedFeatEntries(character, feats);
+    const dedications = owned.filter(f => getFeatById(f.featId)?.id === dedicationFeat.id);
+    // The caller may already have removed the entry. Its grants still need a root.
+    const roots = [...dedications];
+    const original = { ...character, feats };
+    const planRemoval = () => planGrantedFeatRemoval(original, dedications.length ? roots
+        : [...roots, { featId: dedicationFeat.id, level: dedicationFeat.level, source: 'class' }]);
+    let plan = planRemoval();
+    if (dedications.some(f => plan.restored.has(f))) {
+        return {
+            character: reconcileDedicationTracking({ ...character, feats: plan.feats }),
+            removedFeatIds: plan.removed.map(f => f.featId),
+        };
+    }
     const { dedications: tracking } = dedicationPlan(getActiveFeats(character));
-    // Custom slot removal drops the entry first. Even an untracked sheet still identifies the archetype.
-    tracking[archName] ??= character.archetypeDedications?.[archName] ?? { dedicationLevel: dedicationFeat.level, featsCount: 1 };
-    const roots = feats.filter(charFeat => {
-        // Look up by both id and rawId (UUID)
-        const feat = getFeatById(charFeat.featId);
-        if (!feat) return false;
-        if (isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)) return archetypeNameOfEntry(feat) === archName;
-        return owningArchetype(character, charFeat, feat, tracking) === archName;
-    });
-    // And what those very entries granted, transitively (Vigilante: Social Purview grants Acrobat Dedication, which grants
-    // more). Same rule as removing a single feat from the sheet; the caller may have taken the Dedication off already
-    const parents = roots.some(f => getFeatById(f.featId)?.id === dedicationFeat.id)
-        ? roots : [...roots, { featId: dedicationFeat.id, level: dedicationFeat.level, source: 'class' as const }];
-    const { removed: given, reparent } = planGrantedFeatRemoval({ ...character, feats }, parents);
-    const leaving = new Set([...roots, ...given]);
-    const remaining = feats.filter(f => !leaving.has(f)).map(f => {
-        const to = reparent.get(f);
-        return to ? withGrantParent(f, to) : f;
-    });
-    const removedFeatIds: string[] = [dedicationFeatId, ...[...roots, ...given].map(f => f.featId)];
-
-    // Update character
-    let updatedCharacter: Character = {
-        ...character,
-        feats: remaining,
-        archetypeDedications: { ...character.archetypeDedications },
+    // An inactive slot still has a pick level. Fall back only if the caller already removed the entry.
+    tracking[archName] ??= {
+        dedicationLevel: dedications.length ? Math.min(...dedications.map(d => d.level))
+            : character.archetypeDedications?.[archName]?.dedicationLevel ?? dedicationFeat.level,
+        featsCount: 1,
     };
+    // Fix ownership before the cascade. Losing a granted Dedication must not
+    // remove picks belonging only to that other archetype.
+    const pending = new Map<CharacterFeat, LoadedFeat>();
+    for (const entry of owned) {
+        const feat = getFeatById(entry.featId);
+        if (!feat || isArchetypeDedication(feat) || isArchetypeEntryFeat(feat)
+            || isNativeClassPick(feat.id, character, entry) || tracking[archName].dedicationLevel > entry.level) continue;
+        // Include all declarations, even those counted for a different Dedication at the same level.
+        if (isFeatOfArchetype(feat, archName, { character, level: entry.level }, false)
+            || (isAdditionalFeatOfArchetype(feat.name, archName) && owningArchetype(character, entry, feat, tracking) === archName)) {
+            pending.set(entry, feat);
+        }
+    }
+    // A departing pick may itself grant a protecting Dedication. Replan from
+    // the original copies so independent grants can transfer at each step.
+    while (pending.size) {
+        const survivors = getOwnedFeatEntries(character, plan.feats);
+        const retained = dedicationPlan(survivors, { countClassArchetypeDedications: true }).dedications;
+        const remaining = { ...character, feats: plan.feats };
+        const before = roots.length;
+        for (const [entry, feat] of pending) {
+            const { archetypes } = archetypesForPick(feat, pickView(remaining, entry.level));
+            if (archetypes.some(name => retained[name]?.dedicationLevel <= entry.level)) continue;
+            // Keep the existing chronological rule for a pick held only by competing offers.
+            const other = !archetypes.includes(archName) && isAdditionalFeatOfArchetype(feat.name, archName)
+                && owningArchetype(remaining, entry, feat, retained);
+            if (other && retained[other].dedicationLevel <= tracking[archName].dedicationLevel) continue;
+            roots.push(entry);
+            pending.delete(entry);
+        }
+        if (roots.length === before) break;
+        plan = planRemoval();
+    }
+    const { removed: given, feats: remaining } = plan;
+    const keptIds = new Set(getOwnedFeatEntries(character, remaining).flatMap(f => featAliases(f.featId)));
+    const removedFeatIds = [...new Set([dedicationFeatId, ...[...roots, ...given].map(f => f.featId)])]
+        .filter(id => !keptIds.has(id));
 
-    // Remove the archetype dedication tracking
-    delete updatedCharacter.archetypeDedications![archName];
-    // A cascade may also have removed other dedications and archetype feats: rebuild the counters
-    if (given.length || reparent.size) updatedCharacter = recalculateDedicationTracking(updatedCharacter);
-
-    return { character: updatedCharacter, removedFeatIds };
+    // Even without a cascade, a shared pick can now count toward a different Dedication.
+    return { character: recalculateDedicationTracking({ ...character, feats: remaining }), removedFeatIds };
 }
 
 /**
@@ -671,14 +590,15 @@ export function removeDedicationAndArchetypeFeats(
 export function removeSingleDedicationEntry(character: Character, featId: string, preferredIndex?: number): Character | null {
     const def = getFeatById(featId);
     const ids = [featId, def?.id, def?.rawId].filter((x): x is string => !!x);
-    const idxs = character.feats.map((f, i) => (ids.includes(f.featId) ? i : -1)).filter(i => i >= 0);
+    const idxs = character.feats.flatMap((f, i) => ids.includes(f.featId) && !isInactiveSecondClassGrant(character, f) ? [i] : []);
     if (idxs.length < 2) return null;
     let target = preferredIndex !== undefined && idxs.includes(preferredIndex) ? preferredIndex : undefined;
     if (target === undefined) {
         const manual = idxs.filter(i => !character.feats[i].grantedBy);
         target = (manual.length ? manual : idxs)[(manual.length ? manual : idxs).length - 1];
     }
-    return reconcileDedicationTracking({ ...character, feats: character.feats.filter((_, i) => i !== target) });
+    const { feats } = planGrantedFeatRemoval(character, [character.feats[target]]);
+    return reconcileDedicationTracking({ ...character, feats });
 }
 
 export interface DedicationRuleCheck {
@@ -810,6 +730,8 @@ function evaluateDedications(
     const dedications = { ...initial, ...plan.dedications };
     const { warnings } = plan;
     for (const charFeat of plan.entries) {
+        // Grand Bazaar p. 122: the two free modifications do not count toward another Dedication.
+        if (charFeat.grantedBy && getFeatById(charFeat.grantedBy)?.id === 'spell-trickster-dedication') continue;
         const feat = getFeatById(charFeat.featId);
         if (!feat) continue;
         const dedication = isArchetypeDedication(feat) || isArchetypeEntryFeat(feat);

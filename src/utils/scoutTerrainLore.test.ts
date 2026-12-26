@@ -37,12 +37,12 @@ describe('Scout background: terrain Lore reachable from the plan', () => {
         expect(slot!.text).toBe(false);
     });
 
-    it('typing "One Terrain" trains the Lore and shows it in Italian as "Conoscenza (Un Terreno)"', () => {
+    it('typing "One Terrain" trains the Lore and shows it in Italian as "Sapienza (Un Terreno)"', () => {
         const slot = getFeaturePlanChoices(scout(), labels('it')).find(s => s.id === 'background-lore')!;
         const ch = recalculateCharacter(slot.select(scout(), 'One Terrain'));
         expect(ch.backgroundLoreChoice).toBe('One Terrain');
         expect(ch.skills.find(s => s.name === 'One Terrain Lore')?.proficiency).toBe('trained');
-        expect(loreDisplayName('One Terrain', 'it')).toBe('Conoscenza (Un Terreno)');
+        expect(loreDisplayName('One Terrain', 'it')).toBe('Sapienza (Un Terreno)');
         expect(loreDisplayName('One Terrain', 'en')).toBe('One Terrain Lore');
     });
 

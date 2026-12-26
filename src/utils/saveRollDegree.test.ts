@@ -27,7 +27,7 @@ afterEach(() => clearArmedModifiers());
 describe('effetti accesi con regola di grado sui TS (L-K16-3b-2)', () => {
     const withEffect = (name: string): Character =>
         recalculateCharacter({ ...build('Fighter', 5), activeEffects: [createActiveEffect(getEffectByName(name)!, 'e0', { rank: 4 })] } as Character);
-    it('Tentare il Fato: successo → critico, fallimento → fallimento critico; Abbandono Sconsiderato (Goblin): fallimento e fallimento critico → successo', () => {
+    it('Tentare la Sorte: successo → critico, fallimento → fallimento critico; Abbandono Sconsiderato (Goblin): fallimento e fallimento critico → successo', () => {
         const fate = buildSaveRollDegree(withEffect('Tempt Fate'), 'will', []);
         expect(saveRollOutcome({ total: 20, d20: 12, saveRoll: fate }, 20)).toMatchObject({ unadjusted: 2, degree: 3 });
         expect(saveRollOutcome({ total: 15, d20: 8, saveRoll: fate }, 20)).toMatchObject({ unadjusted: 1, degree: 0 });

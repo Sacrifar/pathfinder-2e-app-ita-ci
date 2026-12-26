@@ -6,14 +6,16 @@
  * Le scelte salvate non si cancellano mai da sole.
  */
 import { describe, expect, it } from 'vitest';
-import { ancestries, classes } from '../data';
+import { ancestries, classes, getGear } from '../data';
+import { incantesimo, personaggio } from '../pages/personaggioTestUtils';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
 import { getFeats, getSpells } from '../data/pf2e-loader';
 import { createEmptyCharacter } from '../types';
 import type { Character, CharacterFeat } from '../types';
 import { recalculateCharacter } from './characterRecalculator';
 import { updateSpellSlotsForLevel } from './spellcastingInitializer';
 import { isSignatureSpell } from './spellHeightening';
-import { toggleSignatureSpellOf } from './spellsPanelState';
+import { addBrowserSpellTo, toggleSignatureSpellOf } from './spellsPanelState';
 import { getSignatureRefusal, getSignatureSpellState } from './signatureSpellRules';
 
 /** L'i-esimo incantesimo (non focus, non rituale, non trucchetto) di un rango */
@@ -69,6 +71,29 @@ describe('rango occupato: anche quello a cui l\'incantesimo è imparato potenzia
         expect(getSignatureRefusal(base, b)).toBeNull();
         expect(getSignatureSpellState(toggleSignatureSpellOf(base, b)!).conflicts).toEqual([]);
     });
+});
+
+it.each(['Sorcerer', 'Bard'])('%s: Snowball del solo Attenuatore non blocca Fear e torna distintivo se imparato', cls => {
+    const item = getGear().find(i => i.name === 'Gate Attenuator')!;
+    const snow = getSpells().find(s => s.name === 'Snowball')!;
+    const fear = incantesimo('Fear');
+    const base = personaggio(cls, { level: 8, equipment: [
+        { id: item.id, name: item.name, bulk: 0, invested: true, spellGrant: { selectedChoice: 'water' } },
+    ] });
+    const saved = prepareStoredCharacter(withSpells(base, [snow.id], [snow.id, fear]));
+    expect(saved.spellcasting?.signatureSpells).toEqual([snow.id]);
+    expect.soft(getSignatureSpellState(saved)).toMatchObject({ active: [], conflicts: [] });
+    expect.soft(getSignatureRefusal(saved, fear)).toBeNull();
+    const picked = toggleSignatureSpellOf(saved, fear);
+    expect.soft(picked?.spellcasting?.signatureSpells).toEqual([snow.id, fear]);
+    if (picked) expect(getSignatureSpellState(picked)).toMatchObject({ active: [fear], conflicts: [] });
+    const learned = recalc(addBrowserSpellTo(saved, snow, {
+        activeSubTab: 'class', browserTarget: 'class', browserArchetypeSlug: null, slotMode: false,
+        browserMiraculous: false, browserSlotRank: null, browserSlotIndex: null, browserSlotAlt: false, altMode: null,
+    }));
+    expect(getSignatureSpellState(learned).active).toEqual([snow.id]);
+    expect(getSignatureRefusal(learned, fear)).toBe('rank');
+    expect(toggleSignatureSpellOf(learned, snow.id)?.spellcasting?.signatureSpells).toEqual([]);
 });
 
 describe('livello e repertorio', () => {

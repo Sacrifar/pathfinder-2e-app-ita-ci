@@ -8,7 +8,7 @@ import { loadContentTranslations } from './i18n';
 import { getContentNameIt, getContentDescriptionIt } from './translations';
 
 /**
- * Glossario IT: fey = Fata / Fatato; sprite = "Spiritello"; pixie = "folletto" (plurale "folletti", decisione utente 2026-11-12).
+ * Glossario IT: fey = Fatato (la Sapienza: «Fatati», lotto 3b); sprite = "Spiritello"; pixie = "folletto" (plurale "folletti", decisione utente 2026-11-12).
  * "Folletto" è ammesso SOLO dove l'originale inglese dice pixie (mai per fey né per sprite).
  */
 describe('fey terminology', () => {
@@ -17,8 +17,8 @@ describe('fey terminology', () => {
         expect(eidolonTemplates.find(t => t.id === 'fey')?.nameIt).toBe('Fatato');
     });
     it('the fey trait and Fey Lore use the same term', () => {
-        expect(localizeTrait('fey', 'it')).toBe('Fata');
-        expect(loreSubtypeTranslations.Fey).toBe('Fate');
+        expect(localizeTrait('fey', 'it')).toBe('Fatato');
+        expect(loreSubtypeTranslations.Fey).toBe('Fatati');
     });
     it('pixie = folletto, sprite = spiritello', async () => {
         await loadContentTranslations();

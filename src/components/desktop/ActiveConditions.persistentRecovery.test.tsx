@@ -1,5 +1,5 @@
 /**
- * Lotto F2: la condizione Danni Persistenti della scheda mostra la CD della prova semplice quando un talento / patrimonio / oggetto la abbassa
+ * Lotto F2: la condizione Danno Persistente della scheda mostra la CD della prova semplice quando un talento / patrimonio / oggetto la abbassa
  * (ItemAlteration `pd-recovery-dc`, persistentRecovery.ts). Stessa ricetta di ActiveConditions.test.tsx.
  */
 import type React from 'react';

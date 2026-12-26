@@ -40,18 +40,18 @@ export interface PropertyRuneData {
 // Fundamental Weapon Runes (Potency & Striking)
 export const FUNDAMENTAL_RUNES = {
     potency: [
-        { value: 1, level: 2, price: 35, name: '+1 Potency Rune', nameIt: 'Runa Potenza +1' },
-        { value: 2, level: 10, price: 935, name: '+2 Potency Rune', nameIt: 'Runa Potenza +2' },
-        { value: 3, level: 16, price: 8935, name: '+3 Potency Rune', nameIt: 'Runa Potenza +3' },
+        { value: 1, level: 2, price: 35, name: '+1 Potency Rune', nameIt: 'Runa di Potenziamento +1' },
+        { value: 2, level: 10, price: 935, name: '+2 Potency Rune', nameIt: 'Runa di Potenziamento +2' },
+        { value: 3, level: 16, price: 8935, name: '+3 Potency Rune', nameIt: 'Runa di Potenziamento +3' },
         // equipment/mythic-weapon-potency.json (War of Immortals)
-        { value: 4, level: 20, price: 70000, rarity: 'rare', name: 'Mythic Weapon Potency Rune', nameIt: 'Runa Potenza +4' },
+        { value: 4, level: 20, price: 70000, rarity: 'rare', name: 'Mythic Weapon Potency Rune', nameIt: 'Runa di Potenziamento +4' },
     ],
     striking: [
-        { value: 'striking', level: 4, price: 65, name: 'Striking Rune', nameIt: 'Runa Colpo Potente', diceBonus: 1 },
-        { value: 'greaterStriking', level: 12, price: 1065, name: 'Greater Striking Rune', nameIt: 'Runa Colpo Potente (Superiore)', diceBonus: 2 },
-        { value: 'majorStriking', level: 19, price: 31065, name: 'Major Striking Rune', nameIt: 'Runa Colpo Potente (Maggiore)', diceBonus: 3 },
+        { value: 'striking', level: 4, price: 65, name: 'Striking Rune', nameIt: 'Runa Poderosa', diceBonus: 1 },
+        { value: 'greaterStriking', level: 12, price: 1065, name: 'Greater Striking Rune', nameIt: 'Runa Poderosa (Superiore)', diceBonus: 2 },
+        { value: 'majorStriking', level: 19, price: 31065, name: 'Major Striking Rune', nameIt: 'Runa Poderosa (Maggiore)', diceBonus: 3 },
         // equipment/mythic-striking.json: five weapon damage dice total
-        { value: 'mythicStriking', level: 20, price: 70000, rarity: 'rare', name: 'Mythic Striking Rune', nameIt: 'Runa Colpo Potente (Mitico)', diceBonus: 4 },
+        { value: 'mythicStriking', level: 20, price: 70000, rarity: 'rare', name: 'Mythic Striking Rune', nameIt: 'Runa Poderosa (Mitica)', diceBonus: 4 },
     ],
 };
 
@@ -96,7 +96,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     shock: {
         id: 'shock',
         name: 'Shock',
-        nameIt: 'Scossa',
+        nameIt: 'Folgorante',
         level: 8,
         price: 500,
         rarity: 'common',
@@ -111,7 +111,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     corrosive: {
         id: 'corrosive',
         name: 'Corrosive',
-        nameIt: 'Corrosivo',
+        nameIt: 'Corrosiva',
         level: 8,
         price: 500,
         rarity: 'common',
@@ -126,7 +126,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     ghostTouch: {
         id: 'ghostTouch',
         name: 'Ghost Touch',
-        nameIt: 'Tocco Spettrale',
+        nameIt: 'Tocco Fantasma',
         level: 4,
         price: 75,
         rarity: 'common',
@@ -147,7 +147,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '1d6',
         },
         description: 'Same effects as a ghost touch rune, and Strikes deal an extra 1d6 spirit damage. No damage to a creature being possessed; on a critical hit the possessing creature must succeed at a DC 26 Will save or be expelled.',
-        descriptionIt: 'Ha gli stessi effetti di una runa tocco spettrale e i Colpi infliggono 1d6 danni spirituali aggiuntivi. Non danneggia la creatura posseduta; con un colpo critico la creatura possessore deve superare un TS su Volontà CD 26 o viene espulsa.',
+        descriptionIt: 'Ha gli stessi effetti di una runa tocco fantasma e i Colpi infliggono 1d6 danni spirituali aggiuntivi. Non danneggia la creatura posseduta; con un colpo critico la creatura possessore deve superare un TS su Volontà CD 26 o viene espulsa.',
     },
     astralGreater: {
         id: 'astralGreater',
@@ -178,7 +178,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     returning: {
         id: 'returning',
         name: 'Returning',
-        nameIt: 'Ritorno',
+        nameIt: 'Ritornante',
         level: 3,
         price: 55,
         rarity: 'common',
@@ -189,7 +189,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     wounding: {
         id: 'wounding',
         name: 'Wounding',
-        nameIt: 'Ferente',
+        nameIt: 'Ferimento',
         level: 7,
         price: 340,
         rarity: 'common',
@@ -201,7 +201,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     holy: {
         id: 'holy',
         name: 'Holy',
-        nameIt: 'Sacro',
+        nameIt: 'Sacra',
         level: 11,
         price: 1400,
         rarity: 'common',
@@ -211,12 +211,12 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '1d4',
         },
         description: 'Strikes with the weapon gain the holy trait and deal an extra 1d4 spirit damage, or 2d4 against an unholy target. If you are unholy, you are Enfeebled 2 while carrying or wielding it. Activate—Holy Healing (reaction; concentrate, healing, vitality), once per day: when you critically succeed at a Strike against an unholy creature with the weapon, you regain Hit Points equal to double that creature\'s level.',
-        descriptionIt: 'I Colpi con l\'arma ottengono il tratto sacro e infliggono 1d4 danni spirituali extra, oppure 2d4 contro un bersaglio empio. Se sei empio, sei Infiacchito 2 mentre porti o impugni l\'arma. Attivazione—Guarigione Sacra (reazione; concentrazione, guarigione, vitalità), una volta al giorno: quando hai un successo critico con un Colpo contro una creatura empia con l\'arma, recuperi Punti Ferita pari al doppio del suo livello.',
+        descriptionIt: 'I Colpi con l\'arma ottengono il tratto sacro e infliggono 1d4 danni spirituali extra, oppure 2d4 contro un bersaglio sacrilego. Se sei sacrilego, sei Indebolito 2 mentre porti o impugni l\'arma. Attivazione—Guarigione Sacra (reazione; concentrazione, guarigione, vitalità), una volta al giorno: quando hai un successo critico con un Colpo contro una creatura sacrilega con l\'arma, recuperi Punti Ferita pari al doppio del suo livello.',
     },
     unholy: {
         id: 'unholy',
         name: 'Unholy',
-        nameIt: 'Empio',
+        nameIt: 'Sacrilega',
         level: 11,
         price: 1400,
         rarity: 'common',
@@ -225,9 +225,9 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             type: 'spirit',
             dice: '1d4',
         },
-        activationPersistent: { die: 'd8', type: 'bleed', requirement: { en: 'the target is holy; reaction, once per day (Unholy Bloodshed)', it: 'il bersaglio è sacro; reazione, una volta al giorno (Spargimento di Sangue Empio)' } },
+        activationPersistent: { die: 'd8', type: 'bleed', requirement: { en: 'the target is holy; reaction, once per day (Unholy Bloodshed)', it: 'il bersaglio è sacro; reazione, una volta al giorno (Spargimento di Sangue Sacrilego)' } },
         description: 'Strikes with the weapon gain the unholy trait and deal an extra 1d4 spirit damage, or 2d4 against a holy target. If you are holy, you are Enfeebled 2 while carrying or wielding it. Activate—Unholy Bloodshed (reaction; concentrate), once per day: when you critically succeed at an attack roll against a holy creature with the weapon, it takes 1d8 persistent bleed damage per weapon damage die.',
-        descriptionIt: 'I Colpi con l\'arma ottengono il tratto empio e infliggono 1d4 danni spirituali extra, oppure 2d4 contro un bersaglio sacro. Se sei sacro, sei Infiacchito 2 mentre porti o impugni l\'arma. Attivazione—Spargimento di Sangue Empio (reazione; concentrazione), una volta al giorno: quando ottieni un successo critico su un tiro per colpire contro una creatura sacra con l\'arma, subisce 1d8 danni persistenti da sanguinamento per ogni dado di danno dell\'arma.',
+        descriptionIt: 'I Colpi con l\'arma ottengono il tratto sacrilego e infliggono 1d4 danni spirituali extra, oppure 2d4 contro un bersaglio sacro. Se sei sacro, sei Indebolito 2 mentre porti o impugni l\'arma. Attivazione—Spargimento di Sangue Sacrilego (reazione; concentrazione), una volta al giorno: quando ottieni un successo critico su un tiro per colpire contro una creatura sacra con l\'arma, subisce 1d8 danni persistenti da sanguinamento per ogni dado di danno dell\'arma.',
     },
     vorpal: {
         id: 'vorpal',
@@ -354,13 +354,13 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     grievous: {
         id: 'grievous',
         name: 'Grievous',
-        nameIt: 'Straziante',
+        nameIt: 'Atroce',
         level: 9,
         price: 700,
         rarity: 'common',
         traits: ['magical'],
         description: 'When your attack roll with this weapon is a critical hit and gains the critical specialization effect, you gain an additional benefit depending on the weapon group. Axe: you can damage a third creature, with the same restrictions. Bow: the Athletics check to pull the missile free is DC 20. Brawling: the target takes a -4 circumstance penalty to its save. Club: you can knock the target up to 15 feet away. Crossbow: if the target of the critical hit is adjacent to a surface, it gets stuck to that surface by the missile, as the bow critical specialization. Dart: the base persistent bleed damage increases to 2d6. Firearm: the target takes a -4 circumstance penalty to its save. Flail: you move the target 5 feet; you can\'t move it away from you, but you can move it in another direction of your choice. Hammer: you can also knock the target 5 feet away from you. Knife: the target takes a -5-foot status penalty to its Speed while it has the persistent bleed damage. Pick: the extra damage from the critical specialization effect increases to 4 per weapon damage die. Polearm: you can move the target up to 10 feet. Shield: you can knock the target up to 10 feet away. Sling: the target also takes a -10-foot status penalty to its Speed for 1 round if it fails the save. Spear: the clumsy condition lasts for 2 rounds. Sword: the target is off-guard until the end of your next turn.',
-        descriptionIt: 'Quando il tiro per colpire con quest\'arma è un colpo critico e ottiene l\'effetto di specializzazione critica, ottieni un beneficio aggiuntivo in base al gruppo dell\'arma. Asce: puoi danneggiare una terza creatura, con le stesse restrizioni. Archi: la prova di Atletica per estrarre il proiettile ha CD 20. Rissa: il bersaglio subisce una penalità di circostanza -4 al suo tiro salvezza. Randelli: puoi spingere il bersaglio fino a 4,5 m da te. Balestre: se il bersaglio del colpo critico è adiacente a una superficie, il proiettile lo inchioda, come con la specializzazione critica degli archi. Dardi: il danno persistente da sanguinamento di base aumenta a 2d6. Armi da fuoco: il bersaglio subisce una penalità di circostanza -4 al suo tiro salvezza. Flagelli: sposti il bersaglio di 1,5 m; non puoi allontanarlo da te, ma puoi spostarlo in un\'altra direzione a tua scelta. Martelli: puoi anche allontanare il bersaglio di 1,5 m da te. Coltelli: il bersaglio subisce una penalità di stato di -1,5 m alla Velocità finché ha il danno persistente da sanguinamento. Picconi: il danno extra dell\'effetto di specializzazione critica aumenta a 4 per ogni dado di danno dell\'arma. Armi in asta: puoi spostare il bersaglio fino a 3 m. Scudi: puoi allontanare il bersaglio fino a 3 m. Fionde: il bersaglio subisce anche una penalità di stato di -3 m alla Velocità per 1 round se fallisce il tiro salvezza. Lance: la condizione Maldestro dura 2 round. Spade: il bersaglio è Impreparato fino alla fine del tuo prossimo turno.',
+        descriptionIt: 'Quando il tiro per colpire con quest\'arma è un colpo critico e ottiene l\'effetto di specializzazione critica, ottieni un beneficio aggiuntivo in base al gruppo dell\'arma. Asce: puoi danneggiare una terza creatura, con le stesse restrizioni. Archi: la prova di Atletica per estrarre il proiettile ha CD 20. Rissa: il bersaglio subisce una penalità di circostanza -4 al suo tiro salvezza. Randelli: puoi spingere il bersaglio fino a 4,5 m da te. Balestre: se il bersaglio del colpo critico è adiacente a una superficie, il proiettile lo inchioda, come con la specializzazione critica degli archi. Dardi: il danno persistente da sanguinamento di base aumenta a 2d6. Armi da fuoco: il bersaglio subisce una penalità di circostanza -4 al suo tiro salvezza. Mazzafrusti: sposti il bersaglio di 1,5 m; non puoi allontanarlo da te, ma puoi spostarlo in un\'altra direzione a tua scelta. Martelli: puoi anche allontanare il bersaglio di 1,5 m da te. Coltelli: il bersaglio subisce una penalità di status di -1,5 m alla Velocità finché ha il danno persistente da sanguinamento. Picconi: il danno extra dell\'effetto di specializzazione critica aumenta a 4 per ogni dado di danno dell\'arma. Armi in asta: puoi spostare il bersaglio fino a 3 m. Scudi: puoi allontanare il bersaglio fino a 3 m. Fionde: il bersaglio subisce anche una penalità di status di -3 m alla Velocità per 1 round se fallisce il tiro salvezza. Lance: la condizione Maldestro dura 2 round. Spade: il bersaglio è Impreparato fino alla fine del tuo prossimo turno.',
     },
     annihilating: {
         id: 'annihilating',
@@ -449,7 +449,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     corrosiveGreater: {
         id: 'corrosiveGreater',
         name: 'Greater Corrosive',
-        nameIt: 'Corrosivo (Superiore)',
+        nameIt: 'Corrosiva (Superiore)',
         level: 15,
         price: 6500,
         rarity: 'common',
@@ -495,7 +495,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     shockGreater: {
         id: 'shockGreater',
         name: 'Greater Shock',
-        nameIt: 'Scossa (Superiore)',
+        nameIt: 'Folgorante (Superiore)',
         level: 15,
         price: 6500,
         rarity: 'common',
@@ -626,7 +626,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     bane: {
         id: 'bane',
         name: 'Bane',
-        nameIt: 'Flagello',
+        nameIt: 'Anatema',
         level: 4,
         price: 100,
         rarity: 'uncommon',
@@ -636,7 +636,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '1d6',
         },
         description: 'The weapon deals 1d6 additional damage of its type to creatures with the trait chosen when the rune is created (aberration, animal, beast, celestial, construct, dragon, elemental, fey, fiend, giant, monitor, ooze, or fungus and plant).',
-        descriptionIt: 'L\'arma infligge 1d6 danni aggiuntivi del suo tipo alle creature con il tratto scelto alla creazione della runa (aberrazione, animale, bestia, celestiale, costrutto, drago, elementale, fata, immondo, gigante, monitor, melma, o funghi e piante). Danno opzionale da attivare.',
+        descriptionIt: 'L\'arma infligge 1d6 danni aggiuntivi del suo tipo alle creature con il tratto scelto alla creazione della runa (aberrazione, animale, bestia, celestiale, costrutto, drago, elementale, fatato, nefando, gigante, osservatore, melma, o funghi e piante). Danno opzionale da attivare.',
     },
     energyVulnerability: {
         id: 'energyVulnerability',
@@ -727,9 +727,9 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         traits: ['magical'],
         persistentDamage: { dice: '1d6', type: 'vitality' },
         persistentRequirement: { en: 'the target is undead', it: 'il bersaglio è un non morto' },
-        outcomeNotes: [{ outcomes: ['criticalSuccess'], text: 'If undead, it is Enfeebled 1 until the end of your next turn', textIt: 'Se è un non morto, è Infiacchito 1 fino alla fine del tuo prossimo turno' }],
+        outcomeNotes: [{ outcomes: ['criticalSuccess'], text: 'If undead, it is Enfeebled 1 until the end of your next turn', textIt: 'Se è un non morto, è Indebolito 1 fino alla fine del tuo prossimo turno' }],
         description: 'A vitalizing weapon pulses with vital energy, dealing an extra 1d6 persistent vitality damage to undead. On a critical hit, the undead is also Enfeebled 1 until the end of your next turn.',
-        descriptionIt: 'L\'arma infligge 1d6 danni persistenti da vitalità aggiuntivi ai non morti; con un colpo critico il non morto è anche Infiacchito 1 fino alla fine del tuo turno successivo.',
+        descriptionIt: 'L\'arma infligge 1d6 danni persistenti da vitalità aggiuntivi ai non morti; con un colpo critico il non morto è anche Indebolito 1 fino alla fine del tuo turno successivo.',
     },
     demolishing: {
         id: 'demolishing',
@@ -766,7 +766,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         traits: ['magical'],
         outcomeNotes: [{ outcomes: ['criticalSuccess'], text: 'The target is Dazzled for 1 round (visual effect)', textIt: 'Il bersaglio è Abbagliato per 1 round (effetto visivo)' }],
         description: 'A flickering rune causes a weapon to shimmer, grow blurry and indistinct, and momentarily turn invisible at random intervals for a second or two. A flickering weapon adds its item bonus from its potency rune to the DC against attempts to Disarm or Steal it. On a critical hit, the weapon flashes bright pulses of color into the creature\'s eyes, Dazzling the creature for 1 round (this effect has the visual trait). Activate (2 actions, envision, Interact), once per day: the flickering weapon casts Blur to your specification.',
-        descriptionIt: 'La runa fa scintillare l\'arma, la rende sfocata e indistinta e ogni tanto invisibile per un secondo o due. L\'arma aggiunge il bonus di oggetto della runa di potenza alla CD contro i tentativi di Disarmarla o Rubarla. Con un colpo critico l\'arma lancia vivide pulsazioni di colore negli occhi della creatura, che resta Abbagliata per 1 round (effetto visivo). Attivazione (2 azioni, visualizzazione, Interagire), una volta al giorno: l\'arma lancia Offuscamento come decidi tu.',
+        descriptionIt: 'La runa fa scintillare l\'arma, la rende sfocata e indistinta e ogni tanto invisibile per un secondo o due. L\'arma aggiunge il bonus di oggetto della runa di potenziamento alla CD contro i tentativi di Disarmarla o Rubarla. Con un colpo critico l\'arma lancia vivide pulsazioni di colore negli occhi della creatura, che resta Abbagliata per 1 round (effetto visivo). Attivazione (2 azioni, visualizzazione, Interagire), una volta al giorno: l\'arma lancia Sfocatura come decidi tu.',
     },
     hauling: {
         id: 'hauling',
@@ -868,7 +868,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '1d6',
         },
         description: 'This weapon features stylized etchings of giants. A giant-killing weapon deals an additional 1d6[mental] damage on a successful Strike against a giant. On a critical hit, the giant is also Enfeebled 1 until the end of your next turn.',
-        descriptionIt: 'Con un Colpo andato a segno contro un gigante, l\'arma infligge 1d6 danni mentali aggiuntivi; con un colpo critico il gigante è Infiacchito 1 fino alla fine del tuo turno successivo.',
+        descriptionIt: 'Con un Colpo andato a segno contro un gigante, l\'arma infligge 1d6 danni mentali aggiuntivi; con un colpo critico il gigante è Indebolito 1 fino alla fine del tuo turno successivo.',
     },
     giantKillingGreater: {
         id: 'giantKillingGreater',
@@ -883,7 +883,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '2d6',
         },
         description: 'This weapon features stylized etchings of giants. A giant-killing weapon deals an additional 2d6[mental] damage on a successful Strike against a giant. Mental damage dealt by this weapon ignores the target\'s mental resistance. On a critical hit, instead of being Enfeebled 1, the giant must attempt a fortitude|dc:34 save with the following effects. Critical Success The giant is Enfeebled 1 until the end of your next turn. Success The giant is Enfeebled 2 until the end of your next turn and takes 1d10 mental damage. Failure The giant is Enfeebled 2 for the next minute and takes 2d10 mental damage. Critical Failure The giant is Enfeebled 4 for the next minute and takes 4d10 mental damage.',
-        descriptionIt: 'Con un Colpo andato a segno contro un gigante infligge 2d6 danni mentali aggiuntivi; i danni mentali dell\'arma ignorano la resistenza mentale del bersaglio. Su un colpo critico, invece di diventare Infiacchito 1, il gigante effettua un TS su Tempra CD 34. Successo critico: Infiacchito 1 fino alla fine del tuo turno successivo. Successo: Infiacchito 2 fino alla fine del tuo turno successivo e 1d10 danni mentali. Fallimento: Infiacchito 2 per 1 minuto e 2d10 danni mentali. Fallimento critico: Infiacchito 4 per 1 minuto e 4d10 danni mentali.',
+        descriptionIt: 'Con un Colpo andato a segno contro un gigante infligge 2d6 danni mentali aggiuntivi; i danni mentali dell\'arma ignorano la resistenza mentale del bersaglio. Su un colpo critico, invece di diventare Indebolito 1, il gigante effettua un TS su Tempra CD 34. Successo critico: Indebolito 1 fino alla fine del tuo turno successivo. Successo: Indebolito 2 fino alla fine del tuo turno successivo e 1d10 danni mentali. Fallimento: Indebolito 2 per 1 minuto e 2d10 danni mentali. Fallimento critico: Indebolito 4 per 1 minuto e 4d10 danni mentali.',
     },
     ashen: {
         id: 'ashen',
@@ -920,7 +920,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         rarity: 'common',
         traits: ['extradimensional', 'magical'],
         description: 'When etched, this rune creates an extradimensional space that links to the weapon that wields it. The space can hold up to 1 Bulk but can contain only poisons and magic oils that could be applied to the weapon. Stowing or retrieving an item in the space requires an Interact action, except when using the rune\'s activation. Activate: 1 action (concentrate). Requirements At least one magic oil or poison is stored inside the rune\'s extradimensional space. Effect For 1 minute, you can apply stored oils and poisons to the weapon without needing any hands free. Applying them takes the same number of actions as normal. An oil or poison applied this way pours directly from the extradimensional space onto the weapon, and when it\'s fully applied, its empty vial is ejected.',
-        descriptionIt: 'La runa crea uno spazio extradimensionale collegato all\'arma (fino a 1 Ingombro) che può contenere solo veleni e oli magici applicabili all\'arma. Riporre o recuperare un oggetto nello spazio richiede un\'azione Interagire, tranne quando usi l\'attivazione della runa. Attivazione: 1 azione (concentrazione). Requisiti: nello spazio è custodito almeno un olio magico o un veleno. Per 1 minuto puoi applicare all\'arma gli oli e i veleni custoditi senza avere mani libere; applicarli richiede il normale numero di azioni. Un olio o un veleno applicato in questo modo si versa direttamente dallo spazio extradimensionale sull\'arma e, quando è applicato del tutto, la fiala vuota viene espulsa.',
+        descriptionIt: 'La runa crea uno spazio extradimensionale collegato all\'arma (fino a 1 Volume) che può contenere solo veleni e oli magici applicabili all\'arma. Riporre o recuperare un oggetto nello spazio richiede un\'azione Interagire, tranne quando usi l\'attivazione della runa. Attivazione: 1 azione (concentrazione). Requisiti: nello spazio è custodito almeno un olio magico o un veleno. Per 1 minuto puoi applicare all\'arma gli oli e i veleni custoditi senza avere mani libere; applicarli richiede il normale numero di azioni. Un olio o un veleno applicato in questo modo si versa direttamente dallo spazio extradimensionale sull\'arma e, quando è applicato del tutto, la fiala vuota viene espulsa.',
     },
     nightmare: {
         id: 'nightmare',
@@ -942,12 +942,12 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         rarity: 'uncommon',
         traits: ['magical'],
         description: 'A weapon with a hopeful rune exudes positivity. On a critical hit with this weapon, you inspire your comrades, pushing them to fight harder and stand for your shared convictions. Allies within 30 feet that share at least one alignment component with you gain a +1 status bonus to attack rolls until the end of your next turn.',
-        descriptionIt: 'Con un colpo critico gli alleati entro 9 m che condividono almeno una componente di allineamento con te ottengono +1 di stato agli attacchi fino alla fine del tuo turno successivo.',
+        descriptionIt: 'Con un colpo critico gli alleati entro 9 m che condividono almeno una componente di allineamento con te ottengono +1 di status agli attacchi fino alla fine del tuo turno successivo.',
     },
     brilliant: {
         id: 'brilliant',
         name: 'Brilliant',
-        nameIt: 'Brillante',
+        nameIt: 'Fulgida',
         level: 12,
         price: 2000,
         rarity: 'common',
@@ -957,12 +957,12 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '1d4',
         },
         description: 'This rune causes a weapon to transform into pure, brilliant energy. The weapon deals an additional 1d4 fire damage on a successful Strike, as well as 1d4 spirit damage to fiends and 1d4 vitality damage to undead. On a critical hit, the target must succeed at a fortitude|dc:29 or be Blinded for 1 round.',
-        descriptionIt: 'L\'arma infligge 1d4 danni da fuoco aggiuntivi con un Colpo andato a segno, più 1d4 spirituali agli immondi e 1d4 vitali ai non morti. Con un colpo critico il bersaglio deve superare un TS su Tempra CD 29 o è Accecato per 1 round.',
+        descriptionIt: 'L\'arma infligge 1d4 danni da fuoco aggiuntivi con un Colpo andato a segno, più 1d4 spirituali ai nefandi e 1d4 vitali ai non morti. Con un colpo critico il bersaglio deve superare un TS su Tempra CD 29 o è Accecato per 1 round.',
     },
     brilliantGreater: {
         id: 'brilliantGreater',
         name: 'Greater Brilliant',
-        nameIt: 'Brillante (Superiore)',
+        nameIt: 'Fulgida (Superiore)',
         level: 18,
         price: 24000,
         rarity: 'common',
@@ -972,7 +972,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             dice: '1d4',
         },
         description: 'This rune causes a weapon to transform into pure, brilliant energy. The weapon deals an additional 1d4 fire damage on a successful Strike, as well as 1d4 spirit damage to fiends and 1d4 vitality damage to undead. On a critical hit, the target must succeed at a fortitude|dc:41 or be Blinded for 1 round.',
-        descriptionIt: 'L\'arma infligge 1d4 danni da fuoco aggiuntivi con un Colpo andato a segno, più 1d4 spirituali agli immondi e 1d4 vitali ai non morti. Con un colpo critico il bersaglio deve superare un TS su Tempra CD 41 o è Accecato per 1 round.',
+        descriptionIt: 'L\'arma infligge 1d4 danni da fuoco aggiuntivi con un Colpo andato a segno, più 1d4 spirituali ai nefandi e 1d4 vitali ai non morti. Con un colpo critico il bersaglio deve superare un TS su Tempra CD 41 o è Accecato per 1 round.',
     },
     ancestralEchoing: {
         id: 'ancestralEchoing',
@@ -988,13 +988,13 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     quickstrike: {
         id: 'quickstrike',
         name: 'Quickstrike',
-        nameIt: 'Colpo Rapido',
+        nameIt: 'Colpo Fulmineo',
         level: 16,
         price: 10000,
         rarity: 'rare',
         traits: ['magical'],
         description: 'Attacks with a quickstrike weapon are supernaturally swift. While wielding a quickstrike weapon, you gain the quickened condition, but you can use the additional action granted only to make a Strike with the etched weapon.',
-        descriptionIt: 'Impugnandola ottieni la condizione di rapido, ma l\'azione extra può essere usata solo per un Colpo con l\'arma incisa.',
+        descriptionIt: 'Impugnandola ottieni la condizione Accelerato, ma l\'azione extra può essere usata solo per un Colpo con l\'arma incisa.',
     },
     impossible: {
         id: 'impossible',
@@ -1005,7 +1005,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'This rune makes a weapon capable of impossible offense and defense. The etched weapon is immune to Dispel Magic and similar effects that could counteract its magic. If it\'s a ranged weapon or thrown weapon, its range increment is doubled.',
-        descriptionIt: 'L\'arma è immune a Dissolvi Magia ed effetti simili; la gittata di un\'arma a distanza o da lancio è raddoppiata. Attivazione 2 (teletrasporto), una volta all\'ora, per un Colpo da una posizione perfetta.',
+        descriptionIt: 'L\'arma è immune a Dissolvi Magie ed effetti simili; la gittata di un\'arma a distanza o da lancio è raddoppiata. Attivazione 2 (teletrasporto), una volta all\'ora, per un Colpo da una posizione perfetta.',
     },
     anchoringGreater: {
         id: 'anchoringGreater',
@@ -1016,7 +1016,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         rarity: 'uncommon',
         traits: ['magical'],
         description: 'This rune prevents enemies from escaping your grasp by Fleeing to other planes.',
-        descriptionIt: 'Con un colpo critico l\'arma lancia Ancora Planare di 8° rango sul bersaglio (CD 38).',
+        descriptionIt: 'Con un colpo critico l\'arma lancia Ancora Planare di 8° grado sul bersaglio (CD 38).',
     },
     // Property rune catalog completed from the bundled pf2e equipment descriptions.
     animated: {
@@ -1030,7 +1030,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "An animated weapon flies autonomously and strikes your foes. Activate—Set Free 2 (concentrate, manipulate) Effect You Release the weapon and it flutters through the air, fighting on its own against the last enemy you attacked, or the nearest enemy to it if your target has been defeated. At the end of your turn each round, the weapon can Fly up to its fly Speed of 40 feet, and then can either Fly again or Strike one creature within its reach. The weapon has a space of 5 feet, but it doesn't block or impede enemies attempting to move though that space, nor does it benefit from or provide flanking. The weapon can't move through an enemy's space. The weapon can't use reactions, and its Fly actions don't trigger reactions. While it's activated, an animated weapon makes Strikes with an attack modifier of 1d20+24 plus its item bonus to attack rolls. It uses the weapon's normal damage but has a +0 Strength modifier. The weapon's abilities that automatically trigger on a hit or critical hit still function, but the weapon can't be activated or benefit from any of your abilities while animated. Each round, when the weapon finishes using its actions, attempt a DC 6 flat. On a failure, the activation ends. The weapon falls to the ground and can't be Set Free again for 10 minutes.",
-        "descriptionIt": "L'arma animata vola autonomamente e colpisce i nemici. Attivazione—Libera: 2 azioni (concentrazione, maneggiare). Rilasci l'arma, che combatte da sola contro l'ultimo nemico che hai attaccato o quello più vicino se il bersaglio è stato sconfitto. Alla fine di ogni tuo turno può Volare fino alla sua Velocità di volo di 12 metri, poi Volare ancora o Colpire una creatura entro portata. Occupa uno spazio di 1,5 metri senza ostacolare i nemici e non beneficia né fornisce fiancheggiamento; non può attraversare lo spazio di un nemico, usare reazioni e le sue azioni Volare non innescano reazioni. Colpisce con modificatore +24 più il bonus di oggetto ai tiri per colpire, infliggendo i normali danni dell'arma con modificatore di Forza +0. Funzionano le capacità automatiche su colpo o critico, ma l'arma non può essere attivata né beneficiare delle tue capacità. Ogni round, dopo le sue azioni, effettua una prova semplice CD 6: con un fallimento l'attivazione termina, l'arma cade e non può essere liberata per 10 minuti."
+        "descriptionIt": "L'arma animata vola autonomamente e colpisce i nemici. Attivazione—Libera: 2 azioni (concentrazione, maneggiare). Lasci l'arma, che combatte da sola contro l'ultimo nemico che hai attaccato o quello più vicino se il bersaglio è stato sconfitto. Alla fine di ogni tuo turno può Volare fino alla sua Velocità di volo di 12 metri, poi Volare ancora o Colpire una creatura entro portata. Occupa uno spazio di 1,5 metri senza ostacolare i nemici e non beneficia né fornisce fiancheggiamento; non può attraversare lo spazio di un nemico, usare reazioni e le sue azioni Volare non innescano reazioni. Colpisce con modificatore +24 più il bonus di oggetto ai tiri per colpire, infliggendo i normali danni dell'arma con modificatore di Forza +0. Funzionano le capacità automatiche su colpo o critico, ma l'arma non può essere attivata né beneficiare delle tue capacità. Ogni round, dopo le sue azioni, effettua una prova semplice CD 6: con un fallimento l'attivazione termina, l'arma cade e non può essere liberata per 10 minuti."
     },
     bloodthirsty: {
         "id": "bloodthirsty",
@@ -1043,7 +1043,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "The magic in this rune sings in time with your attacks and coaxes you into finishing your opponent. When you critically hit a target that's taking persistent bleed damage, your target becomes Drained 1. Activate r envision Trigger You reduce a creature to 0 Hit Points with the weapon Effect You gain a number of temporary Hit Points equal to twice the creature's level. These Hit Points remain for 1 minute.",
-        "descriptionIt": "La magia della runa ti spinge a finire l'avversario. Con un colpo critico contro un bersaglio che subisce danni persistenti da sanguinamento, il bersaglio diventa Prosciugato 1. Attivazione: reazione, immaginare. Innesco: riduci una creatura a 0 PF con l'arma. Ottieni PF temporanei pari al doppio del livello della creatura per 1 minuto."
+        "descriptionIt": "La magia della runa ti spinge a finire l'avversario. Con un colpo critico contro un bersaglio che subisce danni persistenti da sanguinamento, il bersaglio diventa Risucchiato 1. Attivazione: reazione, immaginare. Innesco: riduci una creatura a 0 PF con l'arma. Ottieni PF temporanei pari al doppio del livello della creatura per 1 minuto."
     },
     crushing: {
         "id": "crushing",
@@ -1056,7 +1056,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "Weapons with this rune empower your strength, and attacks with these weapons leave your foe staggered. When you critically hit a target with this weapon, your target becomes Clumsy 1 and Enfeebled 1 until the end of your next turn. Effect: Crushing",
-        "descriptionIt": "L'arma potenzia la tua forza e i suoi attacchi fanno vacillare il nemico. Con un colpo critico il bersaglio diventa Maldestro 1 e Infiacchito 1 fino alla fine del tuo turno successivo."
+        "descriptionIt": "L'arma potenzia la tua forza e i suoi attacchi fanno vacillare il nemico. Con un colpo critico il bersaglio diventa Maldestro 1 e Indebolito 1 fino alla fine del tuo turno successivo."
     },
     crushingGreater: {
         "id": "crushingGreater",
@@ -1069,7 +1069,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "Weapons with this rune empower your strength, and attacks with these weapons leave your foe staggered. When you critically hit a target with this weapon, your target becomes Clumsy 2 and Enfeebled 2 until the end of your next turn. Effect: Crushing (Greater)",
-        "descriptionIt": "L'arma potenzia la tua forza e i suoi attacchi fanno vacillare il nemico. Con un colpo critico il bersaglio diventa Maldestro 2 e Infiacchito 2 fino alla fine del tuo turno successivo."
+        "descriptionIt": "L'arma potenzia la tua forza e i suoi attacchi fanno vacillare il nemico. Con un colpo critico il bersaglio diventa Maldestro 2 e Indebolito 2 fino alla fine del tuo turno successivo."
     },
     cunning: {
         "id": "cunning",
@@ -1080,7 +1080,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         "rarity": "uncommon",
         "traits": [],
         "description": "The weapon performs divination magic on the blood of your foes, granting you insight into their abilities and weaknesses. Activate F envision Frequency once per minute Requirements On your previous action this turn, you used this weapon to hit and damage a creature that has blood or other vital fluids Effect You learn the secrets the weapon gleaned from the creature's blood. Attempt to Recall Knowledge about the target of the required attack, gaining an item bonus to the Recall Knowledge skill check equal to the weapon's item bonus to attack rolls from its potency rune. If the required attack was a critical hit, you also gain a +2 circumstance bonus to this check.",
-        "descriptionIt": "L'arma usa la divinazione sul sangue dei nemici per rivelarne capacità e debolezze. Attivazione: azione gratuita, immaginare; frequenza una volta al minuto. Requisiti: con l'azione precedente in questo turno hai colpito e danneggiato con l'arma una creatura dotata di sangue o altri fluidi vitali. Ricordi Conoscenza sul bersaglio, con bonus di oggetto alla prova pari al bonus di oggetto ai tiri per colpire della runa di potenza dell'arma. Se l'attacco richiesto era critico, ottieni anche un bonus di circostanza +2 alla prova."
+        "descriptionIt": "L'arma usa la divinazione sul sangue dei nemici per rivelarne capacità e debolezze. Attivazione: azione gratuita, immaginare; frequenza una volta al minuto. Requisiti: con l'azione precedente in questo turno hai colpito e danneggiato con l'arma una creatura dotata di sangue o altri fluidi vitali. Ricordi Conoscenze sul bersaglio, con bonus di oggetto alla prova pari al bonus di oggetto ai tiri per colpire della runa di potenziamento dell'arma. Se l'attacco richiesto era critico, ottieni anche un bonus di circostanza +2 alla prova."
     },
     deflecting: {
         "id": "deflecting",
@@ -1098,7 +1098,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     extending: {
         "id": "extending",
         "name": "Extending",
-        "nameIt": "Allungabile",
+        "nameIt": "Estendente",
         "level": 9,
         "price": 700,
         "rarity": "common",
@@ -1111,7 +1111,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
     extendingGreater: {
         "id": "extendingGreater",
         "name": "Greater Extending",
-        "nameIt": "Allungabile (Superiore)",
+        "nameIt": "Estendente (Superiore)",
         "level": 13,
         "price": 3000,
         "rarity": "common",
@@ -1132,7 +1132,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "When etched with this rune, a weapon's hilt or haft becomes engraved with grooves that match the imprints of a wolf's teeth. By putting a fanged weapon in your mouth, you can transform into an animal. Activate 1 Interact (magical, polymorph, transmutation) Effect You transform into a Small or Medium animal that wields the fanged weapon in its jaws; the animal matches the animal you are most closely associated with (a lizardfolk would turn into a lizard, a kitsune into a fox, a deer instinct barbarian into a deer, etc.) or a wolf if no specific animal is applicable. While in this form, you can attack with the fanged weapon even though you don't have any hands. However, you can attack only with the fanged weapon and you don't have hands or the ability to hold items. For effects dependent on how many hands you are using to hold the item, such as the two-hand trait, you are holding the weapon in two hands. You can Dismiss this effect, and it ends automatically if you drop the fanged weapon (whether or not of your own volition).",
-        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, polimorfismo, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Congedare l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno."
+        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, metamorfosi, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Interrompere l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno."
     },
     fangedGreater: {
         "id": "fangedGreater",
@@ -1145,7 +1145,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "When etched with this rune, a weapon's hilt or haft becomes engraved with grooves that match the imprints of a wolf's teeth. By putting a fanged weapon in your mouth, you can transform into an animal. Activate 1 Interact (magical, polymorph, transmutation) Effect You transform into a Small or Medium animal that wields the fanged weapon in its jaws; the animal matches the animal you are most closely associated with (a lizardfolk would turn into a lizard, a kitsune into a fox, a deer instinct barbarian into a deer, etc.) or a wolf if no specific animal is applicable. While in this form, you can attack with the fanged weapon even though you don't have any hands. However, you can attack only with the fanged weapon and you don't have hands or the ability to hold items. For effects dependent on how many hands you are using to hold the item, such as the two-hand trait, you are holding the weapon in two hands. You can Dismiss this effect, and it ends automatically if you drop the fanged weapon (whether or not of your own volition). In animal form, you gain low-light vision and a +5-foot item bonus to your Speed. Effect: Fanged Rune Animal Form",
-        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, polimorfismo, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Congedare l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno. In forma animale ottieni visione crepuscolare e bonus di oggetto +1,5 metri alla Velocità."
+        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, metamorfosi, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Interrompere l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno. In forma animale ottieni visione crepuscolare e bonus di oggetto +1,5 metri alla Velocità."
     },
     fangedMajor: {
         "id": "fangedMajor",
@@ -1158,7 +1158,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "When etched with this rune, a weapon's hilt or haft becomes engraved with grooves that match the imprints of a wolf's teeth. By putting a fanged weapon in your mouth, you can transform into an animal. Activate 1 Interact (magical, polymorph, transmutation) Effect You transform into a Small or Medium animal that wields the fanged weapon in its jaws; the animal matches the animal you are most closely associated with (a lizardfolk would turn into a lizard, a kitsune into a fox, a deer instinct barbarian into a deer, etc.) or a wolf if no specific animal is applicable. While in this form, you can attack with the fanged weapon even though you don't have any hands. However, you can attack only with the fanged weapon and you don't have hands or the ability to hold items. For effects dependent on how many hands you are using to hold the item, such as the two-hand trait, you are holding the weapon in two hands. You can Dismiss this effect, and it ends automatically if you drop the fanged weapon (whether or not of your own volition). In animal form, you gain low-light vision, imprecise scent to a range of 30 feet, and a +10-foot item bonus to your Speed. Effect: Fanged Rune Animal Form",
-        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, polimorfismo, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Congedare l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno. In forma animale ottieni visione crepuscolare, fiuto impreciso entro 9 metri e bonus di oggetto +3 metri alla Velocità."
+        "descriptionIt": "La runa incide sull'impugnatura i segni dei denti di un lupo. Mettendo l'arma in bocca puoi trasformarti in animale. Attivazione: 1 azione, Interagire (magico, metamorfosi, trasmutazione). Diventi un animale Piccolo o Medio che impugna l'arma nelle fauci, corrispondente all'animale a cui sei più legato o un lupo in assenza di un'associazione. Puoi attaccare solo con quest'arma, non hai mani né puoi tenere oggetti. Per gli effetti che dipendono dalle mani, compreso il tratto due mani, impugni l'arma a due mani. Puoi Interrompere l'effetto, che termina automaticamente se lasci cadere l'arma, volontariamente o meno. In forma animale ottieni visione crepuscolare, fiuto impreciso entro 9 metri e bonus di oggetto +3 metri alla Velocità."
     },
     flurrying: {
         "id": "flurrying",
@@ -1171,7 +1171,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "When you make a Flurry of Blows using the etched weapon and your first Strike reduces a creature to 0 Hit Points, you can make your second Strike with an echo of the weapon, increasing the reach to 30 feet. Activate 2 (concentrate, force) Frequency once per day Effect The weapon casts a Spiritual Armament spell. The ghostly weapon looks like the etched weapon. Use your normal attack bonus and damage for the weapon instead of the damage listed in the spell, but use your Wisdom modifier instead of Strength when determining damage. You can choose to make a Flurry of Blows instead of a Strike when the spiritual armament attacks; this still counts as your flourish for the turn. You can Sustain this activation in the same manner as the spell.",
-        "descriptionIt": "Quando usi Raffica di Colpi con l'arma e il primo Colpo riduce una creatura a 0 PF, puoi effettuare il secondo con un'eco dell'arma, con portata di 9 metri. Attivazione: 2 azioni (concentrazione, forza), una volta al giorno. L'arma lancia Armamento Spirituale. L'arma spettrale ha il suo aspetto e usa i tuoi normali bonus di attacco e danni con quell'arma invece dei danni dell'incantesimo, ma usa Saggezza invece di Forza per i danni. Quando attacca puoi scegliere Raffica di Colpi invece di un Colpo; conta comunque come la tua azione con tratto esibizione del turno. Puoi Sostenere l'attivazione come l'incantesimo."
+        "descriptionIt": "Quando usi Raffica di Colpi con l'arma e il primo Colpo riduce una creatura a 0 PF, puoi effettuare il secondo con un'eco dell'arma, con portata di 9 metri. Attivazione: 2 azioni (concentrazione, forza), una volta al giorno. L'arma lancia Armamento Spirituale. L'arma spettrale ha il suo aspetto e usa i tuoi normali bonus di attacco e danni con quell'arma invece dei danni dell'incantesimo, ma usa Saggezza invece di Forza per i danni. Quando attacca puoi scegliere Raffica di Colpi invece di un Colpo; conta comunque come la tua azione con tratto esibizione del turno. Puoi Mantenere l'attivazione come l'incantesimo."
     },
     hooked: {
         "id": "hooked",
@@ -1184,7 +1184,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "A hooked weapon extends hooks when it's used to attack. A hooked weapon gains the trip trait. If a hooked weapon normally has the trip trait, you can attempt to Trip a foe as a reaction when you critically hit it with the hooked weapon.",
-        "descriptionIt": "L'arma estende uncini quando attacca e ottiene il tratto sbilanciare. Se lo possiede già, puoi tentare di Sgambettare un nemico come reazione quando lo colpisci criticamente con l'arma."
+        "descriptionIt": "L'arma estende uncini quando attacca e ottiene il tratto sbilanciare. Se lo possiede già, puoi tentare di Sbilanciare un nemico come reazione quando lo colpisci criticamente con l'arma."
     },
     rooting: {
         "id": "rooting",
@@ -1199,7 +1199,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "wood"
         ],
         "description": "Small roots grow along the surface of the weapon, clinging tightly to its contours. On a critical hit with the weapon, roots grow from the target. It's Immobilized for 1 round (Escape DC 23) and Clumsy 1 for as long as the immobilization lasts.",
-        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Fuggire CD 23) e Maldestro 1 finché dura l'immobilizzazione."
+        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Sfuggire CD 23) e Maldestro 1 finché dura l'immobilizzazione."
     },
     rootingGreater: {
         "id": "rootingGreater",
@@ -1214,7 +1214,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "wood"
         ],
         "description": "Small roots grow along the surface of the weapon, clinging tightly to its contours. On a critical hit with the weapon, roots grow from the target. It's Immobilized for 1 round (Escape DC 28) and Clumsy 1 for as long as the immobilization lasts.",
-        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Fuggire CD 28) e Maldestro 1 finché dura l'immobilizzazione."
+        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Sfuggire CD 28) e Maldestro 1 finché dura l'immobilizzazione."
     },
     rootingMajor: {
         "id": "rootingMajor",
@@ -1229,7 +1229,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "wood"
         ],
         "description": "Small roots grow along the surface of the weapon, clinging tightly to its contours. On a critical hit with the weapon, roots grow from the target. It's Immobilized for 1 round (Escape DC 34) and Clumsy 1 for as long as the immobilization lasts.",
-        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Fuggire CD 34) e Maldestro 1 finché dura l'immobilizzazione."
+        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Sfuggire CD 34) e Maldestro 1 finché dura l'immobilizzazione."
     },
     rootingTrue: {
         "id": "rootingTrue",
@@ -1244,12 +1244,12 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "wood"
         ],
         "description": "Small roots grow along the surface of the weapon, clinging tightly to its contours. On a critical hit with the weapon, roots grow from the target. It's Immobilized for 1 round (Escape DC 41) and Clumsy 1 for as long as the immobilization lasts.",
-        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Fuggire CD 41) e Maldestro 1 finché dura l'immobilizzazione."
+        "descriptionIt": "Piccole radici crescono lungo la superficie dell'arma. Con un colpo critico, dal bersaglio crescono radici: è Immobilizzato per 1 round (Sfuggire CD 41) e Maldestro 1 finché dura l'immobilizzazione."
     },
     shifting: {
         "id": "shifting",
         "name": "Shifting",
-        "nameIt": "Mutevolezza",
+        "nameIt": "Mutamento",
         "level": 6,
         "price": 225,
         "rarity": "common",
@@ -1257,7 +1257,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "With a moment of manipulation, you can shift this weapon into a different weapon with a similar form. Activate—Shift Weapon A (manipulate) Effect The weapon takes the shape of another melee weapon that requires the same number of hands to wield. The weapon's runes and any precious material it's made of apply to the weapon's new shape. Any property runes that can't apply to the new form are suppressed until the item takes a shape to which they can apply. The weapons a shifting weapon can turn into are based on the base attributes of the weapon, so reference the weapon's Hands entry in the weapons table to see what it can turn into. For example, a bastard sword requires one hand, even though it gets a benefit in two hands from the two-hand trait. Therefore, a shifting bastard sword could turn into a longsword, but not a greatsword. Activating this rune doesn't change how many hands you're currently using to hold the weapon.",
-        "descriptionIt": "Attivazione—Muta Arma: 1 azione (maneggiare). L'arma assume la forma di un'altra arma da mischia che richiede lo stesso numero di mani per essere impugnata. Rune e materiali preziosi si applicano alla nuova forma; le rune di proprietà incompatibili vengono soppresse finché non assume una forma adatta. Si usa la voce Mani dell'arma base: una spada bastarda richiede una mano nonostante il tratto due mani, quindi può diventare una spada lunga ma non uno spadone. L'attivazione non cambia il numero di mani con cui stai impugnando l'arma."
+        "descriptionIt": "Attivazione—Muta Arma: 1 azione (maneggiare). L'arma assume la forma di un'altra arma da mischia che richiede lo stesso numero di mani per essere impugnata. Rune e materiali preziosi si applicano alla nuova forma; le rune di proprietà incompatibili vengono soppresse finché non assume una forma adatta. Si usa la voce Mani dell'arma base: una spada bastarda richiede una mano nonostante il tratto due mani, quindi può diventare una spada d'arme ma non uno spadone. L'attivazione non cambia il numero di mani con cui stai impugnando l'arma."
     },
     shockwave: {
         "id": "shockwave",
@@ -1270,12 +1270,12 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "Shockwave weapons magically increase their density and momentum when swung, creating a thudding impact on those nearby. Strikes with this weapon deal bludgeoning splash damage equal to the number of weapon damage dice. You're immune to this splash damage.",
-        "descriptionIt": "Quando viene brandita, l'arma aumenta magicamente densità e slancio. I suoi Colpi infliggono danni contundenti da schizzo pari al numero di dadi di danno dell'arma. Sei immune a questi danni da schizzo."
+        "descriptionIt": "Quando viene brandita, l'arma aumenta magicamente densità e slancio. I suoi Colpi infliggono danni contundenti da spargimento pari al numero di dadi di danno dell'arma. Sei immune a questi danni da spargimento."
     },
     spellReservoir: {
         "id": "spellReservoir",
         "name": "Spell Reservoir",
-        "nameIt": "Serbatoio Magico",
+        "nameIt": "Riserva di Incantesimi",
         "level": 13,
         "price": 2700,
         "rarity": "uncommon",
@@ -1283,7 +1283,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "A spell reservoir rune creates a pool of eldritch energy within the etched weapon. A spellcaster can spend 1 minute to cast a spell of 3rd rank or lower into the weapon. The spell must require 2 actions or fewer to cast and must be able to target a creature other than the caster. The spell has no immediate effect—it is instead stored for later. When you wield a spell reservoir weapon, you immediately know the name and rank of the stored spell. A spell reservoir weapon found as treasure has a 50% chance of having a spell of the GM's choice stored in it. Activate—Channeled Release 2 (concentrate) Requirements A spell is stored in the weapon Effect Make a Strike with the weapon. You expend the stored spell as part of this Strike; this empties the spell from the weapon and allows a spell to be cast into it again. If the Strike hits, the spell targets the target of the attack. If the spell requires a spell attack roll, the result of your attack roll with the weapon determines the degree of success of the spell, and if the spell requires a saving throw, the DC is 30. Activate—Safe Release A (concentrate) Effect Harmlessly expend the stored spell. This frees the weapon to have a new spell cast into it.",
-        "descriptionIt": "La runa crea una riserva di energia arcana nell'arma. Un incantatore può impiegare 1 minuto per lanciarvi un incantesimo di 3° rango o inferiore, che richieda al massimo 2 azioni e possa bersagliare una creatura diversa dall'incantatore. L'incantesimo viene immagazzinato senza effetto immediato. Impugnando l'arma conosci subito nome e rango dell'incantesimo; un'arma trovata come tesoro ha il 50% di probabilità di contenerne uno scelto dal GM. Attivazione—Rilascio Incanalato: 2 azioni (concentrazione); richiede un incantesimo immagazzinato. Effettui un Colpo e spendi l'incantesimo, liberando la riserva. Se il Colpo va a segno, l'incantesimo bersaglia il bersaglio dell'attacco. Per un attacco con incantesimo, il risultato del tiro dell'arma determina il grado di successo; se richiede un tiro salvezza, la CD è 30. Attivazione—Rilascio Sicuro: 1 azione (concentrazione). Spendi senza effetti l'incantesimo, liberando l'arma per un nuovo incantesimo."
+        "descriptionIt": "La runa crea una riserva di energia arcana nell'arma. Un incantatore può impiegare 1 minuto per lanciarvi un incantesimo di 3° grado o inferiore, che richieda al massimo 2 azioni e possa bersagliare una creatura diversa dall'incantatore. L'incantesimo viene immagazzinato senza effetto immediato. Impugnando l'arma conosci subito nome e grado dell'incantesimo; un'arma trovata come tesoro ha il 50% di probabilità di contenerne uno scelto dal GM. Attivazione—Rilascio Incanalato: 2 azioni (concentrazione); richiede un incantesimo immagazzinato. Effettui un Colpo e spendi l'incantesimo, liberando la riserva. Se il Colpo va a segno, l'incantesimo bersaglia il bersaglio dell'attacco. Per un attacco con incantesimo, il risultato del tiro dell'arma determina il grado di successo; se richiede un tiro salvezza, la CD è 30. Attivazione—Rilascio Sicuro: 1 azione (concentrazione). Spendi senza effetti l'incantesimo, liberando l'arma per un nuovo incantesimo."
     },
     swarming: {
         "id": "swarming",
@@ -1310,9 +1310,9 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
         ],
         "persistentDamage": { "dice": "2d6", "type": "vitality" },
         "persistentRequirement": { "en": "the target is undead", "it": "il bersaglio è un non morto" },
-        "outcomeNotes": [{ "outcomes": ["criticalSuccess"], "text": "If undead, it is Enfeebled 1 and Stupefied 1 as long as it has the persistent damage from this rune", "textIt": "Se è un non morto, è Infiacchito 1 e Stupefatto 1 finché ha il danno persistente della runa" }],
+        "outcomeNotes": [{ "outcomes": ["criticalSuccess"], "text": "If undead, it is Enfeebled 1 and Stupefied 1 as long as it has the persistent damage from this rune", "textIt": "Se è un non morto, è Indebolito 1 e Sbigottito 1 finché ha il danno persistente della runa" }],
         "description": "A greater vitalizing weapon pulses with vital energy, dealing an extra 2d6 persistent vitality damage to undead. On a critical hit, the undead creature is Enfeebled 1 and Stupefied 1 as long as it has the persistent damage from this rune.",
-        "descriptionIt": "L'arma pulsa di energia vitale e infligge 2d6 danni persistenti da vitalità aggiuntivi ai non morti. Con un colpo critico il non morto è Infiacchito 1 e Stupefatto 1 finché subisce i danni persistenti di questa runa."
+        "descriptionIt": "L'arma pulsa di energia vitale e infligge 2d6 danni persistenti da vitalità aggiuntivi ai non morti. Con un colpo critico il non morto è Indebolito 1 e Sbigottito 1 finché subisce i danni persistenti di questa runa."
     },
     bolkasBlessing: {
         "id": "bolkasBlessing",
@@ -1326,7 +1326,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree grants you a +1 item bonus to Diplomacy checks and to Perception checks to Sense Motive. Additionally, once per day, the filigree symbol can be activated for a healing effect. Activate—Gift of Life 1 (concentrate, healing, vitality) Frequency once per day Effect You regain 3d10 healing vitality Hit Points.",
-        "descriptionIt": "La filigrana conferisce bonus di oggetto +1 alle prove di Diplomazia e alle prove di Percezione per Intuire le Intenzioni. Attivazione—Dono della Vita: 1 azione (concentrazione, guarigione, vitalità), una volta al giorno. Recuperi 3d10 PF."
+        "descriptionIt": "La filigrana conferisce bonus di oggetto +1 alle prove di Diplomazia e alle prove di Percezione per Intuire. Attivazione—Dono della Vita: 1 azione (concentrazione, guarigione, vitalità), una volta al giorno. Recuperi 3d10 PF."
     },
     kolssOath: {
         "id": "kolssOath",
@@ -1340,7 +1340,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree grants you, as the clan dagger's owner, a +1 item bonus to Society checks and to Diplomacy checks to Request. Additionally, once per day, the filigree symbol can be activated to compel an enemy to act. Activate—Vow Unbreakable 1 (auditory, concentrate, linguistic, mental) Frequency once per day Effect You command a creature within 30 feet to Stride away from you, drop Prone, or release one item it's holding. The creature can choose to perform that action as the first action on its next turn; if it doesn't, it takes 4d6 mental damage (basic DC 20 will save).",
-        "descriptionIt": "La filigrana conferisce al proprietario del pugnale del clan bonus di oggetto +1 alle prove di Società e alle prove di Diplomazia per Richiedere. Attivazione—Voto Infrangibile: 1 azione (uditivo, concentrazione, linguistico, mentale), una volta al giorno. Ordini a una creatura entro 9 metri di Muoversi allontanandosi da te, gettarsi Prona o rilasciare un oggetto impugnato. Può farlo come prima azione del turno successivo; se non lo fa, subisce 4d6 danni mentali (TS base su Volontà CD 20)."
+        "descriptionIt": "La filigrana conferisce al proprietario del pugnale del clan bonus di oggetto +1 alle prove di Società e alle prove di Diplomazia per Richiedere. Attivazione—Voto Infrangibile: 1 azione (uditivo, concentrazione, linguistico, mentale), una volta al giorno. Ordini a una creatura entro 9 metri di Avanzare allontanandosi da te, cadere Prona o rilasciare un oggetto impugnato. Può farlo come prima azione del turno successivo; se non lo fa, subisce 4d6 danni mentali (TS base su Volontà CD 20)."
     },
     truddsStrength: {
         "id": "truddsStrength",
@@ -1354,7 +1354,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree depiction of a warhammer in front of a kite-shaped shield grants you a +1 item bonus to Athletics checks and to Intimidation checks to Coerce. Additionally, once per day, the filigree symbol can be activated to protect your allies. Activate—Protect the Clan! 1 (concentrate) Frequency once per day Effect Protective energy releases in a 10-foot emanation, granting a +1 status bonus to Armor Class to all allies within the area. The bonus lasts for 1 minute. Effect: Trudd's Strength",
-        "descriptionIt": "La filigrana raffigura un martello da guerra davanti a uno scudo e conferisce bonus di oggetto +1 alle prove di Atletica e alle prove di Intimidire per Costringere. Attivazione—Proteggi il Clan!: 1 azione (concentrazione), una volta al giorno. Energia protettiva si diffonde in un'emanazione di 3 metri, conferendo a tutti gli alleati nell'area bonus di stato +1 alla CA per 1 minuto."
+        "descriptionIt": "La filigrana raffigura un martello da guerra davanti a uno scudo e conferisce bonus di oggetto +1 alle prove di Atletica e alle prove di Intimidazione per Costringere. Attivazione—Proteggi il Clan!: 1 azione (concentrazione), una volta al giorno. Energia protettiva si diffonde in un'emanazione di 3 metri, conferendo a tutti gli alleati nell'area bonus di status +1 alla CA per 1 minuto."
     },
     bolkasBlessingGreater: {
         "id": "bolkasBlessingGreater",
@@ -1368,7 +1368,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree grants you a +2 item bonus to Diplomacy checks and to Perception checks to Sense Motive. Additionally, once per day, the filigree symbol can be activated for a healing effect. Activate—Gift of Life 1 (concentrate, healing, vitality) Frequency once per day Effect You regain 6d10 healing vitality Hit Points.",
-        "descriptionIt": "La filigrana conferisce bonus di oggetto +2 alle prove di Diplomazia e alle prove di Percezione per Intuire le Intenzioni. Attivazione—Dono della Vita: 1 azione (concentrazione, guarigione, vitalità), una volta al giorno. Recuperi 6d10 PF."
+        "descriptionIt": "La filigrana conferisce bonus di oggetto +2 alle prove di Diplomazia e alle prove di Percezione per Intuire. Attivazione—Dono della Vita: 1 azione (concentrazione, guarigione, vitalità), una volta al giorno. Recuperi 6d10 PF."
     },
     kolssOathGreater: {
         "id": "kolssOathGreater",
@@ -1382,7 +1382,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree grants you, as the clan dagger's owner, a +2 item bonus to Society checks and to Diplomacy checks to Request. Additionally, once per day, the filigree symbol can be activated to compel an enemy to act. Activate—Vow Unbreakable 1 (auditory, concentrate, linguistic, mental) Frequency once per day Effect You command a creature within 30 feet to Stride away from you, drop Prone, or release one item it's holding. The creature can choose to perform that action as the first action on its next turn; if it doesn't, it takes 8d6 mental damage (basic DC 28 will save).",
-        "descriptionIt": "La filigrana conferisce al proprietario del pugnale del clan bonus di oggetto +2 alle prove di Società e alle prove di Diplomazia per Richiedere. Attivazione—Voto Infrangibile: 1 azione (uditivo, concentrazione, linguistico, mentale), una volta al giorno. Ordini a una creatura entro 9 metri di Muoversi allontanandosi da te, gettarsi Prona o rilasciare un oggetto impugnato. Può farlo come prima azione del turno successivo; se non lo fa, subisce 8d6 danni mentali (TS base su Volontà CD 28)."
+        "descriptionIt": "La filigrana conferisce al proprietario del pugnale del clan bonus di oggetto +2 alle prove di Società e alle prove di Diplomazia per Richiedere. Attivazione—Voto Infrangibile: 1 azione (uditivo, concentrazione, linguistico, mentale), una volta al giorno. Ordini a una creatura entro 9 metri di Avanzare allontanandosi da te, cadere Prona o rilasciare un oggetto impugnato. Può farlo come prima azione del turno successivo; se non lo fa, subisce 8d6 danni mentali (TS base su Volontà CD 28)."
     },
     truddsStrengthGreater: {
         "id": "truddsStrengthGreater",
@@ -1396,7 +1396,7 @@ export const PROPERTY_RUNES: Record<string, PropertyRuneData> = {
             "magical"
         ],
         "description": "This filigree depiction of a warhammer in front of a kite-shaped shield grants you a +2 item bonus to Athletics checks and to Intimidation checks to Coerce. Additionally, once per day, the filigree symbol can be activated to protect your allies. Activate—Protect the Clan! 1 (concentrate) Frequency once per day Effect Protective energy releases in a 10-foot emanation, granting a +2 status bonus to Armor Class to all allies within the area. The bonus lasts for 1 minute. Effect: Trudd's Strength",
-        "descriptionIt": "La filigrana raffigura un martello da guerra davanti a uno scudo e conferisce bonus di oggetto +2 alle prove di Atletica e alle prove di Intimidire per Costringere. Attivazione—Proteggi il Clan!: 1 azione (concentrazione), una volta al giorno. Energia protettiva si diffonde in un'emanazione di 3 metri, conferendo a tutti gli alleati nell'area bonus di stato +2 alla CA per 1 minuto."
+        "descriptionIt": "La filigrana raffigura un martello da guerra davanti a uno scudo e conferisce bonus di oggetto +2 alle prove di Atletica e alle prove di Intimidazione per Costringere. Attivazione—Proteggi il Clan!: 1 azione (concentrazione), una volta al giorno. Energia protettiva si diffonde in un'emanazione di 3 metri, conferendo a tutti gli alleati nell'area bonus di status +2 alla CA per 1 minuto."
     },
     bloodbane: {
         "id": "bloodbane",

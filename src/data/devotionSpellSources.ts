@@ -18,7 +18,7 @@
 
 import type { Character } from '../types';
 import { getFeatById } from './pf2e-loader';
-import { compareFeatSlots, getActiveFeats } from '../utils/featSlotUsage';
+import { compareFeatSlots, getEffectiveFeats } from '../utils/featSlotUsage';
 
 /**
  * Definition of a devotion spell granted by an archetype dedication feat
@@ -95,7 +95,7 @@ export const DEVOTION_SPELL_SOURCES: Record<string, DevotionSpellSource> = {
         followsClassCasting: true,
         featId: 'lingering-composition', // Lingering Composition (feat)
         featName: 'Lingering Composition',
-        featNameIt: 'Composizione Persistente',
+        featNameIt: 'Composizione Prolungata',
         grantsFocusPoint: true, // Grants 1 Focus Point
         devotionSpell: {
             spellId: 'irTdhxTixU9u9YUm', // Lingering Composition (focus spell)
@@ -107,7 +107,7 @@ export const DEVOTION_SPELL_SOURCES: Record<string, DevotionSpellSource> = {
         followsClassCasting: true,
         featId: 'soothing-ballad', // Soothing Ballad (feat)
         featName: 'Soothing Ballad',
-        featNameIt: 'Ballata Calmante',
+        featNameIt: 'Ballata Lenitiva',
         grantsFocusPoint: true, // Grants 1 Focus Point
         devotionSpell: {
             spellId: '0JigNJDRwevZOyjI', // Soothing Ballad (focus spell)
@@ -119,7 +119,7 @@ export const DEVOTION_SPELL_SOURCES: Record<string, DevotionSpellSource> = {
         followsClassCasting: true,
         featId: 'fortissimo-composition', // Fortissimo Composition (feat)
         featName: 'Fortissimo Composition',
-        featNameIt: 'Composizione Fortissimo',
+        featNameIt: 'Composizione Fortissima',
         grantsFocusPoint: true, // Grants 1 Focus Point
         devotionSpell: {
             spellId: 'kF0rs9mCPvJGfAZE', // Fortissimo Composition (focus spell)
@@ -131,7 +131,7 @@ export const DEVOTION_SPELL_SOURCES: Record<string, DevotionSpellSource> = {
         followsClassCasting: true,
         featId: 'house-of-imaginary-walls', // House of Imaginary Walls (feat)
         featName: 'House of Imaginary Walls',
-        featNameIt: 'Casa dei Muri Imaginari',
+        featNameIt: 'Casa dalle Pareti Immaginarie',
         grantsFocusPoint: false, // cantrip di composizione: nessun punto focus
         devotionSpell: {
             spellId: 'PEfSofHm73IT3Khc', // House of Imaginary Walls (focus spell)
@@ -228,7 +228,7 @@ export const DEVOTION_SPELL_SOURCES: Record<string, DevotionSpellSource> = {
     'beastmaster\'s-trance': {
         featId: 'beastmaster\'s-trance',
         featName: 'Beastmaster\'s Trance',
-        featNameIt: 'Trance del Domatore', // feats.it.json
+        featNameIt: 'Trance del Signore delle Bestie', // feats.it.json
         // The Focus Point (+1) is counted ONCE, by archetypeSpellFeats.ts ({ feat: "Beastmaster's Trance", pool: 'add' }); this entry only gives
         // the source (primal, Charisma) and the spell: a second point here would count it twice (focusCalculator).
         grantsFocusPoint: false,
@@ -306,7 +306,7 @@ export function getDevotionSpellsForCharacter(character: Character): string[] {
     const devotionSpellIds: string[] = [];
 
     // Active feats only: a Dedication hand-picked in an archetype slot with Free Archetype off gives no devotion spell
-    for (const feat of getActiveFeats(character).sort(compareFeatSlots)) {
+    for (const feat of getEffectiveFeats(character).sort(compareFeatSlots)) {
         // Only process feats at or below current level
         if (feat.level > character.level) {
             continue;
@@ -337,7 +337,7 @@ export function getDevotionSpellsForCharacter(character: Character): string[] {
  * (for initializing spellcasting data if needed)
  */
 export function hasArchetypeSpellcasting(character: Character): boolean {
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getEffectiveFeats(character)) {
         if (feat.level <= character.level) {
             // Check by UUID or slug
             const featData = isDevotionSpellSource(feat.featId) ? undefined : getFeatById(feat.featId);
@@ -357,7 +357,7 @@ export function hasArchetypeSpellcasting(character: Character): boolean {
  * Returns the tradition of the first devotion spell source found
  */
 export function getArchetypeSpellTradition(character: Character): 'arcane' | 'divine' | 'occult' | 'primal' | null {
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getEffectiveFeats(character)) {
         if (feat.level <= character.level) {
             let source = DEVOTION_SPELL_SOURCES[feat.featId];
             if (!source) {
@@ -380,7 +380,7 @@ export function getArchetypeSpellTradition(character: Character): 'arcane' | 'di
  * Returns the ability of the first devotion spell source found
  */
 export function getArchetypeSpellKeyAbility(character: Character): 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha' | null {
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getEffectiveFeats(character)) {
         if (feat.level <= character.level) {
             let source = DEVOTION_SPELL_SOURCES[feat.featId];
             if (!source) {

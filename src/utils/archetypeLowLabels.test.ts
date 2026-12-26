@@ -19,7 +19,7 @@ describe('Etichette IT rimaste in inglese (E4b)', () => {
         expect(localizeTrait('destiny', 'it', tIt)).toBe('Destino');
     });
     it('eccezione "ghost-touch" della Resistenza Fantasma', () => {
-        expect(localizeDefenseType('ghost-touch', tIt, 'it')).toBe('Tocco Spettrale');
+        expect(localizeDefenseType('ghost-touch', tIt, 'it')).toBe('Tocco Fantasma');
         expect(localizeDefenseType('ghost-touch', tEn, 'en')).toBe('Ghost touch');
     });
     it('"Danni fisici da aberrazione / melma": plurale e minuscole (Scholarly Defense)', () => {

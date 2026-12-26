@@ -1201,8 +1201,8 @@ describe('scelte scritte solo nel testo', () => {
             for (const [fonte, [frasi, oggetti, perche]] of Object.entries(REVISIONE)) {
                 expect(frasi, fonte).toBeGreaterThan(0);
                 expect(perche.length, fonte).toBeGreaterThan(5);
-                // glossario: Lore = Conoscenza (non Sapienza né Sapere)
-                expect(perche, fonte).not.toMatch(/Sapienza|Sapere/);
+                // glossario: Lore = Sapienza (non Conoscenza né Sapere)
+                expect(perche, fonte).not.toMatch(/Conoscenza|Sapere/);
                 const chiavi = oggetti.map(o => typeof o === 'string' ? o : `${o.oggetto}:${o.decisione}`);
                 expect(new Set(chiavi).size, fonte).toBe(oggetti.length);
                 for (const o of oggetti) {

@@ -8,16 +8,18 @@
  */
 import { createAnimalCompanion, createEidolon, createFamiliar } from '../data/pets';
 import { getBattleForms, type BattleFormDef } from '../data/battleForms';
-import { getArmor, getFeats } from '../data/pf2e-loader';
+import { getArmor, getFeats, getShields } from '../data/pf2e-loader';
 import { getAvailableWildShapeForms } from '../utils/druidWildShape';
 import { endBattleFormAndWildShape, takeUntamedForm } from '../utils/druidWildShapeBattleForm';
 import type { Character, ClassCompanionState, Pet } from '../types/character';
 import { activateBattleForm, deactivateBattleForm, isActiveMorph, maxBattleFormRank } from '../utils/battleFormState';
 import { computeBattleFormView } from '../utils/battleFormView';
 import { recalculateCharacter } from '../utils/characterRecalculator';
+import { equipShieldFromInventory } from '../utils/defenseEquip';
+import { buyDefenseCopy } from '../utils/sheetCharacterActions';
 import { createSummonedPet } from '../utils/summonedCreatures';
 import { getEquippedArmorEntry } from '../utils/equippedDefense';
-import { getEffectiveArmorPenalties, isInBattleForm, setManualBattleForm } from '../utils/inventorArmor';
+import { getEffectiveArmorPenalties, getHeldShieldSpeedPenalty, isInBattleForm, setManualBattleForm } from '../utils/inventorArmor';
 import { readSheet } from '../utils/__reference__/readSheet';
 import type { GMMonster } from '../data/gmMonsters';
 import { diffPaths, Findings, LEVELS, master, MASTER_IDS, withFeats } from './compagniLib';
@@ -86,6 +88,10 @@ function armorPenaltiesOf(character: Character) {
     return getEffectiveArmorPenalties(character, data, entry?.customization as { checkPenaltyOverride?: number; speedPenaltyOverride?: number } | undefined);
 }
 
+/** La Velocita' sul terreno attesa in forma di battaglia: senza la penalita' dell'armatura e dello scudo impugnato, che la forma assorbe */
+const speedInBattleForm = (character: Character): number =>
+    character.speed.land - armorPenaltiesOf(character).speedPenalty - getHeldShieldSpeedPenalty(character);
+
 /** PG in armatura pesante con Forza sotto il requisito: penalita' alle prove e alla Velocita' entrambe presenti, che la forma deve togliere */
 export function weakInHeavyArmor(level: number): Character {
     const c = master('fighter', level);
@@ -95,13 +101,24 @@ export function weakInHeavyArmor(level: number): Character {
     });
 }
 
+/** Il Guerriero con in mano uno Scudo a torre (-5 piedi finche' lo impugna), dato come «Aggiungi gratis» del pannello Difesa. Ha la Forza per non essere Ingombrato */
+function towerShieldBearer(level: number): Character {
+    const shield = getShields().find(s => s.name === 'Tower Shield')!;
+    const added = buyDefenseCopy(master('fighter', level), shield, 'shield', false)!;
+    return recalculateCharacter(equipShieldFromInventory(added.character, shield, added.entryKey));
+}
+
 function checkForms(findings: Findings): number {
     let cases = 0;
     for (const level of LEVELS) {
-        const subjects: Array<[string, Character]> = [['fighter', master('fighter', level)], ['druid', master('druid', level)], ['armatura-pesante', weakInHeavyArmor(level)]];
+        const subjects: Array<[string, Character]> = [
+            ['fighter', master('fighter', level)], ['druid', master('druid', level)], ['armatura-pesante', weakInHeavyArmor(level)], ['scudo-a-torre', towerShieldBearer(level)],
+        ];
         for (const [label, subject] of subjects) {
             const before = recalculateCharacter(subject);
             const sheetBefore = readSheet(before);
+            // Al minimo di 5 piedi la Velocita' senza penalita' non si ricava piu' da quella ridotta: la fixture deve starne sopra
+            if (label === 'scudo-a-torre' && (getHeldShieldSpeedPenalty(before) >= 0 || before.speed.land <= 5)) findings.add('pg:fixture-scudo-senza-penalita', `${level}: ${before.speed.land}`);
             for (const def of getBattleForms()) {
                 const rank = def.source === 'feat' ? def.rank : maxBattleFormRank(before);
                 if (def.source !== 'feat' && def.rank > rank) continue;
@@ -119,8 +136,8 @@ function checkForms(findings: Findings): number {
                 // Un morph non e' una forma di battaglia (Devouring Dark Form col tentacolo, War of Immortals: «uncommon animist focus morph»; solo
                 // squalo ed elementale «loses the morph trait and gains the polymorph trait»): la penalita' d'armatura deve RESTARE
                 const morph = isActiveMorph(on);
-                // La forma ignora la riduzione di Velocita' dell'armatura: la Velocita' salvata deve risalire ESATTAMENTE di quella penalita'
-                const expectedSpeed = morph ? before.speed.land : before.speed.land - armorPenaltiesOf(before).speedPenalty;
+                // La forma ignora la riduzione di Velocita' di armatura e scudo impugnato: la Velocita' salvata deve risalire ESATTAMENTE di quella penalita'
+                const expectedSpeed = morph ? before.speed.land : speedInBattleForm(before);
                 if (after.speed.land !== expectedSpeed) {
                     findings.add('pg:forma-velocita-del-pg-sbagliata', `${def.name} ${label} ${level}: ${before.speed.land} -> ${after.speed.land}, attesa ${expectedSpeed}`);
                 }
@@ -180,8 +197,8 @@ function checkWildShape(findings: Findings): number {
     for (const level of LEVELS) {
         const subject = withFeats(master('druid', level), SHAPE_FEATS.map(slug => [slug, Math.min(level, getFeats().find(f => f.id === slug)?.level ?? 1)] as [string, number])
             .filter(([slug]) => (getFeats().find(f => f.id === slug)?.level ?? 99) <= level));
-        // Armatura: la Velocita' puo' risalire della sola penalita' d'armatura, come per ogni forma di battaglia
-        const expectedSpeed = subject.speed.land - armorPenaltiesOf(subject).speedPenalty;
+        // La Velocita' puo' risalire della sola penalita' di armatura e scudo, come per ogni forma di battaglia
+        const expectedSpeed = speedInBattleForm(subject);
         for (const form of getAvailableWildShapeForms(subject)) {
             const on = recalculateCharacter(takeUntamedForm(subject, form.id));
             if (!on.druidWildShape?.isActive) { findings.add(`pg:forma-selvatica-non-si-attiva:${form.id}`, `liv ${level}`); continue; }
@@ -203,14 +220,14 @@ function checkWildShape(findings: Findings): number {
     return cases;
 }
 
-/** Interruttore manuale «Forma da battaglia attiva» (incantesimi lanciati a mano): cambia solo la penalita' d'armatura */
+/** Interruttore manuale «Forma da battaglia attiva» (incantesimi lanciati a mano): cambia solo la penalita' di armatura e scudo */
 function checkManualToggle(findings: Findings): number {
     let cases = 0;
     for (const level of LEVELS) {
-        for (const subject of [master('fighter', level), weakInHeavyArmor(level)]) {
+        for (const subject of [master('fighter', level), weakInHeavyArmor(level), towerShieldBearer(level)]) {
             cases += 1;
             const on = recalculateCharacter(setManualBattleForm(subject, true));
-            const expectedSpeed = subject.speed.land - armorPenaltiesOf(subject).speedPenalty;
+            const expectedSpeed = speedInBattleForm(subject);
             for (const d of diffPaths(subject, on)) {
                 if (d.path === 'manualBattleForm' || (d.path === 'speed.land' && on.speed.land === expectedSpeed)) continue;
                 findings.add(`pg:interruttore-forma-cambia-il-pg:${d.path.replace(/\.\d+\b/g, '.N')}`, `liv ${level}: ${JSON.stringify(d.before)} -> ${JSON.stringify(d.after)}`);

@@ -161,7 +161,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d6",
       "type": "rune-striking",
       "damageType": "bludgeoning",
@@ -206,7 +206,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+3d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -251,7 +251,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -296,7 +296,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d6",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -398,7 +398,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -443,7 +443,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -488,7 +488,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -533,7 +533,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -578,7 +578,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -623,7 +623,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -987,7 +987,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -1662,7 +1662,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -1821,7 +1821,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -2496,7 +2496,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -2889,7 +2889,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -2934,7 +2934,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -2979,7 +2979,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3024,7 +3024,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3067,7 +3067,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -3150,7 +3150,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3195,7 +3195,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3240,7 +3240,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3285,7 +3285,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3360,7 +3360,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3466,7 +3466,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3511,7 +3511,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3594,7 +3594,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3639,7 +3639,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3684,7 +3684,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3729,7 +3729,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3774,7 +3774,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3819,7 +3819,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3922,7 +3922,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -3967,7 +3967,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+8",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4012,7 +4012,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4057,7 +4057,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4100,7 +4100,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "piercing"
@@ -4145,7 +4145,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4188,7 +4188,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -4233,7 +4233,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -4278,7 +4278,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4323,7 +4323,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4406,7 +4406,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4451,7 +4451,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4494,7 +4494,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "piercing"
@@ -4539,7 +4539,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "piercing"
@@ -4622,7 +4622,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4667,7 +4667,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4826,7 +4826,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4871,7 +4871,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4916,7 +4916,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -4961,7 +4961,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -5006,7 +5006,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -5044,7 +5044,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -5089,7 +5089,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -5240,7 +5240,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -5275,7 +5275,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+2d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -5292,7 +5292,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "slashing"
@@ -5327,7 +5327,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+2d6",
       "type": "rune-striking",
       "damageType": "bludgeoning",
@@ -5344,7 +5344,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -5389,7 +5389,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -5432,7 +5432,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -5475,7 +5475,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -5748,7 +5748,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -5793,7 +5793,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -6480,7 +6480,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+2d8",
       "type": "rune-striking",
       "damageType": "fire",
@@ -6527,7 +6527,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -6572,7 +6572,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -6721,7 +6721,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -6898,7 +6898,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -6936,7 +6936,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -6972,7 +6972,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -7007,7 +7007,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d6",
       "type": "rune-striking",
       "damageType": "piercing",
@@ -7037,7 +7037,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -7216,7 +7216,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "void"
@@ -7812,7 +7812,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -7877,7 +7877,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -7924,7 +7924,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8180,7 +8180,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8223,7 +8223,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8258,7 +8258,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -8275,7 +8275,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -8320,7 +8320,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8363,7 +8363,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "slashing"
@@ -8408,7 +8408,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8451,7 +8451,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "slashing"
@@ -8496,7 +8496,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8539,7 +8539,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8582,7 +8582,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -8627,7 +8627,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8670,7 +8670,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "slashing"
@@ -8715,7 +8715,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8758,7 +8758,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8803,7 +8803,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8846,7 +8846,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "slashing"
@@ -8891,7 +8891,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8934,7 +8934,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -8977,7 +8977,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "slashing"
@@ -9022,7 +9022,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -9067,7 +9067,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -9142,7 +9142,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -9180,7 +9180,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -9691,7 +9691,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d6",
       "type": "rune-striking",
       "damageType": "bludgeoning",
@@ -9759,7 +9759,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -9797,7 +9797,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -9835,7 +9835,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -9873,7 +9873,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -9987,7 +9987,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10025,7 +10025,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10062,7 +10062,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+2d4",
       "type": "rune-striking",
       "damageType": "bludgeoning",
@@ -10079,7 +10079,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10182,7 +10182,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+2d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -10222,7 +10222,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10258,7 +10258,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -10305,7 +10305,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10356,7 +10356,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "slashing"
@@ -10400,7 +10400,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10445,7 +10445,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10481,7 +10481,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -10526,7 +10526,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10562,7 +10562,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -10607,7 +10607,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10643,7 +10643,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -10686,7 +10686,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -10733,7 +10733,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10784,7 +10784,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10820,7 +10820,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "piercing"
@@ -10873,7 +10873,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10909,7 +10909,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -10947,7 +10947,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -10998,7 +10998,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "piercing"
@@ -11051,7 +11051,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -11087,7 +11087,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -11125,7 +11125,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -11176,7 +11176,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "piercing"
@@ -11229,7 +11229,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -11280,7 +11280,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "piercing"
@@ -11518,7 +11518,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -11561,7 +11561,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -11629,7 +11629,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -11916,7 +11916,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -11959,7 +11959,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -12002,7 +12002,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -12271,7 +12271,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -12314,7 +12314,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -12795,7 +12795,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "void"
@@ -13008,7 +13008,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13053,7 +13053,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13098,7 +13098,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13201,7 +13201,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13244,7 +13244,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13289,7 +13289,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13334,7 +13334,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13453,7 +13453,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13496,7 +13496,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "slashing"
@@ -13705,7 +13705,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13748,7 +13748,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -13793,7 +13793,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13868,7 +13868,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+2d4",
       "type": "rune-striking",
       "damageType": "bludgeoning",
@@ -13885,7 +13885,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -13920,7 +13920,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+2d6",
       "type": "rune-striking",
       "damageType": "piercing",
@@ -13930,7 +13930,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -14089,7 +14089,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14134,7 +14134,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14179,7 +14179,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14222,7 +14222,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "slashing"
@@ -14297,7 +14297,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14342,7 +14342,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14378,7 +14378,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -14423,7 +14423,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14466,7 +14466,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -14579,7 +14579,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14644,7 +14644,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+2d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -14738,7 +14738,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14781,7 +14781,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "piercing"
@@ -14819,7 +14819,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14857,7 +14857,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14902,7 +14902,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14947,7 +14947,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -14990,7 +14990,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -15035,7 +15035,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15073,7 +15073,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15109,7 +15109,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -15154,7 +15154,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15197,7 +15197,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -15280,7 +15280,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15325,7 +15325,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15408,7 +15408,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15444,7 +15444,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -15596,7 +15596,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15671,7 +15671,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15739,7 +15739,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15934,7 +15934,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -15979,7 +15979,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16062,7 +16062,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16100,7 +16100,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16175,7 +16175,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+8",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16220,7 +16220,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+8",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16410,7 +16410,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16446,7 +16446,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -16484,7 +16484,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16520,7 +16520,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -16565,7 +16565,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16610,7 +16610,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16731,7 +16731,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16776,7 +16776,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16897,7 +16897,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -16942,7 +16942,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -17159,7 +17159,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -17204,7 +17204,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -17239,7 +17239,7 @@
     "runes": [
      {
       "label": "Slinger's Precision",
-      "labelIt": "Precisione del Pistolero",
+      "labelIt": "Precisione del Tiratore",
       "value": "1d4",
       "type": "rune-property",
       "damageType": "piercing",
@@ -17249,7 +17249,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "piercing"
@@ -17285,7 +17285,7 @@
     "runes": [
      {
       "label": "Slinger's Precision",
-      "labelIt": "Precisione del Pistolero",
+      "labelIt": "Precisione del Tiratore",
       "value": "1d4",
       "type": "rune-property",
       "damageType": "piercing",
@@ -17295,7 +17295,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "piercing"
@@ -17341,7 +17341,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -17386,7 +17386,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -17424,7 +17424,7 @@
     "modifier": [
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -17585,7 +17585,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -17628,7 +17628,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "piercing"
@@ -17739,7 +17739,7 @@
     "runes": [
      {
       "label": "Slinger's Precision",
-      "labelIt": "Precisione del Pistolero",
+      "labelIt": "Precisione del Tiratore",
       "value": "1d4",
       "type": "rune-property",
       "damageType": "piercing",
@@ -18423,7 +18423,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -18466,7 +18466,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -18509,7 +18509,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -18554,7 +18554,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -18597,7 +18597,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -18640,7 +18640,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "slashing"
@@ -18795,7 +18795,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -18838,7 +18838,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -18881,7 +18881,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -18926,7 +18926,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -18969,7 +18969,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+6",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -19014,7 +19014,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -19057,7 +19057,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "slashing"
@@ -19102,7 +19102,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -19147,7 +19147,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -19192,7 +19192,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -19357,7 +19357,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -19402,7 +19402,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+3",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -19447,7 +19447,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -19598,7 +19598,7 @@
      },
      {
       "label": "Weapon Specialization",
-      "labelIt": "Specializzazione nelle Armi",
+      "labelIt": "Specializzazione con le Armi",
       "value": "+2",
       "type": "ability",
       "damageType": "bludgeoning"
@@ -19775,7 +19775,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d6",
       "type": "rune-striking",
       "damageType": "bludgeoning",
@@ -19820,7 +19820,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+3d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -19865,7 +19865,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -19910,7 +19910,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d6",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -19964,7 +19964,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d6",
       "type": "rune-striking",
       "damageType": "bludgeoning",
@@ -20009,7 +20009,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+3d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -20054,7 +20054,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+1d6",
       "type": "rune-striking",
       "damageType": "bludgeoning",
@@ -20383,7 +20383,7 @@
     "runes": [
      {
       "label": "Striking Rune",
-      "labelIt": "Runa Colpo Potente",
+      "labelIt": "Runa Poderosa",
       "value": "+2d8",
       "type": "rune-striking",
       "damageType": "slashing",
@@ -20411,7 +20411,7 @@
      },
      {
       "label": "Holy",
-      "labelIt": "Sacro",
+      "labelIt": "Sacra",
       "value": "1d4",
       "type": "rune-property",
       "damageType": "spirit",
@@ -20470,7 +20470,7 @@
     "buffs": [
      {
       "label": "Status Bonus",
-      "labelIt": "Bonus di Stato",
+      "labelIt": "Bonus di Status",
       "value": "+2",
       "type": "buff",
       "damageType": "bludgeoning"
@@ -20528,7 +20528,7 @@
     "buffs": [
      {
       "label": "Status Bonus",
-      "labelIt": "Bonus di Stato",
+      "labelIt": "Bonus di Status",
       "value": "+2",
       "type": "buff",
       "damageType": "slashing"
@@ -20578,7 +20578,7 @@
     "buffs": [
      {
       "label": "Status Bonus",
-      "labelIt": "Bonus di Stato",
+      "labelIt": "Bonus di Status",
       "value": "+2",
       "type": "buff",
       "damageType": "piercing"

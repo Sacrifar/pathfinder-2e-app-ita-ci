@@ -10,7 +10,7 @@ import { getFeats } from '../data/pf2e-loader';
 import { getClassIdByName } from '../data/classMetadata';
 import { lookupBySpecialization } from './specializationKeys';
 import { featIdMatches } from './featIdMatch';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export const BLOODLINE_SKILLS: Record<string, string[]> = {
     aberrant: ['intimidation', 'occultism'],
@@ -133,7 +133,7 @@ export function getDedicationBloodlineSkills(character: Character): string[] {
     const skills = new Set<string>();
     const dedication = getFeats().find(f => f.id === 'sorcerer-dedication');
     if (dedication) {
-        for (const feat of getActiveFeats(character)) {
+        for (const feat of getEffectiveFeats(character)) {
             if (feat.level > (character.level || 1)) continue;
             if (!featIdMatches(feat.featId, dedication.rawId || dedication.id) && feat.featId !== dedication.id) continue;
             const key = getDedicationBloodlineKey(feat);

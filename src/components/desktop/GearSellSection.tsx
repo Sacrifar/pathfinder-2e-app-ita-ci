@@ -1,49 +1,82 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Icon } from '../common/Icon';
 import { useLanguage } from '../../hooks/useLanguage';
 import { getInventoryEntryOptions } from '../../utils/inventoryData';
-import type { Character, EquippedItem } from '../../types';
+import type { Character, EquippedItem, PendingSale } from '../../types';
+import { deliverSale, localSaleAttempt, resolveSale, saleCharacter, watchSaleAttempts, watchSaleLock } from '../../services/sessionSale';
 import { itemKey, matchesItemKey } from '../../utils/equipmentInstance';
 import { confirmGrantedRemoval } from '../../utils/grantedItemsLabels';
+import { shownEquipment } from '../../utils/grantedItemsActive';
 import { formatAmount } from '../../utils/currency';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import {
     applySale, cpToCoins, getDefaultSellMode, getItemUnitPriceGp, getStackQuantity, hasUnlistedMaterialPrice, isItemInUse, isSellable, quoteSale,
     splitProceeds, type SellMode, type SellRequest,
 } from '../../utils/sellItems';
-import { MAX_COIN_GIFT_RECIPIENTS, activeSession, sendSessionCoinGifts, watchMembers, type ActiveSession, type Member } from '../../services/gmSession';
+import { MAX_COIN_GIFT_RECIPIENTS, activeSession, watchMembers, type ActiveSession, type Member } from '../../services/gmSession';
 import { COIN_GIFT_MAX_CP } from '../../utils/sessionGift';
+import { subscribeSessionChange } from '../../hooks/useSessionCharacterRole';
 
 /** Same lease the GM's table uses: a heartbeat every 30 s, gone after 90 s. */
 const PRESENCE_MS = 90000;
+const SESSION_CHANGED = Symbol('sessionChanged');
 
 function readActiveSession(): ActiveSession | null {
     try { return activeSession(); } catch { return null; }
 }
 
+function sameFund(a: ActiveSession, b: ActiveSession) {
+    return !b.gm && a.code === b.code && a.uid === b.uid;
+}
+
+function useSaleProgress(saleId?: string) {
+    const local = useSyncExternalStore(watchSaleAttempts, () => saleId ? localSaleAttempt(saleId) : undefined, () => undefined);
+    const [remote, setRemote] = useState<{ id: string; held: boolean }>();
+    useEffect(() => {
+        if (!saleId || local) { setRemote(undefined); return; }
+        return watchSaleLock(saleId, held => setRemote(previous =>
+            previous?.id === saleId && previous.held === held ? previous : { id: saleId, held }));
+    }, [saleId, local]);
+    // Hide manual actions until the first check, including after a local retry ends.
+    const inFlight = !!saleId && (!!local || remote?.id !== saleId || remote.held);
+    const [delayed, setDelayed] = useState<string>();
+    useEffect(() => {
+        if (local || !inFlight) { setDelayed(undefined); return; }
+        // Another tab's timeout is private. Count from when this panel sees the lock.
+        const timer = setTimeout(() => setDelayed(saleId), 20000);
+        return () => clearTimeout(timer);
+    }, [inFlight, local, saleId]);
+    return { inFlight, isLocal: !!local, slow: local?.slow ?? (inFlight && delayed === saleId) };
+}
+
 /**
  * The other characters connected to the session this player joined (common fund candidates). Empty when the player is
- * not in a session, is its GM (who is not a member) or nobody else is online. Only listens while `enabled`.
+ * not in a session or is its GM. Keep the session even if every recipient has disconnected.
  */
-function useSessionPeers(enabled: boolean): { session: ActiveSession; peers: Member[] } | null {
+function useSessionPeers(enabled: boolean) {
     const [session, setSession] = useState<ActiveSession | null>(readActiveSession);
-    const [members, setMembers] = useState<Member[]>([]);
+    const [roster, setRoster] = useState<{ code: string; members: Member[] }>();
     const [now, setNow] = useState(() => Date.now());
-    useEffect(() => {
-        const update = () => setSession(readActiveSession());
-        window.addEventListener('pf2e-session', update);
-        return () => window.removeEventListener('pf2e-session', update);
+    const refresh = useCallback(() => {
+        const latest = readActiveSession();
+        setSession(latest);
+        return latest;
     }, []);
+    useEffect(() => subscribeSessionChange(refresh), [refresh]);
     const code = session && !session.gm ? session.code : '';
     useEffect(() => {
-        if (!enabled || !code) { setMembers([]); return; }
-        const stop = watchMembers(code, setMembers, error => { console.error('Session members unavailable', error); setMembers([]); });
+        if (!enabled || !code) { setRoster(undefined); return; }
+        const stop = watchMembers(code, members => setRoster({ code, members }), error => {
+            console.error('Session members unavailable', error);
+            setRoster(undefined);
+        });
         const tick = window.setInterval(() => setNow(Date.now()), 30000);
         return () => { stop(); window.clearInterval(tick); };
     }, [enabled, code]);
-    if (!enabled || !session || session.gm) return null;
+    if (!enabled || !session || session.gm) return { session: null, peers: [], refresh };
+    const members = roster?.code === code ? roster.members : [];
     const peers = members.filter(member => member.uid !== session.uid && !!member.characterId && member.connected && now - (member.lastSeen || 0) < PRESENCE_MS);
-    return peers.length > 0 ? { session, peers } : null;
+    return { session, peers, refresh };
 }
 
 interface GearSellSectionProps {
@@ -69,19 +102,49 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
     const [open, setOpen] = useState(false);
     const [lines, setLines] = useState<SaleLine[]>([]);
     const [pick, setPick] = useState('');
-    const [message, setMessage] = useState('');
+    const [message, setMessage] = useState<string | typeof SESSION_CHANGED>('');
     const [messageIsError, setMessageIsError] = useState(false);
-    const [target, setTarget] = useState<'self' | 'fund'>('self');
+    const [fundSession, setFundSession] = useState<ActiveSession | null>(null);
     const [excluded, setExcluded] = useState<string[]>([]);
     const [busy, setBusy] = useState(false);
     const busyRef = useRef(false);
-    const characterRef = useRef(character);
-    characterRef.current = character;
-    // Same sale re-sent after an unconfirmed attempt keeps its id, so the recipients can never be paid twice
-    const attemptRef = useRef<{ signature: string; saleId: string } | null>(null);
-    const peerInfo = useSessionPeers(open);
+    const { session, peers, refresh } = useSessionPeers(open);
+    // The new roster can arrive after the session change.
+    const messageText = message === SESSION_CHANGED
+        ? t(peers.length > 0 ? 'gear.sell.changedSession' : 'gear.sell.changedSessionSolo')
+        : message;
+    const pending = character.pendingSale;
+    const sameSession = pending && session?.code === pending.code && session.uid === pending.fromUid;
+    const { inFlight, isLocal, slow } = useSaleProgress(open ? pending?.saleId : undefined);
+    const manual = pending && !inFlight && (!sameSession || pending.retry === 'refused');
 
-    const equipment = useMemo(() => character.equipment ?? [], [character.equipment]);
+    const equipment = useMemo(() => shownEquipment(character.equipment), [character.equipment]);
+    // Lines whose entry is gone (changed elsewhere) are ignored
+    const liveLines = lines.filter(line => equipment.some(e => matchesItemKey(e, line.key)));
+    const hasLines = liveLines.length > 0;
+
+    const resetFund = useCallback((changed: boolean) => {
+        setFundSession(null);
+        setExcluded([]);
+        if (!pending && hasLines) {
+            setMessageIsError(true);
+            setMessage(changed ? SESSION_CHANGED : t('gear.sell.leftSession'));
+        }
+    }, [pending, hasLines, t]);
+    useEffect(() => {
+        if (!open || !fundSession) return;
+        if (session && !sameFund(fundSession, session)) resetFund(true);
+        // On leaving with items in the list, keep the first-click warning before a solo sale.
+        else if (!session && !hasLines) resetFund(false);
+    }, [open, fundSession, session, hasLines, resetFund]);
+
+    // The response can arrive in a different mount of this panel. Keep unrelated draft lines.
+    const pendingLines = useRef(pending?.lines);
+    useEffect(() => {
+        const previous = pendingLines.current;
+        pendingLines.current = pending?.lines;
+        if (!pending && previous) setLines(draft => draft.filter(line => !previous.some(sold => sold.key === line.key)));
+    }, [pending]);
 
     // Identical copies are numbered («· 2») over the whole inventory, as in the other menus
     const labels = new Map(getInventoryEntryOptions(equipment, language === 'it' ? 'it' : 'en').map(o => [o.value, o.label]));
@@ -98,8 +161,6 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
         return parts.length > 0 ? parts.join(', ') : `0 ${t('currency.gp').toLowerCase()}`;
     };
 
-    // Lines whose entry is gone (changed elsewhere) are ignored
-    const liveLines = lines.filter(line => equipment.some(e => matchesItemKey(e, line.key)));
     const requests: SellRequest[] = liveLines.map(line => ({ key: line.key, quantity: line.quantity, mode: line.mode }));
     const quote = quoteSale(character, requests);
     const inSale = new Set(liveLines.map(line => line.key));
@@ -128,26 +189,62 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
         setMessage('');
     };
 
-    const finishSale = (base: Character, soldItems: EquippedItem[], payoutCp: number | undefined, doneText: (amount: string) => string) => {
-        const sold = applySale(base, requests, { payoutCp });
-        // Worn / wielded / invested entries feed the derived stats: rebuild them only then
-        const needsRecalc = soldItems.some(item => item.worn || isItemInUse(base, item));
-        onCharacterUpdate(needsRecalc ? recalculateCharacter(sold) : sold);
-        setMessageIsError(false);
-        setMessage(doneText(formatMills(quote.totalMills - quote.droppedMills)));
-        setLines([]);
-    };
-
-    const peers = peerInfo?.peers ?? [];
     const selectedPeers = peers.filter(peer => !excluded.includes(peer.uid));
-    const fundActive = target === 'fund' && selectedPeers.length > 0;
-    const split = splitProceeds(quote.totalCp, fundActive ? selectedPeers.length : 0);
+    const split = splitProceeds(quote.totalCp, fundSession ? selectedPeers.length : 0);
     const eachCp = split.recipientCp[0] ?? 0;
     const formatCp = (cp: number) => formatMills(cp * 1000);
     const peerName = (peer: Member) => peer.characterName || t('character.unnamed');
 
-    const sell = async () => {
-        if (busyRef.current || quote.lines.length === 0) return;
+    const completed = (sale: PendingSale) => {
+        const count = sale.lines.reduce((sum, line) => sum + line.quantity, 0);
+        pendingLines.current = undefined;
+        setLines(draft => draft.filter(line => !sale.lines.some(sold => sold.key === line.key)));
+        setMessageIsError(false);
+        setMessage(t(count === 1 ? 'gear.sell.doneFundOne' : 'gear.sell.doneFund')
+            .replace('{n}', String(count)).replace('{amount}', formatCp(sale.totalCp)).replace('{each}', formatCp(sale.shares[0].copper))
+            .replace('{count}', String(sale.shares.length)).replace('{mine}', formatCp(sale.sellerCp)));
+    };
+
+    const decide = async (delivered: boolean) => {
+        if (!pending || busyRef.current || !confirm(t(delivered ? 'gear.sell.confirmFinish' : 'gear.sell.confirmCancel')
+            .replace('{mine}', formatCp(pending.sellerCp)))) return;
+        if (!await resolveSale(character.id, pending, delivered)) return;
+        pendingLines.current = undefined;
+        if (delivered) completed(pending);
+        else {
+            if (!sameSession) setFundSession(null);
+            setMessage('');
+        }
+    };
+
+    const send = async (sale: PendingSale) => {
+        busyRef.current = true;
+        setBusy(true);
+        setMessage('');
+        try {
+            const result = await deliverSale(character.id, sale);
+            if (result === 'complete') completed(sale);
+            if (result === 'refused' || result === 'unsaved') {
+                if (!pending) pendingLines.current = undefined;
+                setMessageIsError(true);
+                setMessage(t(result === 'refused' ? 'gear.sell.errorSend' : 'gear.sell.unsaved'));
+            }
+        } finally {
+            busyRef.current = false;
+            setBusy(false);
+        }
+    };
+
+    const sell = () => {
+        if (busyRef.current) return;
+        const active = refresh();
+        const latest = saleCharacter(character.id);
+        if (latest?.pendingSale) return void send(latest.pendingSale);
+        if (pending || quote.lines.length === 0) return;
+        if (fundSession && (!active || !sameFund(fundSession, active))) {
+            resetFund(!!active && !active.gm);
+            return;
+        }
         const soldItems = quote.lines
             .map(line => equipment.find(e => matchesItemKey(e, line.key)))
             .filter((item): item is EquippedItem => !!item);
@@ -155,8 +252,13 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
         if (!confirmGrantedRemoval(soldItems, 'sell', t, confirm, language, getItemName)) return;
         const count = quote.lines.reduce((sum, line) => sum + line.quantity, 0);
         // Alone, or nothing to divide: exactly the plain sale, synchronous and without any network
-        if (!fundActive || eachCp < 1 || !peerInfo) {
-            finishSale(character, soldItems, undefined, amount => t(count === 1 ? 'gear.sell.doneOne' : 'gear.sell.done').replace('{n}', String(count)).replace('{amount}', amount));
+        if (!fundSession || eachCp < 1) {
+            const sold = applySale(character, requests);
+            const needsRecalc = soldItems.some(item => item.worn || isItemInUse(character, item));
+            onCharacterUpdate(needsRecalc ? recalculateCharacter(sold) : sold);
+            setMessageIsError(false);
+            setMessage(t(count === 1 ? 'gear.sell.doneOne' : 'gear.sell.done').replace('{n}', String(count)).replace('{amount}', formatCp(quote.totalCp)));
+            setLines([]);
             return;
         }
         if (selectedPeers.length > MAX_COIN_GIFT_RECIPIENTS) {
@@ -169,30 +271,12 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
             setMessage(t('gear.sell.errorTooBig'));
             return;
         }
-        const shares = selectedPeers.map(peer => ({ uid: peer.uid, copper: eachCp }));
-        const signature = JSON.stringify({ code: peerInfo.session.code, shares, lines: requests.map(r => [r.key, r.quantity, r.mode]) });
-        if (attemptRef.current?.signature !== signature) attemptRef.current = { signature, saleId: crypto.randomUUID() };
-        const attempt = attemptRef.current;
-        busyRef.current = true;
-        setBusy(true);
-        setMessage('');
-        try {
-            // Delivery first and atomic (one batch): if it fails nothing is sold and nothing is paid
-            await sendSessionCoinGifts(peerInfo.session.code, attempt.saleId, character.name, shares);
-        } catch (error) {
-            console.error('Common fund delivery failed', error);
-            setMessageIsError(true);
-            setMessage(t('gear.sell.errorSend'));
-            busyRef.current = false;
-            setBusy(false);
-            return;
-        }
-        attemptRef.current = null;
-        busyRef.current = false;
-        setBusy(false);
-        finishSale(characterRef.current, soldItems, split.sellerCp, amount => t(count === 1 ? 'gear.sell.doneFundOne' : 'gear.sell.doneFund')
-            .replace('{n}', String(count)).replace('{amount}', amount).replace('{each}', formatCp(eachCp))
-            .replace('{count}', String(selectedPeers.length)).replace('{mine}', formatCp(split.sellerCp)));
+        void send({
+            saleId: crypto.randomUUID(), code: fundSession.code, fromUid: fundSession.uid, fromName: character.name,
+            shares: selectedPeers.map(peer => ({ uid: peer.uid, name: peerName(peer), copper: eachCp })),
+            lines: quote.lines.map(({ key, quantity, name }) => ({ key, quantity, label: labels.get(key) ?? name })),
+            sellerCp: split.sellerCp, totalCp: quote.totalCp,
+        });
     };
 
     return (
@@ -208,11 +292,31 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
                         <Icon name={open ? 'chevron-down' : 'chevron-right'} size={16} /> <Icon name="coins" size={16} /> {t('gear.sell.title')}
                     </button>
                 </h4>
-                {liveLines.length > 0 && <span className="section-count">{liveLines.length}</span>}
+                {pending ? <span className="gear-sell-warning">{t('gear.sell.pending')}</span>
+                    : liveLines.length > 0 && <span className="section-count">{liveLines.length}</span>}
             </div>
 
             {open && (
                 <div className="gear-sell-body">
+                    {pending && (
+                        <div className="gear-sell-share">
+                            <div className="gear-sell-message gear-sell-message-error" role={busy ? 'status' : 'alert'}>
+                                <strong>{t('gear.sell.pending')} · {formatCp(pending.totalCp)}</strong>
+                                <div>{pending.lines.map(line => `${line.label} ×${line.quantity}`).join(' · ')}</div>
+                                <div>{pending.shares.map(share => `${share.name}: ${formatCp(share.copper)}`).join(' · ')}
+                                    {' · '}{t('gear.sell.mine')}: {formatCp(pending.sellerCp)}</div>
+                                {busy || inFlight ? t('gear.sell.selling') : t(manual ? 'gear.sell.manual' : 'gear.sell.unknown')}
+                                {slow && !sameSession && <div>{t(isLocal ? 'gear.sell.slow' : 'gear.sell.slowOtherTab')}</div>}
+                            </div>
+                            <div className="gear-sell-share-modes">
+                                <button type="button" className="btn-primary" disabled={busy || !sameSession} onClick={sell}>{t('gear.sell.retry')}</button>
+                                {manual && <>
+                                    <button type="button" className="btn-secondary" disabled={busy} onClick={() => decide(true)}>{t('gear.sell.finish')}</button>
+                                    <button type="button" className="btn-secondary" disabled={busy} onClick={() => decide(false)}>{t('gear.sell.cancel')}</button>
+                                </>}
+                            </div>
+                        </div>
+                    )}
                     <p className="gear-sell-hint">{t('gear.sell.hint')}</p>
 
                     <div className="gear-sell-add">
@@ -308,15 +412,15 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
                                 <div className="gear-sell-share">
                                     <div className="gear-sell-share-modes" role="radiogroup" aria-label={t('gear.sell.share')}>
                                         <label className="gear-sell-radio">
-                                            <input type="radio" name="gear-sell-share" checked={target === 'self'} disabled={busy}
-                                                onChange={() => setTarget('self')} /> {t('gear.sell.shareSolo')}
+                                            <input type="radio" name="gear-sell-share" checked={!fundSession} disabled={busy}
+                                                onChange={() => setFundSession(null)} /> {t('gear.sell.shareSolo')}
                                         </label>
                                         <label className="gear-sell-radio">
-                                            <input type="radio" name="gear-sell-share" checked={target === 'fund'} disabled={busy}
-                                                onChange={() => setTarget('fund')} /> {t('gear.sell.shareFund')}
+                                            <input type="radio" name="gear-sell-share" checked={!!fundSession} disabled={busy}
+                                                onChange={() => { setFundSession(session); setMessage(''); }} /> {t('gear.sell.shareFund')}
                                         </label>
                                     </div>
-                                    {target === 'fund' && (
+                                    {fundSession && (
                                         <>
                                             <p className="gear-sell-hint">{t('gear.sell.fundHint')}</p>
                                             <div className="gear-sell-recipients" role="group" aria-label={t('gear.sell.recipients')}>
@@ -341,7 +445,7 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
                                 </div>
                             )}
                             <div className="gear-sell-buttons">
-                                <button type="button" className="btn-primary" onClick={() => void sell()} disabled={quote.lines.length === 0 || busy}>
+                                <button type="button" className="btn-primary" onClick={sell} disabled={busy || (pending ? !sameSession : quote.lines.length === 0)}>
                                     {busy ? t('gear.sell.selling') : t('gear.sell.sellButton')}
                                 </button>
                                 <button type="button" className="btn-secondary" onClick={clearAll} disabled={busy}>{t('gear.sell.clear')}</button>
@@ -349,7 +453,7 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
                         </div>
                     )}
 
-                    {message && <div className={`gear-sell-message${messageIsError ? ' gear-sell-message-error' : ''}`} role={messageIsError ? 'alert' : 'status'}>{message}</div>}
+                    {messageText && <div className={`gear-sell-message${messageIsError ? ' gear-sell-message-error' : ''}`} role={messageIsError ? 'alert' : 'status'}>{messageText}</div>}
                 </div>
             )}
         </div>

@@ -1,5 +1,5 @@
 /**
- * Guarigione Animale (incantesimo di focalizzazione, tratto «focus», rango 1): per un PG di livello 5 la riga della tab Incantesimi e il tiro
+ * Guarire Animale (incantesimo di focalizzazione, tratto «focus», rango 1): per un PG di livello 5 la riga della tab Incantesimi e il tiro
  * devono dare la stessa cura (3d8: i focus si alzano da soli a metà livello arrotondata per eccesso, Player Core). Prima la riga
  * alzava solo gli incantesimi presenti nell'elenco dei focus e mostrava 1d8 se la riga stava altrove (es. in uno slot), mentre
  * il tiro (getDisplayedSpellDamage, che legge il tratto) dava 3d8.
@@ -75,7 +75,7 @@ function rowHtml(spell: LoadedSpell, level: number, inFocusList: boolean, varian
 }
 
 describe('SpellRow: potenziamento automatico di focus e trucchetti, allineato al tiro', () => {
-    it('Guarigione Animale a L5: riga (anche fuori dall\'elenco dei focus) e tiro coincidono a 3d8', () => {
+    it('Guarire Animale a L5: riga (anche fuori dall\'elenco dei focus) e tiro coincidono a 3d8', () => {
         const spell = spellByName('Heal Animal');
         expect(spell.traits).toContain('focus');
         expect(m.getDisplayedSpellDamage(spell, 5)).toContain('3d8');
@@ -87,7 +87,7 @@ describe('SpellRow: potenziamento automatico di focus e trucchetti, allineato al
         expect(rowHtml(spellByName('Heal Animal'), 1, false)).toContain('1d8');
     });
 
-    it('Guarigione Animale ha il selettore azioni (1 e 2, non 3): a L5 1 azione = 3d8, 2 azioni = 3d8+24 (rango 3: +8 per rango)', () => {
+    it('Guarire Animale ha il selettore azioni (1 e 2, non 3): a L5 1 azione = 3d8, 2 azioni = 3d8+24 (rango 3: +8 per rango)', () => {
         const spell = spellByName('Heal Animal');
         const oneAction = rowHtml(spell, 5, true, { [spell.id]: 1 });
         const twoActions = rowHtml(spell, 5, true, { [spell.id]: 2 });
@@ -105,7 +105,7 @@ describe('SpellRow: potenziamento automatico di focus e trucchetti, allineato al
         expect(rowHtml(spell, 1, true, { [spell.id]: 2 })).toContain('1d8+8');
     });
 
-    it('Guarigione (non focus) invariata: selettore 1-3 e +8 per rango come nota a parte', () => {
+    it('Guarire (non focus) invariato: selettore 1-3 e +8 per rango come nota a parte', () => {
         const heal = spellByName('Heal');
         const html = rowHtml(heal, 5, false, { [heal.id]: 2 });
         expect(html).toContain('3 act.');

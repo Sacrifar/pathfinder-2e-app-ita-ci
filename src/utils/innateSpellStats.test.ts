@@ -225,7 +225,9 @@ describe('SR21 (superata): innati con Perfect Ki Expert, una statistica base', (
         feats: [
             cf('Blessed One Dedication', 2, undefined, 'archetype'),
             cf('Student of Perfection Dedication', 2, { houseOfPerfectionElement: 'fire' }, 'archetype'),
-            cf('Perfect Ki Adept', 6), cf('Perfect Ki Expert', 10),
+            // Archetipo Gratuito spento: la Dedizione non vale (attiva, porterebbe i suoi incantesimi qi e l'intestazione su Saggezza, che qui
+            // non si misurano). I due talenti stanno in caselle Custom, che non la richiedono
+            { ...cf('Perfect Ki Adept', 6), customSlot: true }, { ...cf('Perfect Ki Expert', 10), customSlot: true },
         ],
     } as unknown as Character);
 

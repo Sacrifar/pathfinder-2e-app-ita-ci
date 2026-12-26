@@ -55,7 +55,7 @@ describe('oggetti impugnati o portati', () => {
         expect(rows(holding(name))).toEqual(expected);
     });
 
-    it('Ventaglio dei Venti Lenitivi: Guarigione ai ranghi 4, 3 e 2, due volte al giorno ciascuno, con usi separati', () => {
+    it('Ventaglio dei Venti Lenitivi: Guarire ai ranghi 4, 3 e 2, due volte al giorno ciascuno, con usi separati', () => {
         const fan = holding('Fan of Soothing Winds');
         expect(rows(fan)).toEqual([['Heal', 4, 'daily', 2], ['Heal', 3, 'daily', 2], ['Heal', 2, 'daily', 2]]);
         const spent = cast(fan, 'Heal', 3);
@@ -78,7 +78,7 @@ describe('oggetti impugnati o portati', () => {
         expect(getSpellDamageRank(stone, getFixedRankSpell(shield, 1))).toBe(1);
     });
 
-    it('Verga della Negazione: Dissolvi Magia di 6°, torna a mano dopo la ricarica', () => {
+    it('Verga della Negazione: Dissolvi Magie di 6°, torna a mano dopo la ricarica', () => {
         const rod = holding('Rod of Negation');
         expect(rows(rod)).toEqual([['Dispel Magic', 6, 'recharge', 1]]);
         const spent = cast(rod, 'Dispel Magic');
@@ -175,7 +175,7 @@ describe('rune che lanciano incantesimi', () => {
         expect(rows(inArmor('Leather Armor', ['sizeChanging'])).map(r => r[0])).toEqual(['Enlarge', 'Shrink']);
     });
 
-    it('Ancoraggio (Superiore): Legame Planare di 8° a ogni critico, senza usi', () => {
+    it('Ancoraggio (Superiore): Ancora Planare di 8° a ogni critico, senza usi', () => {
         const c = wizard([etched('Longsword', ['anchoringGreater'], { wielded: { hands: 1 } })]);
         expect(rows(c)).toEqual([['Planar Tether', 8, 'unlimited', '∞']]);
         expect(getItemRowStats(c, entries(c)[0].itemId, entries(c)[0].spellId)?.dc).toBe(38);

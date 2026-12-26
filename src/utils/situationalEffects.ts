@@ -38,7 +38,7 @@ import {
     BOMB_LAUNCHER_ID, BOMB_LAUNCHER_TOGGLE, FAVORABLE_WINDS_TOGGLE, FEATHERLIGHT_FLETCHING_PREFIX,
 } from './rangeToggles';
 import { hasFavorableWindsFeat, hasFeatherlightFletching, hasRangeIncrement } from './weaponRange';
-import { HELD_OBJECT_TOGGLE, classifyAtom, getEffectiveToggles, getLibraryEffectToggles, isLinkedToggle, positivePredicateAtoms } from './situationalToggles';
+import { HELD_OBJECT_TOGGLE, classifyAtom, deniedPredicateAtoms, getEffectiveToggles, getLibraryEffectToggles, isLinkedToggle, positivePredicateAtoms } from './situationalToggles';
 import { BEASTKIN_HYBRID_TOGGLE } from './werecreatureArchetype';
 import { getWeaponNoteTicks } from './weaponNotes';
 import { mapFlatModifierSelector, mapEquipmentSelector, expandAbilityBasedSelector, hasCriticalCondition, DEFENSE_DC_SELECTORS } from './recalcModifiers';
@@ -47,7 +47,7 @@ import { isRuleOfUnchosenOracleSpell } from './oracleChoices';
 import { getFighterRollModifiers } from './fighterStrikeModifiers';
 import { getMasterMonsterHunterModifiers } from './rangerFeatEffects';
 import { getWildNailsDamage } from './witchSimpleFeats';
-import { getInvestigatorSituationalModifiers, getAthleticStrategistBonus } from './investigatorVials';
+import { getInvestigatorSituationalModifiers, athleticStrategistSubstitution } from './investigatorVials';
 import { adjustedBonus, adjustEffectValue, listEffectAdjustments, listEffectAdjustmentToggles, listFeatAdjustments, ruleSelectors, ruleSlug } from './featAdjustModifiers';
 import { isSingleRollModifier } from './recalcEffects';
 import { offersOverdriveFire, OVERDRIVE_FIRE_TOGGLE } from './inventorWeapon';
@@ -64,7 +64,7 @@ import { needsBannerAura } from './tacticBannerAura';
 import { AGILE_SHIELD_GRIP_TOGGLE, hasAgileShieldGrip } from './agileShieldGrip';
 import { STRIKE_TRAIT_TOGGLES, hasStrikeTraitFeat } from './strikeTraitToggles';
 import { getWrestlerGrappleTicks } from './wrestlerGrappleTicks';
-import { isWeaponOwnDamageRule, predicateConditions } from './weaponOwnRules';
+import { isWeaponOwnAttackRule, isWeaponOwnDamageRule, predicateConditions } from './weaponOwnRules';
 import { collectRollAtoms, rollAtomsJoinOf, type RollAtomsJoin } from './rollAtomTree';
 import { getBackgrounds, getFeatById, getHeritageById, getShields, getWeapons } from '../data/pf2e-loader';
 import { hasGreatShieldMastery } from './guardianSimpleFeats';
@@ -98,7 +98,7 @@ import { foundrySlug } from './activeRules';
 import { spellAreaToggleAtoms } from './spellAreaRules';
 import { SPELLSHAPE_BAR_SLUGS } from './spellshapeBarSlugs';
 import { getItemToggleRows, getShieldAcBonus, getShieldCoverBonus, TAKE_COVER_TOGGLE } from './itemToggleStats';
-import { isHeldShieldBroken } from './shieldStats';
+import { cannotRaiseHeldShield } from './shieldStats';
 
 export type SituationalEffectKind =
     | 'resistance' | 'weakness' | 'immunity' | 'fast-healing'
@@ -817,10 +817,22 @@ const FEATS_WITH_PER_WEAPON_TICK = new Set(['enchanting-shot']);
  * Brutal Finish: the extra weapon dice and the failure effect are the tick of the weapon card (fighterStrikeModifiers.ts); its panel group was an inert twin (QA 01-21).
  */
 // (`secrets-of-steel`: its `critical` 1d8 under the toggle «Colpi Incantati attivi» is the second tick of bespellStrikes.ts, with the type of Bespell Strikes: lotto R5)
-const FEATS_WITH_TICK_ELSEWHERE = new Set(['dragon-roar', 'brutal-finish', 'dual-handed-assault', 'secrets-of-steel']);
+// (`advantageous-assault`, `dual-handed-assault`: their `@weapon.*` damage is the tick of fighterStrikeModifiers.ts, with the hands and the dice of that weapon)
+const FEATS_WITH_TICK_ELSEWHERE = new Set(['dragon-roar', 'brutal-finish', 'advantageous-assault', 'dual-handed-assault', 'secrets-of-steel']);
 
-/** Feats whose `@weapon.*` damage a per-weapon module already offers as a tick (Advantageous Assault, Dual-Handed Assault: fighterStrikeModifiers.ts). */
-const FEATS_WITH_OWN_WEAPON_TICK = new Set(['advantageous-assault', 'dual-handed-assault']);
+/** Selectors read without a roll selector of ours: the Speeds (recalcMovementSenses.ts), the Hit Points (recalcDefenses.ts), the numbers of a weapon itself (weaponOwnRules.ts) */
+const READ_WITHOUT_ROLL_SELECTOR = /^(?:speed|all-speeds|[a-z]+-speed|hp|\{item\|_?id\}-.+)$/;
+
+/**
+ * A bonus or extra dice of an item that a row of the panel could not switch on: no statistic, Strike or tick of ours reads its selectors through the panel.
+ * Either nothing reads it at all (the splash of the Alchemist Goggles) or its own module gives the tick (Staff of Healing: spellHealingBonus.ts, on the Heal
+ * roll). Items only: a feat's number of this kind is read by the module of that feat (Overdrive, Sticky Bomb...), and
+ * situationalToggleCoverage.audit.test.ts keeps the list of those.
+ */
+function isUnreadItemNumber(effect: SituationalEffect): boolean {
+    return effect.source.kind === 'item' && (effect.kind === 'modifier' || effect.kind === 'damage-dice') && !effect.bonusSelectors?.length && !effect.weaponFormula
+        && !!effect.selectors?.length && !effect.selectors.some(s => READ_WITHOUT_ROLL_SELECTOR.test(s));
+}
 
 // Feats whose whole action is the tick of the Strike (Loose Cannon, Deadly Aim): their Foundry rules are not listed in the panel (ownStrikeTickFeats.ts)
 function isOwnStrikeTickFeatRule(ar: ActiveRule): boolean {
@@ -955,6 +967,11 @@ export function collectSituationalEffects(storedCharacter: Character, options: {
         // A rule the player confirmed by hand lost its predicate: put it back to classify the rule as before (it stays in the list, ticked)
         const confirmed = ar00.confirmedPredicate !== undefined;
         const ar0 = confirmed ? { ...ar00, rule: { ...ar00.rule, predicate: ar00.confirmedPredicate } } : ar00;
+        // A zero proficiency tick must also disappear from the panel. Keep other rules of the source
+        // (Tales of the Road +2) and attacks that add level directly (Warrior's Training Ring).
+        if (character.variantRules?.proficiencyWithoutLevel && ar0.rule.key === 'FlatModifier'
+            && ar0.rule.type === 'proficiency' && ar0.rule.value === '@actor.level'
+            && ar0.rule.selector !== 'strike-attack-roll') return;
         // A roll atom of this rule with the choice references it names replaced by the player's picks (of the source, or of the heritage)
         const resolveRowAtom = (a: string) => resolveDragonbloodAtom(resolveAtomChoices(a, ar0.selections), character);
         // A rule whose target or type is a pick of the feat not made yet has nothing to offer: no row and no tick (not even «choice still to make»)
@@ -1006,6 +1023,9 @@ export function collectSituationalEffects(storedCharacter: Character, options: {
             }
         }
         if (isWeaponOwnPiece && !splashBehindOwnToggle) return;
+        // The same for a number on the weapon's own attack rolls with no switch of the weapon (Pick of Arcane Accuracy, Arcing Hand Crossbow): it is a tick of that Strike
+        if (ar.source.kind === 'item' && isWeaponOwnAttackRule(ar.rule) && getWeapons().some(w => w.id === ar.source.id)
+            && !predicateAtoms(ar.rule.predicate).some(a => ownToggles.get(ar.source.id)?.has(a))) return;
         // Critical-only / non-critical-only rules are optional per roll even without a predicate
         // A feat / effect FlatModifier that reads the weapon of the Strike (`@weapon.*`) is a tick even without a predicate: no other path applies it
         // (an active effect's rule without a predicate always applies: classFeatureStrikes.ts adds it to the Strike's base damage, no tick)
@@ -1073,7 +1093,9 @@ export function collectSituationalEffects(storedCharacter: Character, options: {
         if (outcome === 'conditional') {
             const probe = buildSheetFacts(character);
             probe.toggles = new Set([...on, ...needed.filter(a => classifyAtom(a) === 'toggle' || facts.toggleableOptions.has(a))]);
-            probe.conditions = new Set([...probe.conditions, ...needed.filter(a => classifyAtom(a) === 'condition').map(a => a.slice('self:condition:'.length))]);
+            // Only a condition the rule wants: one it names to exclude («not off-guard») stays off, or the predicate would never hold
+            const denied = deniedPredicateAtoms(ar.rule.predicate);
+            probe.conditions = new Set([...probe.conditions, ...needed.filter(a => classifyAtom(a) === 'condition' && !denied.has(a)).map(a => a.slice('self:condition:'.length))]);
             // Options a `disabledIf` switched off (Precision) come on with the toggles the player would turn on
             for (const [option, disabledIf] of probe.offOptionRules ?? []) {
                 if (evaluateSheetPredicate(disabledIf, probe) === 'fail') { probe.offOptions.delete(option); probe.rollOptions.add(option); }
@@ -1125,6 +1147,8 @@ export function collectSituationalEffects(storedCharacter: Character, options: {
         const effect = describe(ar, character, index, rollAtoms, needsRoll || critical || pickRule || singleRollEffect, flags, addedAlterations);
         // The tick already lives in a hand-written module (Dragon Roar): no inert row in the panel (group, roll ticks or «depends on the target»)
         if (effect.source.kind === 'feat' && FEATS_WITH_TICK_ELSEWHERE.has(String(effect.source.slug))) return;
+        // A number the panel cannot apply (Alchemist Goggles: the extra splash damage of a bomb that misses): its switch would do nothing, so no row
+        if (isUnreadItemNumber(effect)) return;
         // AdjustModifier of the same feat behind its own toggle (United Assault: the picked bonus instead of +1): show the number the toggle really gives
         if (ar.source.kind === 'feat' && effect.kind === 'modifier' && effect.value !== undefined && ar.rule.key === 'FlatModifier') {
             const adj = featAdjustments.find(a => a.featId === ar.source.id && a.slug === ruleSlug(ar) && a.selectors.some(s => (effect.selectors ?? []).includes(s)) && a.needed.every(n => needed.includes(n)));
@@ -1195,8 +1219,11 @@ export function collectSituationalEffects(storedCharacter: Character, options: {
         }
         // A rule that needs a toggle AND a toggleable option that itself requires that toggle (Dire Growth needs
         // change-shape:animal) is listed once, under the more specific option: not again under the form
-        const listedUnder = needed.filter(t => !needed.some(d => d !== t && optionRequires.get(d)?.has(t)));
-        for (const toggle of listedUnder.length > 0 ? listedUnder : needed) {
+        // A condition the rule names only negated («not Off-Guard»: Cut From the Air) has its own place on the sheet and switches the rule off: no row under it
+        const denied = deniedPredicateAtoms(ar.rule.predicate);
+        const rows = needed.filter(t => !denied.has(t) || !isLinkedToggle(t));
+        const listedUnder = rows.filter(t => !rows.some(d => d !== t && optionRequires.get(d)?.has(t)));
+        for (const toggle of listedUnder.length > 0 ? listedUnder : rows) {
             let g = groups.get(toggle);
             if (!g) {
                 g = { toggle, on: toggleIsOn(character, toggle, on), linked: isLinkedToggle(toggle), effects: [] };
@@ -1509,7 +1536,7 @@ export function collectSituationalEffects(storedCharacter: Character, options: {
 
     // Take Cover with a raised tower shield (a real one, or the expanded Sapling Shield): the higher AC bonus needs the action (Player Core), so the player confirms it here.
     // With Great Shield Mastery (continual Take Cover) nothing to confirm: no row. The AC reader is sheetStats.getAC.
-    if (character.equippedShield && character.shieldState?.raised && !isHeldShieldBroken(character) && !hasGreatShieldMastery(character)) {
+    if (character.equippedShield && character.shieldState?.raised && !cannotRaiseHeldShield(character) && !hasGreatShieldMastery(character)) {
         const shieldData = getShields().find(s => s.id === character.equippedShield);
         const cover = getShieldCoverBonus(character, shieldData);
         const base = getShieldAcBonus(character, shieldData);
@@ -1860,6 +1887,9 @@ export interface OptionalRollModifier {
     id: string;
     name: string;
     bonus: number;
+    /** An ability substitution also replaces the typed modifiers already counted on the attack. */
+    replacementAttackBonuses?: import('./optionalRollStore').ExistingBonuses;
+    replacementSkillBonuses?: import('./optionalRollStore').ExistingBonuses;
     /** Extra damage dice (`1d6`) instead of a number; `bonus` is 0 */
     dice?: string;
     bonusType: string;
@@ -1896,6 +1926,8 @@ export interface OptionalRollModifier {
     degreeWhen?: DegreeWhen;
     /** The Strike missed: the damage roll is only these `dice`, with the total halved (Certain Stratagem, Confident Finisher) */
     halfOnMiss?: boolean;
+    /** To unlock otherwise hit-only damage on a known miss, the attack must carry this source's note. */
+    requiresAttackNote?: boolean;
     /** The Strike failed: the damage roll is only these `dice`, whole (Precise Finisher: the full Precise Strike damage instead of half); read like `halfOnMiss`, never halved */
     fullOnMiss?: boolean;
     /** With `halfOnMiss` / `fullOnMiss`: the effect is «on a failure», not «on a miss», so it gives nothing on a critical failure (finisher trait: Confident and Precise Finisher) */
@@ -2142,11 +2174,11 @@ function listAllOptionalRollModifiers(storedCharacter: Character, opts: { forStr
             out.push({ id: e.id, name: e.source.name, bonus: 0, bonusType: 'untyped', selectors, conditions: e.rollAtoms.filter(a => !/^check:/.test(a)), ...(e.rollAtomsJoin ? { conditionsJoin: e.rollAtomsJoin } : {}), source: e.source.name, ...italianSourceFields(e.source), rollTwice: e.rollTwice, ...(e.endsEffect ? { endsEffect: e.endsEffect } : {}), ...(e.fromEffect ? { fromEffect: e.fromEffect } : {}), degreeNote: rollTwiceNote(e.rollTwice, 'en'), degreeNoteIt: rollTwiceNote(e.rollTwice, 'it'), ...(ROLL_TWICE_REMINDERS[e.source.slug ?? ''] ? { reminderKey: ROLL_TWICE_REMINDERS[e.source.slug ?? ''] } : {}), ...(excludeSelectors ? { excludeSelectors } : {}), ...(e.predicate !== undefined ? { weaponPredicate: e.predicate } : ROLL_TWICE_WEAPON_PREDICATES[e.source.slug ?? ''] ? { weaponPredicate: ROLL_TWICE_WEAPON_PREDICATES[e.source.slug ?? ''] } : {}) });
             continue;
         }
-        // Melee Strike damage modifiers have no always-on path (recalcModifiers only maps `damage`): they are ticked even when no roll condition is left
-        const meleeStrikeOnly = e.kind === 'modifier' && !!e.bonusSelectors?.length && e.bonusSelectors.every(s => s === 'melee-damage');
+        // Melee Strike damage modifiers of a feat have no always-on path (recalcModifiers only maps `damage`): they are ticked even when no roll condition is left.
+        // Those of an item have it (The Beating: processEquipmentBonuses), so a tick would count them twice
+        const meleeStrikeOnly = e.kind === 'modifier' && e.source.kind !== 'item' && !!e.bonusSelectors?.length && e.bonusSelectors.every(s => s === 'melee-damage');
         // `@weapon.*` formula: only a Strike knows the weapon (weaponOptionalModifiers.ts works the number out); any other roll never gets it
-        // (Advantageous / Dual-Handed Assault keep their group in the panel, but their damage is the tick of their own module: no second one)
-        if (e.weaponFormula && (!opts.forStrike || FEATS_WITH_OWN_WEAPON_TICK.has(String(e.source.slug)))) continue;
+        if (e.weaponFormula && !opts.forStrike) continue;
         // Persistent dice with no condition left (Pierce the Eye with its switch on): never part of the damage total, so the Strike's button is their only place
         const persistentDiceOfStrike = !!opts.forStrike && e.kind === 'damage-dice' && !!e.persistent && !!e.dice;
         if ((e.kind !== 'modifier' && e.kind !== 'damage-dice') || !(e.needsRoll || meleeStrikeOnly || e.weaponFormula || persistentDiceOfStrike) || !(e.value || e.weaponFormula || persistentDiceOfStrike) || seen.has(e.id) || !e.bonusSelectors?.length) continue;
@@ -2180,12 +2212,12 @@ function listAllOptionalRollModifiers(storedCharacter: Character, opts: { forStr
     // Wild Witch's Armaments (nails): extra slashing damage on the second consecutive nails hit, confirmed by the player
     const nails = getWildNailsDamage(character);
     if (nails > 0) {
-        out.push({ id: 'witch:wild-nails', name: "Wild Witch's Armaments", bonus: nails, bonusType: 'untyped', selectors: ['damage'], conditions: ['second consecutive nails Strike on the same enemy'], source: "Wild Witch's Armaments (Eldritch Nails)", sourceIt: "Armamenti della Strega Selvaggia (Unghie Occulte)" });
+        out.push({ id: 'witch:wild-nails', name: "Wild Witch's Armaments", bonus: nails, bonusType: 'untyped', selectors: ['damage'], conditions: ['second consecutive nails Strike on the same enemy'], source: "Wild Witch's Armaments (Eldritch Nails)", sourceIt: "Armamenti del Fattucchiere Selvaggio (Unghie Occulte)" });
     }
     // Athletic Strategist (Investigator): Int instead of Str when the Devise a Stratagem roll replaces the Athletics check
-    const athleticStrategist = getAthleticStrategistBonus(character);
-    if (athleticStrategist > 0) {
-        out.push({ id: 'investigator:athletic-strategist', name: 'Athletic Strategist', bonus: athleticStrategist, bonusType: 'untyped', selectors: ['skill-athletics'], conditions: ['Disarm, Grapple, Reposition, Shove or Trip with the Devise a Stratagem roll replacing the Athletics d20 (Int instead of Str)'], source: 'Athletic Strategist', sourceIt: 'Stratega Atletico' });
+    const athleticStrategist = athleticStrategistSubstitution(character);
+    if (athleticStrategist) {
+        out.push({ id: 'investigator:athletic-strategist', name: 'Athletic Strategist', ...athleticStrategist, bonusType: 'untyped', selectors: ['skill-athletics'], conditions: ['Disarm, Grapple, Reposition, Shove or Trip with the Devise a Stratagem roll replacing the Athletics d20 (Int instead of Str)'], source: 'Athletic Strategist', sourceIt: 'Stratega Atletico' });
     }
     out.push(...getInvestigatorSituationalModifiers(character).filter(m => !seen.has(m.id)));
     out.push(...getMasterMonsterHunterModifiers(character));

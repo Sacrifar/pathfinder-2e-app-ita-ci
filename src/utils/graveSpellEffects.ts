@@ -158,7 +158,7 @@ export function getGraveSpellEffect(character: Character, spellId: string, rankO
                 ...base, rangeFeet: 30, area: { type: 'cone', feet: 30 }, save: saveOf('reflex', true), damage: { ...dice(rank, 10), type: 'piercing' },
                 thrallsDestroyed: 1,
                 selfEffects: [{ toggle: GRAVE_SPELL_TOGGLES.bonyBarrage, selectors: ['ac'], value: 1, type: 'status' }],
-                notes: [{ en: 'Destroying a second thrall in the cone: you and allies in it take no damage and gain +1 status to AC until your next turn.', it: 'Distruggendo un secondo schiavo nel cono: tu e gli alleati nell\'area non subite danni e ottieni +1 di stato alla CA fino al tuo prossimo turno.' }],
+                notes: [{ en: 'Destroying a second thrall in the cone: you and allies in it take no damage and gain +1 status to AC until your next turn.', it: 'Distruggendo un secondo schiavo nel cono: tu e gli alleati nell\'area non subite danni e ottieni +1 di status alla CA fino al tuo prossimo turno.' }],
             };
 
         case 'ziujByCygD3MO2CK': // Zombie Horde
@@ -182,7 +182,7 @@ export function getGraveSpellEffect(character: Character, spellId: string, rankO
             return {
                 ...base, rangeFeet: 60, area: { type: 'burst', feet: 20 }, save: saveOf('fortitude', false),
                 persistent: { type: 'bleed', success: 10 + 2 * n },
-                notes: [{ en: 'Bleeding creature ending its turn in the area: Fortitude. Success Drained 1; failure Drained 1 and 1 thrall; critical failure Drained 2 and 2 thralls.', it: 'Creatura che sanguina e finisce il turno nell\'area: Tempra. Successo Prosciugato 1; fallimento Prosciugato 1 e 1 schiavo; fallimento critico Prosciugato 2 e 2 schiavi.' }],
+                notes: [{ en: 'Bleeding creature ending its turn in the area: Fortitude. Success Drained 1; failure Drained 1 and 1 thrall; critical failure Drained 2 and 2 thralls.', it: 'Creatura che sanguina e finisce il turno nell\'area: Tempra. Successo Risucchiato 1; fallimento Risucchiato 1 e 1 schiavo; fallimento critico Risucchiato 2 e 2 schiavi.' }],
                 duration: { en: '1 minute', it: '1 minuto' },
             };
 
@@ -219,7 +219,7 @@ export function getGraveSpellEffect(character: Character, spellId: string, rankO
         case '2isMyTRtpZy0Xinj': // Conglomerate of Limbs
             return {
                 ...base, rangeFeet: 30, thrallsDestroyed: 0, thrallsCreated: thrallsOf('conglomerate-of-limbs', 1),
-                notes: [{ en: `Two Strikes per Thrall Charge; a creature hit saves Fortitude (DC ${spellDC}) or is Grabbed (Restrained on a critical failure). Escape DC ${spellDC}.`, it: `Due Colpi per Carica dello Schiavo; chi viene colpito fa un tiro salvezza su Tempra (CD ${spellDC}) o è Afferrato (Trattenuto con fallimento critico). CD per Liberarsi ${spellDC}.` }],
+                notes: [{ en: `Two Strikes per Thrall Charge; a creature hit saves Fortitude (DC ${spellDC}) or is Grabbed (Restrained on a critical failure). Escape DC ${spellDC}.`, it: `Due Colpi per Carica dello Schiavo; chi viene colpito fa un tiro salvezza su Tempra (CD ${spellDC}) o è Afferrato (Trattenuto con fallimento critico). CD per Sfuggire ${spellDC}.` }],
                 duration: { en: '1 minute', it: '1 minuto' },
             };
 
@@ -233,7 +233,7 @@ export function getGraveSpellEffect(character: Character, spellId: string, rankO
         case 'ecXhGEAX3PYd6FqK': // Recurring Nightmare
             return {
                 ...base, rangeFeet: 60, thrallsDestroyed: 0, save: saveOf('will', false), thrallsCreated: thrallsOf('recurring-nightmare', 1),
-                notes: [{ en: 'A creature in its space must succeed at a Will save or be Frightened 1 (2 on a critical failure). Sustain to resummon once per round.', it: 'Una creatura nel suo spazio deve superare un tiro salvezza su Volontà o è Spaventata 1 (2 con fallimento critico). Sostieni per rievocarlo una volta per round.' }],
+                notes: [{ en: 'A creature in its space must succeed at a Will save or be Frightened 1 (2 on a critical failure). Sustain to resummon once per round.', it: 'Una creatura nel suo spazio deve superare un tiro salvezza su Volontà o è Spaventata 1 (2 con fallimento critico). Mantieni per rievocarlo una volta per round.' }],
                 duration: { en: '1 minute', it: '1 minuto' },
             };
 
@@ -281,7 +281,7 @@ export function getGraveSpellEffect(character: Character, spellId: string, rankO
         case 'jtvMJEkiads8a4zj': // Reanimate Foe
             return {
                 ...base, rangeFeet: 30,
-                notes: [{ en: 'Undead Lore check against the standard DC of the corpse\'s level. Success: 100 HP, loses 15 HP each turn; failure: half damage, loses 50 HP each turn.', it: 'Prova di Conoscenza (Non Morti) contro la CD standard del livello del cadavere. Successo: 100 PF, perde 15 PF a ogni turno; fallimento: metà danni, perde 50 PF a ogni turno.' }],
+                notes: [{ en: 'Undead Lore check against the standard DC of the corpse\'s level. Success: 100 HP, loses 15 HP each turn; failure: half damage, loses 50 HP each turn.', it: 'Prova di Sapienza (Non Morti) contro la CD standard del livello del cadavere. Successo: 100 PF, perde 15 PF a ogni turno; fallimento: metà danni, perde 50 PF a ogni turno.' }],
                 duration: { en: '1 minute', it: '1 minuto' },
             };
 
@@ -297,7 +297,7 @@ export function getGraveSpellEffect(character: Character, spellId: string, rankO
         case 'fgmxDC2PH2TEYGKG': // Life Tap
             return {
                 ...base, rangeFeet: 30, save: saveOf('fortitude', false),
-                notes: [{ en: 'Success: Drained 1 (failure 2, critical failure 3). You or an ally within 30 ft regain double the HP the creature lost (once per creature every 10 minutes).', it: 'Successo: Prosciugato 1 (fallimento 2, fallimento critico 3). Tu o un alleato entro 9 m recuperate il doppio dei PF persi dalla creatura (una volta per creatura ogni 10 minuti).' }],
+                notes: [{ en: 'Success: Drained 1 (failure 2, critical failure 3). You or an ally within 30 ft regain double the HP the creature lost (once per creature every 10 minutes).', it: 'Successo: Risucchiato 1 (fallimento 2, fallimento critico 3). Tu o un alleato entro 9 m recuperate il doppio dei PF persi dalla creatura (una volta per creatura ogni 10 minuti).' }],
             };
 
         case 'jtACJQc6n9ZaG9kA': // Flesh Tsunami
@@ -315,7 +315,7 @@ export function getGraveSpellEffect(character: Character, spellId: string, rankO
                 ...base, thrallsDestroyed: 0, rangeFeet: 30,
                 notes: [{
                     en: `Strike +${stats.attackModifier}: ${stats.strikeDice}d6 + ${stats.chargeExtraDice}d6; destroying the thrall adds +${stats.chargeDestroyBonus} status damage.`,
-                    it: `Colpo +${stats.attackModifier}: ${stats.strikeDice}d6 + ${stats.chargeExtraDice}d6; distruggendo lo schiavo si aggiunge +${stats.chargeDestroyBonus} di stato ai danni.`,
+                    it: `Colpo +${stats.attackModifier}: ${stats.strikeDice}d6 + ${stats.chargeExtraDice}d6; distruggendo lo schiavo si aggiunge +${stats.chargeDestroyBonus} di status ai danni.`,
                 }],
             };
         }

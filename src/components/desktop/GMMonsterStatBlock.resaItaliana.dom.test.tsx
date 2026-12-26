@@ -5,7 +5,7 @@
  */
 import { act, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadCreature } from '../../data/creatureIndex';
 import type { GMMonster } from '../../data/gmMonsters';
 import { foundryCreatureToGMMonster } from '../../utils/foundryCreatureToGMMonster';
@@ -13,6 +13,7 @@ import { applyAdjustment } from '../../utils/monsterAdjustments';
 import { setCreatureDescriptions } from '../../utils/creatureDescriptions';
 import { abilityNameIt, localizeArchiveAbilities, localizeMonsterForDisplay, localizeSavedMonster, shownMonsterName } from '../../utils/summonLocalization';
 import { monsterDamageTextIt } from '../../utils/monsterTextIt';
+import { loadSummonTexts } from '../../utils/summonTexts';
 import { it as itDict } from '../../i18n/it';
 import { en as enDict } from '../../i18n/en';
 
@@ -43,6 +44,9 @@ import { GMMonsterStatBlock } from './GMMonsterStatBlock';
 let container: HTMLDivElement;
 let root: Root;
 
+// La resa in italiano avvia in sottofondo il caricamento dei testi veri: senza aspettarlo qui l'esito dipende dall'ordine dei test
+// (testi ancora in inglese, o tabella di prova delle descrizioni sostituita a metà test)
+beforeAll(() => loadSummonTexts());
 beforeEach(() => {
     ui.language = 'it';
     session.calls.length = 0;

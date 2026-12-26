@@ -300,7 +300,7 @@
             "name": "Special: Mount; Speaks Common and Fey",
             "nameIt": "Speciale: Cavalcatura; parla Comune e Fatato",
             "description": "Especially suited to carrying a rider: it ignores the usual restrictions on riding a companion (it can use its other Speeds and still Support you). The unicorn speaks and understands Common and Fey. It has the beast, fey and holy traits (uncommon).",
-            "descriptionIt": "È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti). L'unicorno parla e comprende il Comune e il Fatato. Ha i tratti bestia, fata e sacro (non comune).",
+            "descriptionIt": "È particolarmente adatto a portare un cavaliere: ignora le consuete restrizioni sul cavalcare un compagno (può usare le altre Velocità e comunque Supportarti). L'unicorno parla e comprende il Comune e il Fatato. Ha i tratti bestia, fatato e sacro (non comune).",
             "type": "passive"
           },
           {
@@ -309,7 +309,7 @@
             "name": "Support Benefit",
             "nameIt": "Beneficio di Supporto",
             "description": "Until the start of your next turn, the unicorn's horn sheds bright light in a 10-foot radius. Within that light, you and your Strikes gain the holy trait and the benefits of a ghost touch rune.",
-            "descriptionIt": "Fino all'inizio del tuo turno successivo, il corno dell'unicorno emana luce intensa in un raggio di 3 m. Entro quella luce, tu e i tuoi Colpi ottenete il tratto sacro e i benefici di una runa fantasma.",
+            "descriptionIt": "Fino all'inizio del tuo turno successivo, il corno dell'unicorno emana luce intensa in un raggio di 3 m. Entro quella luce, tu e i tuoi Colpi ottenete il tratto sacro e i benefici di una runa tocco fantasma.",
             "type": "action",
             "actionCost": 1
           }
@@ -435,8 +435,8 @@
     "knownSpells": [],
     "preparedSlots": {},
     "focusPool": {
-      "current": 1,
-      "max": 1
+      "max": 1,
+      "current": 1
     },
     "focusSpells": [
       "Zmh4ynfnCtwKeAYl"

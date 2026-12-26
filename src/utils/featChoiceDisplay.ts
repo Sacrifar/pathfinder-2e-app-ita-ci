@@ -1,3 +1,4 @@
+import { formatMessage } from './formatMessage';
 import type { Character } from '../types';
 import { getFeatById, getSpellById } from '../data/pf2e-loader';
 import { getSpellBySlug } from './spellSlug';
@@ -6,7 +7,7 @@ import { getFeatPlanChoices, petRules, proficiencyRankOptionLabel } from './feat
 import type { PlanChoice, PlanChoiceLabels } from './planChoiceTypes';
 import { traitNameIt } from './traitLabel';
 import { DRAGON_TYPES } from './dragonDisciple';
-import { parseFeatChoices } from './featChoiceParsing';
+import { isChoiceOpen, parseFeatChoices } from './featChoiceParsing';
 import { knownFoundryChoiceLabel } from './featChoiceLabels';
 import { getLoreNameIt, loreSubtypeTranslations } from '../data/translations';
 import { getFeatSkillGrantByName } from '../data/featSkillGrants';
@@ -36,7 +37,7 @@ export function fallbackFeatChoiceLabel(raw: string, labels: PlanChoiceLabels, i
         const whole = /\slore$/i.test(value);
         const capital = value.charAt(0).toUpperCase() + value.slice(1);
         const named = getLoreNameIt(whole ? capital : `${capital} Lore`);
-        if (named) return whole ? named : named.replace(/^Conoscenza \((.*)\)$/, '$1');
+        if (named) return whole ? named : named.replace(/^Sapienza \((.*)\)$/, '$1');
     }
     if (value.startsWith('{')) {
         try {
@@ -176,16 +177,23 @@ export function getFeatChoiceDisplayLabels(character: Character, labels: PlanCho
             if (label) out.push(label);
         }
         (feat.choices ?? []).forEach((raw, k) => {
-            if (typeof raw !== 'string' || !isReadableFeatChoice(raw)) return;
+            if (own[k]?.type === 'spell' && (feat.level > character.level || !isChoiceOpen(own[k], character.level))) return;
+            if (typeof raw !== 'string' || !raw || (own[k]?.type !== 'spell' && !isReadableFeatChoice(raw))) return;
             if (textPicks && (!idle.has(raw) || raw === 'Lore')) return;
             // A pick the heritage or level no longer allows: the name of what the box (and the Strike) use instead, nothing while it is still
             // to pick. A pick the data no longer has is said to be not valid, as the plan box says
             const replaced = mine.find(s => s.choiceIndex === k && s.stalePick !== undefined);
             if (replaced?.stalePick) {
                 const used = replaced.stalePick.reason === 'unavailable'
-                    ? labels.t('featChoice.staleUnavailable').replace('{name}', replaced.stalePick.label)
+                    ? formatMessage(labels.t('featChoice.staleUnavailable'), { name: replaced.stalePick.label })
                     : replaced.options.find(o => o.value === replaced.value)?.label;
                 if (used) out.push(used);
+                return;
+            }
+            // A filtered spell slot uses the Foundry ID even if the save still has a one-word slug.
+            if (own[k]?.type === 'spell') {
+                const spell = getSpellById(raw) ?? getSpellBySlug(raw);
+                if (spell) out.push(labels.getName(spell));
                 return;
             }
             const slot = mine.find(s => s.choiceIndex === k && s.value === raw) ?? mine.find(s => s.value === raw);
@@ -193,7 +201,7 @@ export function getFeatChoiceDisplayLabels(character: Character, labels: PlanCho
             const text = label && !label.startsWith('PF2E.') ? label : ownOptionLabel(feat.featId, raw, k, labels) ?? fallbackFeatChoiceLabel(raw, labels, namesLore(raw, k, slot));
             // (by value: with a hidden conditional choice the saved picks are not at the position of their box)
             if (!idle.has(raw) || mine.some(s => s.choiceIndex === k && s.value === raw)) { out.push(text); return; }
-            const note = labels.t('featChoice.inactivePick').replace('{name}', text);
+            const note = formatMessage(labels.t('featChoice.inactivePick'), { name: text });
             inactive?.add(note);
             out.push(note);
         });

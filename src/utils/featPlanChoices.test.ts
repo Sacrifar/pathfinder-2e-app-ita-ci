@@ -103,7 +103,7 @@ describe('Dedizione dell’Animista', () => {
         }
     });
 
-    it('Truffatore Mistico al 1°: trucchetto del legame e Conoscenze solo in sintonia, con i gradi del livello', () => {
+    it('Truffatore Mistico al 1°: trucchetto del legame e Sapienze solo in sintonia, con i gradi del livello', () => {
         const c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!,
             classSpecializationId: 'racket_eldritch_trickster', eldritchTricksterArchetype: 'animist' });
         const bond = getFeatPlanChoices(c, labels).find(s => s.options.some(o => o.value === 'custodian-of-groves'))!;
@@ -286,7 +286,7 @@ describe('Scelte dal testo dei talenti', () => {
         expect(getFeatChoiceDisplayLabels(c, labels).get(0)).toEqual(['Cavalluccio marino', 'Aquatic', 'Darkvision', 'Tough']);
     });
 
-    it('il piano mostra la specie del Pet senza trasformarla in una Conoscenza', () => {
+    it('il piano mostra la specie del Pet senza trasformarla in una Sapienza', () => {
         const species = (name: string) => {
             const character = recalculateCharacter({ ...createEmptyCharacter(), level: 3, classId: getClassIdByName('Fighter')!,
                 feats: [{ featId: 'pet', level: 3, source: 'general', choiceMap: { petType: name } }] });
@@ -367,17 +367,17 @@ describe('Scelte dal testo dei talenti', () => {
         expect(assuredSkills(recalculateCharacter({ ...changed, manualSkillTraining: [] }))).toEqual(['Stealth']);
     });
 
-    it.each([false, true])('Quah Bond addestra Conoscenza (Guerra) con Assurance, tutte le abilità note %s', all => {
+    it.each([false, true])('Quah Bond addestra Sapienza (Guerra) con Assurance, tutte le abilità note %s', all => {
         const c = all ? choose(human({ manualSkillTraining: skills.filter(s => s.id !== 'lore').map(s => s.name) }), 'religion') : overlap();
         const box = bondBoxes(c)[1];
         expect(box?.options.map(o => o.value)).toContain('Lore');
         const lore = box.select(c, 'Lore');
         const subject = getFeatPlanChoices(lore, itLabels, 0).find(b => b.text)!;
         expect(isPlanChoiceRequired(subject, 5)).toBe(true);
-        const chosen = recalculateCharacter(subject.select(lore, 'Conoscenza (Guerra)'));
+        const chosen = recalculateCharacter(subject.select(lore, 'Sapienza (Guerra)'));
         expect(getSkillRank(chosen.skills, 'Warfare Lore')).toBe('trained');
         expect(assuredSkills(chosen)).toEqual(['Warfare Lore']);
-        expect(getFeatChoiceDisplayLabels(chosen, itLabels).get(0)).toContain('Conoscenza (Guerra)');
+        expect(getFeatChoiceDisplayLabels(chosen, itLabels).get(0)).toContain('Sapienza (Guerra)');
     });
 
     const chooseLore = (c: Character, name: string) => {
@@ -385,10 +385,10 @@ describe('Scelte dal testo dei talenti', () => {
         return bondBoxes(lore)[2].select(lore, name);
     };
 
-    it('Quah Bond conserva Guerra alla riconferma di Conoscenza nel modale', () => {
-        const c = chooseLore(overlap(), 'Conoscenza (Guerra)');
+    it('Quah Bond conserva Guerra alla riconferma di Sapienza nel modale', () => {
+        const c = chooseLore(overlap(), 'Sapienza (Guerra)');
         const box = getFeatPlanChoices(c, itLabels, 0)[1];
-        expect(box.options.find(o => o.value === box.value)?.label).toBe('Conoscenza');
+        expect(box.options.find(o => o.value === box.value)?.label).toBe('Sapienza');
         const confirmed = box.select(c, box.value);
         expect(confirmed.feats[0].choices).toEqual(['Warfare Lore']);
         expect(getSkillRank(confirmed.skills, 'Warfare Lore')).toBe('trained');
@@ -398,7 +398,7 @@ describe('Scelte dal testo dei talenti', () => {
         expect(assuredSkills(cleared)).toEqual([]);
     });
 
-    it('Quah Bond conserva warfare lore importata alla riconferma di Conoscenza', () => {
+    it('Quah Bond conserva warfare lore importata alla riconferma di Sapienza', () => {
         const c = overlap();
         const imported = recalculateCharacter(migrateCharacter({
             ...c, feats: [{ ...c.feats[0], choices: ['warfare lore'] }, ...c.feats.slice(1)],
@@ -412,20 +412,20 @@ describe('Scelte dal testo dei talenti', () => {
         expect(assuredSkills(confirmed)).toEqual(['Warfare Lore']);
     });
 
-    it('Quah Bond mostra il suggerimento Conoscenza Elfica nei Talenti', () => {
+    it('Quah Bond mostra il suggerimento Sapienza Elfica nei Talenti', () => {
         const c = overlap();
         const lore = bondBoxes(c)[1].select(c, 'Lore');
         const subject = getFeatPlanChoices(lore, itLabels, 0)[2];
         const option = subject.options.find(o => o.value === 'Elven Lore')!;
-        expect(option.label).toBe('Conoscenza Elfica');
+        expect(option.label).toBe('Sapienza Elfica');
         const chosen = subject.select(lore, option.value);
         expect(getFeatChoiceDisplayLabels(chosen, itLabels).get(0)).toEqual(['Lyrune-Quah — Religione', option.label]);
     });
 
-    it('Quah Bond mostra Valleverde come Conoscenza nel piano e nei Talenti', () => {
+    it('Quah Bond mostra Valleverde come Sapienza nel piano e nei Talenti', () => {
         const c = chooseLore(overlap(), 'Valleverde');
         const label = planRows(c).find(r => r.id.endsWith('-quahLore'))?.value;
-        expect(label).toBe('Conoscenza (Valleverde)');
+        expect(label).toBe('Sapienza (Valleverde)');
         expect(getFeatChoiceDisplayLabels(c, itLabels).get(0)).toEqual(['Lyrune-Quah — Religione', label]);
         expect(getFeatChoiceDisplayLabels(c, labels).get(0)).toContain('Valleverde Lore');
     });
@@ -482,7 +482,7 @@ describe('Scelte dal testo dei talenti', () => {
         expect(reopened.feats.filter(f => f.choices?.[0] === 'medicine')).toHaveLength(1);
     });
 
-    it('Quah Bond assegna Assurance alla nuova Conoscenza anche con la figlia salvata prima del genitore', () => {
+    it('Quah Bond assegna Assurance alla nuova Sapienza anche con la figlia salvata prima del genitore', () => {
         const c = overlap();
         const chosen = bondBoxes(c)[1].select(c, 'Warfare Lore');
         const reopened = recalculateCharacter({ ...chosen, feats: [...chosen.feats].reverse() });
@@ -530,7 +530,7 @@ describe('Scelte dal testo dei talenti', () => {
         expect(boxes(c)[0].options).toHaveLength(7);
         expect(Object.fromEntries(boxes(c)[0].options.map(o => [o.value, o.label]))).toEqual({
             religion: 'Lyrune-Quah — Religione', athletics: 'Shadde-Quah — Atletica', nature: 'Shriikirri-Quah — Natura',
-            diplomacy: 'Shundar-Quah — Diplomazia', intimidation: 'Sklar-Quah — Intimidire', medicine: 'Skoan-Quah — Medicina',
+            diplomacy: 'Shundar-Quah — Diplomazia', intimidation: 'Sklar-Quah — Intimidazione', medicine: 'Skoan-Quah — Medicina',
             acrobatics: 'Tamiir-Quah — Acrobazia',
         });
         const direct = boxes(c)[0].select(c, 'medicine');
@@ -586,7 +586,7 @@ describe('Kreighton', () => {
         expect.soft(getCharacterActions(two, 'en').find(a => a.name.includes('Kreighton'))?.description).toContain('Arcana ↔ Society');
         expect(getFeatPlanChoices(two, itLabels).map(s => s.options.find(o => o.value === s.value)?.label)).toEqual(['Arcano', 'Società']);
         expect(getFeatPlanChoices(two, itLabels).map(s => s.prompt)).toEqual([
-            'Se Ricordare Conoscenza con Società non dà informazioni, riprova con', 'Se Ricordare Conoscenza con Arcano non dà informazioni, riprova con',
+            'Se Ricordare Conoscenze con Società non dà informazioni, riprova con', 'Se Ricordare Conoscenze con Arcano non dà informazioni, riprova con',
         ]);
         expect(getFeatPlanChoices(two, labels)[0].options.some(o => o.value === 'society')).toBe(false);
         expect(c.feats[0].choiceMap).toBeUndefined();
@@ -597,7 +597,7 @@ describe('Kreighton', () => {
         expect(reaction({ ...low, level: 4 })?.cost).toBe('reaction');
     });
 
-    it('una Conoscenza specifica senza concedere addestramento', () => {
+    it('una Sapienza specifica senza concedere addestramento', () => {
         const c: Character = { ...createEmptyCharacter(), level: 4, feats: [{ featId: 'kIXFNPFBStOKunq4', level: 4, source: 'skill' }] };
         const picked = getFeatPlanChoices(c, labels)[1].select(c, 'lore');
         const lore = getFeatPlanChoices(picked, labels).find(s => s.text)!;
@@ -606,8 +606,8 @@ describe('Kreighton', () => {
         expect(saved.skills.some(s => s.name === 'Warfare Lore')).toBe(false);
         const paired = getFeatPlanChoices(saved, labels)[0].select(saved, 'nature');
         expect(getFeatPlanChoices(paired, labels)[0].prompt).toContain('Recall Knowledge with Warfare Lore');
-        expect(getFeatChoiceDisplayLabels(paired, itLabels).get(0)).toEqual(['Natura', 'Conoscenza (Guerra)']);
-        expect(getCharacterActions(paired, 'it').find(a => a.name.includes('Kreighton'))?.description).toContain('Natura ↔ Conoscenza (Guerra)');
+        expect(getFeatChoiceDisplayLabels(paired, itLabels).get(0)).toEqual(['Natura', 'Sapienza (Guerra)']);
+        expect(getCharacterActions(paired, 'it').find(a => a.name.includes('Kreighton'))?.description).toContain('Natura ↔ Sapienza (Guerra)');
         const changed = getFeatPlanChoices(saved, labels)[1].select(saved, 'nature');
         expect(getFeatPlanChoices(changed, labels)).toHaveLength(2);
         expect(changed.feats[0].choiceMap).not.toHaveProperty('crossoverLore');

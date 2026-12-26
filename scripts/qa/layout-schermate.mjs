@@ -45,6 +45,40 @@ const FIX_STREGA = 'D-strega-famiglio-L5.json';
 const FIX_NECROMANTE = 'H-necromante-L5.json';
 const FIX_INVESTIGATORE = 'utente-test1-investigator-L5.json';
 
+// Le prove storiche cercano le linguette della classica. Le nuove partono senza preferenza.
+export const preparaTelefono = (page, nuova) => page.evaluate(defaultUI => {
+  if (defaultUI) localStorage.removeItem('pf2e-mobile-ui');
+  else localStorage.setItem('pf2e-mobile-ui', 'attuale');
+}, !!nuova);
+
+// Percorsi della scheda predefinita. Il controllo aspetta il pannello effettivo dopo ogni scelta.
+const DRUIDO = 'O3S1-druido-forma-L12.json';
+export const SCHERMATE_TELEFONO = [
+  ['offense', 'Colpi', '.weapons-panel'],
+  ['actions', 'Azioni', '.actions-panel'],
+  ['spells', 'Magia', '.spells-panel', FIX_MAGO],
+  ['defense', 'Stato', '.phone-tools'],
+  ['more', 'Altro', '.phone-links'],
+  ['build', 'Creazione e livelli', '.mobile-level-section'],
+  ['skills', 'Abilità', '.skill-dice-btn'],
+  ['initiative', 'Iniziativa', '.mobile-wide-button'],
+  ['gear', 'Equipaggiamento', '.gear-panel'],
+  ['feats', 'Talenti', '.feats-panel'],
+  ['about', 'Profilo · Note', '.biography-panel'],
+  ['pets', 'Compagni', '.pets-panel', DRUIDO],
+  ['form', 'Forma', '.battle-form-title', DRUIDO],
+].map(([key, label, panel, fix = FIX_GUERRIERO]) => ({
+  nome: `telefono-${key}`, fix, nuova: true, vps: ['mobile', '360'], copre: ['PhoneSheet', 'PhoneVitals'],
+  attendi: `.phone-sheet .mobile-tab-${key} ${panel}`,
+  async apri(page) {
+    const dock = page.locator('.phone-dock');
+    const principale = ['offense', 'actions', 'spells', 'defense', 'more'].includes(key);
+    if (!principale) await dock.getByRole('button', { name: 'Altro', exact: true }).click({ timeout: 8000 });
+    const menu = principale ? dock : page.locator('.phone-links');
+    await menu.getByRole('button', { name: label, exact: true }).click({ timeout: 8000 });
+  },
+}));
+
 const SCHERMATE_BASE = [
   { nome: 'home',            url: '/' },
   { nome: 'personaggi',      url: '/characters' },
@@ -74,7 +108,7 @@ const CLASSI_EXTRA = ['alchemist', 'animist', 'barbarian', 'champion', 'cleric',
   'inventor', 'magus', 'monk', 'oracle', 'psychic', 'ranger', 'rogue', 'runesmith', 'sorcerer', 'swashbuckler', 'thaumaturge'];
 const modale = (chiave, fix, classe) => ({ nome: `classe-${chiave}`, fix, classe, apri: 'modaleClasse', scope: '.modal-overlay' });
 
-export const SCHERMATE_DEFAULT = [...SCHERMATE_BASE, ...Object.entries(CLASSI_MODALE).map(([k, f]) => modale(k, f, null))];
+export const SCHERMATE_DEFAULT = [...SCHERMATE_BASE, ...Object.entries(CLASSI_MODALE).map(([k, f]) => modale(k, f, null)), ...SCHERMATE_TELEFONO];
 export const SCHERMATE_CLASSI_EXTRA = CLASSI_EXTRA.map(k => modale(k, FIX_GUERRIERO, k));
 export const SCHERMATE_TUTTE = [...SCHERMATE_DEFAULT, ...SCHERMATE_CLASSI_EXTRA];
 
@@ -224,6 +258,7 @@ export async function eseguiGiro({ work, vps, schermate, perSchermata, log = con
         try {
           const id = s.fix ? ids[chiaveFixture(s)] : undefined;
           if (prima) await prima({ page, s, V, BASE, id });
+          if (V.mobile && s.fix) await preparaTelefono(page, s.nuova);
           if (s.fix && !s.url) vuota = await apriScheda(page, BASE, id + (s.suffisso || ''), vuoteViste > 0); else await ready(page, BASE + s.url);
           if (vuota) vuoteViste++;
           else {

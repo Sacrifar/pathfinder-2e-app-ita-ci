@@ -10,13 +10,13 @@ import { loadSummonTexts, summonTextIt } from './summonTexts';
 beforeAll(async () => { await loadSummonTexts(); });
 
 describe('D1: nomi e termini', () => {
-    it('Adept, Abberton Ruffian, Abyssal Drool, Colpo Journal, Splorch in originale, Conoscenza (Gioco d\'Azzardo)', () => {
+    it('Adept, Abberton Ruffian, Abyssal Drool, Colpo Journal, Splorch in originale, Sapienza (Gioco d\'Azzardo)', () => {
         expect(creatureNameIt('Adept')).toBe('Adepto');
         expect(creatureNameIt('Abberton Ruffian')).toBe('Furfante di Abberton');
         expect(creatureNameIt('Abyssal Drool')).toBe('Bava Abissale');
         expect(strikeTableNameIt('Journal')).toBe('Diario');
         expect(isLeftOriginal('strikes', 'Splorch')).toBe(true);
-        expect(getLoreNameIt('Gambling Lore')).toBe("Conoscenza (Gioco d'Azzardo)");
+        expect(getLoreNameIt('Gambling Lore')).toBe("Sapienza (Gioco d'Azzardo)");
     });
 });
 

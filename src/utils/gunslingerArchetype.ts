@@ -312,7 +312,7 @@ export function getArchetypeDeedDisplay(character: Character): Array<{
         },
         {
             name: "Slinger's Reload",
-            nameIt: 'Ricarica del Frombolieri',
+            nameIt: 'Ricarica del Tiratore',
             granted: state.deeds.hasSlingersReload,
             sourceFeat: 'practiced-reloads',
             level: 10,

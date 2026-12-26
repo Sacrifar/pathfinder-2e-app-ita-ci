@@ -203,25 +203,29 @@
       "featId": "accursed-magic",
       "level": 8,
       "source": "class",
-      "slotType": "class"
+      "slotType": "class",
+      "customSlot": true
     },
     {
       "featId": "fade-presence",
       "level": 6,
       "source": "class",
-      "slotType": "class"
+      "slotType": "class",
+      "customSlot": true
     },
     {
       "featId": "desperate-wish",
       "level": 12,
       "source": "class",
-      "slotType": "class"
+      "slotType": "class",
+      "customSlot": true
     },
     {
       "featId": "phoenix's-flight",
       "level": 16,
       "source": "class",
-      "slotType": "class"
+      "slotType": "class",
+      "customSlot": true
     },
     {
       "featId": "ancestor's-rage",

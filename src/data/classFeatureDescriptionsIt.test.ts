@@ -605,7 +605,8 @@ const EMBEDDED_CLASS_FEATURE_NAMES_D2: Record<string, string[]> = {
  */
 const EMBEDDED_CLASS_FEATURE_NAMES_D2B: Record<string, string[]> = {
     animist: ['Custodian of Groves and Gardens', 'Liturgist', 'Shaman'],
-    bard: ['Zoophonia'],
+    // Enigma e Maestro: nome dei manuali italiani dal 2026-12-22 (prima restavano in inglese, e con loro la descrizione)
+    bard: ['Zoophonia', 'Enigma', 'Maestro'],
     champion: ['Desecration'],
     cleric: ['Warpriest'],
     exemplar: ['The Brave', 'The Mournful'],
@@ -731,8 +732,8 @@ function numberTokens(html: string): string[] {
 const ENGLISH_MARKERS = /\b(you|your|the|and|of|spell|spells|feat|feats|rank|ranks|level|levels|when|which|that|this|with|each|any|must|can|also|if|are|is|have|has|from|they|their|its|than|then|into|for|by)\b/i;
 const FORBIDDEN_GLOSSARY: Array<[RegExp, string]> = [
     [/\bslot di incantesim/i, "'slot di incantesimo' (usa 'slot incantesimo')"],
-    [/\blivell[oi] di incantesim/i, "'livello di incantesimo' (usa 'rango')"],
-    [/\bEredit[àa]\b/, "'Eredità' (usa 'Retaggio')"],
+    [/\blivell[oi] di incantesim/i, "'livello di incantesimo' (usa 'grado')"],
+    [/\bEredit[àa]\b/, "'Eredità' (usa 'Lignaggio' per heritage, 'Retaggio' per lineage)"],
     [/\btiri? di salvezza\b/i, "'tiro di salvezza' (usa 'tiro salvezza')"],
 ];
 
@@ -856,7 +857,7 @@ describe('parita EN/IT delle descrizioni dei privilegi di classe (un file per cl
                 }
 
                 for (const [re, label] of FORBIDDEN_GLOSSARY) if (re.test(itPlain)) errors.push(`glossario: ${label}`);
-                if (/\brank\b/i.test(plainText(en, false)) && !/\b(?:grad[oi]|rang[oi]|ranghi)\b/i.test(itPlain)) errors.push("l'EN dice 'rank' ma l'IT non usa 'rango' (incantesimi) o 'grado' (competenza)");
+                if (/\brank\b/i.test(plainText(en, false)) && !/\bgrad[oi]\b/i.test(itPlain)) errors.push("l'EN dice 'rank' ma l'IT non usa 'grado' (incantesimi e competenza)");
 
                 if (!ex?.length) {
                     const ratio = plainText(text, true).length / Math.max(1, plainText(en, true).length);

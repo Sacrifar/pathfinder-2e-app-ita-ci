@@ -1,10 +1,10 @@
 import type { Character, EquippedItem, ShieldCustomization, ArmorCustomization } from '../types';
-import { applyShieldItemMaterialStats } from './customMaterials';
-import { getShieldStatsWithReinforcing } from '../data/shieldRunes';
-import { matchesItemKey, generateInstanceId } from './equipmentInstance';
+import { reconcileShieldCurrentHp } from './customMaterials';
+import { itemKey, matchesItemKey, generateInstanceId } from './equipmentInstance';
 import { getArmor, getShields } from '../data/pf2e-loader';
 import { getArmorBaseRunes, getShieldBaseRunes, withBaseRunes } from './baseRunes';
 import { getEquippedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
+import { getShieldMaxHp } from './shieldStats';
 
 /**
  * Equip/unequip helpers shared by GearPanel (inventory -> Defense slot) and DefensePanel.
@@ -47,16 +47,40 @@ export function keepEquippedDefenseItem(character: Character, slot: 'armor' | 's
         const data: { id: string; name: string; bulk: number; temporary?: boolean } | undefined = (slot === 'armor' ? getArmor() : getShields()).find(d => d.id === id);
         if (!data || data.temporary) return character;
         entry = withBaseRunes({ id: data.id, instanceId: generateInstanceId(), name: data.name, bulk: data.bulk, invested: false, worn: false });
+        if (slot === 'shield' && character.shieldState?.statsCorrected) entry = { ...entry, shieldStatsCorrected: true }; // the mark goes with the HP
         equipment = [...equipment, entry];
     }
     const currentHp = slot === 'shield' ? character.shieldState?.currentHp : undefined;
-    if (typeof currentHp === 'number') {
+    // Older sheets also marked the copy taken from a container as worn. Clear only the departing copy.
+    if (entry.worn || typeof currentHp === 'number') {
         const leaving = entry;
-        equipment = equipment.map(e => (e === leaving
-            ? { ...e, customization: { ...(e.customization as ShieldCustomization | undefined), currentHP: currentHp } }
-            : e));
+        const stored = leaving.worn ? { ...leaving, worn: false } : leaving;
+        const updated = typeof currentHp === 'number'
+            ? { ...stored, dormantShieldDamage: character.shieldState?.dormantShieldDamage, customization: { ...(stored.customization as ShieldCustomization | undefined), currentHP: currentHp } }
+            : stored;
+        equipment = equipment.map(e => e === leaving ? updated : e);
     }
     return equipment === character.equipment ? character : { ...character, equipment };
+}
+
+function takeOutOfContainer(equipment: EquippedItem[], entry?: EquippedItem): EquippedItem[] {
+    return entry?.containerId
+        ? equipment.map(e => e === entry ? { ...e, containerId: undefined } : e)
+        : equipment;
+}
+
+/** Stowing the exact Defense copy via the inventory must also clear its slot, retaining shield damage. */
+export function releaseDefenseForStow(character: Character, entry: EquippedItem): Character {
+    if (getEquippedShieldEntry(character) === entry) {
+        return { ...keepEquippedDefenseItem(character, 'shield'), equippedShield: undefined, equippedShieldInstanceId: undefined, shieldState: undefined };
+    }
+    if (getEquippedArmorEntry(character) === entry) {
+        return {
+            ...character, equippedArmor: undefined, equippedArmorInstanceId: undefined,
+            armorClass: { ...character.armorClass, acBonus: 0, itemBonus: 0, dexCap: 99 },
+        };
+    }
+    return character;
 }
 
 /** Equip an armor from the inventory: keeps the entry (runes/customization) and applies its Dex cap override. */
@@ -82,7 +106,7 @@ export function equipArmorFromInventory(
         ...character,
         equippedArmor: armor.id,
         equippedArmorInstanceId: entry?.instanceId,
-        equipment,
+        equipment: takeOutOfContainer(equipment, entry),
         armorClass: {
             ...character.armorClass,
             acBonus: armor.acBonus,
@@ -93,18 +117,11 @@ export function equipArmorFromInventory(
     };
 }
 
-/** Max HP of a shield entry: reinforcing rune table, else manual override, else the base value. */
-function getShieldEntryMaxHp(rawShield: { hardness: number; maxHp: number }, entry: EquippedItem | undefined): number {
-    const shield = applyShieldItemMaterialStats(rawShield, entry);
-    const reinforcing = (entry?.runes as { reinforcingRune?: number } | undefined)?.reinforcingRune;
-    if (reinforcing) return getShieldStatsWithReinforcing(shield.hardness, shield.maxHp, reinforcing).maxHP;
-    return (entry?.customization as ShieldCustomization | undefined)?.maxHPOverride ?? shield.maxHp;
-}
-
 /**
  * Equip a shield from the inventory: keeps the entry and restores the HP saved on it when it was stowed
- * (`customization.currentHP`), instead of repairing the shield for free. The shield that leaves the slot keeps its HP first
- * (before the copies are reordered: without a pinned copy the carried one is the first of its id).
+ * (`customization.currentHP`), instead of repairing the shield for free; without any it is whole. The maximum is the one the Defense panel shows
+ * (`getShieldMaxHp`, Blessed Shield included), not `shield.hp`: the current HP of the data are not always the maximum (Resolute Shield 92 of 96).
+ * The shield that leaves the slot keeps its HP first (before the copies are reordered: without a pinned copy the carried one is the first of its id).
  */
 export function equipShieldFromInventory(
     previous: Character,
@@ -130,19 +147,44 @@ export function equipShieldFromInventory(
             entry = merged;
         }
     }
-    const maxHp = getShieldEntryMaxHp(shield, entry);
+    const maxHp = getShieldMaxHp(character, shield, entry);
     const saved = (entry?.customization as ShieldCustomization | undefined)?.currentHP;
-    const reinforced = !!(entry?.runes as { reinforcingRune?: number } | undefined)?.reinforcingRune;
-    const currentHp = typeof saved === 'number' && Number.isFinite(saved)
-        ? Math.max(0, Math.min(saved, maxHp))
-        : (reinforced ? maxHp : Math.min(shield.hp, maxHp));
+    const currentHp = typeof saved === 'number' && Number.isFinite(saved) ? Math.max(0, Math.min(saved, maxHp)) : maxHp;
     return {
         ...character,
         equippedShield: shield.id,
         equippedShieldInstanceId: entry?.instanceId,
-        equipment,
-        shieldState: { currentHp, raised: false },
+        equipment: takeOutOfContainer(equipment, entry),
+        shieldState: { currentHp, raised: false, ...(entry?.dormantShieldDamage && !currentHp ? { dormantShieldDamage: entry.dormantShieldDamage } : {}) },
     };
+}
+
+/** A slot retained after deletion or loss of a grant now uses the fallback copy, including its position, Dex cap and HP. */
+export function replaceRemovedDefenseCopies(character: Character, remaining: Character): Character {
+    let next = remaining;
+    const worn = getEquippedArmorEntry(character);
+    const replacement = getEquippedArmorEntry(next);
+    if (worn && replacement && worn.id === replacement.id && itemKey(worn) !== itemKey(replacement)) {
+        const armor = getArmor().find(a => a.id === replacement.id);
+        if (armor) next = equipArmorFromInventory({ ...next, equippedArmor: undefined }, armor, itemKey(replacement));
+    }
+    if (!next.equippedShield || next.equippedShield !== character.equippedShield) return next;
+    const shield = getShields().find(s => s.id === character.equippedShield);
+    const held = getEquippedShieldEntry(character);
+    const other = getEquippedShieldEntry(next);
+    if (!shield || !held || (other && itemKey(other) === itemKey(held))) return next;
+    if (other) return equipShieldFromInventory({ ...next, equippedShield: undefined, shieldState: undefined }, shield, itemKey(other));
+    // With no replacement the shield stays in hand, on the maximum left without the entry's rune and manual maximum.
+    if (typeof character.shieldState?.currentHp !== 'number') return next;
+    const currentHp = reconcileShieldCurrentHp(character.shieldState.currentHp, getShieldMaxHp(character, shield, held), getShieldMaxHp(next, shield, undefined));
+    return { ...next, shieldState: { ...character.shieldState, currentHp } };
+}
+
+/** Take an entry out of the inventory («-» on the last one). */
+export function withoutEquipmentEntry(character: Character, key: string): Character {
+    return replaceRemovedDefenseCopies(character, {
+        ...character, equipment: (character.equipment || []).filter(e => !matchesItemKey(e, key)),
+    });
 }
 
 /**
@@ -160,13 +202,15 @@ export function withShieldCurrentHp(equipment: EquippedItem[], shieldId: string,
         : e));
 }
 
-/** The live shield HP follows the "Current HP" saved from the shield options modal (equipped shield only). */
+/** The live shield HP follows the "Current HP" saved from the shield options modal (equipped shield only), never under `lowest` (`lowestShieldHp`). NaN is not a value. */
 export function shieldStateWithSavedHp(
     shieldState: Character['shieldState'],
     customization: ShieldCustomization | undefined,
+    lowest = 0,
 ): Character['shieldState'] {
-    if (!shieldState || typeof customization?.currentHP !== 'number') return shieldState;
-    return { ...shieldState, currentHp: Math.max(0, customization.currentHP) };
+    const saved = customization?.currentHP;
+    if (!shieldState || typeof saved !== 'number' || !Number.isFinite(saved)) return shieldState;
+    return { ...shieldState, currentHp: Math.max(lowest, saved) };
 }
 
 /**
@@ -185,8 +229,8 @@ export function syncShieldHpAfterBaseRunes(before: Character, after: Character):
         if (!old || old.instanceId !== entry.instanceId || old.baseRunesApplied || !entry.baseRunesApplied) return;
         const raw = shields.find(s => s.id === entry.id);
         if (!raw?.baseRunes) return;
-        const oldMax = getShieldEntryMaxHp(raw, old);
-        const newMax = getShieldEntryMaxHp(raw, entry);
+        const oldMax = getShieldMaxHp(before, raw, { ...old, baseRunesApplied: true }); // as it was: without the built-in rune
+        const newMax = getShieldMaxHp(after, raw, entry);
         if (newMax <= oldMax) return;
         const equipped = next.equippedShield === entry.id
             && (!next.equippedShieldInstanceId || next.equippedShieldInstanceId === entry.instanceId);

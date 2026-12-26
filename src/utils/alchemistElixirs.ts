@@ -6,6 +6,7 @@
 import { Character } from '@/types/character';
 import { calculateClassDCWithConditions } from './classProficiency';
 import { viewForClass } from './classFeatureOf';
+import { getAutoHeightenRank } from './spellRanks';
 import {
     getAlchemistResearchField,
     AlchemistResearchField,
@@ -81,7 +82,7 @@ function getBasicElixirs(level: number): ElixirType[] {
         elixirs.push({
             id: 'anticipate-peril',
             name: 'Anticipate Peril',
-            nameIt: 'Anticipa il Pericolo',
+            nameIt: 'Anticipare il Pericolo',
             level: 1,
             price: 3,
             description: 'Gain a +1 item bonus to the next saving throw you attempt within 1 minute.',
@@ -108,7 +109,7 @@ function getBasicElixirs(level: number): ElixirType[] {
         elixirs.push({
             id: 'elixir-of-life-lesser',
             name: 'Elixir of Life (Lesser)',
-            nameIt: 'Elisir della Vita (Minore)',
+            nameIt: 'Elisir della Vita (Inferiore)',
             level: 3,
             price: 8,
             description: 'Restores 2d8 Hit Points when consumed.',
@@ -302,7 +303,7 @@ export function hasInvigoratingElixirAvailable(character: Character): boolean {
  */
 export function getInvigoratingCounteract(character: Character): { rank: number; modifier: number } {
     const dc = calculateClassDCWithConditions(viewForClass(character, 'Alchemist'), ['int']);
-    return { rank: Math.ceil((character.level || 1) / 2), modifier: (dc ? dc.value : 10) - 10 };
+    return { rank: getAutoHeightenRank(character.level), modifier: (dc ? dc.value : 10) - 10 };
 }
 
 /**

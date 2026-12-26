@@ -17,8 +17,14 @@ const FEATS: Array<[name: string, id: string]> = [
 ];
 const feat = (name: string) => getFeats().find(x => x.name === name)!;
 const entry = (featId: string, name: string) => ({ featId, level: Number(feat(name).level) || 1, source: 'class', slotType: 'class' });
-const build = (names: string[], useRawId = false): Character =>
-    recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 12, feats: names.map(n => entry(useRawId ? feat(n).rawId || feat(n).id : feat(n).id, n)) } as unknown as Character);
+/** La Dedizione che i talenti d'archetipo della tabella richiedono (prerequisiti dei dati): senza, il talento non ha effetto. */
+const DEDICATION_OF: Record<string, string> = {
+    'Surprise Attack': 'Assassin Dedication', 'Solo Dancer': 'Fan Dancer Dedication', 'Voice of Authority': 'Vigilante Dedication',
+};
+const dedicationsOf = (names: string[]) => names.flatMap(n => DEDICATION_OF[n] ?? []).map(n => entry(feat(n).id, n));
+/** `dedicationsFor`: i talenti di cui mettere la Dedizione (di norma quelli della scheda; la scheda «senza il talento» tiene quella del talento tolto). */
+const build = (names: string[], useRawId = false, dedicationsFor = names): Character =>
+    recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 12, feats: [...dedicationsOf(dedicationsFor), ...names.map(n => entry(useRawId ? feat(n).rawId || feat(n).id : feat(n).id, n))] } as unknown as Character);
 const rapier = () => getWeapons().find(w => w.name === 'Rapier')!;
 const ticks = (c: Character) => getWeaponOptionalModifiers(c, rapier(), undefined, undefined, 'w1').filter(m => /strike-off-guard-/.test(m.id));
 
@@ -32,7 +38,7 @@ describe.each(FEATS)('%s: «il bersaglio è Impreparato» come spunta +2 sul Col
         expect([m.bonus, m.bonusType, m.selectors]).toEqual([2, 'untyped', ['attack']]);
         expect(m.reminderText).toMatch(/off-guard/);
         expect(m.reminderTextIt).toMatch(/Impreparato/);
-        expect(ticks(build([]))).toEqual([]);
+        expect(ticks(build([], false, [name]))).toEqual([]);
     });
     it('il talento vale sia con lo slug sia con l\'`_id` Foundry', () => {
         expect(ticks(build([name], true)).map(m => m.bonus)).toEqual([2]);
@@ -46,7 +52,7 @@ describe.each(FEATS)('%s: «il bersaglio è Impreparato» come spunta +2 sul Col
 
 describe('Surprise Attack: il talento dell\'Assassino, il privilegio del Ladro (senza Avenger) e Rogue Dedication (stessa condizione dell\'iniziativa)', () => {
     const withClass = (cls: string, names: string[], extra: Partial<Character> = {}): Character =>
-        recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName(cls)!, level: 12, feats: names.map(n => entry(feat(n).id, n)), ...extra } as unknown as Character);
+        recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName(cls)!, level: 12, feats: [...dedicationsOf(names), ...names.map(n => entry(feat(n).id, n))], ...extra } as unknown as Character);
     const ids = (c: Character) => ticks(c).map(m => m.id.replace(/^weapon:w1\|/, ''));
     it('Ladro: il privilegio di classe dà la spunta anche senza il talento', () => {
         expect(ids(withClass('Rogue', []))).toContain('strike-off-guard-surprise-attack');

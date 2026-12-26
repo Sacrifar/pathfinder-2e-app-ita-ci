@@ -10,7 +10,7 @@ import type { Character, Proficiency } from '../types';
 import { getFeatById } from '../data/pf2e-loader';
 import { isSpellcasterClass } from '../data/spellSlotProgression';
 import { WITCH_PATRONS } from './witchPatron';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getDedicationEidolon } from './summonerDedication';
 import { getDedicationExemplarTradition } from './bloodlineSkills';
 import { getClassNameById } from '../data/classMetadata';
@@ -112,7 +112,7 @@ function classAbilityFor(character: Character, tradition: Tradition): Ability | 
 
 function choiceStrings(character: Character, rawIds: string[]): string[] {
     const out: string[] = [];
-    for (const f of getActiveFeats(character)) {
+    for (const f of getEffectiveFeats(character)) {
         if (rawIds.includes(f.featId)) {
             // `filter`: a box picked before the earlier ones leaves holes in `choices`
             if (f.choices) out.push(...f.choices.filter(c => c != null).map(c => String(c).toLowerCase()));
@@ -135,7 +135,7 @@ function tricksterPsychicKey(c: Character) {
  * spellcasting class takes precedence, so callers pass its archetype name as `excludeArchetype`.
  */
 export function getDedicationSpellcastingList(character: Character, excludeArchetype?: string): DedicationSpellcasting[] {
-    const feats = getActiveFeats(character).filter(f => f.level <= (character.level || 1));
+    const feats = getEffectiveFeats(character).filter(f => f.level <= (character.level || 1));
     if (feats.length === 0) return [];
     const bySlug = new Map<string, string[]>();
     for (const f of feats) {

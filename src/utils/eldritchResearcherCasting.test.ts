@@ -74,7 +74,7 @@ describe('Cercatore di Verità: la tradizione del trucchetto', () => {
         expect(getFocusSpellSource(c, spell('Word of Truth'))).toMatchObject({ tradition: 'arcane', keyAbility: 'int' });
     });
 
-    it('accanto a Guarigione Animale restano due fonti: occulta su Intelligenza e primordiale su Carisma', () => {
+    it('accanto a Guarire Animale restano due fonti: occulta su Intelligenza e primeva su Carisma', () => {
         const c = build('Fighter', [dedication('arcana', 'occult'), seeker(), entry('Beastmaster Dedication', 8), entry('Heal Animal', 10)]);
         expect(getFocusSpellSource(c, spell('Word of Truth'))).toMatchObject({ tradition: 'occult', keyAbility: 'int' });
         expect(getFocusSpellSource(c, spell('Heal Animal'))).toMatchObject({ tradition: 'primal', keyAbility: 'cha' });

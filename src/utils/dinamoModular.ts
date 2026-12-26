@@ -16,7 +16,7 @@
 import type { Character } from '../types/character';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getFeatById } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatChoiceValue } from './featChoiceParsing';
 
 /** Id of the Strike the Sterling Dynamo Dedication gives (`granted-<source slug>-<Strike key>`: grantedStrikeId in grantedUnarmedStrikes.ts, which this module cannot import) */
@@ -45,13 +45,13 @@ export const DYNAMO_CONFIGS: DynamoConfig[] = [
     { id: 'percussive-striker', nameEn: 'Percussive striker', nameIt: 'Dinamo a percussione', damage: '1d4', manualDamage: '1d6', damageType: 'bludgeoning', traits: ['agile', 'finesse'] },
     { id: 'rotating-sickle', nameEn: 'Rotating sickle', nameIt: 'Falce rotante', damage: '1d6', manualDamage: '1d8', damageType: 'slashing', traits: ['trip'] },
     { id: 'entangling-barbs', nameEn: 'Entangling barbs', nameIt: 'Rampini avvolgenti', damage: '1d6', manualDamage: '1d8', damageType: 'piercing', traits: ['grapple'] },
-    { id: 'extendable-baton', nameEn: 'Extendable baton', nameIt: 'Manganello estensibile', damage: '1d4', manualDamage: '1d4', damageType: 'bludgeoning', traits: ['finesse', 'reach'], manualOnly: true },
+    { id: 'extendable-baton', nameEn: 'Extendable baton', nameIt: 'Sfollagente estensibile', damage: '1d4', manualDamage: '1d4', damageType: 'bludgeoning', traits: ['finesse', 'reach'], manualOnly: true },
 ];
 
 /** The active entries of a feat (by slug): effective on the sheet = active (archetype on) and taken at a level up to the character's */
 function activeEntries(character: Character, slug: string) {
     const out: Array<{ owned: Character['feats'][number]; loaded: NonNullable<ReturnType<typeof getFeatById>> }> = [];
-    for (const owned of getActiveFeats(character)) {
+    for (const owned of getEffectiveFeats(character)) {
         if (owned.level > character.level) continue;
         const loaded = getFeatById(owned.featId);
         if (loaded && loaded.id === slug) out.push({ owned, loaded });

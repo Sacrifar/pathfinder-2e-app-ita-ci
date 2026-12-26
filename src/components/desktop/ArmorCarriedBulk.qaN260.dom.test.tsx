@@ -74,7 +74,7 @@ const everywhere = (c: Character) => {
         total: getBulkStatus(c).currentBulk,
     };
 };
-const same = (label: string, total: number) => ({ row: label, detail: `Ingombro: ${label}`, print: label, statBlock: label, total });
+const same = (label: string, total: number) => ({ row: label, detail: `Volume: ${label}`, print: label, statBlock: label, total });
 
 describe('QA n260: armatura indossata e trasportata', () => {
     it('Cotta di Maglia: 2 indossata, 3 trasportata', () => {
@@ -91,7 +91,7 @@ describe('QA n260: armatura indossata e trasportata', () => {
         expect(everywhere(make([entryOf('Wisp Chain')]))).toEqual(same('L', 0.1));
     });
 
-    it('un Ingombro scritto a mano è quello da indossata: trasportata ne ha 1 in più', () => {
+    it('un Volume scritto a mano è quello da indossata: trasportata ne ha 1 in più', () => {
         const entry = entryOf('Chain Mail', { bulk: 4, customization: { bulkOverride: 4 } as EquippedItem['customization'] });
         expect(everywhere(wearing(entry))).toEqual(same('4', 4));
         expect(everywhere(make([entry]))).toEqual(same('5', 5));
@@ -123,7 +123,7 @@ describe('QA n260: armatura indossata e trasportata', () => {
         mount(c);
         // QA n261: in italiano la capienza non ha la «B» di Bulk (il resto dell'inventario scrive numeri nudi sotto «Ingombro»)
         const capacity = () => document.body.querySelector<HTMLElement>('.container-capacity span')!;
-        expect([capacity().textContent, capacity().title]).toEqual(['3/4', 'Ingombro']);
+        expect([capacity().textContent, capacity().title]).toEqual(['3/4', 'Volume']);
         localStorage.setItem('pf2e-language', 'en');
         mount(c);
         expect([capacity().textContent, capacity().title]).toEqual(['3/4B', 'Bulk']);

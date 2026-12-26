@@ -92,7 +92,6 @@ describe('Dedication removal: orphans and cascades', () => {
             ['Vigilante Dedication', 'Frightening Appearance'],
             ['Beast Gunner Dedication', 'Expert Beast Gunner Spellcasting'],
             ['Beast Gunner Dedication', 'Master Beast Gunner Spellcasting'],
-            ['Ghoul Dedication', 'Grave Sight'],
             ['Celebrity Dedication', "You're an Embarrassment!"],
         ] as const) {
             const ch = { ...fighter(), feats: [
@@ -133,14 +132,15 @@ describe('Dedication removal: orphans and cascades', () => {
 });
 
 describe('Dedication removal: spellcasting block returns to the baseline', () => {
-    it('keeps the snapshot when the dedication is still planned above the current level', () => {
+    it('rebuilds the baseline without parking an empty entry below the dedication level', () => {
         const ded = feat('Cleric Dedication');
         for (const featId of [ded.id, ded.rawId!]) {
             const high = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 2,
                 feats: [{ featId, level: 2, source: 'class' }] });
             const low = recalculateCharacter({ ...high, level: 1 });
             expect(low.spellcasting?.archetypeCasting).toBeUndefined();
-            expect(low.spellcasting?.dormantArchetypeEntries?.[0]?.baseline).toBeDefined();
+            expect(low.spellcasting?.dormantArchetypeEntries).toBeUndefined();
+            expect(low.feats.some(f => f.featId === featId)).toBe(true);
             const again = recalculateCharacter({ ...low, level: 2 });
             expect(again.spellcasting?.archetypeBaseline).toEqual(high.spellcasting?.archetypeBaseline);
             expect(again.spellcasting?.dormantArchetypeEntries).toBeUndefined();

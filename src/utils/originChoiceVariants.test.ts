@@ -152,7 +152,8 @@ describe('Season of Ghosts: le tre scelte convivono', () => {
         expect(background.descriptionIt).toContain('«Nella norma»');
         // il collegamento all'effetto in coda alla frase si toglie (QA n255): il suo nome non resta appeso dopo il punto
         expect(background.descriptionIt).not.toContain('Famiglia Litigiosa');
-        expect(background.descriptionIt).not.toMatch(/Seasonal Boon|Bickering|Tipico|Amareggiat|Socievole|Battibecc|Legatissim|(Legame Stretto|Unito|Uniti|Litigiosi|Litigi):|Competenza nel Terreno|Famiglia litigiosa|Reenactment/);
+        // «talento Socievole» è Hobnobber, non il vecchio titolo della variante
+        expect(background.descriptionIt).not.toMatch(/Seasonal Boon|Bickering|Tipico|Amareggiat|(?<!talento )Socievole|Battibecc|Legatissim|(Legame Stretto|Unito|Uniti|Litigiosi|Litigi):|Competenza nel Terreno|Famiglia litigiosa|Reenactment/);
     });
 
     it('la finestra delle scelte e il motore vedono le stesse scelte attive', () => {

@@ -56,7 +56,7 @@ export function getPoisonWeaponModifiers(c: Character, weapon?: { group?: string
     if (sticksOnly && weapon?.group !== 'sling' && (weapon?.baseItem ?? weapon?.id) !== 'blowgun') return [];
     const dice = getPoisonWeaponDice(c);
     const source = sticksOnly ? 'Poisoned Sticks and Stones' : 'Poison Weapon';
-    const nameIt = `${sticksOnly ? 'Bastoni e Pietre Avvelenati' : 'Arma Avvelenata'} (${dice} veleno)`;
+    const nameIt = `${sticksOnly ? 'Bastoni e Pietre Avvelenati' : 'Avvelenare Arma'} (${dice} veleno)`;
     return [{
         id: 'rogue:poison-weapon:damage', name: `${source} (${dice} poison)`, nameIt, sourceIt: nameIt, bonus: 0, dice,
         bonusType: 'untyped', selectors: ['damage'], conditions: ['injury-poison'], source, damageType: 'poison',

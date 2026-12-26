@@ -1,9 +1,10 @@
 import { collection, doc, getDocsFromServer, setDoc } from 'firebase/firestore';
 import type { User } from 'firebase/auth';
 import { auth, db } from './firebase';
+import { archiveAccepts, archiveIsCurrent, gmReceipt } from '../utils/archiveSession';
 import { boundedWrite, CloudWriteTimeoutError, resetBoundedWrites } from './cloudSyncEngine';
 import { forgetFailedCustomKey } from '../utils/safeStorage';
-import { GM_ITEM_LIBRARY_KEY, loadGMItemLibrary, saveGMItemLibrary, type GMItemLibraryEntry } from '../utils/gmItemLibrary';
+import { GM_ITEM_LIBRARY_KEY, readGMItemLibrary, saveGMItemLibrary, type GMItemLibraryEntry } from '../utils/gmItemLibrary';
 import {
     applyLocalChangeToTombstones, GM_ITEM_LIBRARY_SYNCED_EVENT, GM_ITEM_LIBRARY_TOMBSTONES_KEY, loadGMTombstones, mergeGMItemLibrary,
     parseCloudLibraryDocs, saveGMTombstones,
@@ -36,16 +37,32 @@ export function syncGMItemLibraryWithCloud(user?: User | null): Promise<GMLibrar
     return pending;
 }
 
-async function syncLibrary(user: User | null | undefined, epoch: number): Promise<GMLibrarySyncResult | null> {
-    const activeUser = user || auth.currentUser;
-    if (!activeUser) return null;
-    const snapshot = await getDocsFromServer(collection(db, 'users', activeUser.uid, COLLECTION));
-    if (epoch !== sessionEpoch) return null;
+async function downloadItems(uid: string) {
+    const snapshot = await getDocsFromServer(collection(db, 'users', uid, COLLECTION));
     const docs: Array<{ id: string; data: unknown }> = [];
     snapshot.forEach(d => docs.push({ id: d.id, data: d.data() }));
-    const cloud = parseCloudLibraryDocs(docs);
+    return parseCloudLibraryDocs(docs);
+}
 
-    const local = { entries: loadGMItemLibrary(), tombstones: loadGMTombstones() };
+export const itemRecovery = {
+    key: GM_ITEM_LIBRARY_KEY, tombstones: GM_ITEM_LIBRARY_TOMBSTONES_KEY, event: GM_ITEM_LIBRARY_SYNCED_EVENT,
+    readable: () => readGMItemLibrary().ok,
+    async download(uid: string) {
+        const { entries, tombstones } = await downloadItems(uid);
+        return { rows: entries, tombstones };
+    },
+};
+
+async function syncLibrary(user: User | null | undefined, epoch: number): Promise<GMLibrarySyncResult | null> {
+    const activeUser = user || auth.currentUser;
+    if (!activeUser || !archiveAccepts(activeUser.uid)) return null;
+    const stale = () => epoch !== sessionEpoch || !archiveAccepts(activeUser.uid);
+    const cloud = await downloadItems(activeUser.uid);
+    if (stale()) return null;
+
+    const loaded = readGMItemLibrary();
+    if (!loaded.ok) return null;
+    const local = { entries: loaded.entries, tombstones: loadGMTombstones() };
     const merged = mergeGMItemLibrary(local, cloud);
 
     let downloaded = false;
@@ -53,22 +70,24 @@ async function syncLibrary(user: User | null | undefined, epoch: number): Promis
         downloaded = true;
     }
 
+    const { confirm, unchanged } = gmReceipt(GM_ITEM_LIBRARY_KEY, GM_ITEM_LIBRARY_TOMBSTONES_KEY, activeUser.uid);
     let uploaded = 0;
     for (const entry of merged.uploadEntries) {
-        if (epoch !== sessionEpoch) return null;
+        if (stale() || !unchanged()) return null;
         const data = clean({ id: entry.id, item: entry.item, createdAt: entry.createdAt, updatedAt: entry.updatedAt, deleted: false });
         const ref = doc(db, 'users', activeUser.uid, COLLECTION, entry.id);
         await boundedWrite(`users/${activeUser.uid}/${COLLECTION}/${entry.id}`, data, () => setDoc(ref, data));
         uploaded++;
     }
     for (const { id, deletedAt } of merged.uploadTombstones) {
-        if (epoch !== sessionEpoch) return null;
+        if (stale() || !unchanged()) return null;
         const data = { id, deleted: true, deletedAt, updatedAt: deletedAt };
         const ref = doc(db, 'users', activeUser.uid, COLLECTION, id);
         await boundedWrite(`users/${activeUser.uid}/${COLLECTION}/${id}`, data, () => setDoc(ref, data));
         uploaded++;
     }
-    if (epoch !== sessionEpoch) return null;
+    if (stale()) return null;
+    if (!merged.changedLocal || downloaded) confirm();
     if (downloaded && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(GM_ITEM_LIBRARY_SYNCED_EVENT));
     return { uploaded, downloaded };
 }
@@ -126,6 +145,7 @@ export function syncGMItemLibraryThrottled(options: { force?: boolean } = {}): P
 
 /** Call after every successful local mutation: records tombstones for removals, then pushes (debounced, with retry). */
 export function notifyGMItemLibraryChanged(previous: readonly GMItemLibraryEntry[], next: readonly GMItemLibraryEntry[]): void {
+    if (!archiveIsCurrent()) return;
     saveGMTombstones(applyLocalChangeToTombstones(previous, next, loadGMTombstones()));
     if (!auth.currentUser) return;
     if (flushing) { rerunRequested = true; return; }
@@ -136,6 +156,7 @@ export function notifyGMItemLibraryChanged(previous: readonly GMItemLibraryEntry
  * A failed final upload rejects so the caller keeps the account and local data intact.
  */
 export async function flushGMItemLibraryCloud(): Promise<void> {
+    if (!readGMItemLibrary().ok) return;
     const epoch = sessionEpoch;
     flushing = true;
     clearTimeout(timer); timer = undefined;
@@ -169,11 +190,12 @@ function resetSyncSession(): void {
 }
 
 /** Discard the previous account's local archive without uploading deletions. */
-export function clearLocalGMItemLibrary(): void {
+export function clearLocalGMItemLibrary(memoryOnly = false): void {
     resetSyncSession();
     // B607: see clearLocalGMMonsters.
     forgetFailedCustomKey(GM_ITEM_LIBRARY_KEY);
     forgetFailedCustomKey(GM_ITEM_LIBRARY_TOMBSTONES_KEY);
+    if (memoryOnly) return;
     localStorage.removeItem(GM_ITEM_LIBRARY_KEY);
     localStorage.removeItem(GM_ITEM_LIBRARY_TOMBSTONES_KEY);
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(GM_ITEM_LIBRARY_SYNCED_EVENT));

@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type FocusEvent } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useCreatureTexts } from '../../hooks/useCreatureTexts';
@@ -48,7 +49,7 @@ function parseLevelInput(text: string): number | null {
  */
 export interface GMCreatureBrowserProps {
     /** Crea una copia modificabile nel bestiario del GM. Chiamata solo dal pulsante: nessuna copia automatica. */
-    onCopyToBestiary: (monster: GMMonster) => void;
+    onCopyToBestiary: (monster: GMMonster) => void | boolean;
 }
 
 const BAND_KEYS: Record<RelativeLevelBand, string> = {
@@ -135,7 +136,7 @@ export function GMCreatureBrowser({ onCopyToBestiary }: GMCreatureBrowserProps) 
     }, [selectedId, detailAttempt]);
 
     const handleCopy = (monster: GMMonster) => {
-        onCopyToBestiary(monster);
+        if (onCopyToBestiary(monster) === false) { setCopiedName(null); return; }
         // Lo stesso nome che la copia mostra nel bestiario; la copia salvata resta in inglese
         setCopiedName(shownMonsterName(monster, language));
     };
@@ -387,7 +388,7 @@ export function GMCreatureBrowser({ onCopyToBestiary }: GMCreatureBrowserProps) 
                                 </button>
                                 {language === 'it' && <p className="gm-creatures-hint">{t('gm.archive.englishContent')}</p>}
                             </div>
-                            {copiedName !== null && <p className="gm-creatures-copied" role="status">{t('gm.archive.copied').replace('{name}', copiedName)}</p>}
+                            {copiedName !== null && <p className="gm-creatures-copied" role="status">{formatMessage(t('gm.archive.copied'), { name: copiedName })}</p>}
                             {/* Élite / Debole: il risultato e' una copia nuova nel bestiario (stesso percorso del pulsante di copia), l'archivio non cambia */}
                             <GMMonsterStatBlock monster={localizeMonsterForDisplay(detail.monster, language)} adjustSource={detail.monster}
                                 logMonster={localizeArchiveAbilities(detail.monster, language)} onSaveAdjusted={handleCopy} />

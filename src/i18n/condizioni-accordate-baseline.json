@@ -1,6 +1,6 @@
 {
-    "nota": "Falsi positivi dichiarati di condizioniAccordateScan.test.ts (lotto condizioni-accordate, 2026-12-05): soggetto «tu», «il bersaglio», «quel nemico», «l'attaccante»; aggettivi invariabili (In Fuga, Invisibile, Morente, Scortese); condizione come nome di regola; participio con avere dopo «che» («una creatura che hai Afferrato»). Il secondo rilevatore (soggetto lontano, stesso giorno) ne ha aggiunti 30: condizioni elencate come nomi («le sue condizioni Drained, Clumsy…»), atteggiamenti citati come nomi («ad esempio, Scortese anziché Indifferente»), In Fuga, soggetti maschili singolari («il non morto», «un membro del tuo raccolto», «un oggetto»). Il numero può solo scendere.",
-    "massimo": 88,
+    "nota": "Falsi positivi dichiarati di condizioniAccordateScan.test.ts (lotto condizioni-accordate, 2026-12-05): soggetto «tu», «il bersaglio», «quel nemico», «l'attaccante»; aggettivi invariabili (In Fuga, Invisibile, Morente); condizione come nome di regola; participio con avere dopo «che» («una creatura che hai Afferrato»). Il secondo rilevatore (soggetto lontano, stesso giorno) ne ha aggiunti 30: condizioni elencate come nomi («le sue condizioni Drained, Clumsy…»), atteggiamenti citati come nomi («ad esempio, Maldisposto anziché Indifferente»), In Fuga, soggetti maschili singolari («il non morto», «un membro del tuo raccolto», «un oggetto»). Il numero può solo scendere.",
+    "massimo": 87,
     "casi": [
         "actions.it.json|K3hd3w20M707t6Iq|Off-Guard{Impreparato}|i tiri salvezza dei nemici, ma ti rende",
         "actions.it.json|MHLuKy4nQO2Z4Am1|Dying|Soccorso a una creatura adiacente che è",
@@ -17,8 +17,8 @@
         "equipment.it.json|Rf9sn0afKTzyFgaH|Hidden|i Concealed per tutte le creature e sei",
         "equipment.it.json|WGbE7qAGw8O5yH07|Fleeing|to Critico La creatura è Spaventata 2 e",
         "equipment.it.json|bGBculaNOgkx7q3r|Fleeing|Fallimento La creatura è Spaventata 1 e",
-        "equipment.it.json|dP5OmTGy0NJl4a1D|Drained{Prosciugato 1}|erita temporanei sono esauriti, diventi",
-        "equipment.it.json|kwp0N4MdOgRpdKi6|Stupefied{Stupefatto 1}|u altre creature, il bersaglio è invece",
+        "equipment.it.json|dP5OmTGy0NJl4a1D|Drained{Risucchiato 1}|erita temporanei sono esauriti, diventi",
+        "equipment.it.json|kwp0N4MdOgRpdKi6|Stupefied{Sbigottito 1}|u altre creature, il bersaglio è invece",
         "equipment.it.json|o5bvKVQbeFD0nBBL|Fleeing|he falliscono criticamente sono inoltre",
         "equipment.it.json|o9k5L682AlZfhpRu|Invisible|di luce per 1 minuto. Se la creatura è",
         "feats.it.json|74PGpEAVNS5xUDA3|Grabbed|Innesco Una creatura che avevi",
@@ -27,7 +27,7 @@
         "feats.it.json|97twoPOGsPa7pnWu|Restrained|ti Una creatura ha un alleato Grabbed o",
         "feats.it.json|Fve2elM0GSKnRTcV|Hidden|tutti gli avversari fuori dall'acqua, e",
         "feats.it.json|Gx8MXDn2WcNARCJn|Fleeing|to Critico La creatura è Spaventata 3 e",
-        "feats.it.json|Mw4owPxaU6i2Dpgl|Quickened|tato +3 m a tutte le tue Velocità e sei",
+        "feats.it.json|Mw4owPxaU6i2Dpgl|Quickened|atus +3 m a tutte le tue Velocità e sei",
         "feats.it.json|Q6UONcwTlZL4F8Fw|Sickened{Nauseato 1}|le altre creature nell'area, ma diventi",
         "feats.it.json|Q9PR9achVS7aUDDt|Fleeing|ento Critico La creatura è Nauseata 2 e",
         "feats.it.json|Q9tL7cRTpPD04iPa|Fleeing|to Critico La creatura è Spaventata 3 e",
@@ -35,7 +35,7 @@
         "feats.it.json|SAOtGk9k8veaX3Ww|Drained|iede. Le condizioni valide sono Clumsy,",
         "feats.it.json|SAOtGk9k8veaX3Ww|Enfeebled|condizioni valide sono Clumsy, Drained,",
         "feats.it.json|UxjAszOYAhUvCDt2|Grabbed|istenza magica. Se una creatura che hai",
-        "feats.it.json|VVPPPT8kJRmeJ4sR|Stupefied{Stupefatto 2}|ia una singola creatura, il bersaglio è",
+        "feats.it.json|VVPPPT8kJRmeJ4sR|Stupefied{Sbigottito 2}|ia una singola creatura, il bersaglio è",
         "feats.it.json|XOAtP64xiSRIofsY|Grabbed|o. Inoltre, quando una creatura che hai",
         "feats.it.json|jzfV4lJ0721Hfzq1|Off-Guard|eno due dei tuoi alleati, quel nemico è",
         "feats.it.json|kYccIlNIDYFlJdSf|Off-Guard|di mira una creatura Occultata, non sei",
@@ -56,7 +56,6 @@
         "spells.it.json|JkyUu62rLxcNT4K9|Off-Guard|io della Finta della creatura non è più",
         "spells.it.json|NIop4eI2i7cKFGad|Sickened{Nauseato 1}|L'attaccante subisce tutti i danni ed è",
         "spells.it.json|ZyREiMaul0VhDYh3|Slowed{Rallentato 1}|o Il bersaglio subisce tutti i danni, è",
-        "spells.it.json|cGGEi67G1RStR9cD|Unfriendly|fluenzata. Successo La creatura diventa",
         "spells.it.json|hghGRzOSzEl4UXdS|Fleeing|co il tiro salvezza sono Spaventate 2 e",
         "spells.it.json|pQ3NIzZXeIIcU81C|Hidden{Nascosto}|nti Occultato a tutte le creature e sei",
         "spells.it.json|zJQnkKEKbJqGB3iB|Sickened{Nauseato 1}|in e i cani goblin sono immuni Stadio 1",
@@ -88,7 +87,7 @@
         "spells.it.json|ion3VOiLan6ga3QC|Frightened|di Clumsy, Drained, Enfeebled,",
         "spells.it.json|ion3VOiLan6ga3QC|Sickened|s.Item.Drained], Enfeebled, Frightened,",
         "spells.it.json|ion3VOiLan6ga3QC|Stupefied|Item.Enfeebled], Frightened, Sickened e",
-        "spells.it.json|rerNA6YZsdxuJYt3|Stupefied{Stupefatto 1}|preferisce per quell'azione, ma diventa",
+        "spells.it.json|rerNA6YZsdxuJYt3|Stupefied{Sbigottito 1}|preferisce per quell'azione, ma diventa",
         "spells.it.json|y2cQYLr5mljDSu1G|Invisible|te, ignorando la condizione Concealed o"
     ]
 }

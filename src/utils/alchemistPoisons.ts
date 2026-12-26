@@ -19,6 +19,8 @@ import {
     hasPinpointPoisoner,
     hasShapedContaminant,
 } from './alchemistSimpleFeats';
+import { getAbilityModifier } from './abilityModifier';
+import { proficiencyLevel } from './proficiencyBonus';
 
 // ============================================
 // POISON TYPES
@@ -140,7 +142,7 @@ function getToxicologistPoisons(level: number): PoisonType[] {
         poisons.push({
             id: 'black-adder-venom',
             name: 'Black Adder Venom',
-            nameIt: 'Veleno di Vipera Nera',
+            nameIt: 'Veleno di Aspide Nera',
             level: 10,
             price: 90,
             researchField: 'toxicologist',
@@ -200,7 +202,8 @@ export function getPoisonKeyAbility(_character: Character): 'int' {
 /** Class DC used for the alchemist's poisons (the Alchemist's, also as the Dual Class second class: classFeatureOf.ts). */
 export function calculatePoisonDC(character: Character): number {
     const dc = calculateClassDCWithConditions(viewForClass(character, 'Alchemist'), ['int']);
-    return getPoisonDC(character, dc ? dc.value : 10 + character.level + Math.floor((character.abilityScores.int - 10) / 2));
+    return getPoisonDC(character, dc?.value ?? 10 + proficiencyLevel(character.level, character.variantRules?.proficiencyWithoutLevel)
+        + getAbilityModifier(character.abilityScores.int));
 }
 
 // ============================================

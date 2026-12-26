@@ -17,8 +17,10 @@ export interface MobileBuffCard {
  * `armedIds` are the ids of the armed optional modifiers (`buff:<buff id>`).
  */
 export function listMobileBuffCards(active: readonly Buff[], paused: readonly Buff[], armedIds: readonly string[]): MobileBuffCard[] {
-    return [...active.filter(isListedBuff), ...paused]
+    return active.filter(isListedBuff)
         .filter(b => !b.condition || armedIds.includes(`buff:${b.id}`))
+        // A paused row no longer offers the optional modifier. Keep its switch reachable.
+        .concat(paused)
         .map(buff => ({
             buff,
             derived: !!buff.source?.startsWith(CUSTOM_BUFF_SOURCE_PREFIX) && !buff.id.startsWith('customPack:buff:'),

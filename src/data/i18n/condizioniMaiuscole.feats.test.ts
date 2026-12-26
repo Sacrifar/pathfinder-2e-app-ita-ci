@@ -4,7 +4,7 @@ import feats from './feats.it.json';
 // I nomi delle condizioni hanno l'iniziale maiuscola (docs/GLOSSARIO-IT.md).
 // Restano minuscoli solo il senso comune, i verbi e i casi dubbi: elenco chiuso e contato.
 const LOWERCASE = new RegExp(
-    '(?<![\\p{L}@.\\-])(?:(?:impreparat|spaventat|nauseat|maldestr|infiacchit|prosciugat|stupefatt|pron|afferrat|trattenut'
+    '(?<![\\p{L}@.\\-])(?:(?:impreparat|spaventat|nauseat|maldestr|infiacchit|indebolit|prosciugat|risucchiat|stupefatt|sbigottit|accelerat|ingombrat|pron|afferrat|trattenut'
     + '|immobilizzat|rallentat|velocizzat|stordit|abbagliat|accecat|occultat|nascost|ferit|condannat|affaticat|affascinat'
     + '|confus|paralizzat|pietrificat|assordat|controllat)[oaie]|morent[ei]|invisibil[ei]|sovraccaric(?:o|a|hi|he)'
     + '|[Nn]on [Ii]ndividuat[oaie]|[Pp]riv[oaie] di [Ss]ensi|[Ii]n [Ff]uga)(?![\\p{L}])',
@@ -14,6 +14,12 @@ const CAPITALISED = /^(?:Non Individuat.|Priv. di Sensi|In Fuga)$/;
 
 // parola → talenti in cui resta minuscola («id» oppure «id*volte»)
 const EXCEPTIONS: Record<string, string> = {
+    'accelerata': 'fjB514XFJG4V3wMy',
+    'accelerato': 'I10dkdvL6kAnqZWA',
+    'indebolita': '4bB3N36DmqllGJNx gQKPKSS5KyK3uUfs',
+    'indeboliti': 'TUIQBw9miDowhezw',
+    'indebolito': 'DjRkD92AyHNMHOK8',
+    'risucchiata': '0jJ5FG72lydY3HHR',
     'condannata': 'ztxbGySxIEeWvsAT',
     'condannato': 'iYTHfcZWAnzLgK13 37uOb0iaWCfTCvBZ*4 lknYlp0ekVyBWQK9 SUNLm99CgsS5M3Eq*5 OeUP3ASaS5deBsWw 0xh9ISHFUFHqngK0*5',
     'confusa': 'ctl5zNJC3APlHg9o',
@@ -25,9 +31,9 @@ const EXCEPTIONS: Record<string, string> = {
     'confuso': 'kYA6LkDw4AzKI156 JwosaDYoqfPiFMYa XHy9inDi3oGZNd43',
     'controllata': '3vleeliKpEIo5Bh6 Dwxi1q1OWB1ufFvy SXXyAwe9FGBwhJIW',
     'controllato': '8tS5NzytLmgbq5hF jaAnxfXVmUQy0IKU XHy9inDi3oGZNd43',
-    'ferita': '5Jc2ySGLVi053qpz ALbosSUygdq4T1Yk*5 CuVvDrBaVP9nYJlt XJfUj2o4HdL5waZL z2z3UTayfUhcGazv '
-        + 'zpeIbe0nQG52YU7a 9p4oFIn791VAmzUn AYXherMu9gFTyXjp siegOEdEpevAJNFw JQoASVxRAVnJL0l3 '
-        + 'GZrvQo5FcoP5qocX c5SfaSn6OEHkHxII U3YVN5oOd4mf18ry*6 2oZYzQnrmKCpMH0V 8GJOPesRzytyouAU '
+    'ferita': '5Jc2ySGLVi053qpz CuVvDrBaVP9nYJlt XJfUj2o4HdL5waZL z2z3UTayfUhcGazv '
+        + 'zpeIbe0nQG52YU7a 9p4oFIn791VAmzUn '
+        + 'GZrvQo5FcoP5qocX c5SfaSn6OEHkHxII 2oZYzQnrmKCpMH0V '
         + 'mnhsG4l53YJkJIeY Ks4CgusuaXn2aE1U xDTjr415ZZM8x2WW f3Aub1qXKPE5nV7o',
     'ferite': '3Y1k2eAMqCdcCGmK 6iDd7CTzxkvMp6lB 85V3vdew0gykEtmu ffjoPXtAoIR2Drwe KGxGE0yv69ND2hct '
         + 'LmdOWCDffhBiyzM3 PlhPpdwIV0rIAJ8K v88bFLoJEF3YfJKb wYerMk6F1RZb0Fwt YCqHaqn0TxdiGxiW '
@@ -36,7 +42,7 @@ const EXCEPTIONS: Record<string, string> = {
         + '9p4oFIn791VAmzUn azyp4nQgAPDI6nKv*2 YTT0ItN7JQE1gwda G8iGrx1qBDwLk1HO EW6uZKpD0axk3VTg '
         + 'a3eKpbAQnxGrlnGq pXoDLlV18D0eGhdj ZGT7NLpcvREkJsMd B7VfoCspflTNfmde nMtcYj1DpE2V86Gt '
         + 'YeVDITJplindA27l wAeI18wyWVwfUrIP aBbpdmbMGN5ox0WT bebyS7XJ1Z3S4Ud1 LrPfGV6snjCrZ4h2 '
-        + 'dftzUTOrj9dQyN3q SoocjFrWNOpchTVb PlD0eY5fo50Wluva OJxEF5FONTtEdbpP LQ5YW01UD9hGKk0l '
+        + 'dftzUTOrj9dQyN3q PlD0eY5fo50Wluva OJxEF5FONTtEdbpP LQ5YW01UD9hGKk0l '
         + 'NQtIhIowH1tVywZI buUSr6Dh9md9WqJx c5SfaSn6OEHkHxII CoVBrlyMToANvt2v ckukkEJj4Lc3ENjr '
         + 'FzUe8oKad59VRDjQ 8z9XkfZalQ5tUjfy LiBVd5hhn6GyoI5X oHRCNciSjIBz4xqe MrBHGo9nmzcVii3k '
         + 'pZUmoCqxBJfZmeqm*2 f5P6TYwCnf56iwX7 C10L7NG6dgsCqKG8*2 xDTjr415ZZM8x2WW A1RcZ9mhYBZKzMUU '
@@ -67,7 +73,7 @@ const EXCEPTIONS: Record<string, string> = {
     'prosciugato': 'pHBHQaqI77pYtaCU znX4u20IFE7TPi9Y lIzsj8XlcL0tqQcm*2 IUmN2WC55LxPNSBB p4OllLWJ2rV4sjxe',
     'sovraccarica': 'yzBlvtPcjhRHFvp0',
     'sovraccarichi': 'tXNfWDa6P7bCKrCt HKGO65wfxlBnobHN',
-    'sovraccarico': 'BBj6jrdyff7QOgjH C0Tcelg3BAPhML6J fMnF8K1o0ow217GP NBvhmNqneeok7ZOr*3 51WYkNw9oSm8vGtp*2 NfWNaSD2rwlQcf06*2 '
+    'sovraccarico': 'fMnF8K1o0ow217GP NBvhmNqneeok7ZOr*3 51WYkNw9oSm8vGtp*2 NfWNaSD2rwlQcf06*2 '
         + 'LiBVd5hhn6GyoI5X*2 eYPIM3TIr0CwseSx nnJ7ADx2A0NrMj3D*2',
     'spaventati': 'dZDmWXzZfIoBJ53Q',
     'spaventato': '5s8FqK4YZTVOvP0v',
@@ -85,7 +91,7 @@ function expected(list: Record<string, string>): Record<string, number> {
     return out;
 }
 
-// Atteggiamenti: maiuscoli quando indicano lo stato della creatura. «Disponibile» e «ostile»
+// Atteggiamenti: maiuscoli quando indicano lo stato della creatura. «disponibile» (il vecchio nome di Helpful) e «ostile»
 // hanno anche un uso comune diffuso, quindi si controllano solo i talenti dove sono lo stato.
 const ATTITUDE_FEATS = (
     '467qQoiy6bjWU1G8 fvYwsHM9O1twQa5N 5s8FqK4YZTVOvP0v BVxcuJ5TWfN1px4L naghcKF1jr4dS067 mnHUemd21MtmV9FV '
@@ -93,7 +99,7 @@ const ATTITUDE_FEATS = (
     + 'vwBD55BRDOatp4ZV dbbX170jFFMi8sac O5EQnF6Iqs8uD64X VQInlv7phdWErkvE N6NRFuPvlBE1Awc2 PwgiNjYvCM68ZyqS '
     + 'gKoNWXem1ikEqE2d pLjvgeqwHrYdg411 zdjPTg6vRwg8r2Lm dZDmWXzZfIoBJ53Q'
 ).split(' ');
-const ATTITUDE = /(?<!\p{L})(?:disponibil[ei]|amichevol[ei]|indifferent[ei]|scortes[ei]|ostil[ei]|sfavorevol[ei])(?!\p{L})/gu;
+const ATTITUDE = /(?<!\p{L})(?:disponibil[ei]|amichevol[ei]|indifferent[ei]|scortes[ei]|maldispost[oaie]|collaborativ[oaie]|ostil[ei]|sfavorevol[ei])(?!\p{L})/gu;
 // usi comuni negli stessi talenti: «pubblici disponibili», «un legame amichevole»
 const ATTITUDE_COMMON = ['467qQoiy6bjWU1G8 disponibili', 'dZDmWXzZfIoBJ53Q amichevole'];
 
@@ -139,9 +145,9 @@ describe('condizioni maiuscole nei talenti', () => {
         const descriptions = feats.descriptions as Record<string, string>;
         const found = ATTITUDE_FEATS.flatMap(id => [...descriptions[id].matchAll(ATTITUDE)].map(m => `${id} ${m[0]}`));
         expect(found).toEqual(ATTITUDE_COMMON);
-        // «helpful» è l'atteggiamento Disponibile, non «utile»
-        expect(descriptions.pLjvgeqwHrYdg411).toContain('Un animale Disponibile');
-        expect(descriptions['6vwLzzrFfeiR9pm0']).toContain('sono Disponibili');
+        // «helpful» è l'atteggiamento Collaborativo, non «utile»
+        expect(descriptions.pLjvgeqwHrYdg411).toContain('Un animale Collaborativo');
+        expect(descriptions['6vwLzzrFfeiR9pm0']).toContain('sono Collaborativi');
     });
 
     it('nessuna condizione minuscola fuori dalle eccezioni', () => {

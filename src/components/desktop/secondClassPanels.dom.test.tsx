@@ -23,6 +23,9 @@ import { WeaponsPanel } from './WeaponsPanel';
 import { SheetTabContent } from './SheetTabContent';
 import { settleSheetPanels, unmountSheet } from './sheetPanelTestUtils';
 import { buildLevelSections } from './levelSections';
+import { FighterModal } from './FighterModal';
+import { CharacterChoiceModal } from './CharacterChoiceModal';
+import { applyCharacterChoice } from '../../utils/choiceActions';
 import { getCommanderTactics } from '../../utils/commanderTactics';
 import { classes } from '../../data';
 import { getBombOwnModifiers } from '../../utils/bombOwnDamage';
@@ -143,11 +146,11 @@ describe('triage: lettori dal personaggio intero', () => {
         expect(second('Oracle', 'Flames').oracleCurse).toBeDefined();
     });
 
-    it('Blocco con lo Scudo dell\'implemento Scudo (Taumaturgo)', () => {
+    it('Parare con lo Scudo dell\'implemento Scudo (Taumaturgo)', () => {
         const extra = { thaumaturgeImplements: { implements: ['shield'] } } as unknown as Extra;
         const block = (c: Character) => c.feats.some(f => f.featId === 'shield-block' && f.grantedBy?.includes('thaumaturge'));
         expect(block(first('Thaumaturge', undefined, extra))).toBe(true);
-        // Con il Mago come prima classe: il Guerriero avrebbe già Blocco con lo Scudo per conto suo
+        // Con il Mago come prima classe: il Guerriero avrebbe già Parare con lo Scudo per conto suo
         const doubled = (on: boolean) => second('Thaumaturge', undefined, { classId: getClassIdByName('Wizard')!, ...extra }, 5, on);
         expect(block(doubled(true))).toBe(true);
         expect(block(doubled(false)), 'variante spenta').toBe(false);
@@ -441,11 +444,12 @@ describe('pannelli veri con la seconda classe', () => {
     });
 
     /** Le righe del piano come `id@livello` */
-    const planRows = (c: Character) => buildLevelSections({
-        character: c, t: key => key, language: 'en', getName: entity => entity.name, choiceSummary: () => '', ancestryName: '', className: '',
+    const plan = (c: Character, language: 'it' | 'en' = 'en') => buildLevelSections({
+        character: c, t: key => (language === 'it' ? itDict : en)[key] ?? key, language, getName: entity => entity.name, choiceSummary: () => '', ancestryName: '', className: '',
         secondaryClassName: null, backgroundName: '', heritageName: '', selectedAncestry: undefined, selectedBackground: undefined,
         selectedClass: classes.find(k => k.id === c.classId), onOpenSelection: () => {}, openChoiceModal: () => {},
-    }).flatMap(section => section.choices.map(choice => `${choice.id}@${section.level}`));
+    });
+    const planRows = (c: Character) => plan(c).flatMap(section => section.choices.map(choice => `${choice.id}@${section.level}`));
     const wizardAnd = (cls: string, extra: Extra = {}, level = 15, on = true) => build({
         classId: getClassIdByName('Wizard')!, secondaryClassId: getClassIdByName(cls)!, ...extra,
         ...(on ? {} : { variantRules: { ...createEmptyCharacter().variantRules, dualClass: false } }),
@@ -461,6 +465,104 @@ describe('pannelli veri con la seconda classe', () => {
         const group = (c: Character) => c.weaponProficiencies?.find(p => p.category.includes('sword') && !p.category.includes('advanced'))?.proficiency;
         expect(group(wizardAnd('Fighter', { fighterWeaponGroup: 'sword' }, 5))).toBe('master');
         expect(planRows(wizardAnd('Fighter', {}, 15, false)).filter(r => r.startsWith('choice-fighter'))).toEqual([]);
+    });
+
+    it('Guerriero Leggendario: nessuna scelta di gruppo nel piano, anche futuro e in entrambi gli ordini', () => {
+        const groups = (c: Character) => planRows(c).filter(r => r.startsWith('choice-fighterWeapon'));
+        for (const plain of [first('Fighter', undefined, {}, 1), second('Wizard'), wizardAnd('Fighter')]) {
+            const legend = applyCharacterChoice(plain, 'fighterWarriorOfLegend', 1, ['piercing']);
+            expect(planRows(legend)).toContain('choice-fighterWarriorOfLegend-1-0@1');
+            expect(groups(legend)).toEqual([]);
+            expect(groups(applyCharacterChoice(legend, 'fighterWarriorOfLegend', 1, ['none']))).toEqual([
+                'choice-fighterWeaponGroup-5-0@5', 'choice-fighterWeaponLegend-13-0@13',
+            ]);
+        }
+    });
+
+    it('i dettagli di Maestria e Leggenda del Guerriero Leggendario indicano entrambi i gruppi senza chiedere scelte', () => {
+        const c = first('Fighter', undefined, { fighterWarriorOfLegend: 'slashing' }, 13);
+        for (const lang of ['it', 'en'] as const) {
+            const rows = plan(c, lang).flatMap(s => s.choices).filter(r =>
+                ['classFeature-Fighter Weapon Mastery-5', 'classFeature-Weapon Legend-13'].includes(r.id));
+            expect(rows).toHaveLength(2);
+            for (const row of rows) {
+                expect(row.description).toMatch(lang === 'it' ? /lance.*armi in asta/i : /spears.*polearms/i);
+                expect(row.description).not.toMatch(/scegli|choose|select one/i);
+            }
+        }
+    });
+
+    /** I testi dei privilegi delle armature nel piano, senza i tag; `rank`: Expertise o Mastery */
+    const armorTexts = (c: Character, lang: 'it' | 'en') => Object.fromEntries(['Expertise', 'Mastery'].map(name => [name,
+        plan(c, lang).flatMap(s => s.choices).find(r => r.id.startsWith(`classFeature-Armor ${name}-`))?.description?.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()]));
+    /** «armatura pesante» fra i gradi che aumentano (la specializzazione dell'armatura è un'altra frase) */
+    const RAISES_HEAVY = { it: /leggera, media e pesante/, en: /light, medium, and heavy armor/ };
+    const ONLY_LIGHT_MEDIUM = {
+        it: /armatura leggera, l'armatura media e la difesa senza armatura aumentano a (esperto|maestro)/,
+        en: /light armor, medium armor, and unarmored defense increase to (expert|master)/,
+    };
+
+    it('Guerriero Leggendario: Esperienza e Maestria con le Armature non aumentano l\'armatura pesante; tolto l\'archetipo, come prima', () => {
+        const plain = first('Fighter', undefined, {}, 17);
+        const legend = applyCharacterChoice(plain, 'fighterWarriorOfLegend', 1, ['slashing']);
+        for (const lang of ['it', 'en'] as const) {
+            for (const text of Object.values(armorTexts(legend, lang))) {
+                expect(text).toMatch(ONLY_LIGHT_MEDIUM[lang]);
+                expect(text).not.toMatch(RAISES_HEAVY[lang]);
+            }
+            // La regola limita solo i gradi: gli effetti di specializzazione restano
+            expect(armorTexts(legend, lang).Expertise).toMatch(lang === 'it' ? /specializzazione dell'armatura/ : /armor specialization effects/);
+            for (const text of Object.values(armorTexts(plain, lang))) expect(text).toMatch(RAISES_HEAVY[lang]);
+            expect(armorTexts(applyCharacterChoice(legend, 'fighterWarriorOfLegend', 1, ['none']), lang)).toEqual(armorTexts(plain, lang));
+        }
+        expect(legend.armorProficiencies?.some(p => p.category === 'heavy')).toBe(false);
+    });
+
+    it('Guerriero Leggendario in Classe Doppia: ogni classe tiene il suo testo delle armature, in entrambi gli ordini', () => {
+        const pair = (a: string, b: string, legend = true) => build({
+            classId: getClassIdByName(a)!, secondaryClassId: getClassIdByName(b)!, ...(legend ? { fighterWarriorOfLegend: 'slashing' as const } : {}),
+        }, 19);
+        for (const lang of ['it', 'en'] as const) {
+            const [fighter, champion, barbarian] = lang === 'it' ? ['Guerriero', 'Campione, Comandante', 'Barbaro'] : ['Fighter', 'Champion, Commander', 'Barbarian'];
+            /** Il paragrafo di una classe nel testo comune */
+            const part = (text: string | undefined, label: string) => text!.split(new RegExp(`(?=${fighter} |${champion} |${barbarian} )`)).find(p => p.startsWith(label));
+            const first = armorTexts(pair('Fighter', 'Champion'), lang);
+            const second = armorTexts(pair('Champion', 'Fighter'), lang);
+            const plain = armorTexts(pair('Champion', 'Fighter', false), lang);
+            expect(first.Expertise).toMatch(ONLY_LIGHT_MEDIUM[lang]);
+            expect(second.Expertise).toBe(plain.Expertise);
+            for (const text of [first.Mastery, second.Mastery]) {
+                expect(part(text, fighter)).toMatch(ONLY_LIGHT_MEDIUM[lang]);
+                expect(part(text, fighter)).not.toMatch(RAISES_HEAVY[lang]);
+                expect(part(text, champion)).toBe(part(plain.Mastery, champion));
+                expect(part(text, champion)).toMatch(RAISES_HEAVY[lang]);
+            }
+            const rage = armorTexts(pair('Barbarian', 'Fighter'), lang).Mastery;
+            expect(part(rage, barbarian)).toBe(part(armorTexts(pair('Barbarian', 'Fighter', false), lang).Mastery, barbarian));
+            expect(part(rage, fighter)).not.toMatch(RAISES_HEAVY[lang]);
+        }
+    });
+
+    it('la panoramica del Guerriero come seconda classe mostra i gruppi fissi e ripristina le due scelte distinte', async () => {
+        localStorage.setItem('pf2e-language', 'it');
+        const c = wizardAnd('Fighter', { fighterWeaponGroup: 'sword', fighterWeaponLegendGroup: 'axe', fighterWarriorOfLegend: 'slashing' });
+        const show = async (sheet: Character) => {
+            await render(<FighterModal isOpen character={secondaryClassModalView(sheet)!} onClose={() => {}} onCharacterUpdate={() => {}} />);
+            return document.querySelector('.fighter-modal-content .overview-tab')!.textContent!;
+        };
+        const text = await show(c);
+        expect(text.match(/Lance, Armi in Asta/g)).toHaveLength(2);
+        expect(text).not.toMatch(/Spade|Asce/);
+        expect(text.split(itDict['builder.choicesInPlan'])).toHaveLength(2); // solo la scelta dell'archetipo
+        expect(await show(applyCharacterChoice(c, 'fighterWarriorOfLegend', 1, ['none']))).toMatch(/Spade.*Asce/);
+    });
+
+    it('una finestra di gruppo rimasta aperta non offre più il selettore con il Guerriero Leggendario', async () => {
+        const c = second('Wizard', undefined, { fighterWarriorOfLegend: 'piercing' }, 13);
+        for (const kind of ['fighterWeaponGroup', 'fighterWeaponLegend'] as const) {
+            await render(<CharacterChoiceModal kind={kind} character={c} onClose={() => {}} onCharacterUpdate={() => {}} />);
+            expect(container.querySelector('.selection-modal')).toBeNull();
+        }
     });
 
     /** Gli effetti del Guerriero Leggendario che si vedono sulla scheda */

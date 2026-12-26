@@ -65,7 +65,7 @@ describe('Bleeding Finisher sul Colpo lanciato di Flying Blade (Spadaccino 14°)
         for (const n of [2, 3]) expect(bleeding(d, n)).toHaveLength(0);
     });
 
-    it('dardo (agile, da lancio, perforante: a distanza e basta): c\'e\' al 1°, non al 2°', () => {
+    it('dardo (agile, lancio, perforante: a distanza e basta): c\'e\' al 1°, non al 2°', () => {
         const d = dataOf(swash(14, ['Flying Blade', 'Bleeding Finisher']), 'Dart');
         expectBleeding(d, 1);
         expect(bleeding(d, 2)).toHaveLength(0);
@@ -161,7 +161,7 @@ describe('effetti fuori dai finalizzatori che cambiano con rangedThrownOnly (Gia
     const plain = (className: string, level: number): Character => recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName(className)!, level } as Character);
     const list = (c: Character, name: string) => getWeaponOptionalModifiers(c, weaponOf(name), undefined, undefined, 'k');
 
-    it('Devise a Stratagem (Investigatore, spunta accesa): lo Strategic Strike non e\' offerto sul Giavellotto (a distanza, da lancio, non agile) e lo e\' sul Dardo (agile)', () => {
+    it('Devise a Stratagem (Investigatore, spunta accesa): lo Strategic Strike non e\' offerto sul Giavellotto (a distanza, lancio, non agile) e lo e\' sul Dardo (agile)', () => {
         const c = recalculateCharacter(setSituationToggle(plain('Investigator', 3), 'devise-a-stratagem', true));
         const has = (name: string) => list(c, name).some(m => m.source === 'Strategic Strike');
         expect(has('Dart')).toBe(true);

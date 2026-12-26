@@ -65,7 +65,7 @@ const searingBlade = (id: string, name: string, rank: number): CastItemDef => we
     casts: [{ spellId: IGNITION, rank, frequency: 'unlimited' }],
     printedStats: { fromStrike: 'attack' },
     note: `Shoot Fire (2 actions): the sword casts the Ignition cantrip as a ${rank}th-rank arcane spell, using your melee attack modifier with this sword as the spell attack modifier.`,
-    noteIt: `Sparare Fuoco (2 azioni): la spada lancia il trucchetto Accensione come incantesimo arcano di rango ${rank}, usando come modificatore di attacco con incantesimi il tuo modificatore di attacco in mischia con questa spada.`,
+    noteIt: `Sparare Fuoco (2 azioni): la spada lancia il trucchetto Combustione come incantesimo arcano di grado ${rank}, usando come modificatore di attacco con incantesimi il tuo modificatore di attacco in mischia con questa spada.`,
 });
 
 const stormFlash = (id: string, name: string, rank: number, dc: number): CastItemDef => weapon({
@@ -94,7 +94,7 @@ export const WEAPONS: ItemSpellCategory = {
             casts: [aerekostesSpell(BANE), aerekostesSpell(BLESS), aerekostesSpell(HEROISM), aerekostesSpell(PROTECTION), aerekostesSpell(RESIST_ENERGY), aerekostesSpell(SPIRITUAL_ARMAMENT)],
             printedStats: { dc: 24 },
             note: 'Spell Reserve (1 action): Aerekostes spends one of their own 3 Mythic Points per session and casts one of these; the 3 casts here are shared by the six. They get 1 point back whenever you would regain 2 or more Mythic Points (not tracked here). Aerekostes can Sustain the spell.',
-            noteIt: 'Riserva di Incantesimi (1 azione): Aerekostes spende uno dei suoi 3 Punti Mitici per sessione e ne lancia uno; i 3 usi qui sono in comune ai sei. Recupera 1 punto ogni volta che tu recupereresti 2 o più Punti Mitici (qui non conteggiato). Aerekostes può sostenere l’incantesimo.',
+            noteIt: 'Riserva di Incantesimi (1 azione): Aerekostes spende uno dei suoi 3 Punti Mitici per sessione e ne lancia uno; i 3 usi qui sono in comune ai sei. Recupera 1 punto ogni volta che tu recupereresti 2 o più Punti Mitici (qui non conteggiato). Aerekostes può Mantenere l’incantesimo.',
         }),
         weapon({
             id: '4kyf3ScoJ4TvhPG3',
@@ -108,7 +108,7 @@ export const WEAPONS: ItemSpellCategory = {
             name: 'Axe of the Dwarven Lords',
             casts: [{ spellId: SUMMON_ELEMENTAL, rank: 10, frequency: 'week' }],
             note: '3 actions, once per week: an elite elemental avalanche. The spell is sustained by itself and you can still command the elemental; you can Dismiss it.',
-            noteIt: '3 azioni, una volta alla settimana: una valanga elementale d’élite. L’incantesimo si sostiene da solo e puoi comunque comandare l’elementale; puoi congedarlo.',
+            noteIt: '3 azioni, una volta alla settimana: una valanga elementale d’élite. L’incantesimo si mantiene da solo e puoi comunque comandare l’elementale; puoi interromperlo.',
         }),
         weapon({
             id: 'KoyxJDibsKJh24am',
@@ -127,7 +127,7 @@ export const WEAPONS: ItemSpellCategory = {
             ],
             printedStats: { dc: 37 },
             note: 'The halberd casts them with their own actions: Detonate Magic once per day, Rewrite Memory once per hour, Never Mind when they critically hit a creature that can cast arcane spells. Their spell reservoir rune also holds Slow.',
-            noteIt: 'L’alabarda li lancia con le sue azioni: Detonare la Magia una volta al giorno, Riscrivere la Memoria una volta all’ora, Lascia Perdere quando mette a segno un colpo critico su una creatura che può lanciare incantesimi arcani. La sua runa serbatoio di incantesimi contiene anche Rallentare.',
+            noteIt: 'L’alabarda li lancia con le sue azioni: Detonazione Magica una volta al giorno, Riscrivere Ricordo una volta all’ora, Demenza quando mette a segno un colpo critico su una creatura che può lanciare incantesimi arcani. La sua runa riserva di incantesimi contiene anche Lentezza.',
         }),
         weapon({
             id: 'tD4ZNDutHoCGIFQn',
@@ -135,7 +135,7 @@ export const WEAPONS: ItemSpellCategory = {
             casts: [{ spellId: ELECTRIC_ARC, rank: 8, frequency: 'unlimited' }],
             printedStats: { fromStrike: 'dc' },
             note: '2 actions: the sword casts the Electric Arc cantrip as an 8th-rank primal spell; the DC is 10 + your melee attack modifier with this sword.',
-            noteIt: '2 azioni: la spada lancia il trucchetto Arco Elettrico come incantesimo primevo di rango 8; la CD è 10 + il tuo modificatore di attacco in mischia con questa spada.',
+            noteIt: '2 azioni: la spada lancia il trucchetto Arco Elettrico come incantesimo primevo di grado 8; la CD è 10 + il tuo modificatore di attacco in mischia con questa spada.',
         }),
         weapon({
             id: 'UFAIquTmQcgqSl7s',
@@ -145,7 +145,7 @@ export const WEAPONS: ItemSpellCategory = {
                 { spellId: CALM, rank: 2, focusRank: true, cause: 'redemption', frequency: 'daily' },
             ],
             note: 'Protection (2 actions, once per hour) only on yourself. Calm is for a champion with the redemption cause (1 action, once per day, after you hit with the hammer): it must target the creature you hit, which takes a status penalty to the save equal to the hammer’s number of weapon damage dice.',
-            noteIt: 'Protezione (2 azioni, una volta all’ora) solo su di te. Calmare è per un campione della causa della redenzione (1 azione, una volta al giorno, dopo che hai colpito con il martello): deve bersagliare la creatura colpita, che subisce al tiro salvezza una penalità di stato pari al numero di dadi di danno dell’arma.',
+            noteIt: 'Protezione (2 azioni, una volta all’ora) solo su di te. Calmare è per un campione della causa della redenzione (1 azione, una volta al giorno, dopo che hai colpito con il martello): deve bersagliare la creatura colpita, che subisce al tiro salvezza una penalità di status pari al numero di dadi di danno dell’arma.',
         }),
         weapon({
             id: 'tWoW1BeFrWm35hmV',
@@ -175,7 +175,7 @@ export const WEAPONS: ItemSpellCategory = {
             name: 'Crimson Bluff',
             casts: [{ spellId: BLUR, rank: 2, frequency: 'daily' }],
             note: 'Shimmer Step (2 actions, once per day): you cast Blur and then Step or Stride. While blurred, Swap Places (reaction, once per day) lowers an enemy’s melee hit by one degree and shortens Blur by 2 rounds.',
-            noteIt: 'Passo Scintillante (2 azioni, una volta al giorno): lanci Offuscamento e poi fai un Passo o ti Muovi. Mentre sei offuscato, Scambio di Posto (reazione, una volta al giorno) peggiora di un grado un colpo in mischia nemico e accorcia Offuscamento di 2 round.',
+            noteIt: 'Passo Scintillante (2 azioni, una volta al giorno): lanci Sfocatura e poi fai un Passo o Avanzi. Mentre sei offuscato, Scambio di Posto (reazione, una volta al giorno) peggiora di un grado un colpo in mischia nemico e accorcia Sfocatura di 2 round.',
         }),
         weapon({
             id: 'TO8UvbBy1NfVbrdB',
@@ -186,7 +186,7 @@ export const WEAPONS: ItemSpellCategory = {
             ],
             printedStats: { dc: 25 },
             note: 'Quench (2 actions, once per hour): counteract modifier +15. Paralyze (3 actions, once per day): make a Strike; on a hit the trident casts it on the target, and on a critical hit the target is Stunned 1 even if they critically succeed at the save.',
-            noteIt: 'Temprare (2 azioni, una volta all’ora): modificatore di controbilanciamento +15. Paralizzare (3 azioni, una volta al giorno): compi un Colpo; se va a segno il tridente lo lancia sul bersaglio, e con un colpo critico il bersaglio è Stordito 1 anche con un successo critico al tiro salvezza.',
+            noteIt: 'Temprare (2 azioni, una volta all’ora): modificatore di contrasto +15. Paralizzare (3 azioni, una volta al giorno): compi un Colpo; se va a segno il tridente lo lancia sul bersaglio, e con un colpo critico il bersaglio è Stordito 1 anche con un successo critico al tiro salvezza.',
         }),
         weapon({
             id: 'ergvi4pLRMndtiQj',
@@ -262,7 +262,7 @@ export const WEAPONS: ItemSpellCategory = {
             ],
             printedStats: { dc: 30 },
             note: 'Burst of Duality (3 actions, once per day): Harm with 3 dark charges, Heal with 3 light charges, both in their 3-action version; the sword then has 0 charges.',
-            noteIt: 'Esplosione di Dualità (3 azioni, una volta al giorno): Danno con 3 cariche oscure, Guarigione con 3 cariche di luce, entrambi nella versione a 3 azioni; poi la spada ha 0 cariche.',
+            noteIt: 'Esplosione di Dualità (3 azioni, una volta al giorno): Ferire con 3 cariche oscure, Guarire con 3 cariche di luce, entrambi nella versione a 3 azioni; poi la spada ha 0 cariche.',
         }),
         weapon({
             id: '1gi4mdZYNgPrzWHc',
@@ -305,14 +305,14 @@ export const WEAPONS: ItemSpellCategory = {
             casts: [{ spellId: PHANTOM_PRISON, rank: 5, frequency: 'daily' }],
             printedStats: { dc: 22 },
             note: '2 actions, once per day, after you hit with the foil: on that target. DC 24 instead if a shattered plan damaged them in the last round.',
-            noteIt: '2 azioni, una volta al giorno, dopo che hai colpito con lo stocco: su quel bersaglio. La CD è invece 24 se un piano infranto gli ha inflitto danni nell’ultimo round.',
+            noteIt: '2 azioni, una volta al giorno, dopo che hai colpito con la spada da lato: su quel bersaglio. La CD è invece 24 se un piano infranto gli ha inflitto danni nell’ultimo round.',
         }),
         weapon({
             id: 'VOYQpn4yISYo5Ttq',
             name: 'Scarlet Queen',
             casts: [{ spellId: DISPEL_MAGIC, rank: 5, frequency: 'daily' }],
             note: '2 actions, once per day, in firearm form: against an unattended magical object, counteract +21.',
-            noteIt: '2 azioni, una volta al giorno, in forma di arma da fuoco: contro un oggetto magico incustodito, controbilanciamento +21.',
+            noteIt: '2 azioni, una volta al giorno, in forma di arma da fuoco: contro un oggetto magico incustodito, contrasto +21.',
         }),
         searingBlade('G3a60Ug3YNCMyMVR', 'Searing Blade', 7),
         searingBlade('pvxRcuBexbFawjCg', 'Searing Blade (Greater)', 9),
@@ -325,7 +325,7 @@ export const WEAPONS: ItemSpellCategory = {
                 { spellId: COUNTER_PERFORMANCE, rank: 1, frequency: 'hour' },
             ],
             note: 'The sword casts them as compositions: the two anthems (1 action, once per minute each) and Counter Performance (reaction, once per hour, against an auditory effect within 60 feet).',
-            noteIt: 'Li lancia la spada come composizioni: i due inni (1 azione, una volta al minuto ciascuno) e Controesibizione (reazione, una volta all’ora, contro un effetto uditivo entro 18 m).',
+            noteIt: 'Li lancia la spada come composizioni: i due inni (1 azione, una volta al minuto ciascuno) e Contro Esibizione (reazione, una volta all’ora, contro un effetto uditivo entro 18 m).',
         }),
         weapon({
             id: 'qgpufYE8gHRWUPiQ',
@@ -360,7 +360,7 @@ export const WEAPONS: ItemSpellCategory = {
             name: 'Spellender',
             casts: [{ spellId: DISPEL_MAGIC, rank: 4, frequency: 'daily' }],
             note: 'Reaction, once per day, when you critically hit: against the most powerful spell effect on that creature, counteract +15.',
-            noteIt: 'Reazione, una volta al giorno, quando metti a segno un colpo critico: contro l’effetto di incantesimo più potente su quella creatura, controbilanciamento +15.',
+            noteIt: 'Reazione, una volta al giorno, quando metti a segno un colpo critico: contro l’effetto di incantesimo più potente su quella creatura, contrasto +15.',
         }),
         stormFlash('Za5Mnae009cDCwuN', 'Storm Flash', 6, 33),
         stormFlash('i9mxfSIBTTOwsSlx', 'Storm Flash (Greater)', 8, 38),
@@ -378,7 +378,7 @@ export const WEAPONS: ItemSpellCategory = {
             casts: [{ spellId: HOLY_LIGHT, rank: 3, frequency: 'daily' }],
             printedStats: { fromStrike: 'attack' },
             note: 'Reaction, once per day, on a critical success of a Strike against a fiend or undead: roll a weapon attack with the chain, at the same multiple attack penalty, in place of the spell attack.',
-            noteIt: 'Reazione, una volta al giorno, con un successo critico di un Colpo contro un immondo o un non morto: al posto del tiro per colpire dell’incantesimo tiri un attacco con la catena, con la stessa penalità per attacchi multipli.',
+            noteIt: 'Reazione, una volta al giorno, con un successo critico di un Colpo contro un nefando o un non morto: al posto del tiro per colpire dell’incantesimo tiri un attacco con la catena, con la stessa penalità per attacchi multipli.',
         }),
         weapon({
             id: 'DXidUrzzkwWIMNMD',
@@ -386,7 +386,7 @@ export const WEAPONS: ItemSpellCategory = {
             casts: [{ spellId: SUGGESTION, rank: 4, frequency: 'unlimited' }],
             printedStats: { dc: 25 },
             note: '1 action: until the end of your turn, each animal you Strike saves; on a failure the whip casts it on the animal with a duration of 1 round (normal duration if you expend a spell of rank 4 or higher).',
-            noteIt: '1 azione: fino alla fine del tuo turno ogni animale che colpisci tira il salvezza; se fallisce la frusta lancia l’incantesimo su di lui con durata 1 round (durata normale se spendi un tuo incantesimo di rango 4 o superiore).',
+            noteIt: '1 azione: fino alla fine del tuo turno ogni animale che colpisci tira il salvezza; se fallisce la frusta lancia l’incantesimo su di lui con durata 1 round (durata normale se spendi un tuo incantesimo di grado 4 o superiore).',
         }),
         weapon({
             id: 'xBp6xT689GGCYr35',
@@ -408,7 +408,7 @@ export const WEAPONS: ItemSpellCategory = {
             name: "Lady's Knife",
             casts: [{ spellId: STATUS, rank: 2, frequency: 'daily' }],
             note: '2 actions, once per day: offer the dagger as a favor to an ally; for 1 day you each benefit from Status on each other.',
-            noteIt: '2 azioni, una volta al giorno: offri il pugnale in pegno a un alleato; per 1 giorno beneficiate entrambi di Stato l’uno sull’altro.',
+            noteIt: '2 azioni, una volta al giorno: offri il pugnale in pegno a un alleato; per 1 giorno beneficiate entrambi di Status l’uno sull’altro.',
         }),
         weapon({
             id: 'lkENLG26X4ah6Eun',
@@ -416,7 +416,7 @@ export const WEAPONS: ItemSpellCategory = {
             // Not a cast: the counteract rank is half the item's level (17), rounded up (Player Core p. 431)
             casts: [{ spellId: DISPEL_MAGIC, rank: 9, frequency: 'daily' }],
             note: 'Dispelling Blast (2 actions, once per day): a 30-foot cone; one counteract check at +25 (counteract rank 9) against each spell or magical effect in the area, plus one item or effect on each creature there.',
-            noteIt: 'Raffica Dissolvente (2 azioni, una volta al giorno): cono di 9 m; una sola prova di controbilanciamento a +25 (rango di controbilanciamento 9) contro ogni incantesimo o effetto magico nell’area, più un oggetto o effetto su ogni creatura presente.',
+            noteIt: 'Raffica Dissolvente (2 azioni, una volta al giorno): cono di 9 m; una sola prova di contrasto a +25 (grado di contrasto 9) contro ogni incantesimo o effetto magico nell’area, più un oggetto o effetto su ogni creatura presente.',
         }),
         weapon({
             id: 'WCWdJmR5tYO7Aulb',

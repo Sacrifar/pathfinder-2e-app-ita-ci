@@ -78,7 +78,7 @@ describe('Dual Class: abilita\' iniziali delle due classi', () => {
         expect(getFeaturePlanChoices(c, labels).some(p => p.id === 'second-class-skill')).toBe(false);
     });
 
-    it('la Lore fissa della seconda classe (Guerriero + Comandante: Conoscenze della Guerra), col grado che ha per quella classe', () => {
+    it('la Lore fissa della seconda classe (Guerriero + Comandante: Sapienze della Guerra), col grado che ha per quella classe', () => {
         const lore = (c: Character) => c.skills.find(s => s.name === 'Warfare Lore')?.proficiency;
         const c = dual('Fighter', 'Commander', 7);
         expect(lore(c)).toBe(lore(dual('Commander', 'Fighter', 7)));

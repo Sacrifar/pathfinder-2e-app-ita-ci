@@ -31,7 +31,7 @@ describe('nomi di riga approvati (proposte-nomi-fix 2a)', () => {
         ['self:effect:touch-of-the-moon:3', 'Tocco della Luna 3'],
         ['self:effect:bestial-mutagen-greater', 'Mutageno Bestiale (Superiore)'],
         ['self:flanking', 'Stai fiancheggiando'],
-        ['same-action', 'Azione ripetuta (Il Demone)'],
+        ['same-action', 'Azione ripetuta (Il Nefando)'],
         ['target:forebear', 'Il bersaglio è della tua stirpe (Implorare gli Antenati)'],
         ['vernais-ire', 'Ira di Vernai'],
         ['scapular-resist-all', 'Resistenza a tutti i danni'],
@@ -51,7 +51,7 @@ describe('nomi di riga approvati (proposte-nomi-fix 2a)', () => {
         ['self:effect:esoteric-warden', 'Guardiano Esoterico attivo'],
         ['self:effect:jesters-gambol', 'Posizione Capriola del Giullare'],
         ['self:effect:raise-a-tome', 'Libro sollevato (Alzare un Tomo; tomo Durezza 3, PF 12, SR 6)'],
-        ['self:effect:wind-seeker-form', 'Cercavento, forma aerea con modificatore di Acrobazia'],
+        ['self:effect:wind-seeker-form', 'Cercavento, Forma Volante con modificatore di Acrobazia'],
     ])('testo scritto a mano %s → «%s»', (atom, name) => {
         expect(situationalRowName(atom, 'it', tIt)).toBe(name);
     });
@@ -70,7 +70,7 @@ describe('selettori, tipi e conoscenze (2b)', () => {
         ['alchemical-bomb-base-type-damage', 'Danni: Bomba Alchemica'],
         ['aldori-dueling-sword-base-damage', 'Danni: Spada da Duello Aldori'],
         ['destructive-vengeance-inline-damage', 'Danni: Vendetta Distruttiva'],
-        ['ignition-inline-damage', 'Danni: Accensione'],
+        ['ignition-inline-damage', 'Danni: Combustione'],
         ['kobold-breath-inline-damage', 'Danni: Soffio del Kobold'],
         ['tiger-claw-damage', 'Danni: Artiglio della Tigre'],
         ['spectral-dagger-damage', 'Danni: Pugnale Spettrale'],
@@ -93,9 +93,9 @@ describe('selettori, tipi e conoscenze (2b)', () => {
     });
 
     it.each([
-        ['Esoteric Lore', 'Conoscenza Esoterica'],
-        ['Fortune Telling Lore', 'Conoscenza (Predizione del Futuro)'],
-        ['Harrow Lore', 'Conoscenza (Harrow)'],
+        ['Esoteric Lore', 'Sapienza Esoterica'],
+        ['Fortune Telling Lore', 'Sapienza (Predizione del Futuro)'],
+        ['Harrow Lore', 'Sapienza (Harrow)'],
     ])('%s → «%s»', (lore, name) => {
         expect(getLoreNameIt(lore)).toBe(name);
     });
@@ -117,7 +117,7 @@ describe('voci di tendina (nomi approvati il 2026-11-30)', () => {
 describe('righe e spunte di schede vere', () => {
     // «You then can make a melee Strike against the target... adding the deadly d8»: one Strike, never every melee Strike
     it('Death from Above: il tratto è di quel solo Colpo', () => {
-        expect(tIt('situational.kind.damage-alteration-strike-traits-death-from-above')).toBe('Il Colpo in mischia dopo il balzo ottiene il tratto Letale d8');
+        expect(tIt('situational.kind.damage-alteration-strike-traits-death-from-above')).toBe('Il Colpo in mischia dopo il balzo ottiene il tratto Micidiale d8');
     });
 
     const sheet = (extra: Partial<Character>) => recalculateCharacter({

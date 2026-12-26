@@ -143,6 +143,39 @@ describe('«Svuota iniziativa»: la Furia finisce', () => {
         expect(sheet.rageTempHpLock).toBeUndefined();
     });
 
+    it('dal vivo due schede dello stesso browser contano una volta sola il primo turno dopo Svuota', async () => {
+        const ascolti: typeof push[] = [];
+        vi.mocked(gmSession.watchSession).mockImplementation((_code, next) => {
+            ascolti.push(next as typeof push);
+            return () => {};
+        });
+        // Due ascolti indipendenti, con la copia aggiornata del PG e i segni del browser in comune.
+        function DueSchede() {
+            const [pg, salva] = useState<Character>(() => ({
+                ...waiting(), conditions: [{ id: 'frightened', value: 3 }],
+                buffs: [{ id: 'difesa', name: 'Difesa', type: 'status', selector: 'ac', bonus: 1, duration: 100, initialDuration: 100, ownTurnEnded: true }],
+            }));
+            sheet = pg;
+            const aggiorna = (next: Character) => salva(recalculateCharacter(next));
+            useTurnEffects(pg, aggiorna);
+            useTurnEffects(pg, aggiorna);
+            return null;
+        }
+        vi.useFakeTimers();
+        try {
+            await act(async () => { root.render(<DueSchede />); });
+            expect(ascolti).toHaveLength(2);
+            act(() => ascolti.forEach(invia => invia({ currentTurn: 'altro', round: 1 })));
+            const initiativeClearedAt = Date.now();
+            for (const invia of ascolti) {
+                act(() => invia({ currentTurn: 'me', round: 1, initiativeClearedAt }));
+                act(() => invia({ currentTurn: 'altro', round: 2, initiativeClearedAt }));
+                expect(sheet.buffs.find(b => b.id === 'difesa')?.duration).toBe(99);
+                expect(sheet.conditions.find(c => c.id === 'frightened')?.value).toBe(2);
+            }
+        } finally { vi.useRealTimers(); }
+    });
+
     it('la prima istantanea non chiude niente, anche se l\'iniziativa era già stata svuotata', async () => {
         await open();
         await snapshot('', 1, 1000);

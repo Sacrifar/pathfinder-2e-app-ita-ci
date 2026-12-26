@@ -13,6 +13,7 @@ import { hasArcaneThesis, getStaffPreparationCapacity, canSelectDailySpellshape 
 import { isWizardClass } from './wizardBond';
 import { getActiveFeats } from './featSlotUsage';
 import { featIdMatches } from './featIdMatch';
+import { getMaxSlotRank } from './spellRanks';
 
 type SlotMap = Record<number, { max: number; used: number }>;
 
@@ -65,10 +66,6 @@ export function setSpellBlending(character: Character, state: SpellBlendingState
 export const hasStaffNexus = (c: Character) => isWizardClass(c) && hasArcaneThesis(c, 'staff-nexus');
 const DAY_MS = 24 * 3600 * 1000;
 
-export function getHighestCastableRank(character: Character): number {
-    return Object.entries(character.spellcasting?.spellSlots || {}).reduce((m, [r, s]) => (Number(r) >= 1 && s.max > 0 ? Math.max(m, Number(r)) : m), 0);
-}
-
 /** Cariche attuali; dopo 24 ore dalla preparazione svaniscono. */
 export function getStaffCharges(character: Character, now: number = Date.now()): number {
     const s = character.wizardStaffNexus;
@@ -80,7 +77,7 @@ export function getStaffCharges(character: Character, now: number = Date.now()):
 /** Preparazione giornaliera: spendi 1/2/3 incantesimi (secondo il livello), le cariche sono la somma dei loro ranghi. */
 export function prepareStaff(character: Character, spentRanks: number[], now: number = Date.now()): Character {
     if (!hasStaffNexus(character)) return character;
-    const top = getHighestCastableRank(character);
+    const top = getMaxSlotRank(character);
     const ranks = spentRanks.filter(r => Number.isInteger(r) && r >= 1 && r <= top).slice(0, getStaffPreparationCapacity(character));
     const charges = ranks.reduce((a, b) => a + b, 0);
     return { ...character, wizardStaffNexus: { charges, maxCharges: charges, lastPreparation: new Date(now).toISOString() } };

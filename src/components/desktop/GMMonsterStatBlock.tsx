@@ -1,3 +1,4 @@
+import { formatMessage as fill } from '../../utils/formatMessage';
 import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
 import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
 import { useCreatureTexts } from '../../hooks/useCreatureTexts';
@@ -30,7 +31,7 @@ import {
 import { stripTrailingAbilityName } from '../../utils/trailingAbilityName';
 import { flattenParentheses, monsterAcNoteIt, monsterHpNoteIt, monsterSpellNoteIt } from '../../utils/monsterRowsIt';
 import { inlineTotalText, isRollFinal, PENDING_RESULT_MARK } from '../../utils/inlineRollResult';
-import { attackDamageRolls, describeSpellcasting, monsterTraitLabels, tidyStatNote, withoutEnglishAlignmentTraits } from '../../utils/monsterDisplay';
+import { attackDamage, describeSpellcasting, monsterTraitLabels, tidyStatNote, withoutEnglishAlignmentTraits } from '../../utils/monsterDisplay';
 import { legacySpellNameIt } from '../../utils/monsterSpellNames';
 import { creatureUsesSpellAttack, findCreatureSpell, remasterSpellNamesInEnglishText, remasterSpellcastingForDisplay } from '../../utils/creatureSpellLookup';
 import {
@@ -200,7 +201,7 @@ export interface GlossaryChipsProps {
     items: GlossaryChipItem[];
     /** Solo per gli effetti del Colpo: pulsante «Tira Atletica», CD del bersaglio ed esito. */
     maneuver?: ManeuverControls;
-    /** CD di Fuga dalla presa (10 + Atletica del mostro); `null` se lo statblock non indica Atletica. */
+    /** CD per Sfuggire alla presa (10 + Atletica del mostro); `null` se lo statblock non indica Atletica. */
     escapeDc: number | null;
     /** Accanto ai chip sulla stessa riga (es. il costo dell'azione). */
     trailing?: ReactNode;
@@ -225,8 +226,6 @@ export function GlossaryChips({ items, maneuver, escapeDc, trailing, statedCostK
     const targetDc = (openItem && targetDcs[openItem.entry.slug]) || '';
     // Il testo italiano manca: si ripiega sull'inglese invece di mostrare la chiave
     const text = (key: string) => { const value = t(key); return value === key ? (en as Record<string, string>)[key] ?? '' : value; };
-    const fill = (template: string, values: Record<string, string>) =>
-        Object.entries(values).reduce((result, [key, value]) => result.replace(`{${key}}`, value), template);
     const strike = openItem?.entry.strike;
 
     // Esito a parole: il tiro è definitivo solo a dadi 3D fermi; senza CD si mostra solo il totale
@@ -333,8 +332,6 @@ export function MonsterAdjustmentBar({ monster, onSave, initialKind, shownMonste
     const { t, language } = useLanguage();
     const [kind, setKind] = useState<MonsterAdjustment | null>(initialKind ?? null);
     const result = kind ? applyAdjustment(monster, kind) : null;
-    const fill = (template: string, values: Record<string, string>) =>
-        Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
     const kinds: MonsterAdjustment[] = ['elite', 'weak'];
     // CD/attacco degli incantesimi: la voce di lancio si distingue per tradizione e tipo, tradotti come nello statblock
     const changeLabel = (change: AdjustmentChange) => change.castingKind
@@ -559,9 +556,6 @@ export function GMMonsterStatBlock({ monster, onRollInit, isInInitiative, curren
         // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the pending roll lands; the helpers are re-created every render
     }, [pendingUse, pendingFinal, pendingTotal]);
 
-    // Every occurrence of a placeholder is replaced (a template may repeat one)
-    const fill = (template: string, values: Record<string, string | number>) =>
-        Object.entries(values).reduce((text, [key, value]) => text.split(`{${key}}`).join(String(value)), template);
 
     // Flat check: plain d20 against a DC; the outcome is computed from the live total, so a correction by the 3D dice updates it
     const rollFlatCheck = (dc: number) => {
@@ -851,7 +845,7 @@ export function GMMonsterStatBlock({ monster, onRollInit, isInInitiative, curren
         )}
     </>);
 
-    // CD di Fuga dalle prese del mostro = la sua CD di Atletica
+    // CD per Sfuggire alle prese del mostro = la sua CD di Atletica
     // La CD cala con le condizioni come ogni prova di Atletica (spaventato 2: +9 diventa +7, CD 17); interruttore spento = CD stampata
     const printedAthletics = athleticsBonusFromSkills(monster.skills);
     const athletics = printedAthletics === null ? null : adjust({ bonus: printedAthletics, kind: 'skill', ability: monsterSkillAbility('athletics') });
@@ -881,9 +875,7 @@ export function GMMonsterStatBlock({ monster, onRollInit, isInInitiative, curren
                         const shownDamage = shown(text => monsterDamageTextIt(text, monster.actions), attack.damage);
                         const strikeEffects = parseAttackEffects(attack.damage);
                         // The first hit never adds persistent or splash damage: those have their own roll
-                        const damageRolls = attackDamageRolls(attack.damage);
-                        // Type of the first hit (the stat block writes it in English): appended to the label of the damage roll in parentheses, so the roll window and the chat show it as an icon
-                        const typeSlug = attack.damage.toLowerCase().match(/\b(bludgeoning|piercing|slashing|fire|cold|electricity|acid|sonic|force|vitality|void|spirit|mental|poison|bleed)\b/)?.[1];
+                        const { rolls: damageRolls, typeSlug } = attackDamage(attack.damage);
                         const typeSuffix = (lang: string) => (typeSlug ? ` (${localizeSpellDamage(typeSlug, lang)})` : '');
                         const typeParts: RollLabelPart[] = typeSlug ? [{ s: ' (' }, { en: typeSlug, it: localizeSpellDamage(typeSlug, 'it') }, { s: ')' }] : [];
                         // Enfeebled lowers Strength-based damage rolls (melee and thrown Strikes, not a bow): the penalty is a flat term of the first hit, doubled by a critical hit
@@ -1130,7 +1122,7 @@ export function GMMonsterStatBlock({ monster, onRollInit, isInInitiative, curren
                                     return <Fragment key={spellIndex}>
                                         {spellIndex > 0 && ', '}
                                         {known
-                                            ? <button type="button" className="gm-spell-link" title={t('gm.spellcasting.openDetail').replace('{name}', spellName)}
+                                            ? <button type="button" className="gm-spell-link" title={fill(t('gm.spellcasting.openDetail'), { name: spellName })}
                                                 onClick={() => setOpenSpell({ spell: known, rank: group.rank })}>{spellName}</button>
                                             : spellName}
                                         {spell.suffix && <span className="gm-spell-suffix">{spell.suffix}</span>}

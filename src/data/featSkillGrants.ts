@@ -163,7 +163,7 @@ const FEAT_GRANTS: Record<string, FeatSkillGrant> = {
         rank: 'trained',
         pick: { kind: 'lore', options: ['Spirit Lore', 'Haunt Lore'], untrainedFirst: true, ifAllTrained: FREE_LORE },
     }] },
-    'gladiator dedication': { steps: [loreOrFree('Gladiatorial Lore', false)] }, // Dm0YMEvSY0qg0jA0
+    'gladiator dedication': { steps: [loreOrFree('Gladiatorial Lore', true)] }, // Dm0YMEvSY0qg0jA0
     'golden league xun dedication': { steps: [{ // jTOxxy19o2VRJTbH: «or in two other skills … in which you're trained, if you were already an expert in the listed skills»
         rank: 'expert',
         pick: { kind: 'skill', options: ['Athletics', 'Deception', 'Intimidation', 'Stealth'], count: 2,

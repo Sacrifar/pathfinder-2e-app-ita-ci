@@ -39,7 +39,7 @@ export const QA_SPECS_FL: QaSpec[] = [
         ],
         patch: c => ({ feats: c.feats.map(f => (f.grantedBy === 'basic-witchcraft' ? { ...f, choiceMap: { lesson: 'lesson-of-life' }, choices: ['lesson-of-life'] } : f)) }),
         check: c => expect([c.spellcasting?.focusPool?.max, c.spellcasting?.focusSpells?.length]).toEqual([1, 1]),
-        note: 'Guerriero con Witch Dedication (Paradosso degli Opposti, divino) e Stregoneria di Base → Lezione di Base (Lezione della Vita): un maleficio fra gli incantesimi di focalizzazione, Riserva 1/1, Intelligenza; l\'incantesimo del famiglio (di 1° rango) fra quelli dell\'archetipo',
+        note: 'Guerriero con Witch Dedication (Paradosso degli Opposti, divino) e Stregoneria di Base → Lezione di Base (Lezione della Vita): un maleficio fra gli incantesimi di focalizzazione, Riserva 1/1, Intelligenza; l\'incantesimo del famiglio (di 1° grado) fra quelli dell\'archetipo',
     },
     {
         file: 'FL8-monaco-perfezione-L5', no: 719, name: 'QA Monaco Perfezione L5', cls: 'Monk', level: 5, classKey: 'dex', boosts: ['dex', 'wis', 'con', 'str'],

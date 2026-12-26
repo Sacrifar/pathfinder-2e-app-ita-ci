@@ -99,7 +99,7 @@ describe('Elfo Antico (Ancient Elf): Dedizione multiclasse al livello 1', () => 
         expect(settled.archetypeDedications && Object.keys(settled.archetypeDedications).length).toBeGreaterThan(0);
     });
 
-    it('Versatile Human resta sul talento generale (nessuna Dedizione)', () => {
+    it('Versatile Human resta sul talento generico (nessuna Dedizione)', () => {
         const ch = human();
         const options = getHeritageFeatOptions(getHeritageFeatChoices(ch.heritageId!)[0], ch);
         expect(options.length).toBeGreaterThan(0);
@@ -111,8 +111,9 @@ describe('Elfo Antico (Ancient Elf): Dedizione multiclasse al livello 1', () => 
 describe('re-picking the heritage feat', () => {
     it('does not count the pick being replaced as already owned', () => {
         const lore = byName('Additional Lore');
-        const feats = [{ featId: lore.rawId || lore.id }];
-        expect(getOwnedFeatIds(feats).has(lore.id)).toBe(true);
-        expect(getOwnedFeatIds(feats, lore.rawId || lore.id).has(lore.id)).toBe(false);
+        const c = createEmptyCharacter();
+        c.feats = [{ featId: lore.rawId || lore.id, level: 1, source: 'heritage' }];
+        expect(getOwnedFeatIds(c).has(lore.id)).toBe(true);
+        expect(getOwnedFeatIds(c, lore.rawId || lore.id).has(lore.id)).toBe(false);
     });
 });

@@ -54,7 +54,7 @@ function localizeCheckItem(item: string): string | null {
     const lore = /^(.+) Lore$/.exec(name);
     const loreIt = lore ? loreSubtypeTranslations[lore[1]] : undefined;
     const nameIt = name === 'Perception' ? 'Percezione'
-        : lore ? loreIt && `Conoscenza (${loreIt})`
+        : lore ? loreIt && `Sapienza (${loreIt})`
         : skills.find(s => s.id !== 'lore' && s.name === name)?.nameIt;
     if (!nameIt) return null;
     if (!qualifier) return nameIt;

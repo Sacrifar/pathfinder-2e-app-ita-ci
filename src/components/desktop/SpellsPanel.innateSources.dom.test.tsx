@@ -68,6 +68,19 @@ const row = (...parts: string[]) => {
 describe('due fonti dello stesso incantesimo', () => {
     const both = () => withFeats(17, { featId: 'stone-form', level: 17 }, { featId: 'storm-form', level: 17 });
 
+    it('un innato personalizzato speso dalla riga resta speso sotto la soglia e al ritorno', async () => {
+        const c = withFeats(17, { featId: 'stone-form', level: 17 });
+        const spellId = c.spellcasting!.innateSpells![0].spellId;
+        await mount(recalculateCharacter({ ...c, customBuffs: [{ id: 'test', name: 'Fonte extra', effects: [
+            { kind: 'innate-spell', spellId, tradition: 'primal', uses: 2, minLevel: 12 },
+        ] }] }));
+        await act(async () => { castButton(row('Fonte extra')).click(); });
+        expect(usesOf(row('Fonte extra'))).toBe('1/2');
+        const down = recalculateCharacter({ ...latest, level: 1 });
+        const up = recalculateCharacter({ ...down, level: 17 });
+        expect(up.spellcasting!.innateSpells!.map(s => [s.source, s.uses])).toEqual([['Stone Form', 1], ['Fonte extra', 1]]);
+    });
+
     it('Stone Form + Storm Form: due righe di Forma Elementale, ognuna con la sua fonte e il suo uso', async () => {
         await mount(both());
         expect(usesOf(row('Elemental Form (7)', 'Stone Form'))).toBe('1/1');
@@ -146,8 +159,8 @@ describe('Celestial Rebirth: Raise Dead costa 1 Punto Mitico', () => {
 
     it('la riga dice il costo, il lancio spende un punto del contatore, a zero non si lancia', async () => {
         await mount({ ...withFeats(20, { featId: 'celestial-rebirth', level: 20 }), heroPoints: 1 }, 'it');
-        expect(nameOf(row('Resuscitare Morti'))).toContain('costa 1 Punto Mitico');
-        const button = () => castButton(row('Resuscitare Morti'));
+        expect(nameOf(row('Rianimare Morti'))).toContain('costa 1 Punto Mitico');
+        const button = () => castButton(row('Rianimare Morti'));
         await act(async () => { button().click(); });
         expect(latest.heroPoints).toBe(0);
         expect(button().disabled).toBe(true);

@@ -260,7 +260,7 @@
       "max": 1,
       "current": 1,
       "frequency": "daily",
-      "description": "Lancia 1 incantesimo al giorno anche senza slot di quel rango (non del rango più alto). / Cast one spell per day even with no slots left of that rank (not your highest rank)."
+      "description": "Lancia 1 incantesimo al giorno anche senza slot di quel grado (non del grado più alto). / Cast one spell per day even with no slots left of that rank (not your highest rank)."
     }
   ],
   "pets": [],
@@ -334,8 +334,8 @@
       "sxQZ6yqTn0czJxVd"
     ],
     "focusPool": {
-      "current": 2,
-      "max": 2
+      "max": 2,
+      "current": 2
     },
     "focusSpells": [
       "WILXkjU5Yq3yw10r",

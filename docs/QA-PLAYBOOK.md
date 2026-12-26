@@ -39,7 +39,7 @@ Playbook per le sessioni che fanno QA dell'app guidando un browser reale. Gli sc
    ```
    5181 è della sessione con login: le altre sessioni usano la porta del brief (tabella «Porte fisse»). Non usare 5173. Il primo caricamento richiede 10-150 s (JSON enormi): `ready()` e `sheet()` aspettano da soli. Dopo modifiche ai JSON in `src/data/pf2e` o `src/data/custom-items` il server va riavviato. Se Vite muore da solo a metà (stacktrace nativo) e arriva `ERR_CONNECTION_REFUSED`, riavvialo.
    **Dopo ogni merge o cambio di branch nel worktree** (dati e codice cambiano sotto Vite): `npm run generate:pf2e-data` e poi **riavvia Vite**. Senza, la prova gira su codice o dati del branch di prima e dà falsi KO (giro H: l'effetto «Ingrandire» mancava in +Bonus → Effetti perché il blob `src/data/generated/pf2e-data.generated.js` era del branch precedente; il pulsante «Danno da schizzo» mancava perché Vite continuava a servire il file di prima: `fetch('/src/utils/weaponOptionalModifiers.ts')` non conteneva `mergeSplashRolls` mentre il file su disco sì). Lo stesso vale per i test di Vitest che leggono il blob (es. `getEffectByName('Enlarge')` restituisce `undefined`). Controllo rapido prima di dare un KO: la funzione o il dato nuovo c'è nel file servito?
-   **Le icone dei tipi di danno non hanno testo.** `DamageLabel` / `DamageFormula` (finestra dadi, registro del GM, cronologia) mostrano il tipo con un'icona: con `innerText` la riga si legge «Spada Lunga ()» e sembra una parentesi vuota (falso KO del QA del giro H, riga 4). Il controllo si fa sull'`aria-label` o sul `title` dell'icona (`page.locator('[aria-label], [title]')`), non sul testo.
+   **Le icone dei tipi di danno non hanno testo.** `DamageLabel` / `DamageFormula` (finestra dadi, registro del GM, cronologia) mostrano il tipo con un'icona: con `innerText` la riga si legge «Spada d'Arme ()» e sembra una parentesi vuota (falso KO del QA del giro H, riga 4). Il controllo si fa sull'`aria-label` o sul `title` dell'icona (`page.locator('[aria-label], [title]')`), non sul testo.
 6. **Lancio di uno script** (esempio):
    ```bash
    cd "<scratchpad>/qa"
@@ -112,7 +112,7 @@ Tutte le funzioni sono state provate su http://localhost:5181 a 1440 (desktop) c
 - **Menu scheda** (`getByText(/^Menu$/)`): "Custom: incrementi / slot" (modal con tab Incrementi caratteristica, Slot talento, Incrementi abilità; select con aria-label tipo "Forza 2"), "Custom Pack", "Esporta come JSON", "Importa da JSON" (apre un filechooser: `page.waitForEvent('filechooser')` + click, poi `fc.setFiles`).
 - **Picker talenti/ascendenze**: campo `Cerca...`, lista `.browser-item`, "Seleziona", "Svuota" (rimuove lo slot). Picker retaggi: nessuna ricerca. Niente filtro per tratti: i talenti custom compaiono in base ai tratti (tratto = nome classe → talento di classe; "General" → generale).
 - **Armi**: "+ Aggiungi arma" (picker con ricerca; selezionando si apre il dettaglio con **Compra / Regala**: "Regala" aggiunge gratis). Sulla card: icone con title "Opzioni arma" (rune, Materiale + Grado del materiale, personalizzazioni), "Riponi", "Rimuovi".
-- **Difesa**: "Equipaggia armatura" / "Equipaggia scudo" (browser equipaggiamento con tab Armatura/Scudo/Equipaggiamento, Regala; l'armatura si equipaggia da sola), "Alzare uno Scudo", PF scudo.
+- **Difesa**: "Equipaggia armatura" / "Equipaggia scudo" (browser equipaggiamento con tab Armatura/Scudo/Equipaggiamento, Regala; l'armatura si equipaggia da sola), "Alzare lo Scudo", PF scudo.
 - **Equipaggiamento**: "+ Aggiungi equip." → browser → "+ Crea oggetto personalizzato" (form senza aria-label: usa `locator('input[type=text]').first()` ecc.; contiene la sezione **Pergamena personalizzata** con ricerca incantesimo a dropdown custom: digita e clicca la voce "Nome (rango)"). Sezioni Indossato/Pronto/Riposto; il primo checkbox del form è "L'oggetto è un contenitore", NON "Investibile".
 - **+Bonus**: tab Preimpostazioni / Bonus personalizzato / Libreria (n) / Effetti. "Salva come modello" mette il buff in Libreria; "Applica" lo attiva. Le card effetto attive (`.active-effect-card`) hanno una X (`aria-label="Rimuovi effetto"`).
 - **Effetti situazionali**: pannello `.situational-header` (aria-expanded), checkbox dentro `.situational-group`.
@@ -143,7 +143,7 @@ Invece di ricreare ogni volta un PG dall'interfaccia, si semina un export JSON i
 
 | File | Personaggio |
 |---|---|
-| `utente-taren-voss-kineticist-L5.json` | Dato dall'utente per i test. Kineticist (aria, cancello singolo) Silfide L5 con piano fino al 20: Archetipo Gratuito (Erborista, poi Ladro), giunzioni, Gate Attenuator, formule alchemiche, zaino con contenuto. |
+| `utente-taren-voss-kineticist-L5.json` | Dato dall'utente per i test. Kineticist (aria, cancello singolo) Silfide L5 con piano fino al 20: Archetipo Gratuito (Erborista, poi Canaglia), giunzioni, Gate Attenuator, formule alchemiche, zaino con contenuto. |
 | `utente-test1-investigator-L5.json` | Dato dall'utente per i test. Investigatore (Esoterica) L5 con piano fino al 20: Palatine Detective, Eldritch Archer, Multitalented → Wizard Dedication, Scrollmaster, Ritualist, incantesimi innati da Esoterica, arco con caratteristica d'attacco Int. |
 | `A-guerriero-hardlight-buckler-L6.json` | Guerriero L6 con Brocchiere di Luce Solida (barriera attivabile, scudo temporaneo). |
 | `A-guerriero-rune-incorporate-L5.json` | Guerriero L5 con armi, armatura e scudo specifici a rune incorporate (Mazza Rosso Sangue, Callooh Callay, Aerekostes, Giacca del Posatoio, Scudo di Drago). |
@@ -155,22 +155,22 @@ Invece di ricreare ogni volta un PG dall'interfaccia, si semina un export JSON i
 | `Cbis-goblin-dokkaebi-mago-innato.json` | Mago Goblin Dokkaebi L1: innato da retaggio su un incantatore (striscia statistiche degli innati). |
 | `Cbis-guerriero-buckler-pulito.json` | Guerriero con Brocchiere di Luce Solida mai attivato (barriera a PF pieni). |
 | `D-evocatore-eidolon-L5.json` | Evocatore L5 con eidolon Bestia ("Zephyr"): pannello Compagni/eidolon, desktop e mobile. |
-| `D-strega-famiglio-L5.json` | Strega L5 (patrono Tessitore di Fili) con famiglio ("Mimì"): pannello del famiglio, desktop e mobile. |
+| `D-strega-famiglio-L5.json` | Fattucchiere L5 (patrono La Filatrice) con famiglio ("Mimì"): pannello del famiglio, desktop e mobile. |
 | `E-cineta-weapon-infusion-L5.json` | Cineta Aria L5 (FOR +2) con Weapon Infusion: varianti sulle card di Elemental Blast, desktop e mobile (tab Attacco). |
 | `E-cineta-senza-weapon-infusion-L5.json` | Lo stesso Cineta senza il talento: nessun controllo di infusione sulle card. |
 | `F-guerriero-monk-dedication-L16.json` | Guerriero L16 con Monk Dedication (L2) e Basic Kata (L4): scelta del talento concesso dalle "Advanced <X>" multiclasse e tetto di metà livello dello slot. |
-| `G-bardo-composizioni-L5.json` | Bardo (Enigma) L5 per la QA fase 7 (P1, P4). «Le mie offerte» elenca: Inno Coraggioso (focus, dal L1), Inno di Raccolta (talento al L4, rango imposto 3 a L5) e Benedire (repertorio). A L3 Inno di Raccolta sparisce (talento L4). Nessuna offerta attiva: si offre dall'interfaccia. |
+| `G-bardo-composizioni-L5.json` | Bardo (Enigmatica) L5 per la QA fase 7 (P1, P4). «Le mie offerte» elenca: Inno di Coraggio (focus, dal L1), Inno di Raduno (talento al L4, rango imposto 3 a L5) e Benedire (repertorio). A L3 Inno di Raduno sparisce (talento L4). Nessuna offerta attiva: si offre dall'interfaccia. |
 | `G-chierico-L5.json` | Chierico (Clericale) L5 con Protezione preparata (P5). Offribile da L5 (grado minimo 3 = ceil(livello/2)); a L3-L4 non compare (abbassando il livello). |
 | `G-campione-aura-L14.json` | Campione (Giustizia) L14 con tre aure offerte per default (P6): Aura di Vita, Aura di Rettitudine (entrambe talenti di livello 14, quindi niente L3: i dati le mettono a 14) e Aura del Maresciallo (Marshal Dedication L2). A L13 restano solo quella del Maresciallo; a L2 pure. |
 | `G-cineta-scudi-frantumati-L12.json` | Cineticista (Aria) L12, derivata da `E-cineta-senza-weapon-infusion-L5`, con Scudi Frantumati (talento di livello 12) (P7). Offribile da L12, non a L11. |
 | `stampa-molte-righe-L5.json` | PG L5 con molte armi e Sapienze per la stampa (`PRINT_MODE=route` di `print-pdf.mjs`): deve comparire «+N altri» nei riquadri pieni, nessun testo tagliato in silenzio (stampa L3a). |
 | `stampa-biografia-azioni-L5.json` | PG L5 con biografia, divinità, note, alleati/nemici/organizzazioni e molte azioni per le pagine 2-3 della stampa (`PRINT_MODE=route`): tabella 20 livelli, inventario con Ingombro, azioni con simboli e «+N altri», nessuna pagina vuota (stampa L3b). |
-| `qf/QF-guerriero-L5.json` | Guerriero Umano 5 del [QA-FISSO](QA-FISSO.md) (Cotta di Maglia, Scudo d'Acciaio, Spada Lunga), creato dalla UI; in sottocartella perché la radice entra nella foto del danno. |
+| `qf/QF-guerriero-L5.json` | Guerriero Umano 5 del [QA-FISSO](QA-FISSO.md) (Cotta di Maglia, Scudo d'Acciaio, Spada d'Arme), creato dalla UI; in sottocartella perché la radice entra nella foto del danno. |
 | `G-necromante-aura-ectoplasmatica-L18.json` | Necromante L18 con Aura Ectoplasmatica (talento di livello 18) (P7). Offribile a L18, non a L17. |
 | `C-pack-custom-localstorage.json` | NON è un PG: contenuto del Custom Pack da scrivere nella sua chiave di `localStorage` prima di seminare i due PG `C-*`. |
-| `Q01…Q07` | Lista QA «Seguiti finali 2», sessione A (armi e combattimento): Guerriero L12 arsenale, Guerriero L14 con Cavalcatura da Giostra, Guerriero L12 con Dinamo Sterling, Barbaro L18, Monaco L14, Ladro L16, Campione L16. |
+| `Q01…Q07` | Lista QA «Seguiti finali 2», sessione A (armi e combattimento): Guerriero L12 arsenale, Guerriero L14 con Cavalcatura da Giostra, Guerriero L12 con Dinamo Sterling, Barbaro L18, Monaco L14, Canaglia L16, Campione L16. |
 | `Q08`, `Q09`, `Q15…Q20` | Sessione C (classi, forme, gittata): Cinetista L14 con Body of Air + Breastplate +1 e Automa L17, Animista, Druido, Alchimista, Inventore, Ranger, Spadaccino, Investigatore, Esemplare. |
-| `Q10…Q14`, `Q23a/b` | Sessione B (incantatori): Mago L20 (Spell Mastery, Evoca preparati), Stregone (Magia del Sangue), Bardo, Chierico, Strega, Guerrieri con incantesimi da talenti. |
+| `Q10…Q14`, `Q23a/b` | Sessione B (incantatori): Mago L20 (Spell Mastery, Evoca preparati), Stregone (Magia del Sangue), Bardo, Chierico, Fattucchiere, Guerrieri con incantesimi da talenti. |
 | `Q21*`, `Q22*` | Classi minori (Comandante, Taumaturgo, Oracolo, Psichico) e stirpi (Ratfolk, Goblin, Ghoul, Nano, Elfo Antico, Umano Versatile, Draghetto, Minotauro, Tengu, Lucertoloide, Coboldo, Nagaji, Hobgoblin, Werecreature/Ghost). |
 | `Q02b`, `Q08b`, `Q10k…n`, `Q10o…s`, `Q11b`, `Q13c`, `Q14b`, `Q17c/d`, `Q18b/c`, `Q19c/d`, `Q30b`, `QLV-13…17`, `QID-*-slug` | Fixture nuove del lotto K (colpi concessi dalle stirpi, innato, Segreto Spirituale, Inventore L20, Finalizzatori, Furto addestrato, tab Talenti dei modali, copie slug): elenco in [fixtures/README.md](../scripts/qa/fixtures/README.md). |
 | `QFA-*`, `QLV-*`, `QID-*`, `QU-*` | Famiglie della lista QA: talenti nello slot d'archetipo con Archetipo Gratuito SPENTO, talenti sopra il livello della scheda (inattivi così come salvati), salvati con l'`_id` Foundry, Guerriero L3 senza talenti per la UI generale. |
@@ -277,7 +277,7 @@ npm run qa:lingua -- aggiorna-baseline [--solo ...] [--vp ...]   # dopo aver cor
 ```
 Il primo giro a dev server freddo dura alcuni minuti; a caldo ~3 min per le 14 schermate.
 
-**Schermate**: quelle di `scatti.mjs` (la lista è duplicata nello script: tenere allineate a mano; `scatti.mjs` esegue codice all'import e non è riutilizzabile) più i modali di classe Evocatore, Necromante, Cineticista, Strega (aperti dal nome della classe nell'intestazione, scorrendo tutte le tab del modale). PG seminati dalle fixture `D-evocatore…`, `H-necromante…`, `E-cineta-weapon-infusion…`, `D-strega…`.
+**Schermate**: quelle di `scatti.mjs` (la lista è duplicata nello script: tenere allineate a mano; `scatti.mjs` esegue codice all'import e non è riutilizzabile) più i modali di classe Evocatore, Necromante, Cineticista, Fattucchiere (aperti dal nome della classe nell'intestazione, scorrendo tutte le tab del modale). PG seminati dalle fixture `D-evocatore…`, `H-necromante…`, `E-cineta-weapon-infusion…`, `D-strega…`.
 
 **Cosa raccoglie**: ogni nodo di testo visibile (diviso per riga e per frase) e gli attributi `title`, `aria-label`, `placeholder`, `alt`, il testo delle `option` dei select e il `value` dei pulsanti; per i modali solo l'ultimo `.modal-overlay`. L'elenco completo con selettore sta in `<QA_OUT_DIR>/lingua/<desktop|mobile>.json` (`conteggio` = stringhe raccolte, `uniche` = testi distinti).
 

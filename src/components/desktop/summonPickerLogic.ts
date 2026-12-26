@@ -5,7 +5,8 @@ import { foundryCreatureToGMMonster } from '../../utils/foundryCreatureToGMMonst
 import { addSummon, createSummonedPet, type SummonPet } from '../../utils/summonedCreatures';
 import { consumeSummonSourceItem, getSummonItemSources, getSummonSpellSources, type SummonExtraSource } from '../../utils/summonSources';
 import { getCustomItemInnateSpells } from '../../utils/customItems';
-import { getActiveFeats } from '../../utils/featSlotUsage';
+import { usesOnSheet } from '../../utils/innateRows';
+import { getEffectiveFeats } from '../../utils/featSlotUsage';
 import { getStaffViews, type StaffRow } from '../../utils/staves';
 
 export interface SummonPickChoice {
@@ -122,9 +123,10 @@ export const staffRowStillThere = (castItemKey: string, spellId: string, rank: n
     getStaffViews(character).some(view => view.castItemKey === castItemKey
         && view.rows.some(row => row.spellId === spellId && row.rank === rank && isStaffRowSummonable(row)));
 
-/** Riga innata di un oggetto del giocatore: c'è finché l'oggetto la dà. */
+/** Il pacchetto tiene la riga sulla scheda, le concessioni dirette sull'oggetto. */
 export const customItemRowStillThere = (itemGrantKey: string): SummonRowCheck => character =>
-    getCustomItemInnateSpells(character).some(row => row.itemGrantKey === itemGrantKey);
+    character.spellcasting?.innateSpells?.some(row => usesOnSheet(row) && row.itemGrantKey === itemGrantKey)
+    || getCustomItemInnateSpells(character).some(row => row.itemGrantKey === itemGrantKey);
 
 /** Le fonti-incantesimo che danno proprio quella scelta: incantesimo, rango, creatura. */
 const spellGivers = (character: Character, { slug, rank, entry }: SummonPickChoice) => getSummonSpellSources(character).filter(source =>
@@ -137,7 +139,7 @@ function isItemSourceGone(atClick: Character, now: Character, choice: SummonPick
     const { source } = choice;
     if (source) {
         // La stessa fonte, che offra ancora quella creatura (un sigillo spostato cambia animale); i talenti non sono oggetti
-        return source.kind === 'item' && !getSummonItemSources({ ...now, feats: getActiveFeats(now) })
+        return source.kind === 'item' && !getSummonItemSources({ ...now, feats: getEffectiveFeats(now) })
             .some(s => s.key === source.key && (!s.creatures || s.creatures.some(c => c.creatureId === choice.entry.id)));
     }
     if (rowStillThere) return !rowStillThere(now);

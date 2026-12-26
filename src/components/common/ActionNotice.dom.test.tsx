@@ -189,7 +189,7 @@ describe.each(['it', 'en'] as const)('le quattro azioni (%s)', language => {
         expect(noticeText()).toBe('');
     });
 
-    it('incantesimo lanciato con slot in SpellsPanel: «Rango 1: 2 slot rimasti»; poi «1 slot rimasto»; un solo avviso', async () => {
+    it('incantesimo lanciato con slot in SpellsPanel: «Grado 1: 2 slot rimasti»; poi «1 slot rimasto»; un solo avviso', async () => {
         const spell = getSpells().find(s => s.rank === 1 && s.name === 'Fear');
         expect(spell, 'Fear (rank 1) is in the dataset').toBeDefined();
         const base = createEmptyCharacter();
@@ -211,11 +211,11 @@ describe.each(['it', 'en'] as const)('le quattro azioni (%s)', language => {
         await act(async () => { castButton().click(); });
         expect(onCharacterUpdate).toHaveBeenCalledTimes(1);
         expect(character.spellcasting!.spellSlots[1].used).toBe(1);
-        expect(noticeText()).toBe(language === 'it' ? 'Rango 1: 2 slot rimasti' : 'Rank 1: 2 slots left');
+        expect(noticeText()).toBe(language === 'it' ? 'Grado 1: 2 slot rimasti' : 'Rank 1: 2 slots left');
         await render();
         await act(async () => { castButton().click(); });
         expect(statuses()).toHaveLength(1);
-        expect(noticeText()).toBe(language === 'it' ? 'Rango 1: 1 slot rimasto' : 'Rank 1: 1 slot left');
+        expect(noticeText()).toBe(language === 'it' ? 'Grado 1: 1 slot rimasto' : 'Rank 1: 1 slot left');
         await wait(ACTION_NOTICE_MS);
         expect(noticeText()).toBe('');
     });

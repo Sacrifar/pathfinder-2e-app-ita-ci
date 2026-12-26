@@ -4,7 +4,7 @@
  * into readable text with Italian translation support.
  */
 
-import { getContentNameIt, getContentNameItByBase } from '../data/translations';
+import { getContentNameIt, getContentNameItByBase, getLoreNameFromId, getLoreNameIt } from '../data/translations';
 import { EFFECT_NAME_IT_OVERRIDES } from '../data/effectNamesIt';
 import { damageIt, persistentDamageIt, DAMAGE_TYPE_IT_MAP } from '../data/damageTypes';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
@@ -68,7 +68,7 @@ export const ITALIAN_TRANSLATIONS = {
     'basic': 'base',
     'feet': 'ft',
     'foot': 'ft',
-    'status': 'stato',
+    'status': 'status',
     'area': 'area',
     'damage': 'danno',
 };
@@ -424,14 +424,14 @@ const SKILL_NAME_IT: Record<string, string> = {
 
 /**
  * Readable name of a non-save @Check type: a skill ("Athletics" / "Atletica"), Perception, "Flat" ("prova semplice" in Italian)
- * or a lore ("Warfare Lore" / "Conoscenza Warfare"). Unknown types (impulse, class, ...) are just capitalised.
+ * or a lore, with the name of its row on the sheet ("Warfare Lore" / "Sapienza (Guerra)"). Unknown types (impulse, class, ...) are just capitalised.
  */
 export function checkTypeName(type: string, language: ParseLanguage): string {
     const key = type.trim().replace(/^type:/i, '').toLowerCase();
     const words = (value: string) => value.replace(/-/g, ' ').replace(/(^|\s)(\w)/g, (_m, space: string, letter: string) => space + letter.toUpperCase());
     if (key === 'flat') return language === 'it' ? 'prova semplice' : 'Flat';
     const lore = /^(.+)-lore$/.exec(key);
-    if (lore) return language === 'it' ? (lore[1] === 'esoteric' ? 'Conoscenza Esoterica' : `Conoscenza ${words(lore[1])}`) : `${words(lore[1])} Lore`;
+    if (lore) return (language === 'it' ? getLoreNameIt(getLoreNameFromId(key)) : undefined) ?? `${words(lore[1])} Lore`;
     if (language === 'it' && SKILL_NAME_IT[key]) return SKILL_NAME_IT[key];
     return words(key);
 }
@@ -474,7 +474,7 @@ export function checkDcWords(dc: string, language: ParseLanguage): string {
 
 /**
  * Italian text sometimes names the skill again after the annotation ("una prova di @Check[performance|dc:@self.level] di
- * Intrattenere per..."): length of the " di Intrattenere" that follows a non-save @Check and would stutter, 0 otherwise.
+ * Esibizione per..."): length of the " di Esibizione" that follows a non-save @Check and would stutter, 0 otherwise.
  */
 export function repeatedCheckNameLength(content: string, after: string): number {
     const parts = content.split('|').map(p => p.trim());
@@ -1196,7 +1196,7 @@ function processAnnotations(text: string, language: ParseLanguage, characterLeve
                     }
                 }
 
-                // "una prova di @Check[performance|dc:10] di Intrattenere": the skill is not named twice
+                // "una prova di @Check[performance|dc:10] di Esibizione": the skill is not named twice
                 if (language === 'it' && !isSaveCheck) {
                     const tailStart = checkMatch + fullMatch.length;
                     const repeatedLength = repeatedCheckNameLength(content, result.substring(tailStart));

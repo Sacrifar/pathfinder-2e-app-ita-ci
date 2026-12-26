@@ -5,11 +5,14 @@
 import { ancestries, backgrounds, classes } from '../data';
 import { getClasses } from '../data/pf2e-loader';
 import { getEffectiveAncestryBoosts, sanitizeVoluntaryFlaws } from './ancestryBoosts';
+import { getBoostBackground, restrictedBoosts, specialBackgroundBoosts } from './backgroundBoosts';
 import { recalculateCharacter } from './characterRecalculator';
 import { getClassKeyAbilityOptions, rogueClassKey } from './classKeyAbility';
 import { getClassTrainedSkills } from './classTrainedSkills';
-import { getPsychicSuggestedClassBoost } from './psychicKeyBoost';
-import { getIntBonusSkillSlots, recalculateAbilityScores } from './recalcAbilitiesSkills';
+import { applyCustomAbilityModifiers } from './customEffects';
+import { applyExtraAbilityIncreases } from './customSlots';
+import { withValidFeats } from './ignoredFeats';
+import { getIntBonusSkillSlots, getKeptIntBonusSlots, recalculateAbilityScores } from './recalcAbilitiesSkills';
 import type { AbilityName, Character, SkillProficiency } from '../types';
 
 // ---------- Level 1 boosts ----------
@@ -27,10 +30,12 @@ export interface BoostSource {
     /** Background with a boost to choose between these options (and a free one when `hasFreeBoost`) */
     backgroundOptions?: AbilityName[];
     hasFreeBoost?: boolean;
+    /** Original order and dormant picks, which can differ from the two visible slots. */
+    savedBackground?: AbilityName[];
 }
 
 type BoostSourceInput = Pick<Character, 'ancestryId' | 'backgroundId' | 'classId' | 'abilityBoosts' | 'alternateAncestryBoosts'
-    | 'psychicSubconsciousMind' | 'classSpecializationId' | 'eldritchTricksterArchetype'>;
+    | 'psychicSubconsciousMind' | 'classSpecializationId' | 'eldritchTricksterArchetype' | 'deityId' | 'backgroundChoice' | 'backgroundChoices'>;
 
 /** Ancestry source: fixed boosts + the saved free picks (Alternate Ancestry Boosts: two free boosts) */
 export function buildAncestryBoostSource(
@@ -54,7 +59,7 @@ export function buildAncestryBoostSource(
 /** The level 1 boost sources of the character, with what is already picked in each */
 export function getBoostSources(character: BoostSourceInput): BoostSource[] {
     const ancestry = ancestries.find(a => a.id === character.ancestryId);
-    const background = backgrounds.find(b => b.id === character.backgroundId);
+    const background = getBoostBackground(character.backgroundId);
     const classData = classes.find(c => c.id === character.classId);
     const sources: BoostSource[] = [];
 
@@ -63,9 +68,12 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
         sources.push(buildAncestryBoostSource(ancestry, !!character.alternateAncestryBoosts, character.abilityBoosts.ancestry));
     }
 
-    // Background boosts - special handling
-    // Background gives: 1 boost from 2 options, 1 free boost (it can be any attribute but the one picked from the options)
-    if (background) {
+    const special = specialBackgroundBoosts(background, character);
+    if (special) {
+        const boosts: BoostSource['boosts'] = [...(special.backgroundOptions ?? [])];
+        if (special.hasFreeBoost) boosts.push('free');
+        sources.push({ id: 'background', boosts, ...special });
+    } else if (background) {
         const backgroundBoosts = background.abilityBoosts as (AbilityName | 'free')[];
         const backgroundOptions = backgroundBoosts.filter(b => b !== 'free') as AbilityName[];
         const hasFree = backgroundBoosts.includes('free');
@@ -94,34 +102,31 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
 
     // Class boost
     if (classData) {
-        // Psychic has no key attribute in the data: Intelligence or Charisma
-        // getClassKeyAbilityOptions builds a new list on every call: the source below takes it as is (the only copy that matters)
-        const keyAbility = getClassKeyAbilityOptions(classData.id, classData.keyAbility, character) as (AbilityName | 'free')[];
+        const keyAbility = getClassKeyAbilityOptions(classData.id, classData.keyAbility, character);
 
         // Validate saved class boost against current class options
         const savedClassBoost = character.abilityBoosts.class;
-        const suggestedBoost = rogueClassKey(character) ?? getPsychicSuggestedClassBoost(character);
+        const suggestedBoost = rogueClassKey(character);
         let validSelected: AbilityName[];
 
-        if (savedClassBoost && keyAbility.includes(savedClassBoost as AbilityName)) {
+        if (savedClassBoost && keyAbility.includes(savedClassBoost)) {
             // Saved boost is valid for this class
             validSelected = [savedClassBoost];
-        } else if (keyAbility.length === 1 && keyAbility[0] !== 'free') {
+        } else if (keyAbility.length === 1) {
             // Class has only one key ability option - auto-select it
-            validSelected = [keyAbility[0] as AbilityName];
+            validSelected = [keyAbility[0]];
         } else if (suggestedBoost && keyAbility.includes(suggestedBoost)) {
             // Propose the same key as the sheet, still editable.
             validSelected = [suggestedBoost];
         } else {
-            // Class has multiple options (free choice) - no auto-selection
+            // Multiple options, or a Psychic with no mind yet
             validSelected = [];
         }
 
         sources.push({
             id: 'class',
             boosts: keyAbility.length > 1 ? ['free' as const] : keyAbility,
-            // Several options (Fighter, Psychic): only those can be picked, not any attribute
-            choices: keyAbility.length > 1 ? (keyAbility as AbilityName[]) : undefined,
+            choices: keyAbility.length > 1 ? keyAbility : undefined,
             selected: validSelected,
             required: 1,
         });
@@ -139,26 +144,40 @@ export function getBoostSources(character: BoostSourceInput): BoostSource[] {
 }
 
 /**
- * The source after clicking `ability`. `slotIndex` is used by a background with options (0: the option, 1: the free boost).
+ * The source after clicking `ability`. A background with options uses a slot index (0 or 1).
  * A click the window disables (an ability the source does not offer, or one it always gives) changes nothing.
  */
 export function toggleBoostSource<T extends BoostSource>(source: T, ability: AbilityName, slotIndex?: number): T {
     // Special handling for background
     if (source.id === 'background' && source.backgroundOptions) {
         const backgroundOptions = source.backgroundOptions;
-        const hasFree = source.hasFreeBoost || false;
+        if (slotIndex !== 0 && slotIndex !== 1) return source;
+        if (ability === source.selected[slotIndex]) return source;
 
-        // Determine which slot is being modified
+        const [first, second] = source.selected;
+        const [savedFirst, savedSecond] = source.savedBackground ?? [];
+        let selected: AbilityName[];
         if (slotIndex === 0) {
-            // First slot: choose from the 2 background options
-            if (!backgroundOptions.includes(ability)) return source; // Not a valid option
-            return { ...source, selected: [ability, source.selected[1] || ('' as AbilityName)] };
-        } else if (slotIndex === 1 && hasFree) {
-            // Second slot: free boost (can't be the one selected in first slot)
-            if (ability === source.selected[0]) return source; // Not allowed: same as first slot selection
-            return { ...source, selected: [source.selected[0] || ('' as AbilityName), ability] };
-        }
-        return source;
+            if (!backgroundOptions.includes(ability)) return source;
+            // A duplicate is cleared. Keep a dormant second pick of The Hunted.
+            const other = second || (!source.hasFreeBoost && savedSecond !== first && savedSecond);
+            selected = [ability, other && other !== ability ? other : ('' as AbilityName)];
+        } else if (source.required === 2) {
+            if (!source.hasFreeBoost && !backgroundOptions.includes(ability)) return source;
+            if (ability === first) return source;
+            // With a dormant restriction, never let a free click swap that hidden pick
+            // into view. If the click fills the restriction, keep the visible free pick.
+            if (source.hasFreeBoost && !first && savedFirst && savedSecond) {
+                // The two saved choices can temporarily coincide. Only one counts.
+                selected = backgroundOptions.includes(ability) ? [ability, second] : [savedFirst, ability];
+            } else {
+                const other = first || (savedFirst !== second && savedFirst);
+                selected = [other && other !== ability ? other : ('' as AbilityName), ability];
+            }
+        } else return source;
+        return source.savedBackground
+            ? { ...source, ...restrictedBoosts(backgroundOptions, !!source.hasFreeBoost, selected) }
+            : { ...source, selected };
     }
 
     // Only the abilities the source offers: its key abilities when it lists them (class), any when it has a free boost.
@@ -193,7 +212,7 @@ export function boostsFromSources(sources: BoostSource[], levelUp: Character['ab
     const picked = (id: BoostSource['id']) => sources.find(src => src.id === id)?.selected ?? [];
     return {
         ancestry: picked('ancestry'),
-        background: picked('background'),
+        background: sources.find(s => s.id === 'background')?.savedBackground ?? picked('background'),
         // No choice yet (several key attributes, none picked): leave it unset rather than inventing 'str'
         class: (picked('class')[0] ?? '') as AbilityName,
         free: picked('free'),
@@ -212,14 +231,40 @@ export interface BoostRuleOptions {
     voluntaryFlaws: AbilityName[];
 }
 
-/** Final scores with those picks: the same calculation the sheet runs (rules options, caps, level-up boosts included) */
+/**
+ * The scores the sheet shows: the boosts, then the custom slots and the Custom Pack effects, the same steps and order as
+ * `recalculateCharacter` (characterRecalculator.ts, ability scores step), on the same valid feats. Every preview of the boost
+ * windows goes through here.
+ */
+function sheetAbilityScores(character: Character): Character['abilityScores'] {
+    return applyCustomAbilityModifiers(applyExtraAbilityIncreases(recalculateAbilityScores(withValidFeats(character)))).abilityScores;
+}
+
+/** Final scores with those picks: the same calculation the sheet runs (rules options, caps, level-up boosts, custom increases) */
 export function previewBoostScores(character: Character, boosts: Character['abilityBoosts'], options: BoostRuleOptions): Character['abilityScores'] {
-    return recalculateAbilityScores({
+    return sheetAbilityScores({
         ...character,
         abilityBoosts: boosts,
         alternateAncestryBoosts: options.alternateAncestryBoosts,
         voluntaryFlaws: options.voluntaryFlaws,
-    }).abilityScores;
+    });
+}
+
+/**
+ * The scores of the «Level-Up Boosts» window of `level`: `before` without the boosts of that level, `after` with `picks`.
+ * Both as the sheet shows them (its level, or the window's when that is higher), from the same calculation: a boost to
+ * 18+ is +1, so it cannot be undone by subtracting.
+ */
+export function previewLevelUpBoostScores(character: Character, level: number, picks: AbilityName[]): {
+    before: Character['abilityScores'];
+    after: Character['abilityScores'];
+} {
+    const at = (boosts: AbilityName[]) => sheetAbilityScores({
+        ...character,
+        level: Math.max(character.level, level),
+        abilityBoosts: { ...character.abilityBoosts, levelUp: { ...character.abilityBoosts.levelUp, [level]: boosts } },
+    });
+    return { before: at([]), after: at(picks) };
 }
 
 /**
@@ -259,8 +304,10 @@ export function applyAbilityBoosts(
 
         for (const [lvl, skills] of Object.entries(character.intBonusSkills)) {
             const level = parseInt(lvl);
-            // Skills paid by the INT modifier gain at that level (a half boost at 18+ gives none)
-            const intBoostsAtLevel = getIntBonusSkillSlots({ ...character, abilityBoosts: boosts }, level);
+            // Skills paid by the INT modifier gain at that level (a half boost at 18+ gives none), with the boosts and the
+            // optional rules (voluntary flaws, alternate ancestry boosts) of this same confirmation; those paid only by
+            // dormant gradual boosts stay saved (getKeptIntBonusSlots)
+            const intBoostsAtLevel = getKeptIntBonusSlots(updated, level);
 
             if (intBoostsAtLevel > 0 && skills.length > 0) {
                 // Keep skills for this level (truncate if needed)
@@ -307,7 +354,7 @@ function blockStartLevel(level: number): number {
 export interface LevelUpBoostRules {
     gradual: boolean;
     required: number;
-    /** Gradual boosts: attributes already boosted in this block (the same one cannot be boosted twice) */
+    /** Gradual boosts: attributes boosted at the OTHER levels of this block, before or after it (the same one cannot be boosted twice) */
     usedInBlock: AbilityName[];
 }
 
@@ -321,9 +368,10 @@ export function getLevelUpBoostRules(
     const gradual = variantRules?.gradualAbilityBoosts || false;
     const usedInBlock: AbilityName[] = [];
     if (gradual) {
-        for (let l = blockStartLevel(level); l < level; l++) {
-            // Skip pause levels (6, 11, 16) - levels where l % 5 == 1
-            if (l % 5 === 1) continue;
+        // The whole block, the levels after the open one too: re-opening the 4th must not take what the 5th already has
+        const start = blockStartLevel(level);
+        for (let l = start; l <= start + 3; l++) {
+            if (l === level) continue;
             usedInBlock.push(...(levelUp?.[l as keyof typeof levelUp] ?? []));
         }
     }
@@ -335,6 +383,14 @@ export function toggleLevelUpBoost(selected: AbilityName[], ability: AbilityName
     if (selected.includes(ability)) return selected.filter(a => a !== ability);
     if (usedInBlock.includes(ability)) return selected;
     return selected.length < required ? [...selected, ability] : selected;
+}
+
+/**
+ * «Apply» of the level-up boosts window: as many boosts as the level gives, none already used at another level of the gradual block
+ * (a duplicate saved by an older version stays selected so that it can be taken off, but cannot be confirmed)
+ */
+export function canApplyLevelUpBoosts(selected: AbilityName[], required: number, usedInBlock: AbilityName[] = []): boolean {
+    return selected.length === required && !selected.some(a => usedInBlock.includes(a));
 }
 
 /** The character with the boosts of `level` applied, recalculated */

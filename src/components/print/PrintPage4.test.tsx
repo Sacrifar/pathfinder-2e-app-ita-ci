@@ -16,7 +16,7 @@ describe('pagina 4 della stampa: presentazione', () => {
         { kind: 'spell', name: 'Benedizione', castCost: '1', slotBox: { spent: true } },
         { kind: 'spell', name: '', empty: true, slotBox: { spent: false } },
         { kind: 'spell', name: 'Paura', castText: 'Reazione', heightenedFrom: 1, signature: true },
-        { kind: 'restricted', source: 'divine-font', rank: 3, max: 2, spent: 1, allowed: ['Guarigione', 'Danno'] }, // etichette gia' risolte da printSpellPage
+        { kind: 'restricted', source: 'divine-font', rank: 3, max: 2, spent: 1, allowed: ['Guarire', 'Ferire'] }, // etichette gia' risolte da printSpellPage
     ];
     const col1: SpellPageLine[] = [
         { kind: 'heading', id: 'focus', points: { max: 2, spent: 1 } },
@@ -24,16 +24,15 @@ describe('pagina 4 della stampa: presentazione', () => {
         { kind: 'spell', name: 'Luce innata', rank: 3, usage: { mode: 'unlimited' } },
         { kind: 'spell', name: 'Oscurità', rank: 2, usage: { mode: 'counted', left: 1, max: 3 }, note: 'Anello' },
         { kind: 'spell', name: 'Sempre', usage: { mode: 'constant' } },
-        { kind: 'more', hidden: 4 },
     ];
-    const data: Page4Data = { name: 'Prova', columns: { columns: [col0, col1], hidden: 4 }, blanksDropped: false };
+    const data: Page4Data = { name: 'Prova', columns: { columns: [col0, col1], hidden: 0 }, additionalPages: [], blanksDropped: false };
     const html = renderToStaticMarkup(<PrintPage4 data={data} subtitle="Livello 5" t={t} />);
 
-    it('voce di classe con tradizione, tipo, numeri e competenza; intestazioni e rango in italiano', () => {
+    it('voce di classe con tradizione, tipo, numeri e competenza; intestazioni e grado in italiano', () => {
         expect(html).toContain('class="ps-page ps-page-4" data-page="4"');
         expect(html).toContain('Divino · Preparato');
         expect(html).toContain('Sag · Attacco +10 · CD 20 · Addestrato');
-        for (const label of ['Trucchetti', 'Rango 1', 'Incantesimi di focalizzazione', 'Punti Focalizzazione', 'Fonte divina · Rango 3', 'Guarigione / Danno']) expect(html, label).toContain(label);
+        for (const label of ['Trucchetti', 'Grado 1', 'Incantesimi di focalizzazione', 'Punti Focalizzazione', 'Sorgente divina · Grado 3', 'Guarire / Ferire']) expect(html, label).toContain(label);
     });
 
     it('caselle: spese piene (slot esaurito, usi spesi), disponibili vuote; slot senza incantesimo e riga vuota da scrivere', () => {
@@ -43,27 +42,27 @@ describe('pagina 4 della stampa: presentazione', () => {
         expect(html).toContain('class="ps-sp-blank"');
     });
 
-    it('azioni come simboli, libera/reazione a parole, rango accanto al nome, potenziato e firma segnati, usi e «+N altri»', () => {
+    it('azioni come simboli, libera/reazione a parole, grado accanto al nome, potenziato e firma segnati, usi senza tagli', () => {
         expect(html).toContain('◆◆</span>'); // Luce: 2 azioni
         expect(html).toContain('◆</span>');
         expect(html).toContain('Reazione');
-        expect(html).toContain('↑R1');
+        expect(html).toContain('↑G1');
         expect(html).toContain('★ Paura');
-        expect(html).toContain('ps-sp-rank">R3<');
+        expect(html).toContain('ps-sp-rank">G3<');
         expect(html).toContain('∞');
         expect(html).toContain('Costante');
         expect(html).toContain('Anello');
         expect(html).toContain('Occulto · Car'); // più fonti: la tradizione accanto ai numeri
-        expect(html).toContain('+4 altri');
+        expect(html).not.toContain('ps-more');
     });
 
     it('FL-8: riga del nome lungo di un oggetto senza numeri propri: solo il nome, niente «CD undefined»', () => {
         const only: Page4Data = {
-            name: 'Prova', blanksDropped: false,
-            columns: { columns: [[{ kind: 'item-name', item: 'Bacchetta Magica (Incantesimo di 1° Rango)' }, { kind: 'spell', name: 'Luce' }], []], hidden: 0 },
+            name: 'Prova', blanksDropped: false, additionalPages: [],
+            columns: { columns: [[{ kind: 'item-name', item: 'Bacchetta Magica (Incantesimo di 1° Grado)' }, { kind: 'spell', name: 'Luce' }], []], hidden: 0 },
         };
         const out = renderToStaticMarkup(<PrintPage4 data={only} subtitle="Livello 5" t={t} />);
-        expect(out).toContain('<div class="ps-sp-stats">Bacchetta Magica (Incantesimo di 1° Rango)</div>');
+        expect(out).toContain('<div class="ps-sp-stats">Bacchetta Magica (Incantesimo di 1° Grado)</div>');
         expect(out).not.toContain('undefined');
         expect(out).not.toContain('CD ');
     });

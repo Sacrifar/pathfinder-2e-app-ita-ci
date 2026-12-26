@@ -11,7 +11,7 @@
 import type { Character, SkillProficiency } from '../types';
 import { getFeatById } from '../data/pf2e-loader';
 import { getFeatChoiceValue } from './featChoiceParsing';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 const RANKS: SkillProficiency['proficiency'][] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
 const MAGICAL_KNOWLEDGE_ID = 'yOybxBkebeeuHWuy';
@@ -22,7 +22,7 @@ export const isMagicalKnowledge = (feat: { id: string; rawId?: string }): boolea
 
 /** Raises the picked skills one rank, in place; returns the list. With `level`, only for the feats taken at that level. */
 export function applyMagicalKnowledgeRanks(character: Character, skillList: SkillProficiency[], level?: number): SkillProficiency[] {
-    for (const entry of getActiveFeats(character)) {
+    for (const entry of getEffectiveFeats(character)) {
         if (entry.level > character.level) continue;
         if (level !== undefined && Math.max(1, entry.level ?? 1) !== level) continue;
         const feat = getFeatById(entry.featId);

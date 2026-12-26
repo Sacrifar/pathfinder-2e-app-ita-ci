@@ -107,7 +107,7 @@ describe('quali effetti hanno il contatore, e di quanto', () => {
         expect(unlimited.filter(d => libraryEffectCounter(d))).toEqual([]);
     });
 
-    it('sostenuti: finiscono se non li Sostieni, il minuto resta solo scritto; l\'effetto di un round per ogni Sostenere conta', () => {
+    it('mantenuti: finiscono se non li Mantieni, il minuto resta solo scritto; l\'effetto di un round per ogni Mantenere conta', () => {
         // Segnati nei dati dell'effetto (Forbidding Ward, il mazzo) o solo nell'incantesimo (Word of Truth, Garden of Healing)
         for (const name of ['Forbidding Ward', 'Benevolent Spirit Deck', 'Word of Truth', 'Garden of Healing']) {
             expect([name, counter(name)]).toEqual([name, undefined]);
@@ -167,7 +167,7 @@ describe('come calano', () => {
 
     it('azzerata l\'iniziativa: cadono quelli di un round, di fine turno e di 1 minuto, restano quelli da 10 minuti', () => {
         const c = light(light(light(light(sheet(), 'Shield', 'a'), 'Physical Boost', 'b'), 'Bless', 'c'), 'Heroism', 'd');
-        // Senza un tuo turno Benedire (10 round) resta; vista una fine turno, se ne va
+        // Senza un tuo turno Benedizione (10 round) resta; vista una fine turno, se ne va
         expect(applyCombatResetEffects(c).activeEffects?.map(e => e.id)).toEqual(['c', 'd']);
         expect(applyCombatResetEffects(tickTurnEffects(c)).activeEffects?.map(e => e.id)).toEqual(['d']);
     });
@@ -180,7 +180,7 @@ describe('come calano', () => {
 });
 
 describe('i − e + sulla carta', () => {
-    it('fino alla durata intera; l\'avviso di Composizione Persistente solo per le composizioni che prolunga', () => {
+    it('fino alla durata intera; l\'avviso di Composizione Prolungata solo per le composizioni che prolunga', () => {
         const c = light(sheet(), 'Heroism');
         expect(maxActiveEffectRounds(c, c.activeEffects![0])).toBe(100);
         expect(isLingeringCard(c.activeEffects![0])).toBe(false);

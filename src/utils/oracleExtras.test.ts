@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { Character } from '@/types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { calculateSpellSlots } from '../data/spellSlotProgression';
-import { getOracleExtraTenthSlots, hasOracleRevelationsFocus, buildOracleGiftedPowerSlot, applyOracleFreeCasts } from './oracleExtras';
+import { getOracleExtraTenthSlots, hasOracleRevelationsFocus, buildOracleGiftedPowerSlot, applyOracleResources } from './oracleExtras';
 import { processClassSpellExtras } from './classSpellExtras';
 
 const classId = getClassIdByName('Oracle')!;
@@ -41,10 +41,10 @@ describe('Oracle extras', () => {
         expect(full.spellcasting!.restrictedSlots?.some(s => s.source === 'oracle-gifted-power')).toBe(true);
     });
     it('Divine Effusion: risorsa 2/giorno, uso conservato, rimossa senza talento', () => {
-        const withFeat = applyOracleFreeCasts(oracle(18, ['divine-effusion']));
+        const withFeat = applyOracleResources(oracle(18, ['divine-effusion']));
         expect(withFeat.customResources.find(r => r.id === 'oracle-divine-effusion')).toMatchObject({ max: 2, current: 2, frequency: 'daily' });
         const used = { ...withFeat, customResources: withFeat.customResources.map(r => ({ ...r, current: 1 })) };
-        expect(applyOracleFreeCasts(used)).toBe(used);
-        expect(applyOracleFreeCasts({ ...used, feats: [] }).customResources).toEqual([]);
+        expect(applyOracleResources(used)).toBe(used);
+        expect(applyOracleResources({ ...used, feats: [] }).customResources).toEqual([]);
     });
 });

@@ -2,6 +2,11 @@ import { ancestries, backgrounds, classes, getActions, getFeatById, getFeats, ge
 import { getSpecializationById } from '../../data/classSpecializations';
 import { en } from '../../i18n/en';
 import { it } from '../../i18n/it';
+import { costruisciLessico, scanText, type Lessico } from '../../audit/testoItLib';
+import { CASI } from '../../audit/testoIt.eccezioni';
+import { blocksToPlainText, parseDescriptionBlocks } from '../../utils/richDescription';
+import { descriptionWithEffectiveFrequency } from '../../utils/featFrequency';
+import { convertMeasuresInFallbackText } from '../../utils/formatDistance';
 import type { Character } from '../../types';
 import { buildLevelSections } from '../../components/desktop/levelSections';
 import { readSheet } from '../../utils/__reference__/readSheet';
@@ -35,6 +40,7 @@ import { inventario } from '../banco/inventario';
 import { pianifica } from '../banco/piano';
 import { Sessione } from '../banco/sessione';
 import { preparaCampione } from '../progresso';
+import { repertorioStampato, righeMagie } from './paginaMagie';
 
 type Livello = { pg: Character; azioni: Copione };
 export type Caso = { id: string; classe: Classe; livelli: Livello[]; costruzione: number };
@@ -59,6 +65,9 @@ export function campionePer(strato: 'scheda' | 'comandi' | 'pannelli') {
     const scelti = parte(pianoIntero());
     return preparaCampione(strato, scelti.length, segnala => costruisci(scelti, segnala));
 }
+
+/** I PG con questi nomi, da qualunque parte: per una prova che vuole sempre gli stessi. Non pubblica avanzamenti. */
+export const casiDelPiano = (...ids: string[]) => [...costruisci(pianoIntero().filter(({ p }) => ids.includes(p.id)), () => {})];
 
 function* costruisci(scelti: ReturnType<typeof pianoIntero>, segnala: (id: string) => void): Generator<Caso> {
     for (const { classe, piano, p } of scelti) {
@@ -151,7 +160,27 @@ export function esiti(controllo: 'scheda' | 'comandi' | 'pannelli', caso: Caso, 
 
 const pulito = (s: string) => s.replace(/\s+/g, ' ').trim().normalize('NFC');
 let inglese: Set<string> | undefined;
-export function azzeraLessico() { inglese = undefined; }
+let lessicoIt: Lessico | undefined;
+// Stesso testo su più livelli, finestre e larghezze. Si conserva solo la
+// classificazione, mai il percorso o l'esito di una visita.
+const letti = new Map<string, 'grezzo' | 'inglese' | ''>();
+export function azzeraLessico() {
+    inglese = undefined;
+    slug = undefined;
+    lessicoIt = undefined;
+    letti.clear();
+}
+
+function linguaIt(s: string) {
+    const noto = letti.get(s);
+    if (noto !== undefined) return noto;
+    const rilievi = scanText(s, lessicoIt ??= costruisciLessico()).filter(x =>
+        !CASI.some(c => !c.componente && !c.selettore && c.testo instanceof RegExp && c.regole.includes(x.regola) && c.testo.test(s)));
+    const esito = rilievi.some(x => x.regola === 'slug' || x.regola === 'grezzo') ? 'grezzo'
+        : rilievi.some(x => x.regola === 'inglese' || x.regola === 'piedi') || lessico().has(s.toLowerCase()) ? 'inglese' : '';
+    letti.set(s, esito);
+    return esito;
+}
 let slug: Set<string> | undefined;
 function contieneSlug(s: string, lingua: PrintLanguage) {
     if (!s.includes('-')) return false;
@@ -178,6 +207,7 @@ function lessico() {
 }
 
 export class Verifica {
+    nomePG?: string;
     errori = new Set<string>();
     trattiAttesi = new Set<string>();
     dettagliStrega = new Set<string>();
@@ -216,13 +246,19 @@ export class Verifica {
 
     testo(dove: string, raw?: string) {
         if (!raw) return;
-        const s = pulito(raw);
-        if (!s) return;
+        // Il nome scritto dal giocatore è verificato rispetto al copione.
+        const testo = pulito(raw);
+        const s = this.nomePG && testo.startsWith(this.nomePG + ' – ') ? testo.slice(this.nomePG.length + 3) : testo;
+        if (!s || s === this.nomePG) return;
         this.testi++;
         const grezzo = /[{}@]|\bPF2E\.|\b[a-z]{2,}\.[a-zA-Z]\w+|\b[a-z]+(?:_[a-z]+)+\b/.test(s) || contieneSlug(s, this.lingua);
-        const nonTradotto = this.lingua === 'it' && (lessico().has(s.toLowerCase())
-            || /\b(?:the|your|you|with|this|that|gain|choose|skill|saving throw|hit points|sneak attack|level|damage|feet)\b/i.test(s));
-        if (grezzo || nonTradotto) this.errori.add(dove + (grezzo ? ' grezzo ' : ' inglese ') + s);
+        const errore = grezzo ? 'grezzo' : this.lingua === 'it' ? linguaIt(s) : '';
+        if (errore) this.errori.add(dove + ' ' + errore + ' ' + s);
+    }
+
+    descrizione(dove: string, html: string, livello: number, talento?: number) {
+        const testo = blocksToPlainText(parseDescriptionBlocks(html, this.lingua, livello, talento));
+        for (const riga of testo.split('\n')) this.testo(dove, riga);
     }
 }
 
@@ -245,10 +281,13 @@ export function sezioni(pg: Character, language: PrintLanguage) {
 }
 
 // Si leggono i campi stampati, non le chiavi tecniche usate per disegnare icone e distintivi.
-function testiStampa(v: Verifica, pagina: number, x: unknown) {
+export function testiStampa(v: Verifica, pagina: number, x: unknown) {
     if (typeof x === 'string') v.testo('stampa ' + pagina, x);
     else if (x && typeof x === 'object') {
         for (const [campo, valore] of Object.entries(x)) {
+            // PrintPage4 mostra l'archetipo nell'intestazione solo fuori dalle voci di classe.
+            if (pagina === 4 && campo === 'archetype' && 'entryKind' in x
+                && (x.entryKind === 'class' || x.entryKind === 'secondaryClass')) continue;
             // Le carte usano il nome proprio salvato dal giocatore, verificato per id più sotto.
             if (pagina === 5 && campo === 'name' && 'strikes' in x && 'key' in x) continue;
             if (!['id', 'key', 'featId', 'type', 'kind', 'entryKind', 'rank', 'cost', 'noteKey', 'mode', 'tradition',
@@ -264,6 +303,7 @@ export function lancioDiClasse(pg: Character) {
 }
 
 export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
+    v.nomePG = pg.name;
     const l = v.lingua;
     const t = makePrintTranslator(l);
     const getName = (e: { name: string; nameIt?: string }) => localizedName(e, l);
@@ -289,6 +329,7 @@ export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
         }
         const r = righe.find(x => x.id === box.id);
         const opzione = box.options.find(o => o.value === box.value);
+        v.testo('opzione ' + box.id, opzione?.label || box.valueLabel);
         if (box.value) v.uguale('risposta ' + box.id, r?.value, opzione?.label || box.valueLabel || box.value);
     }
     const lettura = readSheet(pg);
@@ -348,6 +389,10 @@ export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
         if (!feat) throw new Error('Talento sconosciuto ' + f.featId);
         const nome = getName(feat);
         v.nome('talento', feat.rawId || feat.id, nome);
+        if (l === 'it') {
+            const html = feat.rawDescriptionIt || feat.descriptionIt || convertMeasuresInFallbackText(feat.rawDescription || feat.description);
+            v.descrizione('talento ' + feat.id, descriptionWithEffectiveFrequency(html, pg, f), pg.level, feat.level);
+        }
         const livello = due.levels.find(r => r.level === f.level)!;
         const stampati = [...livello.slots.map(s => s.name), ...livello.freeFeats, ...livello.features];
         if (!stampati.includes(nome)) v.errori.add('stampa talento ' + nome);
@@ -356,7 +401,12 @@ export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
         else if (!piano.find(s => s.level === f.level)?.choices.some(x => x.value === nome || t(x.label) === nome))
             v.errori.add('piano talento ' + nome);
     }
-    const attese = getCharacterActions(pg, l).filter(a => a.source !== 'basic' && a.source !== 'skill')
+    const azioniScheda = getCharacterActions(pg, l);
+    if (l === 'it') for (const a of azioniScheda) {
+        v.testo('azione ' + a.id, actionNameTranslations[a.name] || a.nameIt || a.name);
+        v.descrizione('azione ' + a.id, a.rawDescription || a.description, pg.level);
+    }
+    const attese = azioniScheda.filter(a => a.source !== 'basic' && a.source !== 'skill')
         .map(a => [a.id, l === 'it' ? actionNameTranslations[a.name] || a.nameIt || a.name : a.name, a.cost].join('|'));
     v.elenco('azioni stampate', tre.actions.map(a => [a.id, a.name, a.cost].join('|')), attese);
     for (const a of tre.actions) {
@@ -371,7 +421,7 @@ export function verificaScheda(v: Verifica, pg: Character, azioni: Copione) {
         v.uguale('compagno ' + pet.id, carta?.kind, pet.type);
         if (pet.name.trim()) v.uguale('nome compagno ' + pet.id, carta?.name, pet.name.trim());
     }
-    verificaMagie(v, pg, quattro?.columns.columns.flat() ?? []);
+    verificaMagie(v, pg, righeMagie(quattro));
 }
 
 export function abilitaScheda(pg: Character, lingua: PrintLanguage) {
@@ -429,8 +479,16 @@ function verificaMagie(v: Verifica, pg: Character, righe: SpellPageLine[]) {
         v.uguale('voce di classe', !!voce, true);
         v.uguale('CD incantesimi', voce?.kind === 'entry' ? voce.dc : undefined, lettura.spell?.dc);
         v.uguale('attacco incantesimi', voce?.kind === 'entry' ? voce.attack : undefined, lettura.spell?.attack);
+        const { compatta } = repertorioStampato(righe);
+        const tutto = haTalento(pg, 'ultimate-polymath');
+        if (compatta) {
+            v.uguale('nota tutto distintivo', compatta, tutto);
+            v.testo('nota tutto distintivo', makePrintTranslator(l)('print.spells.allSignature'));
+        }
         for (const s of repertorioAtteso(pg, l)) {
             v.nome('incantesimo', s.id, s.nome);
+            // Tutto distintivo: con la nota basta una riga, al grado proprio dell'incantesimo.
+            if (compatta && tutto && s.rango !== getSpellByStoredId(s.id)!.rank) continue;
             // Sulla carta il trucchetto non ha una casella di firma.
             attesi.push(riga('class', s.nome, s.rango, s.rango > 0 && s.firma));
         }

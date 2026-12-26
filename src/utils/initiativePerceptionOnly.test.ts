@@ -48,7 +48,9 @@ afterEach(() => clearArmedModifiers());
 describe('talenti sempre validi con la Percezione', () => {
     it.each(['Proximity Alert', 'Elven Instincts', 'Ambush Awareness', 'Eye of Ozem'])('%s: +2 con la Percezione, niente con Furtività, senza spunte (slug e _id)', name => {
         for (const featId of [feat(name).id, feat(name).rawId!]) {
-            const c = build({ feats: [entry(featId, 5)] });
+            // Eye of Ozem è un talento d'archetipo: vale solo con la sua Dedizione
+            const dedication = name === 'Eye of Ozem' ? [entry('lastwall-sentry-dedication', 2)] : [];
+            const c = build({ feats: [...dedication, entry(featId, 5)] });
             expect(listOptionalRollModifiers(c).some(m => m.name === name), featId).toBe(false);
             expect(gain(c, 'perception'), featId).toBe(2);
             expect(gain(c, 'stealth'), featId).toBe(0);

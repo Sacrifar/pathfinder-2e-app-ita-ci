@@ -5,6 +5,7 @@
 import type { Character } from '../types/character';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getClassFeatureByName } from '../data/classFeatures';
+import { increaseWeaponDie } from './weaponDie';
 
 export const DICE_FACES = [4, 6, 8, 10, 12];
 
@@ -25,14 +26,6 @@ function predicateHolds(predicate: unknown[] | undefined, traits: string[], bulk
         if (p === 'item:bulk:light') return bulk > 0 && bulk < 1;
         return !!toggles[p];
     });
-}
-
-function stepDie(damage: string, steps: number): string {
-    const m = damage.match(/^(\d+)d(\d+)$/);
-    if (!m) return damage;
-    const i = DICE_FACES.indexOf(Number(m[2]));
-    if (i < 0) return damage;
-    return `${m[1]}d${DICE_FACES[Math.min(DICE_FACES.length - 1, i + steps)]}`;
 }
 
 function addTrait(traits: string[], trait: unknown): void {
@@ -68,15 +61,15 @@ export function addModificationTraits(name: string, traits: string[], toggles: R
 /** L'arma con le modifiche date */
 export function alterWeapon(character: Character, weapon: LoadedWeapon, mods: string[]): LoadedWeapon {
     const choices = character.inventorWeaponChoices || {};
-    const out: LoadedWeapon = { ...weapon, traits: [...weapon.traits], rarity: 'unique', innovation: true };
+    let out: LoadedWeapon = { ...weapon, traits: [...weapon.traits], rarity: 'unique', innovation: true };
     if (mods.includes('Advanced Design') && out.category === 'advanced') out.category = 'martial';
 
-    let dieSteps = 0;
+    let raisesDie = false;
     for (const name of mods) {
         const rules = (getClassFeatureByName(name)?.rules || []) as unknown as AlterationRule[];
         for (const rule of rules) {
             if (rule.key !== 'ItemAlteration') continue;
-            if (rule.property === 'damage-dice-faces') { dieSteps += 1; continue; }
+            if (rule.property === 'damage-dice-faces') { raisesDie = true; continue; }
             if (rule.property === 'range-increment' && typeof rule.value === 'number' && out.range != null) {
                 out.range += rule.value;
                 continue;
@@ -86,7 +79,8 @@ export function alterWeapon(character: Character, weapon: LoadedWeapon, mods: st
         if (name === 'Complex Simplicity') (choices.complexSimplicity || []).forEach(t => addTrait(out.traits, t));
         if (name === 'Deadly Strike') deadlyUpgrade(out.traits, choices.deadlyStrike);
     }
-    out.damage = stepDie(out.damage, dieSteps);
+    // One size however many modifications ask for it (Enhanced Damage: not cumulative with Complex Simplicity)
+    if (raisesDie) out = increaseWeaponDie(out);
 
     // Manifold Alloy: the weapon is cold iron and silver
     if (mods.includes('Manifold Alloy')) out.innovationMaterials = ['cold-iron', 'silver'];
@@ -104,6 +98,7 @@ export function alterWeapon(character: Character, weapon: LoadedWeapon, mods: st
         const twoHand = idx >= 0 && idx < DICE_FACES.length - 1 ? `two-hand-d${DICE_FACES[idx + 1]}` : undefined;
         out.traits = out.traits.filter(t => !t.startsWith('two-hand-d'));
         if (twoHand) addTrait(out.traits, twoHand);
+        if (twoHand && out.dieIncreased) out.twoHandDieIncreased = true;
     }
     return out;
 }

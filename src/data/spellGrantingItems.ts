@@ -211,7 +211,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'g8QqHpv2CWDwmIm1',  // gust-of-wind
                 spellRank: 1,
                 description: 'Casts Gust of Wind (1st rank)',
-                descriptionIt: 'Lancia Raffica di Vento (rango 1)',
+                descriptionIt: 'Lancia Folata di Vento (grado 1)',
             },
             {
                 value: 'earth',
@@ -220,7 +220,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'Rn2LkoSq1XhLsODV',  // pummeling-rubble
                 spellRank: 1,
                 description: 'Casts Pummeling Rubble (1st rank)',
-                descriptionIt: 'Lancia Macerie Martellanti (rango 1)',
+                descriptionIt: 'Lancia Detriti Distruttivi (grado 1)',
             },
             {
                 value: 'fire',
@@ -229,7 +229,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'f9m9DayyGy3meqUX',  // dehydrate
                 spellRank: 1,
                 description: 'Casts Dehydrate (1st rank)',
-                descriptionIt: 'Lancia Disidratare (rango 1)',
+                descriptionIt: 'Lancia Disidratare (grado 1)',
             },
             {
                 value: 'metal',
@@ -238,7 +238,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'zDJS8E66UI0himqV',  // thunderstrike
                 spellRank: 1,
                 description: 'Casts Thunderstrike (1st rank)',
-                descriptionIt: 'Lancia Colpo di Tuono (rango 1)',
+                descriptionIt: 'Lancia Colpo Tonante (grado 1)',
             },
             {
                 value: 'water',
@@ -247,7 +247,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'W6QlRwQLPoBSw6PZ',  // snowball
                 spellRank: 1,
                 description: 'Casts Snowball (1st rank)',
-                descriptionIt: 'Lancia Palla di Neve (rango 1)',
+                descriptionIt: 'Lancia Palla di Neve (grado 1)',
             },
             {
                 value: 'wood',
@@ -256,7 +256,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'b6AQvzs8EotmlK56',  // flourishing-flora
                 spellRank: 1,
                 description: 'Casts Flourishing Flora (1st rank)',
-                descriptionIt: 'Lancia Flora Rigogliosa (rango 1)',
+                descriptionIt: 'Lancia Flora Rigogliosa (grado 1)',
             },
         ],
     },
@@ -280,7 +280,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'e4c73RBCQAZdYxau',  // pressure-zone
                 spellRank: 5,
                 description: 'Casts Pressure Zone (5th rank)',
-                descriptionIt: 'Lancia Zona di Pressione (rango 5)',
+                descriptionIt: 'Lancia Zona di Pressione (grado 5)',
             },
             {
                 value: 'earth',
@@ -290,7 +290,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 noLegacyCleanup: true,
                 spellRank: 5,
                 description: 'Casts Sand Form (5th rank)',
-                descriptionIt: 'Lancia Forma di Sabbia (rango 5)',
+                descriptionIt: 'Lancia Forma di Sabbia (grado 5)',
             },
             {
                 value: 'fire',
@@ -299,7 +299,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'ZClfmMoKG3E926Uq',  // flames-of-ego
                 spellRank: 5,
                 description: 'Casts Flames of Ego (5th rank)',
-                descriptionIt: 'Lancia Fiamme dell\'Ego (rango 5)',
+                descriptionIt: 'Lancia Fiamme dell\'Ego (grado 5)',
             },
             {
                 value: 'metal',
@@ -308,7 +308,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'oXeEbcUdgJGWHGEJ',  // impaling-spike
                 spellRank: 5,
                 description: 'Casts Impaling Spike (5th rank)',
-                descriptionIt: 'Lancia Punta Trafiggente (rango 5)',
+                descriptionIt: 'Lancia Spuntone Impalante (grado 5)',
             },
             {
                 value: 'water',
@@ -317,7 +317,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: '9AZEObUdLI2fwmPl',  // freezing-rain
                 spellRank: 5,
                 description: 'Casts Freezing Rain (5th rank)',
-                descriptionIt: 'Lancia Pioggia Gelida (rango 5)',
+                descriptionIt: 'Lancia Pioggia Gelida (grado 5)',
             },
             {
                 value: 'wood',
@@ -326,7 +326,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'VDK5cQ94BszDrMiJ',  // entwined-roots
                 spellRank: 5,
                 description: 'Casts Entwined Roots (5th rank)',
-                descriptionIt: 'Lancia Radici Intrecciate (rango 5)',
+                descriptionIt: 'Lancia Radici Intrecciate (grado 5)',
             },
         ],
     },
@@ -351,7 +351,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: '8hKW4mWQyLnkHVta',  // whirlwind
                 spellRank: 8,
                 description: 'Casts Whirlwind (8th rank)',
-                descriptionIt: 'Lancia Turbine (rango 8)',
+                descriptionIt: 'Lancia Turbine (grado 8)',
             },
             {
                 value: 'earth',
@@ -360,7 +360,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'x7SPrsRxGb2Vy2nu',  // earthquake
                 spellRank: 8,
                 description: 'Casts Earthquake (8th rank)',
-                descriptionIt: 'Lancia Terremoto (rango 8)',
+                descriptionIt: 'Lancia Terremoto (grado 8)',
             },
             {
                 value: 'fire',
@@ -369,7 +369,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'fBoiPXmcIO50OFFR',  // boil-blood
                 spellRank: 8,
                 description: 'Casts Boil Blood (8th rank)',
-                descriptionIt: 'Lancia Far Bollire il Sangue (rango 8)',
+                descriptionIt: 'Lancia Far Bollire il Sangue (grado 8)',
             },
             {
                 value: 'metal',
@@ -378,7 +378,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: 'yy2K51kK3a60rRIe',  // rust-cloud
                 spellRank: 8,
                 description: 'Casts Rust Cloud (8th rank)',
-                descriptionIt: 'Lancia Nube di Ruggine (rango 8)',
+                descriptionIt: 'Lancia Nube di Ruggine (grado 8)',
             },
             {
                 value: 'water',
@@ -387,7 +387,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: '0fjz8qc9NfkmWmJZ',  // whirlpool
                 spellRank: 8,
                 description: 'Casts Whirlpool (8th rank)',
-                descriptionIt: 'Lancia Vortice (rango 8)',
+                descriptionIt: 'Lancia Vortice (grado 8)',
             },
             {
                 value: 'wood',
@@ -396,7 +396,7 @@ export const SPELL_GRANTING_ITEMS: Record<string, SpellGrantingItem> = {
                 spellId: '2uEuYmlyx1R7zQeH',  // pollen-pods
                 spellRank: 8,
                 description: 'Casts Pollen Pods (8th rank)',
-                descriptionIt: 'Lancia Baccelli di Polline (rango 8)',
+                descriptionIt: 'Lancia Baccelli di Polline (grado 8)',
             },
         ] as ItemSpellChoice[]).map(c => ({ ...c, noLegacyCleanup: true })),
     },

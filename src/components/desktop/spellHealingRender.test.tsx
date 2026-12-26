@@ -151,7 +151,7 @@ describe('cella «Danni» di chi ha i tiri solo nel testo (QA n271)', () => {
         expect(damageColumn(innatePanelHtml(spell, 'it'))).toMatch(/^Guarigione: \S+ vitalità · Danni: \S+ vitalità$/);
     });
 
-    it('Esercito Empio: sedici tiri, e nel suggerimento il sanguinamento persistente', () => {
+    it('Esercito Sacrilego: sedici tiri, e nel suggerimento il sanguinamento persistente', () => {
         const html = rowHtml(spellNamed('Unholy Army'), 'it', 19);
         expect(damageColumn(html)).toBe('16 tiri');
         expect(titleOf(html)).toContain('2d6 sanguinamento persistente');
@@ -171,7 +171,7 @@ describe('parola davanti alla cella sul telefono (data-label)', () => {
         expect(labelOf(rowHtml(spells.find(s => s.name === 'Fireball')!, 'it'))).toBe('Danni');
     });
 
-    it('Guarigione (cura i vivi, ferisce i non morti): la carta dice «Guarigione» / «Healing», come il suggerimento (QA n268)', () => {
+    it('Guarire (cura i vivi, ferisce i non morti): la carta dice «Guarigione» / «Healing», come il suggerimento (QA n268)', () => {
         const heal = m.getSpells().find(s => s.name === 'Heal')!;
         expect(labelOf(rowHtml(heal, 'it', 15))).toBe('Guarigione');
         expect(labelOf(rowHtml(heal, 'en', 15))).toBe('Healing');

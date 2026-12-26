@@ -24,7 +24,9 @@ import { featFrequencyOverride } from './featFrequency';
 import { getKineticistElements } from './kineticistElements';
 import { getAvailableWildShapeForms, getUntamedFormRank, isWildShaped, getActiveWildShapeForm } from './druidWildShape';
 import { hasBattleFormSource } from './inventorArmor';
-import { allCharacterSpellIds, hasSpellOutsideInnates } from './characterSpellIds';
+import { allCharacterSpellIds, hasSpellOutsideInnates, storedSpellIds } from './characterSpellIds';
+import { bardDedicationEntry, bardPreparation } from './esotericPolymath';
+import { getFacelessTricksterSpells } from './facelessTrickster';
 import { maxBattleFormRank } from './battleFormState';
 import { getContentNameIt, getItTranslation } from '../data/translations';
 import { localizeTrait } from './traitLabel';
@@ -172,7 +174,7 @@ const STRIKE_NAME_IT: Record<string, string> = {
     'sacred-armament': 'Armamento Sacro', sunbeam: 'Raggio di Sole', 'water-spout': 'Getto d\'Acqua', 'piercing-hymn': 'Inno Penetrante',
     // Same names as the summoned creatures' Strikes (creatures-summon.json); «Moonbeam» as the spell (spells.it.json)
     'aqueous-fist': 'Pugno Acquoso', beard: 'Barba', 'bone-shard': 'Scheggia d\'Osso', 'fire-mote': 'Granello di Fuoco',
-    'lightning-lash': 'Frusta di Fulmini', moonbeam: 'Raggio di Luna', rock: 'Roccia', seed: 'Seme',
+    'lightning-lash': 'Frusta di Fulmini', moonbeam: 'Raggio Lunare', rock: 'Roccia', seed: 'Seme',
     // Monolith Mantle's Lithic Carapace, as the item's Italian text names it (equipment.it.json: «scheggia di cristallo»)
     'crystal-shard': 'Scheggia di Cristallo',
 };
@@ -228,6 +230,22 @@ export function getBattleFormRankOptions(character: Character, def: BattleFormDe
     if (innates) {
         const ranks = innates.filter(i => !def.variant || allowsForm(i, def.variant)).flatMap(i => i.ranks);
         return [...new Set(ranks)].sort((a, b) => a - b).filter(r => r >= def.rank);
+    }
+    const entry = bardDedicationEntry(character);
+    const bard = entry ?? (character.spellcasting?.archetypeCasting === 'Bard Archetype' ? character.spellcasting : undefined);
+    if (bard) {
+        const grant = getFacelessTricksterSpells(character, entry).find(s => getSpellById(s.id)?.name === def.family);
+        if (grant && !storedSpellIds(character, true).has(grant.id)) {
+            return Object.keys(bard.spellSlots).map(Number).filter(r => r >= def.rank && r >= grant.rank && bard.spellSlots[r]?.max);
+        }
+    }
+    // A loan alone only opens its own rank. Other independent sources keep their ranks.
+    const prep = bardPreparation(character);
+    if (prep && !prep.signature) {
+        const spell = getSpellById(prep.id);
+        if (spell?.name === def.family && !allCharacterSpellIds(character, false).has(prep.id)) {
+            return spell.rank >= def.rank && spell.rank <= max ? [spell.rank] : [];
+        }
     }
     if (def.rank > max) return [];
     return Array.from({ length: max - def.rank + 1 }, (_, i) => def.rank + i);

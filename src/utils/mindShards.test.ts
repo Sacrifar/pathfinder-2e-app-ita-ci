@@ -67,7 +67,7 @@ describe('Schegge Mentali: la CD conta anche le altre fonti che la scheda mostra
     const LAY_ON_HANDS = 'zNN9212H2FGfM7VS';
 
     it('Campione con Carisma alto: vale la CD focus (Lay on Hands, Car) quando supera la CD di classe', () => {
-        const base = build(6, { cls: 'Champion', extra: ['Divine Healing'] }); // Divine Healing concede Lay on Hands (devotionSpellSources)
+        const base = build(6, { cls: 'Champion', extra: ['Knight Vigilant Dedication', 'Divine Healing'] }); // Divine Healing concede Lay on Hands (devotionSpellSources)
         const c = { ...base, abilityScores: { ...base.abilityScores, str: 10, dex: 10, cha: 30 } };
         // Lay on Hands è davvero tra gli incantesimi di focalizzazione (non solo il ripiego sulla fonte di classe)
         expect(c.spellcasting?.focusSpells).toContain(LAY_ON_HANDS);

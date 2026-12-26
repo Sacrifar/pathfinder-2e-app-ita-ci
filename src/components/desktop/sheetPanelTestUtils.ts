@@ -1,6 +1,13 @@
 import { act } from 'react';
 import type { Root } from 'react-dom/client';
 import { vi } from 'vitest';
+import * as auth from '../../contexts/AuthContext';
+
+// Colpi monta subito SheetInitiativePanel, anche nei test del layout senza AuthProvider.
+export function signedOutSheet() {
+    const spy = vi.spyOn(auth, 'useAuth').mockReturnValue({ user: null, loading: false } as ReturnType<typeof auth.useAuth>);
+    return () => { spy.mockRestore(); };
+}
 
 export async function settleSheetPanels() {
     await act(async () => { await vi.dynamicImportSettled(); });

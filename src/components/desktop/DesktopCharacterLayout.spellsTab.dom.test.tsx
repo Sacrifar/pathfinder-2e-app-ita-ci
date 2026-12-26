@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import { unmountSheet } from './sheetPanelTestUtils';
+import { settleSheetPanels, signedOutSheet, unmountSheet } from './sheetPanelTestUtils';
 import { readFileSync } from 'node:fs';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
 import { LanguageProvider } from '../../hooks/useLanguage';
@@ -20,6 +20,7 @@ import { DesktopCharacterLayout } from './DesktopCharacterLayout';
 let container: HTMLDivElement;
 let root: Root;
 
+beforeEach(signedOutSheet);
 beforeEach(() => {
     localStorage.clear();
     localStorage.setItem('pf2e-language', 'it');
@@ -45,6 +46,7 @@ async function mount(character: Character, mobile: boolean) {
             <DesktopCharacterLayout character={character} onCharacterUpdate={vi.fn()} onOpenSelection={vi.fn()} mobile={mobile} />
         </DiceRollerProvider></LanguageProvider></MemoryRouter>);
     });
+    if (mobile) await settleSheetPanels();
 }
 const tabLabels = (): string[] => Array.from(container.querySelectorAll('button, [role="tab"]')).map(b => (b.textContent ?? '').trim());
 
@@ -52,10 +54,16 @@ describe('linguetta «Incantesimi» per chi ha solo oggetti con incantesimi (DIF
     for (const file of ['Q24-ladro-ingannare-oggetto-magico-L5', 'BP3-ladro-ingannare-oggetti-L5', 'BP4-guerriero-senza-talento-L5']) {
         for (const mobile of [false, true]) {
             it(`${file} — ${mobile ? 'telefono' : 'desktop'}`, async () => {
+                // La linguetta «Incantesimi» appartiene alla classica.
+                if (mobile) localStorage.setItem('pf2e-mobile-ui', 'attuale');
                 await mount(fixture(file), mobile);
                 expect(tabLabels()).toContain('Incantesimi');
             });
         }
+        it(`${file} — telefono, nuova`, async () => {
+            await mount(fixture(file), true);
+            expect(tabLabels()).toContain('Magia');
+        });
     }
     it('senza oggetti con incantesimi, desktop: nessuna linguetta «Incantesimi»', async () => {
         const c = fixture('BP4-guerriero-senza-talento-L5');

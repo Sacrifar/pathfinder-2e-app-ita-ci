@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** Sulla carta di una tattica preparata si tira: Balista (attacco e danni), Rivitalizzazione, Per Talmandor; e le note di Conoscenza (Guerra) nelle abilità */
+/** Sulla carta di una tattica preparata si tira: Balista (attacco e danni), Rivitalizzazione, Per Talmandor; e le note di Sapienza (Guerra) nelle abilità */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -65,7 +65,7 @@ describe('tiri sulla carta della tattica', () => {
         expect(document.body.textContent).toContain('al posto di Atletica per questa prova (Addestramento Alpinistico preparata)');
     });
 
-    it('lo speciale di Conoscenza (Guerra) vale solo per le tattiche preparate e per la loro azione', () => {
+    it('lo speciale di Sapienza (Guerra) vale solo per le tattiche preparate e per la loro azione', () => {
         const c = commander('Mountaineering Training', 'Shadows in the Moonlight');
         expect(getLoreInPlace(c, 'Climb')?.tactic.name).toBe('Mountaineering Training');
         expect(getLoreInPlace(c, 'Hide')?.tactic.name).toBe('Shadows in the Moonlight');

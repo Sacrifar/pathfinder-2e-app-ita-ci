@@ -75,7 +75,7 @@ describe('CD difensive pubblicate al GM', () => {
         expect(stats.dcNotes).toBeUndefined();
     });
 
-    it('Mantis Plate con requisito di Forza non soddisfatto: la CD tiene la penalità, e il GM riceve la CD senza penalità per le azioni con tratto attacco (Fuggire)', () => {
+    it('Mantis Plate con requisito di Forza non soddisfatto: la CD tiene la penalità, e il GM riceve la CD senza penalità per le azioni con tratto attacco (Sfuggire)', () => {
         const mantis = getArmor().find(a => a.name === 'Mantis Plate')!;
         const wear = (str: number) => base({
             abilityScores: { ...createEmptyCharacter().abilityScores, str },
@@ -101,7 +101,7 @@ describe('CD difensive pubblicate al GM', () => {
         const heritageId = getHeritages().find(h => h.name === 'Stoutheart Centaur')!.id;
         const stats = published(base({ ancestryId: centaur.id, heritageId }));
         const note = stats.dcNotes!.find(n => n.source === 'Stoutheart Centaur')!;
-        expect(note).toMatchObject({ dc: 'reflex', bonus: 1, sourceIt: 'Centauro Cuore Saldo' });
+        expect(note).toMatchObject({ dc: 'reflex', bonus: 1, sourceIt: 'Centauro Intrepido' });
         expect(note.when).toEqual(['action:trip']);
     });
 

@@ -56,7 +56,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Dreams',
         nameIt: 'Lezione dei Sogni',
         description: 'You gain the Veil of Dreams hex, and your familiar learns Sleep.',
-        descriptionIt: 'Ottieni il maleficio Velo dei Sogni e il tuo famiglio impara Sonno.',
+        descriptionIt: 'Ottieni la fattura Velo Onirico e il tuo famiglio impara Sonno.',
         tier: 'basic',
         level: 2,
         hexSpell: 'veil-of-dreams', // Veil of Dreams hex
@@ -68,7 +68,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of the Elements',
         nameIt: 'Lezione degli Elementi',
         description: 'You gain the Elemental Betrayal hex. Your familiar learns your choice of Breathe Fire, Air Bubble, Hydraulic Push, or Pummeling Rubble.',
-        descriptionIt: 'Ottieni il maleficio Tradimento Elementale. Il tuo famiglio impara la tua scelta tra Soffiare Fuoco, Bolla d\'Aria, Spinta Idraulica o Macerie Martellanti.',
+        descriptionIt: 'Ottieni la fattura Tradimento Elementale. Il tuo famiglio impara la tua scelta tra Respirare Fuoco, Bolla d\'Aria, Spinta Idraulica o Detriti Distruttivi.',
         tier: 'basic',
         level: 2,
         hexSpell: 'elemental-betrayal', // Elemental Betrayal hex
@@ -80,7 +80,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Life',
         nameIt: 'Lezione della Vita',
         description: 'You gain the Life Boost hex, and your familiar learns Spirit Link.',
-        descriptionIt: 'Ottieni il maleficio Impulso Vitale e il tuo famiglio impara Legame Spirituale.',
+        descriptionIt: 'Ottieni la fattura Potenziamento Vitale e il tuo famiglio impara Legame con lo Spirito.',
         tier: 'basic',
         level: 2,
         hexSpell: 'life-boost', // Life Boost hex
@@ -92,7 +92,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Protection',
         nameIt: 'Lezione della Protezione',
         description: 'You gain the Blood Ward hex; your familiar learns Mystic Armor.',
-        descriptionIt: 'Ottieni il maleficio Protezione del Sangue e il tuo famiglio impara Armatura Mistica.',
+        descriptionIt: 'Ottieni la fattura Protezione del Sangue e il tuo famiglio impara Armatura Mistica.',
         tier: 'basic',
         level: 2,
         hexSpell: 'blood-ward', // Blood Ward hex
@@ -104,7 +104,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Vengeance',
         nameIt: 'Lezione della Vendetta',
         description: 'You gain the Needle of Vengeance hex, and your familiar learns Phantom Pain.',
-        descriptionIt: 'Ottieni il maleficio Ago della Vendetta e il tuo famiglio impara Dolore Fantasma.',
+        descriptionIt: 'Ottieni la fattura Ago di Vendetta e il tuo famiglio impara Dolore Fantasma.',
         tier: 'basic',
         level: 2,
         hexSpell: 'needle-of-vengeance', // Needle of Vengeance hex
@@ -116,7 +116,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Calamity',
         nameIt: 'Lezione della Calamità',
         description: 'You gain the Stumbling Curse hex, and your familiar learns Ill Omen.',
-        descriptionIt: 'Ottieni il maleficio Maledizione Vacillante e il tuo famiglio impara Cattivo Presagio.',
+        descriptionIt: 'Ottieni la fattura Maledizione Vacillante e il tuo famiglio impara Cattivo Presagio.',
         tier: 'basic',
         level: 2,
         hexSpell: 'stumbling-curse', // Stumbling Curse hex
@@ -127,9 +127,9 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
     'lesson-of-mischief': {
         id: 'lesson-of-mischief',
         name: 'Lesson of Mischief',
-        nameIt: 'Lezione della Malizia',
+        nameIt: 'Lezione della Birbanteria',
         description: 'You gain the Deceiver\'s Cloak hex, and your familiar learns Mad Monkeys.',
-        descriptionIt: 'Ottieni il maleficio Mantello dell\'Ingannatore e il tuo famiglio impara Scimmie Pazze.',
+        descriptionIt: 'Ottieni la fattura Manto dell\'Imbroglione e il tuo famiglio impara Scimmie Pazze.',
         tier: 'greater',
         level: 6,
         hexSpell: 'deceivers-cloak', // Deceiver's Cloak hex
@@ -141,7 +141,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Shadow',
         nameIt: 'Lezione dell\'Ombra',
         description: 'You gain the Malicious Shadow hex, and your familiar learns Chilling Darkness.',
-        descriptionIt: 'Ottieni il maleficio Ombra Malvagia e il tuo famiglio impara Oscurità Gelida.',
+        descriptionIt: 'Ottieni la fattura Ombra Maligna e il tuo famiglio impara Oscurità Gelida.',
         tier: 'greater',
         level: 6,
         hexSpell: 'malicious-shadow', // Malicious Shadow hex
@@ -153,7 +153,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Snow',
         nameIt: 'Lezione della Neve',
         description: 'You gain the Personal Blizzard hex, and your familiar learns Wall of Wind.',
-        descriptionIt: 'Ottieni il maleficio Bufera Personale e il tuo famiglio impara Muro di Vento.',
+        descriptionIt: 'Ottieni la fattura Tormenta Personale e il tuo famiglio impara Muro di Vento.',
         tier: 'greater',
         level: 6,
         hexSpell: 'personal-blizzard', // Personal Blizzard hex
@@ -165,7 +165,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Favors',
         nameIt: 'Lezione dei Favori',
         description: 'You gain the Return the Favor hex, and your familiar learns Mind of Menace.',
-        descriptionIt: 'Ottieni il maleficio Ricambiare il Favore e il tuo famiglio impara Mente Minacciosa.',
+        descriptionIt: 'Ottieni la fattura Ricambiare il Favore e il tuo famiglio impara Mente Minacciosa.',
         tier: 'greater',
         level: 6,
         hexSpell: 'return-the-favor', // Return the Favor hex
@@ -175,9 +175,9 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
     'lesson-of-decay': {
         id: 'lesson-of-decay',
         name: 'Lesson of Decay',
-        nameIt: 'Lezione del Decadimento',
+        nameIt: 'Lezione della Decomposizione',
         description: 'All living things eventually decay. You gain the Mycological Malady hex, and your familiar learns Insect Form.',
-        descriptionIt: 'Tutte le cose viventi alla fine decadono. Ottieni il maleficio Malattia Micologica e il tuo famiglio impara Forma di Insetto.',
+        descriptionIt: 'Tutte le cose viventi alla fine decadono. Ottieni la fattura Malattia Micotica e il tuo famiglio impara Forma di Insetto.',
         tier: 'greater',
         level: 6,
         hexSpell: 'mycological-malady', // Mycological Malady hex
@@ -187,9 +187,9 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
     'lesson-of-the-flock': {
         id: 'lesson-of-the-flock',
         name: 'Lesson of the Flock',
-        nameIt: 'Lezione del Gregge',
+        nameIt: 'Lezione dello Stormo',
         description: 'Power flows when many work as one. You gain the Sheltering Wings hex, and your familiar learns Levitate.',
-        descriptionIt: 'Il potere fluisce quando molti lavorano come uno. Ottieni il maleficio Ali Protettive e il tuo famiglio impara Levitazione.',
+        descriptionIt: 'Il potere fluisce quando molti lavorano come uno. Ottieni la fattura Ali Protettive e il tuo famiglio impara Levitazione.',
         tier: 'greater',
         level: 6,
         hexSpell: 'sheltering-wings', // Sheltering Wings hex
@@ -201,7 +201,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of the Shark',
         nameIt: 'Lezione dello Squalo',
         description: 'Learn the ways of this deadly oceanic predator. You gain the Blood in the Water hex, and your familiar learns Feet to Fins.',
-        descriptionIt: 'Impara i modi di questo predatore oceanico mortale. Ottieni il maleficio Sangue nell\'Acqua e il tuo famiglio impara Piedi in Pinne.',
+        descriptionIt: 'Impara i modi di questo predatore oceanico mortale. Ottieni la fattura Sangue nell\'Acqua e il tuo famiglio impara Piedi Pinnati.',
         tier: 'greater',
         level: 6,
         hexSpell: 'blood-in-the-water', // Blood in the Water hex
@@ -213,7 +213,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Memory',
         nameIt: 'Lezione della Memoria',
         description: 'Cobyslarni has untold years of memories. You gain the Unravel Knowledge hex, and your familiar learns Hypercognition.',
-        descriptionIt: 'Cobyslarni ha infiniti anni di memorie. Ottieni il maleficio Disfare la Conoscenza e il tuo famiglio impara Ipercognizione.',
+        descriptionIt: 'Cobyslarni ha infiniti anni di memorie. Ottieni la fattura Disfare la Conoscenza e il tuo famiglio impara Ipercognizione.',
         tier: 'greater',
         level: 6,
         hexSpell: 'unravel-knowledge', // Unravel Knowledge hex
@@ -225,7 +225,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Vows',
         nameIt: 'Lezione dei Voti',
         description: 'Words have power, and those who use them to deceive should be prepared to face the consequences. You gain the Censure Falsehoods hex, and your familiar learns Ring of Truth.',
-        descriptionIt: 'Le parole hanno potere, e coloro che le usano per ingannare devono essere pronti ad affrontarne le conseguenze. Ottieni il maleficio Censura delle Menzogne e il tuo famiglio impara Anello della Verità.',
+        descriptionIt: 'Le parole hanno potere, e coloro che le usano per ingannare devono essere pronti ad affrontarne le conseguenze. Ottieni la fattura Censura delle Menzogne e il tuo famiglio impara Anello di Verità.',
         tier: 'greater',
         level: 6,
         hexSpell: 'censure-falsehoods', // Censure Falsehoods hex
@@ -238,7 +238,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Bargains',
         nameIt: 'Lezione dei Patti',
         description: 'You gain the Over the Coals hex, and your familiar learns Subconscious Suggestion.',
-        descriptionIt: 'Ottieni il maleficio Sui Carboni Ardenti e il tuo famiglio impara Suggestione Subconscia.',
+        descriptionIt: 'Ottieni la fattura Sui Carboni Ardenti e il tuo famiglio impara Suggestione Inconscia.',
         tier: 'major',
         level: 10,
         hexSpell: 'over-the-coals', // Over the Coals hex
@@ -250,7 +250,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Death',
         nameIt: 'Lezione della Morte',
         description: 'You gain the Curse of Death hex, and your familiar learns Raise Dead.',
-        descriptionIt: 'Ottieni il maleficio Maledizione della Morte e il tuo famiglio impara Resuscitare Morti.',
+        descriptionIt: 'Ottieni la fattura Maledizione della Morte e il tuo famiglio impara Rianimare Morti.',
         tier: 'major',
         level: 10,
         hexSpell: 'curse-of-death', // Curse of Death hex
@@ -262,7 +262,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of Renewal',
         nameIt: 'Lezione del Rinnovamento',
         description: 'You gain the Restorative Moment hex, and your familiar learns Field of Life.',
-        descriptionIt: 'Ottieni il maleficio Momento Ristoratore e il tuo famiglio impara Campo di Vita.',
+        descriptionIt: 'Ottieni la fattura Momento di Ristoro e il tuo famiglio impara Campo di Vita.',
         tier: 'major',
         level: 10,
         hexSpell: 'restorative-moment', // Restorative Moment hex
@@ -274,7 +274,7 @@ export const WITCH_LESSONS: Record<WitchLessonId, WitchLesson> = {
         name: 'Lesson of the Frozen Queen',
         nameIt: 'Lezione della Regina Gelata',
         description: 'You gain the Glacial Heart hex and your familiar learns Wall of Ice.',
-        descriptionIt: 'Ottieni il maleficio Cuore Glaciale e il tuo famiglio impara Muro di Ghiaccio.',
+        descriptionIt: 'Ottieni la fattura Cuore Glaciale e il tuo famiglio impara Muro di Ghiaccio.',
         tier: 'major',
         level: 10,
         hexSpell: 'glacial-heart', // Glacial Heart hex

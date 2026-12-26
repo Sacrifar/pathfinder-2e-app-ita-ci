@@ -61,7 +61,9 @@ describe('carta di classe: stessi numeri della finestra', () => {
 
     // Cambio di numeri (punto 5): lo stadio conta anche gli altri talenti da compagno; prima il modale restava «giovane»
     it('un talento da compagno di un’altra fonte fa avanzare anche il compagno di classe', () => {
-        const base = { ...createEmptyCharacter(), level: 8, feats: [featEntry(COMPANION_FEAT_IDS.ranger.companion)] } as Character;
+        // La Dedizione del Signore delle Bestie, richiesta dal talento, c'è in tutti e due i casi: la differenza è il solo talento
+        const dedication = { featId: 'beastmaster-dedication', level: 2, source: 'class' as const };
+        const base = { ...createEmptyCharacter(), level: 8, feats: [featEntry(COMPANION_FEAT_IDS.ranger.companion), dedication] } as Character;
         const young = { ...base, ...chooseCompanionType(base, 'ranger', 'wolf') };
         const beast = getFeats().find(f => f.id === 'mature-beastmaster-companion')!;
         const advanced = { ...young, feats: [...young.feats, { featId: beast.rawId!, level: beast.level, source: 'class' as const }] };

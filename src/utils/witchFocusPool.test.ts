@@ -145,6 +145,7 @@ describe('Builder: livello giù e su, talenti conservati', () => {
     it.each([[1, 2], [0, 1]])('scheda salvata ferma a %i/1 con 2 malefici: diventa %i/2', (current, atteso) => {
         const c = witch(2, [LIFE]);
         const old = { ...c, spellcasting: { ...c.spellcasting!, focusPool: { current, max: 1 } } };
-        expect(pool(recalculateCharacter(old))).toEqual({ current: atteso, max: 2 });
+        expect(pool(recalculateCharacter(old))).toEqual({ current: atteso, max: 2,
+            ...(current === 0 ? { dormantCurrent: 0, dormantMax: 1 } : {}) });
     });
 });

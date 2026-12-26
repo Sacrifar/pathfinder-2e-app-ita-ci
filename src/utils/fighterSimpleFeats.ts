@@ -382,7 +382,7 @@ export function hasDisruptiveStance(character: Character): boolean {
 
 /**
  * Fearsome Brute (Level 10)
- * Bonus circostanziale ai danni contro bersagli Spaventati: 2x il valore (3x se maestro in Intimidire). Modificatore opzionale in fighterStrikeModifiers.
+ * Bonus circostanziale ai danni contro bersagli Spaventati: 2x il valore (3x se maestro in Intimidazione). Modificatore opzionale in fighterStrikeModifiers.
  */
 export function hasFearsomeBrute(character: Character): boolean {
     return has(character, 'fearsome-brute');

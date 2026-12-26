@@ -62,7 +62,7 @@ describe('selettore strike-attack (FlatModifier strike-attack-roll)', () => {
         });
     });
 
-    it('Inno Coraggioso + buff di stato strike-attack +1: il Colpo arriva a +1 in totale, non +2', () => {
+    it('Inno di Coraggio + buff di stato strike-attack +1: il Colpo arriva a +1 in totale, non +2', () => {
         const bard = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 5 } as Character);
         const withBuff = { ...bard, buffs: [buff('strike-attack')] };
         // l'Inno non offre più la spunta di attacco (il +1 di stato è già nel tiro), resta quella dei danni

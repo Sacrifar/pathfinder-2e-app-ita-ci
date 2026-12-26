@@ -54,7 +54,10 @@ afterAll(() => {
     Object.defineProperty(dispatcherRef, 'current', { configurable: true, enumerable: true, writable: true, value: realDispatcher });
     vi.restoreAllMocks();
 });
-beforeEach(() => { vi.stubGlobal('localStorage', { getItem: () => context.language, setItem: () => undefined }); });
+beforeEach(() => {
+    // Il componente montato direttamente è la scheda classica.
+    vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'pf2e-mobile-ui' ? 'attuale' : context.language, setItem: () => undefined });
+});
 afterEach(() => { context.rollDice.mockClear(); context.language = 'en'; context.tab = 'build'; context.hpOpen = false; context.peek = ''; vi.unstubAllGlobals(); });
 
 type SheetProps = ComponentProps<typeof MobileCharacterSheet>;
@@ -146,11 +149,11 @@ describe('mobile roll labels', () => {
         expect(context.rollDice).toHaveBeenCalledWith('1d20+7', 'Stealth Check', { labelParts: [{ en: '', it: 'Prova di ' }, { en: 'Stealth', it: 'Furtività' }, { en: ' Check', it: '' }, { s: '' }], degreeRoll: { rules: [], dcLabel: 'dc' } });
     });
     // QA n264: the Lore row of the Cognitive Mutagen keeps `Mutagen Lore` as its internal name, the screen writes the glossary form
-    it.each([['it', 'Conoscenza (Mutageno)', 'Prova di Conoscenza (Mutageno)'], ['en', 'Lore (Mutagen)', 'Lore (Mutagen) Check']] as const)('writes the Lore of the Cognitive Mutagen as the glossary does (%s)', (language, name, label) => {
+    it.each([['it', 'Sapienza (Mutageno)', 'Prova di Sapienza (Mutageno)'], ['en', 'Lore (Mutagen)', 'Lore (Mutagen) Check']] as const)('writes the Lore of the Cognitive Mutagen as the glossary does (%s)', (language, name, label) => {
         context.tab = 'skills';
         context.language = language;
         let buttons: Button[] = [];
-        const skills = [{ id: 'mutagen lore', name: 'Mutagen Lore', nameIt: 'Conoscenza (Mutageno)', modifier: 7, proficiency: 'trained', ability: 'int' }] as unknown as SheetProps['skills'];
+        const skills = [{ id: 'mutagen lore', name: 'Mutagen Lore', nameIt: 'Sapienza (Mutageno)', modifier: 7, proficiency: 'trained', ability: 'int' }] as unknown as SheetProps['skills'];
         const html = render({ skills }, sheet => { buttons = getButtons(sheet); });
         expect(html).toContain(`${name} <strong>`);
         expect(html).not.toContain('Mutagen Lore');
@@ -479,7 +482,7 @@ describe('mobile: Restore All Spell Slots (SF2-UX L9)', () => {
     });
 });
 
-// QA giro F, riga 15 (mobile): la riga «Prosciugato 2 (da …)» di una condizione derivata compariva DUE volte nella tab Difesa, perché il foglio ne aggiungeva una sua
+// QA giro F, riga 15 (mobile): la riga «Risucchiato 2 (da …)» di una condizione derivata compariva DUE volte nella tab Difesa, perché il foglio ne aggiungeva una sua
 // e `ActiveConditions` (nel pannello Difesa passato dal controller) già la elenca. Una sola: quella di ActiveConditions, il foglio non ne scrive più.
 describe('mobile defense: condizioni derivate con la fonte', () => {
     it('il foglio non ripete la riga «da fonte» che ActiveConditions già mostra', async () => {

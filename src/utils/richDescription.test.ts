@@ -171,33 +171,33 @@ describe('action glyphs', () => {
 });
 
 describe('QA n240 FL14: i nomi di incantesimo collegati (@UUID) sono in corsivo come quelli scritti', () => {
-    it('Castigazione Divina: «Danno» e «Guarigione» in corsivo alla prima e alla seconda menzione', () => {
+    it('Castigazione Divina: «Ferire» e «Guarire» in corsivo alla prima e alla seconda menzione', () => {
         const html = '<p>Quando lanci un incantesimo @UUID[Compendium.pf2e.spells-srd.Item.Harm] o @UUID[Compendium.pf2e.spells-srd.Item.Heal], puoi aggiungere il tuo tratto sacro. '
-            + 'Ad esempio, potresti aggiungere il tratto sacro a un incantesimo <em>Guarigione</em>.</p>';
+            + 'Ad esempio, potresti aggiungere il tratto sacro a un incantesimo <em>Guarire</em>.</p>';
         const [paragraph] = parseDescriptionBlocks(html, 'it');
         const segments = splitEmphasis((paragraph as { text: string }).text);
         const italic = segments.filter(s => s.italic).map(s => s.text.trim());
-        expect(italic).toEqual(['Danno', 'Guarigione', 'Guarigione']);
-        expect(stripEmphasis((paragraph as { text: string }).text)).toContain('un incantesimo Danno o Guarigione, puoi');
+        expect(italic).toEqual(['Ferire', 'Guarire', 'Guarire']);
+        expect(stripEmphasis((paragraph as { text: string }).text)).toContain('un incantesimo Ferire o Guarire, puoi');
     });
 
     it('un link già dentro <em> resta corsivo una volta sola; gli altri link (condizioni) non cambiano', () => {
         const [paragraph] = parseDescriptionBlocks('<p><em>@UUID[Compendium.pf2e.spells-srd.Item.Heal]</em> e @UUID[Compendium.pf2e.conditionitems.Item.Frightened]{Spaventato 1}</p>', 'it');
         const segments = splitEmphasis((paragraph as { text: string }).text);
-        expect(segments.filter(s => s.italic).map(s => s.text)).toEqual(['Guarigione']);
+        expect(segments.filter(s => s.italic).map(s => s.text)).toEqual(['Guarire']);
         expect(segments.some(s => !s.italic && s.text.includes('Spaventato 1'))).toBe(true);
     });
 });
 
-describe('QA n240: rango dell\'incantesimo e spazi dopo un @Check (Poltergeist Pernicioso)', () => {
+describe('QA n240: grado dell\'incantesimo e spazi dopo un @Check (Poltergeist Pernicioso)', () => {
     const assalto = '<p>infliggendo @Damage[(4 + floor((@item.rank - 4)/2))d10[void]] danni (tiro salvezza@Check[fortitude|name:Deathly Assault|traits:void|basic] ).</p>'
         + '<p>Le creature devono effettuare un tiro salvezza @Check[will|name:Frighten] , diventando @UUID[Compendium.pf2e.conditionitems.Item.Frightened]{Spaventate 2} in caso di fallimento.</p>';
 
-    it('al rango dato i dadi sono calcolati: 4d10 al rango 4, 5d10 al rango 6', () => {
+    it('al grado dato i dadi sono calcolati: 4d10 al grado 4, 5d10 al grado 6', () => {
         expect(blocksToPlainText(parseDescriptionBlocks(assalto, 'it', undefined, undefined, 4))).toContain('infliggendo 4d10 danni da vuoto');
         expect(blocksToPlainText(parseDescriptionBlocks(assalto, 'it', undefined, undefined, 6))).toContain('infliggendo 5d10 danni da vuoto');
         // senza rango la formula resta descritta a parole (nessun numero inventato)
-        expect(blocksToPlainText(parseDescriptionBlocks(assalto, 'it'))).toContain('rango dell\'incantesimo');
+        expect(blocksToPlainText(parseDescriptionBlocks(assalto, 'it'))).toContain('grado dell\'incantesimo');
     });
 
     it('niente spazio prima della punteggiatura, «base» e parole staccate', () => {

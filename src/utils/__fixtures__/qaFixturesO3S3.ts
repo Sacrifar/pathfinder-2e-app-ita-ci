@@ -57,7 +57,7 @@ export const QA_SPECS_O3S3: QaSpec[] = [
     // ------------------------------------------------------------------ QA n259: salvataggio vecchio con materiale e senza grado (dall'interfaccia di oggi non si crea)
     {
         file: 'N259-guerriero-materiale-senza-grado-L8', no: 504, name: 'QA n259 materiale senza grado', cls: 'Fighter', level: 8, classKey: 'dex', boosts: ['dex', 'con', 'wis', 'int'],
-        note: 'QA n259: nello zaino una Spada Lunga di ferro freddo salvata senza grado (nome di allora «Spada Lunga (Ferro Freddo)»): vale il grado basso e il nome lo deve dire',
+        note: 'QA n259: nello zaino una Spada Lunga di ferro freddo salvata senza grado (nome di allora «Spada Lunga (Ferro Freddo)», oggi «Spada d\'Arme»): vale il grado basso e il nome lo deve dire',
         patch: c => {
             const sword = getWeapons().find(w => w.name === 'Longsword')!;
             const old: EquippedItem = { id: sword.id, instanceId: 'qa-old-coldiron', name: 'Spada Lunga (Ferro Freddo)', bulk: 1, customization: { material: 'coldIron' } as never };
@@ -65,13 +65,13 @@ export const QA_SPECS_O3S3: QaSpec[] = [
         },
         check: c => {
             const saved = c.equipment.find(i => i.instanceId === 'qa-old-coldiron')!;
-            expect(getInventoryItemName(saved, 'it')).toBe('Spada Lunga (Ferro Freddo di grado basso)');
+            expect(getInventoryItemName(saved, 'it')).toBe('Spada d\'Arme (Ferro Freddo di grado basso)');
         },
     },
     // ------------------------------------------------------------------ 3B2, 3C1, 3T2, 3T3: rune di arma, armatura e scudo; abilita' con armatura che penalizza
     {
         file: 'O3S3-guerriero-rune-armatura-scudo-L8', no: 500, name: 'QA3 Guerriero rune L8', cls: 'Fighter', level: 8, classKey: 'dex', boosts: ['dex', 'con', 'wis', 'int'],
-        note: 'O3 S3 (3B2, 3C1, 3T2, 3T3): Corazza (Breastplate) +2 e Scudo d\'Acciaio equipaggiati senza rune di proprieta\', Forza 10 (la Corazza chiede +3: penalita\' −2 alle abilita\' di For/Des), Spada Corta con piu\' rune, Spada Lunga con nome «+1 Fiammante» salvato prima della correzione dei nomi',
+        note: 'O3 S3 (3B2, 3C1, 3T2, 3T3): Corsaletto (Breastplate) +2 e Scudo d\'Acciaio equipaggiati senza rune di proprieta\', Forza 10 (il Corsaletto chiede +3: penalita\' −2 alle abilita\' di For/Des), Spada Corta con piu\' rune, Spada Lunga con nome «+1 Fiammante» salvato prima della correzione dei nomi',
         items: [
             { name: 'Breastplate', kind: 'armor', equip: true, runes: { potencyRune: 2, resilientRune: 1 } },
             // Scudo con la sola runa di proprieta' «Animata»: le rune di proprieta' degli scudi non sono piu' in vendita (`unsupported`), quindi
@@ -87,7 +87,7 @@ export const QA_SPECS_O3S3: QaSpec[] = [
             return { equipment: [...c.equipment, old] };
         },
         check: c => {
-            // Corazza: Player Core 1, tabella delle armature medie: CA +4, Des max +1, penalita' −2, velocita' −5 ft, Forza +3, ingombro 2 (nessun tratto «flexible»)
+            // Corsaletto: Player Core 1, tabella delle armature medie: CA +4, Des max +1, penalita' −2, velocita' −5 ft, Forza +3, ingombro 2 (nessun tratto «flexible»)
             const breastplate = getArmor().find(a => a.name === 'Breastplate')!;
             expect([breastplate.acBonus, breastplate.dexCap, breastplate.checkPenalty, breastplate.speedPenalty, breastplate.strength, breastplate.bulk]).toEqual([4, 1, -2, -5, 3, 2]);
             expect(breastplate.traits).not.toContain('flexible');
@@ -98,7 +98,7 @@ export const QA_SPECS_O3S3: QaSpec[] = [
             const pen = getEffectiveArmorPenalties(c, armorData, undefined);
             expect(pen.strengthMet).toBe(false);
             expect(pen.checkPenalty).toBe(-2);
-            // Abilita': il riferimento e' lo stesso personaggio SENZA armatura (Corazza tolta): la differenza e' −2 su For/Des e 0 sulle altre
+            // Abilita': il riferimento e' lo stesso personaggio SENZA armatura (Corsaletto tolto): la differenza e' −2 su For/Des e 0 sulle altre
             const bare = { ...c, equippedArmor: undefined, equippedArmorInstanceId: undefined } as Character;
             const withA = sheetSkills(c);
             const without = sheetSkills(bare);
@@ -106,7 +106,7 @@ export const QA_SPECS_O3S3: QaSpec[] = [
                 const ref = without.find(x => x.id === s.id)!;
                 const expected = s.ability === 'str' || s.ability === 'dex' ? -2 : 0;
                 expect(s.breakdown?.armor, `${s.name}: armatura`).toBe(expected);
-                expect(s.modifier - ref.modifier, `${s.name}: differenza con e senza Corazza`).toBe(expected);
+                expect(s.modifier - ref.modifier, `${s.name}: differenza con e senza Corsaletto`).toBe(expected);
                 expect(s.breakdown?.other, `${s.name}: altri (nessuna condizione)`).toBe(0);
             }
             // Acrobatics (Des): non addestrata = Des + 0 + (−2); Des 14 al 8° livello (aumenti 1°: +2 stirpe, +2 background, +2 classe, +2 libero; piu' i due di livello 5): vedi sotto
@@ -147,52 +147,52 @@ export const QA_SPECS_O3S3: QaSpec[] = [
             const shieldEntry = c.equipment.find(e => e.name === 'Steel Shield')!;
             expect(shieldEntry.runes).toEqual({ propertyRunes: ['animated'] });
             expect(SHIELD_PROPERTY_RUNES.animated).toMatchObject({ nameIt: 'Animata', price: 9000, level: 15, unsupported: 'unknown' });
-            // Corazza: potenza +2 = al massimo 2 rune di proprieta', nessuna salvata: «Rune di proprieta' (0/2)»; Scivolosita' (slick) 45 mo, Estinzione (quenching) 250 mo
+            // Corsaletto: potenza +2 = al massimo 2 rune di proprieta', nessuna salvata: «Rune di proprieta' (0/2)»; Scivolosa (slick) 45 mo, Estinzione (quenching) 250 mo
             const armorEntry = c.equipment.find(e => e.name === 'Breastplate')!;
             expect(armorEntry.runes).toEqual({ potencyRune: 2, resilientRune: 1 });
             expect(getMaxArmorPropertyRunes(2)).toBe(2);
-            expect(ARMOR_PROPERTY_RUNES.slick).toMatchObject({ nameIt: 'Scivolosità', price: 45 });
+            expect(ARMOR_PROPERTY_RUNES.slick).toMatchObject({ nameIt: 'Scivolosa', price: 45 });
             expect(ARMOR_PROPERTY_RUNES.quenching).toMatchObject({ nameIt: 'Estinzione', price: 250 });
-            expect(breastplate.nameIt).toBe('Corazza');
+            expect(breastplate.nameIt).toBe('Corsaletto');
             // elenco delle rune di proprieta' dell'armatura nella finestra (nuova scelta: niente `unsupported`) e dell'arma; nomi del catalogo (T25)
             const armorList = selectableEquipmentEntries(Object.values(ARMOR_PROPERTY_RUNES), []);
             const weaponList = selectableEquipmentEntries(Object.values(PROPERTY_RUNES), ['flaming', 'frostGreater']);
             expect([armorList.length, weaponList.length]).toEqual([78, 89]); // le carte che le finestre elencano (QA ondata 3: 77 e 89; il 78° è il Sigillo del Padre delle Forge, lotto artefatti)
             const armorNames = armorList.map(r => r.nameIt);
-            for (const n of ['Scivolosità', 'Estinzione', 'Estinzione (Maggiore)', 'Terrore (Inferiore)', 'Terrore (Moderato)', 'Assorbente di Energia']) expect(armorNames, n).toContain(n);
+            for (const n of ['Scivolosa', 'Estinzione', 'Estinzione (Maggiore)', 'Terrore (Inferiore)', 'Terrore (Moderato)', 'Assorbente di Energia']) expect(armorNames, n).toContain(n);
             // Carta del Colpo della Spada Corta (stessa funzione della scheda, in italiano): nome composto, dadi e righe delle rune
             const items = getEquippedStrikeItems(c, getWeapons());
             const sword = items.find(i => (i as unknown as { weaponData: { name: string } }).weaponData.name === 'Shortsword')!;
             const line = getStrikeLine(c, sword, { language: 'it', t: k => k });
-            expect(line.displayName).toBe('Spada Corta +2 (Colpo Potente, Infuocata, Gelida Superiore)');
+            expect(line.displayName).toBe('Spada Corta +2 (Poderosa, Infuocata, Gelida Superiore)');
             expect(line.damageBreakdown.base.map(b => `${b.labelIt}|${b.value}`)).toEqual(['Danno Base|1d6']);
-            expect(line.damageBreakdown.runes.map(r => `${r.labelIt}|${r.value}|${r.damageType}`)).toEqual(['Runa Colpo Potente|+1d6|piercing', 'Infuocata|1d6|fire', 'Gelida (Superiore)|1d6|cold']);
+            expect(line.damageBreakdown.runes.map(r => `${r.labelIt}|${r.value}|${r.damageType}`)).toEqual(['Runa Poderosa|+1d6|piercing', 'Infuocata|1d6|fire', 'Gelida (Superiore)|1d6|cold']);
             expect(line.damageBreakdown.total).toBe('2d6 + 2');
             // attacco: Des +4 (accurata) + competenza esperta (4 + livello 8) + potenza +2 = +18 (Player Core: il Guerriero e' esperto nelle armi dal 5°)
             expect(line.baseAttackBonus).toBe(18);
             // Stampa, pagina 1 (tabella dei Colpi) e pagina 2 (zaino), in italiano: il Colpo porta il nome intero con le rune, e ora
             // anche le righe dello zaino (scheda e stampa), armi comprese (QA n258)
             const p1 = buildPrintPage1(c, 'it');
-            expect([...p1.strikes.melee, ...p1.strikes.ranged].map(s => s.name)).toContain('Spada Corta +2 (Colpo Potente, Infuocata, Gelida Superiore)');
-            expect(p1.ac.armorName).toBe('Corazza +2 (Resiliente)');
+            expect([...p1.strikes.melee, ...p1.strikes.ranged].map(s => s.name)).toContain('Spada Corta +2 (Poderosa, Infuocata, Gelida Superiore)');
+            expect(p1.ac.armorName).toBe('Corsaletto +2 (Resiliente)');
             expect(p1.ac.shield?.name).toBe("Scudo d'Acciaio (Animata)");
             const inv = buildPrintPage2(c, 'it').inventory.groups.flatMap(g => g.items.map(i => i.name));
-            expect(inv).toEqual(expect.arrayContaining(['Spada Corta +2 (Colpo Potente, Infuocata, Gelida Superiore)', 'Corazza +2 (Resiliente)', "Scudo d'Acciaio (Animata)", 'Spada Lunga +1 (Infuocata)']));
-            // Dopo il passo della ricetta (Opzioni armatura: scegli «Scivolosità» e «Estinzione», «Salva senza pagare»): la stessa funzione della finestra (buildArmorOptionsItem) e il nome della scheda
+            expect(inv).toEqual(expect.arrayContaining(['Spada Corta +2 (Poderosa, Infuocata, Gelida Superiore)', 'Corsaletto +2 (Resiliente)', "Scudo d'Acciaio (Animata)", 'Spada d\'Arme +1 (Infuocata)']));
+            // Dopo il passo della ricetta (Opzioni armatura: scegli «Scivolosa» e «Estinzione», «Salva senza pagare»): la stessa funzione della finestra (buildArmorOptionsItem) e il nome della scheda
             const saved = buildArmorOptionsItem(armorEntry, breastplate, { potencyRune: 2, resilientRune: 1, propertyRunes: ['slick', 'quenching'] });
             expect(saved.runes).toEqual({ potencyRune: 2, resilientRune: 1, propertyRunes: ['slick', 'quenching'] });
             // nome composto: potenza, Resiliente, rune di proprieta' nell'ordine scelto, base (formato di armorName.ts: «+3 Potency Resilient Acid Resistant Chain Mail»)
-            expect(getInventoryItemName(saved, 'it')).toBe('Corazza +2 (Resiliente, Scivolosità, Estinzione)');
+            expect(getInventoryItemName(saved, 'it')).toBe('Corsaletto +2 (Resiliente, Scivolosa, Estinzione)');
             expect(getInventoryItemName(saved, 'en')).toBe('+2 Resilient Slick Quenching Breastplate');
             // costo: solo le rune NUOVE (45 + 250 = 295 mo); il prezzo totale della finestra e' la somma delle rune di proprieta' scelte
             expect(ARMOR_PROPERTY_RUNES.slick.price + ARMOR_PROPERTY_RUNES.quenching.price).toBe(295);
             // Nome salvato «+1 Fiammante Spada Lunga»: la scheda lo ricompone dalle rune per id (T25: «Infuocata», non «Fiammante»)
             const old = c.equipment.find(e => e.instanceId === 'qa-old-flaming')!;
             expect(old.name).toBe('+1 Fiammante Spada Lunga');
-            expect(getRecomposedItemName(old, 'it')).toBe('Spada Lunga +1 (Infuocata)');
+            expect(getRecomposedItemName(old, 'it')).toBe('Spada d\'Arme +1 (Infuocata)');
             expect(getRecomposedItemName(old, 'en')).toBe('+1 Flaming Longsword');
-            expect(getInventoryItemName(old, 'it')).toBe('Spada Lunga +1 (Infuocata)'); // anche la riga dello zaino porta le rune (QA n258)
-            // Spada Corta con piu' rune: potenza +2, Colpo Potente, due rune di proprieta' (Infuocata, Gelida (Superiore))
+            expect(getInventoryItemName(old, 'it')).toBe('Spada d\'Arme +1 (Infuocata)'); // anche la riga dello zaino porta le rune (QA n258)
+            // Spada Corta con piu' rune: potenza +2, Poderosa, due rune di proprieta' (Infuocata, Gelida (Superiore))
             const multi = c.equipment.find(e => e.name === 'Shortsword')!;
             expect(multi.runes).toMatchObject({ potencyRune: 2, strikingRune: 'striking', propertyRunes: ['flaming', 'frostGreater'] });
             // finestra «Opzioni arma» della Spada Corta: due rune di proprieta' su due (potenza +2), «Prezzo totale: 7000 mo» (Infuocata 500 + Gelida (Superiore) 6500), nomi dalla tabella
@@ -254,8 +254,8 @@ export const QA_SPECS_O3S3: QaSpec[] = [
             expect(getIntBonusSkillSlots(c, 5)).toBe(1);
             expect(getIntBonusSkillSlots(c, 4)).toBe(0);
             expect(c.intBonusSkills?.[5] ?? []).toEqual([]);
-            // FL-12: la Conoscenza libera «Scuola di Prova» si legge «Conoscenza (Scuola di Prova)» (preposizione minuscola)
-            expect(getLoreLabel(normalizeIntBonusPick('Scuola di Prova'), 'it')).toBe('Conoscenza (Scuola di Prova)');
+            // FL-12: la Sapienza libera «Scuola di Prova» si legge «Sapienza (Scuola di Prova)» (preposizione minuscola)
+            expect(getLoreLabel(normalizeIntBonusPick('Scuola di Prova'), 'it')).toBe('Sapienza (Scuola di Prova)');
             // FL-9: il Cappello del Trovatore concede Ipnotizzare (CD 37) e Spruzzo Prismatico (CD 35) solo da INVESTITO (passo della ricetta: pulsante «Investibile»)
             const capEntry = c.equipment.find(e => e.name === "Troubadour's Cap")!;
             expect([capEntry.worn, !!capEntry.invested]).toEqual([true, false]);
@@ -277,14 +277,14 @@ export const QA_SPECS_O3S3: QaSpec[] = [
             const itemLines = lines.slice(at + 1);
             const summary = itemLines.map(l => (l.kind === 'item-name' ? `N:${l.item}` : l.kind === 'item-stats' ? `S:${l.item}:${l.dc}` : l.kind === 'spell' ? `P:${l.name}` : l.kind)).join(' | ');
             // soglia: ITEM_NOTE_MAX_CHARS = 24 caratteri (printSpellPage.ts). «Berretto del Trovatore» (22) ha i numeri propri: righe `item-stats`, una per incantesimo
-            const itNames = ['Bacchetta Magica (Incantesimo di 1° Rango)', 'Bacchetta delle Palle di Fuoco Fumanti (Incantesimo di Rango 3)', 'Berretto del Trovatore', 'Vischio Primevo (Superiore)'];
+            const itNames = ['Bacchetta Magica (Incantesimo di 1° Grado)', 'Bacchetta delle Palle di Fuoco Fumanti (Incantesimo di Grado 3)', 'Berretto del Trovatore', 'Vischio Primordiale (Superiore)'];
             expect(itNames.map(n => n.length > 24)).toEqual([true, true, false, true]);
             expect(summary).toBe([
                 'stats',
-                'N:Bacchetta Magica (Incantesimo di 1° Rango)', 'P:Sbarramento di Forza',
-                'N:Bacchetta delle Palle di Fuoco Fumanti (Incantesimo di Rango 3)', 'P:Palla di Fuoco',
+                'N:Bacchetta Magica (Incantesimo di 1° Grado)', 'P:Raffica di Forza',
+                'N:Bacchetta delle Palle di Fuoco Fumanti (Incantesimo di Grado 3)', 'P:Palla di Fuoco',
                 'S:Berretto del Trovatore:37', 'P:Ipnotizzare', 'S:Berretto del Trovatore:35', 'P:Spruzzo Prismatico',
-                'N:Vischio Primevo (Superiore)', 'P:Arma Runica', 'P:Corpo Runico', 'P:Unione con le Piante', 'P:Campo di Vita',
+                'N:Vischio Primordiale (Superiore)', 'P:Arma Runica', 'P:Corpo Runico', 'P:Unione Vegetale', 'P:Campo di Vita',
             ].join(' | '));
         },
     },
@@ -318,7 +318,7 @@ export const QA_SPECS_O3S3: QaSpec[] = [
             const entry = c.equipment.find(e => e.name === "Alchemist's Fire (Lesser)")!;
             expect(entry.wielded).toEqual({ hands: 1 });
             expect(entry.runes ?? {}).toEqual({});
-            // Riga della scheda senza rune: 1d8 fuoco (la ricetta sceglie poi «Colpo potente» dalla UI: il danno deve restare 1d8, regola dei manuali: una bomba non ha rune)
+            // Riga della scheda senza rune: 1d8 fuoco (la ricetta sceglie poi «Poderosa» dalla UI: il danno deve restare 1d8, regola dei manuali: una bomba non ha rune)
             const strikeOf = (x: Character) => getEquippedStrikeItems(x, getWeapons()).find(i => (i as unknown as { weaponData: { name: string } }).weaponData.name === "Alchemist's Fire (Lesser)")!;
             const plain = getStrikeLine(c, strikeOf(c), { language: 'it', t: k => k });
             expect(plain.damageText).toBe('1d8 fuoco');
@@ -345,7 +345,7 @@ export const QA_SPECS_O3S3: QaSpec[] = [
     // ------------------------------------------------------------------ FB4 (FL-11): Forma Angelica, tratto «Empireo»
     {
         file: 'O3S3-chierico-forma-angelica-L13', no: 503, name: 'QA3 Chierico Forma Angelica L13', cls: 'Cleric', level: 13, classKey: 'wis', specialization: 'doctrine_cloistered',
-        note: 'O3 S3 (FB4 FL-11): Chierico 13° con Forma Angelica (rango 7) preparata: la linguetta «Forma» propone le varianti con il tratto «Empireo»',
+        note: 'O3 S3 (FB4 FL-11): Chierico 13° con Forma Angelica (grado 7) preparata: la linguetta «Forma» propone le varianti con il tratto «Empireo»',
         spells: { prepared: { 7: ['Angel Form'] } },
         check: c => {
             // Forma Angelica e' un incantesimo di 7° rango (Player Core 2); un Chierico di 13° ha slot di 7° rango (Player Core: tabella degli slot: 4 slot di rango 7 dal 13°)

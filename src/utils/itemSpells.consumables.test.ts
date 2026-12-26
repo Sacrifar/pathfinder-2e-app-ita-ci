@@ -26,7 +26,7 @@ const rows = (c: Character) => getItemGrantedSpellEntries(c).map(e => [getSpellB
 
 beforeAll(async () => { await loadContentTranslations(); }, 90_000);
 
-describe('consumabili: righe e consumo', () => {
+describe('oggetti monouso: righe e consumo', () => {
     it('ogni riga ha il rango della description e tante copie quante la pila', () => {
         expect(rows(carrying(entry('Invisibility Potion', { quantity: 3 })))).toEqual([['Invisibility', 2, 3]]);
         expect(rows(carrying(entry('Dust of Disappearance')))).toEqual([['Invisibility', 4, 1]]);
@@ -106,11 +106,11 @@ describe('Frammenti Elementali di due elementi', () => {
 });
 
 // «Usa e consuma» sulla riga toglieva l'oggetto, e il selettore non lo offriva più: il consumo avviene aggiungendo la creatura
-describe('consumabili che evocano: si usano dal selettore', () => {
+describe('oggetti monouso che evocano: si usano dal selettore', () => {
     const fragment = (element: string) => entry('Elemental Fragment', { instanceId: element, spellGrant: { selectedChoice: element } as EquippedItem['spellGrant'] });
     const summonRows = (c: Character) => getItemGrantedSpellEntries(c).filter(e => getSummonRuleForSpell(getSpellById(e.spellId)!));
 
-    it('tutti i consumabili con un incantesimo di evocazione: riga senza consumo, una fonte che consuma, nessun incantesimo libero', () => {
+    it('tutti gli oggetti monouso con un incantesimo di evocazione: riga senza consumo, una fonte che consuma, nessun incantesimo libero', () => {
         const found: string[] = [];
         for (const item of catalog()) {
             const def = getSpellGrantingItem(item.id);

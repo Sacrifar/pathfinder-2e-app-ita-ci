@@ -1,8 +1,11 @@
 import type { Character } from '../types/character';
 import { rogueClassKey } from './classKeyAbility';
+import { psychicClassBoost } from './psychicKeyBoost';
 import { getAncestryFreePicks, getEffectiveAncestryBoosts } from './ancestryBoosts';
+import { getBoostBackground, specialBackgroundBoosts } from './backgroundBoosts';
 
 interface BoostSource {
+    id?: string;
     abilityBoosts?: string[];
 }
 
@@ -11,7 +14,7 @@ interface BoostSource {
  * chosen ancestry/background/class/free slots require (ancestries give 2 or 3, not always 2).
  */
 export function getLevelOneBoostProgress(
-    character: Pick<Character, 'abilityBoosts'> & Partial<Pick<Character, 'alternateAncestryBoosts' | 'classId' | 'classSpecializationId' | 'eldritchTricksterArchetype'>>,
+    character: Pick<Character, 'abilityBoosts' | 'backgroundChoice' | 'backgroundChoices' | 'deityId'> & Partial<Pick<Character, 'backgroundId' | 'alternateAncestryBoosts' | 'classId' | 'classSpecializationId' | 'eldritchTricksterArchetype' | 'psychicSubconsciousMind'>>,
     ancestry?: BoostSource,
     background?: BoostSource
 ): { current: number; max: number } {
@@ -28,8 +31,9 @@ export function getLevelOneBoostProgress(
         ? ancestryBoostList.filter(b => b !== 'free').length + getAncestryFreePicks(boosts?.ancestry, ancestryBoostList).length
         : filled(boosts?.ancestry);
 
-    let backgroundRequired = 2;
-    if (background?.abilityBoosts) {
+    const special = specialBackgroundBoosts(background ?? getBoostBackground(character.backgroundId), character);
+    let backgroundRequired = special?.required ?? 2;
+    if (!special && background?.abilityBoosts) {
         const fixed = background.abilityBoosts.filter(b => b !== 'free').length;
         const free = background.abilityBoosts.filter(b => b === 'free').length;
         if (fixed === 0 && free >= 2) backgroundRequired = free;
@@ -38,9 +42,9 @@ export function getLevelOneBoostProgress(
     }
 
     const key = rogueClassKey(character);
-    const classAssigned = boosts?.class && (!key || key === boosts.class);
+    const classAssigned = psychicClassBoost(character) ?? (boosts?.class && (!key || key === boosts.class));
     return {
-        current: ancestryAssigned + filled(boosts?.background) + (classAssigned ? 1 : 0) + filled(boosts?.free),
+        current: ancestryAssigned + filled(special?.selected ?? boosts?.background) + (classAssigned ? 1 : 0) + filled(boosts?.free),
         max: ancestryRequired + backgroundRequired + 1 + 4,
     };
 }

@@ -17,6 +17,8 @@ import { localizeSourceName } from './sourceNameLabel';
 import { formatRollAtoms } from './rollAtomLabel';
 import { generalPanelModifiers } from './weaponOptionalModifiers';
 import { getIkonById } from './exemplarIkons';
+import { getEffectiveConditions } from './conditionModifiers';
+import { getWeaponDamageParts } from './pf2e-math';
 
 function exemplar(level: number, ikons: string[], active: string, feats: string[] = []): Character {
     const c = createEmptyCharacter();
@@ -111,7 +113,7 @@ describe('exemplar ikon immanence: weapon ikons', () => {
         const splash = exemplar(5, [IKON.hands, IKON.scar, IKON.sandals], IKON.hands);
         const [s] = getExemplarStrikeEffects(splash, bow).optional;
         expect(s.source).toMatch(/\(splash\): \+2 spirit$/);
-        expect(s.sourceIt).toMatch(/ \(da schizzo\): \+2 spirituale$/);
+        expect(s.sourceIt).toMatch(/ \(da spargimento\): \+2 spirituale$/);
         expect(s.sourceIt).not.toMatch(/splash|spirit$/);
     });
     it('FL-5: le spunte condizionali degli ikon d\'arma (Impreparato, sotto metà PF, critico dell\'arco) hanno il testo italiano', () => {
@@ -239,6 +241,18 @@ describe('exemplar spark actions and epithets', () => {
 });
 
 describe('Warped by Rage and transcendence modifiers', () => {
+    it('Distorto dalla Furia, Maldestro 1 al danno Des del Thief senza cumulo', () => {
+        const base = exemplar(12, [IKON.scar, IKON.sandals, IKON.blade], IKON.scar, ['warped-by-rage']);
+        const c = recalculateCharacter(setImbue({ ...base, variantRules: { ...base.variantRules, dualClass: true },
+            secondaryClassId: getClassIdByName('Rogue')!, secondaryClassSpecializationId: 'racket_thief',
+        }, 'warped-by-rage', IKON.scar));
+        const pg = { ...c, abilityScores: { ...c.abilityScores, str: 10, dex: 18 } };
+        const arma = getWeapons().find(w => w.name === 'Rapier')!;
+        expect.soft(getEffectiveConditions(pg)).toContainEqual(expect.objectContaining({ id: 'clumsy', value: 1 }));
+        expect.soft(getWeaponDamageParts(pg, arma)).toMatchObject({ abilityKind: 'dexterity', buffs: -1 });
+        expect(getWeaponDamageParts({ ...pg, conditions: [{ id: 'clumsy', value: 2 }] }, arma)?.buffs).toBe(-2);
+        expect(getWeaponDamageParts({ ...pg, exemplarIkons: { ...pg.exemplarIkons!, warpedForgone: true } }, arma)?.buffs).toBe(0);
+    });
     it('Warped by Rage: +4 status melee damage and -1 Dex-based penalties while the spark is in the imbued ikon; forgo switches it off', () => {
         let c = exemplar(12, [IKON.scar, IKON.sandals, IKON.blade], IKON.scar, ['warped-by-rage']);
         c = setImbue(c, 'warped-by-rage', IKON.scar);
@@ -246,7 +260,8 @@ describe('Warped by Rage and transcendence modifiers', () => {
         expect(getExemplarStrikeEffects(c, melee).flat).toContainEqual({ name: 'Warped by Rage (Enlarge)', value: 4, bonusType: 'status' });
         expect(getExemplarStrikeEffects(c, bow).flat.some(f => f.value === 4)).toBe(false);
         const r = recalculateCharacter(c);
-        expect((r.buffs ?? []).filter(b => b.source === 'exemplar-ikon-immanence' && b.bonus === -1).map(b => b.selector)).toContain('ac');
+        expect(getEffectiveConditions(r)).toContainEqual(expect.objectContaining({ id: 'clumsy', value: 1 }));
+        expect(r.buffs?.some(b => b.id.includes('warped-by-rage'))).toBeFalsy();
         const forgone = { ...c, exemplarIkons: { ...c.exemplarIkons!, warpedForgone: true } };
         expect(getExemplarStrikeEffects(forgone, melee).flat).toEqual([]);
         expect(getExemplarStrikeEffects(setSparkCastOut(c, true), melee).flat).toEqual([]);
@@ -260,8 +275,8 @@ describe('Warped by Rage and transcendence modifiers', () => {
         expect(getExemplarStrikeEffects(c, melee).flat).toContainEqual({ name: 'Warped by Rage (Enlarge)', value: 4, bonusType: 'status' });
         const down = { ...c, level: 13 };
         expect(getExemplarStrikeEffects(down, melee).flat).toEqual([]);
-        expect(getExemplarImmanenceBuffs(down).filter(b => b.id.includes('warped-by-rage'))).toEqual([]);
-        expect(getExemplarImmanenceBuffs(c).filter(b => b.id.includes('warped-by-rage')).length).toBeGreaterThan(0);
+        expect(getEffectiveConditions(down).some(x => x.id === 'clumsy')).toBe(false);
+        expect(getEffectiveConditions(c).some(x => x.id === 'clumsy')).toBe(true);
         expect(down.exemplarIkons?.imbues?.['warped-by-rage']).toBe(IKON.scar);
         expect(getExemplarStrikeEffects({ ...down, level: 14 }, melee).flat).toContainEqual({ name: 'Warped by Rage (Enlarge)', value: 4, bonusType: 'status' });
     });
@@ -351,7 +366,7 @@ describe('Exemplar grants and generic toggles', () => {
         for (const [ikon, key, conditionIt] of [
             [IKON.gaze, 'ac-ranged', 'contro gli attacchi a distanza'],
             [IKON.spot, 'ac-melee', 'contro gli attacchi in mischia (i nemici hanno −1 ai tiri per colpire in mischia contro di te)'],
-            [IKON.belt, 'athletics', 'Disarmare, Afferrare, Spingere o Sgambettare (o i tiri salvezza per resistervi)'],
+            [IKON.belt, 'athletics', 'Disarmare, Lottare, Spingere o Sbilanciare (o i tiri salvezza per resistervi)'],
         ] as const) {
             const c = recalculateCharacter(exemplar(10, [ikon, IKON.scar, IKON.sandals], ikon));
             const m = listOptionalRollModifiers(c).find(o => o.id === `buff:exemplar-ikon-immanence:${ikon}:${key}`)!;

@@ -179,7 +179,7 @@ describe('Animal Companion (Ranger): i benefici di Hunt Prey e del vantaggio sul
         expect(b.seekTrack).toBe(2);
     });
 
-    it('con Vantaggio Multiplo vale il vantaggio scelto per questa caccia, non quello del 1° livello', () => {
+    it('con Molteplici Vantaggi vale il vantaggio scelto per questa caccia, non quello del 1° livello', () => {
         const c = withCompanion('flurry', 18, [['manifold-edge', 18]]);
         expect(getCompanionHuntPreyBenefit(c)?.edge).toBe('flurry');
         expect(getCompanionHuntPreyBenefit(recalculateCharacter(setManifoldEdge(c, 'precision')))?.edge).toBe('precision');
@@ -229,7 +229,7 @@ describe('Animal Companion (Ranger): i benefici di Hunt Prey e del vantaggio sul
             expect(at(19)).toEqual({ first: '3d8', second: '2d8', third: '1d8' });
         });
 
-        it('Vantaggio Multiplo attivo: nessun beneficio maestro (il talento lo esclude), ne\' sulla carta ne\' nel blocco del Ranger; senza scelta torna', () => {
+        it('Molteplici Vantaggi attivo: nessun beneficio maestro (il talento lo esclude), ne\' sulla carta ne\' nel blocco del Ranger; senza scelta torna', () => {
             const feats: Array<[string, number]> = [['masterful-companion', 18], ['manifold-edge', 18]];
             const { c, ranks } = petRanger('flurry', 18, feats);
             const swapped = recalculateCharacter(setManifoldEdge(c, 'precision'));

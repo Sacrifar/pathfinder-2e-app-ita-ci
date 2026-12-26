@@ -95,7 +95,7 @@ describe('VC5: opzioni «CA» e «Attacco» (etichette PF2E.ArmorClassLabel / PF
     it.each([
         ["Traveler's Transit", 'traveler', ['Velocità di scalata', 'Velocità di nuoto', 'Velocità di volo'], ['Climb Speed', 'Swim Speed', 'Fly Speed']],
         ['Tempest Form', 'tempestForm', ['Nebbia'], ['Mist']],
-        ['Entreat Spirit', 'skill', ['Prova di Conoscenza'], ['Lore skill check']],
+        ['Entreat Spirit', 'skill', ['Prova di Sapienza'], ['Lore skill check']],
         ['Spirit of the Beast', 'spirit-of-the-beast', ['Aspetto della Potenza', 'Aspetto della Rapidità', "Aspetto dell'Intuito"], ['Aspect of Might', 'Aspect of Swiftness', 'Aspect of Insight']],
     ])('%s: opzioni risolte in italiano e in inglese', (name, flag, it_, en_) => {
         expect(labels(name, flag, 'it')).toEqual(expect.arrayContaining(it_));

@@ -15,7 +15,7 @@ import type { Character, Resistance } from '../types/character';
 import { isWizardClass } from './wizardBond';
 import { canSelectDailySpellshape } from './wizardArcaneThesis';
 import { getFeatById, getFeats } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { localizeSpellDamage } from './spellText';
 
 export type WizardResistanceKind = 'elemental-defense' | 'energy-ablation';
@@ -56,7 +56,7 @@ const ID_PREFIX = 'wizard:spellshape:';
 
 export function hasWizardSpellshape(character: Character, kind: WizardSpellshapeKind): boolean {
     if (!isWizardClass(character)) return false;
-    if (getActiveFeats(character).some(f => WIZARD_SPELLSHAPE_FEAT_IDS[kind].includes(f.featId) && (f.level ?? 0) <= (character.level || 1))) return true;
+    if (getEffectiveFeats(character).some(f => WIZARD_SPELLSHAPE_FEAT_IDS[kind].includes(f.featId) && (f.level ?? 0) <= (character.level || 1))) return true;
     // Experimental Spellshaping: the daily spellshape feat counts until the next daily preparations
     const daily = character.wizardDailySpellshape?.selectedFeatId;
     return !!daily && WIZARD_SPELLSHAPE_FEAT_IDS[kind].includes(daily) && canSelectDailySpellshape(character)
@@ -70,7 +70,7 @@ export function getAvailableWizardSpellshapes(character: Character): WizardSpell
 /** Irresistible Magic e' passivo: la barra mostra solo una riga fissa. */
 export function hasIrresistibleMagic(character: Character): boolean {
     return isWizardClass(character)
-        && getActiveFeats(character).some(f => IRRESISTIBLE_MAGIC_IDS.includes(f.featId) && (f.level ?? 0) <= (character.level || 1));
+        && getEffectiveFeats(character).some(f => IRRESISTIBLE_MAGIC_IDS.includes(f.featId) && (f.level ?? 0) <= (character.level || 1));
 }
 
 export function clearWizardSpellshapeReminder(character: Character): Character {
@@ -238,20 +238,20 @@ function buildReminder(kind: WizardReminderKind, spell: CastSpellInfo, traits: s
             const list = types.join('/');
             return { kind,
                 en: `Forcible Energy: one damaged target gains weakness 5 to ${list} (choose one type) until the end of your next turn (no effect on resistant or immune creatures).`,
-                it: `Energia Forzata: un bersaglio danneggiato ottiene debolezza 5 a ${list} (scegli un tipo) fino alla fine del tuo prossimo turno (nessun effetto su creature resistenti o immuni).` };
+                it: `Energia Violenta: un bersaglio danneggiato ottiene debolezza 5 a ${list} (scegli un tipo) fino alla fine del tuo prossimo turno (nessun effetto su creature resistenti o immuni).` };
         }
         case 'dizzying-spell':
             if (!save.includes('will') || area) return null;
             return { kind,
                 en: 'Dizzying Spell: if the single target fails its Will save it is Stupefied 2 for 1 round (Stupefied 3 on a critical failure).',
-                it: "Incantesimo Vertiginoso: se il bersaglio singolo fallisce il TS su Volontà è Stupefatto 2 per 1 round (Stupefatto 3 con fallimento critico)." };
+                it: "Incantesimo Vertiginoso: se il bersaglio singolo fallisce il TS su Volontà è Sbigottito 2 per 1 round (Sbigottito 3 con fallimento critico)." };
         case 'secondary-detonation': {
             if (!spell.damage || !area || !noDuration) return null;
             const t = damageTypesOf(spell, traits);
             const type = t.length ? t.join('/') : 'force';
             return { kind,
                 en: `Secondary Detonation Array: a 5-foot burst circle appears in the area; at the start of your next turn it detonates for ${rank}d6 ${type} damage (basic Reflex vs your spell DC).`,
-                it: `Schiera di Detonazione Secondaria: nell'area compare un cerchio (esplosione 1,5 m); all'inizio del tuo prossimo turno detona infliggendo ${rank}d6 danni ${type} (Riflessi base contro la tua CD incantesimi).` };
+                it: `Cerchio Detonante: nell'area compare un cerchio (esplosione 1,5 m); all'inizio del tuo prossimo turno detona infliggendo ${rank}d6 danni ${type} (Riflessi base contro la tua CD incantesimi).` };
         }
         case 'knockback-spell':
             if (!/(burst|cone|emanation|line)/.test(area) || !noDuration || !/(reflex|fortitude)/.test(save)) return null;

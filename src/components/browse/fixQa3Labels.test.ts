@@ -40,8 +40,8 @@ describe('fix QA 3: etichette delle divinità (/browse e selettore)', () => {
 
     it('Fonte divina in /browse usa le stesse etichette del selettore', () => {
         expect(getDeityFontKey('Both')).toBe('deity.fontBoth');
-        expect(localizeMeta('browse.font', 'Heal', 'it', t('it'))).toBe('Guarigione');
-        expect(localizeMeta('browse.font', 'Harm', 'it', t('it'))).toBe('Danno');
+        expect(localizeMeta('browse.font', 'Heal', 'it', t('it'))).toBe('Guarire');
+        expect(localizeMeta('browse.font', 'Harm', 'it', t('it'))).toBe('Ferire');
         expect(localizeMeta('browse.font', 'Both', 'it', t('it'))).toBe('Entrambi');
         expect(localizeMeta('browse.font', 'Heal', 'en', t('en'))).toBe('Heal');
     });

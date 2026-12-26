@@ -1,10 +1,12 @@
 import type { AbilityName, Character } from '../types';
-import { ancestries, backgrounds, classes } from '../data';
+import { ancestries, classes } from '../data';
 import { getAncestryFreePicks, getEffectiveAncestryBoosts, getForcedBackgroundBoost, sanitizeVoluntaryFlaws } from './ancestryBoosts';
 import { getAppliedLevelUpBoosts } from './levelUpBoosts';
+import { withPsychicMindBoost } from './psychicKeyBoost';
+import { getBoostBackground, specialBackgroundBoosts } from './backgroundBoosts';
 
-/** Starting picks and level boosts only. The caller supplies the class key in the appropriate class view. */
-export function abilityScoresBeforeGear(character: Character, classBoost = character.abilityBoosts?.class) {
+/** Starting picks and level boosts only. The caller supplies the Rogue key in the appropriate class view. */
+export function abilityScoresBeforeGear(character: Character, rogueKey?: AbilityName) {
     // Start with base 10 in all abilities, unless a manual starting score (rolled stats) is set
     const manual = character.abilityBaseScores ?? {};
     const baseOf = (a: AbilityName) => (typeof manual[a] === 'number' && Number.isFinite(manual[a]) ? manual[a]! : 10);
@@ -52,9 +54,9 @@ export function abilityScoresBeforeGear(character: Character, classBoost = chara
     }
 
     // Apply background boosts
-    const background = backgrounds.find((b) => b.id === character.backgroundId);
+    const background = getBoostBackground(character.backgroundId);
     if (background && character.abilityBoosts?.background) {
-        const bgBoosts = [...character.abilityBoosts.background];
+        const bgBoosts = specialBackgroundBoosts(background, character)?.selected ?? [...character.abilityBoosts.background];
         // A single fixed option is not a choice: it applies even if the slot was never saved
         const forcedBg = getForcedBackgroundBoost(background);
         if (forcedBg && !bgBoosts[0]) bgBoosts[0] = forcedBg;
@@ -67,10 +69,10 @@ export function abilityScoresBeforeGear(character: Character, classBoost = chara
 
     // Apply class boost (key ability)
     const classData = classes.find((c) => c.id === character.classId);
-    if (classData && character.abilityBoosts?.class) {
-        if (classBoost) {
-            baseScores[classBoost] = applyAbilityBoost(baseScores[classBoost]);
-        }
+    const selected = withPsychicMindBoost(character, character.psychicSubconsciousMind)?.class;
+    if (classData && selected) {
+        const classBoost = rogueKey ?? selected;
+        baseScores[classBoost] = applyAbilityBoost(baseScores[classBoost]);
     }
 
     // Apply free boosts (level 1)

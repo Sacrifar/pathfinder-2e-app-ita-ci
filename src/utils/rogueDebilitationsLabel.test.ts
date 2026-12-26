@@ -16,7 +16,7 @@ describe('F-8: etichetta di Colpo Debilitante sull\'arma', () => {
     it('inglese: il nome mostrato (source) porta la debilitazione, non solo «Debilitating Strike»', () => {
         const [m] = getDebilitatingStrikeModifiers(rogue(['enfeebled']));
         expect(localizeSourceName(m.source, 'en')).toBe('Debilitating Strike: Enfeebled 1');
-        expect(m.sourceIt).toBe('Colpo Debilitante: Infiacchito 1');
+        expect(m.sourceIt).toBe('Colpo Debilitante: Indebolito 1');
     });
 
     it('inglese: Critical Debilitation mostra anche la CD di classe', () => {

@@ -12,7 +12,8 @@ import { HELLKNIGHT_ORDER_BENEFITS } from '../data/hellknightOrders';
 import { getFeatById, getSpellById } from '../data/pf2e-loader';
 import { ensureGrantedFeats, type GrantedFeatSpec } from './ensureGrantedFeat';
 import { grantTimedTempHp } from './tempHpFromEffect';
-import { getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats, getOwnedFeatEntries } from './featSlotUsage';
+import { getAutoHeightenRank } from './spellRanks';
 import { getFeatChoiceValue } from './featChoiceParsing';
 import { DOMAINS } from './clericDomainSystem';
 
@@ -20,7 +21,7 @@ export const HELLKNIGHT_ORDER_FLAG = 'hellknightOrder';
 export const HELLKNIGHT_CROSS_ORDER_FLAG = 'hellknightCrossOrder';
 export const DEDICATION_FIVE_DOMAIN_FLAG = 'dedicationFiveDomain';
 
-type FeatsOwner = Pick<Character, 'feats'>;
+type FeatsOwner = Pick<Character, 'feats' | 'variantRules'>;
 
 /** Stored entries of a feat (slug or Foundry id), whatever their level */
 function entriesOf(feats: readonly CharacterFeat[], slug: string): CharacterFeat[] {
@@ -36,15 +37,13 @@ function pickOf(entry: CharacterFeat, slug: string, flag: string): string | unde
 
 /** The order picked on the Hellknight Dedication, if any */
 export function getHellknightOrder(character: FeatsOwner): string | undefined {
-    // feats-grezzo: l'ordine è una proprietà della scelta salvata; il livello lo filtra chi legge i talenti concessi
-    const entry = entriesOf(character.feats ?? [], 'hellknight-dedication')[0];
+    const entry = entriesOf(getOwnedFeatEntries(character), 'hellknight-dedication')[0];
     return entry ? pickOf(entry, 'hellknight-dedication', HELLKNIGHT_ORDER_FLAG) : undefined;
 }
 
 /** True when a feat of the sheet gives a benefit of your own order: the Dedication's order must then be picked */
 export function needsHellknightOrder(character: FeatsOwner): boolean {
-    // feats-grezzo: anche un talento preso sopra il livello attuale ha bisogno dell'ordine
-    const feats = character.feats ?? [];
+    const feats = getOwnedFeatEntries(character);
     return entriesOf(feats, 'order-training').length > 0 || entriesOf(feats, 'advanced-order-training').length > 0;
 }
 
@@ -53,10 +52,11 @@ export function ensureHellknightOrderFeats(character: Character): Character {
     // feats-grezzo: rigenera le voci concesse sulla lista completa, anche sopra il livello (niente si perde per il livello)
     const feats = character.feats ?? [];
     const order = getHellknightOrder(character);
+    const owned = getOwnedFeatEntries(character);
 
     const specsFor = (granter: string, benefitOf: (entry: CharacterFeat) => string | undefined): GrantedFeatSpec[] => {
         const bySlug = new Map<string, GrantedFeatSpec>();
-        for (const entry of [...entriesOf(feats, granter)].sort((a, b) => (a.level ?? 1) - (b.level ?? 1))) {
+        for (const entry of entriesOf(owned, granter).sort((a, b) => (a.level ?? 1) - (b.level ?? 1))) {
             const slug = benefitOf(entry);
             const benefit = slug ? getFeatById(slug) : undefined;
             if (!slug || !benefit || bySlug.has(slug)) continue;
@@ -86,8 +86,8 @@ export function ensureHellknightOrderFeats(character: Character): Character {
  * The roll appended to the action's text (the 3-action version heals 1d8 per rank).
  */
 export function blessingOfTheFiveRoll(character: Pick<Character, 'level'>, language: 'en' | 'it'): string {
-    const rank = Math.max(1, Math.ceil((character.level || 1) / 2) - 1);
-    const label = language === 'it' ? `<strong>Guarigione</strong> a 3 azioni di rango ${rank}` : `3-action <strong>Heal</strong> at rank ${rank}`;
+    const rank = Math.max(1, getAutoHeightenRank(character.level) - 1);
+    const label = language === 'it' ? `<strong>Guarire</strong> a 3 azioni di grado ${rank}` : `3-action <strong>Heal</strong> at rank ${rank}`;
     return `<p>${label}: @Damage[${rank}d8[healing,vitality]]</p>`;
 }
 
@@ -110,5 +110,5 @@ export function getDedicationToFiveTempHp(character: Character, spellId: string)
         const domain = getFeatChoiceValue(f, feat, DEDICATION_FIVE_DOMAIN_FLAG);
         return !!domain && DOMAINS[domain]?.initialSpellId === cast;
     });
-    return isOwnSpell ? 2 * Math.ceil((character.level || 1) / 2) : 0;
+    return isOwnSpell ? 2 * getAutoHeightenRank(character.level) : 0;
 }

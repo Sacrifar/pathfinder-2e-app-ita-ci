@@ -2,8 +2,10 @@
  * Name of a switch row of the situational panel, in the UI language. Shared by the panel and by the guard that reads every row it can
  * show (situationalRowNames.test.ts): a name found only in English must turn that guard red.
  */
-import { getConditions, getFeats, type LoadedFeat } from '../../data/pf2e-loader';
-import { conditionNameTranslations } from '../../data/translations';
+import { getConditions, getFeats, getWeapons, type LoadedFeat } from '../../data/pf2e-loader';
+import { conditionNameTranslations, getContentNameIt } from '../../data/translations';
+import { foundrySlug } from '../../utils/foundrySlug';
+import { FEATHERLIGHT_FLETCHING_PREFIX } from '../../utils/rangeToggles';
 import { SITUATION_ROW_NAMES_IT } from '../../data/situationRowNamesIt';
 import { resolveAtomEntityName } from '../../hooks/useRollAtomFormatter';
 import { localizeSourceByKind } from '../../utils/sourceNameLabel';
@@ -30,6 +32,11 @@ function featBySlug(): Map<string, LoadedFeat> {
 }
 
 export function situationalRowName(atom: string, language: string, t: (key: string) => string): string {
+    if (atom.startsWith(FEATHERLIGHT_FLETCHING_PREFIX)) {
+        const slug = atom.slice(FEATHERLIGHT_FLETCHING_PREFIX.length);
+        const weapon = getWeapons().find(w => foundrySlug(w.name) === slug);
+        if (weapon) return (language === 'it' && getContentNameIt('equipment', weapon.name)) || weapon.name;
+    }
     const key = `situational.situation.${atom}`;
     const known = t(key);
     if (known && known !== key) return known;

@@ -1,13 +1,14 @@
 /** Testi trovati fuori lista nel QA di ricontrollo su 49c708b65 (B2, FL-A7, FL-A12, a, i): il test guarda ciò che il giocatore legge. */
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { OptionalModifierTicks } from '../components/common/OptionalModifierTicks';
 import { PersistentStrikeButtons } from '../components/common/PersistentStrikeButtons';
 import { SurvivalHeader } from '../components/desktop/SurvivalHeader';
+import { getFeats, getSpells, getWeapons } from '../data';
 import { getClassIdByName } from '../data/classMetadata';
 import featsIt from '../data/i18n/feats.it.json';
-import { getWeapons } from '../data/pf2e-loader';
+import { loadContentTranslations } from '../data/i18n';
 import { LanguageProvider } from '../hooks/useLanguage';
 import { en } from '../i18n/en';
 import { it as itDict } from '../i18n/it';
@@ -16,6 +17,7 @@ import { getFeatModifiers } from './activeFeatBonuses';
 import { startRaging } from './barbarianRage';
 import { recalculateCharacter } from './characterRecalculator';
 import { setActiveLanguage } from './defaultLanguage';
+import { blocksToPlainText, parseDescriptionBlocks } from './richDescription';
 import { getRogueCriticalSpecializationModifiers } from './rogueSneakAttack';
 import { getWeaponOptionalModifiers } from './weaponOptionalModifiers';
 
@@ -33,6 +35,48 @@ const render = (language: 'en' | 'it', node: ReactElement) => {
 };
 
 const featNames = JSON.stringify(featsIt);
+
+function verificaDescrizioni(
+    { descriptionIt, rawDescriptionIt }: { descriptionIt?: string; rawDescriptionIt?: string },
+    expected: readonly string[], english: RegExp,
+) {
+    expect(descriptionIt).toBeTruthy();
+    expect(rawDescriptionIt).toBeTruthy();
+    const dettaglio = blocksToPlainText(parseDescriptionBlocks(rawDescriptionIt!, 'it'));
+    for (const text of [descriptionIt, dettaglio]) {
+        for (const frase of expected) expect.soft(text).toContain(frase);
+        expect.soft(text).not.toMatch(english);
+    }
+}
+
+describe('banco: richiami italiani nella scheda e nel dettaglio', () => {
+    beforeAll(async () => { await loadContentTranslations(); });
+
+    // Gli UUID possono contenere nomi inglesi. Controlliamo i testi che arrivano alla scheda e al dettaglio.
+    it.each([
+        ['Masquerade of Seasons Stance', ['i passi iniziali della Mascherata delle Stagioni'], /Masquerade of Seasons/],
+        ['Bon Mot', ['una replica alla tua Battuta Pungente', 'Termina dopo 1 minuto o se usi di nuovo Battuta Pungente con successo.'], /Bon Mot/],
+        ['Quick Repair', ['perde il tratto esplorazione'], /exploration/],
+        ['Swift Sneak', ['Puoi usare Furtività Rapida'], /Swift Sneak/],
+        ['Improved Poison Weapon', ['il veleno applicato con Avvelenare Arma'], /Poison Weapon/],
+        ['Educate Allies', ['bonus di circostanza personale da Ben Ferrato'], /Well-Versed/],
+        ['Impossible Polymath', ['usando Cultore dell\'Esoterismo'], /Esoteric Polymath/],
+        ['Reactive Distraction', ["Diversivo Perfetto pronto all'uso", 'Usi Diversivo Perfetto'], /Perfect Distraction/],
+        ['Ricochet Stance (Rogue)', ['per Colpi aggiuntivi', 'per una distanza pari al suo incremento di gittata e poi cade a terra'], /\bft\b/],
+        ['Ricochet Stance (Fighter)', ['per ulteriori Colpi.', 'per una distanza pari al suo incremento di gittata indicato, quindi cade a terra'], /\bft\b/],
+        ['Whirling Throw', ['fino a 3 m, più 1,5 m × il tuo modificatore di Forza', '1d6 per ogni 3 m', 'di almeno 3 m e contro un ostacolo solido'], /\bft\b/],
+        ["Witch's Armaments", ['Capelli Viventi', 'i baffi fino a circa un metro'], /\bft\b/],
+    ] as const)('%s', (name, expected, english) => {
+        verificaDescrizioni(getFeats().find(f => f.name === name)!, expected, english);
+    });
+
+    it.each([
+        ['Phantasmal Minion', ['Evochi un Servitore Fantasmatico']],
+        ['Persistent Servant', ['Richiami un Servitore Fantasmatico', 'Il servo non ha il tratto servitore']],
+    ] as const)('%s: nome della creatura evocata', (name, expected) => {
+        verificaDescrizioni(getSpells().find(s => s.name === name)!, expected, /Phantasmal Minion/);
+    });
+});
 
 describe('B2: finestra del Monaco, voce degli incantesimi qi', () => {
     it('porta il nome del talento («Incantesimi del Qi»); l\'inglese resta «Qi Spells»', () => {
@@ -94,7 +138,10 @@ describe('i: Well-Versed sui tiri salvezza', () => {
     ));
 
     it('il distintivo porta il nome del talento nella lingua scelta, non la sigla', () => {
-        expect(header('it')).toContain('class="save-modifier-badge" title="Esperto di Spettacoli"');
-        expect(header('en')).toContain('class="save-modifier-badge" title="Well-Versed"');
+        for (const [language, name] of [['it', 'Ben Ferrato'], ['en', 'Well-Versed']] as const) {
+            const title = header(language).match(/class="save-modifier-badge" title="([^"]+)"/)?.[1];
+            expect(title).toContain(name);
+            expect(title).not.toMatch(/\bWV\b/);
+        }
     });
 });

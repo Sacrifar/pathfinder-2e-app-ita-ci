@@ -83,6 +83,16 @@ describe('gmMonstersCloud', () => {
         expect(h.docs.size).toBe(5);
     });
 
+    it('campi aggiuntivi nel vecchio archivio locale non mandano elenchi annidati al server', async () => {
+        const vecchio = { ...monster('a', 5), extra: { righe: [[1], []] } };
+        saveGMMonsters([vecchio]);
+        await syncGMMonstersWithCloud();
+        expect(h.docs.get(path('gm1', 'a'))!.monster).not.toHaveProperty('extra.righe', [[1], []]);
+        storage.clear();
+        await syncGMMonstersWithCloud();
+        expect(loadGMMonsters().monsters).toEqual([vecchio]);
+    });
+
     it('another browser of the same account sees the cloud monsters and notifies the page', async () => {
         h.docs.set(path('gm1', 'goblin'), cloudDoc(monster('goblin', 10, 'Goblin A')));
         h.docs.set(path('gm1', 'orc'), cloudDoc(monster('orc', 20, 'Orco B')));

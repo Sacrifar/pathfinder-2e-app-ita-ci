@@ -60,7 +60,7 @@ describe('prerequisiti L4: decisioni del coordinatore', () => {
         expect(loc('ability to cast dancing lights')).toBe('capacità di lanciare Luce');
         expect(loc('ability to cast floating disk')).toBe('capacità di lanciare Portatutto');
         expect(loc('ability to cast vampiric touch')).toBe('capacità di lanciare Banchetto Vampirico');
-        expect(loc('ability to cast heal and harm')).toBe('capacità di lanciare Guarigione e Danno');
+        expect(loc('ability to cast heal and harm')).toBe('capacità di lanciare Guarire e Ferire');
         expect(loc('Counterspell')).toBe('Controincantesimo');
     });
     it('parti del corpo dei compagni animali', () => {
@@ -74,13 +74,13 @@ describe('prerequisiti L4: decisioni del coordinatore', () => {
         expect(loc("champion's reaction that grants an ally resistance to an enemy's damage (including the grandeur, justice, liberation, and redemption causes)"))
             .toBe('reazione del Campione che concede a un alleato resistenza al danno di un nemico (comprese le cause Grandiosità, Giustizia, Liberazione e Redenzione)');
     });
-    it('velocità di volo e rango', () => {
+    it('velocità di volo e grado', () => {
         expect(loc('fly Speed of at least 20 feet')).toBe('Velocità di volo di almeno 6 m');
-        expect(loc('can cast 3rd rank spells')).toBe('puoi lanciare incantesimi di 3° rango');
+        expect(loc('can cast 3rd rank spells')).toBe('puoi lanciare incantesimi di 3° grado');
     });
     it('un termine senza resa lascia il testo inglese', () => {
         // lotto T2 (decisione del coordinatore 2026-11-25): «incantesimo del Custode» + nome dell'incantesimo
-        expect(loc('animal feature warden spell')).toBe('incantesimo del Custode Tratto Animale');
+        expect(loc('animal feature warden spell')).toBe('incantesimo del Custode Aspetto Animalesco');
         expect(loc('Tian Xia origin')).toBe('Tian Xia origin');
     });
 });

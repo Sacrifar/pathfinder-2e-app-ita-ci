@@ -78,19 +78,19 @@ describe('Scudo di Virgulto (L8): quello che il giocatore vede con lo scudo espa
     });
 });
 
-describe('Scudo di Virgulto (I4): Mettersi al Riparo dello scudo torre e Durezza effettiva', () => {
+describe('Scudo di Virgulto (I4): Andare in Copertura dello scudo torre e Durezza effettiva', () => {
     const gsm = (c: Character): Character => {
         const f = getFeats().find(x => x.name === 'Great Shield Mastery')!;
         return recalculateCharacter({ ...c, level: 20, feats: [{ featId: f.rawId || f.id, level: 20, source: 'class' as const }] } as Character);
     };
     const tower = getShields().find(s => s.name === 'Tower Shield')!;
-    it('con Great Shield Mastery lo scudo espanso dà la CA dello scudo torre con Mettersi al Riparo (+4); chiuso resta +1', () => {
+    it('con Great Shield Mastery lo scudo espanso dà la CA dello scudo torre con Andare in Copertura (+4); chiuso resta +1', () => {
         const ac = (c: Character) => getAC(c, penalties);
         // espanso: +4 (non +2 dell'espansione); chiuso (buckler, +1): Great Shield Mastery non cambia nulla
         expect(ac(gsm(withSapling(true))) - ac(gsm(withSapling(false)))).toBe(3);
     });
     // Player Core, tabella scudi: «Getting the higher bonus for a tower shield requires using the Take Cover action while the shield is raised» (non serve nessun talento)
-    it('Mettersi al Riparo da solo (senza Great Shield Mastery): scudo torre vero +4, Virgulto espanso +4, Virgulto chiuso nessuna riga', () => {
+    it('Andare in Copertura da solo (senza Great Shield Mastery): scudo torre vero +4, Virgulto espanso +4, Virgulto chiuso nessuna riga', () => {
         const ac = (c: Character) => getAC(c, penalties);
         const rawTower = recalculateCharacter({ ...withSapling(false), equippedShield: tower.id, equippedShieldInstanceId: undefined, shieldState: { currentHp: tower.maxHp, raised: true } } as Character);
         const cover = (c: Character): Character => recalculateCharacter(setSituationToggle(c, 'take-cover', true));
@@ -105,7 +105,7 @@ describe('Scudo di Virgulto (I4): Mettersi al Riparo dello scudo torre e Durezza
         // scudo non alzato: nessuna riga e nessun bonus
         expect(row({ ...rawTower, shieldState: { ...rawTower.shieldState!, raised: false } })).toBeUndefined();
     });
-    it('abbassando lo scudo la spunta «Mettersi al Riparo» si spegne e non torna al prossimo «Alzare uno Scudo»', () => {
+    it('abbassando lo scudo la spunta «Andare in Copertura» si spegne e non torna al prossimo «Alzare lo Scudo»', () => {
         const ac = (c: Character) => getAC(c, penalties);
         const on = recalculateCharacter(setSituationToggle(withSapling(true), 'take-cover', true));
         expect(on.activeToggles).toContain('take-cover');
@@ -116,7 +116,7 @@ describe('Scudo di Virgulto (I4): Mettersi al Riparo dello scudo torre e Durezza
         // l'interruttore dell'espansione resta (è dell'oggetto, non dell'azione)
         expect(lowered.activeToggles).toContain('expanded-buckler');
     });
-    it('il bonus con Mettersi al Riparo è quello dello scudo torre vero', () => {
+    it('il bonus con Andare in Copertura è quello dello scudo torre vero', () => {
         const ac = (c: Character) => getAC(c, penalties);
         const real = recalculateCharacter({ ...gsm(withSapling(false)), equippedShield: tower.id, shieldState: { currentHp: tower.maxHp, raised: true } } as Character);
         expect(ac(real) - ac(gsm(withSapling(false)))).toBe(3);

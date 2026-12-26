@@ -86,19 +86,20 @@ describe('lo scanner vede i bug storici', () => {
         const xp = scanText('Banale (40 XP)', lessico);
         expect(xp.map(r => r.regola)).toEqual(['inglese']);
         expect(gravitaDecisa({ testo: 'Banale (40 XP)', dettaglio: xp[0].dettaglio })).toBe('bassa');
-        expect(regole('Superare in Astuzia (Outwit)')).toEqual([]);
-        expect(regole('Ti muovi (Stride) e poi sei Veloce (Quickened)')).toEqual([]);
+        expect(regole('Astuzia Superiore (Outwit)')).toEqual([]);
+        expect(regole('Avanzi (Stride) e poi sei Accelerato (Quickened)')).toEqual([]);
         // la fonte di un bonus tra parentesi non è la glossa di un nome italiano
         expect(regole('Il successo diventa successo critico contro la paura (Bravery)')).toContain('inglese');
     });
 
-    it('«di status» è vietato dal glossario (si dice «di stato») e «pet» è inglese (revisione della PR 340)', () => {
-        expect(regole('Un bonus di status a un set di attrezzi')).toContain('glossario');
-        expect(regole('Penalità di Status pari al valore')).toContain('glossario');
-        // la parola da sola vale quanto «di status»; chiavi, identificatori e segnaposto non sono la parola
-        expect(regole('Status (stato)')).toContain('glossario');
-        expect(regole('Il bonus è di status.')).toContain('glossario');
-        expect(regole('Status: attivo')).toContain('glossario');
+    it('il bonus è «di status» (lotto 3b): «bonus di stato» e «bonus status» sono vietati dal glossario; «pet» è inglese (revisione della PR 340)', () => {
+        for (const giusto of ['Un bonus di status a un set di attrezzi', 'Penalità di status pari al valore', 'Il bonus è di status.', 'Status', '+1 Status – CA', '+1 CA (status)']) {
+            expect(regole(giusto), giusto).toEqual([]);
+        }
+        for (const sbagliato of ['Un bonus di stato a un set di attrezzi', 'Penalità di stato pari al valore', '+1 bonus status alla CA', 'Status (stato)', 'Status: attivo']) {
+            expect(regole(sbagliato), sbagliato).toContain('glossario');
+        }
+        // chiavi, identificatori e segnaposto non sono la parola
         for (const codice of ['summon.status.ended', 'gm-treasure-status', 'self:status', 'Esito: {status}']) {
             expect(regole(codice)).not.toContain('glossario');
         }
@@ -106,12 +107,13 @@ describe('lo scanner vede i bug storici', () => {
         expect(regole('Pet')).toContain('inglese');
     });
 
-    it('«runa Rinforzo» senza «di» (C9): il nome è «Runa di Rinforzo (…)»', () => {
+    it('«runa Rinforzo», «Runa di Rinforzo» e il grado senza parentesi: il nome è «Runa Rinforzante (…)»', () => {
         expect(regole('Nelle tue mani, uno scudo ottiene la runa Rinforzo minore.')).toContain('glossario');
         expect(regole('Runa rinforzo')).toContain('glossario');
         // il grado senza parentesi, come si legge a schermo nella descrizione di Scudo Benedetto
         expect(regole('Nelle tue mani, uno scudo ottiene la runa di Rinforzo minore.')).toContain('glossario');
-        expect(regole('Runa di Rinforzo (Minore)')).not.toContain('glossario');
+        expect(regole('Runa di Rinforzo (Minore)')).toContain('glossario');
+        expect(regole('Runa Rinforzante (Minore)')).not.toContain('glossario');
     });
 
     it('il testo originale inglese di un effetto non è un termine del glossario italiano, e vale solo lì', async () => {
@@ -160,11 +162,11 @@ describe('lo scanner vede i bug storici', () => {
         'FOR +4, DES +2, COS +1, CD 21, PF 58/58',
         'Dedizione del Taumaturgo',
         'Le specializzazioni arcane più prestigiose',
-        'Un bonus di stato a un set di attrezzi',
+        'Un bonus di status a un set di attrezzi',
         'Sconvolgere lo status quo',
         'Discriminare in base allo status sociale',
         'Usato per segnalare ricchezza e status.',
-        'Prove di Conoscenza (Lore)',
+        'Prove di Sapienza (Lore)',
         'Pannello Game Master',
         'Contromisure Divine',
         'Medicine Meravigliose',

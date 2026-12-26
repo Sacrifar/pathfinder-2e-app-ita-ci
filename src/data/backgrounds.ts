@@ -57,7 +57,7 @@ function mapToBackground(loaded: LoadedBackground): Background {
             descriptionIt: 'Attraverso un\'arte performativa eclettica, hai ispirato emozioni nel tuo pubblico.'
         },
         'farmhand': {
-            nameIt: 'Bracciante',
+            nameIt: 'Contadino',
             descriptionIt: 'Con una schiena forte e una comprensione dei cicli stagionali, sei cresciuto coltivando la terra.'
         },
         'fortune-teller': {
@@ -113,11 +113,11 @@ function mapToBackground(loaded: LoadedBackground): Background {
             descriptionIt: 'Hai chiamato la natura selvaggia la tua casa mentre trovavi sentieri e guidavi viaggiatori.'
         },
         'street-urchin': {
-            nameIt: 'Monello',
+            nameIt: 'Teppistello',
             descriptionIt: 'Sei cresciuto per le strade, imparando a sopravvivere nei bassifondi di una città.'
         },
         'warrior': {
-            nameIt: 'Guerriero',
+            nameIt: 'Combattente',
             descriptionIt: 'Nei tuoi giorni più giovani, ti sei allenato con le armi e hai imparato tattiche di battaglia.'
         },
     };

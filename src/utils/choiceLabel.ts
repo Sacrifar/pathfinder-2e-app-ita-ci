@@ -20,7 +20,7 @@ function optionNames(family: string, values: string[]): Record<string, string> {
 
 /** Italiano dei valori di scelta che non sono già un tipo di danno, un'abilità o un tratto. */
 export const CHOICE_LABEL_IT: Record<string, string> = {
-    // Specialità di Artigianato Specialistico e marchi di Hold Mark: gli stessi nomi delle opzioni del talento
+    // Specialità di Artigianato Specializzato e marchi di Hold Mark: gli stessi nomi delle opzioni del talento
     ...optionNames('PF2E.SpecificRule.SpecialtyCrafting.', ['alchemy', 'artistry', 'blacksmithing', 'bookmaking', 'glassmaking', 'leatherworking', 'pottery', 'shipbuilding', 'stonemasonry', 'tailoring', 'weaving', 'woodworking']),
     ...optionNames('PF2E.SpecificRule.Orc.HoldMark.', ['burning-sun', 'deaths-head', 'defiled-corpse', 'empty-hand']),
     // Chimera's Claw / Chimera Flail
@@ -34,10 +34,10 @@ export const CHOICE_LABEL_IT: Record<string, string> = {
     // (gli stessi nomi della riga del pannello: rollOptionToggleName.ts, nomi approvati dall'utente nel fix QA giro I-2)
     'pouncing-whirl': 'Turbine Balzante',
     'pouncing-whirl-used': 'Turbine Balzante usato',
-    'stride-half': 'Mezza Falcata',
+    'stride-half': 'Avanzare a Metà',
     'charging-horns': "Corna all'Assalto",
     'charging-horns-used': "Corna all'Assalto usate",
-    // Specialità dell'Esecutore Virtuoso (predicato "action:perform:<specialità>")
+    // Specialità dell'Intrattenitore Virtuoso (predicato "action:perform:<specialità>")
     acting: 'Recitazione',
     comedy: 'Commedia',
     dance: 'Danza',
@@ -92,10 +92,10 @@ export const CHOICE_LABEL_IT: Record<string, string> = {
     // Shadow Signet
     'fortitude-dc': 'CD su Tempra',
     'reflex-dc': 'CD su Riflessi',
-    // Conoscenze degli oggetti eroici
-    'demon-lore': 'Conoscenza (Demoni)',
-    'architecture-lore': 'Conoscenza (Architettura)',
-    'warfare-lore': 'Conoscenza (Guerra)',
+    // Sapienze degli oggetti eroici
+    'demon-lore': 'Sapienza (Demoni)',
+    'architecture-lore': 'Sapienza (Architettura)',
+    'warfare-lore': 'Sapienza (Guerra)',
     // Toggle degli oggetti (pannello situazionale)
     'current-season': 'Stagione corrente',
     'change-of-seasons': 'Cambio di stagione',
@@ -143,7 +143,7 @@ export const FEAT_CHOICE_IT: Record<string, string> = {
     // Resistenza Magica: "all" = resistenza 5 agli altri due tipi di energia, "increase" = la resistenza scelta sale a 1 + metà livello
     'magical-resistance:all': 'Tutte le resistenze',
     'magical-resistance:increase': 'Resistenza aumentata',
-    // Conoscenza Automa: grado di Arcano / Artigianato portato a esperto (o maestro se lo era già)
+    // Sapienza Automa: grado di Arcano / Artigianato portato a esperto (o maestro se lo era già)
     'automaton-lore:arc-expert': 'Arcano Esperto',
     'automaton-lore:cra-expert': 'Artigianato Esperto',
     'automaton-lore:arc-master': 'Arcano Maestro',

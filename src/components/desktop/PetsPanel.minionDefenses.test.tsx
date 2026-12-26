@@ -81,6 +81,6 @@ describe('le resistenze date a un servitore', () => {
         const c = { ...fixture('DCP1-inventore-costrutto-L3'), minionStates: { construct: { effects: given } } };
         mount(<InventorModal isOpen onClose={() => undefined} character={c} onCharacterUpdate={() => undefined} initialTab="innovation" />);
         expect([...document.body.querySelectorAll('li')].map(item => item.textContent)).toContain('Immune: sanguinamento, effetti di morte, malattia, condannato, '
-            + 'prosciugato, affaticato, guarigione, attacchi non letali, paralizzato, veleno, nauseato, privo di sensi, vitalità, vuoto, precisione');
+            + 'risucchiato, affaticato, guarigione, attacchi non letali, paralizzato, veleno, nauseato, privo di sensi, vitalità, vuoto, precisione');
     });
 });

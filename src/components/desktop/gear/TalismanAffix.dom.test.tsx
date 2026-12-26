@@ -61,7 +61,7 @@ describe('dettagli di un talismano', () => {
     it('senza incantesimi: titolo «Talismano», stato e «Usa il talismano» solo con l\'ospite in uso', async () => {
         await open([sword({}), entry('Dispelling Sliver'), entry('Potency Crystal', { quantity: 2 })], 'Potency Crystal');
         expect(container.querySelector('h4')?.textContent).toBe('Talismano');
-        expect(options()).toEqual(['Niente', 'Spada Lunga (non indossata né impugnata)']);
+        expect(options()).toEqual(['Niente', 'Spada d\'Arme (non indossata né impugnata)']);
         expect(status()).toBe('Un talismano si attiva solo applicato a un oggetto.');
         expect(useButton()).toBeUndefined();
 
@@ -84,12 +84,12 @@ describe('dettagli di un talismano', () => {
         expect(container.querySelectorAll('select')).toHaveLength(1);
         expect(status()).toBe('Applicato: il suo incantesimo è nella linguetta Innati; lanciato, il talismano si consuma.');
         expect(useButton()).toBeUndefined();
-        expect(container.textContent).toContain('Fendente Dissolvente');
+        expect(container.textContent).toContain('Taglio Dissolvente');
     });
 
     it('un oggetto che ha già un cuore o un talismano lo dice', async () => {
         await open([sword(), entry('Flaming Star', { affixedTo: 'i-Longsword' }), entry('Potency Crystal')], 'Potency Crystal');
-        expect(options()).toEqual(['Niente', 'Spada Lunga (ha già un cuore incantato o un talismano)']);
+        expect(options()).toEqual(['Niente', 'Spada d\'Arme (ha già un cuore incantato o un talismano)']);
     });
 
     it('in inglese', async () => {

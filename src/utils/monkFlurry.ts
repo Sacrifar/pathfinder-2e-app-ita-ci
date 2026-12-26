@@ -12,11 +12,11 @@
 import { Character } from '@/types/character';
 import { getFeatById } from '../data/pf2e-loader';
 import { foundrySlug } from './activeRules';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export function hasStunningBlows(character: Character): boolean {
-    // getActiveFeats: i talenti inattivi (slot archetipo con Archetipo Gratuito spento) non contano; il livello lo controlla la riga sotto
-    return getActiveFeats(character).some(f =>
+    // getEffectiveFeats: i talenti inattivi (slot archetipo con Archetipo Gratuito spento) non contano; il livello lo controlla la riga sotto
+    return getEffectiveFeats(character).some(f =>
         f.level <= character.level && (getFeatById(f.featId) ? foundrySlug(getFeatById(f.featId)!.name) === 'stunning-blows' : false)
     );
 }

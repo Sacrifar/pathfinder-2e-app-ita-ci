@@ -59,7 +59,7 @@ const KINDS: Array<{ prefix: string; key: string; notKey?: string; entity?: Roll
     { prefix: 'terrain:', key: 'situational.atom.terrain', dict: 'situational.terrain.' },
     // La marca senza voce nel dizionario e' quella di un talento («precise-debilitations»): il suo nome
     { prefix: 'target:mark:', key: 'situational.atom.targetMark', dict: 'situational.mark.', entity: 'feat' },
-    // La CA contro gli attacchi della preda (Superare in Astuzia, anche quello condiviso): l'attaccante e' la creatura marcata
+    // La CA contro gli attacchi della preda (Astuzia Superiore, anche quello condiviso): l'attaccante e' la creatura marcata
     { prefix: 'origin:mark:', key: 'situational.atom.originMark', dict: 'situational.mark.', entity: 'feat' },
     { prefix: 'self:size:', key: 'situational.atom.selfSize', dict: 'situational.size.' },
     { prefix: 'target:size:', key: 'situational.atom.targetSize', dict: 'situational.size.' },
@@ -154,7 +154,7 @@ export function formatRollAtom(rawAtom: string, ctx: RollAtomContext): string {
         // Lotto 2G: the approved Italian words for this whole atom (rollAtomWordsIt.ts); an atom with a label keeps it in front
         const numbered = /^(?:dice:slug:)?(deadly-d\d+|volley-\d+|reload-\d+)$/.exec(atom);
         const approved = ctx.language !== 'it' ? undefined
-            // «Letale d8», «Raffica 9 m», «Ricarica 0»: a weapon trait with its number, named as on the weapon cards
+            // «Letale d8», «Parabola 9 m», «Ricarica 0»: a weapon trait with its number, named as on the weapon cards
             : numbered ? strikeTraitText(numbered[1], 'it', ctx.t) : rollAtomWordIt(atom);
         const kind = KINDS.find(k => atom.startsWith(k.prefix));
         if (kind) {
@@ -251,7 +251,7 @@ export function formatRollAtoms(atoms: string[], ctx: RollAtomContext, sourceNam
     const shown = ctx.shownName ? same(ctx.shownName) : '';
     const repeatsName = (atom: string, label: string) => !!shown && !atom.includes(':') && same(label) === shown;
     // Atoms that come from one `or` are alternatives («A o B»), from one `and` all are needed («A e B»): a plain list reads as «all of them» (lotto R6)
-    // Conditions of one group that share their category label are written under it once («Azione: Mentire o Intuire le Intenzioni»)
+    // Conditions of one group that share their category label are written under it once («Azione: Mentire o Intuire»)
     type Part = { text: string; head?: string };
     const listOf = (items: Part[], op: 'and' | 'or'): string => {
         let parts = items.map(i => i.text);

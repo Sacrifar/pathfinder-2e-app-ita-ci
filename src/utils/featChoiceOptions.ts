@@ -4,26 +4,31 @@
  */
 
 import { skills } from '../data';
-import { getActiveFeats } from './featSlotUsage';
+import { getActiveFeats, getOwnedFeatEntries } from './featSlotUsage';
+import { featIdMatches } from './featIdMatch';
 import { getFeats, getSpells, getClassById, getFeatById, getSpellById, getWeapons, getAncestryById, getHeritageById } from '../data/pf2e-loader';
 import { getSpellBySlug } from './spellSlug';
+import { hasFixedRankLore } from './fixedRankLores';
 import { designatedWeaponOptions } from './designatedItems';
 import { aristocraticArmsOptions } from './aristocraticArms';
 import { getWeaponIkons, getSelectedIkons, getIkonById } from './exemplarIkons';
 import { DOMAINS, getDeityDomainIds, getSelectedDomains, getAlternateDomainOptions, getAdvancedDomainOptions } from './clericDomainSystem';
 import type { Character } from '../types';
-import { FeatChoice, FeatChoiceOption, parseFeatChoices, choiceSlug, getFeatChoiceValue, getCharacterEnhancementPicks, isHeritageKeyed, unlistedHeritageOptions, fitsCantripChoice } from './featChoiceParsing';
+import { FeatChoice, FeatChoiceOption, parseFeatChoices, choiceSlug, getFeatChoiceValue, getCharacterEnhancementPicks, isHeritageKeyed, unlistedHeritageOptions } from './featChoiceParsing';
+import { fitsSpellChoice, sameSpellChoice } from './featSpellChoices';
 import { getDeities, getDeityById } from '../data/deities';
 import { getSyncretismBenefitOptions, SYNCRETISM_FAVORED_WEAPON } from './clericSyncretism';
 import { getOracleDomainOptions } from './archetypeChoiceOptions';
 import { getArchetypeDomainOptions, getDevoutMagicBlocked, DEVOUT_MAGIC_FLAG } from './archetypeDomainFeats';
 import { getHellknightOrder, HELLKNIGHT_CROSS_ORDER_FLAG } from './hellknightOrderBenefits';
 import { isArchetypeDedication, isFeatOfArchetype } from './archetypeDedication';
-import { getAdoptedAncestrySlugs, isSpriteCharacter } from './originGrants';
-import { getKineticistElements } from './kineticistElements';
+import { getAdoptedAncestrySlugs, isSpriteCharacter, resolveGrantedFeat } from './originGrants';
+import { getKineticistDedicationElements } from './kineticistDedicationElements';
+import { getKineticistElements, hasImpulseElements } from './kineticistElements';
 import { viewForClass } from './classFeatureOf';
 import { getCharacterValue, checkDefensePredicate, processRollOptions, type PredicateObject } from './featPredicates';
 import { foundrySlug } from './foundrySlug';
+import { shownEquipment } from './grantedItemsActive';
 
 /**
  * Evaluate predicate with access to previous choices
@@ -85,7 +90,7 @@ function evaluatePredicateWithChoices(
         const colonIndex = predicate.indexOf(':');
         if (colonIndex === -1) {
             // Simple flag check - check if it's in roll options
-            const rollOptions = processRollOptions(character);
+            const rollOptions = processRollOptions(character, true);
             return !!rollOptions[predicate];
         }
 
@@ -123,7 +128,7 @@ function evaluatePredicateWithChoices(
                 });
             default: {
                 // Check against roll options
-                const rollOptions = processRollOptions(character);
+                const rollOptions = processRollOptions(character, true);
                 if (rollOptions[predicate]) return true;
                 // "<rollOption>:<value>" of an earlier choice of the same feat (Molten Wit: molten-wit:deception)
                 const picked = value.slice(value.lastIndexOf(':') + 1);
@@ -193,7 +198,7 @@ function checkSkillPredicateWithChoices(
  * @param character - The character to resolve the reference against
  * @returns The resolved trait value
  */
-function resolveTraitReference(trait: string, character?: Character): string[] {
+function resolveTraitReference(trait: string, character?: Character, slotLevel?: number): string[] {
     // Check if this is a dynamic reference like {actor|system.details.class.trait}
     if (trait.includes('{actor|') && trait.includes('}')) {
         // Unresolvable references match nothing (instead of a literal "{actor|...}" trait)
@@ -213,6 +218,11 @@ function resolveTraitReference(trait: string, character?: Character): string[] {
             }
             case 'system.details.ancestry.adopted':
                 return getAdoptedAncestrySlugs(character);
+            case 'flags.system.kineticist.gate.one':
+            case 'flags.system.kineticist.gate.two': {
+                const element = getKineticistDedicationElements(character, slotLevel)[path.endsWith('.one') ? 0 : 1];
+                return element ? [element] : [];
+            }
             case 'kineticist.elements':
                 // Custom reference: the kinetic elements the Kineticist has (Elemental Overlap: a composite impulse "that includes your element")
                 return getKineticistElements(viewForClass(character, 'Kineticist'));
@@ -321,7 +331,8 @@ export function getChoiceOptions(
     const options = getChoiceOptionsBase(choice, character, previousChoices, halfLevelBasis);
     // A choice that must differ from other choices of the same feat (Spell Trickster: the second feat is not the first)
     const taken = (choice.distinctFromFlags || []).map(f => previousChoices?.[f]).filter((v): v is string => !!v);
-    return taken.length ? options.filter(o => !taken.includes(o)) : options;
+    return taken.length ? options.filter(o => !taken.some(id => choice.type === 'feat' ? featIdMatches(id, o)
+        : choice.type === 'spell' ? sameSpellChoice(id, o) : id === o)) : options;
 }
 
 function getChoiceOptionsBase(
@@ -345,8 +356,7 @@ function getChoiceOptionsBase(
         // Repeatable feat, a different option each copy (Consult the Spirits): values picked by the copies already on the sheet
         // (the slot's own saved value is re-added by the caller)
         const takenByCopies = choice.distinctOwnerFeatId
-            // feats-grezzo: tutte le copie, anche inattive: la scelta di una copia che torna attiva (Archetipo Gratuito riacceso) non va doppiata
-            ? (character.feats || []).flatMap(f => {
+            ? getOwnedFeatEntries(character).flatMap(f => {
                 const owner = getFeatById(f.featId);
                 return owner && owner.id === choice.distinctOwnerFeatId ? [getFeatChoiceValue(f, owner, choice.flag)] : [];
             }).filter(Boolean)
@@ -354,6 +364,8 @@ function getChoiceOptionsBase(
 
         // Filter options based on predicates
         const offered = choice.options
+            .filter(option => choice.featLevelOffset === undefined ||
+                (resolveGrantedFeat(option.value)?.level ?? Infinity) <= (halfLevelBasis ?? character.level) + choice.featLevelOffset)
             .filter(option => !ownMuses.includes(option.value))
             .filter(option => !takenByCopies.includes(option.value))
             .filter(option => choice.flag !== DEVOUT_MAGIC_FLAG || !getDevoutMagicBlocked(character).includes(option.value))
@@ -384,7 +396,7 @@ function getChoiceOptionsBase(
 
     if (choice.optionsSource === 'ownedWeapons') {
         const weapons = getWeapons();
-        const owned = (character?.equipment || [])
+        const owned = shownEquipment(character?.equipment)
             .map(item => weapons.find(w => w.id === item.id))
             .filter((w): w is NonNullable<typeof w> => !!w)
             .map(w => choiceSlug(w.name));
@@ -440,7 +452,7 @@ function getChoiceOptionsBase(
                 return baseNames.filter(n => !trainedNames.has(n.toLowerCase()));
             }
             if (choice.requireTrained && character) {
-                const trained = (character.skills || []).filter(s => s.proficiency !== 'untrained');
+                const trained = (character.skills || []).filter(s => s.proficiency !== 'untrained' && !(choice.raisesRank && hasFixedRankLore(character, s.name)));
                 const trainedNames = new Set(trained.map(s => s.name.toLowerCase()));
                 const base = baseNames.filter(n => trainedNames.has(n.toLowerCase()));
                 const lores = trained.filter(s => /\blore$/i.test(s.name) && !baseNames.includes(s.name)).map(s => s.name);
@@ -476,31 +488,41 @@ function getChoiceOptionsBase(
                     const banned = choice.filter.excludeTraits.map(t => t.toLowerCase());
                     filteredFeats = filteredFeats.filter(f => !featTraits(f).some(t => banned.includes(t)));
                 }
+                if (choice.filter.ownImpulses && character) {
+                    const elements = getKineticistDedicationElements(character, halfLevelBasis);
+                    filteredFeats = filteredFeats.filter(f => hasImpulseElements(f.traits, elements));
+                }
                 if (choice.filter.skillPrereq?.length) {
                     const names = choice.filter.skillPrereq;
                     filteredFeats = filteredFeats.filter(f => names.some(n => prerequisitesNameSkill(f.prerequisites, n)));
                 }
                 if (choice.filter.archetype) {
                     const archetype = choice.filter.archetype;
-                    filteredFeats = filteredFeats.filter(f => !isArchetypeDedication(f) && isFeatOfArchetype(f, archetype));
+                    filteredFeats = filteredFeats.filter(f => !isArchetypeDedication(f)
+                        && isFeatOfArchetype(f, archetype, { character, level: halfLevelBasis }));
                 }
                 if (choice.filter.allTraits && choice.filter.allTraits.length > 0) {
                     // Resolve dynamic trait references like {actor|system.details.class.trait}.
                     // The atoms of the filter are ANDed: Multitalented wants dedication AND multiclass, not either
                     // (an atom that resolves to nothing matches no feat, as before)
-                    const required = choice.filter.allTraits.map(trait => resolveTraitReference(trait, character).map(t => t.toLowerCase()));
+                    const required = choice.filter.allTraits.map(trait => resolveTraitReference(trait, character, halfLevelBasis).map(t => t.toLowerCase()));
                     filteredFeats = filteredFeats.filter(f => {
                         const have = featTraits(f);
                         return required.every(options => options.some(t => have.includes(t)));
                     });
                 }
-                if (choice.filter.orTraits && choice.filter.orTraits.length > 0) {
-                    const anyOf = choice.filter.orTraits.flatMap(trait => resolveTraitReference(trait, character));
-                    filteredFeats = filteredFeats.filter(f => anyOf.some(trait => featTraits(f).includes(trait.toLowerCase())));
+                if (choice.filter.orTraits?.length || choice.filter.orNotTraits?.length) {
+                    const resolve = (trait: string) => resolveTraitReference(trait, character, halfLevelBasis).map(t => t.toLowerCase());
+                    const anyOf = choice.filter.orTraits?.flatMap(resolve) ?? [];
+                    const absent = choice.filter.orNotTraits?.map(resolve) ?? [];
+                    filteredFeats = filteredFeats.filter(f => {
+                        const have = featTraits(f);
+                        return anyOf.some(t => have.includes(t)) || absent.some(group => group.length && !group.some(t => have.includes(t)));
+                    });
                 }
                 if (!choice.filter.allTraits?.length && !choice.filter.orTraits?.length && choice.filter.traits && choice.filter.traits.length > 0) {
                     // Hand-built filters that only set `traits` keep the legacy any-of reading
-                    const anyOf = choice.filter.traits.flatMap(trait => resolveTraitReference(trait, character));
+                    const anyOf = choice.filter.traits.flatMap(trait => resolveTraitReference(trait, character, halfLevelBasis));
                     filteredFeats = filteredFeats.filter(f => anyOf.some(trait => featTraits(f).includes(trait.toLowerCase())));
                 }
             }
@@ -512,8 +534,7 @@ function getChoiceOptionsBase(
             // Repeatable feat, a different feat each copy (Elemental Overlap): feats picked by the other copies are not offered
             // (the slot's own saved value is re-added by the caller)
             if (choice.distinctOwnerFeatId && character) {
-                // feats-grezzo: tutte le copie, anche inattive (come sopra: nessun doppione quando la copia torna attiva)
-                const takenFeats = (character.feats || []).flatMap(f => {
+                const takenFeats = getOwnedFeatEntries(character).flatMap(f => {
                     const owner = getFeatById(f.featId);
                     return owner && owner.id === choice.distinctOwnerFeatId ? [getFeatChoiceValue(f, owner, choice.flag)] : [];
                 }).filter(Boolean);
@@ -529,47 +550,7 @@ function getChoiceOptionsBase(
                 return choice.filter.slugs;
             }
 
-            // Load and filter spells from spell data
-            const allSpells = getSpells();
-            let filteredSpells = allSpells;
-
-            if (choice.filter) {
-                // Filter by level
-                // Note: Cantrips have rank 0 in the system, but level 1 in the JSON
-                // When filtering for level 1, we should also include cantrips (rank 0 with "cantrip" trait)
-                if (choice.filter.level !== undefined) {
-                    const targetLevel = choice.filter.level;
-                    filteredSpells = filteredSpells.filter(s => {
-                        // Exact match
-                        if (s.rank === targetLevel) return true;
-                        // Special case: when looking for level 1, also include cantrips (rank 0)
-                        if (targetLevel === 1 && s.rank === 0 && s.traits.includes('cantrip')) return true;
-                        return false;
-                    });
-                }
-
-                // Filter by traits (OR logic - spell must have at least one of the traits); «cantrip» is required, not an alternative
-                filteredSpells = filteredSpells.filter(s => fitsCantripChoice(choice, s.traits));
-                const anyOf = choice.filter.traits?.filter(t => t !== 'cantrip' || !choice.filter!.allTraits?.includes('cantrip'));
-                if (anyOf && anyOf.length > 0) {
-                    filteredSpells = filteredSpells.filter(s =>
-                        anyOf.some(trait =>
-                            s.traits.some(t => t.toLowerCase() === trait.toLowerCase())
-                        )
-                    );
-                }
-
-                // Filter by traditions (OR logic)
-                if (choice.filter.traditions && choice.filter.traditions.length > 0) {
-                    filteredSpells = filteredSpells.filter(s =>
-                        choice.filter!.traditions!.some(tradition =>
-                            s.traditions.some(t => t.toLowerCase() === tradition.toLowerCase())
-                        )
-                    );
-                }
-            }
-
-            return filteredSpells.map(s => s.id);
+            return getSpells().filter(s => fitsSpellChoice(choice, s)).map(s => s.id);
         }
 
         case 'string':

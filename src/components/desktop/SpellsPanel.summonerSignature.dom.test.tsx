@@ -149,7 +149,7 @@ describe('pannello incantesimi', () => {
         await act(async () => {
             root.render(<LanguageProvider><DiceRollerProvider><SpellsPanel character={character} onCharacterUpdate={onUpdate} /></DiceRollerProvider></LanguageProvider>);
         });
-        const toggle = container.querySelector<HTMLElement>(`[aria-controls="spell-rank-rows-${rank}"]`)!;
+        const toggle = container.querySelector<HTMLElement>(`[data-testid="rank-${rank}"]`)!;
         if (toggle.getAttribute('aria-expanded') !== 'true') await act(async () => { toggle.click(); });
         return [...container.querySelectorAll<HTMLElement>(`#spell-rank-rows-${rank} .spell-row`)]
             .filter(row => row.querySelector('.spell-row-name.clickable'));
@@ -180,7 +180,7 @@ describe('pannello incantesimi', () => {
         expect(rows[0].querySelector('.spell-summon-btn')).not.toBeNull();
         expect(rows[0].querySelector<HTMLButtonElement>('.spell-cast-btn:not(.spell-summon-btn)')!.disabled).toBe(true);
         expect(container.querySelectorAll('.restricted-slot-group .slot-icon')).toHaveLength(2);
-        expect(container.querySelector('.restricted-slot-group h5')!.textContent).toBe('Evocatore Maestro - Rango incantesimo 4');
+        expect(container.querySelector('.restricted-slot-group h5')!.textContent).toBe('Convocatore Maestro - Grado incantesimo 4');
     });
 
     // Impossible Magic, «Heightening Spells»: l'incantesimo va conosciuto al rango a cui lo si lancia (firma = tutti i ranghi)
@@ -224,8 +224,8 @@ describe('pannello incantesimi', () => {
     });
 
     describe('gruppo d\'evocazione: ammessi in breve e promemoria quando non c\'è nulla da lanciare', () => {
-        const NOT_CASTABLE = 'Nessuna evocazione lanciabile: rendine una distintiva o imparane la versione di questo rango.';
-        const NO_SUMMON = 'Nel repertorio non hai evocazioni di questo rango o inferiore.';
+        const NOT_CASTABLE = 'Nessuna evocazione lanciabile: rendine una distintiva o imparane la versione di questo grado.';
+        const NO_SUMMON = 'Nel repertorio non hai evocazioni di questo grado o inferiore.';
         const master = (signature: string[], known = ['Summon Animal', 'Force Barrage']) =>
             summoner(7, { feats: [{ feat: 'Master Summoner', level: 6 }], patch: { masterSummonerRank: 4 }, spells: { known } }, signature);
         const groupText = async (c: Character) => {
@@ -234,11 +234,11 @@ describe('pannello incantesimi', () => {
         };
 
         it('evocazione non distintiva: tratti ammessi invece dell\'elenco di tutte le evocazioni, e cosa fare', async () => {
-            expect(await groupText(master([]))).toBe(`Questi slot possono contenere solo: incantesimi con il tratto Convocazione o Incarnato${NOT_CASTABLE}`);
+            expect(await groupText(master([]))).toBe(`Questi slot possono contenere solo: incantesimi con il tratto Convocazione o Incarnazione${NOT_CASTABLE}`);
         });
 
         it('con un\'evocazione lanciabile non c\'è nessun promemoria', async () => {
-            expect(await groupText(master(['Summon Animal']))).toBe('Questi slot possono contenere solo: incantesimi con il tratto Convocazione o Incarnato');
+            expect(await groupText(master(['Summon Animal']))).toBe('Questi slot possono contenere solo: incantesimi con il tratto Convocazione o Incarnazione');
         });
 
         it('repertorio senza evocazioni: il promemoria dice quello', async () => {
@@ -251,7 +251,7 @@ describe('pannello incantesimi', () => {
         });
 
         it('stampa: la riga degli slot d\'evocazione ha i tratti, non tutte le evocazioni del gioco', () => {
-            for (const [language, label] of [['it', 'incantesimi con il tratto Convocazione o Incarnato'], ['en', 'spells with the summon or incarnate trait']] as const) {
+            for (const [language, label] of [['it', 'incantesimi con il tratto Convocazione o Incarnazione'], ['en', 'spells with the summon or incarnate trait']] as const) {
                 const line = buildSpellPageLines(getSpellPrintData(master([])), language, 7).find(l => l.kind === 'restricted');
                 expect(line).toMatchObject({ source: 'master-summoner', allowed: [label] });
             }
@@ -264,7 +264,73 @@ describe('pannello incantesimi', () => {
         const options = (name: string) => [...rows.find(r => r.querySelector('.spell-row-name')!.getAttribute('title')!.startsWith(name))!
             .querySelectorAll<HTMLOptionElement>('.heightened-add-select option')].map(o => o.value).filter(Boolean);
         expect(options('Evoca Animale')).toEqual(['2', '3', '4']);
-        // Sbarramento di Forza non è un'evocazione: si ferma al rango degli slot normali
-        expect(options('Sbarramento di Forza')).toEqual(['2', '3']);
+        // Raffica di Forza non è un'evocazione: si ferma al rango degli slot normali
+        expect(options('Raffica di Forza')).toEqual(['2', '3']);
+    });
+
+    it('Bardo 11: Eroismo e Lenire distintivi dal loro grado al 6°, lancio e stampa senza posti aggiuntivi', async () => {
+        const known = ['Soothe', 'Heroism'];
+        const bard = (signature: string[]) => summoner(11, { cls: 'Bard', spells: { known } }, signature);
+        const c = bard(known);
+        const onUpdate = vi.fn();
+        await rowsAt(bard([]), 6);
+        const empty = () => container.querySelectorAll('#spell-rank-rows-6 .placeholder').length;
+        const before = empty();
+        expect(before).toBeGreaterThan(0);
+        const rows = await rowsAt(c, 6, onUpdate);
+        expect(rows).toHaveLength(2);
+        expect(empty()).toBe(before);
+        expect(rows.find(r => r.textContent?.includes('Lenire'))?.textContent).toContain('6d10+24');
+        const heroism = rows.find(r => r.textContent?.includes('Eroismo'))!;
+        await act(async () => { heroism.querySelector<HTMLButtonElement>('.spell-cast-btn')!.click(); });
+        const sc = onUpdate.mock.calls[0][0].spellcasting;
+        expect(sc.spellSlots[6].used).toBe(1);
+        expect(sc.spellSlots[3].used).toBe(0);
+        const printed = getSpellPrintData(c).entries[0].ranks.flatMap(r =>
+            r.spells.filter(s => s.spell.name === 'Heroism').map(s => s.spell));
+        expect(printed.map(s => s.rank)).toEqual([3, 4, 5, 6]);
+        expect(printed[3]).toMatchObject({ description: spell('Heroism').description, damage: null });
+    });
+
+    it('Eroismo appreso al 5° occupa un solo posto e resta una sola riga quando diventa distintivo', async () => {
+        let c = summoner(11, { cls: 'Bard', spells: { known: ['Heroism'] } }, []);
+        const onUpdate = (updated: Character) => { c = updated; };
+        expect(await rowsAt(c, 5)).toHaveLength(0);
+        const empty = () => container.querySelectorAll('#spell-rank-rows-5 .placeholder').length;
+        const before = empty();
+        const [row] = await rowsAt(c, 3, onUpdate);
+        const select = row.querySelector<HTMLSelectElement>('.heightened-add-select');
+        expect(select).not.toBeNull();
+        expect([...select!.options].map(o => o.value)).toEqual(['', '4', '5', '6']);
+        await act(async () => {
+            select!.value = '5';
+            select!.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        expect(await rowsAt(c, 5)).toHaveLength(1);
+        expect(empty()).toBe(before - 1);
+        expect(await rowsAt(c, 6)).toHaveLength(0);
+        const signed = { ...c, spellcasting: { ...c.spellcasting!, signatureSpells: [qaSpellId('Heroism')] } };
+        expect(await rowsAt(signed, 5)).toHaveLength(1);
+        expect(empty()).toBe(before - 1);
+        expect(await rowsAt(signed, 6)).toHaveLength(1);
+    });
+
+    it('anche senza alcuna voce Heightened un distintivo segue gli slot e conserva il testo', () => {
+        const c = summoner(7, { cls: 'Sorcerer', spells: { known: ['Bless'] } }, ['Bless']);
+        const original = spell('Bless');
+        expect(original.description).not.toContain('Heightened');
+        expect(heightenedNames(c, 2)).toEqual(['Bless']);
+        expect(heightenedNames(c, 5)).toEqual([]);
+        expect(getSpontaneousHeightenedSpells(c, [original], 4)[0]).toMatchObject({
+            rank: 4, baseRank: 1, description: original.description, area: original.area, damage: original.damage,
+        });
+    });
+
+    it('un grado intermedio riservato alle evocazioni non offre Eroismo nella tendina', async () => {
+        const c = summoner(9, { feats: [{ feat: 'Master Summoner', level: 6 }], patch: { masterSummonerRank: 4 },
+            spells: { known: ['Heroism'] } }, []);
+        const sc = c.spellcasting!;
+        const [row] = await rowsAt({ ...c, spellcasting: { ...sc, spellSlots: { ...sc.spellSlots, 4: { max: 0, used: 0 } } } }, 3);
+        expect([...row.querySelectorAll<HTMLOptionElement>('.heightened-add-select option')].map(o => o.value)).toEqual(['', '5']);
     });
 });

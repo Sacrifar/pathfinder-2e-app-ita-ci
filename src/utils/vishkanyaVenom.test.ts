@@ -106,9 +106,9 @@ describe('B327: Envenom exposes the chosen debilitations', () => {
         expect(html).toContain('<strong>Nauseante</strong>');
         expect(html).toContain('Nauseato 1');
         expect(html).toContain('Nauseato 2');
-        expect(html).toContain('penalità di stato di –1,5 m alla Velocità');
-        expect(html).toContain('penalità di stato di –3 m alla Velocità');
-        expect(html).not.toMatch(/\bft\b|piedi|status/);
+        expect(html).toContain('penalità di status di –1,5 m alla Velocità');
+        expect(html).toContain('penalità di status di –3 m alla Velocità');
+        expect(html).not.toMatch(/\bft\b|piedi|status penalty/);
     });
 
     it('Hampering penalties are status penalties, with the minus sign (English in feet)', () => {
@@ -124,7 +124,7 @@ describe('B327: Envenom exposes the chosen debilitations', () => {
         expect(en).not.toContain('status');
         const it = getEnvenomDebilitationsHtml(c, 'it');
         expect(it).toContain('penalità di –1,5 m alla Velocità');
-        expect(it).not.toContain('di stato');
+        expect(it).not.toContain('di status');
         expect(it).not.toMatch(/status|\bft\b|piedi/);
     });
 });

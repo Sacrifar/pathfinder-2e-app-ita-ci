@@ -10,6 +10,7 @@ import { importCharacterFileAsNew } from '../utils/characterExport';
 import type { Character } from '../types';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useAuth } from '../contexts/AuthContext';
+import { cloudRejectionMessage } from '../services/logoutCloudSaveError';
 import { Icon } from '../components/common/Icon';
 import { useLogoutConfirm } from '../components/common/useLogoutConfirm';
 import '../styles/character-list.css';
@@ -20,7 +21,7 @@ type GameNames = { ancestries: NamedEntity[]; classes: NamedEntity[] };
 export function CharacterListPage() {
     const { t, language } = useLanguage();
     const navigate = useNavigate();
-    const { user, login, loading: authLoading, syncCloud } = useAuth();
+    const { user, login, loading: authLoading, syncCloud, expiredArchive } = useAuth();
     const { requestLogout, dialog: logoutDialog } = useLogoutConfirm();
     const [characters, setCharacters] = useState<CharacterSummary[]>([]);
     const [loading, setLoading] = useState(true);
@@ -67,6 +68,10 @@ export function CharacterListPage() {
         try {
             const res = await syncCloud();
             refreshLocalCharacters();
+            if (res.rejected?.length) {
+                alert(cloudRejectionMessage(res.rejected, t));
+                return;
+            }
             const msg = (t('auth.syncSuccessDetail') || 'Sync completed: {uploaded} uploaded, {downloaded} downloaded.')
                 .replace('{uploaded}', String(res.uploaded))
                 .replace('{downloaded}', String(res.downloaded));
@@ -115,6 +120,7 @@ export function CharacterListPage() {
         const now = new Date().toISOString();
         const copy = {
             ...source,
+            pendingSale: undefined,
             id: generateId(),
             name: `${source.name?.trim() || t('character.unnamed')} ${t('characters.copySuffix') || '(copy)'}`,
             createdAt: now,
@@ -201,8 +207,13 @@ export function CharacterListPage() {
                 </div>
                 <h2 className="empty-state-title">{t('characters.empty.title')}</h2>
                 <p className="empty-state-description">
-                    {t('characters.empty.description')}
+                    {expiredArchive ? t('auth.archiveExpired') : t('characters.empty.description')}
                 </p>
+                {expiredArchive?.exportCharacters && (
+                    <button type="button" className="btn btn-secondary" onClick={expiredArchive.exportCharacters}>
+                        {t('auth.logoutExport')}
+                    </button>
+                )}
                 <button
                     data-testid="new-character"
                     onClick={() => navigate('/sheet')}

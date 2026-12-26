@@ -12,6 +12,8 @@ import { type ActiveRule, buildSheetFacts, evaluateRuleNumber, evaluateSheetPred
 import { adjustEffectValue, listEffectAdjustments } from './featAdjustModifiers';
 import { DEFENSE_DC_SELECTORS, expandAbilityBasedSelector, getRuleSelectors, hasCriticalCondition, mapFlatModifierSelector } from './recalcModifiers';
 import { automaticInitiativeStatistic, initiativeSelector } from './initiativeStatistic';
+import { getProficiencyBonusForRank, proficiencyLevel } from './proficiencyBonus';
+import { characterHasEffectiveFeatId } from './featIdMatch';
 
 export const EFFECT_BUFF_PREFIX = 'effect:';
 
@@ -72,9 +74,22 @@ export const isEffectProficiencyBuff = (b: Buff): boolean => !!b.id?.startsWith(
  */
 export function trainedProficiencyValue(rule: object, character: Character): number | undefined {
     return (rule as { trainedProficiency?: unknown }).trainedProficiency
-        // Trained: 2 + level, only 2 with Proficiency Without Level (same numbers as calculateProficiencyBonusWithVariant; pf2e-math imported here closes a cycle)
-        ? 2 + (character.variantRules?.proficiencyWithoutLevel ? 0 : character.level || 1)
+        ? getProficiencyBonusForRank('trained', character.level || 1, character.variantRules?.proficiencyWithoutLevel)
         : undefined;
+}
+
+/** Keep the effect preview and the applied proficiency in sync. Learn by Watching keeps the fixed part without granting a rank. */
+export function effectProficiencyValue(rule: ActiveRule['rule'], character: Character, selections: ActiveRule['selections']): number | undefined {
+    if (rule.type !== 'proficiency' || rule.value !== '@actor.level') return trainedProficiencyValue(rule, character);
+    const withoutLevel = character.variantRules?.proficiencyWithoutLevel;
+    if (rule.slug === 'follow-the-expert-proficiency' && characterHasEffectiveFeatId(character, 'learn-by-watching')) {
+        const skill = resolveSelectionRef(rule.selector, selections);
+        const trained = character.skills.some(s => s.name.toLowerCase() === skill && s.proficiency !== 'untrained');
+        // «you add 2 + your level as your proficiency bonus if you're untrained instead of adding your level alone»
+        if (!trained) return getProficiencyBonusForRank('trained', character.level, withoutLevel);
+        if (withoutLevel) return 0;
+    }
+    return proficiencyLevel(character.level, withoutLevel);
 }
 
 const BONUS_TYPES: Record<string, BonusType> = { status: 'status', circumstance: 'circumstance', item: 'item', penalty: 'penalty' };
@@ -101,7 +116,7 @@ export function processEffectBonuses(character: Character): Character {
             if (evaluateSheetPredicate(rule.predicate, facts) !== 'pass') continue;
             if (hasCriticalCondition(rule)) continue;
             // The AdjustModifier of the character's feats / items that point at this modifier's slug (Scout Dedication: Scout +1 -> +2) come first
-            const value = trainedProficiencyValue(rule, character) ?? adjustEffectValue(evaluateRuleNumber(rule.value, character, selections) ?? 0, rule, adjustments);
+            const value = effectProficiencyValue(rule, character, selections) ?? adjustEffectValue(evaluateRuleNumber(rule.value, character, selections) ?? 0, rule, adjustments);
             if (!value) continue;
             // Untyped modifiers (Stone Body Mutagen's -2 to Reflex) stack like the old 'penalty' kind
             const type: BonusType = BONUS_TYPES[String(rule.type)] ?? 'penalty';
@@ -110,7 +125,8 @@ export function processEffectBonuses(character: Character): Character {
                 if (typeof resolved !== 'string') continue;
                 const lowered = resolved.toLowerCase();
                 // `cha-based`: one buff per skill with that key ability; otherwise the single mapped selector
-                const mapped = expandAbilityBasedSelector(lowered) ?? [mapFlatModifierSelector(lowered)];
+                const expanded = expandAbilityBasedSelector(lowered);
+                const mapped = expanded ?? [mapFlatModifierSelector(lowered)];
                 for (const selector of mapped) {
                     // Speed modifiers are read by recalculateSpeed from the same rules (no double count)
                     if (!selector || selector === 'speed') continue;
@@ -120,6 +136,7 @@ export function processEffectBonuses(character: Character): Character {
                     if (buffs.some(b => b.id === id)) continue;
                     buffs.push({
                         id, name: source.name, bonus: value, type, selector: selector as BonusSelector, source: `${EFFECT_BUFF_PREFIX}${source.name}`,
+                        ...(expanded ? { skillAbility: lowered.slice(0, 3) as Buff['skillAbility'] } : {}),
                         ...(trainedProficiencyValue(rule, character) !== undefined ? { grantsTrained: true } : {}),
                     });
                 }

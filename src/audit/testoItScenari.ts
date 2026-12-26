@@ -7,6 +7,8 @@ import path from 'node:path';
 import App from '../App';
 import { createEmptyCharacter, migrateCharacter, type Character } from '../types/character';
 import { _resetCharacterStorageForTests, upsertCharacter } from '../utils/characterStorage';
+import { safeSetItem } from '../utils/safeStorage';
+import { rememberTab } from '../utils/mobileSheetTab';
 import { recalculateCharacter } from '../utils/characterRecalculator';
 import { ancestries, classes } from '../data';
 import { getFeats, type LoadedFeat } from '../data/pf2e-loader';
@@ -71,10 +73,17 @@ export const FIXTURE_SCHEDA = [
 export const FIXTURE_TELEFONO = ['Q01-', 'Q13-', 'Q10o-', 'Q16-', 'D-evocatore', 'Q24-'];
 export const FIXTURE_STAMPA = ['stampa-molte-righe', 'stampa-incantesimi', 'stampa-biografia', 'Q10o-', 'Q23a-', 'D-evocatore', 'D-strega', 'Q24-', 'Q01-'];
 
-export function scenarioScheda(prefisso: string, telefono = false): Scenario {
+export function scenarioScheda(prefisso: string, vista: 'desktop' | 'classica' | 'nuova' = 'desktop'): Scenario {
     const file = fixtureCon(prefisso);
     const id = leggiFixture(file).id;
-    return app(`${telefono ? 'telefono' : 'scheda'} ${file.replace(/\.json$/, '')}`, `/sheet/${id}`, () => [leggiFixture(file)], { telefono });
+    // I percorsi registrati «telefono …» seguono le linguette della classica. La nuova parte senza preferenza.
+    const nome = vista === 'desktop' ? 'scheda' : vista === 'classica' ? 'telefono' : 'telefono nuova';
+    const scenario = app(`${nome} ${file.replace(/\.json$/, '')}`, `/sheet/${id}`, () => [leggiFixture(file)], { telefono: vista !== 'desktop' });
+    if (vista !== 'classica') return scenario;
+    return { ...scenario, prepara: () => {
+        safeSetItem('pf2e-mobile-ui', 'attuale');
+        scenario.prepara?.();
+    } };
 }
 
 export function scenarioStampa(prefisso: string): Scenario {
@@ -85,6 +94,7 @@ export function scenarioStampa(prefisso: string): Scenario {
 
 export function scenariPagine(): Scenario[] {
     const tre = () => ['Q01-', 'Q13-', 'D-evocatore'].map(p => leggiFixture(fixtureCon(p)));
+    const stregone = () => leggiFixture(fixtureCon('Q22-'));
     const percorsi = ['/', '/characters', '/sheet', '/gm/session', '/join', '/gm/monsters', '/pagina-che-non-esiste',
         ...['ancestries', 'classes', 'backgrounds', ...CONTENT_CATEGORIES].map(c => `/browse/${c}`)];
     return [
@@ -92,6 +102,22 @@ export function scenariPagine(): Scenario[] {
         app('pagina / (telefono)', '/', tre, { telefono: true }),
         app('pagina /characters senza personaggi', '/characters', () => []),
         app('pagina /characters (telefono)', '/characters', tre, { telefono: true }),
+        // The click budget groups all dock buttons together. Read each page even with zero clicks.
+        ...['offense', 'actions', 'spells', 'defense', 'more', 'build', 'skills', 'initiative', 'gear', 'feats', 'about', 'pets', 'form'].map(page => {
+            const hero = page === 'pets' || page === 'form' ? () => leggiFixture(fixtureCon('O3S1-druido-forma-')) : stregone;
+            const id = hero().id;
+            const base = app(`pagina scheda (telefono, nuova, ${page})`, `/sheet/${id}`, () => [hero()], { telefono: true });
+            return { ...base,
+                prepara: () => {
+                    base.prepara?.();
+                    if (page !== 'offense') rememberTab(id, page, 'pf2e-phone-sheet-pages');
+                },
+                dopo: () => {
+                    if (!document.querySelector(`.phone-sheet > .mobile-tab-${page}`)) throw new Error(`Pagina telefono assente: ${page}`);
+                },
+                ...(page !== 'offense' && { limitiPropri: { perGruppo: 0, profondita: 1, maxClick: 0 } }),
+            };
+        }),
     ];
 }
 

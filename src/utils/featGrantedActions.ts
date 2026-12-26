@@ -6,7 +6,7 @@
  * (feats owned at the character level) and for the level plan (read-only rows at the level that grants them).
  */
 import type { Character } from '../types/character';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatById, getActions, getAncestryById, getAncestryFeatures, getBackgrounds, getHeritageById, type LoadedAction } from '../data/pf2e-loader';
 import { getGunslingerWay } from './gunslingerWay';
 import { getClassFeatureByName } from '../data/classFeatures';
@@ -38,7 +38,7 @@ export function getActionNamesGrantedByRules(rules: unknown, ownedFeats: Readonl
 /** Lowercase names of the actions granted by the feats the character owns at its level. */
 export function getFeatGrantedActionNames(character: Pick<Character, 'feats' | 'level' | 'variantRules'>): Set<string> {
     const names = new Set<string>();
-    const reached = getActiveFeats(character).filter(owned => owned.level <= (character.level || 1)).map(owned => getFeatById(owned.featId));
+    const reached = getEffectiveFeats(character).filter(owned => owned.level <= (character.level || 1)).map(owned => getFeatById(owned.featId));
     const slugs = new Set(reached.flatMap(f => (f ? [f.id] : [])));
     for (const feat of reached) {
         for (const name of getActionNamesGrantedByRules(feat?.rules, slugs)) names.add(name.toLowerCase());
@@ -138,7 +138,7 @@ export function grantedActionSymbol(action: Pick<LoadedAction, 'cost'>): { actio
  * level) and by the given class features (name + level), once per action and level. Order: feats first, then features.
  */
 export function getGrantedActionRows(
-    character: Pick<Character, 'feats' | 'variantRules'>,
+    character: Pick<Character, 'feats' | 'variantRules'> & Partial<Pick<Character, 'level'>>,
     classFeatures: ReadonlyArray<{ name: string; level: number }> = [],
 ): GrantedActionRow[] {
     const rows: GrantedActionRow[] = [];
@@ -152,8 +152,17 @@ export function getGrantedActionRows(
             rows.push({ level, action });
         }
     };
-    const slugs = new Set(getActiveFeats(character).flatMap(owned => { const f = getFeatById(owned.featId); return f ? [f.id] : []; }));
-    for (const owned of getActiveFeats(character)) add(getActionNamesGrantedByRules(getFeatById(owned.featId)?.rules, slugs), owned.level);
+    // Future rows follow the full plan. A future Dedication cannot enable a warning row today.
+    const level = character.level ?? Infinity;
+    const addFeats = (at: number, future: boolean) => {
+        const entries = getEffectiveFeats({ ...character, level: at });
+        const slugs = new Set(entries.map(f => getFeatById(f.featId)?.id ?? f.featId));
+        for (const owned of entries) {
+            if ((owned.level > level) === future) add(getActionNamesGrantedByRules(getFeatById(owned.featId)?.rules, slugs), owned.level);
+        }
+    };
+    addFeats(level, false);
+    if (level < 20) addFeats(20, true);
     for (const feature of classFeatures) add(getActionNamesGrantedByRules(getClassFeatureByName(feature.name)?.rules), feature.level);
     return rows;
 }

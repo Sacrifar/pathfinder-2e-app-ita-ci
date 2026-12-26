@@ -64,13 +64,13 @@ const options = (label: string) => Array.from(select(label)?.options ?? []).map(
 const activate = async () => { await act(async () => { (container.querySelector('.battle-form-picker .btn-primary') as HTMLElement).click(); }); };
 
 describe('Linguetta Forma con un oggetto', () => {
-    it('Sacco di Gatti: oggetto, solo gatto, rango 3; attivando non si consuma', async () => {
+    it('Sacco di Gatti: oggetto, solo gatto, grado 3; attivando non si consuma', async () => {
         await open(character(item('Bag of Cats')), 'it');
         expect(options('Quale oggetto')).toEqual(['Sacco di Gatti']);
-        expect(options('Forma')).toEqual(['Forma Animale']);
+        expect(options('Forma')).toEqual(['Forma di Animale']);
         expect(container.textContent).toContain('solo la forma da gatto');
         expect(container.textContent).toContain('Segna l\'uso con «Lancia»');
-        expect(select('Rango')!.value).toBe('3');
+        expect(select('Grado')!.value).toBe('3');
         await activate();
         expect(latest.battleForm).toMatchObject({ rank: 3, source: 'item' });
         expect(latest.equipment).toHaveLength(1);
@@ -110,12 +110,12 @@ describe('Le schede del QA (le ricette del report dicono esattamente questo)', (
         el.value = Array.from(el.options).find(o => o.textContent === text)!.value;
         await act(async () => { el.dispatchEvent(new Event('change', { bubbles: true })); });
     };
-    const snapshot = () => ({ oggetti: options('Quale oggetto'), rango: options('Rango') });
+    const snapshot = () => ({ oggetti: options('Quale oggetto'), rango: options('Grado') });
 
     it('OF1: le due famiglie; col gatto si sceglie tra Sacco e le due Riserve', async () => {
         await open(fixture('OF1-guerriero-oggetti-forme-L12'), 'it');
-        expect(options('Forma')).toEqual(['Forma Animale', 'Forma Elementale']);
-        await pick('Variante', 'Forma Animale (Gatto)');
+        expect(options('Forma')).toEqual(['Forma di Animale', 'Forma Elementale']);
+        await pick('Variante', 'Forma di Animale (Gatto)');
         expect(snapshot()).toEqual({ oggetti: ['Sacco di Gatti', 'Riserva Martellosangue', 'Riserva Martellosangue Selezione'], rango: ['3'] });
         await pick('Quale oggetto', 'Riserva Martellosangue Selezione');
         expect(snapshot().rango).toEqual(['2']);
@@ -132,7 +132,7 @@ describe('Le schede del QA (le ricette del report dicono esattamente questo)', (
             seen[family!] = { ...snapshot(), ...(select('Elemento') ? { elemento: options('Elemento') } : {}) };
         }
         expect(seen).toEqual({
-            'Forma Animale': { oggetti: ['Bastone Animale (Maggiore)'], rango: ['3', '5'] },
+            'Forma di Animale': { oggetti: ['Bastone degli Animali (Maggiore)'], rango: ['3', '5'] },
             'Forma Elementale': { oggetti: ['Bastone Atmosferico (Superiore)'], rango: ['5'], elemento: ['Aria'] },
             'Forma di Dinosauro': { oggetti: ['Punta Saurica (Superiore)'], rango: ['5'] },
         });
@@ -140,7 +140,7 @@ describe('Le schede del QA (le ricette del report dicono esattamente questo)', (
 });
 
 describe('Riga dell\'incantesimo dell\'oggetto (Incantesimi › Innati)', () => {
-    it('un consumabile con una forma non ha «Lancia»: si usa dalla linguetta Forma', async () => {
+    it('un oggetto monouso con una forma non ha «Lancia»: si usa dalla linguetta Forma', async () => {
         await open(character(item('Spirit Bulb')), 'it', 'spells');
         const row = container.querySelector('.item-granted-spells .spell-row')!;
         expect(row.textContent).toContain('si usa dalla linguetta Forma');

@@ -29,6 +29,13 @@ const stats = (c: Character) => {
     return calculateCompanionStats(pet, c)!;
 };
 
+it('competenza mitica senza livello sulla cavalcatura, cura invariata', () => {
+    const c = consumeSoul(rider(), mount());
+    const after = stats({ ...c, variantRules: { ...c.variantRules, proficiencyWithoutLevel: true } });
+    expect(after.hitPoints.current).toBe(46);
+    expect(after.attacks[0].attackBonus).toBe(stats(c).attacks[0].attackBonus - 18);
+});
+
 describe('Soul Vessel Mount: la cavalcatura consuma l\'anima', () => {
     it('recupera il doppio del livello in PF, corre 6 m in più e i Colpi usano la competenza mitica', () => {
         const before = stats(rider());
@@ -55,7 +62,7 @@ describe('Soul Vessel Mount: la cavalcatura consuma l\'anima', () => {
     });
 
     it('il +20 di stato non si somma al +10 di stato del Corridore', () => {
-        const c = rider({ feats: [DEDICATION, feat(SOUL_VESSEL, 18), feat('specialized-mount', 14)], pets: [mount({ specializations: ['racer'] })] });
+        const c = rider({ feats: [DEDICATION, feat(SOUL_VESSEL, 18), feat('cavalier-dedication', 2), feat('specialized-mount', 14)], pets: [mount({ specializations: ['racer'] })] });
         const base = stats(rider()).speed.land;
         expect(stats(c).speed.land).toBe(base + 10);
         expect(stats(consumeSoul(c, c.pets![0])).speed.land).toBe(base + 20);

@@ -258,8 +258,8 @@
     },
     "knownSpells": [],
     "focusPool": {
-      "current": 3,
-      "max": 3
+      "max": 3,
+      "current": 3
     },
     "focusSpells": [],
     "rituals": [],
@@ -288,6 +288,7 @@
   "weaknesses": [],
   "fastHealing": [],
   "regeneration": [],
+  "psychicSubconsciousMind": "gathered-lore",
   "restCooldowns": {},
   "tactics": {
     "known": [],

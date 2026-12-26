@@ -80,7 +80,7 @@ describe('JSON export round-trip with every variant rule enabled', () => {
         const imported = prepareImportedCharacter(migrateCharacter(exported));
         const sheet = loadLikeSheet(imported);
         expect(strip(sheet)).toEqual(strip(original));
-        // il Guerriero riceve il Blocco con lo Scudo dalla classe: una voce sola, anche dopo un secondo giro
+        // il Guerriero riceve il Parare con lo Scudo dalla classe: una voce sola, anche dopo un secondo giro
         const fromClass = (c: Character) => c.feats.filter(f => f.grantedBy?.startsWith(CLASS_FEATURE_FEAT_GRANT_PREFIX)).map(f => f.featId);
         expect(fromClass(sheet)).toEqual(['shield-block']);
         expect(fromClass(loadLikeSheet(JSON.parse(JSON.stringify(sheet)) as Character))).toEqual(['shield-block']);

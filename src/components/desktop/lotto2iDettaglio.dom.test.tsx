@@ -125,7 +125,7 @@ describe('T12: title dei tiri salvezza', () => {
         const c = nuovo({ classId: classe('Fighter'), level: 9 });
         const t = (k: string) => (itDict as Record<string, string>)[k] ?? k;
         const volonta = describeSaveAdjustment(getSaveDegreeAdjustments(c).will, t, 'it');
-        expect(volonta).toEqual([`${itDict['saves.successToCritVsFear']} (Coraggio)`]);
+        expect(volonta).toEqual([`${itDict['saves.successToCritVsFear']} (Audacia)`]);
         const tempra = describeSaveAdjustment(getSaveDegreeAdjustments(c).fortitude, t, 'it');
         expect(tempra.join(' ')).toContain('(Temprato dalla Battaglia)');
         expect(describeSaveAdjustment(getSaveDegreeAdjustments(c).fortitude, k => k, 'en').join(' ')).toContain('(Battle Hardened)');
@@ -162,7 +162,7 @@ describe('T13: dettaglio degli impulsi', () => {
     it('azione base: aria-label ed elemento tradotti', async () => {
         await render(dettaglio(true));
         expect(document.body.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Cinesi di Base');
-        expect(testi('.modal-element-badge')).toEqual(['Generale']);
+        expect(testi('.modal-element-badge')).toEqual(['Generico']);
     });
 
     it('la scomposizione del bonus scrive «Comp», non «Prof»', async () => {
@@ -189,7 +189,7 @@ describe('T28: in inglese i tratti si leggono come etichette, non come slug', ()
         expect(testi('.champion-actor-traits option').slice(1)).toEqual(attesi);
     });
 
-    it.each([['en', ['Daemon', 'Demon', 'Devil']], ['it', ['Daemon', 'Demone', 'Diavolo']]] as const)('tratto del servitore immondo nella finestra del Campione (%s)', async (language, attesi) => {
+    it.each([['en', ['Daemon', 'Demon', 'Devil']], ['it', ['Dàimon', 'Demone', 'Diavolo']]] as const)('tratto del servitore nefando nella finestra del Campione (%s)', async (language, attesi) => {
         stato.language = language;
         const forma = getFeats().find(f => f.name === 'Fiendish Form')!;
         const c = nuovo({ classId: classe('Champion'), level: 18, feats: [{ featId: forma.rawId || forma.id, level: 18, source: 'class' }] as Character['feats'] });

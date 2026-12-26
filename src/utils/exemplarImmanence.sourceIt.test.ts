@@ -40,18 +40,18 @@ describe('FL-5 seguito: spunte dell\'Esemplare in italiano', () => {
         const m = getExemplarStrikeEffects(c, bow).optional.find(o => o.id.includes('gaze'))!;
         expect(m.sourceIt).toBe('Un Momento Senza Fine: +2d6 di precisione (prossimo Colpo che va a segno)');
     });
-    it('Restless as the Tide: colpo critico con danni da schizzo', () => {
+    it('Restless as the Tide: colpo critico con danni da spargimento', () => {
         const c = { ...exemplar(7, [IKON.scar, IKON.sandals, IKON.blade], IKON.scar), exemplarEpithets: { dominion: 'restless-as-the-tide' } };
         const m = getExemplarStrikeEffects(c, bow).optional.find(o => o.id.includes('restless'))!;
         // «sul colpo critico» lo dice il segno della riga (`critical: true`), non l'etichetta
-        expect(m.sourceIt).toBe('Inquieto come la Marea: danni da schizzo (+2 contundenti)');
+        expect(m.sourceIt).toBe('Inquieto come la Marea: danni da spargimento (+2 contundenti)');
         expect(m.critical).toBe(true);
     });
-    it('Break Free (Fasce di Prigionia): prova di Fuggire', () => {
+    it('Break Free (Fasce di Prigionia): prova per Sfuggire', () => {
         const b = sparkTranscend(exemplar(3, [IKON.gaze, IKON.bands, IKON.blade], IKON.bands));
         expect(getExemplarRollModifiers(b)[0].sourceIt).toBe('Liberarsi (Fasce di Prigionia)');
         // `name` ≠ `source`: il registro dei tiri legge `nameIt`
-        expect(getExemplarRollModifiers(b)[0].nameIt).toBe('Liberarsi: +2 di stato alla prova di Fuggire');
+        expect(getExemplarRollModifiers(b)[0].nameIt).toBe('Liberarsi: +2 di status alla prova per Sfuggire');
     });
     it('Il Cielo Porta una Fine: la penalità al Colpo a distanza ha il nome italiano per il registro dei tiri', () => {
         let c = exemplar(14, [IKON.bow, IKON.scar, IKON.sandals], IKON.scar, ['infinite-blades-celestial-arrow']);
@@ -63,7 +63,7 @@ describe('FL-5 seguito: spunte dell\'Esemplare in italiano', () => {
     it('voci fisse del danno del Colpo: nome italiano intero, non misto («Distorto dalla Furia (Enlarge)»)', () => {
         expect(exemplarFlatNameIt('Warped by Rage (Enlarge)')).toBe('Distorto dalla Furia (Ingrandire)');
         expect(exemplarFlatNameIt('Gleaming Blade')).toBe('Lama Scintillante');
-        expect(exemplarFlatNameIt('Gleaming Blade (splash)')).toBe('Lama Scintillante (da schizzo)');
+        expect(exemplarFlatNameIt('Gleaming Blade (splash)')).toBe('Lama Scintillante (da spargimento)');
         expect(exemplarFlatNameIt('Precise Strike')).toBeUndefined();
         // nel dettaglio del danno: il testo italiano usa quel nome
         let c = exemplar(12, [IKON.scar, IKON.sandals, IKON.blade], IKON.scar, ['warped-by-rage']);

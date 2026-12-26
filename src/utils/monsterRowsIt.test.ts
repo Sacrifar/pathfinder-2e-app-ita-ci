@@ -12,8 +12,8 @@ import {
 describe('N4: nomi già tradotti, senza maiuscole e apostrofi', () => {
     it('ricerca dei nomi', () => {
         expect(nameKey("Shepherd's Touch")).toBe(nameKey('shepherds touch'));
-        expect(knownNameIt('speak with plants', ['spell'])).toBe('Parlare con le Piante');
-        expect(knownNameIt('command an animal', ['action'])).toBe('Comandare un Animale');
+        expect(knownNameIt('speak with plants', ['spell'])).toBe('Parlare con i Vegetali');
+        expect(knownNameIt('command an animal', ['action'])).toBe('Comandare Animali');
         expect(knownNameIt('heretics smite', ['ability'])).toBe("Percossa dell'Eretico");
         expect(knownNameIt('zzz nonexistent', ['ability', 'spell', 'action'])).toBeUndefined();
         // La capacità della stessa creatura vince
@@ -23,7 +23,7 @@ describe('N4: nomi già tradotti, senza maiuscole e apostrofi', () => {
     it('sensi: capacità, ordine dei dettagli, bonus, tabella C2 e B2', () => {
         expect(monsterSensesTextIt('darkvision; web sense')).toBe('scurovisione; percezione della ragnatela');
         expect(monsterSensesTextIt('darkvision; entropy sense (imprecise) 30 feet')).toBe("scurovisione; percezione dell'entropia (impreciso) 9 m");
-        expect(monsterSensesTextIt('darkvision, scent 60 ft (imprecise); (+25 to Sense Motive)')).toBe('scurovisione, fiuto 18 m (impreciso); (+25 a Intuire le Intenzioni)');
+        expect(monsterSensesTextIt('darkvision, scent 60 ft (imprecise); (+25 to Sense Motive)')).toBe('scurovisione, fiuto 18 m (impreciso); (+25 a Intuire)');
         expect(monsterSensesTextIt('low light vision; hungersense (imprecise) 30 feet')).toBe('visione crepuscolare; senso della fame (impreciso) 9 m');
         // smell magic = «fiuto della magia», come l'intestazione «Fiuto della Magia» (nome approvato dall'utente, revisione di T5)
         expect(monsterSensesTextIt('darkvision; smell magic (imprecise) 60 feet')).toBe('scurovisione; fiuto della magia (impreciso) 18 m');
@@ -55,8 +55,8 @@ describe('N4: nomi già tradotti, senza maiuscole e apostrofi', () => {
     it('difese: una voce ripetuta compare una volta sola (Banshee salvata prima del fix: «paralyzed» due volte)', () => {
         expect(monsterDefenseTextIt('bleed, paralyzed, paralyzed, poison')).toBe('sanguinamento, Paralizzato, veleno');
         // QA n253: note degli incantesimi, rango e senso dell'ecolocalizzazione
-        expect(monsterSpellNoteIt('3rd')).toBe('3° rango');
-        expect(monsterSpellNoteIt('Constant 3rd')).toBe('costante, 3° rango');
+        expect(monsterSpellNoteIt('3rd')).toBe('3° grado');
+        expect(monsterSpellNoteIt('Constant 3rd')).toBe('costante, 3° grado');
         expect(monsterSpellNoteIt('All Alignments')).toBe('tutti gli allineamenti');
         expect(monsterSpellNoteIt('Bludgeoning, Water')).toBe('contundente, acqua');
         expect(monsterSensesTextIt('echolocation 40 ft')).toBe('ecolocalizzazione 12 m');
@@ -64,45 +64,45 @@ describe('N4: nomi già tradotti, senza maiuscole e apostrofi', () => {
     });
 
     it('TS: tradizioni, senza tipo, tabella B7, tutto o niente', () => {
-        expect(monsterSaveNoteIt('+2 status to all saves vs. divine')).toBe('+2 di stato a tutti i tiri salvezza contro la magia divina');
-        expect(monsterSaveNoteIt('+2 status to all saves vs primal')).toBe('+2 di stato a tutti i tiri salvezza contro la magia primordiale');
+        expect(monsterSaveNoteIt('+2 status to all saves vs. divine')).toBe('+2 di status a tutti i tiri salvezza contro la magia divina');
+        expect(monsterSaveNoteIt('+2 status to all saves vs primal')).toBe('+2 di status a tutti i tiri salvezza contro la magia primeva');
         expect(monsterSaveNoteIt('+2 to will saves vs. emotion')).toBe('+2 ai tiri salvezza su Volontà contro gli effetti di emozione');
-        expect(monsterSaveNoteIt('+1 status to all saves vs. evil')).toBe('+1 di stato a tutti i tiri salvezza contro gli effetti del male');
+        expect(monsterSaveNoteIt('+1 status to all saves vs. evil')).toBe('+1 di status a tutti i tiri salvezza contro gli effetti del male');
         expect(monsterSaveNoteIt('+12 to fortitude saves vs. Grapple, Reposition, or Shove'))
-            .toBe('+12 ai tiri salvezza su Tempra contro Afferrare, Riposizionare o Spingere');
-        expect(monsterSaveNoteIt('+2 status to all saves vs. magic, iron mind')).toBe('+2 di stato a tutti i tiri salvezza contro la magia, mente di ferro');
-        expect(monsterSaveNoteIt('hidden mind')).toBe('mente nascosta');
+            .toBe('+12 ai tiri salvezza su Tempra contro Lottare, Riposizionare o Spingere');
+        expect(monsterSaveNoteIt('+2 status to all saves vs. magic, iron mind')).toBe('+2 di status a tutti i tiri salvezza contro la magia, mente di ferro');
+        expect(monsterSaveNoteIt('hidden mind')).toBe('mente celata');
     });
 
     it('linguaggi: telepatia minuscola, incantesimi, tabella B8', () => {
-        expect(monsterLanguagesTextIt('Common, Daemonic (telepathy 100 feet)')).toBe('Comune, Demoniaco (telepatia 30 m)');
-        expect(monsterLanguagesTextIt('Arboreal, Common, Fey (Speak with Plants)')).toBe('Arboreo, Comune, Fatato (Parlare con le Piante)');
+        expect(monsterLanguagesTextIt('Common, Daemonic (telepathy 100 feet)')).toBe('Comune, Daimonico (telepatia 30 m)');
+        expect(monsterLanguagesTextIt('Arboreal, Common, Fey (Speak with Plants)')).toBe('Arboreo, Comune, Fatato (Parlare con i Vegetali)');
         expect(monsterLanguagesTextIt('Common ((can\'t speak any language))')).toBe('Comune (non può parlare alcuna lingua)');
-        expect(monsterLanguagesTextIt('Sussuran (cant speak any language, Telepathy 100, Truespeech)')).toBe('Sussurrante (non può parlare alcuna lingua, Telepatia 100, Parola Verace)');
+        expect(monsterLanguagesTextIt('Sussuran (cant speak any language, Telepathy 100, Truespeech)')).toBe('Sussurrante (non può parlare alcuna lingua, Telepatia 100, Lingua Primeva)');
         expect(monsterLanguagesTextIt('(One Spoken by its Creator (typically Common))')).toBe('(una parlata dal suo creatore, di solito il Comune)');
-        expect(monsterLanguagesTextIt('Common, Fey (Speak with Plants (Fungi Only))')).toBe('Comune, Fatato (Parlare con le Piante: solo funghi)');
+        expect(monsterLanguagesTextIt('Common, Fey (Speak with Plants (Fungi Only))')).toBe('Comune, Fatato (Parlare con i Vegetali: solo funghi)');
         expect(monsterLanguagesTextIt('Chthonian (Telepathy (Touch Only))')).toBe('Ctonio (Telepatia: solo contatto)');
         expect(monsterLanguagesTextIt('Common, Draconic (All common languages, 5 additional languages)')).toBe('Comune, Draconico (tutte le lingue comuni, altre 5 lingue)');
-        expect(monsterLanguagesTextIt('Diabolic (Can\'t speak any language, Fiendish telepathy 100 feet)')).toBe('Diabolico (non può parlare alcuna lingua, telepatia immonda 30 m)');
+        expect(monsterLanguagesTextIt('Diabolic (Can\'t speak any language, Fiendish telepathy 100 feet)')).toBe('Diabolico (non può parlare alcuna lingua, telepatia nefanda 30 m)');
     });
 
-    it('abilità: azioni, tabella B1, due bonus, Conoscenze', () => {
-        expect(monsterSkillsTextIt('Athletics +8 (+10 to Disarm or Grapple)')).toBe('Atletica +8 (+10 a Disarmare o Afferrare)');
+    it('abilità: azioni, tabella B1, due bonus, Sapienze', () => {
+        expect(monsterSkillsTextIt('Athletics +8 (+10 to Disarm or Grapple)')).toBe('Atletica +8 (+10 a Disarmare o Lottare)');
         expect(monsterSkillsTextIt('Stealth +7 (+11 in water)')).toBe('Furtività +7 (+11 in acqua)');
         expect(monsterSkillsTextIt('Stealth +7 (+9 in icy areas, +11 in snowy areas)')).toBe('Furtività +7 (+9 in zone ghiacciate, +11 in zone innevate)');
         expect(monsterSkillsTextIt('Stealth +7 (+11 zzz unknown)')).toBe('Furtività +7 (+11 zzz unknown)');
-        expect(monsterSkillNameIt('Lore (any one subcategory)')).toBe('Conoscenza (una sottocategoria a scelta)');
-        expect(monsterSkillNameIt('Dwelling Lore (applies only to the dungeon they live in)')).toBe('Conoscenza (Dimora) (solo il dungeon in cui vive)');
-        expect(getLoreNameIt('Torture Lore')).toBe('Conoscenza (Tortura)');
-        expect(getLoreNameIt('Sinspawn Lore')).toBe('Conoscenza (Progenie del Peccato)');
-        expect(getLoreNameIt('Abaddon Lore')).toBe('Conoscenza (Abaddon)');
+        expect(monsterSkillNameIt('Lore (any one subcategory)')).toBe('Sapienza (una sottocategoria a scelta)');
+        expect(monsterSkillNameIt('Dwelling Lore (applies only to the dungeon they live in)')).toBe('Sapienza (Dimora) (solo il dungeon in cui vive)');
+        expect(getLoreNameIt('Torture Lore')).toBe('Sapienza (Tortura)');
+        expect(getLoreNameIt('Sinspawn Lore')).toBe('Sapienza (Progenie del Peccato)');
+        expect(getLoreNameIt('Abaddon Lore')).toBe('Sapienza (Abaddon)');
     });
 
     it('Colpi: suffisso della capacità, condizione con durata, tabella C3', () => {
         const own = [{ name: 'Drink Blood', nameIt: 'Bere Sangue' }];
         expect(monsterDamageTextIt('1d10+8 piercing plus vampire nosferatu drink blood', own)).toBe('1d10+8 perforante più Bere Sangue');
         expect(monsterDamageTextIt('1d6 piercing plus off-Guard for 1 round')).toBe('1d6 perforante più impreparato per 1 round');
-        expect(monsterDamageTextIt('1d6 piercing plus lethargy poison')).toBe('1d6 perforante più Veleno di Letargia');
+        expect(monsterDamageTextIt('1d6 piercing plus lethargy poison')).toBe('1d6 perforante più Veleno Letargico');
         expect(monsterDamageTextIt('2d8 bludgeoning plus mutilating bite')).toBe('2d8 contundente più Morso Mutilante');
     });
 });
@@ -112,7 +112,7 @@ describe('N4: note di CA, PF e incantesimi', () => {
         expect(monsterAcNoteIt('(13 when broken); construct armor')).toBe('(13 quando è Rotto); armatura del costrutto');
         expect(monsterAcNoteIt('37 with shield raised, all-around vision')).toBe('37 con lo scudo alzato, visione totale');
         expect(monsterAcNoteIt('(22 against prey; see Spirit Hunter)')).toBe('22 contro la preda; vedi Cacciatore di Spiriti');
-        expect(monsterAcNoteIt('+1 status vs. unholy creatures')).toBe('+1 di stato contro le creature empie');
+        expect(monsterAcNoteIt('+1 status vs. unholy creatures')).toBe('+1 di status contro le creature sacrileghe');
         expect(monsterAcNoteIt('zzz unknown')).toBe('zzz unknown');
     });
 
@@ -155,14 +155,14 @@ describe('N4: note di CA, PF e incantesimi', () => {
         expect(monsterSpellNoteIt('zzz unknown')).toBe('zzz unknown');
     });
 
-    it('residui creature 2026-12-06: miglia, etichette dei TS, lingue, Conoscenze e note dei sensi', () => {
+    it('residui creature 2026-12-06: miglia, etichette dei TS, lingue, Sapienze e note dei sensi', () => {
         // Miglia → chilometri (1 mile = 1,5 km), anche nelle parentesi dei dettagli
         expect(monsterSensesTextIt('low light vision; dander scent (1 mile, imprecise)')).toContain('(1,5 km');
         expect(monsterSensesTextIt('darkvision, scent 2 miles (imprecise)')).toBe('scurovisione, fiuto 3 km (impreciso)');
         // Etichetta del TS davanti al dettaglio e forme libere di «vs.»
-        expect(monsterSaveNoteIt('Will: (+1 status to all saves vs. magic)')).toBe('Volontà: (+1 di stato a tutti i tiri salvezza contro la magia)');
+        expect(monsterSaveNoteIt('Will: (+1 status to all saves vs. magic)')).toBe('Volontà: (+1 di status a tutti i tiri salvezza contro la magia)');
         expect(monsterSaveNoteIt('Reflex: (+10 vs. traps)')).toBe('Riflessi: (+10 ai tiri salvezza contro le trappole)');
-        expect(monsterSaveNoteIt('+1 status on all saves vs. poison')).toBe('+1 di stato a tutti i tiri salvezza contro il veleno');
+        expect(monsterSaveNoteIt('+1 status on all saves vs. poison')).toBe('+1 di status a tutti i tiri salvezza contro il veleno');
         expect(monsterSaveNoteIt('+2 circumstance vs. fear')).toBe('+2 di circostanza ai tiri salvezza contro la paura');
         // Lingue: Muan (Ambush Copse), numeri e aggettivi, nomi pre-Remaster in minuscolo
         expect(monsterLanguagesTextIt("Common, Fey (Muan cant speak any language)")).toBe('Comune, Fatato (Muan, non può parlare alcuna lingua)');
@@ -174,10 +174,10 @@ describe('N4: note di CA, PF e incantesimi', () => {
         // Articolo davanti al nome della lingua: «l'» davanti a vocale
         expect(monsterLanguagesTextIt('Common (typically elven)')).toContain("di solito l'Elfico");
         expect(monsterLanguagesTextIt('Common (typically common)')).toContain('di solito il Comune');
-        // Conoscenze con la nota dei PNG
-        expect(monsterSkillsTextIt('Settlement Lore (one settlement the dragon controls) +38')).toBe('Conoscenza (Insediamento) (un insediamento controllato dal drago) +38');
-        expect(monsterSkillsTextIt('Woodland Lore (Applies Only to the Woodland the Waldgeist is Bonded To) +21')).toBe('Conoscenza (Bosco) (solo il bosco a cui il waldgeist è legato) +21');
-        expect(monsterSkillsTextIt('Lore about a magical creature type +16')).toBe('Conoscenza (un tipo di creatura magica) +16');
+        // Sapienze con la nota dei PNG
+        expect(monsterSkillsTextIt('Settlement Lore (one settlement the dragon controls) +38')).toBe('Sapienza (Insediamento) (un insediamento controllato dal drago) +38');
+        expect(monsterSkillsTextIt('Woodland Lore (Applies Only to the Woodland the Waldgeist is Bonded To) +21')).toBe('Sapienza (Bosco) (solo il bosco a cui il waldgeist è legato) +21');
+        expect(monsterSkillsTextIt('Lore about a magical creature type +16')).toBe('Sapienza (un tipo di creatura magica) +16');
         // Note dei sensi senza parentesi
         expect(monsterSensesTextIt('darkvision; +10 to find traps')).toBe('scurovisione; +10 per trovare trappole');
     });
@@ -185,8 +185,8 @@ describe('N4: note di CA, PF e incantesimi', () => {
     it('QA n252: «treat as», «only» nei linguaggi e nei sensi, «vs.» nella CA e nei TS, parentesi doppie', () => {
         // Uomo-Ape di Bellis: ogni parte della nota con virgole va in italiano
         expect(monsterSpellNoteIt('Bee Swarms Only, Treat as Wasp Swarms')).toBe("solo sciami d'api, trattali come sciami di vespe");
-        expect(monsterLanguagesTextIt('Common, Wildsong (speak with animals (insects only))')).toBe('Comune, Canto Selvaggio (parlare con gli animali: solo insetti)');
-        expect(monsterLanguagesTextIt('Common, Fey (speak with plants (weeds only))')).toBe('Comune, Fatato (parlare con le piante: solo erbacce)');
+        expect(monsterLanguagesTextIt('Common, Wildsong (speak with animals (insects only))')).toBe('Comune, Selvocanto (parlare con gli animali: solo insetti)');
+        expect(monsterLanguagesTextIt('Common, Fey (speak with plants (weeds only))')).toBe('Comune, Fatato (parlare con i vegetali: solo erbacce)');
         // Scassinatori della Nona Armata e delle Strisce Blu
         expect(monsterAcNoteIt('22 vs. traps')).toBe('22 contro le trappole');
         expect(monsterAcNoteIt('(22 vs. traps)')).toBe('22 contro le trappole');
@@ -219,22 +219,22 @@ describe('N4: note di CA, PF e incantesimi', () => {
         expect(monsterSaveNoteIt('Reflex: (+10 vs. traps)')).toBe('Riflessi: (+10 ai tiri salvezza contro le trappole)');
         // Revisione #573 (B1): elenchi «X, Y, and Z» con le condizioni del glossario, bonus senza «vs.»
         expect(monsterSaveNoteIt('+2 status to all saves vs. bleed, death effects, disease, doomed, fatigued, paralyzed, poison, and sickened'))
-            .toBe('+2 di stato a tutti i tiri salvezza contro il sanguinamento, gli effetti di morte, le malattie, Condannato, Affaticato, Paralizzato, il veleno e Nauseato');
+            .toBe('+2 di status a tutti i tiri salvezza contro il sanguinamento, gli effetti di morte, le malattie, Condannato, Affaticato, Paralizzato, il veleno e Nauseato');
         expect(monsterSaveNoteIt('+1 circumstance to all saves vs. disease, poison, and radiation')).toBe('+1 di circostanza a tutti i tiri salvezza contro le malattie, il veleno e le radiazioni');
-        expect(monsterSaveNoteIt('+1 status to all saves vs. spells (+4 status vs. earth)')).toBe('+1 di stato a tutti i tiri salvezza contro gli incantesimi (+4 di stato ai tiri salvezza contro gli effetti di terra)');
+        expect(monsterSaveNoteIt('+1 status to all saves vs. spells (+4 status vs. earth)')).toBe('+1 di status a tutti i tiri salvezza contro gli incantesimi (+4 di status ai tiri salvezza contro gli effetti di terra)');
         expect(monsterSaveNoteIt('+1 to all saves vs. magic, +2 item to saves vs. fear and effects that render him clumsy, doomed, drained, enfeebled, or fatigued'))
-            .toBe('+1 a tutti i tiri salvezza contro la magia, +2 di oggetto ai tiri salvezza contro la paura, gli effetti che lo rendono Maldestro, Condannato, Prosciugato, Infiacchito o Affaticato');
-        expect(monsterSaveNoteIt('+2 to Grab an Edge')).toBe('+2 ad Aggrapparsi a un Bordo');
+            .toBe('+1 a tutti i tiri salvezza contro la magia, +2 di oggetto ai tiri salvezza contro la paura, gli effetti che lo rendono Maldestro, Condannato, Risucchiato, Indebolito o Affaticato');
+        expect(monsterSaveNoteIt('+2 to Grab an Edge')).toBe('+2 ad Afferrare un Bordo');
         expect(monsterSaveNoteIt('+2 status to all saves vs. magic, -2 to all saves (if heartstone is lost)'))
-            .toBe('+2 di stato a tutti i tiri salvezza contro la magia, -2 a tutti i tiri salvezza (se la pietracuore va perduta)');
+            .toBe('+2 di status a tutti i tiri salvezza contro la magia, -2 a tutti i tiri salvezza (se la pietracuore va perduta)');
         expect(monsterSaveNoteIt("+2 status to all saves vs. magic, -2 to all saves if Skarja doesn't have her heartstone"))
-            .toBe('+2 di stato a tutti i tiri salvezza contro la magia, -2 a tutti i tiri salvezza se Skarja non ha la sua pietracuore');
-        expect(monsterSaveNoteIt('+2 status to all non-primal emotion effects')).toBe('+2 di stato a tutti i tiri salvezza contro gli effetti di emozione non primordiali');
+            .toBe('+2 di status a tutti i tiri salvezza contro la magia, -2 a tutti i tiri salvezza se Skarja non ha la sua pietracuore');
+        expect(monsterSaveNoteIt('+2 status to all non-primal emotion effects')).toBe('+2 di status a tutti i tiri salvezza contro gli effetti di emozione non primevi');
         expect(monsterSaveNoteIt('+1 status to all saves vs. disease (critical failures become failures against diseases)'))
-            .toBe('+1 di stato a tutti i tiri salvezza contro le malattie (i fallimenti critici contro le malattie diventano fallimenti)');
+            .toBe('+1 di status a tutti i tiri salvezza contro le malattie (i fallimenti critici contro le malattie diventano fallimenti)');
         // Testo dell'abilità passiva del Dreshkan: stessa forma della nota dei TS, condizioni maiuscole (glossario)
         const bestiary = readFileSync(resolve(__dirname, '../data/i18n/creatures-bestiary-texts/lotto-2.it.json'), 'utf8');
-        expect(bestiary).toContain('+2 di stato a tutti i tiri salvezza contro il sanguinamento, gli effetti di morte, le malattie, Condannato, Affaticato, Paralizzato, il veleno e Nauseato');
+        expect(bestiary).toContain('+2 di status a tutti i tiri salvezza contro il sanguinamento, gli effetti di morte, le malattie, Condannato, Affaticato, Paralizzato, il veleno e Nauseato');
         expect(unwrapWholeParentheses('(a) (b)')).toBe('(a) (b)');
         expect(unwrapWholeParentheses('(a (b))')).toBe('a (b)');
         expect(unwrapWholeParentheses('(a')).toBe('(a');
@@ -254,7 +254,7 @@ describe('N4: note di CA, PF e incantesimi', () => {
         expect(monsterAcNoteIt('(4 segments); Thresholds 80 (3 segments), 40 (2 segments)')).toBe('(4 segmenti); Soglie 80 (3 segmenti), 40 (2 segmenti)');
         expect(monsterSaveNoteIt('mythic resilience (Fort and Ref)')).toBe('Resilienza Mitica (Tempra e Riflessi)');
         expect(monsterSaveNoteIt('mythic resilience (all saves)')).toBe('Resilienza Mitica (tutti i tiri salvezza)');
-        expect(monsterSaveNoteIt('+2 status to all saves vs. emotion; mythic resilience (Will)')).toBe('+2 di stato a tutti i tiri salvezza contro gli effetti di emozione; Resilienza Mitica (Volontà)');
+        expect(monsterSaveNoteIt('+2 status to all saves vs. emotion; mythic resilience (Will)')).toBe('+2 di status a tutti i tiri salvezza contro gli effetti di emozione; Resilienza Mitica (Volontà)');
     });
 
     it('note degli incantesimi dell\'elenco QA n249: nessuna parola funzionale inglese', () => {

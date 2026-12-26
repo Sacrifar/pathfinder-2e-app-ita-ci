@@ -15,7 +15,7 @@ const swordEntry = (extra: object = {}) => entry(sword().id, extra);
 describe('QA n259: «Grande» nel nome dell\'arma', () => {
     it('italiano: dopo il nome base e prima del potenziamento', () => {
         const large = swordEntry({ runes: { potencyRune: 2, strikingRune: 'striking' }, customization: { isLarge: true } });
-        expect(getInventoryItemName(large, 'it')).toBe(`${sword().nameIt} Grande +2 (Colpo Potente)`);
+        expect(getInventoryItemName(large, 'it')).toBe(`${sword().nameIt} Grande +2 (Poderosa)`);
     });
 
     it('inglese: «Large» davanti al nome base, nell\'ordine di sempre', () => {

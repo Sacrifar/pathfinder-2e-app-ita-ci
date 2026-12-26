@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { Icon } from '../common/Icon';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { hasLinkFocus } from '../../utils/summonerSpells';
@@ -9,17 +10,14 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { localizedCreatureName } from '../../utils/summonLocalization';
 import { Character } from '../../types';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
-import { restFocusPool, withFocusCurrent } from '../../utils/recalcSpells';
-import { losePanache } from '../../utils/swashbucklerPanache';
-import { stopRaging } from '../../utils/barbarianRage';
-import { clearRageTempHpLock } from '../../utils/rageTempHp';
-import { applyLongRestToConditions, restoreHitPoints } from '../../utils/conditionModifiers';
+import { withFocusPoints } from '../../utils/focusRecovery';
+import { applyLongRestToConditions, endWoundedAtFullHP, restoreHitPoints } from '../../utils/conditionModifiers';
 import { getGeneralFeatStats } from '../../utils/generalFeatEffects';
 import { calculateMaxFocusPoints } from '../../utils/focusCalculator';
 import { getRefocusGain, resetEnergyPolarity } from '../../utils/psychicAmps';
 import { getEffectiveInnateSpellMaxUses } from '../../utils/captivatorFeats';
-import { applyLongRestHP, applyLongRestToHitPoints, expireTemporaryBuffs } from '../../utils/longRest';
-import { resetAllInvokedDiacritics } from '../../utils/runesmithRunes';
+import { applyLongRestHP, applyLongRestToHitPoints, endEncounterStatesOnRest, expireTemporaryBuffs, restCompanions, restMinionConditions } from '../../utils/longRest';
+import { resetUsesOnRest } from '../../utils/restUses';
 import { resetCustomItemSpellsOnRest, countWeeklyCustomUses } from '../../utils/customItems';
 import { resetItemGrantedSpellsOnRest, countSpentWeeklyItemUses } from '../../utils/itemGrantedSpellList';
 import { restInnateUses, countSpentWeeklyInnateUses } from '../../utils/innateRows';
@@ -29,9 +27,6 @@ import { resetToughToKill } from '../../utils/guardianToughToKill';
 import { resetEverReady } from '../../utils/guardianTechniques';
 import { dismissSummonsOnRest, getSummons } from '../../utils/summonedCreatures';
 import { endTimedEffectsOnRest } from '../../utils/compositionDuration';
-import { mapMinionStates } from '../../utils/minionStates';
-import { endUntilTurnStartToggles } from '../../utils/turnEffects';
-import { endTimedFormsOnRest } from '../../utils/druidWildShapeBattleForm';
 import { endSoulSurgesOnRest } from '../../utils/soulVesselMount';
 import { endMutagensOnRest } from '../../utils/mutagenDuration';
 import { resetShieldSalvation } from '../../utils/guardianTaunt';
@@ -41,9 +36,12 @@ import { resetSpellshapeUsesOnRest } from '../../utils/spellshapeBar';
 import { resetTacticUsesOnRest, resetTenMinuteTactics } from '../../utils/tacticUse';
 import { restoreAllSlotUses } from '../../utils/dormantSlots';
 import { restoreSecondarySpellSlots } from '../../utils/secondaryClassView';
-import { applyTreatWounds, getTreatWoundsDCs, getTreatWoundsRoll } from '../../utils/treatWounds';
+import { applyTreatWounds, getTreatWoundsCooldown, getTreatWoundsDCs, getTreatWoundsRoll } from '../../utils/treatWounds';
 import type { TreatWoundsDC, TreatWoundsDegree } from '../../utils/treatWounds';
-import { hasImplement, getTomeSkillRanks, setTomeSkill } from '../../utils/thaumaturgeImplement';
+import { hasImplement, setTomeSkill } from '../../utils/thaumaturgeImplement';
+import { getTomeSkillPicks, getTomeSkillRanks } from '../../utils/tomeSkillRanks';
+import { hasFixedRankLore } from '../../utils/fixedRankLores';
+import { savedLorePick } from '../../utils/loreSuggestions';
 import { skills as skillDefs } from '../../data/skills';
 import { getLoreLabel } from '../../utils/knownLore';
 import { hasClassFeatureOf, viewForClass } from '../../utils/classFeatureOf';
@@ -85,7 +83,9 @@ export const RestModal: React.FC<RestModalProps> = ({
     // Weekly uses (custom activations, innate spells, item spells) come back only when the player says a week has passed (the app has no calendar)
     const [weekPassed, setWeekPassed] = useState(false);
     const weeklyUses = countWeeklyCustomUses(character.equipment)
-        + countSpentWeeklyInnateUses(character.spellcasting?.innateSpells ?? []) + countSpentWeeklyItemUses(character.equipment);
+        + countSpentWeeklyInnateUses(character.spellcasting?.innateSpells ?? [])
+        + countSpentWeeklyInnateUses(character.spellcasting?.dormantInnateSpells ?? [])
+        + countSpentWeeklyItemUses(character.equipment);
     const [treatWoundsDC, setTreatWoundsDC] = useState<TreatWoundsDC>(15);
     const [selectedDegree, setSelectedDegree] = useState<TreatWoundsDegree>('success');
     const [rolledTotal, setRolledTotal] = useState('');
@@ -94,6 +94,9 @@ export const RestModal: React.FC<RestModalProps> = ({
         const skill = skillDefs.find(s => s.name.toLowerCase() === name.toLowerCase());
         return skill ? (language === 'it' ? skill.nameIt : skill.name) : getLoreLabel(name, language);
     };
+    // A Lore whose rank a feat fixes (Gossip Lore) takes nothing from the Tome: not in its menus, a saved one is only named in the note
+    const tomePicks = ([0, 1] as const).map(slot => savedLorePick(character, getTomeSkillPicks(character)[slot], language));
+    const tomeRanks = getTomeSkillRanks(character);
     const medicineProficiency = character.skills.find(s => s.name.toLowerCase() === 'medicine')?.proficiency ?? 'untrained';
     const allowedDCs = getTreatWoundsDCs(medicineProficiency);
     const selectedDC = allowedDCs.includes(treatWoundsDC) ? treatWoundsDC : 15;
@@ -117,23 +120,15 @@ export const RestModal: React.FC<RestModalProps> = ({
         hasChampionFeatSlug(character, 'crimson-oath-devotion') ? 2 : 0,
     ].filter(n => n > 0 && !refillsWholePool(character) && actualMaxFocusPoints - currentFocusPoints >= n);
 
-    // Calculate cooldown for Treat Wounds (50 minutes = 3000000 ms)
-    const treatWoundsCooldown = 50 * 60 * 1000;
-    const lastTreatWoundsTime = character.restCooldowns?.lastTreatWoundsTime;
-    const isTreatWoundsOnCooldown = lastTreatWoundsTime
-        ? Date.now() - lastTreatWoundsTime < treatWoundsCooldown
-        : false;
-
-    const remainingCooldownMinutes = lastTreatWoundsTime
-        ? Math.max(0, Math.ceil((treatWoundsCooldown - (Date.now() - lastTreatWoundsTime)) / 60000))
-        : 0;
+    // A last treatment in the future (clock set back, sheet from another device) counts as just done: never more than the whole wait
+    const sinceTreatWounds = Math.max(0, Date.now() - (character.restCooldowns?.lastTreatWoundsTime ?? 0));
+    const remainingCooldownMinutes = Math.max(0, Math.ceil((getTreatWoundsCooldown(character) - sinceTreatWounds) / 60000));
+    const isTreatWoundsOnCooldown = remainingCooldownMinutes > 0;
 
     const handleLongRest = () => {
         // The Rage ends first, as when it is stopped: its remaining temporary HP and its form (Animal Rage, Dragon Transformation) go;
-        // then every other timed form (spell, item, Untamed Form)
-        const ended = endUntilTurnStartToggles(endTimedFormsOnRest(clearRageTempHpLock(stopRaging(character))));
-        // The minions rest too: their conditions drop like the character's (their timed effects go with endTimedEffectsOnRest)
-        const rested = mapMinionStates(ended, view => ({ ...view, conditions: applyLongRestToConditions(view.conditions) }));
+        // then every other timed form (spell, item, Untamed Form) and the Unleashed Psyche. Before the conditions below: Fade Into Daydreams is one
+        const rested = endEncounterStatesOnRest(character);
         // Conditions first (Drained/Doomed -1, Fatigued removed) so max HP reflects the new Drained value
         const updatedConditions = applyLongRestToConditions(rested.conditions || [], getGeneralFeatStats(rested).restHealingMultiplier > 1 ? 2 : 1);
 
@@ -141,13 +136,18 @@ export const RestModal: React.FC<RestModalProps> = ({
         // Godling: the Claim Cardinal Domains overcharge ends with the daily preparations (before the recalculation, so the domain spells follow)
         // The effects the night outlasts go here too, before the recalculation: it takes their temporary HP with them
         // (mutagens first: an extended or eternal one is decided there, before the generic pass)
-        const updated = recalculateCharacter(endTimedEffectsOnRest(endMutagensOnRest(resetGodlingOverchargeOnRest({ ...rested, conditions: updatedConditions }))));
+        const afterConditions = recalculateCharacter(resetUsesOnRest(endTimedEffectsOnRest(endMutagensOnRest(resetGodlingOverchargeOnRest({ ...rested, conditions: updatedConditions })))));
+        const { updated } = restCompanions(afterConditions);
 
         // Remaster: regain Con mod x level HP (min 1 x level); temporary HP last for their own duration, so keep them
         const updatedHP = applyLongRestToHitPoints(updated.hitPoints, updated.abilityScores.con, updated.level, getGeneralFeatStats(updated).restHealingMultiplier, getGeneralFeatStats(updated).restHealingAddend ?? 0);
         // Back from 0 HP to 1 or more: Dying and Unconscious are lost (Wounded +1)
         // Resting is natural healing: it does not wake an Unconscious character who still has HP (Player Core p. 412)
-        const restedConditions = restoreHitPoints(updatedConditions, character.hitPoints.current, updatedHP.current, getGeneralFeatStats(updated).dyingMax, { naturalHealing: true });
+        // Then a character the night leaves at full HP is no longer Wounded
+        const restedConditions = endWoundedAtFullHP(
+            restoreHitPoints(updatedConditions, character.hitPoints.current, updatedHP.current, getGeneralFeatStats(updated).dyingMax, { naturalHealing: true }),
+            updatedHP,
+        );
 
         // Reset spell slots
         let updatedSpellcasting = updated.spellcasting;
@@ -161,42 +161,40 @@ export const RestModal: React.FC<RestModalProps> = ({
 
         // Reset focus pool to max (copy first: never mutate the character's spellcasting object)
         if (updatedSpellcasting?.focusPool) {
-            updatedSpellcasting = {
-                ...updatedSpellcasting,
-                focusPool: restFocusPool(updatedSpellcasting.focusPool),
-            };
+            updatedSpellcasting = withFocusPoints(updatedSpellcasting, updatedSpellcasting.focusPool.max);
         }
 
         // Reset innate spell uses to max (effective max, accounting for feats like Captivating Intensity)
-        if (updatedSpellcasting?.innateSpells) {
+        if (updatedSpellcasting) {
+            const weekly = updatedSpellcasting.dormantInnateSpells?.filter(row => row.period === 'week' && !weekPassed);
             updatedSpellcasting = {
                 ...updatedSpellcasting,
-                innateSpells: restInnateUses(updatedSpellcasting.innateSpells, innate => getEffectiveInnateSpellMaxUses(updated, innate), weekPassed),
+                innateSpells: restInnateUses(updatedSpellcasting.innateSpells ?? [], innate => getEffectiveInnateSpellMaxUses(updated, innate), weekPassed),
+                dormantInnateSpells: weekly?.length ? weekly : undefined,
             };
         }
 
-        // Reset daily custom resources
-        const updatedResources = (updated.customResources || []).map(r =>
-            r.frequency === 'daily' ? { ...r, current: r.max } : r
-        );
+        // Resources of the Resources panel: per day or per encounter, the night fills them all
+        const updatedResources = (updated.customResources || []).map(r => ({ ...r, current: r.max }));
 
         // Spellshapes with a frequency (spellshapeBar.ts): a long rest brings back all of them (per day, per hour and per 10 minutes: 8 hours pass)
-        onCharacterUpdate(resetTacticUsesOnRest(resetSpellshapeUsesOnRest(resetItemGrantedSpellsOnRest(resetCustomItemSpellsOnRest(resetSpellstrikeOnRest({
+        const recovered = resetTacticUsesOnRest(resetSpellshapeUsesOnRest(resetItemGrantedSpellsOnRest(resetCustomItemSpellsOnRest(resetSpellstrikeOnRest({
             // Guardian: Tough to Kill and Shield Salvation come back with the daily preparations
             // Summoned creatures last 1 minute at most: a long rest ends them (familiar, companion and eidolon stay)
             // Dual Class: the second class's slots and preparations come back too (restoreSecondarySpellSlots)
-            ...restoreSecondarySpellSlots(resetRogueOnRest(resetShieldSalvation(resetEverReady(resetToughToKill(resetAllInvokedDiacritics(dismissSummonsOnRest(endSoulSurgesOnRest(updated)))))))), // Runesmith: invoked-diacritic lockout ends
+            ...restoreSecondarySpellSlots(resetRogueOnRest(resetShieldSalvation(resetEverReady(resetToughToKill(dismissSummonsOnRest(endSoulSurgesOnRest(updated))))))),
             hitPoints: updatedHP,
             spellcasting: updatedSpellcasting,
             customResources: updatedResources,
+            dormantResources: undefined,
             conditions: restedConditions,
             investigatorVials: updated.investigatorVials ? { used: 0 } : undefined, // Investigator: versatile vials are made again
             buffs: expireTemporaryBuffs(updated.buffs),
+            ...(updated.customBuffs && { customBuffs: expireTemporaryBuffs(updated.customBuffs) }),
             // Switched off from the phone: their time passes all the same
             ...(updated.pausedBuffs ? { pausedBuffs: expireTemporaryBuffs(updated.pausedBuffs) } : {}),
-            // Swashbuckler: panache is a temporary state, a long rest ends it
-            ...(updated.swashbucklerPanache?.hasPanache ? losePanache(updated) : {}),
-        }), Date.now(), weekPassed), weekPassed))));
+        }), Date.now(), weekPassed), weekPassed)));
+        onCharacterUpdate(restMinionConditions(recovered));
         onClose();
     };
 
@@ -251,15 +249,10 @@ export const RestModal: React.FC<RestModalProps> = ({
 
         if (!updated.spellcasting?.focusPool) return;
 
-        const focusPool = updated.spellcasting.focusPool;
-
         onCharacterUpdate({
             // Refocus takes 10 minutes: the Commander's «once per 10 minutes» tactics are available again
             ...resetTenMinuteTactics(resetEnergyPolarity(updated)),
-            spellcasting: {
-                ...updated.spellcasting,
-                focusPool: withFocusCurrent(focusPool, focusAfterRefocus(updated)),
-            },
+            spellcasting: withFocusPoints(updated.spellcasting, focusAfterRefocus(updated)),
             restCooldowns: {
                 ...updated.restCooldowns,
                 lastRefocusTime: Date.now(),
@@ -420,6 +413,12 @@ export const RestModal: React.FC<RestModalProps> = ({
                                 <h4>{t('rest.willRestore') || 'Will Restore'}:</h4>
                                 <ul>
                                     <li>{t('rest.hitPoints') || 'Hit Points'}: {character.hitPoints.current} → {applyLongRestHP(character.hitPoints.current, character.hitPoints.max, character.abilityScores.con, character.level, getGeneralFeatStats(character).restHealingMultiplier, getGeneralFeatStats(character).restHealingAddend ?? 0)} / {character.hitPoints.max}</li>
+                                    {restCompanions(character).recoveries.map(({ pet, before, after, max, typeName, typeNameIt }) => (
+                                        <li key={pet.id}>
+                                            {pet.name.trim() || (language === 'it' && typeNameIt) || typeName || t(pet.type === 'familiar' ? 'pets.familiar' : 'pets.animalCompanion')}
+                                            {' · '}{t('rest.hitPoints')}: {before} → {after} / {max}
+                                        </li>
+                                    ))}
                                     {Object.values(character.spellcasting?.spellSlots ?? {}).some(slot => (slot?.max ?? 0) > 0) && (
                                         <li>{t('rest.spellSlots') || 'Spell Slots'}: {t('rest.allSlots') || 'All slots restored'}</li>
                                     )}
@@ -433,7 +432,10 @@ export const RestModal: React.FC<RestModalProps> = ({
                                         <li>{t('rest.customMaterialUses').replace('{count}', String(countRestorableCustomMaterialUses(character.equipment)))}</li>
                                     )}
                                     {getSummons(character).length > 0 && (
-                                        <li className="rest-summons-end">{t('rest.summonsEnd').replace('{count}', String(getSummons(character).length)).replace('{names}', getSummons(character).map(s => localizedCreatureName(s.name, language)).join(', '))}</li>
+                                        <li className="rest-summons-end">{formatMessage(t('rest.summonsEnd'), {
+                                            count: getSummons(character).length,
+                                            names: getSummons(character).map(s => localizedCreatureName(s.name, language)).join(', '),
+                                        })}</li>
                                     )}
                                 </ul>
                             </div>
@@ -455,16 +457,18 @@ export const RestModal: React.FC<RestModalProps> = ({
                                             <select
                                                 className="rest-select"
                                                 id={`rest-tome-skill-${slot}`}
-                                                value={character.thaumaturgeImplements?.tomeSkills?.[slot] ?? ''}
+                                                value={tomePicks[slot].value}
                                                 onChange={e => onCharacterUpdate(recalculateCharacter(setTomeSkill(character, slot, e.target.value || undefined)))}
                                             >
                                                 <option value="">{t('thaumaturge.tier.none')}</option>
-                                                {character.skills.map(s => <option key={s.name} value={s.name}>{skillLabel(s.name)}</option>)}
+                                                {character.skills.filter(s => !hasFixedRankLore(character, s.name))
+                                                    .map(s => <option key={s.name} value={s.name}>{skillLabel(s.name)}</option>)}
                                             </select>
+                                            {tomePicks[slot].stalePick && <p>{formatMessage(t('featChoice.staleUnavailable'), { name: tomePicks[slot].stalePick.label })}</p>}
                                         </div>
                                     ))}
-                                    {getTomeSkillRanks(character).length > 0 && (
-                                        <p>{getTomeSkillRanks(character).map(r => `${skillLabel(r.skill)}: ${t(`proficiency.${r.proficiency}`)}`).join(' · ')}</p>
+                                    {tomeRanks.length > 0 && (
+                                        <p>{tomeRanks.map(r => `${skillLabel(r.skill)}: ${t(`proficiency.${r.proficiency}`)}`).join(' · ')}</p>
                                     )}
                                 </div>
                             )}

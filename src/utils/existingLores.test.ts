@@ -23,6 +23,6 @@ describe('existing Lores', () => {
     });
 
     it('keeps the Italian name where the data has one', () => {
-        expect(lores.find(l => l.name === 'Dwarven Lore')?.nameIt).toBe('Conoscenza Nanica');
+        expect(lores.find(l => l.name === 'Dwarven Lore')?.nameIt).toBe('Sapienza Nanica');
     });
 });

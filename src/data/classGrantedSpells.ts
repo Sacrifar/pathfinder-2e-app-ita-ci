@@ -20,7 +20,6 @@
 import { getClassIdByName } from './classMetadata';
 import { whenGameDataReady } from './gameDataStore';
 import type { Character } from '../types/character';
-import { getActiveFeats } from '../utils/featSlotUsage';
 
 export interface ClassGrantedSpell {
     spellId: string;        // The spell ID from pf2e data
@@ -172,21 +171,8 @@ export function getAllClassGrantedSpells(classId: string, level: number): ClassG
     return allSpells;
 }
 
-/**
- * Get the spell granted by the Bard's Muse
- * Checks for specific Muse feats and returns the corresponding spell slug
- */
-export function getBardMuseSpell(character: Pick<Character, "feats" | "classSpecializationId"> & Partial<Pick<Character, "variantRules">>): string | undefined {
-    if (!character.feats) return undefined;
-
-    // Muse Feat IDs (Legacy fallback)
-    const ENIGMA_ID = '4ripp6EfdVpS0d60';
-    const MAESTRO_ID = 'YMBsi4bndRAk5CX4';
-    const POLYMATH_ID = 'y0jGimYdMGDJWrEq';
-    const WARRIOR_ID = 'N03BtRvjX9TeHRa4';
-    const ZOOPHONIA_ID = 'VjQfJKeDc46cWtgk';
-    const TRICKSTER_ID = '3z786H8IQzEqtSpq'; // Bamboozling Performance (the Trickster muse feat)
-
+/** Only the chosen muse adds a spell. Multifarious Muse grants its feat alone. */
+export function getBardMuseSpell(character: Pick<Character, "classSpecializationId"> & Partial<Pick<Character, "feats" | "variantRules">>): string | undefined {
     // Spell IDs (checked from source files)
     const SURE_STRIKE_ID = 'Gb7SeieEvd0pL2Eh';
     const SOOTHE_ID = 'szIyEsvihc5e1w8n';
@@ -195,7 +181,6 @@ export function getBardMuseSpell(character: Pick<Character, "feats" | "classSpec
     const SUMMON_ANIMAL_ID = '4YnON9JHYqtLzccu';
     const BITING_WORDS_ID = 'yafsV0ni7rFgqJBj';
 
-    // Check class specialization first (New system)
     if (character.classSpecializationId) {
         // classSpecializationId can be a string or array of strings
         const specs = Array.isArray(character.classSpecializationId)
@@ -210,16 +195,6 @@ export function getBardMuseSpell(character: Pick<Character, "feats" | "classSpec
             if (spec === 'muse_zoophonia') return SUMMON_ANIMAL_ID;
             if (spec === 'muse_trickster') return BITING_WORDS_ID;
         }
-    }
-
-    // Fallback: Check feats (Old system / Multifarious Muse)
-    for (const feat of getActiveFeats(character)) {
-        if (feat.featId === ENIGMA_ID) return SURE_STRIKE_ID;
-        if (feat.featId === MAESTRO_ID) return SOOTHE_ID;
-        if (feat.featId === POLYMATH_ID) return PHANTASMAL_MINION_ID;
-        if (feat.featId === WARRIOR_ID) return FEAR_ID;
-        if (feat.featId === ZOOPHONIA_ID) return SUMMON_ANIMAL_ID;
-        if (feat.featId === TRICKSTER_ID || feat.featId === 'bamboozling-performance') return BITING_WORDS_ID;
     }
 
     return undefined;

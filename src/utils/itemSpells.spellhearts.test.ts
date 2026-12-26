@@ -232,7 +232,7 @@ describe('gli altri incantesimi degli oggetti che lanciano una forma', () => {
         expect(known).toContain('Message');
         expect(known).not.toContain('Animal Messenger');
         expect(known).not.toContain('Sending');
-        // fix-investiti-2: Leggere l'Aura è il potere risonante («The resonant power allows you to cast the Read Aura cantrip»): solo con la pietra in un Trovastrada
+        // fix-investiti-2: Leggere Aura è il potere risonante («The resonant power allows you to cast the Read Aura cantrip»): solo con la pietra in un Trovastrada
         expect(rows(fighter([item('Aeon Stone (Pale Lavender Ellipsoid)', { invested: true })])).map(r => [r[0], r[1]])).toEqual([['Dispel Magic', 6]]);
         const wayfinder = item('Wayfinder', { invested: true, instanceId: 'wf' });
         // (la Luce del Trovastrada è del Trovastrada: il suo rango lo decide un altro lotto)
@@ -250,7 +250,7 @@ describe('gli altri incantesimi degli oggetti che lanciano una forma', () => {
         expect(getItemRowStats(c, blindness.itemId, entry(c, 'Elemental Form').spellId)).toBeUndefined();
     });
 
-    it('Sigillo del Domatore: la creatura evocata dipende da dove è applicato', () => {
+    it('Sigillo del Signore delle Bestie: la creatura evocata dipende da dove è applicato', () => {
         const sigil = (host: EquippedItem[], extra: Partial<Character> = {}) => entry(wizard([...host, on("Beastmaster's Sigil", host[0].name)], 7, extra), 'Summon Animal');
         expect(sigil([wielded('Longsword')]).note).toContain('Wolf');
         expect(sigil([wielded('Shortbow')]).note).toContain('Vampire Bat Swarm');

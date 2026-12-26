@@ -119,18 +119,19 @@ describe('Student of Perfection: Perfect Ki feats follow the School of Perfectio
 describe('Correzione dopo revisione: Holy Bloom con Saggezza, il grado di Perfect Ki e la statistica base (non piu\' solo occulta)', () => {
     const ded = { featId: feat('Student of Perfection Dedication').id, level: 2, source: 'class' as const, choiceMap: { houseOfPerfectionElement: 'fire' } };
     const cf = (name: string, level: number, choiceMap?: Record<string, string>) => ({ featId: feat(name).id, level, source: 'class' as const, ...(choiceMap ? { choiceMap } : {}) });
+    const roseWarden = cf('Rose Warden Dedication', 2);
     const holyBloom = cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' });
     const grandmaster = [cf('Perfect Ki Adept', 6), cf('Perfect Ki Expert', 10), cf('Perfect Ki Exemplar', 14), cf('Perfect Ki Grandmaster', 18)];
 
     it('Holy Bloom: the spellcasting attribute is Wisdom (divine)', () => {
-        const ch = recalculateCharacter(mk('Fighter', 4, [holyBloom]));
+        const ch = recalculateCharacter(mk('Fighter', 4, [roseWarden, holyBloom]));
         expect(ch.spellcasting?.keyAbility).toBe('wis');
         expect(ch.spellcasting?.tradition).toBe('divine');
         expect(ch.spellcasting?.proficiency).toBe('trained');
     });
 
     it('non-regression: Shadow Magic (occult) keeps Charisma; Perfect Ki alone is occult with Wisdom (SR8b)', () => {
-        const shadow = recalculateCharacter(mk('Fighter', 10, [cf('Shadow Magic', 10, { shadowMagicSpell: 'Shadow Jump' })]));
+        const shadow = recalculateCharacter(mk('Fighter', 10, [cf('Shadowdancer Dedication', 8), cf('Shadow Magic', 10, { shadowMagicSpell: 'Shadow Jump' })]));
         expect(shadow.spellcasting).toMatchObject({ tradition: 'occult', keyAbility: 'cha' });
         // SR8b (point 7): Student of Perfection gives the Qi Spells feat "as a monk does" (qi spells: key attribute Wisdom), occult
         const perfect = recalculateCharacter(mk('Fighter', 18, [ded, ...grandmaster]));
@@ -141,7 +142,7 @@ describe('Correzione dopo revisione: Holy Bloom con Saggezza, il grado di Perfec
     // SUPERATO (coordinatore 2026-11-19, modello «una statistica base unica», Foundry item/feat/document.ts:171-174): Perfect Ki Grandmaster ha `subfeatures`
     // rank 3 e alza la statistica unica, quindi anche un blocco divino (Holy Bloom per primo) e' maestro; tradizione e caratteristica restano quelle del blocco.
     it('the raise is the one base statistic (no longer occult only): with a divine block (Holy Bloom first) the rank is master too', () => {
-        const divine = recalculateCharacter(mk('Fighter', 18, [holyBloom, ded, ...grandmaster]));
+        const divine = recalculateCharacter(mk('Fighter', 18, [roseWarden, holyBloom, ded, ...grandmaster]));
         expect(divine.spellcasting?.tradition).toBe('divine');
         expect(getSpellcastingStats(divine).proficiency).toBe('master'); // prima: non alzato (solo occulto); ora la base, letta
         expect(divine.spellcasting?.keyAbility).toBe('wis');

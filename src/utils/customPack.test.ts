@@ -5,6 +5,7 @@ import { getFeatById, getFeats, getBackgrounds, getHeritageById as loaderHeritag
 import { getHeritagesForAncestry, getVersatileHeritages, getHeritageById, ancestries } from '../data';
 import { getClassIdByName, getSpecializationById, getSpecializationsForClass } from '../data/classSpecializations';
 import { isFeatAvailableForCharacter } from './featAvailability';
+import { recalculateCharacter } from './characterRecalculator';
 import { absorbBundledCustomDefinitions, withUsedCustomDefinitions } from './characterExport';
 import {
     CUSTOM_PACK_STORAGE_KEY, emptyCustomPack, exportCustomPackJson, getCustomFeatById, getCustomFeats, getCustomPack, getUnmetCustomRequirements,
@@ -80,6 +81,22 @@ describe('custom pack store', () => {
 });
 
 describe('custom feats in the feat lists (pickers read getFeats)', () => {
+    it('aggiorna i PF a scheda aperta cambiando ripetibilità e requisito nel pacchetto', () => {
+        const feat = mkFeat({ name: 'Stamina', traits: ['Archetype'],
+            effects: [{ kind: 'bonus', target: 'max-hp', bonusType: 'untyped', value: 10 }] });
+        const base = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 20 });
+        upsertCustomDefinition('feats', feat);
+        const c = recalculateCharacter({ ...base, feats: [2, 4].map(level => ({ featId: feat.id, level, source: 'class' })) });
+        const hp = () => recalculateCharacter({ ...c }).hitPoints.max - base.hitPoints.max;
+        expect(hp()).toBe(10);
+        upsertCustomDefinition('feats', { ...feat, timesTakable: 3 });
+        expect(hp()).toBe(20);
+        upsertCustomDefinition('feats', { ...feat, requirements: [{ type: 'feat', featName: 'Pirate Dedication' }] });
+        expect(hp()).toBe(0);
+        upsertCustomDefinition('feats', feat);
+        expect(hp()).toBe(10);
+    });
+
     it('is resolvable by id and the list refreshes when the pack changes', () => {
         const before = getFeats().length;
         upsertCustomDefinition('feats', mkFeat({ name: 'Brand New', traits: ['General'] }));

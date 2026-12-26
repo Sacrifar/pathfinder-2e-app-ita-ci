@@ -13,6 +13,8 @@ import { getClassIdByName } from '../../data/classMetadata';
 import { getFeats } from '../../data/pf2e-loader';
 import { createEmptyCharacter, type Character, type CharacterFeat } from '../../types/character';
 import { FeatsPanel } from './FeatsPanel';
+import { KineticistImpulseBrowser } from './KineticistImpulseBrowser';
+import { getClassFeatureByName } from '../../data/classFeatures';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock('../../hooks/useBackToClose', () => ({ useBackToClose: () => {} }));
@@ -41,6 +43,47 @@ const openRow = async (c: Character, name: RegExp, onFeatClick = vi.fn()) => {
     await act(async () => { row!.click(); });
     return onFeatClick;
 };
+
+it('Sfoglia permette di aggiungere la Dedizione sospesa, ma non una copia attiva o nel posto gratuito spento', async () => {
+    const feat = getFeats().find(f => f.id === 'druid-dedication')!;
+    const add = vi.fn();
+    const render = async (c: Character) => {
+        await act(async () => { root.render(<LanguageProvider><DiceRollerProvider><FeatsPanel character={c} onFeatClick={vi.fn()} onAddFeat={add} /></DiceRollerProvider></LanguageProvider>); });
+    };
+    const button = () => container.querySelector<HTMLButtonElement>('.add-feat-btn')!;
+    for (const featId of [feat.id, feat.rawId!]) {
+        const c = sheet(10, [{ featId, source: 'bonus', level: 1, slotType: 'archetype', grantedBy: 'second-class:eldritch-trickster' }]);
+        await render(c);
+        await act(async () => container.querySelector<HTMLButtonElement>('.header-btn')!.click());
+        const input = container.querySelector<HTMLInputElement>('.search-input')!;
+        await act(async () => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, feat.name);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await act(async () => container.querySelector<HTMLElement>('.feat-list-item')!.click());
+        expect(container.querySelector('.feat-item-name')?.textContent).toBe(feat.name);
+        await render({ ...c, variantRules: { ...c.variantRules, dualClass: true } });
+        expect(button().disabled).toBe(true);
+        await render({ ...c, feats: [...c.feats, { featId, level: 2, source: 'class', slotType: 'archetype' }] });
+        expect(button().disabled).toBe(true);
+        await render(c);
+        expect.soft(button().disabled, featId).toBe(false);
+        await act(async () => button().click());
+        if (button()) await act(async () => container.querySelector<HTMLButtonElement>('.modal-close')!.click());
+    }
+    expect(add).toHaveBeenCalledTimes(2);
+    expect(add).toHaveBeenCalledWith(feat, 'class');
+});
+
+it('il selettore degli impulsi ignora una concessione sospesa', async () => {
+    const feat = getFeats().find(f => f.id === 'aerial-boomerang')!;
+    for (const featId of [feat.id, feat.rawId!]) {
+        const c = { ...sheet(1, [{ featId, level: 1, source: 'class', grantedBy: 'second-class:specialization:test' }]),
+            classId: getClassIdByName('Kineticist')!, classSpecializationId: getClassFeatureByName('Air Gate')!.id };
+        await act(async () => { root.render(<LanguageProvider><KineticistImpulseBrowser character={c} onClose={vi.fn()} onConfirm={vi.fn()} /></LanguageProvider>); });
+        expect.soft([...container.querySelectorAll('.item-name')].map(e => e.textContent)).toContain(feat.name);
+    }
+});
 
 describe('Frequenza nel dettaglio del talento aperto dalla scheda', () => {
     it('Ancillary Motes: il dettaglio di Extraplanar Haze (Crystalline Dust) dice 2 volte al giorno; il clic non apre il selettore dello slot', async () => {

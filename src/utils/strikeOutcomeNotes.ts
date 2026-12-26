@@ -87,9 +87,9 @@ export const energizingLatticeNotes = (): OutcomeNote[] => [note(['failure'],
  */
 export const blinkChargeNotes = (): OutcomeNote[] => [
     note(['failure'], 'The Strike deals no damage, but the target takes 1d8 force damage (+1d8 per 2 ranks above 5th)',
-        'Il Colpo non infligge danni, ma il bersaglio subisce 1d8 danni da forza (+1d8 ogni 2 ranghi oltre il 5°)'),
+        'Il Colpo non infligge danni, ma il bersaglio subisce 1d8 danni da forza (+1d8 ogni 2 gradi oltre il 5°)'),
     note(['criticalFailure'], 'The Strike deals no damage, and you take 1d8 force damage (+1d8 per 2 ranks above 5th)',
-        'Il Colpo non infligge danni e subisci 1d8 danni da forza (+1d8 ogni 2 ranghi oltre il 5°)'),
+        'Il Colpo non infligge danni e subisci 1d8 danni da forza (+1d8 ogni 2 gradi oltre il 5°)'),
 ];
 
 export interface MeteorShotVariant { id: string; name: string; nameIt: string; dice: string; metres: string; feet: number; dc: number }
@@ -110,9 +110,9 @@ export const meteorShotNotes = (v: MeteorShotVariant): OutcomeNote[] => [
 export interface SporeBombVariant { id: string; name: string; nameIt: string; terrain: string; terrainIt: string }
 export const SPORE_BOMBS: SporeBombVariant[] = [
     { id: '841G24r5ITFYk5zQ', name: 'Pernicious Spore Bomb (Lesser)', nameIt: 'Bomba di Spore Perniciose (Inferiore)', terrain: 'one square of the target\'s space is coated in vegetation, becoming difficult terrain for 1 round', terrainIt: 'un quadretto dello spazio del bersaglio è ricoperto di vegetazione e diventa terreno difficile per 1 round' }, // lesser
-    { id: 'cbgJbCMU330TVmmO', name: 'Pernicious Spore Bomb (Moderate)', nameIt: 'Bomba di Spore Perniciose (Moderata)', terrain: 'the splash area is coated in vegetation, becoming difficult terrain for 1 round', terrainIt: 'l\'area di schizzo è ricoperta di vegetazione e diventa terreno difficile per 1 round' }, // moderate
-    { id: 'TvEnLYsYjijBe1Cg', name: 'Pernicious Spore Bomb (Greater)', nameIt: 'Bomba di Spore Perniciose (Superiore)', terrain: 'the splash area is coated in vegetation, becoming difficult terrain for 1 round', terrainIt: 'l\'area di schizzo è ricoperta di vegetazione e diventa terreno difficile per 1 round' }, // greater
-    { id: '4Thv3O2smZ8AHNjP', name: 'Pernicious Spore Bomb (Major)', nameIt: 'Bomba di Spore Perniciose (Maggiore)', terrain: 'the splash area is coated in vegetation, becoming difficult terrain for 1 minute', terrainIt: 'l\'area di schizzo è ricoperta di vegetazione e diventa terreno difficile per 1 minuto' }, // major
+    { id: 'cbgJbCMU330TVmmO', name: 'Pernicious Spore Bomb (Moderate)', nameIt: 'Bomba di Spore Perniciose (Moderata)', terrain: 'the splash area is coated in vegetation, becoming difficult terrain for 1 round', terrainIt: 'l\'area di spargimento è ricoperta di vegetazione e diventa terreno difficile per 1 round' }, // moderate
+    { id: 'TvEnLYsYjijBe1Cg', name: 'Pernicious Spore Bomb (Greater)', nameIt: 'Bomba di Spore Perniciose (Superiore)', terrain: 'the splash area is coated in vegetation, becoming difficult terrain for 1 round', terrainIt: 'l\'area di spargimento è ricoperta di vegetazione e diventa terreno difficile per 1 round' }, // greater
+    { id: '4Thv3O2smZ8AHNjP', name: 'Pernicious Spore Bomb (Major)', nameIt: 'Bomba di Spore Perniciose (Maggiore)', terrain: 'the splash area is coated in vegetation, becoming difficult terrain for 1 minute', terrainIt: 'l\'area di spargimento è ricoperta di vegetazione e diventa terreno difficile per 1 minuto' }, // major
 ];
 
 /** Pernicious Spore Bomb: except on a critical failure the splash area becomes difficult terrain (the duration and the area depend on the bomb) */

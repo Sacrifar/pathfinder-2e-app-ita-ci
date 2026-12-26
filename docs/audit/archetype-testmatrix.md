@@ -18,19 +18,17 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Archetipo | Talenti (incl. dedizione) | Esito | Bug ID |
 |---|---|---|---|
 | (senza-dedizione:gelid-shard) | 10 | OK | - |
-| (senza-dedizione:hellknight-signifer) | 1 | OK | - |
 | (senza-dedizione:sanguimancer) | 4 | OK | - |
-| (senza-dedizione:shared-archetype-feats) | 4 | OK | - |
 | (senza-dedizione:splinter-of-finality) | 10 | OK | - |
 | (senza-dedizione:ursine-avenger-hood) | 10 | OK | - |
-| Acrobat | 10 | OK | - |
+| Acrobat | 16 | OK | - |
 | Alchemist | 6 | OK | - |
 | Aldori Duelist | 14 | OK | - |
 | Alkenstar Agent | 4 | OK | - |
 | Alter Ego | 11 | OK | - |
 | Animal Trainer | 6 | OK | - |
 | Animist | 7 | OK | - |
-| Archaeologist | 7 | OK | - |
+| Archaeologist | 6 | OK | - |
 | Archer | 6 | OK | - |
 | Artillerist | 7 | OK | - |
 | Assassin | 8 | OK | - |
@@ -53,8 +51,8 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Captain | 11 | OK | - |
 | Captivator | 11 | OK | - |
 | Cathartic Mage | 7 | OK | - |
-| Cavalier | 23 | OK | - |
-| Celebrity | 11 | OK | - |
+| Cavalier | 22 | OK | - |
+| Celebrity | 14 | OK | - |
 | Champion | 7 | OK | - |
 | Chelaxian Scion | 4 | OK | - |
 | Chronoskimmer | 11 | OK | - |
@@ -67,7 +65,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Crystal Keeper | 5 | OK | - |
 | Cultivator | 10 | OK | - |
 | Curse Maelstrom | 8 | OK | - |
-| Dandy | 19 | OK | - |
+| Dandy | 17 | OK | - |
 | Demolitionist | 5 | OK | - |
 | Draconic Acolyte | 12 | OK | - |
 | Dragon Disciple | 14 | OK | - |
@@ -82,7 +80,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Elementalist | 11 | OK | - |
 | Exemplar | 6 | OK | - |
 | Exorcist | 5 | OK | - |
-| Familiar Master | 13 | OK | - |
+| Familiar Master | 6 | OK | - |
 | Familiar Sage | 11 | OK | - |
 | Fan Dancer | 14 | OK | - |
 | Field Propagandist | 9 | OK | - |
@@ -94,37 +92,37 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Folklorist | 5 | OK | - |
 | Game Hunter | 3 | OK | - |
 | Geomancer | 10 | OK | - |
-| Ghost | 22 | OK | - |
-| Ghost Eater | 1 | OK | - |
-| Ghost Hunter | 1 | OK | - |
-| Ghoul | 18 | OK | - |
-| Gladiator | 11 | OK | - |
+| Ghost | 13 | OK | - |
+| Ghost Eater | 4 | OK | - |
+| Ghost Hunter | 6 | OK | - |
+| Ghoul | 17 | OK | - |
+| Gladiator | 8 | OK | - |
 | Golden League Xun | 5 | OK | - |
 | Golden Legionnaire | 13 | OK | - |
 | Golem Grafter | 5 | OK | - |
-| Guardian | 8 | OK | - |
+| Guardian | 7 | OK | - |
 | Guerrilla | 12 | OK | - |
 | Gunslinger | 7 | OK | - |
-| Halcyon Speaker | 1 | OK | - |
+| Halcyon Speaker | 16 | OK | - |
 | Hallowed Necromancer | 7 | OK | - |
 | Harrower | 8 | OK | - |
 | Hedge Mage | 12 | OK | - |
 | Hellbound Aspirant | 10 | OK | - |
 | Hellbreaker | 11 | OK | - |
-| Hellknight | 23 | OK | - |
+| Hellknight | 24 | OK | - |
 | Herbalist | 6 | OK | - |
 | Horizon Walker | 7 | OK | - |
 | Infernal Pactbreaker | 14 | OK | - |
 | Inventor | 6 | OK | - |
 | Investigator | 7 | OK | - |
 | Iridian Choirmaster | 15 | OK | - |
-| Jalmeri Heavenseeker | 1 | OK | - |
+| Jalmeri Heavenseeker | 7 | OK | - |
 | Juggler | 6 | OK | - |
 | Kineticist | 7 | OK | - |
 | Kitharodian Actor | 10 | OK | - |
 | Knight Reclaimant | 17 | OK | - |
-| Knight Vigilant | 20 | OK | - |
-| Lastwall Sentry | 24 | OK | - |
+| Knight Vigilant | 21 | OK | - |
+| Lastwall Sentry | 25 | OK | - |
 | Lepidstadt Surgeon | 10 | OK | - |
 | Lich | 7 | OK | - |
 | Linguist | 7 | OK | - |
@@ -133,7 +131,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Living Nexus | 12 | OK | - |
 | Living Vessel | 7 | OK | - |
 | Loremaster | 5 | OK | - |
-| Magaambyan Attendant | 34 | OK | - |
+| Magaambyan Attendant | 19 | OK | - |
 | Magic Warrior | 4 | OK | - |
 | Magus | 8 | OK | - |
 | Mammoth Lord | 11 | OK | - |
@@ -143,8 +141,8 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Mauler | 5 | OK | - |
 | Medic | 6 | OK | - |
 | Midnight Illusionist | 9 | OK | - |
-| Mind Smith | 10 | OK | - |
-| Monk | 8 | OK | - |
+| Mind Smith | 11 | OK | - |
+| Monk | 7 | OK | - |
 | Mortal Herald | 29 | OK | - |
 | Mummy | 12 | OK | - |
 | Munitions Master | 6 | OK | - |
@@ -160,14 +158,14 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Pactbinder | 15 | OK | - |
 | Pactbound | 6 | OK | - |
 | Palatine Detective | 9 | OK | - |
-| Pathfinder Agent | 29 | OK | - |
+| Pathfinder Agent | 24 | OK | - |
 | Pirate | 11 | OK | - |
 | Pistol Phenom | 7 | OK | - |
 | Poisoner | 6 | OK | - |
 | Prophet of Kalistrade | 9 | OK | - |
 | Provocator | 6 | OK | - |
-| Psychic | 10 | OK | - |
-| Psychic Duelist | 1 | OK | - |
+| Psychic | 7 | OK | - |
+| Psychic Duelist | 4 | OK | - |
 | Pure Legion Enforcer | 10 | OK | - |
 | Ranger | 5 | OK | - |
 | Razmiran Priest | 5 | OK | - |
@@ -182,20 +180,20 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Runelord | 9 | OK | - |
 | Runescarred | 4 | OK | - |
 | Runesmith | 7 | OK | - |
-| Scion of Domora | 1 | OK | - |
+| Scion of Domora | 8 | OK | - |
 | Scout | 6 | OK | - |
 | Scroll Trickster | 5 | OK | - |
 | Scrollmaster | 13 | OK | - |
 | Scrounger | 4 | OK | - |
 | Seneschal Witch | 9 | OK | - |
-| Sentinel | 5 | OK | - |
+| Sentinel | 4 | OK | - |
 | Shadowcaster | 7 | OK | - |
 | Shadowdancer | 7 | OK | - |
 | Shieldmarshal | 4 | OK | - |
 | Sister of the Golden Erinys | 8 | OK | - |
 | Sixth Pillar | 5 | OK | - |
 | Sleepwalker | 10 | OK | - |
-| Snarecrafter | 16 | OK | - |
+| Snarecrafter | 11 | OK | - |
 | Sniping Duo | 9 | OK | - |
 | Sorcerer | 8 | OK | - |
 | Soul Warden | 8 | OK | - |
@@ -207,14 +205,14 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Spirit Warrior | 13 | OK | - |
 | Staff Acrobat | 6 | OK | - |
 | Stalwart Defender | 13 | OK | - |
-| Starlit Sentinel | 5 | OK | - |
+| Starlit Sentinel | 6 | OK | - |
 | Starstone Aspirant | 11 | OK | - |
 | Steel Falcon | 10 | OK | - |
 | Stellar Dancer | 10 | OK | - |
 | Sterling Dynamo | 7 | OK | - |
 | Stone Brawler | 6 | OK | - |
 | Stonebound | 8 | OK | - |
-| Student of Perfection | 14 | OK | - |
+| Student of Perfection | 8 | OK | - |
 | Summoner | 9 | OK | - |
 | Swarmkeeper | 11 | OK | - |
 | Swashbuckler | 6 | OK | - |
@@ -224,13 +222,13 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Thaumaturge | 6 | OK | - |
 | Thlipit Contestant | 12 | OK | - |
 | Time Mage | 9 | OK | - |
-| Trapsmith | 1 | OK | - |
+| Trapsmith | 6 | OK | - |
 | Trick Driver | 7 | OK | - |
 | Turpin Rowe Lumberjack | 5 | OK | - |
 | Twilight Speaker | 7 | OK | - |
 | Twilight Talon | 10 | OK | - |
 | Ulfen Guard | 7 | OK | - |
-| Undead Master | 2 | OK | - |
+| Undead Master | 3 | OK | - |
 | Undead Slayer | 9 | OK | - |
 | Undersea Privateer | 14 | OK | - |
 | Unexpected Sharpshooter | 8 | OK | - |
@@ -238,7 +236,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Vampire | 12 | OK | - |
 | Vehicle Mechanic | 7 | OK | - |
 | Veil Dancer | 13 | OK | - |
-| Venture-Gossip | 1 | OK | - |
+| Venture-Gossip | 7 | OK | - |
 | Verduran Shadow | 6 | OK | - |
 | Vigilante | 22 | OK | - |
 | Viking | 6 | OK | - |
@@ -256,7 +254,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Wizard | 8 | OK | - |
 | World Rouser | 11 | OK | - |
 | Worm Caller | 13 | OK | - |
-| Wrestler | 11 | OK | - |
+| Wrestler | 12 | OK | - |
 | Wylderheart | 8 | OK | - |
 | Zephyr Guard | 5 | OK | - |
 | Zombie | 11 | OK | - |
@@ -268,6 +266,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Talento | Motivo |
 |---|---|
 | Animal Fleetness | BaseSpeed con predicato (situazionale) |
+| Animist Dedication | B3 situazionale: abilita dell apparizione solo quando si e in sintonia (toggle giornaliero dell Animista), non permanenti |
 | Aristocratic Arms | MartialProficiency con predicato (situazionale) |
 | Armiger's Protection | MartialProficiency con predicato (situazionale) |
 | Armor Specialist | Resistance con predicato (situazionale) |
@@ -291,7 +290,7 @@ Regole con `predicate` sono classificate "situazionali" (toggle/tavolo) e non pr
 | Guerrilla Dedication | ActiveEffectLike con predicato (situazionale) |
 | Hellknight Preferment | Resistance con predicato (situazionale) |
 | Inked Panoply | Resistance con predicato (situazionale) |
-| Innate Magical Intuition | B9 falso positivo: Ricordare Conoscenza su incantesimi innati altrui |
+| Innate Magical Intuition | B9 falso positivo: Ricordare Conoscenze su incantesimi innati altrui |
 | Klingegeist | BaseSpeed con predicato (situazionale) |
 | Knight Reclaimant Dedication | B9 falso positivo: abilita Furtivita/Sopravvivenza (ActiveEffectLike) e bonus ai TS; nessun incantesimo |
 | Magic Warrior Dedication | B9 falso positivo: Animal Form e solo il riferimento alla maschera; nessun incantesimo |

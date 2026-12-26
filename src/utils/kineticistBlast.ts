@@ -1,5 +1,5 @@
 import type { Character, CharacterFeat } from '../types/character';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /**
  * Tipi di danno scelibili per l'Esplosione Elementale (Elemental Blast) per elemento.
@@ -58,7 +58,7 @@ interface BlastCharacterLike extends Partial<Pick<Character, 'variantRules' | 'l
 export function hasKineticistBlastFeat(character: BlastCharacterLike, key: BlastFeatKey): boolean {
     const { rawId, slug } = BLAST_FEAT_IDS[key];
     const level = character.level || 1;
-    return getActiveFeats(character).some(
+    return getEffectiveFeats(character).some(
         f => (f.featId === rawId || f.featId === slug) && (f.level ?? 1) <= level
     );
 }
@@ -72,7 +72,7 @@ export const SAFE_ELEMENTS_FEAT_IDS = { rawId: 'ZBPRABDXeLVwxFC7', slug: 'safe-e
 
 export function hasSafeElementsFeat(character: BlastCharacterLike): boolean {
     const level = character.level || 1;
-    return getActiveFeats(character).some(
+    return getEffectiveFeats(character).some(
         f => (f.featId === SAFE_ELEMENTS_FEAT_IDS.rawId || f.featId === SAFE_ELEMENTS_FEAT_IDS.slug) && (f.level ?? 1) <= level
     );
 }

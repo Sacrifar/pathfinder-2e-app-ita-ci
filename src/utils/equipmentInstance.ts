@@ -1,3 +1,5 @@
+import type { EquippedItem } from '../types/character';
+
 /**
  * Per-copy identity for equipment items.
  * `EquippedItem.id` is the game-data id (shared by identical items), so
@@ -26,8 +28,17 @@ export function matchesItemKey(item: InstanceKeyed, key: string): boolean {
 }
 
 /** True when `item` is stowed in `container` (containerId may hold instanceId or legacy id). */
-export function isInContainer(item: { containerId?: string }, container: InstanceKeyed): boolean {
-    if (!item.containerId) return false;
-    if (container.instanceId) return item.containerId === container.instanceId || item.containerId === container.id;
-    return item.containerId === container.id;
+export function isInContainer(
+    item: Pick<EquippedItem, 'containerId' | 'worn' | 'invested' | 'wielded'>,
+    container: InstanceKeyed,
+    equipment?: readonly InstanceKeyed[],
+): boolean {
+    if (!item.containerId || item.worn || item.invested || item.wielded) return false;
+    if (item.containerId === container.instanceId) return true;
+    if (item.containerId !== container.id) return false;
+    // Never let an id fallback claim another copy's exact link. Without the list
+    // (cycle detection), keep considering all ambiguous links.
+    if (!equipment) return true;
+    const owner = equipment.find(e => e.instanceId === item.containerId) ?? equipment.find(e => e.id === item.containerId);
+    return !owner || owner === container;
 }

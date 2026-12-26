@@ -38,7 +38,7 @@ describe('le spunte senza traduzione dell\'etichetta Foundry (rese dai nomi già
         ['spell-type', 'Codice della Distruzione e del Rinnovamento', 'Codex of Destruction and Renewal'],
         ['worldsphere-type', 'Gravità della Sfera del Mondo', 'Worldsphere Gravity'],
         ['unstable-state', 'Funzione Instabile', 'Unstable Function'],
-        ['walking-cauldron-walking', 'Calderone Ambulante', 'Walking Cauldron'],
+        ['walking-cauldron-walking', 'Calderone Semovente', 'Walking Cauldron'],
     ];
     for (const [atom, itName, enName] of EXPECTED) {
         it(`${atom}: «${itName}» / «${enName}»`, () => {
@@ -56,14 +56,14 @@ describe('le spunte senza traduzione dell\'etichetta Foundry (rese dai nomi già
 });
 
 describe('tratto tolto o dato a un Colpo, con la distanza', () => {
-    it('thrown-20: «Da lancio 6 m» in italiano, «Thrown 20 ft» in inglese', () => {
-        expect(strikeTraitText('thrown-20', 'it', tIt)).toBe('Da lancio 6 m');
+    it('thrown-20: «Lancio 6 m» in italiano, «Thrown 20 ft» in inglese', () => {
+        expect(strikeTraitText('thrown-20', 'it', tIt)).toBe('Lancio 6 m');
         expect(strikeTraitText('thrown-20', 'en', tEn)).toBe('Thrown 20 ft');
     });
     it('gli altri tratti passano da localizeTrait come sulle carte', () => {
         expect(strikeTraitText('reach', 'it', tIt)).toBe('Portata');
         expect(strikeTraitText('reach', 'en', tEn)).toBe('Reach');
-        expect(strikeTraitText('deadly-d10', 'it', tIt)).toBe('Letale d10');
+        expect(strikeTraitText('deadly-d10', 'it', tIt)).toBe('Micidiale d10');
         expect(strikeTraitText('versatile-s', 'it', tIt)).toBe('Versatile T');
     });
 });

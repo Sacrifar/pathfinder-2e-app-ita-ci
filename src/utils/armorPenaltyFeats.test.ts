@@ -9,6 +9,10 @@ const armor = (name: string) => getArmor().find(a => a.name === name)!;
 const featId = (slug: string, raw: boolean) => { const f = getFeats().find(x => x.id === slug)!; expect(f, slug).toBeDefined(); return raw ? (f.rawId || f.id) : f.id; };
 const base = (over: Partial<Character> = {}): Character => ({ ...createEmptyCharacter(), level: 8, abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, ...over } as unknown as Character);
 const withFeat = (slug: string, raw: boolean, over: Partial<Character> = {}) => base({ feats: [{ featId: featId(slug, raw), level: 2, source: 'class' }], ...over } as unknown as Partial<Character>);
+/** Hellknight Mobility (8°) con la Dedizione che richiede: senza, il talento non ha effetto */
+const withMobility = (over: Partial<Character> = {}) => base({
+    feats: [{ featId: featId('hellknight-dedication', false), level: 2, source: 'class' }, { featId: featId('hellknight-mobility', false), level: 8, source: 'class' }], ...over,
+} as unknown as Partial<Character>);
 
 describe('talenti che cambiano le penalità dell\'armatura (AdjustModifier, lotto F3)', () => {
     it('Full Plate: penalità di Velocità -10 senza talenti, e con Forza 18 (requisito soddisfatto) -5', () => {
@@ -28,12 +32,12 @@ describe('talenti che cambiano le penalità dell\'armatura (AdjustModifier, lott
         const plate = armor('Full Plate');
         const strong = { abilityScores: { str: 20, dex: 10, con: 10, int: 10, wis: 10, cha: 10 } } as unknown as Partial<Character>;
         const normal = getEffectiveArmorPenalties(base(strong), plate).speedPenalty;
-        const mobile = getEffectiveArmorPenalties(withFeat('hellknight-mobility', false, strong), plate).speedPenalty;
+        const mobile = getEffectiveArmorPenalties(withMobility(strong), plate).speedPenalty;
         expect(mobile).toBe(Math.min(0, normal + 5));
         expect(mobile).toBeGreaterThan(normal);
-        expect(getEffectiveArmorPenalties(withFeat('hellknight-mobility', false), plate).speedPenalty).toBe(getEffectiveArmorPenalties(base(), plate).speedPenalty);
+        expect(getEffectiveArmorPenalties(withMobility(), plate).speedPenalty).toBe(getEffectiveArmorPenalties(base(), plate).speedPenalty);
         // armatura non pesante: nessun cambio
-        expect(getEffectiveArmorPenalties(withFeat('hellknight-mobility', false, strong), armor('Leather Armor')).speedPenalty).toBe(getEffectiveArmorPenalties(base(strong), armor('Leather Armor')).speedPenalty);
+        expect(getEffectiveArmorPenalties(withMobility(strong), armor('Leather Armor')).speedPenalty).toBe(getEffectiveArmorPenalties(base(strong), armor('Leather Armor')).speedPenalty);
     });
 
     it('Armored Stealth: penalità di Furtività ridotta di 1 (addestrato), 2 (maestro), 3 (leggendario), mai oltre 0', () => {

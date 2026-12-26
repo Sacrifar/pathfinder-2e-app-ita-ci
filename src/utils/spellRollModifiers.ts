@@ -130,7 +130,7 @@ export function calculateSpellDCValue(character: Character, keyAbility: AbilityN
 
 /**
  * Formula dei danni di `spell` con i buff `damage` del personaggio e `extraStatus` (stesso pool di stato).
- * Una cura pura (`healingOnly`, kinds Foundry solo "healing") non riceve il bonus; Guarigione / Infliggere ferite
+ * Una cura pura (`healingOnly`, kinds Foundry solo "healing") non riceve il bonus; Guarire / Infliggere ferite
  * hanno anche il kind "damage": la parte di danno lo riceve.
  */
 export function applyCharacterSpellDamageBonus<T extends string | null | undefined>(character: Pick<Character, 'buffs'>, spell: { healingOnly?: boolean }, damage: T, extraStatus = 0): T {
@@ -149,7 +149,7 @@ export function hasDirectSpellDamage(damage: string | null | undefined): boolean
 
 /**
  * Incantesimi con kinds Foundry "danno + cura" (stessa formula): curano uno dei bersagli e feriscono l'altro
- * (Guarigione: cura i vivi, ferisce i non morti; Infliggere ferite: il contrario). I bonus ai danni valgono solo per il
+ * (Guarire: cura i vivi, ferisce i non morti; Infliggere ferite: il contrario). I bonus ai danni valgono solo per il
  * ramo danno. Il flag non sta su `LoadedSpell`: l'elenco è verificato contro i JSON in spellRollModifiers.test.ts.
  */
 export const HEAL_OR_DAMAGE_SPELL_NAMES: ReadonlySet<string> = new Set([
@@ -197,7 +197,7 @@ export function resolveSpellDamage<T extends string | null | undefined>(
     spell: { name?: string; healingOnly?: boolean; healingPerRank?: { amount: number; type: string } },
     damage: T,
     castRank: number,
-    /** Punti ferita in più della sola cura (Guarigione a 2 azioni: +8 per rango): vanno al ramo cura, mai al danno. */
+    /** Punti ferita in più della sola cura (Guarire a 2 azioni: +8 per rango): vanno al ramo cura, mai al danno. */
     extraHealing = 0,
     origin?: SpellshapeOrigin | 'any',
 ): ResolvedSpellDamage<T> {

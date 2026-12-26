@@ -5,6 +5,7 @@
 import type { Character } from '@/types/character';
 import { getEffectiveFeats } from './featSlotUsage';
 import { getStrikingDice } from './pf2e-math';
+import { countStrikeRuleDice } from './strikeRuleDice';
 import type { OptionalRollModifier } from './situationalEffects';
 
 const ENCHANTING_SHOT_IDS = ['enchanting-shot', 'm8iP2OCzit9WUrMD']; // slug, Foundry _id
@@ -27,8 +28,7 @@ export function hasEnchantingShot(character: Character): boolean {
  */
 export function getEnchantingShotDice(strikingRune: string | undefined, ctx: { character: Character; weapon: EnchantingShotWeapon }): number {
     const striking = getStrikingDice(ctx.character, ctx.weapon, strikingRune);
-    const ownDice = Number(/^(\d+)d/.exec(String(ctx.weapon.damage ?? ''))?.[1] ?? 1);
-    return Math.max(2, ownDice + striking);
+    return Math.max(2, countStrikeRuleDice({ damage: ctx.weapon.damage ?? '1' }, striking));
 }
 
 /** Optional per-roll damage tick for Enchanting Shot; empty unless the character has the feat and the weapon is a bow or crossbow. */

@@ -10,7 +10,7 @@
 
 import type { Character } from '../types/character';
 import { featIdMatches } from './featIdMatch';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export const STANDARD_MAP_STEP = 5;
 export const AGILE_MAP_STEP = 4;
@@ -30,7 +30,7 @@ type MapCharacter = Pick<Character, 'feats'> & Partial<Pick<Character, 'variantR
 export function hasAgileGrace(character: MapCharacter): boolean {
     const characterLevel = character.level;
     // feats-grezzo: a bare { feats } object has no variantRules, so Free Archetype cannot be evaluated and every entry counts
-    const active = character.variantRules ? getActiveFeats(character) : (character.feats ?? []);
+    const active = character.variantRules ? getEffectiveFeats({ ...character, level: characterLevel ?? Infinity }) : (character.feats ?? []);
     return active.some(f => (characterLevel == null || (f.level ?? 1) <= characterLevel) && featIdMatches(f.featId, AGILE_GRACE_ID));
 }
 

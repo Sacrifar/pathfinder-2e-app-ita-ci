@@ -42,11 +42,12 @@ describe('FeatBrowser sorts by the name shown', () => {
 });
 
 describe('FeatBrowser category filters are localized', () => {
-    it('Italian: Stirpe / Classe / Abilità / Generale instead of the English slugs', () => {
+    // «Generico», come il tratto: è la parola della wiki e del glossario anche per la categoria («Talento generico», lotto 3b)
+    it('Italian: Stirpe / Classe / Abilità / Generico instead of the English slugs', () => {
         context.language = 'it';
         const markup = render();
         const filters = markup.slice(markup.indexOf('category-filters'), markup.indexOf('level-filter'));
-        for (const label of ['Stirpe', 'Classe', 'Abilità', 'Generale']) expect(filters).toContain(`>${label}<`);
+        for (const label of ['Stirpe', 'Classe', 'Abilità', 'Generico']) expect(filters).toContain(`>${label}<`);
         for (const slug of ['ancestry', 'class', 'skill', 'general']) expect(filters).not.toContain(`>${slug}<`);
     });
     it('English: Ancestry / Class / Skill / General', () => {

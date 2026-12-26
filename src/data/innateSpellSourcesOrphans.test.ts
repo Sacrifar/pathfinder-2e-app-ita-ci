@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { getSpells } from './pf2e-loader';
 import { recalculateCharacter } from '../utils/characterRecalculator';
 import { createEmptyCharacter } from '../types';
+import { CARAVAN_SIGNS } from './backgroundSigns';
 import {
     INNATE_SPELL_SOURCES,
     ZODIAC_SPELLS,
@@ -18,7 +19,7 @@ import {
 const knownSpellIds = new Set(getSpells().map(s => s.id));
 
 /** Valori di scelta con cui provare le sorgenti il cui elenco di incantesimi è una funzione */
-const FUNCTION_SOURCE_CHOICES = [...Object.keys(ZODIAC_SPELLS), 'arcane-eye'];
+const FUNCTION_SOURCE_CHOICES = [...Object.keys(ZODIAC_SPELLS), ...Object.keys(CARAVAN_SIGNS), 'arcane-eye'];
 
 function collectSpellIds(): Array<{ source: string; where: string; id: string }> {
     const out: Array<{ source: string; where: string; id: string }> = [];

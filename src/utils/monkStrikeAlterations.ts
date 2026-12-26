@@ -15,11 +15,12 @@ import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getFeatById, getAncestryById } from '../data/pf2e-loader';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { foundrySlug } from './activeRules';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getEffectiveToggles } from './situationalToggles';
 import { persistentDamageIt } from '../data/damageTypes';
 import type { OptionalRollModifier } from './situationalEffects';
 import { applyAgileShieldGrip } from './agileShieldGrip';
+import { increaseWeaponDie } from './weaponDie';
 import { getAbilityModifier } from './pf2e-math';
 
 type StrikeLike = Pick<LoadedWeapon, 'category' | 'group' | 'traits' | 'damage'> & { name?: string; range?: number | null };
@@ -31,8 +32,8 @@ function isMonk(character: Pick<Character, 'classId'>): boolean {
 
 function hasFeatNamed(character: Pick<Character, 'feats' | 'level'> & Partial<Pick<Character, 'variantRules'>>, name: string): boolean {
     const wanted = foundrySlug(name);
-    // getActiveFeats: niente talenti inattivi; il livello lo controlla la riga sotto
-    return getActiveFeats(character).some(f => {
+    // getEffectiveFeats: niente talenti inattivi; il livello lo controlla la riga sotto
+    return getEffectiveFeats(character).some(f => {
         if (f.level > character.level) return false;
         const feat = getFeatById(f.featId);
         return !!feat && foundrySlug(feat.name) === wanted;
@@ -78,8 +79,6 @@ function addTrait(traits: string[], trait: string): string[] {
     return traits.includes(trait) ? traits : [...traits, trait];
 }
 
-const NEXT_DIE: Record<number, number> = { 4: 6, 6: 8, 8: 10, 10: 12 };
-
 /** Foundry `AdjustStrike` materials the Monk's class features add to this Strike (cold iron + silver, adamantine). */
 export function getMonkStrikeMaterials(character: Character, weapon: StrikeLike): string[] {
     if (!isMonk(character)) return [];
@@ -99,7 +98,7 @@ export function applyMonkStrikeAlterations<T extends LoadedWeapon>(input: T, cha
     if (!unarmed && !monkWeapon) return weapon;
 
     let traits = weapon.traits;
-    let damage = weapon.damage;
+    let raised = weapon;
     if (monkWeapon) traits = addTrait(traits, 'monk');
 
     // Mystic Strikes (class feature, level 3)
@@ -109,9 +108,7 @@ export function applyMonkStrikeAlterations<T extends LoadedWeapon>(input: T, cha
         if (hasFeatNamed(character, 'Effortless Reach')) traits = addTrait(traits, 'reach');
         if (hasFeatNamed(character, 'Diamond Fists')) {
             // Strikes that already had forceful or deadly: weapon damage die up one step
-            const had = traits.includes('forceful') || traits.some(t => DEADLY_RE.test(t));
-            const m = /^(\d+)d(\d+)(.*)$/.exec(damage);
-            if (had && m && NEXT_DIE[Number(m[2])]) damage = `${m[1]}d${NEXT_DIE[Number(m[2])]}${m[3]}`;
+            if (traits.includes('forceful') || traits.some(t => DEADLY_RE.test(t))) raised = increaseWeaponDie(weapon);
             traits = addTrait(withDeadly(traits, 10), 'forceful');
         }
         if (hasFeatNamed(character, 'Deadly Strikes')) traits = withDeadly(traits, 10);
@@ -121,8 +118,8 @@ export function applyMonkStrikeAlterations<T extends LoadedWeapon>(input: T, cha
     // the Monk's materials join those the Strike already has (the Sterling Dynamo's silver), no duplicates
     const monkMaterials = getMonkStrikeMaterials(character, weapon);
     const materials = monkMaterials.length > 0 ? [...new Set([...(weapon.materials ?? []), ...monkMaterials])] : [];
-    if (traits === weapon.traits && damage === weapon.damage && materials.length === 0) return weapon;
-    return { ...weapon, traits, damage, ...(materials.length > 0 ? { materials } : {}) };
+    if (traits === weapon.traits && raised === weapon && materials.length === 0) return weapon;
+    return { ...raised, traits, ...(materials.length > 0 ? { materials } : {}) };
 }
 
 /**
@@ -191,13 +188,13 @@ export function getMonkActionStrikeModifiers(character: Character, weapon: Strik
         const bleed = `1d4${strMod > 0 ? '+' : ''}${strMod}`;
         out.push({
             id: 'monk-tiger-slash', name: 'Tiger Slash', bonus: 0, dice: `${character.level >= 14 ? 3 : 2}d${die}`,
-            bonusType: 'untyped', selectors: ['damage'], conditions: [], source: 'Tiger Slash', sourceIt: 'Fendente della Tigre',
+            bonusType: 'untyped', selectors: ['damage'], conditions: [], source: 'Tiger Slash', sourceIt: 'Taglio della Tigre',
             ...(strMod !== 0 ? {
                 reminderText: `On a critical hit: persistent bleed ${bleed} (the tiger claw's 1d4 plus your Strength modifier), not in the roll total`,
                 reminderTextIt: `Se è un colpo critico: sanguinamento persistente ${bleed} (l'1d4 dell'artiglio di tigre più il tuo modificatore di Forza), non nel totale del tiro`,
             } : {}),
         });
-        if (strMod !== 0) out.push(criticalBleed('monk-tiger-slash-bleed', "Tiger Slash (with the claw's 1d4)", "Fendente della Tigre (con l'1d4 dell'artiglio)", bleed));
+        if (strMod !== 0) out.push(criticalBleed('monk-tiger-slash-bleed', "Tiger Slash (with the claw's 1d4)", "Taglio della Tigre (con l'1d4 dell'artiglio)", bleed));
     }
     const stances = getEffectiveToggles(character);
     // Blazing Talon Surge / Culvert's Collapse: "That Strike deals an additional 1d4 persistent fire / 1d8 bleed damage" (DamageDice category
@@ -234,7 +231,7 @@ export function getMonkActionStrikeModifiers(character: Character, weapon: Strik
             id: 'monk-wolf-drag', name: 'Wolf Drag', bonus: 0, bonusType: 'untyped', selectors: ['damage'], conditions: [],
             degreeNote: 'On a hit the target is knocked prone (the jaw has fatal d12 for this Strike: on a critical hit its dice become d12 and one more is added)',
             degreeNoteIt: 'Se colpisce il bersaglio cade Prono (le fauci hanno fatale d12 per questo Colpo: sul critico i dadi diventano d12 e se ne aggiunge uno)',
-            source: 'Wolf Drag', sourceIt: 'Trascinamento del Lupo',
+            source: 'Wolf Drag', sourceIt: 'Zanne del Lupo',
         });
     }
     return out;

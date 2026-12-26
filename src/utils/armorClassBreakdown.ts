@@ -1,8 +1,7 @@
-import { getCustomMaxDexCapBonus } from './customEffects';
 import type { Character } from '../types';
 import type { LoadedArmor } from '../data/pf2e-loader';
 import { getShields } from '../data/pf2e-loader';
-import { calculateProficiencyBonusWithVariant, getABPBonuses, getAcDexCap, ProficiencyRank } from './pf2e-math';
+import { calculateProficiencyBonusWithVariant, getAbilityModifier, getABPBonuses, getAcDexCap, ProficiencyRank } from './pf2e-math';
 import { isArmorSuppressedByForm, getUnarmoredDefenseRank } from './acSuppression';
 import { applyWornArmorAlterations, getWornArmorAcDelta } from './armorAlterations';
 import { getRaisedShieldAcBonus } from './sheetStats';
@@ -50,13 +49,12 @@ const RANKS: Record<string, ProficiencyRank> = {
  * previewed instead of the saved ones. Conditions, stances and buffs are not included.
  */
 export function getArmorClassBreakdown(character: Character, armor: LoadedArmor, form: ArmorClassFormValues): ArmorClassBreakdown {
-    const dexMod = Math.floor(((character.abilityScores?.dex ?? 10) - 10) / 2);
+    const dexMod = getAbilityModifier(character.abilityScores?.dex ?? 10);
     // Vapor Form / Body of Air: no armor effects (Dex cap, bonus, potency, manual bonus) and the "Unarmored" rank (same rule as calculateACWithABP)
     const formOn = isArmorSuppressedByForm(character);
     // The worn armor carries the change of the worn items (Armored Skirt: lotto H2); a manual cap from the form wins
     const worn = armor.id === character.equippedArmor ? applyWornArmorAlterations(character, armor) ?? armor : armor;
-    const baseCap = getAcDexCap(character, form.dexCapOverride ?? worn.dexCap ?? 99);
-    const dexCap = baseCap >= 99 ? baseCap : baseCap + getCustomMaxDexCapBonus(character); // Custom Pack: Max Dex Armor Cap effect
+    const dexCap = getAcDexCap(character, form.dexCapOverride ?? worn.dexCap ?? 99);
     const dex = Math.min(dexMod, dexCap);
     const proficiencyRank = formOn ? getUnarmoredDefenseRank(character) : (character.armorClass?.proficiency || 'untrained');
     const proficiency = calculateProficiencyBonusWithVariant(

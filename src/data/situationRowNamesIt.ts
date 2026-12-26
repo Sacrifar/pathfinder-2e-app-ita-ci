@@ -3,8 +3,10 @@
  * Elenco approvato dall'utente: docs/report/proposte-nomi-fix.md, sezione 2a. Chiave: l'atomo intero (mai il solo ultimo pezzo).
  */
 export const SITUATION_ROW_NAMES_IT: Readonly<Record<string, string>> = {
+    'agile-hand-penalty': 'Penalità alla prova di Furto',
+    'dual-finisher-second': 'Secondo Colpo con arma non agile',
     'blast-resistance-adjustment': 'Resistenza alle Esplosioni',
-    'confabulator-instrument': 'Confabulatore',
+    'confabulator-instrument': 'Affabulatore',
     'headbands-of-translocation': 'Fasce della Traslocazione',
     'heart-of-earth-tremorsense': 'Cuore della Terra',
     'lieutenants-sash': 'Sciarpa del Luogotenente',
@@ -19,7 +21,7 @@ export const SITUATION_ROW_NAMES_IT: Readonly<Record<string, string>> = {
     'lightning-rod-resistance': 'Parafulmine (resistenza)',
     'recharging-flurry-reduced-map': 'Raffica di Ricarica (penalità ridotta)',
     'ring-of-torag': 'Incantesimo di fuoco (Anello di Torag)',
-    'same-action': 'Azione ripetuta (Il Demone)',
+    'same-action': 'Azione ripetuta (Il Nefando)',
     'self:effect:aloof-firmament-leap': 'Salto del Firmamento Distaccato',
     'self:effect:bestial-mutagen-greater': 'Mutageno Bestiale (Superiore)',
     'self:effect:bestial-mutagen-lesser': 'Mutageno Bestiale (Inferiore)',
@@ -29,7 +31,7 @@ export const SITUATION_ROW_NAMES_IT: Readonly<Record<string, string>> = {
     'self:effect:juggernaut-mutagen-major': 'Mutageno Juggernaut (Maggiore)',
     'self:effect:twofold-tine-intensified': 'Doppia Punta intensificata',
     'self:flanking': 'Stai fiancheggiando',
-    'splithead-bow-healing': "Guarigione dell'Arco Spaccatesta",
+    'splithead-bow-healing': "Guarigione dell'Arco Spiccateste",
     'target:forebear': 'Il bersaglio è della tua stirpe (Implorare gli Antenati)',
     'target:necromancer': 'Il bersaglio è un necromante',
     'web-hunter-same-object': 'Cacciatore di Ragnatele (stesso filo)',
@@ -48,7 +50,7 @@ export const SITUATION_ROW_NAMES_IT: Readonly<Record<string, string>> = {
     'scapular-crit-immunity': 'Immunità ai colpi critici',
     'scapular-resist-all': 'Resistenza a tutti i danni',
     'screaming-pinion-transcendent-shot': 'Tiro Trascendente',
-    'seeking-through-scope': 'Cercare attraverso il mirino',
+    'seeking-through-scope': 'Individuare attraverso il mirino',
     'serpents-kiss': 'Bacio del Serpente',
     'target-bears-rune': 'Il bersaglio porta la tua runa',
     'vernais-ire': 'Ira di Vernai',

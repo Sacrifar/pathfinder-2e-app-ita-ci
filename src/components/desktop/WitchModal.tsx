@@ -108,7 +108,7 @@ export const WitchModal: React.FC<WitchModalProps> = ({
         <DetailModal
             isOpen={isOpen}
             onClose={onClose}
-            title={language === 'it' ? 'Gestione Strega' : 'Witch Management'}
+            title={language === 'it' ? 'Gestione Fattucchiere' : 'Witch Management'}
             subtitle={
                 activeTab === 'overview'
                     ? (patron

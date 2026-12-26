@@ -130,7 +130,7 @@ describe('SR8 lotto 1: fonte di un incantesimo di focalizzazione', () => {
     });
 
     it('Holy Bloom: divino, Saggezza, addestrato', () => {
-        const c = recalculateCharacter(mk('Fighter', 4, [cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' })]));
+        const c = recalculateCharacter(mk('Fighter', 4, [cf('Rose Warden Dedication', 2), cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' })]));
         const spells = byId(c, 'focus-feat:Holy Bloom')!.focusSpellIds!;
         expect(spells.length).toBe(1);
         expect(getFocusSpellSource(c, spells[0])).toMatchObject({ tradition: 'divine', keyAbility: 'wis', proficiency: 'trained' });
@@ -220,7 +220,7 @@ describe('SR8 lotto 2: B092, Perfect Ki alza solo l\'occulto', () => {
     // «occult spell attack rolls and DCs») non c'e' piu': il `subfeatures.proficiencies.spellcasting.rank` 2 / 2 / 3 di Perfect Ki alza la statistica base come ogni
     // altro talento (Foundry item/feat/document.ts:171-174, spellcasting-entry/document.ts:167-171, migrazione 884). Tradizione e caratteristica restano della fonte.
     it('Guerriero 10 con Holy Bloom (divino, Sag) + Perfect Ki Expert: Holy Bloom divino/Sag e Perfect Ki occulto/Sag, ENTRAMBI esperti (una statistica)', () => {
-        const c = recalculateCharacter(mk('Fighter', 10, [cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' }), ded, ...pk(10)]));
+        const c = recalculateCharacter(mk('Fighter', 10, [cf('Rose Warden Dedication', 2), cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' }), ded, ...pk(10)]));
         expect(byId(c, 'focus-feat:Holy Bloom')).toMatchObject({ tradition: 'divine', keyAbility: 'wis', proficiency: 'expert' });
         // SR8b punto 7: i qi spell della Student of Perfection sono occulti con Saggezza (Qi Spells "come un monaco")
         expect(byId(c, 'focus-feat:Perfect Ki Expert')).toMatchObject({ tradition: 'occult', keyAbility: 'wis', proficiency: 'expert' });
@@ -229,7 +229,7 @@ describe('SR8 lotto 2: B092, Perfect Ki alza solo l\'occulto', () => {
     });
 
     it('Perfect Ki Grandmaster: maestro in tutte le fonti (una statistica), la tradizione di ognuna resta la sua', () => {
-        const c = recalculateCharacter(mk('Fighter', 18, [cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' }), ded, ...pk(18)]));
+        const c = recalculateCharacter(mk('Fighter', 18, [cf('Rose Warden Dedication', 2), cf('Holy Bloom', 4, { holyBloomDomain: 'freedom' }), ded, ...pk(18)]));
         expect(getTraditionProficiency(c, 'occult')).toBe('master');
         expect(getTraditionProficiency(c, 'divine')).toBe('master');
     });
@@ -333,7 +333,7 @@ describe('SR8b punto 4: talenti costruiti per _id Foundry (rawId), non per slug'
     });
 
     it('Holy Bloom per _id: fonte focus-feat divina/Sag/addestrata', () => {
-        const c = recalculateCharacter(mk('Fighter', 4, [byRaw('Holy Bloom', 4, { holyBloomDomain: 'freedom' })]));
+        const c = recalculateCharacter(mk('Fighter', 4, [byRaw('Rose Warden Dedication', 2), byRaw('Holy Bloom', 4, { holyBloomDomain: 'freedom' })]));
         expect(byId(c, 'focus-feat:Holy Bloom')).toMatchObject({ tradition: 'divine', keyAbility: 'wis', proficiency: 'trained' });
     });
 });
@@ -352,7 +352,7 @@ describe('SR8b punto 6: i talenti focus con tradizione ma senza attributo propri
     });
 
     it('i talenti con tradizione propria restano fissi: Shadow Magic del Mago resta occulto / Car; il grado e\' quello del Mago (una statistica)', () => {
-        const c = recalculateCharacter(caster('Wizard', 12, 'arcane', 'int', [cf('Shadow Magic', 10, { shadowMagicSpell: 'Shadow Jump' })]));
+        const c = recalculateCharacter(caster('Wizard', 12, 'arcane', 'int', [cf('Shadowdancer Dedication', 8), cf('Shadow Magic', 10, { shadowMagicSpell: 'Shadow Jump' })]));
         // tradizione e caratteristica sono della fonte; il grado (modello «una statistica, la piu' alta», coordinatore 2026-11-19; PC1 22951-22954 e
         // 31019-31024, Foundry spellcasting-entry/document.ts:167-171): quello del Mago (esperto al 12°). Prima: addestrato, grado proprio della fonte.
         expect(byId(c, 'focus-feat:Shadow Magic')).toMatchObject({ tradition: 'occult', keyAbility: 'cha', proficiency: 'expert' });

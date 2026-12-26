@@ -72,9 +72,9 @@ describe('SummonCard: modificatori manuali', () => {
         context.language = 'it';
         const html = card(pet(3), { ...staffOwner, level: 12, feats: [feat('primal-summons', 12), feat('thoughtform-summoning', 12)] });
         expect(html).toContain('Modificatori manuali');
-        expect(html).toContain('Bastone della Convocazione');
+        expect(html).toContain('Bastone dell&#x27;Evocazione');
         expect(html).toContain('ottiene 3 PF temporanei');
-        expect(html).toContain('Evocazione Primordiale');
+        expect(html).toContain('Evocazioni Primeve');
         expect(html).toContain('Evocazione Forma-Pensiero');
     });
 

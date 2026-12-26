@@ -93,7 +93,7 @@ describe('stampa dei compagni: compagni animali', () => {
         const [shark, rhino, croc] = getPrintCompanions(druid, 'it');
         expect(strike(rhino, 'Corno').notes).toEqual(['Carica del Rinoceronte (+2d8)']);
         expect(strike(shark, 'Fauci').notes).toEqual(['Dilaniare: 2d8 tagliente']);
-        expect(strike(croc, 'Fauci').notes).toEqual(['Avvitamento Mortale (+2 al tiro per colpire)']);
+        expect(strike(croc, 'Fauci').notes).toEqual(['Rotolata Mortale (+2 al tiro per colpire)']);
         expect(strike(croc, 'Coda').notes).toEqual([]);
         const en = getPrintCompanions(druid, 'en');
         expect(strike(en[1], 'Horn').notes).toEqual(['Rhinoceros Charge (+2d8)']);
@@ -120,12 +120,12 @@ describe('stampa dei compagni: compagni animali', () => {
             const pet = createAnimalCompanion('Lampo', 'horse', 16) as Pet;
             return {
                 ...createEmptyCharacter(), level: 16,
-                feats: ['incredible-mount', 'auspicious-mount'].map(featId => ({ featId, level: 16, source: 'class' as const })),
+                feats: ['cavalier-dedication', 'incredible-mount', 'auspicious-mount'].map(featId => ({ featId, level: 16, source: 'class' as const })),
                 pets: [{ ...pet, data: { ...pet.data, specializations: ['auspice'], auspiceTrait } } as Pet],
             };
         };
         const weakness = (character: Character, language: 'it' | 'en') => getPrintCompanions(character, language)[0].lines.find(l => l.id === 'weaknesses');
-        expect(weakness(mount('celestial'), 'it')).toMatchObject({ label: 'Debolezze', text: 'Empio 5' });
+        expect(weakness(mount('celestial'), 'it')).toMatchObject({ label: 'Debolezze', text: 'Sacrilego 5' });
         expect(weakness(mount('celestial'), 'en')).toMatchObject({ label: 'Weaknesses', text: 'Unholy 5' });
         expect(weakness(mount('fiend'), 'it')?.text).toBe('Sacro 5');
         expect(weakness(mount('monitor'), 'it')).toBeUndefined();
@@ -138,7 +138,7 @@ describe('stampa dei compagni: compagni animali', () => {
         const champion: Character = { ...fixture, championCompanion: { ...fixture.championCompanion!, auspiceTrait: 'celestial' } };
         const [steed] = classCompanionPets(champion).filter(isAnimalCompanionPet);
         expect(calculateCompanionStats(steed, champion)!.weaknesses).toEqual([{ type: 'unholy', value: 5 }]);
-        expect(line(getPrintCompanions(champion, 'it')[0], 'weaknesses')).toBe('Empio 5');
+        expect(line(getPrintCompanions(champion, 'it')[0], 'weaknesses')).toBe('Sacrilego 5');
     });
 
     it('livello sotto la soglia del talento: il compagno torna giovane (un dado, nessuna manovra); risalendo torna com\'era', () => {
@@ -228,7 +228,7 @@ describe('stampa dei compagni: eidolon', () => {
         expect(strike(eidolon, 'Tentacolo')).toMatchObject({ attack: '+13/+9/+5', damage: '1d6+4 contundente + 1 fuoco' });
         expect(stat(eidolon, 'hp')).toBe(String(summoner.hitPoints.max));
         expect(stat(eidolon, 'ac')).toBe(String(stats.armorClass));
-        expect(line(eidolon, 'sharedHp')).toBe('Condivide un unico gruppo di PF con l\'Evocatore');
+        expect(line(eidolon, 'sharedHp')).toBe('Condivide un unico gruppo di PF con il Convocatore');
         expect(line(eidolon, 'senses')).toBe('Scurovisione');
         expect(line(eidolon, 'resistances')).toBe('fuoco 2');
         expect(strike(getPrintCompanions(summoner, 'en')[0], 'Fist').damage).toBe('1d8+4 bludgeoning + 1 fire');
@@ -301,7 +301,7 @@ describe('stampa dei compagni: danni d\'area, cura e supporto (come sulla carta)
     it('cavallo del Ranger con Carica Calpestante: la carica con lo Zoccolo, il danno del Colpo e la CD di Atletica', () => {
         const horse = recalculateCharacter({
             ...createEmptyCharacter(), level: 10, classId: classes.find(c => c.name === 'Ranger')!.id,
-            feats: [{ featId: COMPANION_FEAT_IDS.ranger.companion, level: 1, source: 'class', slotType: 'class' }, { featId: 'trampling-charge', level: 10, source: 'class', slotType: 'class' }],
+            feats: [{ featId: COMPANION_FEAT_IDS.ranger.companion, level: 1, source: 'class', slotType: 'class' }, { featId: 'cavalier-dedication', level: 2, source: 'class', slotType: 'class' }, { featId: 'trampling-charge', level: 10, source: 'class', slotType: 'class' }],
             rangerCompanion: { companionTypeId: 'horse', hitPoints: { current: 1, max: 1 } },
         } as unknown as Character);
         const [card] = getPrintCompanions(horse, 'it');
@@ -372,7 +372,7 @@ describe('stampa dei compagni: famiglio, costrutto, evocazioni', () => {
     it('costrutto: le sue immunità, col nome della lingua del foglio', () => {
         const inventor = loadFixture('DCP12-inventore-lanciatore-L3.json');
         const immunities = (language: 'it' | 'en') => line(getPrintCompanions(inventor, language).find(c => c.kind === 'construct')!, 'immunities');
-        expect(immunities('it')).toBe('sanguinamento, effetti di morte, malattia, condannato, prosciugato, affaticato, guarigione, '
+        expect(immunities('it')).toBe('sanguinamento, effetti di morte, malattia, condannato, risucchiato, affaticato, guarigione, '
             + 'attacchi non letali, paralizzato, veleno, nauseato, privo di sensi, vitalità, vuoto');
         expect(immunities('en')).toBe('bleed, death effects, disease, doomed, drained, fatigued, healing, nonlethal attacks, paralyzed, poison, sickened, unconscious, vitality, void');
     });
@@ -385,7 +385,7 @@ describe('stampa dei compagni: famiglio, costrutto, evocazioni', () => {
 
     // La stampa non riporta stati temporanei: il Colpo è quello della forma normale e la torretta è una riga a fianco (come il Soffio Potenziato)
     it.each([
-        ['it', 'Lanciatore', 'Incremento di gittata 9 m', 'Torretta (1 azione, tratto Manipolare): Immobilizzato, 1d6+1, Incremento di gittata 18 m', '7,5 m (a torretta: 0 m, Immobilizzato)'],
+        ['it', 'Lanciatore', 'Incremento di gittata 9 m', 'Torretta (1 azione, tratto Maneggiare): Immobilizzato, 1d6+1, Incremento di gittata 18 m', '7,5 m (a torretta: 0 m, Immobilizzato)'],
         ['en', 'Launcher', 'Range Increment 30 ft', 'Turret (1 action, manipulate trait): Immobilized, 1d6+1, Range Increment 60 ft', '25 ft (as a turret: 0 ft, Immobilized)'],
     ] as const)('costrutto con Turret Configuration (%s): Colpo della forma normale e riga della torretta, anche con la spunta accesa', (language, name, range, note, speed) => {
         const inventor = loadFixture('DCP12-inventore-lanciatore-L3.json');
@@ -451,7 +451,7 @@ describe('stampa dei compagni: famiglio, costrutto, evocazioni', () => {
         const magic = print('armor:antimagic', true);
         expect(magic.stats).toEqual(print('armor:antimagic', false).stats);
         const will = stat(magic, 'will');
-        expect(line(magic, 'rune-situation')).toContain('Antimagia: contro gli effetti magici (bonus di stato +1 ai tiri salvezza)');
+        expect(line(magic, 'rune-situation')).toContain('Antimagia: contro gli effetti magici (bonus di status +1 ai tiri salvezza)');
         expect(line(magic, 'rune-situation')).toContain(`Volontà +${will + 1}`);
         // spells are magical effects: against them both bonuses apply
         expect(line(magic, 'antimagic')).toContain(`Volontà +${will + 3}`);
@@ -517,7 +517,7 @@ describe('stampa dei compagni: famiglio, costrutto, evocazioni', () => {
         expect(strike(summon, 'Jaws')).toMatchObject({ attack: '+9/+5/+1', damage: '1d6+2 piercing plus Knockdown', traits: ['Agile'] });
         expect(summon.abilities.map(a => [a.name, a.cost])).toEqual([['Pack Attack', ''], ['Pounce', '1']]);
         const it_ = getPrintCompanions(caster, 'it')[0];
-        expect(it_.subtitle).toBe('Livello 1 · Rango 1');
+        expect(it_.subtitle).toBe('Livello 1 · Grado 1');
         expect(line(it_, 'speed')).toBe('10,5 m, nuoto 6 m');
         expect(strike(it_, 'Fauci').damage).toMatch(/^1d6\+2 perforante/);
         expect(strike(it_, 'Fauci').traits).toEqual(['Agile']);

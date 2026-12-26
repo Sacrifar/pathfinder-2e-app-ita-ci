@@ -36,7 +36,7 @@ export const TERRAIN_ATTUNEMENT: Record<TerrainId, TerrainAttunementInfo> = {
         it: 'In acqua ottieni una Velocità di nuoto pari alla tua Velocità sul terreno; su una superficie puoi usare la tua Velocità di nuoto, se ne hai una, come Velocità sul terreno. Dura 1 round.' },
     arctic: { trait: 'cold', target: 'enemies',
         en: 'Enemies make a Fortitude save: -5 ft status penalty to their Speeds for 2 rounds (-10 ft on a critical failure).',
-        it: 'I nemici tentano un tiro salvezza su Tempra: penalità di stato di -1,5 m alle loro Velocità per 2 round (-3 m con un fallimento critico).' },
+        it: 'I nemici tentano un tiro salvezza su Tempra: penalità di status di -1,5 m alle loro Velocità per 2 round (-3 m con un fallimento critico).' },
     desert: { trait: 'fire', target: 'enemies',
         en: 'Enemies make a Fortitude save: on a failure they are fatigued until they drink water or another potable liquid.',
         it: 'I nemici tentano un tiro salvezza su Tempra: con un fallimento sono Affaticati finché non bevono acqua o un altro liquido potabile.' },
@@ -45,16 +45,16 @@ export const TERRAIN_ATTUNEMENT: Record<TerrainId, TerrainAttunementInfo> = {
         it: 'I nemici tentano un tiro salvezza su Riflessi: con un fallimento sono Maldestri 1 per 1 round (Maldestri 2 con un fallimento critico).' },
     mountain: { trait: 'earth', target: 'self', effectName: 'Terrain Attunement (Mountain)',
         en: 'You gain resistance to physical damage (except adamantine) equal to the spell rank for 1 round.',
-        it: 'Ottieni resistenza ai danni fisici (tranne adamantio) pari al rango dell\'incantesimo per 1 round.' },
+        it: 'Ottieni resistenza ai danni fisici (tranne adamantio) pari al grado dell\'incantesimo per 1 round.' },
     plains: { trait: 'plant', target: 'self', effectName: 'Terrain Attunement (Plains)',
         en: 'You gain temporary Hit Points equal to the spell rank for 1 round.',
-        it: 'Ottieni PF temporanei pari al rango dell\'incantesimo per 1 round.' },
+        it: 'Ottieni PF temporanei pari al grado dell\'incantesimo per 1 round.' },
     sky: { trait: 'air', target: 'self',
         en: 'You can Fly up to 10 feet. If you are in the air at the end of the turn and have no fly Speed, you fall.',
         it: 'Puoi Volare fino a 3 m. Se alla fine del turno sei in aria e non hai una Velocità di volo, cadi.' },
     swamp: { trait: 'plant', target: 'enemies',
         en: 'Enemies make a basic Fortitude save: persistent poison damage equal to half the spell rank (minimum 1).',
-        it: 'I nemici tentano un tiro salvezza base su Tempra: subiscono danni persistenti da veleno pari a metà del rango dell\'incantesimo (minimo 1).' },
+        it: 'I nemici tentano un tiro salvezza base su Tempra: subiscono danni persistenti da veleno pari a metà del grado dell\'incantesimo (minimo 1).' },
     underground: { trait: 'earth', target: 'self', effectName: 'Terrain Attunement (Underground)',
         en: 'For 1 round you gain darkvision and imprecise tremorsense out to 15 feet.',
         it: 'Per 1 round ottieni scurovisione e percezione tellurica imprecisa fino a 4,5 m.' },
@@ -63,7 +63,7 @@ export const TERRAIN_ATTUNEMENT: Record<TerrainId, TerrainAttunementInfo> = {
 /** Names of the traits that match a terrain (as in the Italian descriptions of the feats) */
 export const TERRAIN_TRAIT_LABEL: Record<string, { en: string; it: string }> = {
     air: { en: 'air', it: 'aria' }, cold: { en: 'cold', it: 'freddo' }, earth: { en: 'earth', it: 'terra' },
-    fire: { en: 'fire', it: 'fuoco' }, plant: { en: 'plant', it: 'pianta' }, water: { en: 'water', it: 'acqua' },
+    fire: { en: 'fire', it: 'fuoco' }, plant: { en: 'plant', it: 'vegetale' }, water: { en: 'water', it: 'acqua' },
 };
 
 export interface TerrainAttunement {

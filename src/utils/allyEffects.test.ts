@@ -27,7 +27,7 @@ const attackBonus = (c: Character) => getBuffBonus(c.buffs, 'attack');
 const sources = (c: Character) => c.buffs.filter(b => b.source?.startsWith('effect:')).map(b => b.source);
 
 describe('acceptAllyOffer', () => {
-    it('Inno Coraggioso da Mario -> +1 stato al colpo, sorgente effect:Courageous Anthem, marcatore fromAlly', () => {
+    it('Inno di Coraggio da Mario -> +1 stato al colpo, sorgente effect:Courageous Anthem, marcatore fromAlly', () => {
         const base = build();
         expect(attackBonus(base)).toBe(0);
         const accepted = build({ activeEffects: acceptAllyOffer(base, anthem()).activeEffects });
@@ -69,14 +69,14 @@ describe('acceptAllyOffer', () => {
     });
 
     it('roundsRemaining = min(offer.rounds ?? catalogo, catalogo) + margine; 999 e valori non validi stanno nel catalogo', () => {
-        // Benedire: durata 10 nel catalogo
+        // Benedizione: durata 10 nel catalogo
         expect(acceptAllyOffer(build(), bless({ rounds: 3 })).activeEffects![0].roundsRemaining).toBe(3 + ROUNDS_MARGIN);
         expect(acceptAllyOffer(build(), bless()).activeEffects![0].roundsRemaining).toBe(10 + ROUNDS_MARGIN);
         expect(acceptAllyOffer(build(), bless({ rounds: 999 })).activeEffects![0].roundsRemaining).toBe(10 + ROUNDS_MARGIN);
         for (const rounds of [0, -2, 1.5, Number.NaN]) {
             expect(acceptAllyOffer(build(), bless({ rounds })).activeEffects![0].roundsRemaining).toBe(10 + ROUNDS_MARGIN);
         }
-        // Inno Coraggioso: durata 1 nel catalogo, tetto di rete 4 round (Lingering Composition, B466); senza round chiesti vale 1
+        // Inno di Coraggio: durata 1 nel catalogo, tetto di rete 4 round (Lingering Composition, B466); senza round chiesti vale 1
         expect(acceptAllyOffer(build(), anthem({ rounds: 999 })).activeEffects![0].roundsRemaining).toBe(4 + ROUNDS_MARGIN);
         expect(acceptAllyOffer(build(), anthem({})).activeEffects![0].roundsRemaining).toBe(1 + ROUNDS_MARGIN);
     });
@@ -171,7 +171,7 @@ describe('reconcileAllyEffects', () => {
 });
 
 describe('roundsRemaining e inizio del turno di chi riceve', () => {
-    it('roundsRemaining 2 (Benedire, 1 round + margine): al secondo inizio turno l\'effetto e il suo bonus spariscono', () => {
+    it('roundsRemaining 2 (Benedizione, 1 round + margine): al secondo inizio turno l\'effetto e il suo bonus spariscono', () => {
         const c = build({ activeEffects: acceptAllyOffer(build(), bless({ rounds: 1 })).activeEffects });
         expect(c.activeEffects![0].roundsRemaining).toBe(2);
         expect(attackBonus(c)).toBe(1);

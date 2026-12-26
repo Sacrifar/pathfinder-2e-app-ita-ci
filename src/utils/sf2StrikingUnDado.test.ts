@@ -184,12 +184,13 @@ describe('gli altri siti che contavano i dadi di striking da soli passano dalla 
         expect(secondOne(fighter(12, true))).toBe(3);
     });
     it('Enchanting Shot (Arciere Eldritch): max(2, dadi dell\'arma): 3d6 con greater striking o con la progressione al 12° (prima la progressione era ignorata)', () => {
-        const archer = (c: Character) => ({ ...c, feats: [{ featId: 'enchanting-shot', level: 4, source: 'class' }] }) as unknown as Character;
+        // il talento (8°) chiede la Dedizione (6°): la scheda con la progressione a 2 dadi (4-11) sta all'8°, il primo livello lecito
+        const archer = (c: Character) => ({ ...c, feats: [{ featId: 'eldritch-archer-dedication', level: 6, source: 'class' }, { featId: 'enchanting-shot', level: 8, source: 'class' }] }) as unknown as Character;
         const bow = weapon('Longbow');
         const dice = (c: Character, runes?: object) => getEnchantingShotModifiers(archer(c), bow, runes as never)[0].dice;
         expect(dice(fighter(12), rune('greaterStriking'))).toBe('3d6');
         expect(dice(fighter(12, true))).toBe('3d6');
-        expect(dice(fighter(5, true))).toBe('2d6');
+        expect(dice(fighter(8, true))).toBe('2d6');
         expect(dice(fighter(12))).toBe('2d6');
     });
 });
@@ -238,9 +239,11 @@ describe('danno senza dado: nessun dado di striking, nessuna spunta per dado gon
         expect(tickOf(fighter(12, true), atrophy)).toBeUndefined();
         expect(tickOf(fighter(12), atrophy, rune('majorStriking'))).toBeUndefined();
     });
-    it('il tiro li lascia come sono (danno piatto)', () => {
-        expect(calculateWeaponDamage(fighter(12), blowgun, false, { runes: rune('majorStriking') })).toBe(blowgun.damage);
-        expect(calculateWeaponDamage(fighter(12, true), acidFlask, false)).toBe(acidFlask.damage);
+    it('il tiro somma la specializzazione da esperto (+2) alla base fissa, senza dadi di runa o progressione', () => {
+        expect(calculateWeaponDamage(fighter(6), blowgun, false, { runes: rune('majorStriking') })).toBe('1');
+        expect(calculateWeaponDamage(fighter(12), blowgun, false)).toBe('3');
+        expect(calculateWeaponDamage(fighter(12), blowgun, false, { runes: rune('majorStriking') })).toBe('3');
+        expect(calculateWeaponDamage(fighter(12, true), acidFlask, false)).toBe('3');
     });
 });
 
@@ -276,7 +279,7 @@ describe('Mutageno Bestiale: «Striking runes don\'t modify the damage caused by
 
 describe('Aerial Piledriver (Monaco): i dadi dell\'arma senza i dadi di striking su un Colpo a più dadi', () => {
     it('Colpo a mani nude con 2d6 propri e greater striking: 2d6 (non 4d6); con un dado proprio 3d6', () => {
-        const monk = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Monk')!, level: 12, feats: [featFor('Aerial Piledriver')] } as Character);
+        const monk = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Monk')!, level: 12, feats: [featFor('Wrestler Dedication'), featFor('Aerial Piledriver')] } as Character);
         const strike = (damage: string) => ({ ...longsword, id: 'unarmed-test', category: 'unarmed', damage, traits: [] }) as LoadedWeapon;
         const tick = (damage: string) => getWeaponOptionalModifiers(monk, strike(damage), rune('greaterStriking') as never, undefined, 'test:piledriver').find(m => m.id.endsWith('strike-aerial-piledriver'))?.dice;
         expect(tick('2d6')).toBe('2d6');

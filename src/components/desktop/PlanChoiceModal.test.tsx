@@ -38,6 +38,11 @@ const render = (slot: PlanChoice) => {
 };
 
 describe('shared plan slot picker', () => {
+    it('can clear a filled optional feat grant without removing the parent', () => {
+        context.language = 'it';
+        expect(render(choice({ optional: true, grantsFeat: true, value: 'single' }))).toContain('>Svuota</button>');
+        expect(render(choice({ grantsFeat: true, value: 'single' }))).not.toContain('>Svuota</button>');
+    });
     it.each(['en', 'it'] as const)('renders full Foundry gate element rules in %s', language => {
         context.language = language;
         const slots = getKineticistPlanChoices({ ...createEmptyCharacter(), classId: getClassIdByName('Kineticist')!, kineticistGateMode: 'single' }, {
@@ -100,10 +105,10 @@ describe('shared plan slot picker', () => {
 
     it('offers the suggestions of a free text slot in a datalist (labels in the current language), keeping the text box free', () => {
         context.language = 'it';
-        const markup = render(choice({ text: true, value: 'Forest Lore', options: [{ value: 'Forest Lore', label: 'Conoscenza (Foreste)' }, { value: 'Cavern Lore', label: 'Conoscenza (Caverne)' }] }));
+        const markup = render(choice({ text: true, value: 'Forest Lore', options: [{ value: 'Forest Lore', label: 'Sapienza (Foreste)' }, { value: 'Cavern Lore', label: 'Sapienza (Caverne)' }] }));
         expect(markup).toContain('<datalist');
-        expect(markup).toContain('<option value="Conoscenza (Caverne)"></option>');
-        expect(markup).toContain('value="Conoscenza (Foreste)"'); // saved value shown by its label
+        expect(markup).toContain('<option value="Sapienza (Caverne)"></option>');
+        expect(markup).toContain('value="Sapienza (Foreste)"'); // saved value shown by its label
         expect(markup).not.toContain('<select');
         expect(markup).not.toContain('disabled=""');
     });

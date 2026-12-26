@@ -21,7 +21,7 @@ import type { Character } from '../types/character';
 import { evaluateSheetPredicate, factsForRule, getActiveRules, resolveSelectionRef, buildSheetFacts, type ActiveRule, type SheetFacts } from './activeRules';
 import { weaponAtomOutcome, type PredicateWeapon, type WeaponOutcome } from './weaponPredicateFilter';
 import { ARISTOCRATIC_ARMS_SLUG, aristocraticArmsGrants } from './aristocraticArms';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /** Level, proficiency and (for the rules the character carries) the rule and the sheet facts the conditions read. */
 interface CritSpecContext {
@@ -78,7 +78,7 @@ function atomOutcome(atom: string, weapon: PredicateWeapon, ctx: CritSpecContext
             if (!ctx.rule || UNDECIDABLE_ACTOR_FLAGS.has(ref[2])) return 'unknown';
             // The sword of the day (Tengu): the daily pick of the feat entry; no pick, or an object that is gone, matches no weapon
             if (DAILY_DESIGNATED_FLAGS.has(ref[2])) {
-                const pick = ctx.character ? getActiveFeats(ctx.character).find(f => f.featId === ctx.rule!.source.id)?.choiceMap?.[ref[2]] : undefined;
+                const pick = ctx.character ? getEffectiveFeats(ctx.character).find(f => f.featId === ctx.rule!.source.id)?.choiceMap?.[ref[2]] : undefined;
                 if (!pick || !weapon.instanceId) return 'fail';
                 return weapon.instanceId === pick ? 'pass' : 'fail';
             }

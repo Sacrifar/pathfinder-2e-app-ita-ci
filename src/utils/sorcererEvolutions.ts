@@ -7,7 +7,10 @@ import type { Character, RestrictedSlot } from '@/types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { getFeats, getSpells, type LoadedSpell } from '../data/pf2e-loader';
 import { getDeityById } from '../data/deities';
-import { getActiveFeats } from './featSlotUsage';
+import { hasClassFeatureOf } from './classFeatureOf';
+import { getEffectiveFeats } from './featSlotUsage';
+import { getMaxSlotRank } from './spellRanks';
+import { applyClassResources, type ClassResource, type SourcePlan } from './classResources';
 
 const FEAT_IDS = {
     divineEvolution: ['divine-evolution', 'WHOCaVobY7N3UTtA'],
@@ -23,7 +26,7 @@ export function isSorcerer(character: Character): boolean {
 
 function hasFeatAtLevel(character: Character, ids: readonly string[]): boolean {
     const level = character.level || 1;
-    return getActiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 1) <= level);
+    return getEffectiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 1) <= level);
 }
 
 /** Bloodline Perfection (liv 20): un secondo slot di 10° rango oltre a quello di Bloodline Paragon. */
@@ -88,33 +91,26 @@ export function hasSorcererSoulsight(character: Character): boolean {
 
 const EVOLUTION_IDS_FOR_RESOURCE = ['occult-evolution', 'lL2fQJ2oRyBgga8Q'] as const;
 
-const FREE_CAST_RESOURCES: Array<{ id: string; ids: readonly string[]; name: string; max: number; frequency: 'daily' | 'per-encounter'; description: string }> = [
+const FREE_CAST_RESOURCES: ClassResource[] = ([
     { id: 'sorcerer-greater-vital-evolution', ids: MORE_IDS.greaterVital, name: 'Greater Vital Evolution', max: 2, frequency: 'daily',
-        description: 'Due volte al giorno lancia un incantesimo senza slot di quel rango disponibile; i due lanci devono essere di ranghi diversi. / Twice per day, cast a spell after running out of slots of that rank; the two spells must be of different ranks.' },
+        description: 'Due volte al giorno lancia un incantesimo senza slot di quel grado disponibile; i due lanci devono essere di gradi diversi. / Twice per day, cast a spell after running out of slots of that rank; the two spells must be of different ranks.' },
     { id: 'sorcerer-greater-physical-evolution', ids: MORE_IDS.greaterPhysical, name: 'Greater Physical Evolution', max: 1, frequency: 'daily',
-        description: 'Una volta al giorno usa uno slot per lanciare una forma da battaglia polimorfa comune di quel rango come incantesimo distintivo (anche lo slot extra di Primal Evolution). / Once per day, cast a common polymorph battle form of the slot rank as a signature spell.' },
+        description: 'Una volta al giorno usa uno slot per lanciare una forma da battaglia di metamorfosi comune di quel grado come incantesimo distintivo (anche lo slot extra di Primal Evolution). / Once per day, cast a common polymorph battle form of the slot rank as a signature spell.' },
     { id: 'sorcerer-occult-evolution', ids: EVOLUTION_IDS_FOR_RESOURCE, name: 'Occult Evolution', max: 1, frequency: 'daily',
         description: 'Una volta al giorno, in 1 minuto, aggiungi al repertorio un incantesimo occulto mentale che non conosci (scelto nelle scelte del talento); lo perdi alla prossima preparazione giornaliera. / Once per day, spend 1 minute to add a mental occult spell you do not know to your repertoire until your next daily preparations.' },
     { id: 'sorcerer-bloodline-conduit', ids: MORE_IDS.bloodlineConduit, name: 'Bloodline Conduit', max: 1, frequency: 'per-encounter',
-        description: 'Frequenza 1/minuto: il prossimo incantesimo di rango 5 o inferiore senza durata non consuma lo slot (usalo una volta per scontro). / Once per minute: your next spell of rank 5 or lower with no duration does not expend its slot.' },
-];
+        description: 'Frequenza 1/minuto: il prossimo incantesimo di grado 5 o inferiore senza durata non consuma lo slot (usalo una volta per scontro). / Once per minute: your next spell of rank 5 or lower with no duration does not expend its slot.' },
+] as const).map(({ ids, max, description, ...info }) => ({
+    // The recalculation runs on the whole character: the class may be the first or (Dual Class) the second
+    ...info, max: c => hasClassFeatureOf(c, 'Sorcerer') && hasFeatAtLevel(c, ids) ? max : 0, description: () => description,
+}));
 
 /**
  * Lanci gratuiti dei talenti Greater Vital Evolution, Greater Physical Evolution e Bloodline Conduit come risorse del pannello Risorse.
- * Ricostruite a ogni ricalcolo (togliere il talento toglie la risorsa) conservando l'uso corrente. Pure.
+ * Ricostruite a ogni ricalcolo (togliere il talento toglie la risorsa) conservando gli usi (classResources.ts). Pure.
  */
-export function applySorcererFreeCasts(character: Character): Character {
-    if (!isSorcerer(character)) return character;
-    const existing = character.customResources || [];
-    const managed = new Set(FREE_CAST_RESOURCES.map(r => r.id));
-    const kept = existing.filter(r => !managed.has(r.id));
-    const added = FREE_CAST_RESOURCES.filter(r => hasFeatAtLevel(character, r.ids)).map(r => {
-        const prev = existing.find(e => e.id === r.id);
-        return { id: r.id, name: r.name, max: r.max, current: Math.min(prev?.current ?? r.max, r.max), frequency: r.frequency, description: r.description };
-    });
-    const next = [...kept, ...added];
-    const same = next.length === existing.length && next.every((r, i) => r === existing[i] || JSON.stringify(r) === JSON.stringify(existing[i]));
-    return same ? character : { ...character, customResources: next };
+export function applySorcererFreeCasts(character: Character, sourcePlan?: SourcePlan): Character {
+    return applyClassResources(character, FREE_CAST_RESOURCES, sourcePlan);
 }
 
 /**
@@ -167,8 +163,8 @@ export const BLESSED_BLOOD_SLOTS = 3;
 export function getBlessedBloodEntryIndex(character: Character): number {
     if (!isSorcerer(character)) return -1;
     const level = character.level || 1;
-    const entry = getActiveFeats(character).find(f => (f.level ?? 1) <= level && MORE_IDS.blessedBlood.includes(f.featId as never));
-    // feats-grezzo: l'indice punta alla lista completa (character.feats[index].choiceMap); la voce e' gia' filtrata da getActiveFeats
+    const entry = getEffectiveFeats(character).find(f => (f.level ?? 1) <= level && MORE_IDS.blessedBlood.includes(f.featId as never));
+    // feats-grezzo: l'indice punta alla lista completa (character.feats[index].choiceMap); la voce e' gia' filtrata da getEffectiveFeats
     return entry ? (character.feats || []).indexOf(entry) : -1;
 }
 export function getBlessedBloodOptions(character: Character): string[] {
@@ -203,8 +199,8 @@ export const EVOLUTION_SPELL_KEY = 'dailySpell';
 function getEvolutionEntryIndex(character: Character, kind: 'arcane' | 'occult'): number {
     if (!isSorcerer(character)) return -1;
     const level = character.level || 1;
-    const entry = getActiveFeats(character).find(f => (f.level ?? 1) <= level && (EVOLUTION_IDS[kind] as readonly string[]).includes(f.featId));
-    // feats-grezzo: l'indice punta alla lista completa (character.feats[i].choiceMap); la voce e' gia' filtrata da getActiveFeats
+    const entry = getEffectiveFeats(character).find(f => (f.level ?? 1) <= level && (EVOLUTION_IDS[kind] as readonly string[]).includes(f.featId));
+    // feats-grezzo: l'indice punta alla lista completa (character.feats[i].choiceMap); la voce e' gia' filtrata da getEffectiveFeats
     return entry ? (character.feats || []).indexOf(entry) : -1;
 }
 
@@ -215,17 +211,13 @@ export function getEvolutionPick(character: Character, kind: 'arcane' | 'occult'
     return i < 0 ? undefined : character.feats[i].choiceMap?.[EVOLUTION_SPELL_KEY] || undefined;
 }
 
-function topSlotRank(character: Character): number {
-    return Math.max(0, ...Object.entries(character.spellcasting?.spellSlots || {}).filter(([, s]) => s.max > 0).map(([r]) => Number(r)));
-}
-
 /**
  * Arcane Evolution: incantesimo del repertorio (o arcano aggiunto con Learn a Spell, quindi qualsiasi incantesimo arcano
  * di rango castabile) che diventa firma per il giorno. Non cantrip.
  */
 export function getArcaneEvolutionOptions(character: Character): LoadedSpell[] {
     if (getEvolutionEntryIndex(character, 'arcane') < 0) return [];
-    const top = topSlotRank(character);
+    const top = getMaxSlotRank(character);
     const known = new Set(character.spellcasting?.knownSpells || []);
     return getSpells().filter(s => s.rank >= 1 && s.rank <= top && !s.isRitual && !s.traits.includes('focus') && !s.traits.includes('cantrip')
         && (known.has(s.id) || s.traditions.includes('arcane')));
@@ -234,7 +226,7 @@ export function getArcaneEvolutionOptions(character: Character): LoadedSpell[] {
 /** Occult Evolution: incantesimi occulti mentali che non conosci, di rango castabile. */
 export function getOccultEvolutionOptions(character: Character): LoadedSpell[] {
     if (getEvolutionEntryIndex(character, 'occult') < 0) return [];
-    const top = topSlotRank(character);
+    const top = getMaxSlotRank(character);
     const known = new Set(character.spellcasting?.knownSpells || []);
     const pick = getEvolutionPick(character, 'occult');
     return getSpells().filter(s => s.rank <= top && s.traditions.includes('occult') && s.traits.includes('mental') && !s.isRitual

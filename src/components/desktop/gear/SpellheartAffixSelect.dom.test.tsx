@@ -61,7 +61,7 @@ describe('menu «Applicato a»', () => {
     it('elenca armi e armature adatte; applicando il cuore si accendono i suoi incantesimi', async () => {
         await open([sword(), entry('Dagger'), entry('Flaming Star')], 'Flaming Star');
         expect(container.querySelectorAll('select')).toHaveLength(1);
-        expect(options()).toEqual(['Niente', 'Spada Lunga', 'Pugnale (non indossata né impugnata)']);
+        expect(options()).toEqual(['Niente', 'Spada d\'Arme', 'Pugnale (non indossata né impugnata)']);
         expect(status()).toBe("Un cuore incantato funziona solo applicato a un'armatura o a un'arma.");
         expect(getItemGrantedSpellEntries(saved)).toEqual([]);
 
@@ -78,7 +78,7 @@ describe('menu «Applicato a»', () => {
 
     it('un oggetto che ha già un cuore lo dice', async () => {
         await open([sword(), entry('Flaming Star', { affixedTo: 'i-Longsword' }), entry('Jolt Coil')], 'Jolt Coil');
-        expect(options()).toEqual(['Niente', 'Spada Lunga (ha già un cuore incantato o un talismano)']);
+        expect(options()).toEqual(['Niente', 'Spada d\'Arme (ha già un cuore incantato o un talismano)']);
     });
 
     it('la regola del metallo è scritta sotto il menu', async () => {

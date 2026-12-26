@@ -70,7 +70,7 @@ describe('i due Colpi di un\'arma da mischia lanciabile (Light Hammer), dallo st
 
     it('le spunte dei due Colpi vengono dallo stesso elenco filtrato per modo: Apertura Opportuna (solo mischia) sta nell\'elenco di mischia e non nel lanciato', () => {
         const feat = (name: string) => { const f = getFeats().find(x => x.name === name)!; return { featId: f.rawId || f.id, level: 1, source: 'class' as const, slotType: 'class' as const }; };
-        const c = { ...fighter(18, 10), feats: [feat('Opportune Opening')] } as Character;
+        const c = { ...fighter(18, 10), feats: [{ ...feat('Blackjacket Dedication'), level: 2 }, feat('Opportune Opening')] } as Character;
         const sources = (v: { optionalModifiers?: { source: string }[] }) => (v.optionalModifiers ?? []).map(m => m.source);
         const v = views(c, 'Light Hammer');
         expect(sources(v.melee)).toContain('Opportune Opening');

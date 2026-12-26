@@ -38,6 +38,16 @@ const mods = (c: Character, weaponName: string, runes?: { strikingRune?: string 
 const buttons = (c: Character, weaponName: string) => persistentStrikeButtons(mods(c, weaponName));
 
 describe('spunta «il compagno ti Supporta»', () => {
+    it('distingue Wolf e Lupo in entrambe le lingue e traduce il modello solo se manca il nome', () => {
+        const pets = [companion('wolf', 'Wolf'), { ...companion('wolf', 'Lupo'), id: 'secondo-lupo' }];
+        expect(getSupportCompanions(character(pets)).map(s => s.label)).toEqual([
+            { it: 'Tendini Lacerati (Wolf)', en: 'Tearing Tendons (Wolf)' },
+            { it: 'Tendini Lacerati (Lupo)', en: 'Tearing Tendons (Lupo)' },
+        ]);
+        expect(getSupportCompanions(character([companion('wolf')]))[0].label)
+            .toEqual({ it: 'Tendini Lacerati (Lupo)', en: 'Tearing Tendons (Wolf)' });
+    });
+
     it('con un\'arma Misericordiosa il danno del compagno resta: non è danno dell\'arma', () => {
         const c = supporting(character([companion('bear')]));
         const runes = { propertyRunes: ['merciful'] } as never;
@@ -62,7 +72,8 @@ describe('spunta «il compagno ti Supporta»', () => {
     it('compagno megafauna (Signore dei Mammut) su un tipo base: stesso supporto del tipo, dadi doppi da selvaggio ma non da indomabile', () => {
         const pet = companion('boar');
         const feat = { featId: 'incredible-megafauna-companion', level: 8, source: 'class', slotType: 'class' } as unknown as Character['feats'][number];
-        const mega = (stage: string) => character([{ ...pet, data: { ...(pet.data as object), megafauna: true, stage } } as Pet], { level: 8, feats: [feat] });
+        const dedication = { ...feat, featId: 'mammoth-lord-dedication', level: 4 }; // la richiede il talento
+        const mega = (stage: string) => character([{ ...pet, data: { ...(pet.data as object), megafauna: true, stage } } as Pet], { level: 8, feats: [dedication, feat] });
         // il testo del supporto raddoppia «se agile o selvaggio»; indomabile è un avanzamento a parte (World Guide, megafauna)
         expect(getSupportCompanions(mega('indomitable'))[0].advanced).toBe(false);
         expect(buttons(supporting(mega('indomitable')), 'Longsword')[0]).toMatchObject({ formula: '1d6', damageType: 'bleed' });

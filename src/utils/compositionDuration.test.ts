@@ -1,5 +1,5 @@
 /**
- * Composizioni accese dalla libreria («+Bonus → Effetti»): durata del testo (1 round; con Composizione Persistente 3 o 4) e fine
+ * Composizioni accese dalla libreria («+Bonus → Effetti»): durata del testo (1 round; con Composizione Prolungata 3 o 4) e fine
  * all'inizio del proprio turno. Chi le accende prima del proprio turno (alleato di un bardo) le tiene per tutto il turno.
  */
 import { readFileSync } from 'node:fs';
@@ -55,7 +55,7 @@ describe('quali effetti di libreria hanno il contatore', () => {
     });
 });
 
-describe('Inno Coraggioso acceso dalla libreria', () => {
+describe('Inno di Coraggio acceso dalla libreria', () => {
     it('Bardo nel proprio turno: 1 round, resta durante i turni nemici e finisce al proprio inizio turno', () => {
         const on = recalculateCharacter(activateLibraryEffect(bard(), effect(ANTHEM)));
         expect(rounds(on)).toEqual([1]);
@@ -118,8 +118,8 @@ describe('Inno Coraggioso acceso dalla libreria', () => {
 
 describe('le altre composizioni del Bardo accese su sé stesso', () => {
     const SONGS = [
-        { name: 'Rallying Anthem', nameIt: 'Inno di Raccolta' },
-        { name: 'Song of Strength', nameIt: 'Canto della Forza' },
+        { name: 'Rallying Anthem', nameIt: 'Inno di Raduno' },
+        { name: 'Song of Strength', nameIt: 'Canto di Forza' },
         { name: 'Triple Time', nameIt: 'Tempo Triplo' },
     ];
     const def = (name: string) => getEffectLibrary().find(d => d.name === name)!;
@@ -138,13 +138,13 @@ describe('le altre composizioni del Bardo accese su sé stesso', () => {
         expect(startTurn(endTurn(on)).activeEffects).toEqual([]);
     });
 
-    it.each(SONGS)('$name: con Composizione Persistente fino a 4, senza 1, chi non la conosce fino a 4', ({ name }) => {
+    it.each(SONGS)('$name: con Composizione Prolungata fino a 4, senza 1, chi non la conosce fino a 4', ({ name }) => {
         expect(max(light(knowing(lingeringBard(), name), name))).toBe(4);
         expect(max(light(knowing(bard(), name), name))).toBe(1);
         expect(max(light(fighter(), name))).toBe(4);
     });
 
-    it('i numeri del testo: Inno di Raccolta +1 a CA e TS e resistenza fisica metà del rango, Canto della Forza +1 ad Atletica, Tempo Triplo +10 ft', () => {
+    it('i numeri del testo: Inno di Raduno +1 a CA e TS e resistenza fisica metà del rango, Canto di Forza +1 ad Atletica, Tempo Triplo +10 ft', () => {
         const base = bard();
         const rallying = light(knowing(base, 'Rallying Anthem'), 'Rallying Anthem');
         expect(rallying.activeEffects![0].rank).toBe(3);
@@ -237,7 +237,7 @@ describe('offerte non di composizione che comprendono chi le usa: carta propria'
         ]);
     });
 
-    it('Benedire: offrendolo la carta si accende con i 10 round dell\'offerta, +1 al tiro per colpire; ritirare spegne', () => {
+    it('Benedizione: offrendolo la carta si accende con i 10 round dell\'offerta, +1 al tiro per colpire; ritirare spegne', () => {
         const on = offer(bard(), 'spell:bless');
         expect(card(on, 'spell:bless')).toMatchObject({ effectId: 'Gqy7K6FnbLtwGpud', roundsRemaining: 10 });
         expect(attack(on)).toBe(1);
@@ -261,7 +261,7 @@ describe('offerte non di composizione che comprendono chi le usa: carta propria'
         expect(on.activeEffects?.map(e => e.id)).toEqual(['offer:composition:courageous-anthem', 'offer:spell:bless']);
     });
 
-    it('Benedizione (voce a regole): +1 di stato alla CA; i − e + della carta arrivano a 10 e muovono l\'offerta', () => {
+    it('Benedizione Protettiva (voce a regole): +1 di stato alla CA; i − e + della carta arrivano a 10 e muovono l\'offerta', () => {
         const base = bard();
         const on = offer(base, 'spell:benediction');
         expect(ac(on) - ac(base)).toBe(1);
@@ -373,7 +373,7 @@ describe('composizione offerta agli alleati e carta propria: una cosa sola', () 
     });
 });
 
-describe('Composizione Persistente: i round dell\'Inno', () => {
+describe('Composizione Prolungata: i round dell\'Inno', () => {
     const on = (c: Character, id = ANTHEM) => activateLibraryEffect(c, effect(id));
     const max = (c: Character) => maxActiveEffectRounds(c, c.activeEffects![0]);
 

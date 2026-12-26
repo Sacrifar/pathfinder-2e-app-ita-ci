@@ -30,7 +30,9 @@ describe('limite delle abilità del famiglio', () => {
     });
 
     it.each([['incredible-familiar'], ['Joy1e6pdqx6fN9mH'], ['incredible-familiar-familiar-master']])('Famiglio Incredibile (%s): 6', featId => {
-        const feats: Array<[string, number]> = [['enhanced-familiar', 2], [featId, 10]];
+        // quello del Maestro dei Famigli è un talento d'archetipo: vale solo con la sua Dedizione
+        const dedication: Array<[string, number]> = featId === 'incredible-familiar-familiar-master' ? [['familiar-master-dedication', 4]] : [];
+        const feats: Array<[string, number]> = [['enhanced-familiar', 2], ...dedication, [featId, 10]];
         expect(limit('Thaumaturge', 10, feats)).toBe(6);
         expect(limit('Thaumaturge', 9, feats)).toBe(4);
     });
@@ -55,12 +57,14 @@ describe('limite delle abilità del famiglio', () => {
     });
 
     it('i talenti con scelte riservate danno il loro numero (le riserve sono in familiarAbilitySlots.ts)', () => {
-        const rows: Array<[string, number]> = [
-            ['psychopomp-familiar', 3], ['enhanced-psychopomp-familiar', 4], ['draconic-familiar', 4], ['emissary-familiar', 4], ['elemental-familiar', 3],
+        const rows: Array<[string, number, string]> = [
+            ['psychopomp-familiar', 3, 'soul-warden-dedication'], ['enhanced-psychopomp-familiar', 4, 'soul-warden-dedication'],
+            ['draconic-familiar', 4, 'draconic-acolyte-dedication'], ['emissary-familiar', 4, 'rivethun-emissary-dedication'],
+            ['elemental-familiar', 3, 'elementalist-dedication'],
         ];
-        for (const [featId, want] of rows) {
-            expect(limit('Fighter', 12, [[featId, 8]]), featId).toBe(want);
-            expect(limit('Fighter', 7, [[featId, 8]]), `${featId} sotto il livello`).toBe(2);
+        for (const [featId, want, dedication] of rows) {
+            expect(limit('Fighter', 12, [[dedication, 2], [featId, 8]]), featId).toBe(want);
+            expect(limit('Fighter', 7, [[dedication, 2], [featId, 8]]), `${featId} sotto il livello`).toBe(2);
         }
     });
 

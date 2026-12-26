@@ -32,10 +32,10 @@
 import { pruneBloodragerDrained, pruneHarvestBloodToggle } from './bloodragerSpellFeatures';
 import { pruneOrphanedToggles } from './activeRules';
 import { Character, normalizeFeatEntries } from '../types';
-import { migrateFeatPlanChoices } from './featChoiceMigration';
+import { dropRemovedDedicationChoices, migrateFeatPlanChoices } from './featChoiceMigration';
 import { backgrounds } from '../data';
-import { applySubfeaturesProficiencies } from './featChoices';
-import { getInvalidAncestryFeats } from './ignoredFeats';
+import { recalculateProficiencies } from './recalcProficiencies';
+import { getInvalidAncestryFeats, getSetAsideFeats } from './ignoredFeats';
 import { applyPsychicMindKeyAbility } from './characterChoices';
 import { ensureEldritchTricksterDedication } from './rogueEldritchTrickster';
 import { ensureClassArchetypeDedication } from './classArchetypeDedication';
@@ -43,23 +43,28 @@ import { pruneGrantedDedicationTracking, reconcileDedicationTracking } from './a
 import { ensureRogueGrantedFeats } from './rogueGrantedFeats';
 import { ensureSpecializationGrantedFeats } from './specializationGrantedFeats';
 import { ensureSecondaryClassGrantedFeats } from './secondaryClassGrantedFeats';
-import { mergeArmorProficiencies, mergeSavesAndPerception, mergeWeaponProficiencies, refreshSecondClassDCAbility, secondClassDCEntries, withSecondClass } from './secondClassStats';
+import { refreshSecondClassDCAbility } from './secondClassStats';
 import { isProjection } from './projectionMark';
 import { ensureBackgroundSkillFeat, type BackgroundSkillGrantSource } from './backgroundSkillFeat';
 import { ensureOriginGrantedFeats } from './originGrants';
+import { completeFeatGrants } from './grantOwnership';
 import { ensureOriginFeatPresets } from './originFeatPresets';
 import { ensureBackgroundItemFeats } from './backgroundItemFeats';
-import { processClassSpellExtras } from './classSpellExtras';
+import { ensureClassSpellFeats, processClassSpellExtras } from './classSpellExtras';
 import { applyReanimatorRitual } from './reanimator';
 import { applySorcererFreeCasts, applyAncestralMage, applySorcererEvolutionSpells } from './sorcererEvolutions';
 import { applyDeepLoreEffects } from './deepLore';
-import { recalculateAbilityScores, recalculateSkills, type SkillBaselines } from './recalcAbilitiesSkills';
+import { reconcileEsotericPolymath } from './esotericPolymath';
+import type { SkillBaselines } from './recalcAbilitiesSkills';
 import { applyExemplarImmanenceBuffs, ensureExemplarShieldBlock, ensureExemplarLeapFeats } from './exemplarImmanence';
-import { recalculateHP, recalculateResistances, recalculateClassDC, recalculateSpellcastingProficiency, recalculateSavesAndPerception, initializeArmorProficiency, syncArmorClassProficiency, initializeWeaponProficiency } from './recalcDefenses';
+import { recalculateHP, recalculateResistances, recalculateClassDC, recalculateSpellcastingProficiency, syncArmorClassProficiency } from './recalcDefenses';
 import { applyGeneralFeatEffects } from './generalFeatEffects';
 import { applyOracleCurseBuffs, applyOracleCurseWeaknesses } from './oracleCurseEffects';
-import { applyWarriorOfLegend } from './fighterWarriorOfLegend';
-import { applyOracleFreeCasts } from './oracleExtras';
+import { ensureWarriorOfLegendFeat, applyWarriorOfLegendWeakness } from './fighterWarriorOfLegend';
+import { applyBardStudiousCapacity } from './bardFeatEffects';
+import { applyOracleResources } from './oracleExtras';
+import { applyWizardBondResources } from './wizardBond';
+import { resourceSourcePlan } from './resourceSourcePlan';
 import { recalculateOracleCurse } from './oracleCurse';
 import { ensureOracleMysteryFeat } from './oracleMysteryFeat';
 import { ensureFuryBonusFeat } from './barbarianFuryFeat';
@@ -73,23 +78,25 @@ import { processEffectBonuses } from './recalcEffects';
 import { applyAdjustModifierBuffs, applyConditionPenaltyRelief } from './adjustModifierRules';
 import { processApparitionSpellcasting } from './animistApparitionCasting';
 import { processSecondaryClassSpellcasting } from './secondaryClassSpellcasting';
-import { processSpellGrantingItems, migratePreparedSlotsStep, processDedicationSpellcasting, processInnateSpells, processDevotionSpells, updateFocusPool } from './recalcSpells';
+import { distinguishInnateCopies, prepareSpellGrants, addItemSpells, migratePreparedSlotsStep, processDedicationSpellcasting, processInnateSpells, processDevotionSpells, updateFocusPool } from './recalcSpells';
 import { ensureCommanderShieldBlock } from './commanderSimpleFeats';
-import { applyCustomAbilityModifiers, applyCustomProficiencies, applyCustomBuffs, applyCustomDefenseAndSenses, applyCustomSpellEffects, applyCustomSpellProficiency } from './customEffects';
-import { applyExtraAbilityIncreases } from './customSlots';
-import { ensureDruidGrants, ensureVerdantSeed } from './druidGaps';
+import { applyCustomBuffs, applyCustomDefenseAndSenses, applyCustomSpellEffects, applyCustomSpellProficiency } from './customEffects';
+import { ensureDruidGrants, ensureVerdantSeed, shelveVerdantSeed } from './druidGaps';
 import { ensureClassFeatureFeats } from './classFeatureGrantedFeats';
 import { syncTemporaryFeats } from './fighterCombatFlexibility';
 import { ensureThaumaturgeShieldBlock } from './thaumaturgeImplement';
 import { applyBaseRunesToEquipment } from './baseRunes';
 import { reconcileHardlightBarrier } from './hardlightBuckler';
 import { syncShieldHpAfterBaseRunes } from './defenseEquip';
+import { markCorrectedShields } from './shieldStats';
+import { syncBlessedShieldHp } from './blessedShieldHp';
 import { dropTakeCoverWhenLowered } from './itemToggleStats';
 import { dropAllyOffersWithoutShield } from './allyOffers';
 import { activeEquipment, applyGrantedArmorAlterations, syncGrantedItems } from './grantedItems';
 import './grantedConditions'; // registers the conditions granted by GrantItem rules in getEffectiveConditions (lotto F3)
-import { getRedundantFeats, invalidMuseGrants, isInactiveArchetypeFeat, separateFeatEntries } from './featSlotUsage';
+import { isInactiveArchetypeFeat, separateFeatEntries } from './featSlotUsage';
 import { reconcileRageTempHp } from './rageTempHp';
+import { applyCustomTempHp } from './customTempHp';
 import { reconcileEffectTempHp } from './tempHpFromEffect';
 import { hasActiveRageState, isKnockedOut, stopRaging } from './barbarianRage';
 
@@ -105,13 +112,19 @@ export * from './recalcEffects';
  * Recalculate ALL character data from scratch
  * This is the main entry point for character recalculation
  */
-export function recalculateCharacter(rawCharacter: Character, { skillBaselines }: { skillBaselines?: SkillBaselines } = {}): Character {
+export function recalculateCharacter(rawCharacter: Character, { skillBaselines, grantsResolved }: {
+    skillBaselines?: SkillBaselines;
+    /** A choice preview has already isolated its grants. Replaying their sources would restore the competing copy. */
+    grantsResolved?: boolean;
+} = {}): Character {
     // Dual Class: a projection of the second class (its class modal, its spells tab) is not recalculated as a character; the host
     // recalculates the character after writing the projection back (projectionMark.ts)
     if (isProjection(rawCharacter)) return rawCharacter;
+    if (grantsResolved) return recalculatePreparedPlan(rawCharacter, skillBaselines);
     // Take Cover with a tower shield only lasts while the shield is raised
     // A feat entry whose `choices` is not an array (imported or old sheet: `{}`) is read as an array everywhere below
-    const normalized = normalizeFeatEntries(rawCharacter);
+    // Old saves still identify repeatable innates by their slot before a Dedication moves it.
+    const normalized = distinguishInnateCopies(normalizeFeatEntries(rawCharacter));
     const entries = separateFeatEntries(normalized.feats ?? []);
     const inputCharacter = dropAllyOffersWithoutShield(dropTakeCoverWhenLowered(
         entries === normalized.feats ? normalized : { ...normalized, feats: entries },
@@ -130,13 +143,23 @@ export function recalculateCharacter(rawCharacter: Character, { skillBaselines }
     const prepared = syncTemporaryFeats(ensureDomainInitiateGrants(ensureHellknightOrderFeats(ensureSecondaryClassGrantedFeats(ensureClassFeatureFeats(pruneGrantedDedicationTracking(reconcileDedicationTracking(ensureFuryBonusFeat(ensureOracleMysteryFeat(ensureOriginFeatPresets(ensureBackgroundItemFeats(migrateFeatPlanChoices(ensureBackgroundSkillFeat(ensureOriginGrantedFeats(ensureRogueGrantedFeats(ensureSpecializationGrantedFeats(ensureClassArchetypeDedication(ensureEldritchTricksterDedication(ensureRunesmithGrantedFeats(inputCharacter)))))), backgrounds as unknown as BackgroundSkillGrantSource[])))))))))))));
     // Feats of a previous ancestry stay in character.feats (builder invariant) but must not
     // apply any effect: compute on a view without them, then restore the full list.
-    // Same for hand-picked archetype-slot feats (and what they grant) while Free Archetype is off: shown as "Inactive", no effect
-    const ignored = new Set([...getInvalidAncestryFeats(prepared), ...getInactiveArchetypeFeats(prepared), ...invalidMuseGrants(prepared.feats ?? [])]);
-    // And for the extra copies of a non-repeatable feat that an origin grants too: both stay listed, the effect applies once
-    const inPlay = (prepared.feats || []).filter(f => !ignored.has(f) && (f.level ?? 1) <= (prepared.level || 1));
-    const invalidFeats = [...ignored, ...getRedundantFeats(inPlay)];
+    // Same for hand-picked archetype-slot feats (and what they grant) while Free Archetype is off: shown as "Inactive", no effect,
+    // and for extra copies. The views that compute ranks or scores on their own use the same list (withValidFeats)
+    // Include grants added above. The active view and the full plan must use the same identities.
+    const automatic = ensureDruidGrants(ensureThaumaturgeShieldBlock(ensureCommanderShieldBlock(ensureExemplarLeapFeats(ensureExemplarShieldBlock(prepared)))));
+    const classGrants = ensureWarriorOfLegendFeat(ensureClassSpellFeats(automatic));
+    const grants = completeFeatGrants(classGrants, inputCharacter.feats);
+    // Keep the temporary mirror last even when opening a save restored a permanent grant.
+    const completed = grants === automatic ? grants : syncTemporaryFeats(grants);
+    const plan = dropRemovedDedicationChoices(completed.feats === inputCharacter.feats ? completed
+        : reconcileDedicationTracking(distinguishInnateCopies(completed)));
+    return recalculatePreparedPlan(plan, skillBaselines);
+}
+
+function recalculatePreparedPlan(plan: Character, skillBaselines?: SkillBaselines): Character {
+    const invalidFeats = getSetAsideFeats(plan);
     // Items granted by feats / heritage / background (Clan Pistol, Orc Warmask, Tough Skin): granted once, kept inactive below the level
-    const character = applyGrantedArmorAlterations(syncGrantedItems(prepared, invalidFeats));
+    const character = shelveVerdantSeed(applyGrantedArmorAlterations(syncGrantedItems(plan, invalidFeats)), invalidFeats);
     // Inactive granted items keep their state but take no part in the recalculation: same view trick as the invalid feats
     const inactiveItems = (character.equipment || []).filter(e => e.grantedInactive);
     // The inactive entries go back where they were (index in the original inventory), not at the tail
@@ -150,7 +173,7 @@ export function recalculateCharacter(rawCharacter: Character, { skillBaselines }
     const view: Character = inactiveItems.length > 0 ? { ...character, equipment: activeEquipment(character.equipment) } : character;
     if (invalidFeats.length > 0) {
         const effectiveFeats = (view.feats || []).filter(f => !invalidFeats.includes(f));
-        const result = recalculateCharacterInner({ ...view, feats: effectiveFeats }, skillBaselines);
+        const result = recalculateCharacterInner({ ...view, feats: effectiveFeats }, skillBaselines, character);
         // The set-aside entries go back where they were (original index), not at the tail: slot order is positional
         const mergedFeats = [...(result.feats || [])];
         (view.feats || []).forEach((f, index) => { if (invalidFeats.includes(f)) mergedFeats.splice(Math.min(index, mergedFeats.length), 0, f); });
@@ -159,7 +182,7 @@ export function recalculateCharacter(rawCharacter: Character, { skillBaselines }
             feats: result.feats === effectiveFeats ? view.feats : mergedFeats,
         });
     }
-    return restoreInactive(recalculateCharacterInner(view, skillBaselines));
+    return restoreInactive(recalculateCharacterInner(view, skillBaselines, inactiveItems.length ? character : undefined));
 }
 
 /**
@@ -178,8 +201,8 @@ export function getInactiveArchetypeFeats(character: Character): NonNullable<Cha
     return character.feats.filter(f => isInactiveArchetypeFeat(character, f));
 }
 
-function recalculateCharacterInner(character: Character, skillBaselines?: SkillBaselines): Character {
-    let updated = ensureDruidGrants(ensureThaumaturgeShieldBlock(ensureCommanderShieldBlock(ensureExemplarLeapFeats(ensureExemplarShieldBlock({ ...character })))));
+function recalculateCharacterInner(character: Character, skillBaselines?: SkillBaselines, fullPlan?: Character): Character {
+    let updated = { ...character };
     // «Rage lasts for 1 minute, until you fall unconscious…»: Unconscious or Dying ends it, before any rule reads the Rage
     if (hasActiveRageState(updated) && isKnockedOut(updated)) updated = stopRaging(updated);
     // Stored toggles whose requirement ended outside the situational panel (rage stopped from its button / expiry, condition removed from the bar,
@@ -190,6 +213,8 @@ function recalculateCharacterInner(character: Character, skillBaselines?: SkillB
         updated.feats = updated.feats.map(f => /[()]/.test(f.featId) ? { ...f, featId: f.featId.replace(/[()]/g, '') } : f);
     }
 
+    // Shields with corrected numbers (Worldscale Shield): their HP already count against them. Older sheets are corrected on opening (prepareStoredCharacter)
+    updated = markCorrectedShields(updated);
     // Specific weapons/armor ship with their runes (Blood Red Bludgeon +1 striking, Percher's Jacket +1): merged once on the inventory entry
     const withRunes = applyBaseRunesToEquipment(updated.equipment);
     if (withRunes && withRunes !== updated.equipment) {
@@ -197,25 +222,14 @@ function recalculateCharacterInner(character: Character, skillBaselines?: SkillB
         updated = syncShieldHpAfterBaseRunes(beforeRunes, { ...updated, equipment: withRunes });
     }
     // Hardlight Buckler: the temporary shield ends with its bracelet (taken off, swapped for another shield...)
-    updated = reconcileHardlightBarrier(updated);
+    updated = reconcileHardlightBarrier(syncBlessedShieldHp(updated));
 
     // Recalculate in dependency order
-    updated = applyCustomAbilityModifiers(applyExtraAbilityIncreases(recalculateAbilityScores(updated))); // Custom slots: manual modifier increases; Custom Pack: Ability Modifier effects
-    updated = recalculateSkills(updated, { baselines: skillBaselines });
-    // Dual Class (GMG p. 192): saves, Perception, armor and weapons also from the second class, the higher rank of each (secondClassStats)
-    updated = withSecondClass(updated, recalculateSavesAndPerception, mergeSavesAndPerception); // Recalculate saves and perception from feats and class
-    updated = withSecondClass(updated, initializeArmorProficiency, mergeArmorProficiencies); // Initialize base class armor proficiencies
-    updated = withSecondClass(updated, initializeWeaponProficiency, mergeWeaponProficiencies); // Initialize base class weapon proficiencies
-    updated = recalculateClassDC(updated); // Class DC rank + key attribute from the class progression
-    updated = recalculateSpellcastingProficiency(updated, true); // Spell attack/DC rank from the class progression (B417: a Monk without qi spells starts from the neutral base)
-    // Archetype class DCs are rebuilt from the feats below (never accumulate stale ranks); the second class's own class DC (Dual Class)
-    // is a class DC of its own, with its key attribute, not a higher rank of the first class's
-    updated.classDCs = secondClassDCEntries(updated, recalculateClassDC);
-    updated = applySubfeaturesProficiencies(updated); // Apply feat proficiencies (armor, weapons, class DC)
-    updated = applyCustomProficiencies(updated); // Custom Pack: Set Proficiency / trained skill effects
-    updated = ensureVerdantSeed(updated); // Verdant Weapon: il seme nell'inventario (dopo le competenze sulle armi, mai quelle in ingresso)
+    updated = recalculateProficiencies(updated, skillBaselines);
+    updated = ensureVerdantSeed(updated, fullPlan); // Verdant Weapon: il seme nell'inventario (dopo le competenze sulle armi, mai quelle in ingresso)
     updated = syncArmorClassProficiency(updated); // B385: la CA usa anche i gradi di armatura concessi da dediche/talenti/effetti custom
-    updated = recalculateHP(updated);
+    // Settle ownership first. Keep spent temporary HP even for sources above the current level.
+    updated = recalculateHP(reconcileRageTempHp(reconcileEffectTempHp(updated)), c => applyCustomTempHp(c, fullPlan));
     updated = recalculateOracleCurse(applyOracleCurseBuffs(updated)); // Oracle: curse buffs (penalties, Speed) from the Cursebound value; state kept in range
     updated = applyPhysicalMutagenBuffs(updated); // Alchemist physical mutagens (toggles): item bonuses/penalties and Speed, before the Speed step
     updated = applyExemplarImmanenceBuffs(updated); // Exemplar: immanenza dell'ikon con la scintilla (bonus di stato/circostanza, Speed), prima del passo Speed
@@ -225,13 +239,8 @@ function recalculateCharacterInner(character: Character, skillBaselines?: SkillB
     updated = applyGeneralFeatEffects(updated); // Dying limit, recovery DC, rest healing, investiture limit, void healing
     updated = recalculateResistances(updated); // Resistance/Weakness/Immunity/FastHealing rules + armor resistance runes (manual entries kept)
     updated = applyOracleCurseWeaknesses(updated); // Oracle: curse weaknesses
-    const beforeWarriorOfLegend = updated;
-    updated = applyWarriorOfLegend(updated); // Fighter Warrior of Legend: cursed weakness + Diehard
-    // La concessione del Diehard (voce bonus) e' aggiunta/tolta QUI, dopo il passo del limite di morte: se `feats` ha cambiato identita'
-    // il limite (dyingMax) va rifatto, altrimenti resterebbe quello del ricalcolo precedente fino al prossimo cambiamento.
-    // (Non si riordina: recalculateResistances deve precedere applyWarriorOfLegend, che scrive la debolezza derivata.)
-    if (updated.feats !== beforeWarriorOfLegend.feats) updated = applyGeneralFeatEffects(updated);
-    updated = applyCustomDefenseAndSenses(updated); // Custom Pack: resistances, weaknesses, senses, languages
+    updated = applyWarriorOfLegendWeakness(updated); // Diehard is already in the plan. Weakness follows resistances.
+    updated = applyCustomDefenseAndSenses(updated); // Custom Pack: resistances, weaknesses, senses (its languages: recalculateLanguages)
     updated = processFeatFlatModifiers(updated); // Process FlatModifier rules from feats (e.g., Incredible Initiative)
     updated = processEquipmentBonuses(updated); // Process FlatModifier rules from equipment
     updated = processClassFeatureFlatModifiers(updated); // FlatModifier rules of rule-driven class features (Overdrive modifications, gate junctions)
@@ -239,23 +248,29 @@ function recalculateCharacterInner(character: Character, skillBaselines?: SkillB
     updated = applyAdjustModifierBuffs(updated); // AdjustModifier of feats/items/heritages (decided by the sheet) on the buffs with the same slug (lotto E3)
     updated = applyConditionPenaltyRelief(updated); // AdjustModifier `penalty:slug:<condition>`: Sanguine Tenacity, Svetocher, No Stranger to Death
     updated = applyCustomBuffs(updated); // Custom Pack: typed bonuses (conditional ones are optional roll modifiers)
-    updated = processSpellGrantingItems(updated); // Add spells from invested spell-granting items
-    updated = processClassSpellExtras(updated); // Divine Font slots, wizard school slots/focus spell, cleric domain spells
-    updated = applySorcererFreeCasts(updated); // Greater Vital/Physical Evolution, Bloodline Conduit: risorse dei lanci gratuiti
-    updated = applyOracleFreeCasts(updated); // Oracle: Divine Effusion (2/day free casts)
+    updated = prepareSpellGrants(updated); // Start with the player's book, without last pass's item grants
+    updated = processClassSpellExtras(updated, true); // Feat grants were already settled on the complete plan
     updated = processDedicationSpellcasting(updated); // Spell slots/tradition from caster archetype dedications
     updated = processApparitionSpellcasting(updated); // Animist apparition entry + True Channel Spell slot
     updated = migratePreparedSlotsStep(updated); // QA 2.2: legacy prepared casters get slot-by-slot preparation
     updated = processSecondaryClassSpellcasting(updated); // Dual Class: the second class's own slots / spells / rank, separate block (focus spells into the shared list)
+    // Class counters of the Resources panel, once the block of either class is built: a Wizard's follow its spell ranks and proficiency
+    const sourcePlan = () => resourceSourcePlan(updated, fullPlan ?? updated); // Read only when a counter with spent uses lost its source
+    updated = applyWizardBondResources(updated, sourcePlan); // Built above for a first-class Wizard: here they leave whoever changed class
+    updated = applySorcererFreeCasts(updated, sourcePlan); // Greater Vital/Physical Evolution, Bloodline Conduit: risorse dei lanci gratuiti
+    updated = applyBardStudiousCapacity(updated, sourcePlan); // Bard: Studious Capacity (1/day)
+    updated = applyOracleResources(updated, sourcePlan); // Oracle: Forestall Curse (1/day), Divine Effusion (2/day free casts)
     updated = refreshSecondClassDCAbility(updated, recalculateClassDC); // Dual Class: the Psychic's class DC attribute comes from the block just built
-    updated = processInnateSpells(updated); // Add innate spells from backgrounds/feats
+    updated = processInnateSpells(updated, fullPlan); // Inactive sources count only for retaining spent uses
     updated = applyAncestralMage(updated); // Ancestral Mage: gli incantesimi innati di ascendenza entrano nel repertorio (dopo gli innati)
     updated = applySorcererEvolutionSpells(updated); // Arcane/Occult Evolution: incantesimo del giorno scelto, aggiunto al repertorio se non c'e'
+    updated = applyDeepLoreEffects(updated); // Apply Deep Lore (extra spells to repertoire)
+    updated = addItemSpells(updated); // Only after every source of repertoire spells has had its turn
     updated = processDevotionSpells(updated); // Add devotion spells from archetype dedications
     updated = applyReanimatorRitual(updated); // Reanimator, Macabre Virtuoso: Create Undead fra i rituali (dopo i privilegi di classe)
-    updated = applyDeepLoreEffects(updated); // Apply Deep Lore (extra spells to repertoire)
-    updated = updateFocusPool(updated); // Update focus pool for all characters
-    updated = applyCustomSpellEffects(updated, character); // Custom Pack: innate spells, focus spells, focus points
+    updated = reconcileEsotericPolymath(updated, () => applyDeepLoreEffects(sourcePlan()));
+    updated = updateFocusPool(updated, fullPlan); // Update focus pool for all characters
+    updated = applyCustomSpellEffects(updated, character); // Custom Pack focus spells (points and innate uses handled above)
     updated = recalculateSpellcastingProficiency(updated); // Again: updateFocusPool may have just created `spellcasting` (Champion, Monk, Ranger)
     updated = applyCustomSpellProficiency(updated); // Custom Pack: Set Proficiency spell attack / spell DC (after the class progression)
     updated = resetItemDailyUses(updated); // Reset daily uses for spell-granting items

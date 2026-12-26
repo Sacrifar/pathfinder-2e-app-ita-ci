@@ -36,6 +36,17 @@ const mount = (type: string, level: number, data: object = {}, feats: CharacterF
     return make({ ...pet, data: { ...(pet.data as object), ...data } } as Pet, level, { feats });
 };
 const incredible = feat('incredible-companion-druid', 8);
+// Le Dedizioni richieste dai talenti d'archetipo provati qui: senza, il talento non ha effetto
+const drakeRider = feat('drake-rider-dedication', 2);
+const mammothLord = feat('mammoth-lord-dedication', 4);
+const cavalier = feat('cavalier-dedication', 2);
+
+it('draghetto senza livello: il soffio mantiene i dadi e perde il livello solo nella CD', () => {
+    const c = mount('riding-drake', 10, { stage: 'nimble' }, [incredible]);
+    const [normal] = areas(c);
+    expect(areas({ ...c, variantRules: { ...c.variantRules, proficiencyWithoutLevel: true } })[0])
+        .toMatchObject({ formula: '5d6', dc: normal.dc! - 10 });
+});
 
 describe('danni d\'area dei compagni', () => {
     it('draghetto: Soffio di Fuoco solo da agile/selvaggio, 1d6 ogni 2 livelli, base su Riflessi, CD addestrata di Costituzione', () => {
@@ -101,29 +112,29 @@ describe('danni d\'area dei compagni', () => {
     });
 
     it('Posizione del Cavaliere da Guerra: i dadi del supporto del draghetto, CD di Atletica del draghetto', () => {
-        const character = mount('riding-drake', 6, {}, [feat('war-rider-stance', 6)]);
+        const character = mount('riding-drake', 6, {}, [drakeRider, feat('war-rider-stance', 6)]);
         const [aura] = areas(character);
         expect(aura).toMatchObject({ id: 'war-rider-stance', formula: '1d4', damageType: 'fire', save: 'reflex', basic: true });
         expect(aura.dc).toBeGreaterThan(10);
-        expect(areas(mount('wolf', 6, {}, [feat('war-rider-stance', 6)]))).toEqual([]);
+        expect(areas(mount('wolf', 6, {}, [drakeRider, feat('war-rider-stance', 6)]))).toEqual([]);
     });
 
     it('Posizione del Cavaliere da Guerra con un draghetto megafauna: 2d4 da selvaggio, 1d4 da indomabile (il supporto raddoppia solo ad agile e selvaggio)', () => {
-        const feats = [feat('war-rider-stance', 6), feat('mature-megafauna-companion', 6), feat('incredible-megafauna-companion', 8)];
+        const feats = [drakeRider, mammothLord, feat('war-rider-stance', 6), feat('mature-megafauna-companion', 6), feat('incredible-megafauna-companion', 8)];
         const aura = (stage: string) => areas(mount('riding-drake', 8, { megafauna: true, stage }, feats)).find(a => a.id === 'war-rider-stance')!;
         expect(aura('savage').formula).toBe('2d4');
         expect(aura('indomitable').formula).toBe('1d4');
     });
 
     it('Carica Calpestante: un tiro per ogni Colpo in mischia della cavalcatura con un attacco di zampa', () => {
-        const character = mount('horse', 10, {}, [feat('trampling-charge', 10)]);
+        const character = mount('horse', 10, {}, [cavalier, feat('trampling-charge', 10)]);
         const pet = character.pets![0];
         const attacks = isAnimalCompanionPet(pet) ? calculateCompanionStats(pet, character)!.attacks : [];
         const rows = areas(character).filter(a => a.id.startsWith('trampling-charge'));
         expect(rows.map(r => r.formula)).toEqual(attacks.map(a => a.damage));
         expect(rows[0].detail.it).toContain('Impreparato');
         // il lupo ha solo le fauci: nessun attacco di zampa
-        expect(areas(mount('wolf', 10, {}, [feat('trampling-charge', 10)]))).toEqual([]);
+        expect(areas(mount('wolf', 10, {}, [cavalier, feat('trampling-charge', 10)]))).toEqual([]);
     });
 
     it('Alla Guerra!: solo la cavalcatura apocalittica', () => {
@@ -145,13 +156,13 @@ describe('danni d\'area dei compagni', () => {
     });
 
     it('i talenti valgono anche salvati col _id Foundry, e non sopra il livello del personaggio', () => {
-        expect(areas(mount('horse', 10, {}, [feat('t6sey3cyV8n7a78l', 10)])).map(a => a.id)).toEqual(['trampling-charge:Hoof']);
-        expect(areas(mount('riding-drake', 6, {}, [feat('ht9ctVLibKCaFQdc', 6)])).map(a => a.id)).toEqual(['war-rider-stance']);
+        expect(areas(mount('horse', 10, {}, [cavalier, feat('t6sey3cyV8n7a78l', 10)])).map(a => a.id)).toEqual(['trampling-charge:Hoof']);
+        expect(areas(mount('riding-drake', 6, {}, [drakeRider, feat('ht9ctVLibKCaFQdc', 6)])).map(a => a.id)).toEqual(['war-rider-stance']);
         expect(areas(summoner('angel', 16, {}, { feats: [feat('7GGxxoYNA4YrtML9', 16)] })).map(a => a.id)).toEqual(['eidolons-trample']);
         // the slug the sheet stores keeps the apostrophe and the exclamation mark (migrateFeatIds)
         expect(areas(summoner('angel', 16, {}, { feats: [feat("eidolon's-trample", 16)] })).map(a => a.id)).toEqual(['eidolons-trample']);
         expect(areas(mount('horse', 16, {}, [feat('apocalypse-rider-dedication', 10), feat('to-war!', 16)])).some(a => a.id.startsWith('to-war'))).toBe(true);
-        expect(areas(mount('horse', 9, {}, [feat('trampling-charge', 10)]))).toEqual([]);
+        expect(areas(mount('horse', 9, {}, [cavalier, feat('trampling-charge', 10)]))).toEqual([]);
     });
 
     it('un compagno senza capacità d\'area non ne ha', () => {

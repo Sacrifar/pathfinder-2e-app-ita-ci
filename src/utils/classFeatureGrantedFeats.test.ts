@@ -41,14 +41,14 @@ const reactiveStrikes = (c: Character) => getCharacterActions(c, 'en').filter(a 
 
 interface Row { title: string; className: string; specName?: string; slug: string; level: number }
 const ROWS: Row[] = [
-    { title: 'Campione: Blocco con lo Scudo', className: 'Champion', slug: 'shield-block', level: 1 },
-    { title: 'Guerriero: Blocco con lo Scudo', className: 'Fighter', slug: 'shield-block', level: 1 },
-    { title: 'Custode: Blocco con lo Scudo', className: 'Guardian', slug: 'shield-block', level: 1 },
-    { title: 'Magus Sparkling Targe: Blocco con lo Scudo', className: 'Magus', specName: 'Sparkling Targe', slug: 'shield-block', level: 1 },
+    { title: 'Campione: Parare con lo Scudo', className: 'Champion', slug: 'shield-block', level: 1 },
+    { title: 'Guerriero: Parare con lo Scudo', className: 'Fighter', slug: 'shield-block', level: 1 },
+    { title: 'Custode: Parare con lo Scudo', className: 'Guardian', slug: 'shield-block', level: 1 },
+    { title: 'Magus Sparkling Targe: Parare con lo Scudo', className: 'Magus', specName: 'Sparkling Targe', slug: 'shield-block', level: 1 },
     { title: 'Alchimista: Fabbricazione Alchemica', className: 'Alchemist', slug: 'alchemical-crafting', level: 1 },
     { title: 'Magus Aloof Firmament: Cat Fall', className: 'Magus', specName: 'Aloof Firmament', slug: 'cat-fall', level: 1 },
     { title: 'Taumaturgo: Dubious Knowledge', className: 'Thaumaturge', slug: 'dubious-knowledge', level: 1 },
-    { title: 'Custode: Tenace (Tough To Kill)', className: 'Guardian', slug: 'diehard', level: 3 },
+    { title: 'Custode: Duro a Morire (Tough To Kill)', className: 'Guardian', slug: 'diehard', level: 3 },
     { title: 'Animista Liturgist: Circle of Spirits', className: 'Animist', specName: 'Liturgist', slug: 'circle-of-spirits', level: 1 },
     { title: 'Animista Medium: Relinquish Control', className: 'Animist', specName: 'Medium', slug: 'relinquish-control', level: 1 },
     { title: 'Animista Seer: Apparition Sense', className: 'Animist', specName: 'Seer', slug: 'apparition-sense', level: 1 },
@@ -111,7 +111,7 @@ describe('talenti concessi dai privilegi di classe', () => {
         expect(saved(moved, 'relinquish-control')).toHaveLength(1);
     });
 
-    it('Warrior of Legend non riceve il Blocco con lo Scudo dalla classe; tornando Guerriero normale lo riceve', () => {
+    it('Warrior of Legend non riceve il Parare con lo Scudo dalla classe; tornando Guerriero normale lo riceve', () => {
         // War of Immortals, Warrior of Legend Adjustments: «You don't gain Shield Block as a class feature.»
         const legend = char('Fighter', 20, { fighterWarriorOfLegend: 'slashing' } as Partial<Character>);
         expect(saved(legend, 'shield-block')).toEqual([]);
@@ -176,8 +176,8 @@ describe('pannello situazionale: che cosa aggiungono le voci concesse', () => {
     });
 });
 
-describe('Blocco con lo Scudo scritto una volta sola, e mai al Warrior of Legend', () => {
-    const SHIELD = { it: 'Blocco con lo Scudo', en: 'Shield Block' } as const;
+describe('Parare con lo Scudo scritto una volta sola, e mai al Warrior of Legend', () => {
+    const SHIELD = { it: 'Parare con lo Scudo', en: 'Shield Block' } as const;
     const legend = () => char('Fighter', 3, { fighterWarriorOfLegend: 'slashing' } as Partial<Character>);
     /** I nomi della casella stampata di un livello: talenti gratuiti e privilegi, nell'ordine della stampa */
     const printed = (c: Character, level: number, language: 'it' | 'en') => {
@@ -303,8 +303,8 @@ describe('piano: copia scelta a mano di un talento che la classe concede già', 
     });
 
     // Caso riscritto dal seguito «avviso al 1°» (docs/report/fix-avviso-primo-livello.md, «Attese rovesciate»): l'avviso chiede
-    // alle regole, non alle voci salvate, quindi serve una concessione vera (Tenace del Custode, al 3°) al posto della voce
-    // scritta a mano di un Guerriero, a cui Blocco con lo Scudo spetta in realta' al 1°
+    // alle regole, non alle voci salvate, quindi serve una concessione vera (Duro a Morire del Custode, al 3°) al posto della voce
+    // scritta a mano di un Guerriero, a cui Parare con lo Scudo spetta in realta' al 1°
     it('una concessione a un livello più alto della copia non la segnala', () => {
         const sheet = char('Guardian', 20, { feats: [hand('diehard', 1, 'general')], extraFeatSlots: [{ type: 'general', level: 1 }] });
         expect(handIndex(sheet, 'diehard')).toBeGreaterThanOrEqual(0);

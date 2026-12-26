@@ -7,7 +7,7 @@
 
 import type { Character } from '../types/character';
 import { getDeityById } from '../data/deities';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export const SYNCRETISM_FAVORED_WEAPON = 'favored-weapon';
 
@@ -22,7 +22,7 @@ function isCloistered(character: Character): boolean {
 export function getSyncretismPicks(character: Character): Array<{ deityId: string; benefit?: string }> {
     const lvl = character.level || 1;
     const out: Array<{ deityId: string; benefit?: string }> = [];
-    for (const f of getActiveFeats(character)) {
+    for (const f of getEffectiveFeats(character)) {
         if (f.level > lvl || !isSyncretismId(f.featId)) continue;
         const deityId = f.choices?.[0];
         if (deityId && getDeityById(deityId)) out.push({ deityId, benefit: f.choices?.[1] });

@@ -1,5 +1,5 @@
 /**
- * Guarigione Animale (Heal Animal) ha la variante a 2 azioni come Guarigione: 1 azione = tocco, 2 azioni = 30 piedi e +8 Punti ferita
+ * Guarire Animale (Heal Animal) ha la variante a 2 azioni come Guarire: 1 azione = tocco, 2 azioni = 30 piedi e +8 Punti ferita
  * per rango (testo del dato: «restores an additional 8 Hit Points», «the additional healing for the 2-action version increases by 8»).
  * È un incantesimo di focalizzazione: si alza da solo a metà livello arrotondata per eccesso (L5 = rango 3), quindi 3d8 e +24.
  */
@@ -14,7 +14,7 @@ const spell = (name: string) => {
     return s;
 };
 
-describe('Guarigione Animale: azioni della variante', () => {
+describe('Guarire Animale: azioni della variante', () => {
     const animal = spell('Heal Animal');
 
     it('ha le varianti d\'azione, ma solo 1 e 2 azioni', () => {
@@ -50,7 +50,7 @@ describe('Guarigione Animale: azioni della variante', () => {
         expect(getRowSpellVariant(animal, { [`innate:${animal.id}`]: 2 }, 'slot', rank)?.damage).toMatch(/^3d8(?!\+)/);
     });
 
-    it('Guarigione e Infliggere ferite invariati: nota a parte +8 per rango, dadi senza il +8', () => {
+    it('Guarire e Infliggere ferite invariati: nota a parte +8 per rango, dadi senza il +8', () => {
         for (const name of ['Heal', 'Harm']) {
             const s = spell(name);
             expect(getSpellVariant(s, 1, 3).extraHealing).toBeUndefined();

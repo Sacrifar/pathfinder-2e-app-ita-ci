@@ -56,7 +56,10 @@ describe('Kitsune Spell Familiarity: Figment al posto di Ghost Sound', () => {
 // «You can cast a 6th-rank teleport once per day […] By spending 8 hours poring over your contracts, you can instead cast interplanar
 // teleport but can only travel to Hell (and not back)»: un uso solo, due incantesimi
 describe('Commandeer Hellmouth: Teleport oppure Interplanar Teleport', () => {
-    const holder = (level: number) => withFeats(level, [{ featId: 'commandeer-hellmouth', level: 12, source: 'class', slotType: 'class' }]);
+    const holder = (level: number) => withFeats(level, [
+        { featId: 'infernal-pactbreaker-dedication', level: 2, source: 'class', slotType: 'class' },
+        { featId: 'commandeer-hellmouth', level: 12, source: 'class', slotType: 'class' },
+    ]);
 
     it('due righe, ognuna col suo rango, con l’uso condiviso e il limite solo sulla seconda', () => {
         expect(rows(holder(20)).map(r => [getSpellById(r.spellId)!.name, r.heightenedRank, r.maxUses, r.usesGroup, r.tradition, r.conditionKey ?? null])).toEqual([

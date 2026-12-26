@@ -4,16 +4,19 @@
  */
 
 import { skills } from '../data';
-import { compareFeatSlots, getActiveFeats } from './featSlotUsage';
-import { getFeatById, getSpellById } from '../data/pf2e-loader';
-import { getSpellBySlug } from './spellSlug';
+import { compareFeatSlots, getEffectiveFeats } from './featSlotUsage';
+import { innateFeatSlot } from './innateRows';
+import { isRepeatableFeat } from './repeatableFeat';
+import { getFeatById } from '../data/pf2e-loader';
+import { choiceSpell, esotericChoices, fitsSpellChoice, isEsotericCasting, spellChoiceTradition } from './featSpellChoices';
 import { getDeityById } from '../data/deities';
 import type { LoadedFeat } from '../data/pf2e-loader';
 import type { SkillProficiency, Character, CharacterFeat, AbilityName } from '../types';
+import type { InnateSpell } from '../types/character';
 import {
     calculateDedicationAdditionalChoices as genericCalculateAdditionalChoices
 } from './dedicationAnalyzer';
-import { FeatChoice, parseFeatChoices, fitsCantripChoice } from './featChoiceParsing';
+import { FeatChoice, parseFeatChoices, getFeatChoiceValue, isChoiceOpen } from './featChoiceParsing';
 import { getFeatSkillGrantByName, getHeritageSkillGrantByName, grantRankReading, ESOTERIC_LORE_PROGRESSION, UNDEAD_LORE_NAME } from '../data/featSkillGrants';
 import { getHeritageById } from '../data/pf2e-loader';
 import { getClassNameById } from '../data/classMetadata';
@@ -49,7 +52,7 @@ function offeredPickCount(character: Character, charFeat: CharacterFeat, feat: L
  */
 export function getFeatChoiceTrainings(character: Character, without?: SkillTimeline['without']): SkillTraining[] {
     const trainings: SkillTraining[] = [];
-    for (const charFeat of getActiveFeats(character)) {
+    for (const charFeat of getEffectiveFeats(character)) {
         // Only process feats at or below current level
         if (charFeat.level > character.level) continue;
 
@@ -196,7 +199,7 @@ export function applyFeatSkillGrants(character: Character, skillsIn: SkillProfic
     // p. 29 lets the player take the steps of a level in any order, and it does not always give the higher rank (an «or another
     // skill, if already expert» feat). A feat that asks for a starting rank (Magical Knowledge) is applied after the increases.
     const levelOf = (level?: number) => Math.max(1, level ?? 1);
-    const feats = getActiveFeats(character);
+    const feats = getEffectiveFeats(character);
     const rules = skillRankRules(character);
     // Rules that follow the level or other ranks are read again at every later level; «already trained» ones only once
     const growing = rules.filter(r => growsWithLevel(r.rule) && !isEnhancementRankRule(r.rule));
@@ -280,10 +283,14 @@ function isEnhancementRankRule(rule: { path?: unknown; predicate?: unknown }): b
     return typeof rule.path === 'string' && SKILL_RANK_PATH.test(rule.path) && JSON.stringify(rule.predicate ?? '').includes('"enhancement:');
 }
 
+/** Feats whose rank is temporary (daily preparations): no starting rank for an increase or a feat, applied by recalculateSkills
+ * on the final sheet only (Flexible Studies, Player Core 2) */
+const TEMPORARY_RANK_FEATS = new Set(['flexible-studies']);
+
 /** The `system.skills.*.rank` rules of the feats and of the few class features that have them */
 function skillRankRules(character: Character) {
     return [
-        ...getActiveRules(character, ['ActiveEffectLike']).filter(r => r.source.kind === 'feat'),
+        ...getActiveRules(character, ['ActiveEffectLike']).filter(r => r.source.kind === 'feat' && !TEMPORARY_RANK_FEATS.has(r.source.slug)),
         ...getClassFeatureRules(character, ['ActiveEffectLike']).filter(r => RANK_CLASS_FEATURES.has(r.source.slug)),
     ];
 }
@@ -447,7 +454,7 @@ export function applyRuleSkillRanks(character: Character, skillsIn: SkillProfici
 export function processInnateSpellsFromFeats(
     character: Character
 ): Character {
-    if (!character.feats) { // feats-grezzo: solo controllo di presenza della lista, il filtro e' getActiveFeats nel ciclo
+    if (!character.feats) { // feats-grezzo: solo controllo di presenza della lista, il filtro e' getEffectiveFeats nel ciclo
         return character;
     }
 
@@ -471,16 +478,10 @@ export function processInnateSpellsFromFeats(
 
     // REBUILD innateSpells array from scratch (don't preserve old entries).
     // Every row starts full: the spent uses go back on it in processInnateSpells (keepInnateUses), source by source.
-    const newInnateSpells: Array<{
-        spellId: string;
-        uses: number;
-        maxUses: number;
-        source: string;
-        sourceKey: string;
-        sourceType: 'feat';
-    }> = [];
+    const newInnateSpells: InnateSpell[] = [];
 
-    for (const charFeat of getActiveFeats(character).sort(compareFeatSlots)) {
+    const ordered = getEffectiveFeats(character).sort(compareFeatSlots);
+    for (const charFeat of ordered) {
         // Only process feats at or below current level
         if (charFeat.level > character.level) {
             continue;
@@ -494,45 +495,27 @@ export function processInnateSpellsFromFeats(
 
         // Parse feat choices to find spell selections
         const featChoices = parseFeatChoices(feat);
-        const spellChoices = featChoices.filter(c => c.type === 'spell');
-
-        if (spellChoices.length === 0) {
-            continue;
-        }
-
-        // Build choices map from feat's choices array
-        const choices: Record<string, string> = {};
-        if (charFeat.choices && Array.isArray(charFeat.choices)) {
-            charFeat.choices.forEach((choiceValue: string, index: number) => {
-                if (featChoices[index]) {
-                    choices[featChoices[index].flag] = choiceValue;
-                }
-            });
-        }
-
-        // Add each selected spell as an innate spell
-        for (const spellChoice of spellChoices) {
-            const picked = choices[spellChoice.flag];
-            if (!picked) continue;
-            // The question saves a slug: the same spell as the registry's _id, so the two sources stay one row
-            const spellId = getSpellById(picked) ? picked : getSpellBySlug(picked)?.id ?? picked;
-            // A 1st-rank spell saved where a cantrip is asked grants nothing (the plan box asks again)
-            const traits = getSpellById(spellId)?.traits;
-            if (traits && !fitsCantripChoice(spellChoice, traits)) continue;
+        const choices = isEsotericCasting(feat) ? esotericChoices(feat, charFeat, ordered, featChoices, character.level).choices : featChoices;
+        for (const [index, spellChoice] of choices.entries()) {
+            if (spellChoice.type !== 'spell' || !isChoiceOpen(spellChoice, character.level || 1)) continue;
+            const spell = choiceSpell(getFeatChoiceValue(charFeat, feat, spellChoice.flag, index));
+            if (!spell || !fitsSpellChoice(spellChoice, spell)) continue;
 
             // For cantrips (level 0 spells), grant unlimited uses (-1)
             // For higher level innate spells (level 1+), grant 1 use per day
             const spellLevel = spellChoice.filter?.level ?? 1;
             // (a cantrip is at will also when the question asks for «level 1», as the Captivator's does)
-            const isCantrip = spellLevel === 0 || !!traits?.includes('cantrip');
+            const isCantrip = spellLevel === 0 || spell.traits.includes('cantrip');
             const maxUses = isCantrip ? -1 : 1;
 
             newInnateSpells.push({
-                spellId,
+                spellId: spell.id,
+                tradition: spellChoiceTradition(spellChoice, spell),
                 uses: maxUses,
                 maxUses: maxUses,
                 source: `Feat: ${feat.name}`,
                 sourceKey: feat.rawId || feat.id,
+                ...(!isCantrip && isRepeatableFeat(feat) ? { copyKey: innateFeatSlot(charFeat) } : {}),
                 sourceType: 'feat',
             });
         }

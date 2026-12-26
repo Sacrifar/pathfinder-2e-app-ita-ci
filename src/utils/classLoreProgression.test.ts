@@ -39,7 +39,7 @@ describe.each([
         expect(lore(make(level, 'Fighter', cls), name)).toEqual([`${rank} ${ability}`]);
     });
 
-    it('con la variante spenta la seconda classe non dà la Conoscenza, e scendendo di livello il grado scende', () => {
+    it('con la variante spenta la seconda classe non dà la Sapienza, e scendendo di livello il grado scende', () => {
         expect(lore(make(15, 'Fighter', cls, false), name)).toEqual([]);
         const high = make(15, 'Fighter', cls);
         expect(lore(recalculateCharacter({ ...high, level: 2 }), name)).toEqual([`trained ${ability}`]);

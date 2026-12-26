@@ -58,6 +58,9 @@ export function applyCustomBuffDef(character: Character, def: CustomBuffDef): Ch
         id: generateId(),
         name: def.name,
         ...(def.nameIt ? { nameIt: def.nameIt } : {}),
+        ...(def.description ? { description: def.description } : {}),
+        ...(def.descriptionIt ? { descriptionIt: def.descriptionIt } : {}),
+        ...(def.duration ? { duration: def.duration, initialDuration: def.duration } : {}),
         effects: def.effects.map(e => ({ ...e })),
     };
     return { ...character, customBuffs: [...(character.customBuffs ?? []), entry] };
@@ -65,7 +68,15 @@ export function applyCustomBuffDef(character: Character, def: CustomBuffDef): Ch
 
 /** Removes an applied custom buff (its effects go away at the next recalculation) */
 export function removeAppliedCustomBuff(character: Character, instanceId: string): Character {
-    return { ...character, customBuffs: (character.customBuffs ?? []).filter(b => b.id !== instanceId) };
+    return {
+        ...character,
+        customBuffs: (character.customBuffs ?? []).filter(b => b.id !== instanceId),
+        ...(character.pausedBuffs && { pausedBuffs: character.pausedBuffs.filter(b => appliedCustomBuffIdOfBuff(character, b) !== instanceId) }),
+    };
+}
+
+export function setAppliedBuffDuration(character: Character, instanceId: string, duration: number): Character {
+    return { ...character, customBuffs: character.customBuffs?.map(b => b.id === instanceId ? { ...b, duration } : b) };
 }
 
 /** Instance id of the applied buff that owns an effect-derived sheet Buff (`customPack:buff:<instance>:<i>`), if any */

@@ -7,7 +7,7 @@ import type { BonusSelector, Character } from '../types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { getFeatById } from '../data/pf2e-loader';
 import { combineItemBonus } from './conditionModifiers';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { scopedModifierId } from './optionalRollStore';
 import type { OptionalRollModifier } from './situationalEffects';
 import { isToggleOn } from './situationalToggles';
@@ -48,7 +48,7 @@ function anthemModifier(selector: string, alwaysOn: number, conditions: string[]
         selectors: [selector],
         conditions,
         source: 'Courageous Anthem',
-        sourceIt: 'Inno Coraggioso',
+        sourceIt: 'Inno di Coraggio',
     }];
 }
 
@@ -67,7 +67,7 @@ export function getCourageousAnthemModifiers(character: Character): OptionalRoll
 
 /** Discordant Voice (Bard 18) owned at the character's level, by slug or Foundry `_id` (migrateFeatIds rewrites one into the other). */
 export function hasDiscordantVoice(character: Pick<Character, 'feats' | 'level'> & Partial<Pick<Character, 'variantRules'>>): boolean {
-    return getActiveFeats(character).some(f => f.level <= (character.level || 1) && getFeatById(f.featId)?.id === 'discordant-voice');
+    return getEffectiveFeats(character).some(f => f.level <= (character.level || 1) && getFeatById(f.featId)?.id === 'discordant-voice');
 }
 
 /**

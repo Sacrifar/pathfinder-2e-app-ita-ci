@@ -153,6 +153,8 @@ async function main() {
   try {
     for (const [chiave, base] of [['a', a], ['b', b]]) {
       await ready(page, base);
+      // Stessa interfaccia classica sulle due basi, anche se cambia il valore predefinito.
+      if (mobile) await page.evaluate(() => localStorage.setItem('pf2e-mobile-ui', 'attuale'));
       if (file) await seed(page, file, { replace: false });
       await page.goto(base + percorso);
       await page.waitForFunction(() => { const t = document.body.innerText; return t.trim().length > 40 && !/Caricamento|Loading/.test(t); }, null, { timeout: 150000 });

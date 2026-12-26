@@ -9,7 +9,7 @@
 import type { Character } from '../types/character';
 import { getFeats, getFeatById, type LoadedFeat } from '../data/pf2e-loader';
 import { getRageInstinct } from './barbarianRage';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export const FURY_INSTINCT_GRANT = 'instinct:fury';
 
@@ -26,7 +26,7 @@ export function getFuryBonusFeatOptions(): LoadedFeat[] {
 
 /** Pure: returns the same object when nothing changes. */
 export function ensureFuryBonusFeat(character: Character): Character {
-    const feats = character.feats || []; // feats-grezzo: riscrive la lista (concessione e resto), serve la lista completa; il possesso passa da getActiveFeats
+    const feats = character.feats || []; // feats-grezzo: riscrive la lista (concessione e resto), serve la lista completa; il possesso passa da getEffectiveFeats
     const slug = isFuryInstinct(character) ? character.barbarianInstinctChoice?.furyFeat : undefined;
     const valid = !!slug && getFuryBonusFeatOptions().some(f => f.id === slug);
     const isGrant = (f: { grantedBy?: string }) => f.grantedBy === FURY_INSTINCT_GRANT;
@@ -34,7 +34,7 @@ export function ensureFuryBonusFeat(character: Character): Character {
     // Una copia scelta a mano conta solo se attiva (slot d'archetipo con Archetipo Gratuito spento: la concessione serve) e
     // gia' raggiunta (copia presa a un livello sopra quello corrente: la concessione dell'istinto serve finche' non si sale)
     const level = character.level || 1;
-    const owned = valid && getActiveFeats(character).some(f => !isGrant(f) && (f.level ?? 1) <= level && (f.featId === slug || getFeatById(f.featId)?.id === slug));
+    const owned = valid && getEffectiveFeats(character).some(f => !isGrant(f) && (f.level ?? 1) <= level && (f.featId === slug || getFeatById(f.featId)?.id === slug));
     const wanted = valid && !owned;
     if (current.length === (wanted ? 1 : 0) && (!wanted || current[0].featId === slug)) return character;
     const rest = feats.filter(f => !isGrant(f));

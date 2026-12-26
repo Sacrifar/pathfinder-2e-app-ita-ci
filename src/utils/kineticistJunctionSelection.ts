@@ -2,6 +2,7 @@ import { Character, CharacterFeat } from '../types';
 import { getFeats, getFeatById } from '../data/pf2e-loader';
 import { getAllKineticistJunctionGrantedFeats } from '../data/classFeatures';
 import { recalculateCharacter } from './characterRecalculator';
+import { isInactiveSecondClassGrant } from './featSlotUsage';
 
 export interface KineticistJunctionSelection {
     choice: 'expand_the_portal' | 'fork_the_path';
@@ -114,7 +115,7 @@ export function applyKineticistJunctionSelection(
                 console.log('[Kineticist Junction] Adding granted feat:', grantedFeat.name);
 
                 // Check if this feat is already in the list
-                const hasGrantedFeat = updatedFeats.some(f => f.featId === grantedFeat.id);
+                const hasGrantedFeat = updatedFeats.some(f => f.featId === grantedFeat.id && !isInactiveSecondClassGrant(character, f));
                 if (!hasGrantedFeat) {
                     // Add the granted feat as a bonus feat at this level
                     // Use 'kineticist-junction' as the source to track it comes from a junction

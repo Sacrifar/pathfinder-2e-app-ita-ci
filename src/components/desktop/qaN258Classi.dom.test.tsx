@@ -77,7 +77,7 @@ describe('QA n258 a schermo', () => {
 
     it('Spadaccino di classe (revisione #600): la fonte «manual» non si mostra, le azioni vere sì', async () => {
         const base = { ...createEmptyCharacter(), classId: getClassIdByName('Swashbuckler')!, level: 1 };
-        for (const [source, shown] of [['manual', null], ['tumble-through', 'Fonte: Rotolare Attraverso']] as const) {
+        for (const [source, shown] of [['manual', null], ['tumble-through', 'Fonte: Destreggiarsi']] as const) {
             const character = { ...base, ...gainPanache(base, source) };
             await render(<SwashbucklerModal isOpen onClose={() => {}} character={character} onCharacterUpdate={() => {}} />);
             const tab = [...document.querySelectorAll('button')].find(b => b.textContent?.trim().startsWith('Panache'))!;

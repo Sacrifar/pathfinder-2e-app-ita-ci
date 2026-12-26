@@ -8,6 +8,7 @@
  */
 import type { Character, EquippedItem } from '../types/character';
 import { isGrantedInventoryItem, isInactiveGrantedItem } from '../utils/grantedItems';
+import { shownEquipment } from '../utils/grantedItemsActive';
 import { grantedSourceName } from '../utils/grantedItemsLabels';
 import { getWeaponProficiencyRank } from '../utils/pf2e-math';
 import { getLanguageChoices } from '../utils/recalcMovementSenses';
@@ -74,7 +75,7 @@ function shownSpellcasting(casting: Character['spellcasting']): unknown {
  * «Concesso da …» (GrantedItemBadge), non la chiave
  */
 export const SHOWN_OF: Partial<Record<(typeof VISIBLE_FIELDS)[number], (character: Character) => unknown>> = {
-    equipment: c => c.equipment?.map(shownItem),
+    equipment: c => c.equipment && shownEquipment(c.equipment).map(shownItem),
     spellcasting: c => shownSpellcasting(c.spellcasting),
     armorClass: c => [c.armorClass?.proficiency, c.armorClass?.itemBonus, c.armorClass?.dexCap],
     pets: c => c.pets?.map(p => [p.id, p.name, p.type, p.data, p.notes]),

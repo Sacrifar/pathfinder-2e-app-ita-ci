@@ -54,18 +54,21 @@ const hero = (level: number, feats: CharacterFeat[], opts: { freeArchetype?: boo
     ...opts.extra,
 }) as Character;
 
-/** Un rilevatore booleano: (a) slot archetype con Archetipo Gratuito spento/acceso, (b) sopra il livello / a livello pari. */
-function checkDetector(name: string, detector: (c: Character) => boolean, featId: string, featLevel: number, opts: { classId?: string; extra?: Partial<Character> } = {}) {
+/**
+ * Un rilevatore booleano: (a) slot archetype con Archetipo Gratuito spento/acceso, (b) sopra il livello / a livello pari.
+ * `dedication`: la Dedizione che un talento d'archetipo richiede, in una casella di classe (sempre attiva: decide solo il posto del talento).
+ */
+function checkDetector(name: string, detector: (c: Character) => boolean, featId: string, featLevel: number, opts: { classId?: string; extra?: Partial<Character> } = {}, dedication: CharacterFeat[] = []) {
     describe(name, () => {
         it('(a) in slot archetype: falso con Archetipo Gratuito spento, vero con freeArchetype:true', () => {
-            const feats = [feat(featId, featLevel, 'archetype')];
+            const feats = [...dedication, feat(featId, featLevel, 'archetype')];
             expect(detector(hero(featLevel, feats, { ...opts, freeArchetype: false }))).toBe(false);
             expect(detector(hero(featLevel, feats, { ...opts, freeArchetype: true }))).toBe(true);
         });
         it('(b) voce sopra il livello del PG: nessun effetto (la voce resta); a livello pari: effetto', () => {
-            const c = hero(featLevel - 1, [feat(featId, featLevel)], opts);
+            const c = hero(featLevel - 1, [...dedication, feat(featId, featLevel)], opts);
             expect(detector(c)).toBe(false);
-            expect(c.feats).toHaveLength(1);
+            expect(c.feats.filter(f => f.featId === featId)).toHaveLength(1);
             expect(detector({ ...c, level: featLevel })).toBe(true);
         });
     });
@@ -75,7 +78,7 @@ describe('Bardo: talenti di abilita\' e di musa (getEffectiveFeats)', () => {
     checkDetector('hasAssuredKnowledge', hasAssuredKnowledge, 'assured-knowledge', 2);
     checkDetector('hasBardicLoreFeat', hasBardicLoreFeat, 'bardic-lore', 2);
     checkDetector('hasEclecticSkill', hasEclecticSkill, 'eclectic-skill', 2);
-    checkDetector('hasCaptivatingIntensity', hasCaptivatingIntensity, 'captivating-intensity', 4);
+    checkDetector('hasCaptivatingIntensity', hasCaptivatingIntensity, 'captivating-intensity', 4, {}, [feat('captivator-dedication', 2)]);
     checkDetector('hasEnigmasKnowledge', hasEnigmasKnowledge, 'enigma\'s-knowledge', 2);
     checkDetector('hasEnigmasKnowledgePrerequisite (Assured Knowledge)', hasEnigmasKnowledgePrerequisite, 'assured-knowledge', 2);
     checkDetector('hasEsotericPolymath', hasEsotericPolymath, 'esoteric-polymath', 2);
@@ -86,7 +89,7 @@ describe('Bardo: talenti di abilita\' e di musa (getEffectiveFeats)', () => {
     checkDetector('hasVersatilePerformance', hasVersatilePerformance, 'versatile-performance', 4);
     checkDetector('hasVersatileSignature', hasVersatileSignature, 'versatile-signature', 8);
     checkDetector('hasMultifariousMuse', hasMultifariousMuse, 'multifarious-muse', 4);
-    checkDetector('hasEnchantingShot (Eldritch Archer)', hasEnchantingShot, 'enchanting-shot', 4);
+    checkDetector('hasEnchantingShot (Eldritch Archer)', hasEnchantingShot, 'enchanting-shot', 8, {}, [feat('eldritch-archer-dedication', 6)]);
 });
 
 describe('Bardic Lore: la competenza nasce dal ricalcolo solo con il talento effettivo', () => {
@@ -175,7 +178,8 @@ describe('Ladro', () => {
     });
 
     it('Sneak Attacker (archetipo): vero solo con il talento effettivo', () => {
-        const nonRogue = (level: number, feats: CharacterFeat[], freeArchetype: boolean) => hero(level, feats, { classId: getClassIdByName('Fighter')!, freeArchetype });
+        // la Dedizione sta in una casella di classe: decide solo il posto (o il livello) di Sneak Attacker
+        const nonRogue = (level: number, feats: CharacterFeat[], freeArchetype: boolean) => hero(level, [feat('rogue-dedication', 2), ...feats], { classId: getClassIdByName('Fighter')!, freeArchetype });
         expect(hasArchetypeSneakAttack(nonRogue(6, [feat('sneak-attacker', 6, 'archetype')], false))).toBe(false);
         expect(hasArchetypeSneakAttack(nonRogue(6, [feat('sneak-attacker', 6, 'archetype')], true))).toBe(true);
         expect(hasArchetypeSneakAttack(nonRogue(6, [feat('sneak-attacker', 8, 'class')], false))).toBe(false);

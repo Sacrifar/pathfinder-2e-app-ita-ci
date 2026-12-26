@@ -226,7 +226,7 @@ describe.each(['rogue', 'bard'])('atteso %s contro i dati Foundry', (key) => {
             expect(`Pathfinder ${sub.source}`, sub.slug).toBe(doc.system.publication.title);
             expect(sub.remaster, sub.slug).toBe(doc.system.publication.remaster);
             expect(sorted(sub.keyAbilityOptions ?? []), sub.slug).toEqual(sorted(doc.system.subfeatures?.keyOptions ?? []));
-            // Nei due versi: abilità delle regole, più quelle di classe se le sostituisce e il talento Conoscenza concesso.
+            // Nei due versi: abilità delle regole, più quelle di classe se le sostituisce e il talento Sapienza concesso.
             const expected = new Set<string>(sub.trainedSkills?.replaceBase ? sys.trainedSkills.value : []);
             for (const rule of doc.system.rules ?? []) {
                 const skill = /^system\.skills\.([a-z-]+)\.rank$/.exec(rule.path ?? '')?.[1];

@@ -104,6 +104,12 @@ describe('Potenziamento Offensivo: schede salvate col nome', () => {
         expect(boosted(inventor([runed('a')], 'Longsword'), 'a')).toBe(true);
     });
 
+    it('il nome italiano che il catalogo aveva allora (Fioretto, oggi Stocco)', () => {
+        const rapier = getWeapons().find(w => w.name === 'Rapier')!;
+        expect(rapier.nameIt).not.toBe('Fioretto');
+        expect(migrated([entry('b'), entry('a', 'Rapier', { id: rapier.id })], 'Fioretto')).toBe('a');
+    });
+
     it('più voci possibili: prima quella impugnata, poi il nome salvato esatto, poi l’ordine nello zaino', () => {
         // la scheda di prima potenziava il Colpo, quindi l'arma in mano: una copia riposta col nome esatto non glielo toglie
         expect(migrated([entry('a', 'Longsword', { wielded: undefined }), runed('b')], 'Longsword')).toBe('b');

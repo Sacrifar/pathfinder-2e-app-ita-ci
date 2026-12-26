@@ -57,7 +57,7 @@ describe('getSessionMinions', () => {
         expect(rows.at(-1)!.count).toBe(1);
     });
 
-    it('l’eidolon non è un tirapiedi', () => {
+    it('l’eidolon non è un servitore', () => {
         const eidolon = { id: 'e', name: 'Ombra', type: 'eidolon', data: { type: 'angel' } } as unknown as Pet;
         expect(getSessionMinions(character([eidolon]))).toEqual([]);
     });

@@ -6,9 +6,11 @@
 import type { Character } from '../types/character';
 import { getSpellById } from '../data/pf2e-loader';
 import { getDyingMax, restoreHitPoints } from './conditionModifiers';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats, isInactiveSecondClassGrant } from './featSlotUsage';
 import { classFeatSlotOf } from './classFeatureOf';
+import { withFocusPoints } from './focusRecovery';
 import { grantTimedTempHp, ONE_MINUTE_ROUNDS } from './tempHpFromEffect';
+import { getAutoHeightenRank } from './spellRanks';
 import {
     FATAL_METHODS,
     GRIM_FASCINATIONS,
@@ -70,7 +72,7 @@ export function mergeNecromancerSelection(
 export function hasNecromancerFeat(character: Pick<Character, 'feats' | 'level'> & Partial<Pick<Character, 'variantRules'>>, rawId: string): boolean {
     const level = character.level || 1;
     const slug = NECROMANCER_FEAT_SLUGS[rawId];
-    return getActiveFeats(character).some(f => (f.featId === rawId || (!!slug && f.featId === slug)) && (f.level ?? 1) <= level);
+    return getEffectiveFeats(character).some(f => (f.featId === rawId || (!!slug && f.featId === slug)) && (f.level ?? 1) <= level);
 }
 
 /**
@@ -105,7 +107,7 @@ export function getWidespreadFeatSlots(character: Character): Array<{ index: num
     const out: Array<{ index: number; level: number; fascination?: GrimFascination }> = [];
     // feats-grezzo: l'indice e' quello della lista completa (setWidespreadFascination riscrive per indice)
     (character.feats || []).forEach((f, index) => {
-        if (!isWidespreadFeat(f.featId)) return;
+        if (!isWidespreadFeat(f.featId) || isInactiveSecondClassGrant(character, f)) return;
         const raw = [...(f.choices || []), ...Object.values(f.choiceMap || {})].map(c => String(c).toLowerCase().trim());
         const hit = GRIM_FASCINATIONS.find(g => raw.some(c => g.key === c || g.id.toLowerCase() === c || g.name.toLowerCase() === c));
         out.push({ index, level: f.level ?? 1, fascination: hit?.key });
@@ -121,7 +123,7 @@ export function setWidespreadFascination(character: Character, featIndex: number
     // feats-grezzo: featIndex e' un indice della lista completa e la voce modificata va riscritta nella stessa lista
     const feats = character.feats || [];
     const feat = feats[featIndex];
-    if (!feat || !isWidespreadFeat(feat.featId)) return character;
+    if (!feat || !isWidespreadFeat(feat.featId) || isInactiveSecondClassGrant(character, feat)) return character;
     const taken = getWidespreadFeatSlots(character).filter(s => s.index !== featIndex).map(s => s.fascination);
     if (key === getGrimFascination(character) || taken.includes(key)) return character;
     const nextFeats = feats.map((f, i) => i === featIndex ? { ...f, choices: [key], choiceMap: { fascination: key } } : f);
@@ -179,7 +181,7 @@ export function getRefocusPoints(character: Character, destroyThrall: boolean): 
 
 /** Grave spells / cantrips auto-heighten to half level rounded up. */
 export function getGraveSpellRank(level: number): number {
-    return Math.max(1, Math.min(10, Math.ceil(level / 2)));
+    return Math.min(10, getAutoHeightenRank(level));
 }
 
 /** Necrotic Bomb: 1d12 void, +1d12 per rank above 1st. */
@@ -342,13 +344,9 @@ export function clearThralls(character: Character): Character {
 const currentFocus = (character: Character): number => character.spellcasting?.focusPool?.current ?? 0;
 
 const withFocus = (character: Character, current: number): Character => {
-    const pool = character.spellcasting?.focusPool;
     if (!character.spellcasting) return character;
-    const max = Math.max(pool?.max ?? 0, getNecromancerFocusPoolMax(character));
-    return {
-        ...character,
-        spellcasting: { ...character.spellcasting, focusPool: { current: Math.max(0, Math.min(max, current)), max } },
-    };
+    const max = Math.max(character.spellcasting.focusPool?.max ?? 0, getNecromancerFocusPoolMax(character));
+    return { ...character, spellcasting: withFocusPoints(character.spellcasting, current, max) };
 };
 
 /** Any Refocus lowers the cursebound value by 1: Dual Class with an Oracle, also on the Necromancer's own view (classFeatSlotOf). */

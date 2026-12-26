@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { shouldFocusLookupOnSlash } from '../../utils/gmFollowTurn';
@@ -150,7 +151,7 @@ export function GMQuickLookup({ actions }: { actions?: ReactNode }) {
             {showPopover && (
             <div className="gm-quick-lookup-popover">
             {view.status === 'none' && (
-                <p className="gm-quick-lookup-none" role="status">{t('gm.lookup.none').replace('{query}', deferredQuery.trim())}</p>
+                <p className="gm-quick-lookup-none" role="status">{formatMessage(t('gm.lookup.none'), { query: deferredQuery.trim() })}</p>
             )}
             {view.status === 'results' && shown && (
                 <>

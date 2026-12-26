@@ -22,6 +22,7 @@ import { ChampionModal } from './ChampionModal';
 import { ClericModal } from './ClericModal';
 import { EsotericPolymathModal } from './EsotericPolymathModal';
 import { GuardianModal } from './GuardianModal';
+import { addTaunt } from '../../utils/guardianTaunt';
 import { ThaumaturgeArchetypeModal } from './ThaumaturgeArchetypeModal';
 import { InventorModal } from './InventorModal';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
@@ -115,19 +116,19 @@ describe('Magus', () => {
         const c = nuovo({ classId: classe('Magus'), level: 7, classSpecializationId: 'study_laughing_shadow' });
         await render(<MagusModal isOpen onClose={nulla} character={c} onCharacterUpdate={nulla} />);
         expect(schermo()).toContain('Assalto Dimensionale');
-        expect(schermo()).toContain('Offuscamento, Arma Spettrale, Trasferire');
+        expect(schermo()).toContain('Sfocatura, Arma Spettrale, Traslocazione');
         expect(schermo()).toContain('Incantesimo del Confluire');
         expect(schermo()).not.toContain('Dimensional Assault');
     });
 });
 
 describe('Chierico', () => {
-    it('la fonte si chiama Fonte Divina', async () => {
+    it('la sorgente si chiama Sorgente Divina', async () => {
         const c = nuovo({ classId: classe('Cleric'), level: 5 });
         await render(<ClericModal isOpen onClose={nulla} character={c} onCharacterUpdate={nulla} />);
         expect(schermo()).not.toMatch(/\bFont\b/);
-        await apri('Fonte');
-        expect(schermo()).toContain('La Fonte Divina determina quale incantesimo');
+        await apri('Sorgente');
+        expect(schermo()).toContain('La Sorgente Divina determina quale incantesimo');
         expect(schermo()).not.toMatch(/\bFont\b|\(Heal\)/);
     });
 
@@ -138,12 +139,12 @@ describe('Chierico', () => {
         expect(schermo()).not.toContain('Dawnflower');
     });
 
-    it('i promemoria dei talenti usano «Plasmaggio» e «di stato»', () => {
+    it('i promemoria dei talenti usano «Magimorfico» e «di status»', () => {
         const talenti = ['cast-down', 'martyr', 'heroic-recovery', 'defensive-recovery'].map(slug => ({ featId: slug, level: 1, source: 'class' }));
         const testi = getClericFeatReminders(nuovo({ classId: classe('Cleric'), level: 20, feats: talenti as Character['feats'] })).map(r => r.textIt);
         expect(testi).toHaveLength(4);
         expect(testi.join(' ')).not.toMatch(/Spellshape|\(status\)/);
-        expect(testi.every(x => x.startsWith('Plasmaggio'))).toBe(true);
+        expect(testi.every(x => x.startsWith('Magimorfico'))).toBe(true);
     });
 });
 
@@ -188,11 +189,11 @@ describe('Altri modali', () => {
         await act(async () => { (document.body.querySelectorAll(selettore)[indice] as HTMLButtonElement).click(); });
     };
 
-    it('Chierico con la fonte di danno: «Dannosa»', async () => {
+    it('Chierico con la sorgente di danno: «Dannosa»', async () => {
         const c = nuovo({ classId: classe('Cleric'), level: 5, feats: [{ featId: 'harming-hands', level: 1, source: 'class' }] as Character['feats'] });
         await render(<ClericModal isOpen onClose={nulla} character={c} onCharacterUpdate={nulla} />);
-        await apri('Fonte');
-        expect(schermo()).toContain('la Fonte Dannosa');
+        await apri('Sorgente');
+        expect(schermo()).toContain('la Sorgente Dannosa');
         expect(schermo()).not.toMatch(/Dannoso\b/);
     });
 
@@ -205,6 +206,58 @@ describe('Altri modali', () => {
         const tratti = Array.from(document.body.querySelectorAll('.weapon-card .trait-badge')).map(e => e.textContent!);
         expect(tratti).toContain('Gittata 30 m / 90 m');
         expect(tratti.filter(x => /^Range /.test(x))).toEqual([]);
+    });
+
+    it('Guardiano: avvisa quale bersaglio uscirà, solo con Group Taunt piena e senza rinnovo', async () => {
+        const update = vi.fn();
+        const guardian = nuovo({ classId: classe('Guardian'), level: 8, feats: [{ featId: 'i991vEx2T7y5L6Ke', level: 8, source: 'class' }] });
+        const full = addTaunt(addTaunt(addTaunt(guardian, 'a'), 'b', 'Orco'), 'c');
+        full.guardianTaunt!.activeTaunts![1].startedAt = '2020-01-01T00:00:00Z';
+        const show = (character: Character) => render(<GuardianModal isOpen onClose={nulla} character={character} onCharacterUpdate={update} />);
+        await show(full);
+        await apri('Provocazione');
+        const warning = () => document.querySelector('.add-taunt-section [role="status"]')?.textContent;
+        const type = async (id: string) => act(async () => {
+            const field = document.querySelectorAll('.add-taunt-section input')[1];
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, id);
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        expect.soft(warning()).toContain('Orco');
+        await type(' b ');
+        expect(warning()).toBeUndefined();
+        await type('d');
+        expect.soft(warning()).toContain('rimuovilo prima');
+        await apri('Provoca Bersaglio');
+        expect(update.mock.calls[0][0].guardianTaunt.activeTaunts.map((e: { targetId: string }) => e.targetId)).toEqual(['a', 'c', 'd']);
+        stato.language = 'en';
+        await show({ ...full });
+        expect.soft(warning()).toContain('Orco');
+        expect.soft(warning()).toContain('remove it first');
+        await show({ ...full, level: 7 });
+        expect(warning()).toBeUndefined();
+        await show(addTaunt(guardian, 'a'));
+        expect(warning()).toBeUndefined();
+    });
+
+    it('Guardiano: Provoca Bersaglio resta disponibile al limite e il contatore segue il livello', async () => {
+        const guardian = nuovo({ classId: classe('Guardian'), level: 8, feats: [{ featId: 'group-taunt', level: 8, source: 'class' }] });
+        const full = ['a', 'b', 'c'].reduce((c, id) => addTaunt(c, id), guardian);
+        const update = vi.fn();
+        const show = (character: Character) => render(<GuardianModal isOpen onClose={nulla} character={character} onCharacterUpdate={update} />);
+        await show(full);
+        expect(schermo()).toContain('3/3');
+        await show({ ...full, level: 7 });
+        expect.soft(schermo()).toContain('3/1');
+        await apri('Provocazione');
+        const input = document.body.querySelector('input[placeholder="ID bersaglio..."]')!;
+        await act(async () => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'b');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await apri('Provoca Bersaglio');
+        expect(update).toHaveBeenCalledWith(expect.objectContaining({
+            guardianTaunt: expect.objectContaining({ activeTaunts: [expect.objectContaining({ targetId: 'b' })] }),
+        }));
     });
 
     it('Guardiano: i titoli dei talenti sono in italiano', async () => {

@@ -26,23 +26,23 @@ const COUNT_IT: Readonly<Record<string, string>> = { one: 'un', two: 'due', thre
 const SAVE_KIND_IT: Readonly<Record<string, string>> = {
     Fear: 'la paura', 'Death Effects': 'gli effetti di morte', Mental: 'gli effetti mentali', 'Mental Effects': 'gli effetti mentali',
     Emotion: 'gli effetti di emozione', 'Emotion Effects': 'gli effetti di emozione', Poison: 'il veleno', Disease: 'le malattie', Cold: 'il freddo', Sonic: 'gli effetti sonori',
-    Auditory: 'gli effetti uditivi', Unholy: 'gli effetti empi', Chaotic: 'gli effetti caotici', Good: 'gli effetti del bene',
-    'Magical Effects': 'gli effetti magici', 'Arcane Magic': 'la magia arcana', 'Primal Magic': 'la magia primordiale',
+    Auditory: 'gli effetti uditivi', Unholy: 'gli effetti sacrileghi', Chaotic: 'gli effetti caotici', Good: 'gli effetti del bene',
+    'Magical Effects': 'gli effetti magici', 'Arcane Magic': 'la magia arcana', 'Primal Magic': 'la magia primeva',
     'Dream and Sleep': 'i sogni e il sonno', Illusions: 'le illusioni', Disarm: 'il Disarmare', Water: "gli effetti dell'acqua",
-    Earth: 'gli effetti della terra', 'Shove and Trip': 'Spingere e Sgambettare', 'Auditory and Visual': 'gli effetti uditivi e visivi',
+    Earth: 'gli effetti della terra', 'Shove and Trip': 'Spingere e Sbilanciare', 'Auditory and Visual': 'gli effetti uditivi e visivi',
     'Mental or Divine': 'gli effetti mentali o divini', 'Darkness or Shadow': "l'oscurità o l'ombra", 'Air and Electricity': "l'aria e l'elettricità",
 };
-const BONUS_IT: Readonly<Record<string, string>> = { Status: 'di stato', Circumstance: 'di circostanza', Item: 'di oggetto' };
+const BONUS_IT: Readonly<Record<string, string>> = { Status: 'di status', Circumstance: 'di circostanza', Item: 'di oggetto' };
 const SKILL_IT: Readonly<Record<string, string>> = {
-    Initiative: "all'Iniziativa", Perception: 'a Percezione', 'Sense Motive': 'a Intuire le Intenzioni', Acrobatics: 'ad Acrobazia', Arcana: 'ad Arcano',
-    Athletics: 'ad Atletica', Crafting: 'ad Artigianato', Deception: 'a Inganno', Diplomacy: 'a Diplomazia', Intimidation: 'a Intimidire',
-    Medicine: 'a Medicina', Nature: 'a Natura', Occultism: 'a Occultismo', Performance: 'a Intrattenere', Religion: 'a Religione',
+    Initiative: "all'Iniziativa", Perception: 'a Percezione', 'Sense Motive': 'a Intuire', Acrobatics: 'ad Acrobazia', Arcana: 'ad Arcano',
+    Athletics: 'ad Atletica', Crafting: 'ad Artigianato', Deception: 'a Inganno', Diplomacy: 'a Diplomazia', Intimidation: 'a Intimidazione',
+    Medicine: 'a Medicina', Nature: 'a Natura', Occultism: 'a Occultismo', Performance: 'a Esibizione', Religion: 'a Religione',
     Society: 'a Società', Stealth: 'a Furtività', Survival: 'a Sopravvivenza', Thievery: 'a Furto',
 };
 const SKILL_NAME_IT: Readonly<Record<string, string>> = {
     Perception: 'Percezione', Acrobatics: 'Acrobazia', Arcana: 'Arcano', Athletics: 'Atletica', Crafting: 'Artigianato', Deception: 'Inganno',
-    Diplomacy: 'Diplomazia', Intimidation: 'Intimidire', Medicine: 'Medicina', Nature: 'Natura', Occultism: 'Occultismo',
-    Performance: 'Intrattenere', Religion: 'Religione', Society: 'Società', Stealth: 'Furtività', Survival: 'Sopravvivenza', Thievery: 'Furto',
+    Diplomacy: 'Diplomazia', Intimidation: 'Intimidazione', Medicine: 'Medicina', Nature: 'Natura', Occultism: 'Occultismo',
+    Performance: 'Esibizione', Religion: 'Religione', Society: 'Società', Stealth: 'Furtività', Survival: 'Sopravvivenza', Thievery: 'Furto',
 };
 
 /** «Aura, Magical» -> «Aura, Magica»; `undefined` se un tratto non e' noto. */
@@ -146,12 +146,12 @@ export function bestiaryFamilyTextIt(action: { name: string; text: string }, nam
     // Balzo
     m = /^The .+? Strides and makes a Strike at the end of that movement\. If (?:the .+?|they|it) began this action Hidden, (?:it|they) remains? hidden until after (this ability's Strike|the attack)\.$/.exec(text);
     if (m) {
-        return `La creatura si Muove ed effettua un Colpo al termine di quel movimento. Se la creatura ha iniziato questa azione Nascosta, rimane Nascosta fino a dopo ${m[1] === 'the attack' ? "l'attacco" : 'il Colpo di questa capacità'}.`;
+        return `La creatura Avanza ed effettua un Colpo al termine di quel movimento. Se la creatura ha iniziato questa azione Nascosta, rimane Nascosta fino a dopo ${m[1] === 'the attack' ? "l'attacco" : 'il Colpo di questa capacità'}.`;
     }
     // Consumare la Carne
     m = /^\(Manipulate\) Requirements? The .+? is adjacent to the corpse of a creature that died within the last hour(\.?) Effect The .+? devours a chunk of the corpse and regains (\d+d\d+) healing Hit Points\.( It can regain Hit Points from any given corpse only once\.)?$/.exec(text);
     if (m) {
-        return `(Manipolare) Requisiti La creatura è adiacente al cadavere di una creatura morta nell'ultima ora${m[1]} Effetto La creatura divora un pezzo del cadavere e recupera ${m[2]} Punti Ferita.${m[3] ? ' Può recuperare Punti Ferita da uno stesso cadavere una sola volta.' : ''}`;
+        return `(Maneggiare) Requisiti La creatura è adiacente al cadavere di una creatura morta nell'ultima ora${m[1]} Effetto La creatura divora un pezzo del cadavere e recupera ${m[2]} Punti Ferita.${m[3] ? ' Può recuperare Punti Ferita da uno stesso cadavere una sola volta.' : ''}`;
     }
     // Febbre dei ghoul/ghast (afflizione a sei stadi)
     m = /^\(Disease\) Saving Throw fortitude save DC (\d+) Stage 1 carrier with no ill effect \(1 day\) Stage 2 (\d+d\d+) void damage and regains half as many Hit Points from all healing \(1 day\) Stage 3 as stage 2 \(1 day\) Stage 4 \2 void damage and gains no benefit from healing \(1 day\) Stage 5 as stage 4 \(1 day\) Stage 6 dead, and rises as an? (Ghoul|Ghast) the next midnight\.?$/.exec(text);
@@ -270,7 +270,7 @@ function bestiaryFamilyD6TextIt(text: string, translatedName: (name: string) => 
     // Attacco Furtivo con possessivo: «An imentesh's Strikes deal an additional 1d6 precision damage to Off-Guard targets.»
     m = /^(?:The |An? )?[^.]+?(?:'|ʼ)s Strikes deal (?:an? )?(?:(?:extra|additional) )?(\d+(?:d\d+)?) (?:(?:extra|additional) )?precision damage to Off-Guard (targets|creatures)\.?$/i.exec(text);
     if (m) return `I Colpi della creatura infliggono ${m[1]} danni extra di precisione ${m[2].toLowerCase() === 'targets' ? 'ai bersagli Impreparati' : 'alle creature Impreparate'}.`;
-    // Lancio Stabile
+    // Incantesimi Stabili
     m = /^If a reaction would disrupt (?:the )?[^,]+?(?:'|ʼ)s spellcasting action, (?:the [^ ,]+(?: [^ ,]+)?|she|he|it|they) attempts? a Flat DC (\d+)\. On a success, the action isn(?:'|ʼ)t disrupted\.$/.exec(text);
     if (m) return `Se una reazione dovesse interrompere l'azione di lancio di incantesimi della creatura, la creatura effettua una prova semplice CD ${m[1]}. Con un successo, l'azione non viene interrotta.`;
     // Schivata Agile: «Trigger The burglar is targeted with a melee or ranged attack by an attacker it can see. Effect The burglar gains a +2 circumstance bonus to AC against the triggering attack.»

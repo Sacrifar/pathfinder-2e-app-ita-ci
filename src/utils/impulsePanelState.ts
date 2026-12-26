@@ -17,7 +17,7 @@ import {
 } from './impulseRollModifiers';
 import type { Character, CharacterFeat } from '../types';
 import type { LoadedAction, LoadedFeat } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export interface ElementalBlastEntry {
     action: LoadedAction;
@@ -50,8 +50,8 @@ export function collectImpulseFeats(
     // First, get all impulse feats from character.feats (manually selected)
     const selectedFeatIds = new Set<string>();
 
-    for (const feat of getActiveFeats(character)) {
-        // Archetype feats that are inactive (Free Archetype off) give no impulse: getActiveFeats leaves them out
+    for (const feat of getEffectiveFeats(character)) {
+        // Archetype feats that are inactive (Free Archetype off) give no impulse: getEffectiveFeats leaves them out
         // Filter out feats that are above the character's current level
         // This ensures that when leveling down, higher-level impulses are hidden
         if (feat.level > currentLevel) continue;

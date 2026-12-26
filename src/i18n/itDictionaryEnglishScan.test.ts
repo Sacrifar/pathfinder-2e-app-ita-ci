@@ -39,6 +39,7 @@ const IDENTICHE_VOLUTE: Record<string, string> = groups({
         'abilityBoostModal.background', 'builder.background', 'champion.round', 'effects.duration.round', 'feats.frequencyPer.round', 'gm.sessionRound', 'gmCheat.monster.aura.name',
         'pets.eidolon', 'rogue.racket', 'situational.situation.self:effect:panache', 'summoner.eidolon', 'swashbuckler.panache', 'tooltip.buff',
     ],
+    'tipo di bonus «status», in inglese anche nei manuali italiani (lotto 3b dei nomi ufficiali)': ['buff.type.status', 'customPackUi.bt.status', 'monk.acType.status'],
     'etichetta «Legacy» (regole pre-remaster), lasciata in inglese: approvato dall\'utente 2026-11-26': ['battleForm.legacy', 'feats.legacy'],
     'nome proprio (prodotto, luoghi e creature di Golarion)': [
         'biography.birthplacePlaceholder', 'home.title', 'situational.devilForm.coarti', 'situational.devilForm.levaloch', 'situational.devilForm.sarglagon', 'situational.devilForm.vordine',
@@ -48,7 +49,7 @@ const IDENTICHE_VOLUTE: Record<string, string> = groups({
 
 /** Chiave → motivo: il valore italiano contiene una parola inglese di proposito (citazione, nome proprio…). */
 const INGLESE_VOLUTO: Record<string, string> = groups({
-    'sottotipo inglese tra parentesi dopo «Conoscenza» (come le abilità Lore nell\'interfaccia: «Conoscenza (Architecture)»)': ['customPackUi.lore', 'situational.selector.lore-skill-check'],
+    'sottotipo inglese tra parentesi dopo «Sapienza» (come le abilità Lore nell\'interfaccia: «Sapienza (Architecture)»)': ['customPackUi.lore', 'situational.selector.lore-skill-check'],
 });
 
 export function findIdenticalShort(it: Record<string, string>, en: Record<string, string>): string[] {

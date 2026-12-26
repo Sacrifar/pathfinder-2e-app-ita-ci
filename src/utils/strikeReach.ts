@@ -16,7 +16,7 @@ import type { Character, CreatureSize } from '../types/character';
 import { getActiveRules, buildSheetFacts, evaluateSheetPredicate, factsForRule, resolveSelectionRef } from './activeRules';
 import { getCharacterSize } from './recalcMovementSenses';
 import { isRangedWeapon } from './weaponIsRanged';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { compliantGoldExtraReach } from './exemplarSpark';
 import { getFeatById } from '../data/pf2e-loader';
 import { getContentNameIt } from '../data/translations';
@@ -93,7 +93,7 @@ export function jotunStanceName(language: string): string {
 
 /** The character has Jotun's Battle Stance (feat of the Jotunborn, level 5), active (not an inactive archetype slot) and reached */
 export function hasJotunBattleStance(character: Character): boolean {
-    return getActiveFeats(character).some(f => (f.level ?? 0) <= (character.level || 1) && getFeatById(f.featId)?.id === "jotun's-battle-stance");
+    return getEffectiveFeats(character).some(f => (f.level ?? 0) <= (character.level || 1) && getFeatById(f.featId)?.id === "jotun's-battle-stance");
 }
 
 /** The player entered the stance: the feat is there and its toggle (on the weapon card) is on. The toggle of a character without the feat does nothing */

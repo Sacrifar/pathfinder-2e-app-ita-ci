@@ -1,5 +1,5 @@
 /**
- * Lotto G0 · B7: Improvvisazione Senza Addestramento dà un bonus di COMPETENZA alle abilità non addestrate: non è di circostanza, e si somma agli altri bonus.
+ * Lotto G0 · B7: Improvvisare Senza Addestramento dà un bonus di COMPETENZA alle abilità non addestrate: non è di circostanza, e si somma agli altri bonus.
  * Scenario: 7° livello, Artigianato non addestrato, un bonus di circostanza +1 messo a mano (aiuto di un alleato).
  */
 import { describe, it, expect } from 'vitest';
@@ -20,7 +20,7 @@ const build = (feats: Character['feats'], buffs: Buff[]): Character => recalcula
 } as Character);
 const craft = (c: Character) => calculateSkills(c, calculateConditionPenalties([]), getArmorPenalties(0, null)).find(s => s.id === 'crafting')!.modifier;
 
-describe('lotto G0 · B7: Improvvisazione Senza Addestramento e bonus di circostanza', () => {
+describe('lotto G0 · B7: Improvvisare Senza Addestramento e bonus di circostanza', () => {
     it('Artigianato non addestrato al 7°: base + 7 dal talento + 1 di circostanza', () => {
         const plain = craft(build([], []));
         expect(craft(build([improvisation], []))).toBe(plain + 7);

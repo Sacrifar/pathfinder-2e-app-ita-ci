@@ -92,23 +92,23 @@ describe('Campione: la runa dello Scudo Benedetto si chiama col grado', () => {
     it.each([
         [6, 'Minore', 'Minor'],
         [7, 'Inferiore', 'Lesser'],
-        [10, 'Moderato', 'Moderate'],
+        [10, 'Moderata', 'Moderate'],
         [13, 'Superiore', 'Greater'],
         [16, 'Maggiore', 'Major'],
-        [19, 'Supremo', 'Supreme'],
+        [19, 'Suprema', 'Supreme'],
     ])('livello %i: %s', async (level, gradeIt, grade) => {
-        expect(await grantedLine(champion(level), 'it')).toBe(`Runa di Rinforzo concessa: ${gradeIt}`);
+        expect(await grantedLine(champion(level), 'it')).toBe(`Runa Rinforzante concessa: ${gradeIt}`);
         expect(await grantedLine(champion(level), 'en')).toBe(`Reinforcing rune granted: ${grade}`);
     });
 
     it('il livello che scende e risale riporta il grado giusto', async () => {
-        expect(await grantedLine(champion(10), 'it')).toContain('Moderato');
+        expect(await grantedLine(champion(10), 'it')).toContain('Moderata');
         expect(await grantedLine(champion(9), 'it')).toContain('Inferiore');
-        expect(await grantedLine(champion(10), 'it')).toContain('Moderato');
+        expect(await grantedLine(champion(10), 'it')).toContain('Moderata');
     });
 
     it('la nota della Durezza +1 resta dopo il grado quando lo scudo ha già la runa giusta', async () => {
         expect(await grantedLine(champion(10, 3), 'it'))
-            .toBe(`Runa di Rinforzo concessa: Moderato · ${(itDict as Record<string, string>)['champion.shieldHardnessBonus']}`);
+            .toBe(`Runa Rinforzante concessa: Moderata · ${(itDict as Record<string, string>)['champion.shieldHardnessBonus']}`);
     });
 });

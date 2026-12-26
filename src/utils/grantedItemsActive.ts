@@ -15,6 +15,19 @@ export function isInactiveGrantedItem(item: Pick<EquippedItem, 'grantedInactive'
     return !!item.grantedInactive;
 }
 
+/**
+ * The Verdant Weapon seed while its feat gives nothing (above the level, or its slot switched off): the entry waits under this key with
+ * its runes and options (druidGaps.ts `shelveVerdantSeed`). It is always `grantedInactive`, so no rule reads it; unlike the other granted
+ * entries it is not shown either: without the feat there is no seed.
+ */
+export const SHELVED_SEED_INSTANCE = 'druid:verdant-weapon:shelved';
+export const isShelvedSeed = (item: Pick<EquippedItem, 'instanceId'>): boolean => item.instanceId === SHELVED_SEED_INSTANCE;
+
+/** The inventory as the panels list it: the inactive granted entries are there (greyed), the shelved seed is not */
+export function shownEquipment(equipment: EquippedItem[] | undefined): EquippedItem[] {
+    return (equipment || []).filter(e => !isShelvedSeed(e));
+}
+
 /** Inventory without the inactive granted entries: what recalculation and every rule / number reader works on. */
 export function activeEquipment(equipment: EquippedItem[] | undefined): EquippedItem[] {
     return (equipment || []).filter(e => !e.grantedInactive);

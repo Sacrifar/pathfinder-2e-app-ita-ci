@@ -48,6 +48,6 @@ describe('testi dei riti in italiano (seguito FL-A)', () => {
 
     it('le voci della tabella non usano «gp», «focus» né misure imperiali', () => {
         const tutte = [...Object.values(RITUAL_COST_IT), ...Object.values(RITUAL_CHECK_IT)];
-        expect(tutte.filter(t => /\bgp\b|\bfocus\b|\bmiglia\b|\bpiedi\b|\bgalloni\b|\bgrado\s+(?:dell|del\b)|\bdaimon\b/i.test(t))).toEqual([]);
+        expect(tutte.filter(t => /\bgp\b|\bfocus\b|\bmiglia\b|\bpiedi\b|\bgalloni\b|\brango\s+(?:dell|del\b)|\bdaimon\b/i.test(t))).toEqual([]);
     });
 });

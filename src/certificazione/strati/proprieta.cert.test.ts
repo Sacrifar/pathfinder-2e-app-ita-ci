@@ -1,4 +1,6 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import * as concessioni from '../../utils/grantOwnership';
+import * as scenari from '../contratti/scenari';
 import { createEmptyCharacter, type Character, type CharacterFeat } from '../../types/character';
 import { createAnimalCompanion, getAncestryById, getFeatById } from '../../data';
 import { getClassIdByName } from '../../data/classMetadata';
@@ -8,7 +10,7 @@ import { getFeatPlanChoices } from '../../utils/featPlanChoices';
 import { applyFeatSelection } from '../../utils/featSelection';
 import { enLabels } from './scelte';
 import type { PlanChoice } from '../../utils/planChoiceTypes';
-import { chiave, confrontoCopie, confrontoIncantesimi, confrontoOrdine, copie, derivati, differenze, rimettili, rispondi, verificaOrdineMagia } from './proprieta';
+import { cambiDopoIlLivello, chiave, confrontoCopie, confrontoIncantesimi, confrontoOrdine, copie, derivati, differenze, rimettili, rispondi, verificaOrdineMagia } from './proprieta';
 
 it('segnala una scelta scomparsa anche a numeri invariati', () => {
     const prima = { hp: 100, feats: [{ choices: ['a', 'b'] }] };
@@ -21,6 +23,19 @@ it('distingue il riordino di una lista dal riordino delle chiavi JSON', () => {
     expect(differenze({ a: 2, b: 3 }, { b: 3, a: 2 })).toEqual([]);
     expect(differenze({ focus: ['a', 'b'] }, { focus: ['b', 'a'] })).toEqual(['focus.0', 'focus.1']);
     expect(differenze({ focus: [] }, { focus: {} })).toEqual(['focus']);
+});
+
+it('fra due livelli una lista di distintivi vuota vale come assente, una scelta persa resta rossa', () => {
+    const con = (magia: Partial<NonNullable<Character['spellcasting']>>) =>
+        ({ ...createEmptyCharacter(), spellcasting: { knownSpells: [], ...magia } }) as unknown as Character;
+    const vuote = con({ signatureSpells: [], heightenedSpells: [] });
+    expect.soft(cambiDopoIlLivello(vuote, con({}))).toEqual([]);
+    expect.soft(cambiDopoIlLivello(vuote, con({ signatureSpells: ['a'] }))).toEqual(['spellcasting.signatureSpells']);
+    expect.soft(cambiDopoIlLivello(con({ signatureSpells: ['a'] }), vuote)).toEqual(['spellcasting.signatureSpells']);
+    expect.soft(cambiDopoIlLivello(con({ heightenedSpells: [{ spellId: 'a', heightenedLevel: 3 }] }), con({})))
+        .toEqual(['spellcasting.heightenedSpells']);
+    // Le altre liste restano com'erano: anche vuote devono esserci
+    expect(cambiDopoIlLivello(vuote, con({ knownSpells: undefined }))).toEqual(['spellcasting.knownSpells']);
 });
 
 const talento = (featId: string): CharacterFeat => ({ featId, source: 'class', level: 1, slotType: 'class' });
@@ -54,7 +69,7 @@ it('09 conta le copie in eccesso e boccia un effetto doppio anche con ordini con
     expect(confrontoCopie(doppio, doppio, false, { bonus: 1 })).not.toEqual([]);
 });
 
-it('Quah Bond aggiunge Assicurazione a quella già scelta prima della copia di prova', () => {
+it('Quah Bond aggiunge Garanzia a quella già scelta prima della copia di prova', () => {
     const prima = recalculateCharacter({ ...createEmptyCharacter(), level: 17, classId: getClassIdByName('Rogue')!,
         ancestryId: getAncestryById('Human')!.id, manualSkillTraining: ['Occultism'],
         feats: [{ featId: getFeatById('assurance')!.rawId!, level: 2, source: 'skill', slotType: 'skill', choices: ['Occultism'] }] });
@@ -67,7 +82,7 @@ it('Quah Bond aggiunge Assicurazione a quella già scelta prima della copia di p
     expect(copie({ prima, dopo, azione: { a: 'talento', nome: feat.name, posto: 'ancestry', livello: 17 } }, figlia, [])).toEqual([]);
 });
 
-it('Muse Multiple concede Sapienza Bardica al 2° anche con la copia manuale al 20°', () => {
+it('Musa Molteplice concede Sapienza dei Bardi al 2° anche con la copia manuale al 20°', () => {
     const prima = recalculateCharacter({ ...createEmptyCharacter(), level: 2, classId: getClassIdByName('Bard')!,
         classSpecializationId: 'muse_maestro', feats: [{ ...talento('multifarious-muse'), level: 2, choices: ['enigma'] }] });
     const box = getFeatPlanChoices(prima, enLabels).find(b => b.id.endsWith('-feat'))!;
@@ -76,6 +91,26 @@ it('Muse Multiple concede Sapienza Bardica al 2° anche con la copia manuale al 
     expect(getFeatById(figlia.featId)?.id).toBe('bardic-lore');
     const scelta = { fonte: 'Multifarious Muse', flag: 'feat', valore: 'Bardic Lore', variante: 0 };
     expect(copie({ prima, dopo, azione: { a: 'scelta', scelta, livello: 2, copia: 0, riservati: [] } }, figlia, [])).toEqual([]);
+});
+
+it('la voce data dalla Dedizione di Multitalented si prova come una concessione, e se la catena si rompe è rossa', () => {
+    const prima = scenari.talento({ tipo: 'ancestry', livello: 13 }, 'multitalented').metti(scenari.scheda('rogue', 'racket_thief'))!;
+    const dopo = scenari.talento({ tipo: 'ancestry', livello: 13 }, 'multitalented', 'alchemist-dedication')
+        .metti(scenari.scheda('rogue', 'racket_thief'))!;
+    const nipote = dopo.feats.find(f => getFeatById(f.featId)?.id === 'alchemical-crafting')!;
+    expect(getFeatById(nipote.grantedBy)?.id).toBe('alchemist-dedication');
+    const box = getFeatPlanChoices(prima, enLabels).find(b => b.grantsFeat && b.options.some(o => getFeatById(o.value)?.id === 'alchemist-dedication'))!;
+    const scelta = { fonte: 'Multitalented', flag: box.id.slice(box.parentId.length + 1), valore: 'Alchemist Dedication', variante: 0 };
+    const prova = () => copie({ prima, dopo, azione: { a: 'scelta', scelta, livello: 13, copia: 0, riservati: [] } }, nipote, []);
+    expect(prova()).toEqual([]);
+    // La catena che si ferma quando sulla scheda c'è una copia a mano, anche al 20°
+    const vero = concessioni.completeFeatGrants;
+    const rotta = vi.spyOn(concessioni, 'completeFeatGrants').mockImplementation((...x) => {
+        const c = vero(...x);
+        const crafting = c.feats.filter(f => getFeatById(f.featId)?.id === 'alchemical-crafting');
+        return crafting.some(f => !f.grantedBy) ? { ...c, feats: c.feats.filter(f => !crafting.includes(f) || !f.grantedBy) } : c;
+    });
+    try { expect(prova()).toContain('fonte assente al suo livello'); } finally { rotta.mockRestore(); }
 });
 
 it('11 misura maturità e abilità del compagno salvato in pets', () => {

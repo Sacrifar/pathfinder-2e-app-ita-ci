@@ -87,7 +87,7 @@ describe('ira chiusa dai punti fuori dal pannello situazionale (Guard\'s Fury)',
     // Barbaro in ira con il toggle acceso e un toggle estraneo (`self:flying`) che non dipende da nulla
     const ragingWithToggle = (): Character => {
         const base = recalculateCharacter({
-            ...createEmptyCharacter(), classId: barbarian.id, level: 6, ancestryId: human, feats: [feat('Guard\'s Fury', 4)],
+            ...createEmptyCharacter(), classId: barbarian.id, level: 6, ancestryId: human, feats: [feat('Ulfen Guard Dedication', 2), feat('Guard\'s Fury', 4)],
         } as Character);
         const raging = setSituationToggle(base, 'self:effect:rage', true);
         const armed = setSituationToggle(raging, GF, true);

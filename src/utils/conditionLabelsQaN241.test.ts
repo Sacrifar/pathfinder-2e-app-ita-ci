@@ -22,9 +22,9 @@ describe('condizioni accordate nei testi segnalati dal QA n241', () => {
         }
     });
 
-    it('talento con Drained e Doomed dopo «la creatura diventa»: «Prosciugata 1», «Condannata 1»', () => {
-        const entry = Object.values(contentTranslationFiles.feat.descriptions).find(h => h.includes('Item.Doomed]{Condannata 1}') && h.includes('Item.Drained]{Prosciugata 1}'));
+    it('talento con Drained e Doomed dopo «la creatura diventa»: «Risucchiata 1», «Condannata 1»', () => {
+        const entry = Object.values(contentTranslationFiles.feat.descriptions).find(h => h.includes('Item.Doomed]{Condannata 1}') && h.includes('Item.Drained]{Risucchiata 1}'));
         expect(entry).toBeTruthy();
-        for (const text of both(entry!)) expect(text).toMatch(/la creatura diventa anche Prosciugata 1, .*la creatura diventa anche Condannata 1\./);
+        for (const text of both(entry!)) expect(text).toMatch(/la creatura diventa anche Risucchiata 1, .*la creatura diventa anche Condannata 1\./);
     });
 });

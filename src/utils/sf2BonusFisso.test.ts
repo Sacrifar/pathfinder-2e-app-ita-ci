@@ -66,9 +66,10 @@ const CASES: Case[] = [
     { label: 'bonus personalizzato +3', character: build('Fighter', 3), weapon: 'Longsword', custom: { bonusDamage: 3 }, roll: '1d8 + 4', parts: P(1, 0, 0, 0, 0, 3, 'strength') },
     { label: 'bonus di stato +2', character: withBuff(build('Fighter', 3), 'status', 2), weapon: 'Longsword', roll: '1d8 + 3', parts: P(1, 0, 0, 0, 2, 0, 'strength') },
     { label: 'Spossato 2 con Forza 18: penalita\' di stato al danno di Forza', character: withCondition(scores(build('Fighter', 3), { str: 18 }), 'enfeebled', 2), weapon: 'Longsword', roll: '1d8 + 2', parts: P(4, 0, 0, 0, -2, 0, 'strength') },
-    { label: 'Ladro Furfante: Destrezza al posto di Forza', character: scores(build('Rogue', 3, { classSpecializationId: 'racket_thief' }), { str: 10, dex: 18 }), weapon: 'Rapier', roll: '1d6 + 4', parts: P(4, 0, 0, 0, 0, 0, 'dexterity') },
+    { label: 'Canaglia (Ladro): Destrezza al posto di Forza', character: scores(build('Rogue', 3, { classSpecializationId: 'racket_thief' }), { str: 10, dex: 18 }), weapon: 'Rapier', roll: '1d6 + 4', parts: P(4, 0, 0, 0, 0, 0, 'dexterity') },
     { label: 'Forza 18 in mischia', character: scores(build('Fighter', 3), { str: 18 }), weapon: 'Longsword', roll: '1d8 + 4', parts: P(4, 0, 0, 0, 0, 0, 'strength') },
-    { label: 'Boss dello scudo con Shield Warfare ed Everstand Stance', character: build('Fighter', 5, { equippedShield: shieldId, activeFighterStance: 'everstand-stance' }, ['Shield Warfare', 'Everstand Stance']), weapon: 'Shield Boss', roll: '1d10 + 1', parts: P(1, 0, 0, 0, 0, 0, 'strength') },
+    // Player Core, Increasing Die Size: «You can't increase your weapon damage die size more than once» (prima 1d10)
+    { label: 'Boss dello scudo con Shield Warfare ed Everstand Stance', character: build('Fighter', 5, { equippedShield: shieldId, activeFighterStance: 'everstand-stance' }, ['Shield Warfare', 'Everstand Stance']), weapon: 'Shield Boss', roll: '1d8 + 1', parts: P(1, 0, 0, 0, 0, 0, 'strength') },
     { label: 'bastone con Humble Strikes a due mani', character: exemplar(), weapon: 'Staff', hands: 2, roll: '1d10 + 1', parts: P(1, 0, 0, 0, 0, 0, 'strength') },
 ];
 
@@ -141,7 +142,7 @@ describe('2) le parti del tiro (getWeaponDamageParts)', () => {
         expect(calculateWeaponDamage(c, fist, false)).toBe('1d4 + 4');
         expect(dice(c, fist, 'striking')).toEqual({ ownDice: 1, die: 4, strikingDice: 1, strikingGrade: 1, diceCount: 2 });
     });
-    it('Spossato 2 su un Colpo che non usa la Forza: nessuna penalita\' (arco corto; Ladro Furfante con Destrezza); sul Colpo di Forza si', () => {
+    it('Spossato 2 su un Colpo che non usa la Forza: nessuna penalita\' (arco corto; Canaglia (Ladro) con Destrezza); sul Colpo di Forza si', () => {
         const buffsOf = (c: Character, w: string) => getWeaponDamageParts(withCondition(c, 'enfeebled', 2), weapon(w), false)!.buffs;
         expect(buffsOf(scores(build('Fighter', 3), { str: 18 }), 'Shortbow')).toBe(0);
         expect(buffsOf(scores(build('Rogue', 3, { classSpecializationId: 'racket_thief' }), { str: 10, dex: 18 }), 'Rapier')).toBe(0);
@@ -150,9 +151,10 @@ describe('2) le parti del tiro (getWeaponDamageParts)', () => {
         const thief = withCondition(scores(build('Rogue', 3, { classSpecializationId: 'racket_thief' }), { str: 10, dex: 18 }), 'enfeebled', 2);
         expect(calculateWeaponDamage(thief, weapon('Rapier'), false)).toBe('1d6 + 4');
     });
-    it('un danno senza dado non ha parti (il tiro lo restituisce com\'e\')', () => {
+    it('un danno fisso ha una base e zero dadi, un dato illeggibile resta senza parti', () => {
         const blowgun = weapon('Blowgun');
-        expect(getWeaponDamageParts(build('Fighter', 3), blowgun, false)).toBeNull();
+        expect(getWeaponDamageParts(build('Fighter', 3), blowgun, false)).toMatchObject({ diceCount: 0, fixed: 1 });
+        expect(getWeaponDamageParts(build('Fighter', 3), { ...blowgun, damage: '' })).toBeNull();
         expect(calculateWeaponDamage(build('Fighter', 3), blowgun, false)).toBe(blowgun.damage);
     });
 });
@@ -186,7 +188,7 @@ describe('3) il riepilogo (calculateDamageBreakdown) legge le stesse parti', () 
         };
         expect(label('arma propulsiva, Forza 18')).toBe('Propulsive (Half STR)');
         expect(label('arma propulsiva, Forza 8')).toBe('Propulsive (STR penalty)');
-        expect(label('Ladro Furfante')).toBe('Dexterity (Thief)');
+        expect(label('Canaglia (Ladro)')).toBe('Dexterity (Thief)');
         expect(label('Forza 18 in mischia')).toBe('Strength');
         expect(label('arma a distanza non propulsiva')).toBeUndefined();
     });

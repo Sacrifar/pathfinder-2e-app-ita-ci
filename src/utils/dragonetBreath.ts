@@ -41,7 +41,7 @@ export interface DragonetBreath {
     lengthFt: number;
     /** Tidepool sott'acqua: il danno resta fuoco, il Soffio prende il tratto acqua e diventa un cono */
     underwater?: { shape: 'cone'; lengthFt: number; trait: 'water' };
-    /** Effetto senza danno (Fey: Stupefatto 1 per 1 round; Pearl: fortuna o sfortuna) */
+    /** Effetto senza danno (Fey: Sbigottito 1 per 1 round; Pearl: fortuna o sfortuna) */
     effect?: 'fey' | 'pearl';
     /** House Drake: «it counts as silver for the purpose of weaknesses» */
     countsAsSilver?: boolean;

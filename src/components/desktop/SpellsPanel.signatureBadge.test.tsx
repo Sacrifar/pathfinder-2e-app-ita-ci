@@ -83,25 +83,25 @@ describe('SpellsPanel: fixture delle ricette QA', () => {
 
     it('FD1: cinque caselle attive senza aprire nulla, nessun avviso', () => {
         const all = boxes(fixture('FD1-oracolo-distintivi-L5'));
-        expect(Object.keys(all).sort()).toEqual(['Benedire', 'Eroismo', 'Guarigione', 'Silenzio', "Vedere l'Invisibile"]);
+        expect(Object.keys(all).sort()).toEqual(['Benedizione', 'Eroismo', 'Guarire', 'Silenzio', "Vedere il Non Visto"]);
         expect(Object.values(all).filter(b => b.disabled || b.checked)).toEqual([]);
         expect(warnings(fixture('FD1-oracolo-distintivi-L5'))).toEqual([]);
     });
 
-    it('FD1: spuntata Guarigione, Benedire (stesso rango) è disabilitata e dice perché; con tre scelte il limite', () => {
+    it('FD1: spuntata Guarire, Benedizione (stesso grado) è disabilitata e dice perché; con tre scelte il limite', () => {
         const one = tick(fixture('FD1-oracolo-distintivi-L5'), 'Heal');
-        expect(boxes(one).Benedire).toMatchObject({ disabled: true, title: 'Hai già un incantesimo distintivo di questo rango' });
+        expect(boxes(one).Benedizione).toMatchObject({ disabled: true, title: 'Hai già un incantesimo distintivo di questo grado' });
         expect(boxes(one).Silenzio.disabled).toBe(false);
         const three = tick(tick(one, "See the Unseen"), 'Heroism');
         expect(badge(three, 'it').text).toBe('3/3(3+0)');
-        expect(boxes(three).Benedire).toMatchObject({ disabled: true, title: 'Limite incantesimi distintivi raggiunto' });
+        expect(boxes(three).Benedizione).toMatchObject({ disabled: true, title: 'Limite incantesimi distintivi raggiunto' });
     });
 
-    it('FD2: un avviso per rango conteso, le caselle spuntate restano attive; tolte le doppie spariscono', () => {
+    it('FD2: un avviso per grado conteso, le caselle spuntate restano attive; tolte le doppie spariscono', () => {
         const saved = fixture('FD2-oracolo-distintivi-salvati-L5');
         expect(warnings(saved)).toEqual([
-            'Un solo incantesimo distintivo per rango. Rango 1: Guarigione, Benedire. Togli la spunta finché ne tieni 1.',
-            "Un solo incantesimo distintivo per rango. Rango 2: Vedere l'Invisibile, Silenzio. Togli la spunta finché ne tieni 1.",
+            'Un solo incantesimo distintivo per grado. Grado 1: Guarire, Benedizione. Togli la spunta finché ne tieni 1.',
+            "Un solo incantesimo distintivo per grado. Grado 2: Vedere il Non Visto, Silenzio. Togli la spunta finché ne tieni 1.",
         ]);
         expect(warnings(saved, 'en')[0]).toBe('Only one signature spell per rank. Rank 1: Heal, Bless. Untick until you keep 1.');
         expect(Object.values(boxes(saved)).filter(b => b.checked && !b.disabled)).toHaveLength(5);

@@ -40,8 +40,8 @@ describe('regole attive e spunte sul tiro: un talento in slot archetype non comp
     });
 
     it('le roll options del talento: spento assenti nei fatti della scheda e in processRollOptions, acceso presenti', () => {
-        const off = hero([arch('aquatic-pirouette')], false);
-        const on = hero([arch('aquatic-pirouette')], true);
+        const off = hero([cls('marine-marauder-dedication'), arch('aquatic-pirouette')], false);
+        const on = hero([cls('marine-marauder-dedication'), arch('aquatic-pirouette')], true);
         expect(buildSheetFacts(off).rollOptions.has('aquatic-pirouette')).toBe(false);
         expect(buildSheetFacts(on).rollOptions.has('aquatic-pirouette')).toBe(true);
         expect(processRollOptions(off)['aquatic-pirouette']).toBeUndefined();

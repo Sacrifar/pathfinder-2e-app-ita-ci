@@ -881,7 +881,7 @@ const conductiveWeapon: EffectRuleFix = rule => {
             { ...rule, replaces: { dice: '1d6', damageType: 'electricity' } },
             strikeNote('weapon', ['criticalSuccess'],
                 'Shock rune: on a critical hit the electricity arcs to up to two other creatures within 10 feet, dealing half the rune\'s electricity damage.',
-                'Runa Scossa: con un colpo critico l\'elettricità si propaga fino ad altre due creature entro 3 m, con metà dei danni da elettricità della runa.'),
+                'Runa Folgorante: con un colpo critico l\'elettricità si propaga fino ad altre due creature entro 3 m, con metà dei danni da elettricità della runa.'),
         ];
     }
     return rule;
@@ -966,7 +966,7 @@ const emblazonAntimagic: EffectRuleFix = rule => {
     const { predicate: _kind, ...pick } = rule;
     return [{ ...pick, choices: { ownedItems: true, types: ['weapon', 'shield'] } }, strikeNote('weapon', ['criticalSuccess'],
         'Critical hit: you can try to counteract a spell on the target (counteract rank {rank}); if you try, the emblazoned symbol disappears.',
-        'Colpo critico: puoi tentare di controbilanciare un incantesimo sul bersaglio (rango di controbilanciamento {rank}); se tenti, il simbolo impresso scompare.')];
+        'Colpo critico: puoi tentare di contrastare un incantesimo sul bersaglio (grado di contrasto {rank}); se tenti, il simbolo impresso scompare.')];
 };
 
 /**
@@ -1014,7 +1014,7 @@ export const isShieldSpellRawPath = (effectName: string, path: string): boolean 
 const shiningArms: EffectRuleFix = rule => (rule.key === 'ChoiceSet'
     ? [rule, strikeNote('shiningArms', ['criticalSuccess'],
         'Critical hit: the caster of Light can Dismiss it as a reaction to make the foe dazzled for 1 round (then not again for 10 minutes).',
-        'Colpo critico: chi ha lanciato Luce può Congedare l\'incantesimo come reazione e il nemico è Abbagliato per 1 round (poi non più per 10 minuti).')]
+        'Colpo critico: chi ha lanciato Luce può Interrompere l\'incantesimo come reazione e il nemico è Abbagliato per 1 round (poi non più per 10 minuti).')]
     : rule);
 
 /**
@@ -1630,6 +1630,48 @@ const dropRankChoices = (...flags: string[]) => (rule: FeatRuleShape): FeatRuleS
 };
 /** Hellbreaker: «You gain the Additional Lore general feat for both Devil Lore and Hellknight Lore» (the two grants are identical) */
 const HELLBREAKER_LORES = ['Devil', 'Hellknight'];
+
+// Only the first Jotunborn grant is fixed. Sage Jotunborn leaves the second subject open.
+const ADDITIONAL_LORE_SUBJECT: Record<string, string> = {
+    'athamaru-lore': 'Athamaru',
+    'awakened-animal-lore': 'Awakened Animal',
+    'bugbear-lore': 'Bugbear',
+    'catfolk-lore': 'Catfolk',
+    'centaur-lore': 'Centaur',
+    'dwarven-lore': 'Dwarf',
+    'elven-lore': 'Elf',
+    'fetchling-lore': 'Netherworld',
+    'goblin-lore': 'Goblin',
+    'gremlin-lore': 'Gremlin',
+    'halfling-lore': 'Halfling',
+    'hobgoblin-lore': 'Hobgoblin',
+    'jotunborn-lore': 'Jotunborn',
+    'kholo-lore': 'Kholo',
+    'dragonscaled-lore': 'Dragon',
+    'kobold-lore': 'Kobold',
+    'leshy-lore': 'Leshy',
+    'merfolk-lore': 'Merfolk',
+    'minotaur-lore': 'Minotaur',
+    'nymph-lore': 'Nymph',
+    'orc-lore': 'Orc',
+    'ratfolk-lore': 'Ratfolk',
+    'samsaran-lore': 'Samsaran',
+    'sarangay-lore': 'Sarangay',
+    'sprite-lore': 'Sprite',
+    'strix-lore': 'Strix',
+    'surki-lore': 'Surki',
+    'tanuki-lore': 'Tanuki',
+    'tengu-lore': 'Tengu',
+    'tripkee-lore': 'Tripkee',
+    'changeling-lore': 'Hag',
+    'vampire-lore': 'Vampire',
+    'dragon-lore': 'Dragon',
+    'duskwalker-lore': 'Boneyard',
+    'wayang-lore': 'Wayang',
+    'sage-of-scattered-leaves': 'Yaksha',
+    'yaoguai-historian': 'Yaoguai',
+    'heroic-scion-dedication': 'Incarnation',
+};
 const dropDomainInitiateGrant = (rule: FeatRuleShape): FeatRuleShape =>
     (rule.key === 'GrantItem' && String(rule.uuid).endsWith('Item.Domain Initiate') ? dropRule(rule) : rule);
 const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleShape> = {
@@ -1654,6 +1696,15 @@ const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleSha
     "liberty's-promise": dropDomainInitiateGrant,
     'seeker-of-truths': dropDomainInitiateGrant,
     'unholy-pact': dropDomainInitiateGrant,
+    /**
+     * Loremaster Lore is expert for who is legendary «in a skill used to Decipher Writing»: Arcana, Occultism, Religion, Society (Player
+     * Core, Decipher Writing). The data has Nature in the place of Society.
+     */
+    'loremaster-dedication': rule => {
+        const r = rule as FeatRuleShape & { path?: string; value?: { rank?: unknown } };
+        if (r.path !== 'system.skills.loremaster-lore' || typeof r.value?.rank !== 'string') return rule;
+        return { ...r, value: { ...r.value, rank: r.value.rank.replace('skills.nature.rank', 'skills.society.rank') } } as FeatRuleShape;
+    },
     'dandy-dedication': dropRankChoices('deceptionRank', 'societyRank'),
     'linguist-dedication': dropRankChoices('rank'),
     'red-mantis-assassin-dedication': dropRankChoices('rank'),
@@ -1667,13 +1718,19 @@ const FEAT_RULE_SHAPE_FIXES: Record<string, (rule: FeatRuleShape) => FeatRuleSha
         : rule),
     /**
      * «Choose two cantrips from the occult list»: the data asks for `item:level:1` only, which in Foundry also lists the 1st-rank
-     * spells. The two spell questions require the cantrip trait.
+     * spells. The two questions require distinct cantrips.
      */
     'captivator-dedication': rule => {
-        const r = rule as FeatRuleShape & { choices?: { itemType?: string; filter?: unknown[] } };
-        return r.key === 'ChoiceSet' && r.choices?.itemType === 'spell' && !r.choices.filter?.includes('item:trait:cantrip')
-            ? { ...r, choices: { ...r.choices, filter: [...(r.choices.filter ?? []), 'item:trait:cantrip'] } } as FeatRuleShape
-            : rule;
+        const r = rule as FeatRuleShape & { choices?: { itemType?: string; filter?: unknown[] }; distinctFromFlags?: string[] };
+        if (r.key !== 'ChoiceSet' || r.choices?.itemType !== 'spell') return rule;
+        const filter = r.choices.filter ?? [];
+        const other = r.flag === 'cantrip1' ? 'cantrip2' : 'cantrip1';
+        const hasCantrip = filter.includes('item:trait:cantrip');
+        if (hasCantrip && r.distinctFromFlags?.includes(other)) return rule;
+        return {
+            ...r, distinctFromFlags: [other],
+            choices: { ...r.choices, filter: hasCantrip ? filter : [...filter, 'item:trait:cantrip'] },
+        };
     },
     /**
      * Elemental Existence (Stonebound): the grant of Adopted Ancestry reads `preselectCoices: { ancestry: "oread" }` (a typo of the data: the field is `preselectChoices`,
@@ -1811,6 +1868,11 @@ const GEAR_RULE_TYPE_FIXES: Record<string, 'item' | 'circumstance'> = {
     'Everair Mask (Lesser)': 'item', 'Everair Mask (Moderate)': 'item', 'Everair Mask (Greater)': 'item', 'Everair Mask (Major)': 'item',
     'Token of Salt and Earth': 'item', 'Trusty Helmet': 'circumstance',
     'Bands of Force': 'item', 'Bands of Force (Greater)': 'item', 'Bands of Force (Major)': 'item',
+};
+
+/** Gear whose FlatModifier reaches more rolls than its text, by name: The Beating «your melee Strikes gain a +2 item bonus to damage», Foundry says every Strike */
+const GEAR_RULE_SELECTOR_FIXES: Record<string, { from: string; to: string }> = {
+    'The Beating': { from: 'strike-damage', to: 'melee-strike-damage' },
 };
 
 /** Heritages whose text names «circumstance bonus» for a FlatModifier the Foundry data leaves untyped (D3): Ascetic Tanuki «+2 circumstance bonus to Perception checks» to locate food, Deny the Traitor's Rebirth «+1 circumstance bonus to Perception checks», Waxing Moon Sarangay «+2 circumstance bonus to Athletics checks». Gourd Leshy (+4 to the DC to Steal) names no type: stays untyped. */
@@ -1972,6 +2034,13 @@ export function fixKnownBackgroundRules<R extends { key?: string }>(rules: R[]):
 const WEAPON_RULES_NOT_IN_TEXT: Record<string, string> = { 'Whisperer of Souls': 'crafting,performance' };
 
 /**
+ * One selector too many in a weapon's FlatModifier, by the slug of the rule. Boastful Hunter, insulted (Guns & Gears Remastered; same text on Archives of
+ * Nethys): «imposing a –1 item penalty to Deception, Diplomacy, and Intimidation skill checks, and all attacks with it incur a misfire chance». The data gives
+ * the -1 to those attacks too.
+ */
+const WEAPON_SELECTORS_NOT_IN_TEXT: Record<string, { slug: string; selector: string }> = { 'Boastful Hunter': { slug: 'insulted', selector: '{item|_id}-attack' } };
+
+/**
  * Oathbow: «you gain a +2 circumstance bonus to Survival checks to Track that creature». The data stops at the switch of the sworn
  * target (which the extra damage needs too), so the +2 went to every Survival check: it also waits for the action, as Hunt Prey does.
  */
@@ -2028,7 +2097,7 @@ const hasAtom = (rule: Record<string, unknown>, atom: string): boolean => Array.
 const isPredicateOf = (rule: Record<string, unknown>, atom: string): boolean => Array.isArray(rule.predicate) && rule.predicate.length === 1 && rule.predicate[0] === atom;
 
 /**
- * The rules of a weapon as its text gives them: without those it does not give (WEAPON_RULES_NOT_IN_TEXT), with the missing one
+ * The rules of a weapon as its text gives them: without those it does not give (WEAPON_RULES_NOT_IN_TEXT, WEAPON_SELECTORS_NOT_IN_TEXT), with the missing one
  * (WEAPON_RULES_MISSING), with the conditions of the bonuses the data makes too wide (Oathbow, the one-roll reactions) and with the
  * carrying position each rule needs (WEAPON_CARRY_RULES). Idempotent; the source JSON is left untouched.
  */
@@ -2038,6 +2107,9 @@ export function fixKnownWeaponRules<R extends Record<string, unknown>>(name: str
 
     const wrong = WEAPON_RULES_NOT_IN_TEXT[name];
     if (wrong) out = out.filter(rule => !(rule.key === 'FlatModifier' && String(rule.selector) === wrong));
+
+    const extra = WEAPON_SELECTORS_NOT_IN_TEXT[name];
+    if (extra) out = out.map(rule => (rule.slug === extra.slug && Array.isArray(rule.selector) ? { ...rule, selector: rule.selector.filter(s => s !== extra.selector) } : rule));
 
     const action = WEAPON_BONUS_ACTIONS[name];
     if (action) {
@@ -2097,6 +2169,25 @@ export function withGearRulesOnlyInText<R extends Record<string, unknown>>(name:
     return extra ? [...(rules ?? []), ...(extra as R[])] : rules;
 }
 
+/** Guns & Gears p.154 prices beast gun rounds as a pack of ten, including the spike launcher. */
+export function fixKnownGearPrice(name: string, priceGp: number): number {
+    return name === 'Rounds (Spike Launcher)' && !priceGp ? 0.1 : priceGp;
+}
+
+/** Player Core p.291 and Pathfinder Society Guide p.34 list the Bulk of each complete kit. */
+export function fixKnownGearBulk(name: string, bulk: number): number {
+    if (name === "Adventurer's Pack" || name === "Cartographer's Kit") return 1;
+    return bulk;
+}
+
+/** Player Core pp.287, 293–294 and Pathfinder Society Guide p.34. Chair storage uses
+ * the character's carrying limits and has no separate capacity in the rules. */
+export function fixKnownBackpack(name: string) {
+    if (name === 'Chair Storage') return { isContainer: true, bulkReduction: 2, capacity: undefined, sharesBackpackLimit: true };
+    if (name === 'Backpack' || name === 'Sturdy Satchel') return { sharesBackpackLimit: true };
+    return {};
+}
+
 /** The rules of a piece of gear with those that only ask to carry it marked (see GEAR_CARRY_RULES); the source JSON is left untouched. */
 export function fixKnownGearCarry<R extends Record<string, unknown>>(name: string, rules: R[] | undefined): R[] | undefined {
     const keys = GEAR_CARRY_RULES[name];
@@ -2109,6 +2200,37 @@ export function fixKnownGearRuleTypes<R extends Record<string, unknown>>(name: s
     const type = GEAR_RULE_TYPE_FIXES[name];
     if (!rules || !type) return rules;
     return rules.map(rule => (rule.key === 'FlatModifier' && rule.type === undefined ? { ...rule, type } : rule));
+}
+
+interface ShieldStats { hardness: number; hp: number; reinforcingRune?: 1 | 2 | 3 | 4 | 5 | 6 }
+
+/**
+ * Shields whose Hardness and Hit Points in the Foundry data are not those of their text, by _id (the Broken Threshold is half the HP, as for every
+ * shield). `before`: what the data gave, to recognize a whole shield on a sheet saved before the correction (`restoreCorrectedShields`).
+ */
+const SHIELD_STAT_FIXES: Record<string, ShieldStats & { before: ShieldStats }> = {
+    // Worldscale Shield, Pathfinder #218: Titanbane: «(Hardness 9, HP 60, BT 30)», the data have zeros
+    EwZS3HoywMMJwnBZ: { hardness: 9, hp: 60, before: { hardness: 0, hp: 0 } },
+    // Forge Warden, GM Core p. 234: «lesser reinforcing steel shield (Hardness 8, HP 72, BT 36)»: a steel shield (5, 20) with the rune (+3, +52).
+    // The data keep the Core Rulebook numbers (10, 40) and no rune. Archives of Nethys, Equipment 2821, agrees with the text
+    NoTUhKkiTY5BQU5T: { hardness: 5, hp: 20, reinforcingRune: 2, before: { hardness: 10, hp: 40 } },
+    // Vambrace of Gorum, Battlecry! p. 125: «supreme reinforcing high-grade adamantine shield (Hardness 20, HP 160, BT 80)»: high-grade adamantine is
+    // (13, 52) in GM Core p. 233, plus the rune (+7, +108). The data have the rune on a steel shield. Archives of Nethys, Equipment 3834, agrees with the text
+    wAeG3XWvDZz5eP50: { hardness: 13, hp: 52, reinforcingRune: 6, before: { hardness: 5, hp: 20, reinforcingRune: 6 } },
+};
+
+/** Hardness, HP and built-in reinforcing rune (its increases not counted in the first two) that a shield's text gives when the data disagree; undefined for every other shield. */
+export function fixKnownShieldStats(rawId: string): ShieldStats | undefined {
+    return SHIELD_STAT_FIXES[rawId];
+}
+
+export const shieldStatsBeforeFix = (rawId: string): ShieldStats | undefined => SHIELD_STAT_FIXES[rawId]?.before;
+
+/** The rules of a piece of gear with the selector its text asks for (see GEAR_RULE_SELECTOR_FIXES); the source JSON is left untouched. */
+export function fixKnownGearRuleSelectors<R extends Record<string, unknown>>(name: string, rules: R[] | undefined): R[] | undefined {
+    const fix = GEAR_RULE_SELECTOR_FIXES[name];
+    if (!rules || !fix) return rules;
+    return rules.map(rule => (rule.key === 'FlatModifier' && rule.selector === fix.from ? { ...rule, selector: fix.to } : rule));
 }
 
 /**
@@ -2135,6 +2257,20 @@ export function fixKnownFeatRules<R>(slug: string | undefined, rules: R[] | unde
     const fixes = slug ? FEAT_RULE_VALUE_FIXES[slug] : undefined;
     const shapeFix = slug ? FEAT_RULE_SHAPE_FIXES[slug] : undefined;
     if (slug && rules && BEASTKIN_HYBRID_FEATS.has(slug)) return rules.map(rule => toBeastkinShape(rule as Record<string, unknown>) as R);
+    if (slug && rules && ADDITIONAL_LORE_SUBJECT[slug]) {
+        return rules.map(rule => {
+            const r = rule as FeatRuleShape & { path?: string };
+            if (r.path === 'system.skills.changeling-lore') return { ...rule, path: 'system.skills.hag-lore' };
+            if (String(r.uuid).endsWith('Item.Additional Lore') && !('predicate' in r)) {
+                return { ...rule, preselectChoices: { lore: ADDITIONAL_LORE_SUBJECT[slug] } };
+            }
+            return rule;
+        });
+    }
+    if (slug === 'woodworker' && rules) {
+        return rules.map(rule => String((rule as FeatRuleShape).uuid).endsWith('Item.Specialty Crafting')
+            ? { ...rule, preselectChoices: { specialtyCrafting: 'woodworking' } } : rule);
+    }
     if (slug === 'hellbreaker-dedication' && rules) {
         let grant = 0;
         return rules.map(rule => (String((rule as FeatRuleShape).uuid).endsWith('Item.Additional Lore')
@@ -2164,11 +2300,33 @@ export function fixKnownFeatRules<R>(slug: string | undefined, rules: R[] | unde
 // key = feat slug, value = prerequisite text in Foundry -> corrected text (an "A or B" list the validator understands).
 
 const FEAT_PREREQUISITE_FIXES: Record<string, Record<string, string>> = {
+    'signifer-armor-expertise': { 'Hellknight Signifer Dedication': 'Hellknight Signifer Preferment' },
     // Dueling Dance (Swashbuckler, Legacy APG): "Dueling Parry" in the book
     'dueling-dance-swashbuckler': { 'Extravagant Parry': 'Extravagant Parry or Dueling Parry' },
     // Snarecrafter Dedication (Player Core 2): the book asks only "trained in Crafting"; the Dedication itself gives Snare Crafting
     'snarecrafter-dedication': { 'Snare Crafting': '' },
 };
+
+/**
+ * Feats with an action symbol in the book that Foundry stores as «passive», by _id (symbols read on Archives of Nethys, 2026-12-24).
+ * No general rule on the word «Trigger»: Shadow Self, Reanimating Spark, Agent of all Holds and Blessed Medicine have one and no symbol.
+ */
+const FEAT_ACTION_TYPE_FIXES: Record<string, 'reaction' | 'free'> = {
+    xdv75qkv5TOFlHmM: 'reaction', // Keep up the Good Fight, Knights of Lastwall p. 75 (the Guardian feat has the same slug but a different trigger)
+    ZPJbjH5XCp39TVu7: 'reaction', // Ragdya's Dance, Impossible Lands p. 56
+    '8d3QxoKmqSkB9Mcj': 'reaction', // Endure Death's Touch, Character Guide p. 94
+    q9ssy4PN38l0930m: 'reaction', // Defy Chains, Hellfire Dispatches p. 121
+    '49TMxb8OA1Pp7AiF': 'reaction', // Scholar's Hunch, Gatewalkers p. 238
+    moJh856BHCXtPCJm: 'reaction', // Soul Oubliette, Shining Kingdoms p. 125
+    mdc30s4CuxR7HL3k: 'reaction', // Not This Time, Pathfinder #219 p. 83
+    xduV7Kyoi5OWvMEK: 'reaction', // We're on the List, Firebrands
+    IyWtJ1KSd6TTvfYQ: 'free', // Momentary Respite, Pathfinder #219 p. 78
+    dwloLQzWgwjJWzXt: 'free', // Banishing Blow, Pathfinder #156 p. 72
+};
+
+export function fixKnownFeatActionType(rawId: string, type: string): string {
+    return FEAT_ACTION_TYPE_FIXES[rawId] ?? type;
+}
 
 /** Corrected prerequisites of a feat (by slug; '' removes one); the Foundry data is left untouched. Idempotent. */
 export function fixKnownFeatPrerequisites(slug: string | undefined, prerequisites: string[]): string[] {

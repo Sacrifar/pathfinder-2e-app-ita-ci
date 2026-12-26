@@ -145,9 +145,10 @@ describe('Ostentatious Arrival e Spiritual Secret nella barra (D02, D03 di sf2-q
     });
     it('Spiritual Secret in uno slot archetipo: a FA spento è inattivo (nessuna barra), a FA acceso o in slot di classe compare', () => {
         const entry = { ...featEntry('spiritual-secret', 6), slotType: 'archetype' as const };
-        expect(ids(build('Witch', 10, { feats: [entry] }))).toEqual([]);
-        expect(ids(build('Witch', 10, { feats: [entry], variantRules: { freeArchetype: true } } as Partial<Character>))).toEqual(['spiritual-secret']);
-        expect(ids(build('Witch', 10, { feats: [featEntry('spiritual-secret', 6)] }))).toEqual(['spiritual-secret']);
+        const ded = featEntry('seneschal-witch-dedication', 2);
+        expect(ids(build('Witch', 10, { feats: [entry, ded] }))).toEqual([]);
+        expect(ids(build('Witch', 10, { feats: [entry, ded], variantRules: { freeArchetype: true } } as Partial<Character>))).toEqual(['spiritual-secret']);
+        expect(ids(build('Witch', 10, { feats: [featEntry('spiritual-secret', 6), ded] }))).toEqual(['spiritual-secret']);
     });
 });
 
@@ -178,9 +179,10 @@ describe('quali plasmaggi compaiono (invariante del builder)', () => {
     });
     it('Free Archetype spento: un talento d\'archetipo preso a mano nello slot d\'archetipo non compare; con Free Archetype acceso sì', () => {
         const burning = { ...featEntry('burning-spell', 6), slotType: 'archetype' as const, source: 'class' as const };
-        const off = build('Sorcerer', 8, { feats: [burning], variantRules: { freeArchetype: false } as Character['variantRules'] });
+        const ded = featEntry('elementalist-dedication', 2);
+        const off = build('Sorcerer', 8, { feats: [burning, ded], variantRules: { freeArchetype: false } as Character['variantRules'] });
         expect(ids(off)).toEqual([]);
-        expect(off.feats).toHaveLength(1);
+        expect(off.feats).toEqual([burning, ded]);
         expect(ids({ ...off, variantRules: { freeArchetype: true } as Character['variantRules'] })).toEqual(['burning-spell']);
     });
     it('Mago con Experimental Spellshaping: il plasmaggio del giorno conta se è tra i 42 e nel limite di livello', () => {

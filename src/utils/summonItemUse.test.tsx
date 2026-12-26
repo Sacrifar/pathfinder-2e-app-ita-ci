@@ -49,7 +49,7 @@ const wand = (spellName: string): EquippedItem => {
 const druid = (...equipment: EquippedItem[]): Character =>
     recalculateCharacter(initializeSpellcastingForClass({ ...createEmptyCharacter(), classId: getClassIdByName('Druid')!, level: 5, equipment } as Character));
 const fighter = (...equipment: EquippedItem[]): Character => ({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 5, equipment } as Character);
-/** Ladro con Ingannare un Oggetto Magico (fixture BP3), non incantatore */
+/** Ladro con Ingannare Oggetti Magici (fixture BP3), non incantatore */
 const rogue = (...equipment: EquippedItem[]): Character => ({ ...migrateCharacter(JSON.parse(readFileSync('scripts/qa/fixtures/BP3-ladro-ingannare-oggetti-L5.json', 'utf8'))), equipment });
 
 const summon = async (c: Character, source: SummonExtraSource) => {
@@ -177,7 +177,7 @@ describe('pergamena come «Fonte»: note ed elemento dell\'incantesimo restano',
         expect(count(picker(c, 'fire'))).toBeLessThan(count(picker(c)));
     });
 
-    it('Evoca Immondo ha la nota sulla divinità, Evoca Elementale la scelta dell\'elemento', () => {
+    it('Evoca Nefando ha la nota sulla divinità, Evoca Elementale la scelta dell\'elemento', () => {
         const cleric = recalculateCharacter(initializeSpellcastingForClass({ ...createEmptyCharacter(), classId: getClassIdByName('Cleric')!, level: 9, equipment: [scroll('Summon Fiend', {}, '5th')] } as Character));
         expect(picker(cleric)).toContain('La tua divinità può limitare i tipi di creatura ammessi');
         expect(picker(druid(scroll('Summon Elemental', {}, '2nd')))).toContain('<span>Elemento</span>');

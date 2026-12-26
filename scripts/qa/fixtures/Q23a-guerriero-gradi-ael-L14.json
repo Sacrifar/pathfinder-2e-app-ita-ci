@@ -219,7 +219,8 @@
       "slotType": "class",
       "choiceMap": {
         "spell1": "b5sGjGlBf58f8jn0"
-      }
+      },
+      "innateOrigin": "12:class"
     },
     {
       "featId": "reclaimant-plea",
@@ -228,7 +229,8 @@
       "slotType": "class",
       "choiceMap": {
         "spell1": "ksLCg62cLOojw3gN"
-      }
+      },
+      "innateOrigin": "14:class"
     },
     {
       "featId": "fey-influence",
@@ -381,7 +383,8 @@
         "sourceType": "feat",
         "tradition": "divine",
         "heightenedRank": 5,
-        "sourceKey": "qmORiUubF2CVgIva"
+        "sourceKey": "qmORiUubF2CVgIva",
+        "copyKey": "12:class:0"
       },
       {
         "spellId": "ksLCg62cLOojw3gN",
@@ -391,7 +394,8 @@
         "sourceType": "feat",
         "tradition": "divine",
         "heightenedRank": 5,
-        "sourceKey": "qmORiUubF2CVgIva"
+        "sourceKey": "qmORiUubF2CVgIva",
+        "copyKey": "14:class:0"
       }
     ],
     "itemGrantedSpells": [],

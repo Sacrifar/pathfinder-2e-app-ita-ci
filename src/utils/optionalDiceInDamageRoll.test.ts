@@ -12,8 +12,12 @@ const feat = (name: string, level: number): CharacterFeat => {
     const f = getFeats().find(x => x.name === name)!;
     return { featId: f.rawId || f.id, level, source: 'class' };
 };
-const build = (level: number, featName: string): Character =>
-    recalculateCharacter({ ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level, ancestryId: ancestries.find(a => a.name === 'Human')!.id, feats: [feat(featName, Math.min(level, 8))] } as Character);
+/** La Dedizione che ogni talento d'archetipo di queste prove richiede */
+const DEDICATION: Record<string, string> = { 'Counterclockwork Focus': 'Shieldmarshal Dedication', 'Discerning Strike': 'Pathfinder Agent Dedication' };
+const build = (level: number, featName: string): Character => recalculateCharacter({
+    ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level, ancestryId: ancestries.find(a => a.name === 'Human')!.id,
+    feats: [feat(DEDICATION[featName], 2), feat(featName, Math.min(level, 8))],
+} as Character);
 const weapon = (n: string) => getWeapons().find(w => w.name === n)!;
 
 /** The damage formula the dice window builds after ticking every optional modifier of `source` on the weapon. */

@@ -12,6 +12,7 @@ import { getInnateSummonLaunch, type InnateSummonLaunch } from '../../../utils/s
 import { getEsotericaSourceLabel } from '../../../utils/investigatorMethodology';
 import { spendItemGrantedSpell, restoreItemGrantedSpell, getBrokenWandActions, recordItemSpellTrick } from '../../../utils/itemGrantedSpellList';
 import { isRestoredByHand, isShortFrequency, itemFrequencyLabelKey } from '../../../data/spellGrantingItems';
+import { isInnateSpellSource } from '../../../data/innateSpellSources';
 import { consumeArmedSpellshape } from '../../../utils/spellshapeBar';
 import { getRowSpellVariant, spellVariantKey } from '../../../utils/spellVariantKey';
 import { getVariantCastRank, getVariantMaxActions } from '../../../utils/spellVariants';
@@ -169,6 +170,8 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
                             const waitingState = !!neededEffect || (!!stateToggle && !inState);
                             // The source is written when another row has the same spell, or the use is shared with other rows
                             const showSource = needsInnateSourceName(savedRow, innateSpells);
+                            const rankedPick = innateRow.sourceType === 'feat' && !itemGrantKey && innateRow.sourceKey
+                                && !isInnateSpellSource(innateRow.sourceKey) && base.rank > 0 && !heightenedRank;
                             const spell = getInnateRowSpell(base, { heightenedRank, itemGrantKey }, getHeightenedDisplay);
                             const hasUseAvailable = uses > 0;
                             // Stats of this innate row (same as its strip and its dice window)
@@ -186,17 +189,21 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
                             const innateDamageText = innateVariant
                                 ? spellDamageDisplay(spell, applySpellcastingModifier(innateVariant.damage, rowKeyMod), damageRank, innateVariant.extraHealing ? ` (+${innateVariant.extraHealing} ${t('spell.healing')})` : '') || '—'
                                 : spellDamageDisplay(spell, applySpellcastingModifier(getDisplayedSpellDamage(spell, character.level || 1, damageRank), rowKeyMod), damageRank) || '—';
+                            // The detail opened from this row writes the damage with the attribute of the row
+                            const viewDetails = (shown: LoadedSpell, e: React.MouseEvent) => onViewSpellDetails({ ...shown, rowKeyMod } as LoadedSpell, e);
 
                             return (
-                                <div key={rowKey} className="spell-row" onClick={(e) => itemGrantKey ? onViewSpellDetails(spell, e) : onOpenDiceBox(spell, e, damageRank, 'other', innateEntry, variantKey)}>
+                                <div key={rowKey} className="spell-row" onClick={(e) => itemGrantKey ? viewDetails(spell, e) : onOpenDiceBox(spell, e, damageRank, 'other', innateEntry, variantKey)}>
                                     <span className="spell-row-name">
                                         <span
                                             className="spell-name-text"
                                             title={itemGrantKey ? `${source} · ${t(`traditions.${tradition}`)}` : undefined}
                                             style={itemGrantKey ? undefined : { cursor: 'pointer' }}
-                                            onClick={itemGrantKey ? undefined : (e) => onViewSpellDetails(heightenedRank && heightenedRank > base.rank ? getHeightenedDisplay(base, heightenedRank) : spell, e)}
+                                            onClick={itemGrantKey ? undefined : (e) => viewDetails(heightenedRank && heightenedRank > base.rank ? getHeightenedDisplay(base, heightenedRank) : spell, e)}
                                         >
                                             {getName(spell)}{heightenedRank ? ` (${heightenedRank})` : ''}
+                                            {rankedPick && tradition &&
+                                                <small className="custom-item-hint"> · {t('spell.rank')} {base.rank} · {t(`traditions.${tradition}`)}</small>}
                                             {itemGrantKey && <small className="custom-item-hint"> · {source}</small>}
                                             {showSource && <small className="custom-item-hint" data-testid="innate-source"> · {getInnateSourceName(innateRow, language)}{usesGroup ? ` · ${t('spells.innate.sharedUse')}` : ''}</small>}
                                             {isShortPeriod && <small className="custom-item-hint" data-testid="innate-spell-frequency"> · {periodLabel}</small>}
@@ -241,7 +248,8 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
                                     </span>
                                     <span className="spell-row-area" data-label={t('spell.area')}>{renderShapedArea(character, spell, language, t, itemGrantKey ? 'item' : 'innate', innateVariant ? variantActions[spellVariantKey(spell.id, 'other', variantKey)] || 1 : undefined)}</span>
                                     <span className="spell-row-uses" data-label={t('spell.uses')}>
-                                        <span title={itemFrequency ? t(`customItem.spellFrequency.${itemFrequency}`) : periodLabel || undefined}>
+                                        <span title={itemFrequency ? t(`customItem.spellFrequency.${itemFrequency}`) : periodLabel ||
+                                            (rankedPick && displayMax === 1 ? t('customItem.spellFrequency.once-per-day') : undefined)}>
                                             {isConstant ? t('customItem.spellFrequency.constant') : isUnlimited ? '∞' : `${displayUses}/${displayMax}`}
                                         </span>
                                     </span>
@@ -358,11 +366,12 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
                             // Own actions state per item row (same spell from another item or the innate row never shares it)
                             const itemVariantKey = useKey ? `item:${itemId}:${useKey}` : `item:${itemId}`;
                             const itemVariant = getRowSpellVariant(spell, variantActions, 'other', getVariantCastRank(spell, character.level || 1, fixedRank), itemVariantKey);
-                            const itemDamageText = itemVariant
-                                ? spellDamageDisplay(spell, applySpellcastingModifier(itemVariant.damage, keyMod), fixedRank, itemVariant.extraHealing ? ` (+${itemVariant.extraHealing} ${t('spell.healing')})` : '') || '—'
-                                : spellDamageDisplay(spell, applySpellcastingModifier(getDisplayedSpellDamage(spell, character.level || 1), keyMod), fixedRank) || '—';
-                            // The numbers the item prints (Gate Attenuator, Troubadour's Cap): the ones its dice window rolls
+                            // The numbers the item prints (Gate Attenuator, Troubadour's Cap) or the innate ones (Hunter's Brooch): the ones its dice window rolls
                             const printedStats = getItemRowStats(character, itemId, base.id);
+                            const itemKeyMod = printedStats?.keyMod ?? keyMod;
+                            const itemDamageText = itemVariant
+                                ? spellDamageDisplay(spell, applySpellcastingModifier(itemVariant.damage, itemKeyMod), fixedRank, itemVariant.extraHealing ? ` (+${itemVariant.extraHealing} ${t('spell.healing')})` : '') || '—'
+                                : spellDamageDisplay(spell, applySpellcastingModifier(getDisplayedSpellDamage(spell, character.level || 1), itemKeyMod), fixedRank) || '—';
                             // Wands and scrolls: «it must be on your spell list» (GM Core), or Trick Magic Item (utils/itemSpellAccess.ts)
                             const cannotCast = !!access && !access.canCast;
                             const accessReason = !access || access.canCast ? '' : access.status === 'no-list' ? t('itemSpell.status.no-list') : access.status === 'trick-needed' ? '' : t(`staff.status.${access.status}`);
@@ -372,6 +381,7 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
                             // does not open on touch, and the area a Wand of Widening gives (at the table the area is read there)
                             const detailSpell = {
                                 ...spell,
+                                rowKeyMod: itemKeyMod,
                                 ...(rowNote ? { itemNote: { source: sourceName, text: rowNote } } : {}),
                                 ...(wand?.kind === 'widening' ? { wideningWand: itemName } : {}),
                             } as LoadedSpell;

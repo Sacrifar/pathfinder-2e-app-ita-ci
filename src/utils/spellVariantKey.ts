@@ -1,5 +1,5 @@
 /**
- * Chiave di stato per le azioni scelte di una variante (Guarigione 1/2/3 azioni, ecc.) nel pannello incantesimi.
+ * Chiave di stato per le azioni scelte di una variante (Guarire 1/2/3 azioni, ecc.) nel pannello incantesimi.
  * La riga di classe usa l'id dell'incantesimo; le righe innate / da oggetto (`castSource: 'other'`) hanno una
  * chiave propria: lo stesso incantesimo può stare in entrambe e cambiare le azioni su una riga non deve cambiare l'altra.
  * `sourceKey` distingue due righe dello stesso incantesimo che vengono da fonti diverse (due copie di un oggetto

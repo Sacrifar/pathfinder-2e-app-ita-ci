@@ -3,6 +3,10 @@ import { ancestries, getFeatById, getSpells } from '../data';
 import { createEmptyCharacter } from '../types';
 import type { Character } from '../types';
 import { checkPrerequisites } from './prereqValidator';
+import { getClassIdByName } from '../data/classMetadata';
+import { initializeSpellcastingForClass } from './spellcastingInitializer';
+import { characterAtLevel } from './characterAtLevel';
+import { recalculateCharacter } from './characterRecalculator';
 
 const human = (): Character => ({
     ...createEmptyCharacter(),
@@ -34,6 +38,155 @@ describe('spellcasting and weapon-group prerequisites (real feats)', () => {
     });
     const withWeapons = (weaponProficiencies: Character['weaponProficiencies'], extra: Partial<Character> = {}): Character =>
         ({ ...human(), weaponProficiencies, ...extra });
+
+    it('checks named spells outside Spell Trickster, preserving unknown phrases and independent sources', () => {
+        const shield = prereqOf('cautious-word', /cast shield/i);
+        expect(check(shield, human())).toBe(false);
+        expect(check(shield, caster({}, { focusSpells: ['shield'] }))).toBe(true);
+        expect(check('ability to cast an unknown spell', human())).toBe(true);
+        expect(check('ability to cast heal and harm', human())).toBe(true);
+        expect(check('ability to cast summon undead', caster(slots(1), { knownSpells: ['animate-dead'] }))).toBe(true);
+    });
+
+    it('checks list and book spells at the available rank without using stale preparations', () => {
+        const fireball = prereqOf('scattered-fire', /cast fireball/i);
+        for (const name of ['Druid', 'Wizard']) {
+            const high = initializeSpellcastingForClass({ ...human(), level: 5, classId: getClassIdByName(name)! });
+            const sheet = { ...high, spellcasting: { ...high.spellcasting!, knownSpells: name === 'Wizard' ? ['fireball'] : [],
+                preparedSlots: { 1: [{ spellId: 'summon-undead' }] } } };
+            expect(check(fireball, characterAtLevel(sheet, 4)), name).toBe(false);
+            expect(check(fireball, sheet), name).toBe(true);
+            expect(check('ability to cast summon undead', sheet)).toBe(false);
+        }
+    });
+
+    const trickster = { featId: 'spell-trickster-dedication', source: 'class' as const, level: 2 };
+    const offered = (c: Character, slug: string) => checkPrerequisites(getFeatById(slug)!, c).met;
+    const fire = 'steward-of-stone-and-fire';
+    const hand = 'impostor-in-hidden-places';
+
+    it('Animist qualifies through any available apparition, regardless of daily attunement', () => {
+        const base = initializeSpellcastingForClass({ ...human(), classId: getClassIdByName('Animist')!, level: 12, feats: [trickster] });
+        for (const boundApparitions of [[], [fire], [hand], ['vanguard-of-roaring-waters']]) {
+            const c = recalculateCharacter({ ...base, animistApparitions: { boundApparitions } });
+            for (const slug of ['scattered-fire', 'surrounding-flames', 'agile-hand', 'drenching-mist']) {
+                expect(offered(c, slug), slug).toBe(true);
+            }
+            const fromSlot = 'ability to cast fireball with a spell slot';
+            expect(check(fromSlot, characterAtLevel(c, 4))).toBe(false);
+            expect(check(fromSlot, characterAtLevel(c, 5))).toBe(true);
+            expect(check('ability to cast mage hand with a spell slot', c)).toBe(false);
+            expect(check('ability to cast wall of fire', characterAtLevel(c, 6))).toBe(false);
+            expect(check('ability to cast wall of fire', characterAtLevel(c, 7))).toBe(true);
+        }
+    });
+
+    it('Animist Dedication includes only the bond, starting with its cantrip, in either entry', () => {
+        for (const name of ['Fighter', 'Wizard']) {
+            const build = (apparition: string) => recalculateCharacter(initializeSpellcastingForClass({
+                ...human(), classId: getClassIdByName(name)!, level: 12, feats: [trickster,
+                    { ...trickster, featId: getFeatById('animist-dedication')!.rawId!, level: 4, choiceMap: { apparition } },
+                    { ...trickster, featId: 'basic-animist-spellcasting', level: 6 },
+                ],
+            }));
+            const impostor = build(hand);
+            expect(offered(characterAtLevel(impostor, 4), 'agile-hand'), name).toBe(true);
+            expect(offered(impostor, 'scattered-fire')).toBe(false);
+            const steward = build(fire);
+            expect(offered(steward, 'agile-hand')).toBe(false);
+            expect(check('ability to cast fireball', characterAtLevel(steward, 7))).toBe(false);
+            expect(check('ability to cast fireball with a spell slot', characterAtLevel(steward, 8))).toBe(true);
+            expect(check('ability to cast wall of fire', steward)).toBe(false);
+        }
+    });
+
+    it('changing a bond leaves old picks saved but no longer qualifies through them', () => {
+        const c = recalculateCharacter({ ...human(), classId: getClassIdByName('Fighter')!, level: 8, feats: [
+            { ...trickster, featId: 'animist-dedication', choiceMap: { apparition: fire } },
+            { ...trickster, featId: 'basic-animist-spellcasting', level: 4 },
+        ] });
+        const saved = { ...c, spellcasting: { ...c.spellcasting!, knownSpells: ['fireball'] } };
+        const changed = recalculateCharacter({ ...saved, feats: [{ ...saved.feats[0], choiceMap: { apparition: hand } }, saved.feats[1]] });
+        expect(check('ability to cast fireball', changed)).toBe(false);
+        expect(changed.spellcasting?.knownSpells).toContain('fireball');
+        expect(check('ability to cast mage hand', changed)).toBe(true);
+        expect(check('ability to cast mage hand with a spell slot', changed)).toBe(false);
+        expect(check('ability to cast fireball', saved)).toBe(true);
+    });
+
+    it('Basic Red Mantis Magic opens the common divine list only at available ranks', () => {
+        const c = recalculateCharacter({ ...human(), classId: getClassIdByName('Fighter')!, level: 8, feats: [
+            { ...trickster, featId: 'red-mantis-assassin-dedication' },
+            { ...trickster, featId: getFeatById('basic-red-mantis-magic')!.rawId!, level: 4 },
+            { ...trickster, level: 6 },
+        ] });
+        expect(offered(c, 'shining-arms')).toBe(true);
+        expect(offered(c, 'barrier-shield')).toBe(true);
+        expect(check('ability to cast harm with a spell slot', c)).toBe(true);
+        expect(check('ability to cast light', characterAtLevel(c, 3))).toBe(false);
+        expect(check('ability to cast fly', c)).toBe(false);
+        expect(check('ability to cast fireball', c)).toBe(false);
+    });
+
+    it('Red Mantis counts the curriculum as divine only at its own available ranks', () => {
+        const c = recalculateCharacter({ ...human(), classId: getClassIdByName('Fighter')!, level: 8, feats: [
+            { ...trickster, featId: 'red-mantis-assassin-dedication' },
+            { ...trickster, featId: 'basic-red-mantis-magic', level: 4 },
+        ] });
+        const mist = prereqOf('drenching-mist', /cast obscuring mist/i);
+        const disguise = prereqOf('unyielding-disguise', /cast humanoid form or illusory disguise/i);
+        expect(check(mist, c)).toBe(true);
+        expect(check(disguise, c)).toBe(true);
+        expect(check('ability to cast divine spells', c)).toBe(true);
+        expect(check('ability to cast arcane or occult spells', c)).toBe(false);
+        expect(check('ability to cast translocate', c)).toBe(false);
+        expect(check('ability to cast debilitating terror', c)).toBe(false);
+        const dedication = characterAtLevel(c, 3);
+        expect(check(disguise, dedication)).toBe(false);
+        expect(check('ability to cast figment', dedication)).toBe(false);
+        const basic = characterAtLevel(c, 4);
+        expect(check('ability to cast figment', basic)).toBe(true);
+        expect(check('ability to cast figment with a spell slot', basic)).toBe(false);
+        expect(check(disguise, basic)).toBe(true);
+        expect(check(mist, basic)).toBe(false);
+        expect(check('ability to cast mist with a spell slot', characterAtLevel(c, 6))).toBe(true);
+        const withTrickster = { ...c, feats: [...c.feats, { ...trickster, level: 6 }] };
+        expect(offered(withTrickster, 'drenching-mist')).toBe(true);
+        expect(offered(withTrickster, 'obscured-terrain')).toBe(true);
+        expect(offered(c, 'unyielding-disguise')).toBe(false); // level 9
+        expect(offered(characterAtLevel(c, 9), 'unyielding-disguise')).toBe(true);
+
+        // The Bard has higher slots, but only the separate Red Mantis entry grants the curriculum.
+        const bard = recalculateCharacter(initializeSpellcastingForClass({
+            ...human(), classId: getClassIdByName('Bard')!, level: 14, feats: [
+                { ...trickster, featId: getFeatById('red-mantis-assassin-dedication')!.rawId! },
+                { ...trickster, featId: getFeatById('basic-red-mantis-magic')!.rawId!, level: 4 },
+                { ...trickster, featId: 'expert-red-mantis-magic', level: 12 },
+            ],
+        }));
+        expect(check('ability to cast hallucination', bard)).toBe(true);
+        expect(check('ability to cast mislead', bard)).toBe(false);
+        expect(check('ability to cast hallucination', characterAtLevel(bard, 13))).toBe(false);
+        expect(check(mist, characterAtLevel(bard, 6))).toBe(true);
+    });
+
+    it('prepared archetypes with a collection still need a learned spell', () => {
+        for (const archetype of ['Hedge Mage', 'Infernal Pactbreaker', 'Spellshot']) {
+            const c = caster(slots(1), { archetypeCasting: `${archetype} Archetype`, tradition: 'divine' });
+            expect(check('ability to cast light', c), archetype).toBe(false);
+            expect(check('ability to cast light', { ...c, spellcasting: { ...c.spellcasting!, knownSpells: ['light'] } })).toBe(true);
+        }
+    });
+
+    it('Toppling Tentacles accepts Slither and still accepts saved Black Tentacles', () => {
+        for (const name of ['Slither', 'Black Tentacles', 'Fireball']) {
+            const spell = getSpells().find(s => s.name === name)!;
+            for (const id of [spell.id, name.toLowerCase().replace(' ', '-')]) {
+                const c = caster(slots(5), { knownSpells: [id] });
+                expect(offered({ ...c, feats: [trickster] }, 'toppling-tentacles'), id).toBe(name !== 'Fireball');
+            }
+        }
+    });
 
     it('Adaptive Adept: needs a 3rd-rank slot, any spellcasting entry counts', () => {
         const p = prereqOf('adaptive-adept', /3rd rank/i);

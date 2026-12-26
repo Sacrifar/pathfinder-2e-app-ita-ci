@@ -14,6 +14,7 @@ import { computeBlastDamage, type ElementalStances } from '../../utils/impulseBl
 import { ImpulseStanceCheckbox } from './impulses/ImpulseStanceCheckbox';
 import { ImpulseProficiencyHeader } from './impulses/ImpulseProficiencyHeader';
 import { BlastCard } from './impulses/BlastCard';
+import { useBlastPreferences } from './impulses/useBlastPreferences';
 import { BaseActionCard } from './impulses/BaseActionCard';
 import { ImpulseElementGroup } from './impulses/ImpulseElementGroup';
 import { ImpulseDetailModal } from './impulses/ImpulseDetailModal';
@@ -24,7 +25,6 @@ import {
     getBlastFeatAccess,
     hasSafeElementsFeat,
     resolveBlastInfusion,
-    DEFAULT_BLAST_INFUSION,
     WEAPON_INFUSION_DAMAGE_TYPES,
     type BlastInfusionState,
     type BlastInfusionEffects,
@@ -37,11 +37,12 @@ import { getImpulseElements } from '../../utils/kineticistDedicationElements';
 import { viewForClass } from '../../utils/classFeatureOf';
 import { ProficiencyRank, getAbilityModifier } from '../../utils/pf2e-math';
 import { getImpulseAttackBreakdown } from '../../utils/impulseRollModifiers';
-import { getActiveFeats } from '../../utils/featSlotUsage';
 import '../../styles/impulse-panel.css';
 
 interface ImpulsePanelProps {
     character: Character;
+    /** New phone sheet: one pair of blasts for the selected element, before proficiency. */
+    blastsFirst?: boolean;
     /** Receives the recalculated character when a stance toggle or a library effect is switched from the panel */
     onCharacterUpdate: (character: Character) => void;
 }
@@ -49,24 +50,20 @@ interface ImpulsePanelProps {
 // Importata anche da altri file: resta esportata da qui
 export { ImpulseStanceCheckbox };
 
-export const ImpulsePanel: React.FC<ImpulsePanelProps> = ({ character, onCharacterUpdate }) => {
+export const ImpulsePanel: React.FC<ImpulsePanelProps> = props =>
+    <CharacterImpulses key={props.character.id} {...props} />;
+
+function CharacterImpulses({ character, onCharacterUpdate, blastsFirst = false }: ImpulsePanelProps) {
     const { t } = useLanguage();
     const { openDiceBoxWithImpulse } = useDiceRoller();
     const [selectedImpulse, setSelectedImpulse] = useState<ImpulseFeatEntry | null>(null);
     const [selectedBlast, setSelectedBlast] = useState<ElementalBlastEntry | null>(null);
+    const { selectedElement, setSelectedElement, getCard, updateCard } = useBlastPreferences(character.id);
 
     useBackToClose(!!(selectedImpulse || selectedBlast), () => {
         setSelectedImpulse(null);
         setSelectedBlast(null);
     });
-
-    // Blast options: melee and agile flags for each element (separate for 1-action and 2-action)
-    const [blastOptions, setBlastOptions] = useState<Record<string, { melee: boolean }>>({});
-    // Scelte di Weapon Infusion per card (chiave elemento-azioni)
-    const [blastInfusion, setBlastInfusion] = useState<Record<string, BlastInfusionState>>({});
-
-    // Tipo di danno scelto per ogni Esplosione (chiave elemento-azioni); se assente vale il primo tipo disponibile
-    const [blastDamageType, setBlastDamageType] = useState<Record<string, string>>({});
 
     // Elemental stance options - tracks active bonuses for each element
     // Air: Crowned in Tempest's Fury (1d12 electricity): NOT here, it is the situational toggle (`isImpulseStanceOn`)
@@ -106,12 +103,8 @@ export const ImpulsePanel: React.FC<ImpulsePanelProps> = ({ character, onCharact
 
     // Safe Elements grants the Pacifying Infusion action (not a base action of every Kineticist)
     // (solo se il talento e' al livello del PG o sotto: slug e Foundry _id)
-    // (talenti d'archetipo inattivi con Archetipo Gratuito spento esclusi: getActiveFeats)
-    const hasSafeElements = useMemo(
-        // il personaggio intero (variantRules compreso) con i soli talenti attivi: un lettore che filtra a sua volta non ri-filtra a vuoto
-        () => hasSafeElementsFeat({ ...character, feats: getActiveFeats(character) }),
-        [character.feats, character.level, character.variantRules]
-    );
+    // kineticistBlast reads the effective feats for both checks, including class and variant changes.
+    const hasSafeElements = useMemo(() => hasSafeElementsFeat(character), [character]);
 
     // Find base Kineticist actions (all Kineticists have these)
     const baseKineticistActions = useMemo(() => {
@@ -130,74 +123,17 @@ export const ImpulsePanel: React.FC<ImpulsePanelProps> = ({ character, onCharact
         return { baseActions, elementalBlastAction };
     }, [allActions, hasSafeElements]);
 
-    // Toggle melee flag for specific element-action key
-    const toggleBlastMelee = (key: string) => {
-        setBlastOptions(prev => ({ ...prev, [key]: { melee: !(prev[key]?.melee) } }));
-    };
-
-    const getBlastInfusionState = (key: string): BlastInfusionState => blastInfusion[key] || DEFAULT_BLAST_INFUSION;
-    const updateBlastInfusion = (key: string, patch: Partial<BlastInfusionState>) => {
-        setBlastInfusion(prev => ({ ...prev, [key]: { ...(prev[key] || DEFAULT_BLAST_INFUSION), ...patch } }));
-    };
-
     // Opzioni dell'Esplosione abilitate solo da talenti posseduti (slug o rawId) con livello <= livello PG
-    const blastAccess = useMemo(
-        () => getBlastFeatAccess({ ...character, feats: getActiveFeats(character) }),
-        [character.feats, character.level, character.variantRules]
-    );
+    const blastAccess = useMemo(() => getBlastFeatAccess(character), [character]);
     const hasVersatileBlasts = blastAccess.versatileBlasts;
     const hasConsumePower = blastAccess.consumePower;
-    const getSelectedBlastType = (element: string, blastKey: string): string => {
-        const types = getBlastDamageTypes(element, hasVersatileBlasts);
-        const chosen = blastDamageType[blastKey];
-        return chosen && types.includes(chosen) ? chosen : (types[0] ?? '');
-    };
-
-    // Get options for element-action combination, initializing if needed
-    const getBlastOptions = (element: string, isTwoActions: boolean) => {
-        const key = `${element}-${isTwoActions ? 'two' : 'one'}`;
-        return blastOptions[key] || { melee: false };
-    };
-
-    // Scelta del tipo di danno dal select della card
-    const changeBlastDamageType = (element: string, blastKey: string, dt: string, infusionState: BlastInfusionState) => {
-        // Infusione solo per un fisico che l'elemento non ha già; gli altri sono tipi dell'elemento (nessun badge)
-        if (blastAccess.weaponInfusion
-            && (WEAPON_INFUSION_DAMAGE_TYPES as readonly string[]).includes(dt)
-            && !getBlastDamageTypes(element, hasVersatileBlasts).includes(dt)) {
-            updateBlastInfusion(blastKey, { damageType: dt as BlastInfusionState['damageType'] });
-        } else {
-            setBlastDamageType(prev => ({ ...prev, [blastKey]: dt }));
-            if (infusionState.damageType) updateBlastInfusion(blastKey, { damageType: '' });
-        }
-    };
-
-    // Effetti di Weapon Infusion per una card (nessuno senza il talento)
-    const getBlastInfusionEffects = (element: string, isTwoActions: boolean, isMelee: boolean): BlastInfusionEffects => {
-        const key = `${element}-${isTwoActions ? 'two' : 'one'}`;
-        const level = character.level || 1;
-        return resolveBlastInfusion(getBlastInfusionState(key), {
-            hasWeaponInfusion: blastAccess.weaponInfusion,
-            isMelee,
-            element,
-            strMod: getAbilityModifier(character.abilityScores.str),
-            diceCount: getBlastDiceCount(level),
-        });
-    };
-
-    // Tipo di danno effettivo: quello imposto dall'infusione, altrimenti la scelta dell'elemento
-    const getEffectiveBlastType = (element: string, blastKey: string, fx: BlastInfusionEffects): string =>
-        fx.damageType || getSelectedBlastType(element, blastKey);
-
     // Get Impulse Attack proficiency based on Kineticist level
     const getImpulseProficiencyRank = (): ProficiencyRank => getImpulseProficiencyRankForLevel(character.level || 1);
-
-
 
     // Calculate Elemental Blast attack bonus
     const getBlastAttackBonus = (): number => {
         // L'attacco d'impulso usa il grado di competenza della CD di classe (Addestrato -> Esperto 7 -> Maestro 15 -> Leggendario 19);
-        // Cos + competenza + bonus degli impulsi/attacco (Gate Attenuator, Inno) e penalità delle condizioni (Spaventato, Prosciugato…)
+        // Cos + competenza + bonus degli impulsi/attacco (Gate Attenuator, Inno) e penalità delle condizioni (Spaventato, Risucchiato…)
         return getImpulseAttackBreakdown(character, getImpulseProficiencyRank()).total;
     };
 
@@ -256,16 +192,87 @@ export const ImpulsePanel: React.FC<ImpulsePanelProps> = ({ character, onCharact
         openDiceBoxWithImpulse(buildSecondaryRollData(impulse, secondary, t));
     };
 
+    const blastAction = baseKineticistActions.elementalBlastAction;
+    const element = characterElements.includes(selectedElement) ? selectedElement : characterElements[0];
+    const blastElements = blastsFirst ? characterElements.filter(e => e === element) : characterElements;
+    const blastCards = blastAction && blastElements.flatMap(element => [false, true].map(isTwoActions => {
+        const blastKey = `${element}-${isTwoActions ? 'two' : 'one'}`;
+        const card = getCard(blastKey);
+        const isMelee = card.melee;
+        const nativeTypes = getBlastDamageTypes(element, hasVersatileBlasts);
+        const native = nativeTypes.includes(card.damageType);
+        const infusionState: BlastInfusionState = {
+            ...card,
+            damageType: native ? '' : WEAPON_INFUSION_DAMAGE_TYPES.find(dt => dt === card.damageType) ?? '',
+        };
+        const fx = resolveBlastInfusion(infusionState, {
+            hasWeaponInfusion: blastAccess.weaponInfusion,
+            isMelee,
+            element,
+            strMod: getAbilityModifier(character.abilityScores.str),
+            diceCount: getBlastDiceCount(character.level || 1),
+        });
+        const effectiveType = fx.damageType || (native ? card.damageType : nativeTypes[0]);
+        const attackTotal = getBlastAttackBonus() + fx.attackModifier;
+        const damageText = getBlastDamage(isTwoActions, isMelee, element, effectiveType, fx);
+        const showSituational = blastAccess.weaponInfusion && (
+            (isMelee && (infusionState.meleeTrait === 'backswing' || infusionState.meleeTrait === 'sweep')) ||
+            (!isMelee && infusionState.rangedOption === 'volley-30')
+        );
+
+        return (
+            <BlastCard
+                key={blastKey}
+                character={character}
+                element={element}
+                isTwoActions={isTwoActions}
+                blastAction={blastAction}
+                isMelee={isMelee}
+                infusionState={infusionState}
+                fx={fx}
+                selectedDamageType={effectiveType}
+                attackTotal={attackTotal}
+                damageText={damageText}
+                showSituational={showSituational}
+                blastAccess={blastAccess}
+                hasVersatileBlasts={hasVersatileBlasts}
+                hasConsumePower={hasConsumePower}
+                elementalStanceActive={elementalStanceActive}
+                onToggleStance={toggleElementalStance}
+                onCharacterUpdate={onCharacterUpdate}
+                onOpenDetail={() => setSelectedBlast({
+                    action: blastAction,
+                    oneActionVersion: blastAction,
+                    twoActionVersion: blastAction,
+                    element,
+                })}
+                onToggleMelee={() => updateCard(blastKey, { melee: !isMelee })}
+                onUpdateInfusion={patch => updateCard(blastKey, patch)}
+                onDamageTypeChange={damageType => updateCard(blastKey, { damageType })}
+                onOpenDiceBox={() => handleOpenBlastDiceBox(element, isTwoActions, isMelee, fx, effectiveType)}
+            />
+        );
+    }));
+
     return (
         <div className="impulse-panel">
-            {/* Title removed or styled via CSS */}
-
-
-            {/* ===== IMPULSE ATTACK PROFICIENCY ===== */}
+            {blastsFirst && blastAction && element && (
+                <div className="impulse-section phone-blasts">
+                    {characterElements.length > 1 && (
+                        <label className="phone-blast-element">
+                            {t('builder.element')}
+                            <select value={element} onChange={event => setSelectedElement(event.target.value)}>
+                                {characterElements.map(e => <option key={e} value={e}>{t(`traits.${e}`)}</option>)}
+                            </select>
+                        </label>
+                    )}
+                    <div className="impulse-grid">{blastCards}</div>
+                </div>
+            )}
             <ImpulseProficiencyHeader character={character} />
 
             {/* Base Kineticist Actions Section */}
-            {(baseKineticistActions.baseActions.length > 0 || baseKineticistActions.elementalBlastAction) && (
+            {(baseKineticistActions.baseActions.length > 0 || (!blastsFirst && blastAction)) && (
                 <div className="impulse-section">
                     <h4 className="impulse-section-title">
                         {t('impulse.baseActions')}
@@ -285,57 +292,7 @@ export const ImpulsePanel: React.FC<ImpulsePanelProps> = ({ character, onCharact
                             />
                         ))}
 
-                        {/* Elemental Blast - two separate cards per element (1-action and 2-action) */}
-                        {baseKineticistActions.elementalBlastAction && characterElements.flatMap((element) => {
-                            // Create two separate cards: one for 1-action, one for 2-action
-                            return [false, true].map((isTwoActions) => {
-                                const blastKey = `${element}-${isTwoActions ? 'two' : 'one'}`;
-                                const options = getBlastOptions(element, isTwoActions);
-                                const isMelee = options.melee;
-                                const infusionState = getBlastInfusionState(blastKey);
-                                const fx = getBlastInfusionEffects(element, isTwoActions, isMelee);
-                                const effectiveType = getEffectiveBlastType(element, blastKey, fx) || undefined;
-                                const attackTotal = getBlastAttackBonus() + fx.attackModifier;
-                                const damageText = getBlastDamage(isTwoActions, isMelee, element, effectiveType, fx);
-                                const showSituational = blastAccess.weaponInfusion && (
-                                    (isMelee && (infusionState.meleeTrait === 'backswing' || infusionState.meleeTrait === 'sweep')) ||
-                                    (!isMelee && infusionState.rangedOption === 'volley-30')
-                                );
-
-                                return (
-                                    <BlastCard
-                                        key={blastKey}
-                                        character={character}
-                                        element={element}
-                                        isTwoActions={isTwoActions}
-                                        blastAction={baseKineticistActions.elementalBlastAction!}
-                                        isMelee={isMelee}
-                                        infusionState={infusionState}
-                                        fx={fx}
-                                        selectedDamageType={getEffectiveBlastType(element, blastKey, fx)}
-                                        attackTotal={attackTotal}
-                                        damageText={damageText}
-                                        showSituational={showSituational}
-                                        blastAccess={blastAccess}
-                                        hasVersatileBlasts={hasVersatileBlasts}
-                                        hasConsumePower={hasConsumePower}
-                                        elementalStanceActive={elementalStanceActive}
-                                        onToggleStance={toggleElementalStance}
-                                        onCharacterUpdate={onCharacterUpdate}
-                                        onOpenDetail={() => setSelectedBlast({
-                                            action: baseKineticistActions.elementalBlastAction!,
-                                            oneActionVersion: baseKineticistActions.elementalBlastAction!,
-                                            twoActionVersion: baseKineticistActions.elementalBlastAction!,
-                                            element,
-                                        })}
-                                        onToggleMelee={() => toggleBlastMelee(blastKey)}
-                                        onUpdateInfusion={patch => updateBlastInfusion(blastKey, patch)}
-                                        onDamageTypeChange={dt => changeBlastDamageType(element, blastKey, dt, infusionState)}
-                                        onOpenDiceBox={() => handleOpenBlastDiceBox(element, isTwoActions, isMelee, fx, effectiveType)}
-                                    />
-                                );
-                            });
-                        })}
+                        {!blastsFirst && blastCards}
                     </div>
                 </div>
             )}
@@ -401,6 +358,6 @@ export const ImpulsePanel: React.FC<ImpulsePanelProps> = ({ character, onCharact
             />
         </div>
     );
-};
+}
 
 export default ImpulsePanel;

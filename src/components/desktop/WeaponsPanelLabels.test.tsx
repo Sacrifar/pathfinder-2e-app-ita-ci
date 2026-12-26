@@ -62,7 +62,8 @@ describe('WeaponsPanel: etichette accessibili e sigle (SF2 UX-L6 S19, S22)', () 
         } as Character);
         const html = render(negative, 'it');
         const labels = [...html.matchAll(/class="attack-btn main-attack"[^>]*aria-label="([^"]*)"/g)].map(m => m[1]);
-        const swordLabel = labels.find(l => l.includes(longsword.nameIt || longsword.name));
+        // nell'HTML l'apostrofo di «Spada d'Arme» è scritto &#x27;
+        const swordLabel = labels.find(l => l.replace(/&#x27;/g, "'").includes(longsword.nameIt || longsword.name));
         expect(swordLabel).toMatch(/ -\d+$/);
         expect(labels.some(l => l.includes('+-'))).toBe(false);
     });

@@ -18,6 +18,7 @@ import { getClassIdByName } from '../data/classMetadata';
 import { lookupBySpecialization } from './specializationKeys';
 // Possesso con effetto: attivo e di livello <= quello del PG (invariante del builder)
 import { characterHasEffectiveFeatId as hasActiveFeat } from './featIdMatch';
+import { getAbilityModifier } from './abilityModifier';
 
 // ============================================
 // CHAMPION REACTION DATA TYPES
@@ -92,7 +93,7 @@ export const CHAMPION_REACTIONS: Record<ChampionReactionType, ChampionReaction> 
         id: 'glimpse-of-redemption',
         cause: 'redemption',
         name: 'Glimpse of Redemption',
-        nameIt: 'Barlume di Redenzione',
+        nameIt: 'Scorgere la Redenzione',
         description: "Your enemy hesitates under the weight of sin as visions of redemption play in their mind's eye.",
         descriptionIt: 'Il tuo nemico esita sotto il peso del peccato mentre visioni di redenzione gli scorrono nella mente.',
         trigger: "An enemy damages your ally, and both are in your champion's aura.",
@@ -104,9 +105,9 @@ export const CHAMPION_REACTIONS: Record<ChampionReactionType, ChampionReaction> 
             'Relentless Reaction (9th): if the enemy refuses, it takes persistent spirit damage equal to your Charisma modifier',
         ],
         effectsIt: [
-            'Il nemico sceglie se pentirsi o rifiutare (i nemici privi di mente rifiutano)',
+            'Il nemico sceglie se pentirsi o rifiutare (i nemici privi di intelletto rifiutano)',
             "Pentimento: l'alleato non subisce il danno scatenante",
-            'Rifiuto: l\'alleato ottiene resistenza a tutti i danni contro il danno scatenante pari a 2 + il tuo livello e il nemico diventa Infiacchito 2 fino alla fine del suo prossimo turno',
+            'Rifiuto: l\'alleato ottiene resistenza a tutti i danni contro il danno scatenante pari a 2 + il tuo livello e il nemico diventa Indebolito 2 fino alla fine del suo prossimo turno',
             'Reazione Implacabile (9°): se il nemico rifiuta, subisce danni spirituali persistenti pari al tuo modificatore di Carisma',
         ],
     },
@@ -114,7 +115,7 @@ export const CHAMPION_REACTIONS: Record<ChampionReactionType, ChampionReaction> 
         id: 'selfish-shield',
         cause: 'desecration',
         name: 'Selfish Shield',
-        nameIt: 'Scudo Egoista',
+        nameIt: 'Scudo Egoistico',
         description: 'Your self-interest keeps you safe.',
         descriptionIt: 'Il tuo egoismo ti tiene al sicuro.',
         trigger: "An enemy in your champion's aura damages you.",
@@ -129,7 +130,7 @@ export const CHAMPION_REACTIONS: Record<ChampionReactionType, ChampionReaction> 
             'Ottieni resistenza al danno scatenante pari a 2 + metà del tuo livello, a prescindere dal tipo di danno',
             'I tuoi Colpi contro la creatura scatenante infliggono 1 danno spirituale extra fino alla fine del tuo prossimo turno (2 al 9° livello, 3 al 16°)',
             'Reazione Implacabile (9°): con Carisma +3 o più, la resistenza è pari al tuo modificatore di Carisma + metà del tuo livello',
-            "Reazione Esaltata (11°): ogni nemico nell'aura subisce penalità di stato -1 ai tiri per colpire contro di te fino all'inizio del tuo prossimo turno",
+            "Reazione Esaltata (11°): ogni nemico nell'aura subisce penalità di status -1 ai tiri per colpire contro di te fino all'inizio del tuo prossimo turno",
         ],
     },
     'iron-command': {
@@ -156,7 +157,7 @@ export const CHAMPION_REACTIONS: Record<ChampionReactionType, ChampionReaction> 
         id: 'flash-of-grandeur',
         cause: 'grandeur',
         name: 'Flash of Grandeur',
-        nameIt: 'Lampo di Grandiosità',
+        nameIt: 'Lampo di Grandezza',
         description: 'Imperious divine light flashes out from you to surround your foe.',
         descriptionIt: 'Una luce divina imperiosa scaturisce da te e avvolge il tuo nemico.',
         trigger: "An enemy damages your ally, and both are in your champion's aura.",
@@ -169,9 +170,9 @@ export const CHAMPION_REACTIONS: Record<ChampionReactionType, ChampionReaction> 
         ],
         effectsIt: [
             "L'alleato ottiene resistenza a tutti i danni contro il danno scatenante pari a 2 + il tuo livello",
-            "Fino alla fine del tuo prossimo turno, l'attaccante è influenzato da luce rivelatrice",
-            'Reazione Implacabile (9°): il nemico subisce anche danni spirituali persistenti pari al tuo modificatore di Carisma e non può recuperare da essi finché è influenzato dalla luce rivelatrice',
-            "Reazione Esaltata (11°): ogni altro nemico nell'aura del campione è influenzato da luce rivelatrice per 1 round",
+            "Fino alla fine del tuo prossimo turno, l'attaccante è influenzato da Luce Rivelatrice",
+            'Reazione Implacabile (9°): il nemico subisce anche danni spirituali persistenti pari al tuo modificatore di Carisma e non può recuperare da essi finché è influenzato da Luce Rivelatrice',
+            "Reazione Esaltata (11°): ogni altro nemico nell'aura del campione è influenzato da Luce Rivelatrice per 1 round",
         ],
     },
     'destructive-vengeance': {
@@ -375,7 +376,7 @@ export function getReactionBonusDamage(character: Character): number {
  */
 export function getReactionPersistentDamage(character: Character): number {
     if (!hasRelentlessReaction(character)) return 0;
-    const chaMod = Math.floor(((character.abilityScores?.cha ?? 10) - 10) / 2);
+    const chaMod = getAbilityModifier(character.abilityScores?.cha ?? 10);
     return Math.max(chaMod, 0);
 }
 
@@ -389,7 +390,7 @@ export function getReactionResistance(character: Character): number {
     const level = character.level || 1;
     if (!type) return 0;
     if (type === 'selfish-shield') {
-        const chaMod = Math.floor(((character.abilityScores?.cha ?? 10) - 10) / 2);
+        const chaMod = getAbilityModifier(character.abilityScores?.cha ?? 10);
         const half = Math.floor(level / 2);
         return hasRelentlessReaction(character) && chaMod >= 3 ? chaMod + half : 2 + half;
     }

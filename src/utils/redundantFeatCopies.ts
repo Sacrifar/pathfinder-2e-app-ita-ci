@@ -10,7 +10,7 @@ export const BACKGROUND_GRANT_PREFIX = 'background-grant:';
 export const BACKGROUND_SKILL_GRANT_PREFIX = 'background-skill:';
 export const CLASS_FEATURE_FEAT_GRANT_PREFIX = 'class-feature-feat:';
 
-type Entry = Pick<CharacterFeat, 'featId' | 'level' | 'source' | 'grantedBy' | 'choices' | 'choiceMap'>;
+type Entry = Pick<CharacterFeat, 'featId' | 'level' | 'source' | 'grantedBy' | 'choices' | 'choiceMap' | 'slotType' | 'planChoiceId' | 'choiceParentId'>;
 
 /** La copia propria del background e' la sola voce «bonus» senza `grantedBy` (backgroundItemFeats.ts) */
 const OWN_BACKGROUND_TAG = 'background-own';
@@ -34,7 +34,18 @@ export function isPlayerCopy(entry: Pick<CharacterFeat, 'source' | 'grantedBy'>)
     return !tag.startsWith(HERITAGE_GRANT_PREFIX) && !isSpecializationGrantTag(tag);
 }
 
-const hasChoices = (entry: Entry) => !!entry.choices?.some(Boolean) || Object.values(entry.choiceMap ?? {}).some(Boolean);
+export const hasChoices = (entry: Entry) => !!entry.choices?.some(Boolean) || Object.values(entry.choiceMap ?? {}).some(Boolean);
+
+/** A legacy child without a stable parent key usually shares its level and slot. */
+export function grantParents<T extends Pick<Entry, 'level' | 'slotType' | 'planChoiceId'>>(
+    parents: T[], child: Partial<Pick<Entry, 'choiceParentId' | 'level' | 'slotType'>>,
+): T[] {
+    if (parents.length < 2) return parents;
+    const keyed = child.choiceParentId && parents.filter(p => p.planChoiceId === child.choiceParentId);
+    if (keyed && keyed.length) return keyed;
+    const same = parents.filter(p => p.level === child.level && p.slotType === child.slotType);
+    return same.length ? same : parents;
+}
 
 /**
  * Copie in eccesso tra le voci già filtrate per livello, da segnalare anche nel piano.
@@ -44,38 +55,57 @@ const hasChoices = (entry: Entry) => !!entry.choices?.some(Boolean) || Object.va
 export function redundantFeatCopies<T extends Entry>(
     entries: readonly T[],
     lookup: (featId: string) => { id: string; repeatable: boolean } | undefined,
+    // Only the owner of an immutable view with a stable resolver can reuse this decision.
+    cache?: WeakMap<readonly T[], Set<T>>,
 ): Set<T> {
-    const groups = new Map<string, T[]>();
+    const known = cache?.get(entries);
+    if (known) return known;
+    // The catalog memoizes one reference per definition. Two distinct definitions
+    // can have the same slug, while a slug and its Foundry ID share a reference.
+    const groups = new Map<NonNullable<ReturnType<typeof lookup>>, T[]>();
+    const redundant = new Set<T>();
+    let competing = false;
     for (const entry of entries) {
         const feat = lookup(entry.featId);
-        if (!feat || feat.repeatable) continue;
-        const group = groups.get(feat.id);
-        if (group) group.push(entry);
-        else groups.set(feat.id, [entry]);
+        if (!feat) continue;
+        const group = groups.get(feat);
+        if (group) {
+            group.push(entry);
+            if (!feat.repeatable) competing = true;
+        } else groups.set(feat, [entry]);
     }
-    const redundant = new Set<T>();
-    for (const group of groups.values()) {
-        if (group.length < 2) continue;
+    // Decide the parents of ALL candidates before ranking any of them. A
+    // repeatable entry can also be the middle link of a discarded branch.
+    const visit = (feat: NonNullable<ReturnType<typeof lookup>>) => {
+        const candidates = groups.get(feat);
+        if (!candidates || settled.has(feat)) return;
+        settled.add(feat); // tolerate cyclic legacy data
+        const group = candidates.filter(child => {
+            if (!child.grantedBy || child.source !== 'bonus') return true;
+            const source = lookup(child.grantedBy);
+            if (!source) return true;
+            visit(source);
+            const owners = grantParents(groups.get(source) ?? [], child);
+            if (!owners.length || owners.some(p => !redundant.has(p))) return true;
+            redundant.add(child);
+            return false;
+        });
+        if (feat.repeatable || group.length < 2) return;
         const perSource = new Map<string, number>();
         for (const entry of group) {
             const source = automaticSourceOf(entry);
             if (source) perSource.set(source, (perSource.get(source) ?? 0) + 1);
         }
-        if (perSource.size === 0) {
-            // A granted copy (including a muse or another feat) takes precedence
-            // over a manual one. Keep all entries in the saved plan.
-            const manual = (entry: Entry) => isPlayerCopy(entry) && !entry.grantedBy;
-            const ordered = [...group].sort((a, b) => Number(manual(a)) - Number(manual(b))
-                || a.level - b.level);
-            for (const extra of ordered.slice(1)) redundant.add(extra);
-            continue;
-        }
-        const kept = Math.max(...perSource.values());
-        [...group]
-            .sort((a, b) => Number(hasChoices(b)) - Number(hasChoices(a)) || (a.level ?? 1) - (b.level ?? 1)
-                || Number(!!automaticSourceOf(b)) - Number(!!automaticSourceOf(a)))
-            .slice(kept)
-            .forEach(entry => redundant.add(entry));
-    }
+        const manual = (entry: Entry) => Number(isPlayerCopy(entry) && !entry.grantedBy);
+        const kept = Math.max(1, ...perSource.values());
+        group.sort(perSource.size
+            ? (a, b) => Number(hasChoices(b)) - Number(hasChoices(a)) || (a.level ?? 1) - (b.level ?? 1)
+                || Number(!!automaticSourceOf(b)) - Number(!!automaticSourceOf(a))
+            : (a, b) => (a.level ?? 1) - (b.level ?? 1) || manual(a) - manual(b));
+        for (const extra of group.slice(kept)) redundant.add(extra);
+    };
+    const settled = new Set<NonNullable<ReturnType<typeof lookup>>>();
+    if (competing) for (const feat of groups.keys()) visit(feat);
+    cache?.set(entries, redundant);
     return redundant;
 }

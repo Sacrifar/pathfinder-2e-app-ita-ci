@@ -52,18 +52,18 @@ describe('B13/B16/B17/B18: stringhe e dizionari', () => {
         }
     });
     it('B17: Radici Profonde, badge in italiano (chiave dei dizionari, non testo fisso)', () => {
-        expect(itDict['psychic.deepRootsEffect']).toBe("1d6 mentale / rango dell'incantesimo");
+        expect(itDict['psychic.deepRootsEffect']).toBe("1d6 mentale / grado dell'incantesimo");
         expect(enDict['psychic.deepRootsEffect']).toBe('1d6 mental / spell rank');
     });
     it('B18: tutti i tratti attached-to-* dei dati hanno un nome italiano e le chiavi traits.* in EN e IT', () => {
         const slugs = ['shield', 'a-thrown-weapon', 'crossbow-or-firearm', 'crossbow-or-firearm-firing-mechanism', 'crossbow-or-firearm-scope', 'firearm', 'firearm-scope', 'melee-weapon', 'ships-bow'];
         for (const s of slugs) {
             const slug = `attached-to-${s}`;
-            expect(localizeTrait(slug, 'it', undefined, true), slug).toMatch(/^Attaccato /);
+            expect(localizeTrait(slug, 'it', undefined, true), slug).toMatch(/^Unita /);
             expect(itDict[`traits.${slug}`], `it ${slug}`).toBeTruthy();
             expect(enDict[`traits.${slug}`], `en ${slug}`).toBeTruthy();
         }
-        expect(localizeTrait('attached-to-shield', 'it', undefined, true)).toBe('Attaccato allo Scudo');
+        expect(localizeTrait('attached-to-shield', 'it', undefined, true)).toBe('Unita allo Scudo');
     });
 });
 
@@ -86,7 +86,7 @@ describe('«Dedicazione» non resta nelle stringhe (il glossario dice «Dedizion
 });
 
 describe('P4: «deed», «Change Shape», «Svolazzo» (tratto) nei testi italiani', () => {
-    it('i testi italiani usano impresa, Cambiare Forma e Sfoggio', async () => {
+    it('i testi italiani usano impresa, Cambiare Forma e Ostentazione', async () => {
         const { readFileSync } = await import('node:fs');
         const gun = readFileSync('src/components/desktop/GunslingerArchetypeModal.tsx', 'utf8');
         expect(gun).not.toContain('il deed iniziale');
@@ -124,11 +124,11 @@ describe('P4: «deed», «Change Shape», «Svolazzo» (tratto) nei testi italia
             ...were.split('\n').filter(l => /^\s*\? '/.test(l)), // ramo italiano su una riga a sé
         ].join('\n');
         expect(itBranches).not.toMatch(/Werecreature|werecreature|Change Shape/);
-        expect(were).toContain('Archetipo Creatura Mutaforma');
+        expect(were).toContain('Archetipo Mannaro');
         // niente livelli scritti a mano nelle schede dei talenti
         expect(were).not.toMatch(/feat-level">\{t\('character\.level'\)\} \d+</);
         const ticks = readFileSync('src/utils/strikeOutcomeTicks.ts', 'utf8');
-        expect(ticks).toContain('Uno Sfoggio:');
+        expect(ticks).toContain("Un\\'Ostentazione:");
         expect(ticks).not.toContain('Uno Svolazzo');
     });
     it('Werecreature: i livelli delle schede vengono dai dati (Ibridazione Rapida 14, Ali della Luna 12, Crescita Terribile 10, Bestia Immortale 12)', () => {
@@ -139,7 +139,7 @@ describe('P4: «deed», «Change Shape», «Svolazzo» (tratto) nei testi italia
     });
 });
 
-describe('D04: Sprite\'s Spark del retaggio Firefly', () => {
+describe('D04: Sprite\'s Spark del lignaggio Firefly', () => {
     const build = (heritage: string, choices?: string[]) => {
         const a = ancestries.find(x => x.name === 'Sprite')!;
         const h = getHeritages().find(x => x.name === heritage)!;
@@ -148,12 +148,12 @@ describe('D04: Sprite\'s Spark del retaggio Firefly', () => {
         const c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 5, ancestryId: a.id, heritageId: h.id, feats: [feat] } as unknown as Character);
         return getRuleGrantedStrikes(c).find(w => w.id.includes('sprites-spark'))!;
     };
-    it('senza nessuna scelta fatta il tipo viene dal retaggio (mai «senza tipo»)', () => {
+    it('senza nessuna scelta fatta il tipo viene dal lignaggio (mai «senza tipo»)', () => {
         expect(build('Firefly Sprite').damageType).toBe('fire');
         expect(build('Draxie Sprite').damageType).toBe('mental');
         expect(build('Melixie Sprite').damageType).toBe('poison');
     });
-    it('una scelta salvata che non vale più per il retaggio attuale (Draxie, poi Firefly) non si legge: vale il predefinito del retaggio', () => {
+    it('una scelta salvata che non vale più per il lignaggio attuale (Draxie, poi Firefly) non si legge: vale il predefinito del lignaggio', () => {
         const draxie = JSON.stringify({ damageType: 'mental', strikeLabel: 'Draxie' });
         expect(build('Firefly Sprite', [draxie]).damageType).toBe('fire');
         expect(build('Draxie Sprite', [draxie]).damageType).toBe('mental');
@@ -161,7 +161,7 @@ describe('D04: Sprite\'s Spark del retaggio Firefly', () => {
     it('Leungli: tipo contundente (Tian Xia Character Guide: «surging splash (bludgeoning)»), come la ChoiceSet di Foundry', () => {
         expect(build('Leungli').damageType).toBe('bludgeoning');
     });
-    it('i 4 retaggi del Tian Xia hanno il tratto della scintilla (Dijiang spirit, Gandharva sonic, Kanchil mental, Leungli water); gli altri nessun tratto in più', () => {
+    it('i 4 lignaggi del Tian Xia hanno il tratto della scintilla (Dijiang spirit, Gandharva sonic, Kanchil mental, Leungli water); gli altri nessun tratto in più', () => {
         const attesi: Record<string, string> = { Dijiang: 'spirit', Gandharva: 'sonic', Kanchil: 'mental', Leungli: 'water' };
         for (const [heritage, trait] of Object.entries(attesi)) {
             const traits = build(heritage).traits;
@@ -199,7 +199,7 @@ describe('D04: Sprite\'s Spark del retaggio Firefly', () => {
     });
     // Decisione del 2026-12-13: con un retaggio fuori elenco («most sprite heritages not presented in this book also use luminous spark»)
     // la scintilla luminosa è la predefinita e gli altri tipi sono una scelta del giocatore, quindi il valore salvato si legge
-    it('Sprite con scelta Draxie salvata e retaggio fuori elenco: vale la scelta, senza scelta la scintilla luminosa', () => {
+    it('Sprite con scelta Draxie salvata e lignaggio fuori elenco: vale la scelta, senza scelta la scintilla luminosa', () => {
         const run = (choices?: string[]) => {
             const a = ancestries.find(x => x.name === 'Sprite')!;
             const f = getFeats().find(x => x.name === "Sprite's Spark")!;

@@ -21,6 +21,7 @@ import { ancestries, classes } from '../data';
 import { getConditions, getFeats, getGear, getHeritages, getWeapons } from '../data/pf2e-loader';
 import { getEffectLibrary } from '../data/effectLibrary';
 import { createActiveEffect } from '../utils/effectInstances';
+import { getRequiredDedications } from '../utils/dedicationRequirements';
 import { takeUntamedForm } from '../utils/druidWildShapeBattleForm';
 import { startRaging, stopRaging } from '../utils/barbarianRage';
 import { loadCreature, getCreatureIndex } from '../data/creatureIndex';
@@ -32,6 +33,7 @@ import { fixtureCon, leggiFixture, nomiDelPacchetto, testiUtente } from './testo
 import { resolveCompanion } from '../utils/animalCompanion';
 import { classCompanionPets } from '../utils/classCompanionPets';
 import { it as testiIt } from '../i18n/it';
+import { en as testiEn } from '../i18n/en';
 import { setPhysicalMutagen } from '../utils/alchemistPhysicalMutagens';
 import { buildPrintPage5 } from '../utils/printCompanions';
 import { makePrintTranslator } from '../utils/printSheet';
@@ -108,9 +110,9 @@ let spazioDelMazzo: HTMLElement | null = null;
 
 /** La sezione del mazzo sul tiro per colpire (d20 naturale `dado`) di una spada, con la carta che «Ultima carta» riapre */
 function scenarioMazzo(variante: string, dado: 1 | 20, ultima: NonNullable<CriticalDeckState['last']>): Voce {
-    const arma = { weaponId: 'w', scopeKey: 'k', weaponName: 'Spada lunga', damage: '1d8+4', damageType: 'slashing', attackBonus: 10, isTwoHanded: false, isAgile: false };
+    const arma = { weaponId: 'w', scopeKey: 'k', weaponName: 'Spada d\'arme', damage: '1d8+4', damageType: 'slashing', attackBonus: 10, isTwoHanded: false, isAgile: false };
     const tiro = {
-        id: 'attacco', formula: '1d20+10', label: 'Attacco: Spada lunga', total: dado + 10, rolls: [{ count: 1, sides: 20, results: [dado], total: dado }], modifier: 10,
+        id: 'attacco', formula: '1d20+10', label: 'Attacco: Spada d\'arme', total: dado + 10, rolls: [{ count: 1, sides: 20, results: [dado], total: dado }], modifier: 10,
         isCritSuccess: dado === 20, isCritFailure: dado === 1, timestamp: 1, landed: true, weaponData: arma, degreeRoll: { rules: [], dcLabel: 'ac' },
     };
     return {
@@ -122,6 +124,12 @@ function scenarioMazzo(variante: string, dado: 1 | 20, ultima: NonNullable<Criti
 }
 
 const di = (relativo: string) => `src/components/${relativo}.tsx`;
+
+/** Per `dopo`: l'avviso dev'essere a schermo nella lingua del giro (`monta` la scrive in `pf2e-language`); l'elenco serve anche l'audit inglese. */
+function esigiAvviso(ruolo: 'status' | 'alert', chiave: string, errore: string): void {
+    const testo = (localStorage.getItem('pf2e-language') === 'en' ? testiEn : testiIt)[chiave];
+    if (!testo || !document.querySelector(`p[role="${ruolo}"]`)?.textContent?.includes(testo)) throw new Error(errore);
+}
 
 /**
  * Mazzo del tavolo: una sessione finta (le dipendenze di `criticalDeckTable`, senza Firebase), in uno degli stati che hanno un testo.
@@ -387,8 +395,13 @@ function righeSituazionali(): Voce[] {
     const pannello = (variante: string, costruisci: () => Character): Voce => ({
         file: di('desktop/SituationalEffectsPanel'), nome: 'SituationalEffectsPanel', variante, costruisci,
     });
+    // Un talento d'archetipo senza la Dedizione che richiede non ha effetto, quindi nemmeno la riga: il blocco porta anche le Dedizioni
+    const conDedizioni = (blocco: ReturnType<typeof getFeats>) => {
+        const richieste = new Set(blocco.filter(f => f.traits.includes('archetype') && !/ dedication$/i.test(f.name)).flatMap(f => getRequiredDedications(f).slice(0, 1)));
+        return [...getFeats().filter(f => richieste.has(f.name) && !blocco.includes(f)), ...blocco];
+    };
     const talenti = aBlocchi(getFeats().filter(puoFareRighe), 120).map((blocco, i) => pannello(`talenti ${i + 1}`, () => personaggio({
-        feats: blocco.map(f => ({ featId: f.rawId || f.id, level: Math.max(1, Math.min(20, f.level)), source: 'class' as const })),
+        feats: conDedizioni(blocco).map(f => ({ featId: f.rawId || f.id, level: Math.max(1, Math.min(20, f.level)), source: 'class' as const })),
     })));
     const conOggetti = (variante: string, blocco: ReadonlyArray<{ id: string; name: string }>): Voce => pannello(variante, () => personaggio({
         equipment: blocco.map((o, n) => ({ id: o.id, instanceId: `o${n}`, name: o.name, bulk: 0, worn: true, invested: true, wielded: { hands: 1 } }) as unknown as EquippedItem),
@@ -530,7 +543,7 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('common/RollOutcome'), nome: 'RollOutcome', variante: 'prova contro CD', props: () => ({ roll: { ...tiro, degreeRoll: { rules: [], dcLabel: 'dc' } }, onOutcome: noop }) },
         { file: di('common/RollOutcome'), nome: 'RollOutcome', variante: 'tiro salvezza', props: () => ({ roll: { ...tiro, saveRoll: { save: 'will', rules: [] } }, onOutcome: noop }) },
         { file: di('common/PersistentStrikeButtons'), nome: 'PersistentStrikeButtons', props: () => ({
-            strikeName: 'Spada lunga',
+            strikeName: 'Spada d\'arme',
             mods: [{ id: 'p', name: 'Flaming', persistentRoll: { base: '1d6', damageType: 'fire', multiplies: true }, conditions: [] }],
         }) },
         { file: di('common/SessionRemovedNotice'), nome: 'SessionRemovedNotice', variante: 'rimosso', props: () => ({}), dopo: () => { window.dispatchEvent(new Event('pf2e-session-removed')); } },
@@ -572,7 +585,19 @@ export async function scenariComponenti(): Promise<Scenario[]> {
         { file: di('desktop/GMEffectApplyPopover'), nome: 'GMEffectApplyPopover', props: () => ({ rows: voci, players: [{ uid: 'u1', characterName: 'Amiri' }], onPlayerEffect: si, onMonsterNote: si, initialOpen: true }) },
         { file: di('desktop/GMEncounterDifficulty'), nome: 'GMEncounterDifficulty', props: () => ({ entries: voci, memberLevels: [5, 5, 5, 5], levelOf: () => 5, sessionCode: 'ABC234' }) },
         { file: di('desktop/GMEncounterNotes'), nome: 'GMEncounterNotes', props: () => ({ code: 'ABC234' }) },
+        // La visita ordinaria usa raccolte leggibili. Qui nessun clic può raggiungere Firestore.
+        { file: di('desktop/GMArchiveWarning'), nome: 'GMArchiveWarning', props: () => ({
+            signedIn: true, retry: noop, message: (localStorage.getItem('pf2e-language') === 'en' ? testiEn : testiIt)['gm.bestiaryReadError'],
+            source: { key: 'test-gm', tombstones: 'test-deleted', event: 'test-reload', readable: () => false,
+                download: async () => ({ rows: [], tombstones: {} }) },
+        }) },
         { file: di('desktop/DeleteSessionControl'), nome: 'DeleteSessionControl', props: () => ({ code: 'ABCD1234' }) },
+        { file: di('desktop/MonsterEditNotice'), nome: 'MonsterEditNotice', variante: 'attesa',
+            props: () => ({ code: 'ABCD1234', session: { ...sessione, monsterEditPending: true, monsterEditSlow: true } }),
+            dopo: () => esigiAvviso('status', 'gm.monsterEditPending', 'Manca l’avviso di attesa') },
+        { file: di('desktop/MonsterEditNotice'), nome: 'MonsterEditNotice', variante: 'rifiuto',
+            props: () => ({ code: 'ABCD1234', session: { ...sessione, monsterEditFailed: true } }),
+            dopo: () => esigiAvviso('alert', 'gm.monsterEditFailed', 'Manca l’avviso di rifiuto') },
         // La conferma di «Elimina» nelle librerie del GM compare solo dopo il clic su una voce salvata: da sola, con le etichette dei due chiamanti
         ...([['incontri', testiIt['gm.enclib.delete'], 'gm-enclib-actions'], ['oggetti', testiIt['actions.delete'], 'gm-item-library-actions']] as const).map(([variante, label, className]): Voce => ({
             file: di('desktop/GMDeleteConfirm'), nome: 'GMDeleteConfirm', variante, props: () => ({ name: 'Ratto Gigante', label, className, onConfirm: noop, onCancel: noop }),
@@ -623,7 +648,10 @@ export async function scenariComponenti(): Promise<Scenario[]> {
             file: di('desktop/pets/FamiliarAbilityChoices'), nome: 'FamiliarAbilityChoices', variante: abilita, scheda: 'Q01-',
             props: c => ({ character: c, abilityId: abilita, selectedAbilities: [abilita], choices: {}, familiarLimit: 6, onChoicesChange: noop }),
         })),
-        { file: di('desktop/pets/FamiliarReservedHint'), nome: 'FamiliarReservedHint', scheda: 'Q01-', props: c => ({ character: conTalento({ ...c, level: 20 }, 'Psychopomp Familiar', 'Enhanced Psychopomp Familiar', 'Draconic Familiar', 'Emissary Familiar', 'Elemental Familiar') }) },
+        { file: di('desktop/pets/FamiliarReservedHint'), nome: 'FamiliarReservedHint', scheda: 'Q01-', props: c => ({
+            character: conTalento({ ...c, level: 20 }, 'Soul Warden Dedication', 'Draconic Acolyte Dedication', 'Rivethun Emissary Dedication', 'Elementalist Dedication',
+                'Psychopomp Familiar', 'Enhanced Psychopomp Familiar', 'Draconic Familiar', 'Emissary Familiar', 'Elemental Familiar'),
+        }) },
         { file: di('desktop/SummonPickerModal'), nome: 'SummonPickerContent', props: () => ({ entries: indice, initialSpellSlug: 'summon-animal', initialRank: 3, initialSelectedId: 'giant-rat', onConfirm: noop, onClose: noop }) },
         { file: di('desktop/impulses/ImpulseStanceCheckbox'), nome: 'ImpulseStanceCheckbox', scheda: 'Q24-', props: (c, a) => ({ character: c, stance: 'furnaceForm', title: 'Forma di Fornace', icon: 'fire', label: 'Attiva', onCharacterUpdate: a }) },
         { file: di('desktop/gear/ScrollConfig'), nome: 'ScrollConfig', scheda: 'Q10o-', props: (c, a) => ({ character: c, itemId: c.equipment[0]?.id, instanceKey: c.equipment[0]?.instanceId ?? c.equipment[0]?.id, onCharacterUpdate: a }) },

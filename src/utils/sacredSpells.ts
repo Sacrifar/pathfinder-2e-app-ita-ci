@@ -14,6 +14,7 @@ import { getSpells } from '../data/pf2e-loader';
 import { getSpellcasterConfig, isSpellcasterClass } from '../data/spellSlotProgression';
 import { getEffectiveFeats } from './featSlotUsage';
 import { getDedicationSpellcastingList } from './dedicationSpellcasting';
+import { getMaxSlotRank } from './spellRanks';
 
 const SACRED_SPELLS_FEAT = { slug: 'sacred-spells', id: 'bJbWM6zcOeDvCOiZ' };
 const SACRED_SPELL_NAMES = ['Void Warp', 'Vitality Lash', 'Infuse Vitality', 'Magic Stone', 'Holy Cascade', 'Death Ward', 'Sunburst'] as const;
@@ -91,13 +92,10 @@ export function hasSacredSignatureBenefit(character: Character): boolean {
         && !firstClassTakesBenefit(character) && hasSacredSpells(character) && benefitAllowed(character, 'signature');
 }
 
-const maxSlotRank = (character: Character): number =>
-    Math.max(0, ...Object.entries(character.spellcasting?.spellSlots ?? {}).filter(([, s]) => s && s.max > 0).map(([rank]) => Number(rank)));
-
 /** Tra cosa scegliere: i sacri di un rango che il personaggio lancia (i trucchetti sempre) */
 export function getSacredPickOptions(character: Character): SacredSpell[] {
     if (!hasSacredSignatureBenefit(character)) return [];
-    const max = maxSlotRank(character);
+    const max = getMaxSlotRank(character);
     return sacredList().filter(s => s.rank <= max);
 }
 

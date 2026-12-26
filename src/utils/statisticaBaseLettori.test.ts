@@ -108,8 +108,9 @@ describe('Lettori diretti del blocco: Magus Spellstrike e Wizard Bond leggono il
     });
 
     it('Scroll Adept: 2 pergamene (addestrato / esperto), 3 con maestro: Perfect Ki Grandmaster alza la base a maestro (blocco salvato addestrato)', () => {
-        expect(getScrollAdeptCount(hand(18, ['Cleric Dedication']))).toBe(2);
-        expect(getScrollAdeptCount(hand(18, ['Cleric Dedication', 'Perfect Ki Grandmaster']))).toBe(3);
+        // Student of Perfection Dedication (richiesta da Perfect Ki) c'e' in entrambe le schede: il maestro viene dal solo Grandmaster
+        expect(getScrollAdeptCount(hand(18, ['Cleric Dedication', 'Student of Perfection Dedication']))).toBe(2);
+        expect(getScrollAdeptCount(hand(18, ['Cleric Dedication', 'Student of Perfection Dedication', 'Perfect Ki Grandmaster']))).toBe(3);
     });
 });
 

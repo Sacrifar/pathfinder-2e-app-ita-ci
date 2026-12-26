@@ -9,6 +9,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { createEmptyCharacter, type Character } from '../../types';
 import { ancestries, backgrounds, classes } from '../../data';
+import { getClassIdByName } from '../../data/classMetadata';
 import { loadContentTranslations } from '../../data/i18n';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { it as italian } from '../../i18n/it';
@@ -69,6 +70,18 @@ const openWindow = async (character: Character, language: 'it' | 'en') => {
 const text = () => (container.textContent ?? '').replace(/\s+/g, ' ');
 
 describe('posti di addestramento oltre il limite', () => {
+    it('B828: il piano e la finestra del Campione di Iomedae mostrano il terzo posto per Intimidazione', async () => {
+        const c = recalculateCharacter({
+            ...createEmptyCharacter(), classId: getClassIdByName('Champion')!, deityId: 'deity-iomedae',
+            backgroundId: backgrounds.find(b => b.name === 'Ulfen Raider')!.id,
+            manualSkillTraining: ['Arcana', 'Medicine'],
+        });
+        await openWindow(c, 'it');
+        expect.soft(text()).toContain('2/3');
+        expect.soft(text()).toContain(`${italian['builder.skillOverlapSlots']}:+1`);
+        expect(row(c, 'it')).toMatchObject({ currentCount: 2, maxValue: 3 });
+    });
+
     it('il caso: con Artigianato un posto in più; passando a Furto resta un’abilità di troppo, tutte salvate', () => {
         const crafting = onCrafting();
         const total = getSkillTrainingSlots(crafting).totalSlots;

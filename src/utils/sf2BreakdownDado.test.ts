@@ -73,13 +73,14 @@ const STRIKING = (rune: string) => ({ strikingRune: rune }) as EquippedItem['run
 
 describe('riepilogo = tiro: i casi che prima divergevano (valori letterali dal tiro)', () => {
     const shielded = (feats: string[], stance: boolean) => build('Fighter', 1, stance ? [...feats, 'Everstand Stance'] : feats, { equippedShield: shieldId, ...(stance ? { activeFighterStance: 'everstand-stance' } : {}) });
-    it('Boss dello scudo, Guerriero 1: d6 di base, d8 con Everstand Stance, d10 con anche Shield Warfare', () => {
+    // Player Core, Increasing Die Size: «You can't increase your weapon damage die size more than once» (prima d10 con entrambi)
+    it('Boss dello scudo, Guerriero 1: d6 di base, d8 con Everstand Stance, anche insieme a Shield Warfare', () => {
         expect(same(shielded([], false), weapon('Shield Boss'), 1).roll.dice).toBe('1d6');
         const stance = same(shielded([], true), weapon('Shield Boss'), 1);
         expect([stance.roll.dice, stance.shown.dice]).toEqual(['1d8', '1d8']);
         const both = same(shielded(['Shield Warfare'], true), weapon('Shield Boss'), 1);
-        expect([both.roll.dice, both.shown.dice]).toEqual(['1d10', '1d10']);
-        expect(both.raw.shown).toMatch(/^1d10(\+\d+)? bludgeoning/);
+        expect([both.roll.dice, both.shown.dice]).toEqual(['1d8', '1d8']);
+        expect(both.raw.shown).toMatch(/^1d8(\+\d+)? bludgeoning/);
     });
     it('Bash dello scudo con Shield Warfare: d6 (non d4)', () => {
         const c = build('Fighter', 1, ['Shield Warfare'], { equippedShield: shieldId });
@@ -125,7 +126,7 @@ describe('riepilogo = tiro: stesso dado, stesso bonus fisso e stesso `total` su 
         ['Forza 18', str18(build('Fighter', 3)), 'Longsword', 1],
         ['Forza 18 arma a distanza', str18(build('Fighter', 3)), 'Shortbow', 1],
         ['Forza 18 arma propulsiva', str18(build('Fighter', 3)), 'Sling', 1],
-        ['Ladro Furfante, Destrezza', build('Rogue', 3, [], { classSpecializationId: 'racket_thief', abilityScores: scores({ str: 10, dex: 18 }) }), 'Rapier', 1],
+        ['Canaglia (Ladro), Destrezza', build('Rogue', 3, [], { classSpecializationId: 'racket_thief', abilityScores: scores({ str: 10, dex: 18 }) }), 'Rapier', 1],
         ['bonus di stato +2', { ...build('Fighter', 3), buffs: [{ id: 'b', name: 'B', type: 'status', bonus: 2, selector: 'damage', source: 'x', active: true }] } as unknown as Character, 'Longsword', 1],
         ['Spossato 2 con Forza 18', { ...str18(build('Fighter', 3)), conditions: [{ id: 'enfeebled', value: 2 }] } as unknown as Character, 'Longsword', 1],
         ['Furia, spada lunga', startRaging(build('Barbarian', 5)), 'Longsword', 1],

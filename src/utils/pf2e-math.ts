@@ -8,6 +8,10 @@ import { getEquippedArmorEntry } from './equippedDefense';
 import { isEverstandBraced } from './fighterStanceSystem';
 import { getPassiveMapStep } from './strikeMap';
 import { isRangedWeapon } from './weaponIsRanged';
+import { countStrikeRuleDice, hasNoDirectDamage } from './strikeRuleDice';
+import { splitExtraDamage } from './weaponCustomOptions';
+import type { WeaponCustomization } from '../types';
+import { minimumFlatDamage } from './diceFormula';
 import { isBombWeapon, withoutBombRunes } from './baseRunes';
 import { Character, BonusSelector } from '../types';
 import { getStrikingDiceBonus } from '../data/weaponRunes';
@@ -16,38 +20,39 @@ import { LoadedWeapon } from '../data/pf2e-loader';
 import { weaponStrikeDamageType } from '../data/damageTypes';
 import { getEffectiveEquippedArmor } from './inventorArmor';
 import { getWornArmorAcDelta } from './armorAlterations';
-import { getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
+import { getWeaponProficiencyBonus, getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
 import { calculateWeaponSpecializationBonus, getWeaponSpecializationDamage } from './weaponSpecialization';
 import { getRageStrikeDamage, getRageDamageType } from './barbarianRage';
 import { isAnimalInstinctStrike } from './barbarianAnimalInstinct';
 import { getClassFeatureStrikeDamage, splitStrikeFlat, type ClassFeatureStrikeFlat } from './classFeatureStrikes';
 import { getHumbleStrikesDieSteps, stepDamageDie } from './exemplarStrikes';
 import { getItemDexCap } from './equipmentRules';
+import { getCustomMaxDexCapBonus } from './customEffects';
 import { isArmorSuppressedByForm, getUnarmoredDefenseRank } from './acSuppression';
 import { getABPBonuses } from './abpBonuses';
+import { getAbilityModifier } from './abilityModifier';
+import { ProficiencyRank, calculateProficiencyBonusWithVariant } from './proficiencyBonus';
 import { canUseDexToDamage } from './rogueRacket';
 import { getMagusStudyDamageDie } from './magusStudyStrikes';
 import { ignoresImprovisedPenalty } from './improvisedPenalty';
-import { joustingGripDie } from './weaponJousting';
+import { hasJoustingTrait, joustingGripDie } from './weaponJousting';
 import {
-    getBuffBonus,
+    type ConditionPenaltyParts,
     withStrikeDamageBuffs,
     combineItemBonus,
+    combineSelectedBuffs,
+    weaponTraitsMatch,
     calculateConditionPenalties,
+    type ConditionPenalties,
     getEffectiveConditions,
     getAttackPenaltyParts,
     getDamagePenaltyParts,
     getSavePenaltyParts,
 } from './conditionModifiers';
+import type { ExistingBonuses } from './optionalRollStore';
 import { modifierPool, type BeforeCircumstanceAndStatus } from './modifierPool';
 
-export enum ProficiencyRank {
-    Untrained = 0,
-    Trained = 2,
-    Expert = 4,
-    Master = 6,
-    Legendary = 8,
-}
+export { ProficiencyRank, calculateProficiencyBonusWithVariant };
 
 export interface CharacterStats {
     str: number;
@@ -59,46 +64,13 @@ export interface CharacterStats {
     level: number; // 1-20
 }
 
-export function getAbilityModifier(score: number): number {
-    return Math.floor((score - 10) / 2);
-}
+export { getAbilityModifier };
 
 export function applyAbilityBoost(currentScore: number): number {
     if (currentScore < 18) {
         return currentScore + 2;
     }
     return currentScore + 1;
-}
-
-export function calculateProficiencyBonus(level: number, rank: ProficiencyRank): number {
-    if (rank === ProficiencyRank.Untrained) {
-        return 0;
-    }
-    return level + rank;
-}
-
-/**
- * Calculate proficiency bonus with Variant Rules support
- * @param level Character level
- * @param rank Proficiency rank
- * @param proficiencyWithoutLevel If true, use Proficiency Without Level variant (0/2/4/6/8)
- */
-export function calculateProficiencyBonusWithVariant(
-    level: number,
-    rank: ProficiencyRank,
-    proficiencyWithoutLevel: boolean = false
-): number {
-    if (rank === ProficiencyRank.Untrained) {
-        return 0;
-    }
-
-    if (proficiencyWithoutLevel) {
-        // Proficiency Without Level: Just the rank value
-        return rank;
-    }
-
-    // Standard: Level + Rank
-    return level + rank;
 }
 
 export { getABPBonuses };
@@ -149,6 +121,8 @@ export function getAcDexCap(character: Character, armorCap?: number): number {
         const manual = (getEquippedArmorEntry(character)?.customization as { dexCapOverride?: number } | undefined)?.dexCapOverride;
         if (cap !== undefined && cap < 99 && manual === undefined) cap = Math.max(0, cap + getWornArmorAcDelta(character).dexCap);
     }
+    // Custom effect «Max Dex armor cap»: it raises (or lowers) the armor's cap, not the one of an item or a stance; without a cap there is nothing to change
+    if (cap !== undefined && cap < 99) cap = Math.max(0, cap + getCustomMaxDexCapBonus(character));
     return Math.min(isArmorSuppressedByForm(character) ? 99 : (cap ?? 99), getItemDexCap(character) ?? 99);
 }
 
@@ -191,33 +165,6 @@ export function calculateACWithABP(character: Character): number {
 
     // AC = 10 + Dex (capped) + Armor Bonus + Proficiency Bonus + Item Bonus (+ manual bonus)
     return baseAC + effectiveDex + armorBonus + profBonus + itemBonus + manualBonus;
-}
-
-/**
- * Calculate Attack Bonus with ABP support
- * @param character Character data
- * @param weaponProficiency Weapon proficiency rank
- */
-export function calculateAttackBonusWithABP(
-    character: Character,
-    weaponProficiency: ProficiencyRank
-): number {
-    const keyAbility = 'str'; // Would be determined by weapon type
-    const abilityMod = getAbilityModifier(character.abilityScores[keyAbility as keyof typeof character.abilityScores]);
-    const profBonus = calculateProficiencyBonusWithVariant(
-        character.level,
-        weaponProficiency,
-        character.variantRules?.proficiencyWithoutLevel
-    );
-
-    let itemBonus = 0;
-    if (character.variantRules?.automaticBonusProgression) {
-        // ABP: Use potency bonus
-        const abp = getABPBonuses(character.level);
-        itemBonus = abp.potency;
-    }
-
-    return abilityMod + profBonus + itemBonus;
 }
 
 /**
@@ -311,21 +258,63 @@ function weaponHasTrait(weapon: { traits: string[] }, trait: string): boolean {
 // Defined in the leaf module weaponIsRanged.ts (import-cycle break); re-exported so existing importers keep working
 export { isRangedWeapon };
 
+type AbilityWeapon = Pick<LoadedWeapon, 'traits' | 'range'> & Partial<Pick<LoadedWeapon, 'category' | 'group' | 'effectBuffs' | 'attackBonus'>>;
+
+export function strikeAttackSelectors(weapon: AbilityWeapon, ability: AbilityKey): BonusSelector[] {
+    const selectors: BonusSelector[] = ['strike-attack', 'attack'];
+    if (isRangedWeapon(weapon)) selectors.push('ranged-attack');
+    else if (weapon.category === 'unarmed') selectors.push('unarmed-attack');
+    selectors.push(`${ability}-attack`);
+    return selectors;
+}
+
+export function strikeItemBonus(character: Character, weapon: AbilityWeapon, potency = 0): number {
+    if (character.variantRules?.automaticBonusProgression) return getABPBonuses(character.level || 1).potency;
+    return Math.max(isBombWeapon(weapon) ? 0 : potency, weapon.attackBonus || 0);
+}
+
+// The dice window stacks later ticks against exactly the modifiers counted for this ability.
+export function rollModifiers(selector: 'attack' | 'damage' | 'skill-athletics', buffs: Character['buffs'], traits: string[],
+    selectors: BonusSelector[], penalty: ConditionPenaltyParts, item = 0) {
+    const matching = (buffs ?? []).filter(b => !b.condition && selectors.includes(b.selector) && weaponTraitsMatch(b.weaponTraits, traits));
+    const existing: ExistingBonuses = matching.map(b => ({ type: b.type, bonus: b.bonus, selector }));
+    if (penalty.status < 0) existing.push({ type: 'status', bonus: penalty.status, selector });
+    if (penalty.other < 0) existing.push({ type: 'circumstance', bonus: penalty.other, selector });
+    if (item > 0) existing.push({ type: 'item', bonus: item, selector });
+    return { bonus: combineSelectedBuffs(matching, item, penalty), existing };
+}
+
+/** Keep the ordinary ability on a tie, including when a typed bonus absorbs the difference. */
+export function abilityImprovement(current: { total: number }, alternative: { total: number }): number {
+    return Math.max(0, alternative.total - current.total);
+}
+
+// Proficiency, manual adjustments and the improvised penalty are common to both choices.
+export function attackContribution(character: Character, weapon: AbilityWeapon, ability: AbilityKey, penalties: ConditionPenalties, potency?: number) {
+    const { bonus, existing } = rollModifiers('attack', buffsWithWeaponEffects(character, weapon), weapon.traits,
+        strikeAttackSelectors(weapon, ability), getAttackPenaltyParts(penalties, ability), strikeItemBonus(character, weapon, potency));
+    const modifier = getAbilityModifier(character.abilityScores[ability] ?? 10);
+    return { modifier, total: modifier + bonus, existing };
+}
+
 /**
  * Which ability modifier a Strike with this weapon uses for the attack roll.
  * Ranged weapons use Dex; melee (including thrown melee weapons) use Str; finesse uses the better of the two.
  */
 export function getWeaponAttackAbility(
     character: Character,
-    weapon: { traits: string[]; range: number | null },
-    abilityOverride?: string
+    weapon: AbilityWeapon,
+    abilityOverride?: string,
+    penalties?: ConditionPenalties,
+    potency?: number,
 ): AbilityKey {
     if (abilityOverride && abilityOverride !== 'auto') return abilityOverride as AbilityKey;
     if (isRangedWeapon(weapon)) return 'dex';
     if (weaponHasTrait(weapon, 'finesse')) {
-        const strMod = getAbilityModifier(character.abilityScores.str);
-        const dexMod = getAbilityModifier(character.abilityScores.dex);
-        return dexMod > strMod ? 'dex' : 'str';
+        const p = penalties ?? calculateConditionPenalties(getEffectiveConditions(character));
+        const str = attackContribution(character, weapon, 'str', p, potency);
+        const dex = attackContribution(character, weapon, 'dex', p, potency);
+        return abilityImprovement(str, dex) > 0 ? 'dex' : 'str';
     }
     return 'str';
 }
@@ -337,24 +326,24 @@ export function getWeaponAttackAbility(
  */
 export function usesThiefDexDamage(
     character: Character,
-    weapon: { traits: string[]; range: number | null }
+    weapon: AbilityWeapon,
+    penalties?: ConditionPenalties,
 ): boolean {
-    return !isRangedWeapon(weapon)
-        && weaponHasTrait(weapon, 'finesse')
-        && canUseDexToDamage(character)
-        && getAbilityModifier(character.abilityScores.dex) > getAbilityModifier(character.abilityScores.str);
+    if (isRangedWeapon(weapon) || !weaponHasTrait(weapon, 'finesse') || !canUseDexToDamage(character)) return false;
+    const p = penalties ?? calculateConditionPenalties(getEffectiveConditions(character));
+    return getAbilityModifier(character.abilityScores.dex) + damageModifiers(character, weapon, 'dexterity', p).bonus
+        > getAbilityModifier(character.abilityScores.str) + damageModifiers(character, weapon, 'strength', p).bonus;
 }
 
-/**
- * Whether the flat ability damage of this Strike is Strength-based (Enfeebled applies to it):
- * melee, thrown and propulsive weapons, unless the Thief racket swaps in Dexterity.
- */
-export function weaponDamageUsesStrength(
-    character: Character,
-    weapon: { traits: string[]; range: number | null }
-): boolean {
-    if (usesThiefDexDamage(character, weapon)) return false;
-    return !isRangedWeapon(weapon) || weaponHasTrait(weapon, 'thrown') || weaponHasTrait(weapon, 'propulsive');
+export function damageModifiers(character: Character, weapon: AbilityWeapon, kind: WeaponAbilityDamageKind, penalties: ConditionPenalties) {
+    const buffs = withStrikeDamageBuffs(buffsWithWeaponEffects(character, weapon), !isRangedWeapon(weapon), kind);
+    return rollModifiers('damage', buffs, weapon.traits, ['damage'], getWeaponDamagePenaltyParts(penalties, kind));
+}
+
+/** Damage follows the ability added to damage, independently of the attack roll (Player Core pp. 442–443). */
+export function getWeaponDamagePenaltyParts(penalties: ConditionPenalties, kind: WeaponAbilityDamageKind) {
+    if (kind === 'dexterity') return { status: penalties.dexBased, other: 0 };
+    return getDamagePenaltyParts(penalties, kind === 'strength' || kind === 'propulsive');
 }
 
 /**
@@ -377,11 +366,12 @@ export type WeaponAbilityDamageKind = 'strength' | 'dexterity' | 'propulsive' | 
  */
 export function getWeaponAbilityDamageParts(
     character: Character,
-    weapon: { traits: string[]; range: number | null }
+    weapon: AbilityWeapon,
+    penalties?: ConditionPenalties,
 ): { value: number; kind: WeaponAbilityDamageKind } {
     const strMod = getAbilityModifier(character.abilityScores.str);
     // Rogue, Thief racket: Dex instead of Str on a melee Strike with a finesse weapon
-    if (usesThiefDexDamage(character, weapon)) return { value: getAbilityModifier(character.abilityScores.dex), kind: 'dexterity' };
+    if (usesThiefDexDamage(character, weapon, penalties)) return { value: getAbilityModifier(character.abilityScores.dex), kind: 'dexterity' };
     if (!isRangedWeapon(weapon)) return { value: strMod, kind: 'strength' };
     if (weaponHasTrait(weapon, 'thrown')) return { value: strMod, kind: 'strength' };
     if (weaponHasTrait(weapon, 'propulsive')) {
@@ -401,39 +391,20 @@ export type WeaponAttackSource = { instanceId?: string; runes?: { potencyRune?: 
  */
 export function getWeaponAttackBonus(character: Character, weapon: LoadedWeapon, equippedWeapon?: WeaponAttackSource): number {
     const abilityOverride = equippedWeapon?.customization?.attackAbilityOverride;
-    const attackAbility = getWeaponAttackAbility(character, weapon, abilityOverride);
     const penalties = calculateConditionPenalties(getEffectiveConditions(character));
-    const abilityMod = getAbilityModifier(character.abilityScores[attackAbility]);
+    const potency = equippedWeapon?.runes?.potencyRune;
+    const attackAbility = getWeaponAttackAbility(character, weapon, abilityOverride, penalties, potency);
 
     // Get proficiency bonus
-    const profRank = getWeaponProficiencyRankForWeapon(character, equippedWeapon?.instanceId ? { ...weapon, instanceId: equippedWeapon.instanceId } : weapon) as ProficiencyRank;
-    const profBonus = calculateProficiencyBonusWithVariant(
-        character.level || 1,
-        profRank,
-        character.variantRules?.proficiencyWithoutLevel
-    );
-
-    // Calculate item bonus (for weapon potency runes)
-    let itemBonus = 0;
-    if (character.variantRules?.automaticBonusProgression) {
-        const abp = getABPBonuses(character.level || 1);
-        itemBonus = abp.potency;
-    } else {
-        // Potency rune of the equipped weapon vs the item's own attack bonus (bombs moderate+): item bonuses do not stack, the highest counts
-        // A bomb has no runes (isBombWeapon): its saved potency rune does nothing, only its own item bonus counts
-        itemBonus = Math.max(isBombWeapon(weapon) ? 0 : equippedWeapon?.runes?.potencyRune || 0, weapon.attackBonus || 0);
-    }
+    const profRank = getWeaponProficiencyRankForWeapon(character, equippedWeapon?.instanceId ? { ...weapon, instanceId: equippedWeapon.instanceId } : weapon);
+    const profBonus = getWeaponProficiencyBonus(character, weapon.category, profRank);
 
     // Add manual attack bonus override from customization
     const manualBonus = equippedWeapon?.customization?.bonusAttack || 0;
 
-    // Potency (or ABP) competes with item attack buffs: only the highest item bonus counts
-    const attackSelectors: BonusSelector[] = ['strike-attack', ...(isRangedWeapon(weapon) ? ['attack', 'ranged-attack'] : weapon.category === 'unarmed' ? ['attack', 'unarmed-attack'] : ['attack']) as BonusSelector[], ...(attackAbility === 'dex' ? ['dex-attack' as BonusSelector] : [])];
     // An improvised weapon of an item (the Torch): -2 item penalty to the attack roll (Player Core, «Improvised Weapons»); Weapon Improviser Dedication (its AdjustModifier suppresses it) and the Magus's Resurgent Maelstrom have none
     const improvisedPenalty = weapon.tags?.includes('improvised') && !ignoresImprovisedPenalty(character) ? -2 : 0;
-    return abilityMod + profBonus + manualBonus + improvisedPenalty
-        // The condition penalty stacks with the attack buffs by type (status penalties never add up)
-        + combineItemBonus(itemBonus, buffsWithWeaponEffects(character, weapon), attackSelectors, weapon.traits, getAttackPenaltyParts(penalties, attackAbility));
+    return profBonus + manualBonus + improvisedPenalty + attackContribution(character, weapon, attackAbility, penalties, potency).total;
 }
 
 /** The sheet's buffs plus the ones the active effects put on this weapon (`LoadedWeapon.effectBuffs`, weaponChoiceEffects.ts): one stacking by type */
@@ -545,12 +516,23 @@ export function calculateWeaponDamage(
     equippedWeapon?: WeaponDamageEquipped
 ): string {
     const parts = getWeaponDamageParts(character, weapon, isTwoHanded, equippedWeapon);
-    if (!parts) return weapon.damage;
-    return formatWeaponDamage(`${parts.diceCount}d${parts.die}`, parts.fixed);
+    if (!parts) return hasNoDirectDamage(weapon.damage) ? '' : weapon.damage;
+    return minimumFlatDamage(formatWeaponDamageParts(parts));
 }
 
 /** The equipped-weapon data the damage reads: the striking rune, the manual bonus and the Magus's improvised flag. */
-export type WeaponDamageEquipped = { instanceId?: string; runes?: { strikingRune?: string }; customization?: { bonusDamage?: number; customDamageType?: string; improvised?: boolean } };
+export type WeaponDamageEquipped = { instanceId?: string; runes?: { strikingRune?: string }; customization?: WeaponCustomization };
+
+/** PC 292, 409. A typed amount on a hit supplies Strike damage even when the bomb
+ * has none. Precision can then increase it. Its dice never become weapon dice. */
+export function customStrikeBase(damage: string, customization?: WeaponCustomization) {
+    if (!hasNoDirectDamage(damage)) return;
+    const remaining = splitExtraDamage(customization);
+    const die = remaining.dice.findIndex(d => d.damageType !== 'precision');
+    if (die >= 0) return { ...remaining.dice.splice(die, 1)[0], remaining };
+    const flat = remaining.flat.findIndex(f => f.damageType !== 'precision' && f.value > 0);
+    if (flat >= 0) return { ...remaining.flat.splice(flat, 1)[0], remaining };
+}
 
 /** "1d8 + 3" / "1d8 - 1" / "1d8": the dice and the fixed bonus as the roll writes them. */
 export function formatWeaponDamage(dice: string, fixed: number): string {
@@ -564,6 +546,9 @@ export function formatWeaponDamage(dice: string, fixed: number): string {
  * them; the summary of the damage on the card (damageBreakdown.ts) reads the numbers from here and lists them one by one.
  */
 export interface WeaponDamageParts {
+    customBase?: ReturnType<typeof customStrikeBase>;
+    /** A numeric weapon base (blowgun) contributes to fixed instead of rolling dice. */
+    baseFixed: number;
     /** The weapon's own dice (`1` of `1d8`), before the striking dice */
     ownDice: number;
     /** The die the weapon rolls in this grip, with every step the roll applies (two-hand, jousting, Magus study, Shield Warfare, Everstand Stance, Humble Strikes) */
@@ -595,7 +580,14 @@ export interface WeaponDamageParts {
     fixed: number;
 }
 
-/** Null when the weapon's damage has no dice ("1", "3"): the roll gives it back as it is. */
+/** Keep the manual adjustment visible on a flat weapon, just as on its card. */
+export function formatWeaponDamageParts(parts: WeaponDamageParts): string {
+    if (parts.customBase && 'dice' in parts.customBase) return formatWeaponDamage(parts.customBase.dice, parts.fixed);
+    if (!parts.die) return formatWeaponDamage(String(parts.fixed - parts.custom), parts.custom);
+    return formatWeaponDamage(`${parts.diceCount}d${parts.die}`, parts.fixed);
+}
+
+/** Null for no direct damage or an unrecognised formula. */
 export function getWeaponDamageParts(
     character: Character,
     weapon: LoadedWeapon,
@@ -604,36 +596,42 @@ export function getWeaponDamageParts(
 ): WeaponDamageParts | null {
     // Parse base damage dice
     const damageMatch = weapon.damage.match(/^(\d+)d(\d+)$/);
-    if (!damageMatch) return null;
+    const customBase = customStrikeBase(weapon.damage, equippedWeapon?.customization);
+    if (!customBase && !damageMatch && (!/^\d+$/.test(weapon.damage) || hasNoDirectDamage(weapon.damage))) return null;
 
-    let diceCount = parseInt(damageMatch[1]);
-    const dieSize = parseInt(damageMatch[2]);
+    const baseFixed = customBase ? ('value' in customBase ? customBase.value : 0) : damageMatch ? 0 : Number(weapon.damage);
+    const dieSize = damageMatch ? Number(damageMatch[2]) : 0;
 
     // Handle Two-Hand trait (e.g., two-hand-d8: changes damage die to d8)
     let actualDieSize = dieSize;
+    // The one increase the die can get (weaponDie.ts) may be in the weapon's own die already; a die the grip or a study sets takes that one's place, and has none in it
+    let increased = weapon.dieIncreased === true;
     const twoHandTrait = weapon.traits.find(t => t.toLowerCase().startsWith('two-hand-d'));
     if (isTwoHanded && twoHandTrait) {
         const twoHandDieMatch = twoHandTrait.match(/two-hand-d(\d+)/);
         if (twoHandDieMatch) {
             actualDieSize = parseInt(twoHandDieMatch[1]);
+            increased = weapon.twoHandDieIncreased === true;
         }
     }
     // Jousting trait: in one hand the weapon rolls the trait's die (the lance is d8 in two hands, d6 in one)
-    actualDieSize = joustingGripDie(actualDieSize, weapon.traits, isTwoHanded);
-
-    actualDieSize = getMagusStudyDamageDie(character, weapon, actualDieSize, { hands: isTwoHanded ? 2 : 1, improvised: equippedWeapon?.customization?.improvised });
-
-    // Shield Warfare (Guardian): +1 damage die step on shield bash / boss / spikes
-    // Everstand Stance (Fighter): +1 step on shield boss / spikes while braced behind an equipped shield
-    const shieldDieSteps = (hasShieldWarfare(character) && /^shield (bash|boss|spikes)$/i.test(weapon.name.trim()) ? 1 : 0)
-        + (isEverstandBraced(character) && /^shield (boss|spikes)$/i.test(weapon.name.trim()) ? 1 : 0);
-    for (let i = 0; i < shieldDieSteps; i++) {
-        const steps = [4, 6, 8, 10, 12];
-        const idx = steps.indexOf(actualDieSize);
-        if (idx >= 0 && idx < steps.length - 1) actualDieSize = steps[idx + 1];
+    if (!isTwoHanded && hasJoustingTrait(weapon.traits)) {
+        actualDieSize = joustingGripDie(actualDieSize, weapon.traits, isTwoHanded);
+        increased = false;
     }
-    // Exemplar Humble Strikes: simple weapons step up their damage die
-    actualDieSize = stepDamageDie(actualDieSize, getHumbleStrikesDieSteps(character, weapon));
+    const studyDie = getMagusStudyDamageDie(character, weapon, actualDieSize, { hands: isTwoHanded ? 2 : 1, improvised: equippedWeapon?.customization?.improvised });
+    if (studyDie !== actualDieSize) {
+        actualDieSize = studyDie;
+        increased = false;
+    }
+
+    // One step however many sources ask for it: «You can't increase your weapon damage die size more than once» (Player Core).
+    // Shield Warfare (Guardian): shield bash / boss / spikes; Everstand Stance (Fighter): shield boss / spikes while braced behind an equipped shield;
+    // Humble Strikes (Exemplar): simple weapons
+    const name = weapon.name.trim();
+    if (!increased && ((hasShieldWarfare(character) && /^shield (bash|boss|spikes)$/i.test(name))
+        || (isEverstandBraced(character) && /^shield (boss|spikes)$/i.test(name))
+        || getHumbleStrikesDieSteps(character, weapon) > 0)) actualDieSize = stepDamageDie(actualDieSize, 1);
 
     // Extra weapon dice of striking (the rune or the automatic bonus progression), only for a weapon with one die of its own
     const strikingBonus = getStrikingDice(character, weapon, equippedWeapon?.runes?.strikingRune);
@@ -641,15 +639,12 @@ export function getWeaponDamageParts(
     const strikingGrade = getStrikingGrade(character, equippedWeapon?.runes?.strikingRune, weapon);
     // The extra weapon dice of the loaded ammunition (Magnetic Shot: lotto H6) are dice of the weapon itself, next to the striking ones: counted AFTER the striking rule
     // looked at the weapon (a weapon with more than one die of its own gets no striking dice)
-    const ownDice = diceCount + (weapon.ammoExtraDice ?? 0);
-    diceCount = ownDice + strikingBonus;
+    const ownDice = damageMatch ? Number(damageMatch[1]) + (weapon.ammoExtraDice ?? 0) : 0;
+    const diceCount = ownDice + strikingBonus;
 
     // Ability: Str for melee/thrown, none for ranged, propulsive: half Str if positive, full if negative
-    const abilityPart = getWeaponAbilityDamageParts(character, weapon);
-
-    // Enfeebled: status penalty to Strength-based damage rolls (stacked with the damage buffs below by type)
-    const usesStrDamage = weaponDamageUsesStrength(character, weapon);
-    const damagePenalty = getDamagePenaltyParts(calculateConditionPenalties(getEffectiveConditions(character)), usesStrDamage);
+    const penalties = calculateConditionPenalties(getEffectiveConditions(character));
+    const abilityPart = getWeaponAbilityDamageParts(character, weapon, penalties);
 
     // Weapon Specialization / Greater Weapon Specialization (expert+ in this weapon)
     // A Strike that grants it (major Bestial Mutagen) has it from expert, and greater (twice) when the character already has it from the class
@@ -667,10 +662,10 @@ export function getWeaponDamageParts(
     });
 
     // Class features with Strike damage rules (Precise Strike, Arcane Cascade, Overdrive...)
-    const classFeatures = getClassFeatureStrikeDamage(character, { ...weapon, ...(equippedWeapon?.instanceId ? { instanceId: equippedWeapon.instanceId } : {}), damageDice: diceCount, strikingBonus, strikingGrade }).flat;
+    const classFeatures = getClassFeatureStrikeDamage(character, { ...weapon, ...(equippedWeapon?.instanceId ? { instanceId: equippedWeapon.instanceId } : {}), damageDice: countStrikeRuleDice(weapon, strikingBonus), strikingBonus, strikingGrade }).flat;
     // Flat damage of a type OTHER than the Strike's (Arcane Cascade's force, the Rage of a spirit / draconic / elemental instinct) is not in the total: resistances, weaknesses and
     // immunities work per type, so it is a value of its own with its type (`typedOther`: the roll reports it as `typedExtras`). The stacking rules count the whole list first.
-    const weaponDamageType = weaponStrikeDamageType(weapon, equippedWeapon?.customization?.customDamageType);
+    const weaponDamageType = customBase?.damageType ?? weaponStrikeDamageType(weapon, equippedWeapon?.customization?.customDamageType);
     const flatSplit = splitStrikeFlat(classFeatures, weaponDamageType);
     const classFeaturesTotal = flatSplit.same.reduce((n, f) => n + f.value, 0);
     const rageType = rage > 0 ? getRageDamageType(character, weaponDamageType) : weaponDamageType;
@@ -678,17 +673,18 @@ export function getWeaponDamageParts(
     const rageInTotal = rageType === weaponDamageType ? rage : 0;
 
     // Active damage buffs (e.g. Inspire Courage, Heroism-like effects)
-    // together with the enfeebled penalty: only the worst status penalty counts
-    const buffs = getBuffBonus(withStrikeDamageBuffs(buffsWithWeaponEffects(character, weapon), !isRangedWeapon(weapon)), 'damage', weapon.traits, damagePenalty);
+    // together with Clumsy or Enfeebled: only the worst status penalty counts
+    const buffs = damageModifiers(character, weapon, abilityPart.kind, penalties).bonus;
 
     // Add manual damage bonus override from customization
     const custom = equippedWeapon?.customization?.bonusDamage || 0;
 
     return {
-        ownDice, die: actualDieSize, strikingDice: strikingBonus, strikingGrade, diceCount,
+        ...(customBase && { customBase }),
+        baseFixed, ownDice, die: damageMatch ? actualDieSize : 0, strikingDice: strikingBonus, strikingGrade, diceCount,
         ability: abilityPart.value, abilityKind: abilityPart.kind, specialization, rage,
         classFeatures, classFeaturesTotal, buffs, custom, typedOther,
-        fixed: abilityPart.value + specialization + rageInTotal + classFeaturesTotal + buffs + custom,
+        fixed: baseFixed + abilityPart.value + specialization + rageInTotal + classFeaturesTotal + buffs + custom,
     };
 }
 
@@ -714,6 +710,13 @@ function getArmorRunesFromEquipment(character: Character): { potencyRune: number
     }
 
     return { potencyRune, resilientRune };
+}
+
+/** Also used when comparing a situational item bonus with the one already in a save. */
+export function getSaveItemBonus(character: Character): number {
+    if (character.variantRules?.automaticBonusProgression) return getABPBonuses(character.level).resilient;
+    // Vapor Form / Body of Air suppress the armor's rune.
+    return isArmorSuppressedByForm(character) ? 0 : getArmorRunesFromEquipment(character).resilientRune;
 }
 
 /**
@@ -752,18 +755,7 @@ export function calculateSavingThrow(
         abilityMod = getAbilityModifier(character.abilityScores.wis || 10);
     }
 
-    // Get item bonus from armor runes (resilient rune gives item bonus to saves)
-    let itemBonus = 0;
-    if (character.variantRules?.automaticBonusProgression) {
-        // ABP: Use built-in resilient bonus
-        const abp = getABPBonuses(character.level);
-        itemBonus = abp.resilient;
-    } else {
-        // Standard: Use resilient rune from equipped armor
-        // Vapor Form / Body of Air: the armor's resilient rune is one of its lost effects
-        const { resilientRune } = getArmorRunesFromEquipment(character);
-        itemBonus = isArmorSuppressedByForm(character) ? 0 : resilientRune;
-    }
+    const itemBonus = getSaveItemBonus(character);
 
     const saveAbility = saveType === 'fortitude' ? 'con' : saveType === 'reflex' ? 'dex' : 'wis';
     const condPenalty = getSavePenaltyParts(saveAbility, calculateConditionPenalties(getEffectiveConditions(character)));

@@ -53,7 +53,7 @@ describe('BE-21: tratto di persona di Curtain Call', () => {
     it('in italiano i nomi approvati', () => {
         const slot = box(sheet('Art Tutor'), 'it')!;
         expect(slot.prompt).toBe('Tratto di persona');
-        expect(slot.options.map(o => o.label)).toEqual(['Seduttore', 'Guardiano', 'Leader', 'Studioso', 'Canaglia', 'Sfavorito', 'Guerriero', 'Jolly']);
+        expect(slot.options.map(o => o.label)).toEqual(['Seduttore', 'Guardiano', 'Leader', 'Studioso', 'Furfante', 'Sfavorito', 'Guerriero', 'Jolly']);
     });
 
     // the translated description names the trait with the same word as the box

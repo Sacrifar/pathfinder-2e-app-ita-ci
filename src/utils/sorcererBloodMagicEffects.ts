@@ -13,7 +13,7 @@ import type { Character } from '../types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { getFeatById } from '../data/pf2e-loader';
 import { normalizeBloodlineId } from '../data/spellSlotProgression';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getSecondaryBloodline } from './sorcererCrossblood';
 
 export const BLOOD_MAGIC_TOGGLE_PREFIX = 'blood-magic:';
@@ -46,7 +46,7 @@ export function knownBloodlines(character: Character): string[] {
 /** Slug (tra quelli dati) dei talenti in effetto: attivi (archetipo acceso) e presi a un livello fino a quello del personaggio; slug e _id Foundry */
 function ownedSlugsAmong(character: Character, slugs: readonly string[]): string[] {
     const out: string[] = [];
-    for (const owned of getActiveFeats(character)) {
+    for (const owned of getEffectiveFeats(character)) {
         if (owned.level > character.level) continue;
         const slug = getFeatById(owned.featId)?.id;
         if (slug && slugs.includes(slug) && !out.includes(slug)) out.push(slug);

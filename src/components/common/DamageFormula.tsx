@@ -39,7 +39,7 @@ export function isDamageRoll(roll: { weaponData?: unknown; impulseData?: unknown
 export function DamageLabel({ text, language }: { text: string | null | undefined; language: string }) {
     if (!text) return null;
     // `wordInText`: il titolo è testo da leggere (finestra dei dadi, registro, vista GM): la parola del tipo resta nel testo accanto all'icona,
-    // altrimenti chi legge il testo vede «Spada Lunga ()» (FL-D2)
+    // altrimenti chi legge il testo vede «Spada d'Arme ()» (FL-D2)
     return <>{text.split(/(\([^()]*\))/).map((part, i) => (part.startsWith('(') ? <DamageFormula key={i} text={part} language={language} wordInText /> : <Fragment key={i}>{part}</Fragment>))}</>;
 }
 

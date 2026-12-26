@@ -69,7 +69,7 @@ describe('carta dell\'eidolon: tipo e abilità', () => {
     it('in italiano i nomi sono italiani', () => {
         const shown = text(trained, eidolon('angel'), 'it');
         expect(shown).toContain('Diplomazia +15 (Maestro)');
-        expect(shown).toContain('Atletica +4 (Non addestrato)');
+        expect(shown).toContain('Atletica +4 (Senza addestramento)');
     });
 
     it('con la competenza senza livello il livello non si somma alle abilità', () => {
@@ -95,9 +95,9 @@ describe('carta dell\'eidolon: tipo e abilità', () => {
     // sopra un elenco che le dà «Non addestrato».
     it('«Abilità addestrate» compare solo quando l\'elenco le dà addestrate', () => {
         const empty = text(owner(5), eidolon('elemental'), 'it');
-        expect(empty).toContain('Tradizione: Primordiale');
+        expect(empty).toContain('Tradizione: Primevo');
         expect(empty).not.toContain('Abilità addestrate');
-        expect(empty).toMatch(/Natura [+-]\d+ \(Non addestrato\)/);
+        expect(empty).toMatch(/Natura [+-]\d+ \(Senza addestramento\)/);
         const chosen = owner(5, [], { skills: [skill('Nature', 'trained', 'wis'), skill('Survival', 'trained', 'wis')] });
         const shown = text(chosen, eidolon('elemental'), 'it');
         expect(shown).toContain('Abilità addestrate: Natura, Sopravvivenza');
@@ -111,11 +111,11 @@ describe('carta dell\'eidolon: tipo e abilità', () => {
             feats: [{ featId: 'summoner-dedication', level: 2, source: 'class', slotType: 'class', choices: ['dragon', 'occult'] }],
             skills,
         });
-        expect(text(dedication, eidolon('dragon'), 'it')).toContain('Abilità addestrate: Intimidire, Occultismo');
+        expect(text(dedication, eidolon('dragon'), 'it')).toContain('Abilità addestrate: Intimidazione, Occultismo');
         const summoner = owner(7, [], {
             classId: getClassIdByName('Summoner')!, classSpecializationId: 'JttI3raKFGG4C8up', eidolonTradition: 'occult', skills,
         });
-        expect(text(summoner, eidolon('dragon'), 'it')).toContain('Abilità addestrate: Intimidire, Occultismo');
+        expect(text(summoner, eidolon('dragon'), 'it')).toContain('Abilità addestrate: Intimidazione, Occultismo');
         expect(text(summoner, eidolon('dragon'))).toContain('Trained skills: Intimidation, Occultism');
     });
 
@@ -127,7 +127,7 @@ describe('carta dell\'eidolon: tipo e abilità', () => {
         expect(text(dedication(['dragon', 'occult']), eidolon('dragon'), 'it')).toContain('Tradizione: Occulto');
         expect(text(dedication(['dragon', 'occult']), eidolon('dragon'))).toContain('Tradition: Occult');
         const summoner = owner(7, [], { classId: getClassIdByName('Summoner')!, classSpecializationId: 'JttI3raKFGG4C8up', eidolonTradition: 'primal' });
-        expect(text(summoner, eidolon('dragon'), 'it')).toContain('Tradizione: Primordiale');
+        expect(text(summoner, eidolon('dragon'), 'it')).toContain('Tradizione: Primevo');
         // Senza scelta la Dedizione non dà né abilità né tradizione; un drago che non è l'eidolon del personaggio non ne ha una
         expect(text(dedication(['dragon']), eidolon('dragon'), 'it')).not.toContain('Tradizione:');
         expect(text(owner(7), eidolon('dragon'), 'it')).not.toContain('Tradizione:');
@@ -202,7 +202,7 @@ describe('carta dell\'eidolon: Phase Out', () => {
         expect(markup(owner(7, feats), phased)).toContain('data-testid="eidolon-phase-out"');
     });
 
-    it('con Rinforza Eidolon restano le due resistenze, diverse', () => {
+    it('con Rafforzare l\'Eidolon restano le due resistenze, diverse', () => {
         const both = eidolon('anger-phantom', { phaseOut: true, spellEffect: 'reinforce' });
         expect(stats(owner(7, feats), both).resistances).toEqual(['all-phased 3', 'all 2']);
     });

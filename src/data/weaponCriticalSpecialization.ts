@@ -9,7 +9,7 @@ export const WEAPON_CRIT_SPEC: Record<string, { en: string; it: string }> = {
     },
     bomb: {
         en: 'The bomb\'s splash radius increases to 10 feet.',
-        it: 'Il raggio dei danni ad area della bomba diventa 3 m.',
+        it: 'Il raggio dei danni da spargimento della bomba diventa 3 m.',
     },
     bow: {
         en: 'If the target is adjacent to a surface, it is pinned there by the missile: immobilized until it spends an Interact action on a DC 10 Athletics check to pull it free.',
@@ -116,7 +116,7 @@ const GRIEVOUS_CRIT_SPEC: Record<string, { en: string; it: string }> = {
     },
     knife: {
         en: 'The target takes 1d6 persistent bleed damage, plus the weapon\'s item bonus to attack rolls, and a -5-foot status penalty to its Speed while it has that bleed.',
-        it: 'Il bersaglio subisce 1d6 danni persistenti da sanguinamento, più il bonus di oggetto dell\'arma ai tiri per colpire, e una penalità di stato di -1,5 m alla Velocità finché ha quel sanguinamento.',
+        it: 'Il bersaglio subisce 1d6 danni persistenti da sanguinamento, più il bonus di oggetto dell\'arma ai tiri per colpire, e una penalità di status di -1,5 m alla Velocità finché ha quel sanguinamento.',
     },
     pick: {
         en: 'The target takes 4 additional damage per weapon damage die.',
@@ -132,7 +132,7 @@ const GRIEVOUS_CRIT_SPEC: Record<string, { en: string; it: string }> = {
     },
     sling: {
         en: 'The target must succeed at a Fortitude save against your class DC or be stunned 1; on a failure it also takes a -10-foot status penalty to its Speed for 1 round.',
-        it: 'Il bersaglio deve superare un tiro salvezza su Tempra contro la tua CD di classe o è Stordito 1; se fallisce subisce anche una penalità di stato di -3 m alla Velocità per 1 round.',
+        it: 'Il bersaglio deve superare un tiro salvezza su Tempra contro la tua CD di classe o è Stordito 1; se fallisce subisce anche una penalità di status di -3 m alla Velocità per 1 round.',
     },
     spear: {
         en: 'The target is clumsy 1 for 2 rounds.',

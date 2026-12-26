@@ -304,8 +304,8 @@
   "spellcasting": {
     "knownSpells": [],
     "focusPool": {
-      "current": 2,
-      "max": 2
+      "max": 2,
+      "current": 2
     },
     "tradition": "arcane",
     "spellcastingType": "prepared",
@@ -328,7 +328,7 @@
     "innateSpells": [],
     "itemGrantedSpells": [],
     "archetypeBaseline": {
-      "tradition": "arcane",
+      "tradition": "primal",
       "spellcastingType": "spontaneous",
       "keyAbility": "cha",
       "proficiency": "trained"

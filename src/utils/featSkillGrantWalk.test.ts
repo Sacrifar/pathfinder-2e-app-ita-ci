@@ -205,8 +205,8 @@ describe('class feats (9.3)', () => {
 
     it('Viking Dedication grants Sailing Lore and Warfare Lore; Occult Evolution a free skill', () => {
         const out = recalculateCharacter(make(4, 'Fighter', [dedication('Viking Dedication')]));
-        expect(rank(out, 'Sailing Lore')).toBe('trained');
-        expect(rank(out, 'Warfare Lore')).toBe('trained');
+        expect(rank(out, 'Sailing Lore')).toBe('expert');
+        expect(rank(out, 'Warfare Lore')).toBe('expert');
         const evo = [{ featId: feat('Occult Evolution').rawId!, level: 4, source: 'class', choices: ['Nature'] } as never];
         expect(rank(recalculateCharacter(make(4, 'Sorcerer', evo)), 'Nature')).toBe('trained');
     });

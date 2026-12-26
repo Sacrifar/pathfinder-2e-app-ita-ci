@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Routes, Route, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { ChunkBoundary } from './components/common/ChunkBoundary';
 import { NoticeBoundary } from './components/common/NoticeBoundary';
@@ -51,6 +51,15 @@ function RouteChunkBoundary({ children }: { children: ReactNode }) {
 
 function App() {
     useEscapeToClose();
+    const navigate = useNavigate();
+    const { pathname } = useLocation();
+    useEffect(() => {
+        // Also covers the print view and a sheet still waiting for authentication.
+        if (!/^\/(sheet|builder)(\/|$)/.test(pathname)) return;
+        const leave = () => navigate('/characters', { replace: true });
+        window.addEventListener('pf2e-archive-closed', leave);
+        return () => window.removeEventListener('pf2e-archive-closed', leave);
+    }, [navigate, pathname]);
     console.log('App component rendering');
     return (
         <>

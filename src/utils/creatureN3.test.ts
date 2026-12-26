@@ -54,7 +54,7 @@ describe('N3: nomi di creatura di Monster Core 2', () => {
 
 describe('N3: Colpi', () => {
     it('rune dai nomi delle armi, raggi distinti, collisioni evitate', () => {
-        expect(strikeTableNameIt('Flaming Ghost Touch Longspear')).toBe('Lancia Lunga Infuocata del Tocco Spettrale');
+        expect(strikeTableNameIt('Flaming Ghost Touch Longspear')).toBe('Lancia Lunga Infuocata Tocco Fantasma');
         expect(strikeTableNameIt('Holy Katana')).toBe('Katana Sacra');
         expect(strikeTableNameIt('Eye Beam')).toBe('Fascio Oculare');
         expect(strikeTableNameIt('Eye Ray')).toBe('Raggio Oculare');

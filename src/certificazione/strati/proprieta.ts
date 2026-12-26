@@ -13,7 +13,7 @@ import { prepareCharacterUpdate as salva } from '../../utils/characterUpdate';
 import { resolveCompanionStage } from '../../utils/companionStage';
 import { hasChorusCompanion } from '../../utils/bardSimpleFeats';
 import { CHARACTERS_STORAGE_KEY } from '../../utils/characterStorage';
-import { applyCharacterChoice } from '../../utils/choiceActions';
+import { applyCharacterChoice, getChoiceSlots } from '../../utils/choiceActions';
 import { isClassArchetypeDedicationGrant } from '../../utils/classArchetypeDedication';
 import { isSpecializationGrantTag } from '../../utils/grantTags';
 import { markCompanionsSeparate } from '../../utils/classCompanionPets';
@@ -37,17 +37,19 @@ import { applySkillIncrease, applySkillTraining, buildSkillTraining, getSkillTra
 import { getSpellByStoredId } from '../../utils/spellSlug';
 import { addBrowserSpellTo, toggleSignatureSpellOf } from '../../utils/spellsPanelState';
 import { mulberry32 } from '../banco/seme';
+import { equipaggia } from '../contratti/equipaggia';
+import { spendi } from '../contratti/spendi';
 import { enLabels, nuoviIncantesimi, type Costruito, type Passo } from './scelte';
 import { senzaVolatili } from './volatili';
 
-const json = <T>(x: T): T => JSON.parse(JSON.stringify(x));
-const apri = (c: Character) => prepareStoredCharacter(json(c));
-const livello = (c: Character, level: number) => salva({ ...c, level });
-const slug = (id: string) => getFeatById(id)?.id ?? id;
-const posto = (f: CharacterFeat) => [slug(f.featId), f.level, f.slotType, f.source, slug(f.grantedBy ?? '')].join('/');
+export const json = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+export const apri = (c: Character) => prepareStoredCharacter(json(c));
+export const livello = (c: Character, level: number) => salva({ ...c, level });
+export const slug = (id: string) => getFeatById(id)?.id ?? id;
+export const posto = (f: CharacterFeat) => [slug(f.featId), f.level, f.slotType, f.source, slug(f.grantedBy ?? '')].join('/');
 export const chiave = (f: CharacterFeat) => posto(f) + (f.choiceParentId ? '@' + f.choiceParentId : '')
     + (f.planChoiceId ? '#' + f.planChoiceId : '');
-function indice(c: Pick<Character, 'feats'>, f: CharacterFeat) {
+export function indice(c: Pick<Character, 'feats'>, f: CharacterFeat) {
     const esatto = c.feats.findIndex(x => chiave(x) === chiave(f));
     if (esatto >= 0) return esatto;
     // Alla prima risposta il genitore riceve un ID. Prima non lo ha ancora.
@@ -150,7 +152,7 @@ export function rispondi(c: Character, f: CharacterFeat, riferimento: Character,
     return c;
 }
 
-function incantesimi(c: Character, { prima, dopo }: Passo) {
+export function incantesimi(c: Character, { prima, dopo }: Passo) {
     const { selettore, piano } = nuoviIncantesimi(prima, dopo);
     for (const id of selettore) {
         c = addBrowserSpellTo(c, getSpellByStoredId(id)!, { activeSubTab: 'spells', browserTarget: 'class',
@@ -165,12 +167,19 @@ function incantesimi(c: Character, { prima, dopo }: Passo) {
     return c;
 }
 
-function esegui(c: Character, passo: Passo): Character {
+/** Una risposta per casella: la lista salvata tiene anche le lingue conservate e quelle oggi automatiche */
+function lingue(c: Character, dopo: Character) {
+    return applyCharacterChoice(c, 'languages', undefined, getChoiceSlots(dopo, 'languages').map(p => p.value));
+}
+
+export function esegui(c: Character, passo: Passo): Character {
     const { azione: a, prima, dopo } = passo;
     const lv = a.livello;
     switch (a.a) {
         case 'nuovo': throw new Error('Il punto di partenza è la scheda appena creata');
         case 'salva': return c;
+        case 'spendi': return spendi(c, a.seme);
+        case 'equipaggia': return equipaggia(c, a.tipo, a.nome);
         case 'livello': return { ...c, level: lv };
         case 'stirpe': return applyAncestrySelection(c, dopo.ancestryId);
         case 'background': return applyBackgroundSelection(c, dopo.backgroundId, undefined, undefined)!;
@@ -201,7 +210,7 @@ function esegui(c: Character, passo: Passo): Character {
             return applySkillTraining(c, d.skills, d.manualSkillTraining, d.classSkillChoice);
         }
         case 'intelligenza': return dopo.intBonusSkills?.[lv] ? applyIntBonusSkills(c, { ...c.intBonusSkills, [lv]: dopo.intBonusSkills[lv] }) : c;
-        case 'lingue': return applyCharacterChoice(c, 'languages', undefined, dopo.chosenLanguages ?? []);
+        case 'lingue': return lingue(c, dopo);
         case 'repertorio':
         case 'incantesimo': return incantesimi(c, passo);
         case 'firma':
@@ -218,7 +227,7 @@ function esegui(c: Character, passo: Passo): Character {
                     case 'mastermind': return chooseMastermindSkill(c, dopo.mastermindSkill!);
                     case 'eldritchTrickster': return chooseEldritchArchetype(c, dopo.eldritchTricksterArchetype!);
                     case 'deity': return { ...c, deityId: dopo.deityId };
-                    case 'testo:lingua': return applyCharacterChoice(c, 'languages', undefined, dopo.chosenLanguages!);
+                    case 'testo:lingua': return lingue(c, dopo);
                 }
                 const pet = dopo.pets?.find(p => !prima.pets?.some(v => v.id === p.id));
                 if (pet && isAnimalCompanionPet(pet)) return { ...markCompanionsSeparate(c),
@@ -278,11 +287,11 @@ function rigioca(passi: Passo[], alVenti: boolean) {
     return apri(c);
 }
 
-function dallaSottoclasse(f: CharacterFeat) {
+export function dallaSottoclasse(f: CharacterFeat) {
     return isSpecializationGrantTag(f.grantedBy) || isClassArchetypeDedicationGrant(f.grantedBy);
 }
 
-function togli(c: Character, f: CharacterFeat) {
+export function togli(c: Character, f: CharacterFeat) {
     if (f.source === 'heritage') return removeHeritageFeat(c, c.heritageId!);
     if (f.grantedBy === 'eldritch-trickster') return chooseEldritchArchetype(c, '');
     if (dallaSottoclasse(f)) {
@@ -302,7 +311,7 @@ function ripristina(c: Character, f: CharacterFeat, originale: Character) {
 
 // Il selettore accoda il talento ripreso. Confronta tutte le voci per posto, incluse copie e scelte.
 // L'ordine originale, che può influire sulla scheda, resta intatto nel confronto dei derivati.
-function perPosto(c: Character) {
+export function perPosto(c: Character) {
     const pg = senzaVolatili(c);
     pg.feats.sort((a,b) => chiave(a) < chiave(b) ? -1 : chiave(a) > chiave(b) ? 1 : 0);
     return pg;
@@ -354,7 +363,7 @@ export function copie(passo: Passo, f: CharacterFeat, info: string[]) {
     const target = slotType === 'general' ? 19 : slotType === 'ancestry' ? 17 : 20;
     const manuale = (x: CharacterFeat) => stesso(x) && !x.grantedBy && x.level === target;
     const disponibile = (c: Character) => isSlotFeatSelectable(feat, {
-        ownedFeatIds: getOwnedFeatIds(c.feats), aboveSlotLevel: false, prerequisitesMet: true,
+        ownedFeatIds: getOwnedFeatIds(c), aboveSlotLevel: false, prerequisitesMet: true,
     });
     const aggiungi = (c: Character) => salva(applyFeatSelection(c, {
         feat, source, slotType, level: target, grantedItems: parseGrantedItems(feat),
@@ -369,15 +378,19 @@ export function copie(passo: Passo, f: CharacterFeat, info: string[]) {
     const manualePrima = aggiungi(passo.prima);
     const fontePrima = passo.dopo;
     if (disponibile(fontePrima) !== ripetibile) throw new Error('selettore non coerente con la ripetibilità');
-    // Muse Multiple valuta la scelta al livello del genitore. La copia futura
+    // Musa Molteplice valuta la scelta al livello del genitore. La copia futura
     // rimane nel piano e va provata in entrambi gli ordini come i GrantItem.
     const musaPrima = slug(f.grantedBy ?? '') === 'multifarious-muse' && f.level < target;
+    // La risposta dà la voce solo se chi la concede c'era già: Alchemical Crafting non è un'opzione di Multitalented, la dà la Dedizione
+    // appena arrivata con la risposta, e vale come ogni GrantItem.
+    const dallaRisposta = passo.azione.a === 'scelta' && !!getFeatById(f.grantedBy)
+        && passo.prima.feats.some(x => x.level === f.level && slug(x.featId) === slug(f.grantedBy!));
     if (musaPrima) {
         const genitore = f.choiceParentId && passo.dopo.feats.find(p => p.planChoiceId === f.choiceParentId);
         const offerta = (pg: Character) => genitore && getFeatPlanChoices(pg, enLabels, indice(pg, genitore))
             .some(b => b.grantsFeat && b.options.some(o => slug(o.value) === feat.id));
         if (!offerta(passo.prima) || !offerta(manualePrima)) throw new Error('scelta della musa assente');
-    } else if (!ripetibile && (passo.azione.a === 'talento retaggio' || (passo.azione.a === 'scelta' && getFeatById(f.grantedBy)))) {
+    } else if (!ripetibile && (passo.azione.a === 'talento retaggio' || dallaRisposta)) {
         if (passo.azione.a === 'talento retaggio') {
             if (disponibile(manualePrima)) throw new Error('retaggio accetta doppione');
         } else {
@@ -500,6 +513,13 @@ export function verificaOrdineMagia(prima: Magia, dopo: Magia, via: Magia) {
     return diff;
 }
 
+/** Senza le chiavi `undefined` e gli elenchi vuoti, che valgono quanto una chiave assente. Le voci degli elenchi restano tutte. */
+function senzaVuoti(x: unknown): unknown {
+    if (Array.isArray(x)) return x.map(senzaVuoti);
+    if (!x || typeof x !== 'object') return x;
+    return Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined && !(Array.isArray(v) && !v.length)).map(([k, v]) => [k, senzaVuoti(v)]));
+}
+
 /** Verifica comune a L8 e L10 su una copia già riaperta. */
 export async function verificaRiapertura(pg: Character) {
     const base = senzaVolatili(pg);
@@ -520,8 +540,26 @@ export async function verificaRiapertura(pg: Character) {
     nota('originale', differenze(base, senzaVolatili(apri(originale))));
     const salvato = leggiArchivio(importato.character.id);
     if (!salvato) throw new Error('Importazione assente in archivio');
-    nota('importazione', differenze(base, senzaVolatili(apri(salvato))));
+    // La vendita in sospeso resta sull'originale: in una copia pagherebbe due volte.
+    const copia = senzaVolatili({ ...pg, pendingSale: undefined });
+    nota('importazione', differenze(copia, senzaVolatili(apri(salvato))));
+    // Se la scrittura in archivio fallisce il PG importato è solo questo oggetto. La migrazione gli aggiunge elenchi vuoti.
+    nota('importazione restituita', differenze(senzaVuoti(copia), senzaVuoti(senzaVolatili(importato.character))));
     return errori;
+}
+
+/** Sotto il livello della Dedizione il suo blocco di incantesimi sparisce, e risalendo rinasce. Distintivi e versioni potenziate
+ * sono liste facoltative: vuota o assente vuol dire «nessuna scelta», e la riapertura rimette quella vuota (`perApertura`).
+ * Una lista con almeno una scelta resta nel confronto. */
+export function cambiDopoIlLivello(prima: Character, dopo: Character) {
+    const dati = (c: Character) => {
+        const dato = senzaVolatili(c);
+        for (const k of ['signatureSpells', 'heightenedSpells'] as const) {
+            if (!dato.spellcasting?.[k]?.length) delete dato.spellcasting?.[k];
+        }
+        return dato;
+    };
+    return differenze(dati(prima), dati(dopo));
 }
 
 export async function proprieta({ livelli, passi }: Costruito) {
@@ -546,13 +584,13 @@ export async function proprieta({ livelli, passi }: Costruito) {
         c = livello(c, l);
         nota('risalito L' + l, differenze(costruiti[l - 1], derivati(c)));
     }
-    nota('ritorno', differenze(base, senzaVolatili(c)));
+    nota('ritorno', cambiDopoIlLivello(pg, c));
     c = json(pg);
     for (const l of [7,14,20]) {
         c = livello(c, l);
         nota('salto L' + l, differenze(costruiti[l - 1], derivati(c)));
     }
-    nota('salti', differenze(base, senzaVolatili(c)));
+    nota('salti', cambiDopoIlLivello(pg, c));
     errori.push(...await verificaRiapertura(pg));
     prova('permutato', () => differenze(costruiti[19], derivati(rigioca(permuta(passi, 1), false))));
     prova('prima L20', () => differenze(costruiti[19], derivati(rigioca(passi, true))));

@@ -1,6 +1,6 @@
 /**
  * Lotto H3 · L13: i plasmaggi che mancavano nella tabella SPELLSHAPE_EFFECTS e nella barra.
- *  - Melodious Spell (Bardo): l'incantesimo ha il tratto Celato (come Conceal Spell).
+ *  - Melodious Spell (Bardo): l'incantesimo ha il tratto Inavvertibile (come Conceal Spell).
  *  - Knowledge of Shapes (Oracolo): tratto cursebound, se il personaggio ha Widen Spell o Reach Spell (la condizione dei dati).
  *  - Mystery Conduit (Oracolo, 20°): tratto cursebound per un incantesimo di rango ≤ 5, senza durata, non un trucchetto.
  *  - Purifying Spell (Druido, barra del Druido): Heal a 1 o 2 azioni ottiene il tratto acqua.
@@ -37,12 +37,12 @@ const title = (character: Character, name: string, opts: { actions?: number; lan
     }).spellData.spellName;
 };
 
-describe('lotto H3 · L13: Melodious Spell (Celato)', () => {
+describe('lotto H3 · L13: Melodious Spell (Inavvertibile)', () => {
     const bard = () => build('Bard', 8, [feat('Melodious Spell', 4)]);
-    it('è nella barra dei plasmaggi del Bardo e, armato, il titolo dell\'incantesimo ha il tratto Celato', () => {
+    it('è nella barra dei plasmaggi del Bardo e, armato, il titolo dell\'incantesimo ha il tratto Inavvertibile', () => {
         expect(getAvailableBarSpellshapes(bard()).map(s => s.id)).toContain('melodious-spell');
         const armed = armBarSpellshape(bard(), 'melodious-spell');
-        expect(title(armed, 'Fireball', { language: 'it' })).toMatch(/Celato/);
+        expect(title(armed, 'Fireball', { language: 'it' })).toMatch(/Inavvertibile/);
         expect(title(armed, 'Fireball', { language: 'en' })).toMatch(/subtle/i);
     });
     it('non armato: nessun tratto; un incantesimo che ha già il tratto non lo ripete', () => {

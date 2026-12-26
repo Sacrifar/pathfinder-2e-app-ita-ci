@@ -8,6 +8,7 @@ import type { Character, EidolonData } from '../types/character';
 import type { EidolonFeatEffects } from '../data/pets';
 import { getFeatById } from '../data';
 import { getEffectiveFeats } from './featSlotUsage';
+import { getAutoHeightenRank } from './spellRanks';
 import { getDedicationEidolon } from './summonerDedication';
 
 const featSlug = (id: string) => getFeatById(id)?.id ?? id;
@@ -35,7 +36,7 @@ export function getEnergyHeartTypes(data: EidolonData): [string, string] {
  * half the spell's rank (minimum 1).
  */
 export function reinforceEidolonResistance(level: number): number {
-    return Math.max(1, Math.floor(Math.ceil(Math.max(1, level) / 2) / 2));
+    return Math.max(1, Math.floor(getAutoHeightenRank(level) / 2));
 }
 
 export function getEidolonFeatEffects(character: Character, data: EidolonData, templateId?: string): EidolonFeatEffects {

@@ -79,6 +79,19 @@ describe('automatic bonus progression skill potency', () => {
         expect(computeAbpSkillPotency(5, ch)).toEqual({ stealth: 1 });
         expect(computeAbpSkillPotency(9, { 3: ['stealth'], 6: ['athletics'], 9: ['arcana'] })).toEqual({ stealth: 1, athletics: 1 });
     });
+    it('riconosce le Sapienze specifiche salvate anche nel calcolo della sola progressione', () => {
+        const choices = { 3: ['Warfare Lore'], 6: ['Scribing Lore'], 9: ['warfare lore'] };
+        expect(computeAbpSkillPotency(9, choices)).toEqual({ 'warfare lore': 2, 'scribing lore': 1 });
+        expect(abpSkillSlotOptions(9, 0, choices)).toEqual(['warfare lore', 'scribing lore']);
+        expect(abpSkillSlotOptions(3, 0, choices, ['lore', 'unknown', 'warfare lore'])).toEqual(['warfare lore']);
+    });
+    it('non promuove valori che non sono abilità selezionabili nella casella iniziale', () => {
+        for (const id of ['lore', 'unknown']) {
+            const choices = { 3: [id], 6: ['athletics'], 9: [id] };
+            expect(computeAbpSkillPotency(9, choices)).toEqual({ athletics: 1 });
+            expect(abpSkillSlotOptions(9, 0, choices, ['athletics'])).toEqual(['athletics']);
+        }
+    });
     it('offers only valid skills for each slot', () => {
         const all = ['stealth', 'athletics', 'arcana'];
         expect(abpSkillSlotOptions(6, 0, { 3: ['stealth'] }, all)).toEqual(['athletics', 'arcana']);

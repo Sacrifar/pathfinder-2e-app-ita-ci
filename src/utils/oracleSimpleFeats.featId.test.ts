@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createEmptyCharacter } from '../types';
 import type { Character, CharacterFeat } from '../types';
+import { getClassIdByName } from '../data/classMetadata';
 import { getFeatById, getFeats } from '../data/pf2e-loader';
 import * as oracle from './oracleSimpleFeats';
-import { canUseForestallCurse, initializeForestallCurseResource } from './oracleCurse';
+import { canUseForestallCurse } from './oracleCurse';
+import { applyOracleResources } from './oracleExtras';
 
 /**
  * Ogni rilevatore `has*` dei talenti dell'Oracolo riconosce il talento salvato sia per slug sia per _id Foundry (AGENTS.md «Feat / item
@@ -91,20 +93,20 @@ describe('oracleSimpleFeats: contatori, elenchi e Forestall Curse con slug e con
 
     it('Forestall Curse: la risorsa giornaliera (1 al giorno, come la frequenza del talento) si crea con slug e con _id, non senza il talento', () => {
         const base = (featId?: string): Character => ({
-            ...createEmptyCharacter(), level: 14, customResources: [],
+            ...createEmptyCharacter(), classId: getClassIdByName('Oracle')!, level: 14, customResources: [],
             feats: featId ? [{ featId, level: 14, source: 'class' as const, slotType: 'class' as const }] : [],
         }) as Character;
         for (const featId of ['forestall-curse', idOf('forestall-curse')]) {
-            const c = initializeForestallCurseResource(base(featId));
+            const c = applyOracleResources(base(featId));
             expect(c.customResources.map(r => [r.id, r.max, r.current, r.frequency]), featId).toEqual([['forestall-curse', 1, 1, 'daily']]);
             expect(canUseForestallCurse(c), featId).toBe(true);
             // risorsa esaurita: non utilizzabile
             expect(canUseForestallCurse({ ...c, customResources: c.customResources.map(r => ({ ...r, current: 0 })) }), featId).toBe(false);
         }
-        expect(initializeForestallCurseResource(base()).customResources).toEqual([]);
+        expect(applyOracleResources(base()).customResources).toEqual([]);
         expect(canUseForestallCurse(base())).toBe(false);
         // sopra il livello del personaggio: nessuna risorsa
         const early = { ...base('forestall-curse'), level: 13 } as Character;
-        expect(initializeForestallCurseResource(early).customResources).toEqual([]);
+        expect(applyOracleResources(early).customResources).toEqual([]);
     });
 });

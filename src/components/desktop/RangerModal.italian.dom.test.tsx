@@ -24,7 +24,7 @@ describe('RangerModal in italiano', () => {
             equipment: ['sw1', 'sw2'].map(instanceId => ({ id: sword.id, name: 'Longsword', instanceId, quantity: 1, invested: false, runes: { potencyRune: 1 } })),
         } as unknown as Character;
         const html = renderToStaticMarkup(<LanguageProvider><RangerModal isOpen onClose={noop} character={character} onCharacterUpdate={noop} initialTab="feats" /></LanguageProvider>).replace(/<!-- -->/g, '');
-        expect(html).toContain('<option value="sw1">Spada Lunga +1</option>');
-        expect(html).toContain('<option value="sw2">Spada Lunga +1 · 2</option>');
+        expect(html).toContain('<option value="sw1">Spada d&#x27;Arme +1</option>');
+        expect(html).toContain('<option value="sw2">Spada d&#x27;Arme +1 · 2</option>');
     });
 });

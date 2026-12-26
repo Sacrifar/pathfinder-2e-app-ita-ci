@@ -8,7 +8,7 @@ export const CROSSOVER_SKILLS = ['arcana', 'crafting', 'lore', 'medicine', 'natu
 export const CROSSOVER_FLAGS = ['crossoverSkill1', 'crossoverSkill2'];
 
 export function crossoverLore(raw: unknown): string {
-    if (typeof raw !== 'string' || /^conoscenza$/i.test(raw.trim())) return '';
+    if (typeof raw !== 'string' || /^(?:sapienza|conoscenza)$/i.test(raw.trim())) return '';
     return loreWithSubject(normalizeLoreName(raw)) ?? '';
 }
 

@@ -11,7 +11,7 @@ import { getGameData } from '../data/gameDataStore';
 // Entrambi i moduli tornano qui via secondaryClassView. Il chiamante passa le regole di classe.
 import type { getSecondSpellMode } from './wizardBond';
 import type { getDeityClericSpellNames } from './classSpellExtras';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getSacredListSpellIds, getSacredPreparableIds } from './sacredSpells';
 
 export type PreparationSource = 'book' | 'list';
@@ -24,7 +24,7 @@ export function isPreparedCaster(character: Character): boolean {
 }
 
 /** 'book': prepares from a collection (spellbook / familiar / grimoire); 'list': the whole tradition list (+ deity spells) */
-export function getPreparationSource(character: Character): PreparationSource {
+export function getPreparationSource(character: Pick<Character, 'classId'>): PreparationSource {
     const name = getClassNameById(character.classId);
     return name && BOOK_CLASSES.has(name) ? 'book' : 'list';
 }
@@ -511,7 +511,7 @@ const MIRACULOUS_POSSIBILITY_IDS = ['miraculous-possibility', '7mGMHb7irGKZ0eQo'
 
 export function hasMiraculousPossibility(character: Character): boolean {
     const lvl = character.level || 1;
-    return getActiveFeats(character).some(f => f.level <= lvl && (MIRACULOUS_POSSIBILITY_IDS.includes(f.featId)));
+    return getEffectiveFeats(character).some(f => f.level <= lvl && (MIRACULOUS_POSSIBILITY_IDS.includes(f.featId)));
 }
 
 /** The spell is cast as if it were 2 ranks lower than the slot; the slot must be rank 3 or higher. */

@@ -56,8 +56,8 @@ export function canUseAutomaticKnowledgeForSkill(skillName: string): boolean {
         return true;
     }
 
-    // Check for Bardic Lore specifically
-    if (skillKey === 'bardic lore' || skillKey === 'tradizione bardica') {
+    // Check for Bardic Lore specifically («tradizione bardica», caught above, is the name older versions showed)
+    if (skillKey === 'bardic lore' || skillKey === 'sapienza dei bardi') {
         return true;
     }
 

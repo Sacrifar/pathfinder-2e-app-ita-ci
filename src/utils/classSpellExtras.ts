@@ -8,7 +8,7 @@
  */
 
 import { getSpells } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import type { Character, RestrictedSlot } from '../types';
 import { applySpellBlendingToSlots, ensureImprovedFamiliarFeat } from './wizardThesisTools';
 import { calculateSpellSlots, isSpellcasterClass } from '../data/spellSlotProgression';
@@ -24,7 +24,7 @@ import { isBattleCreed,BATTLE_FONT_SPELLS, getBattleCreedSlots } from './clericB
 import { getDomainSpells, ensureCloisteredDomainInitiate, ensureWarpriestFeats } from './clericDomainSystem';
 import { getGraveSpells, getAllManagedGraveSpellIds, hasNecromancerFeat } from './necromancerThralls';
 import { NECROMANCER_FEAT_IDS, SUMMON_UNDEAD_NAME } from '../data/necromancerData';
-import { applyBardPerfectEncore, applyBardStudiousCapacity } from './bardFeatEffects';
+import { applyBardPerfectEncore } from './bardFeatEffects';
 import { getDeityById } from '../data/deities';
 import { getPsiCantripSpellIds, getConsciousMindGrantedSpells, getConsciousSpecializationSlots, hasPsychicFeat } from './psychicAmps';
 import { hasDruidHierophantsPower } from './druidGaps';
@@ -37,6 +37,7 @@ import { getSorcererExtraTenthSlots, buildSorcererEvolutionSlots } from './sorce
 import { getDivineAccessSpellIds, getOracleChosenRevelationSpellIds } from './oracleChoices';
 import { getOracleExtraTenthSlots, buildOracleGiftedPowerSlot } from './oracleExtras';
 import { applyWizardBondResources } from './wizardBond';
+import { getMaxSlotRank } from './spellRanks';
 import {
     getConfluxSpellNames,
     getAllConfluxSpellIds,
@@ -70,7 +71,7 @@ export function getFontAllowedSpells(
 export function getCharacterFontSpells(character: Character): Array<'heal' | 'harm' | 'bane' | 'bless'> {
     if (isBattleCreed(character)) return [...BATTLE_FONT_SPELLS];
     const deity = character.deityId ? getDeityById(character.deityId) : undefined;
-    const versatile = getActiveFeats(character).some(f =>
+    const versatile = getEffectiveFeats(character).some(f =>
         (f.featId === 'versatile-font' || f.featId === 'versatileFont' || f.featId === VERSATILE_FONT_ID) && (f.level ?? 1) <= (character.level || 1));
     return getFontAllowedSpells(deity?.font, character.divineFontChoice, versatile);
 }
@@ -193,13 +194,18 @@ export function rebuildBaseSlots(character: Character): Character {
     return { ...character, spellcasting: { ...sc, spellSlots } };
 }
 
-export function processClassSpellExtras(input: Character): Character {
-    return carryDormantSlotUses(input.spellcasting, processClassSpellExtrasCore(input));
+/** `grantsSettled`: the recalculation already gave the feats of `ensureClassSpellFeats`, on the complete plan */
+export function processClassSpellExtras(input: Character, grantsSettled = false): Character {
+    return carryDormantSlotUses(input.spellcasting, processClassSpellExtrasCore(input, grantsSettled));
 }
 
-function processClassSpellExtrasCore(input: Character): Character {
+export function ensureClassSpellFeats(input: Character): Character {
     const isCleric = !!input.classId && getClassNameById(input.classId) === 'Cleric';
-    const character = ensureImprovedFamiliarFeat(ensureWarpriestFeats(ensureCloisteredDomainInitiate(input, isCleric), isCleric));
+    return ensureImprovedFamiliarFeat(ensureWarpriestFeats(ensureCloisteredDomainInitiate(input, isCleric), isCleric));
+}
+
+function processClassSpellExtrasCore(input: Character, grantsSettled: boolean): Character {
+    const character = grantsSettled ? input : ensureClassSpellFeats(input);
     const sc = character.spellcasting;
     if (!sc || !character.classId) return character;
     const className = getClassNameById(character.classId);
@@ -226,7 +232,7 @@ function processClassSpellExtrasCore(input: Character): Character {
         const restrictedSlots = getConsciousSpecializationSlots(character, sc.restrictedSlots);
         return { ...character, spellcasting: { ...sc, knownSpells: repertoire, grantedSpells: granted, spellSlots, restrictedSlots } };
     }
-    if (className === 'Bard') return applyBardStudiousCapacity(applyBardPerfectEncore(rebuildBaseSlots(character)));
+    if (className === 'Bard') return applyBardPerfectEncore(rebuildBaseSlots(character));
     if (className === 'Summoner') {
         // Tradition of the eidolon, link spells (focus, rebuilt from scratch) and Master / Legendary Summoner slots
         const lvl = character.level || 1;
@@ -301,7 +307,7 @@ function processClassSpellExtrasCore(input: Character): Character {
     }
 
     // Cleric: Maker of Miracles (20) gives an additional 10th-rank slot (Miraculous Spell gives the first at 19)
-    if (className === 'Cleric' && level >= 20 && getActiveFeats(character).some(f => f.featId === 'maker-of-miracles' || f.featId === MAKER_OF_MIRACLES_ID)) {
+    if (className === 'Cleric' && level >= 20 && getEffectiveFeats(character).some(f => f.featId === 'maker-of-miracles' || f.featId === MAKER_OF_MIRACLES_ID)) {
         const cur = spellSlots[10]?.max ?? 0;
         if (cur > 0) spellSlots[10] = { max: cur + 1, used: Math.min(sc.spellSlots?.[10]?.used ?? 0, cur + 1) };
     }
@@ -324,8 +330,7 @@ function processClassSpellExtrasCore(input: Character): Character {
         for (const [r, v] of Object.entries(blended.slots)) spellSlots[Number(r)] = v;
     }
 
-    const ranksNow = Object.keys(spellSlots).map(Number).filter(r => r >= 1 && spellSlots[r].max > 0);
-    const topRank = ranksNow.length ? Math.max(...ranksNow) : 0;
+    const topRank = getMaxSlotRank({ spellcasting: { spellSlots } });
     const hasConjurer = className === 'Necromancer' && level >= 6
         && hasNecromancerFeat(character, NECROMANCER_FEAT_IDS.CONJURER_OF_CORPSES);
     const restrictedSlots = buildRestrictedSlots(className, topRank, level, getCharacterFontSpells(character), hasConjurer, sc.restrictedSlots,
@@ -355,11 +360,14 @@ function processClassSpellExtrasCore(input: Character): Character {
         const managedConflux = new Set(getAllConfluxSpellIds());
         for (let i = focus.length - 1; i >= 0; i--) if (managedConflux.has(focus[i])) focus.splice(i, 1);
         getConfluxSpellNames(character).map(getSpellIdByName).forEach(addFocus);
-        const book = [...knownSpells];
+        // A change of study or level only withdraws spells this step added to the book.
+        const book = knownSpells.filter(id => !sc.grantedSpells?.includes(id));
+        const granted: string[] = [];
         for (const name of getStudiousSpellNames(character)) {
             const id = getSpellIdByName(name);
-            if (id && !book.includes(id)) book.push(id);
+            if (id && !book.includes(id)) { book.push(id); granted.push(id); }
         }
+        if (granted.length || sc.grantedSpells) grantedSpells = granted;
         knownSpells = book;
     }
     if (className === 'Sorcerer' || className === 'Oracle') {

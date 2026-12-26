@@ -18,7 +18,8 @@ import { getArchetypeFeatFocusGrants } from './archetypeSpellFeats';
 const feat = (name: string) => getFeats().find(f => f.name === name)!;
 const spellName = (id: string) => getSpells().find(s => s.id === id)?.name;
 const entry = (name: string, level: number, choiceMap?: Record<string, string>): CharacterFeat => ({
-    featId: feat(name).id, level, source: 'class', slotType: 'archetype',
+    // Isolate the domain from any spells and points of its Dedication.
+    featId: feat(name).id, level, source: 'class', slotType: 'archetype', customSlot: true,
     ...(choiceMap ? { choiceMap, choices: Object.values(choiceMap) } : {}),
 });
 const build = (className: string, feats: CharacterFeat[], level = 12): Character => recalculateCharacter({

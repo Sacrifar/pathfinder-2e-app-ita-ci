@@ -59,6 +59,8 @@ beforeEach(() => {
     // Il vero provider monta i dadi 3D: qui servono solo i pulsanti, il tiro e' un finto
     vi.spyOn(diceRollerModule, 'useDiceRoller').mockImplementation((() => ({ rollDice: vi.fn() })) as never);
     try { localStorage.clear(); localStorage.setItem('pf2e-language', 'en'); } catch { /* nessun localStorage */ }
+    // Navigazione a linguette della classica, montata direttamente.
+    localStorage.setItem('pf2e-mobile-ui', 'attuale');
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -114,6 +116,19 @@ const mount = async (character: Character, choices: Choice[] = [], panels: Compo
 const unmount = async () => { await act(async () => { root.unmount(); }); root = createRoot(container); };
 const tabButton = (key: string) => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(b => b.textContent === m.en[`mobileSheet.tab.${key}`])!;
 const selectedTab = () => container.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
+
+it('nella classica il riordino resta autonomo anche con un solo oggetto', async () => {
+    const character = hero('order');
+    character.equipment = [{ id: 'rope', name: 'Rope', bulk: 0 } as Character['equipment'][number]];
+    await mount(character);
+    await act(async () => tabButton('gear').click());
+    const order = container.querySelector<HTMLDetailsElement>('details.mobile-inventory-order');
+    expect(order?.open).toBe(false);
+    expect(order!.closest('.phone-gear-tools')).toBeNull();
+    await act(async () => order!.querySelector('summary')!.click());
+    expect(order!.open).toBe(true);
+    expect(order!.querySelector('.mobile-stat-row')?.textContent).toContain('Rope');
+});
 
 describe('S09: tab ricordato per personaggio', () => {
     it('scelgo «Difesa», rimonto lo stesso personaggio: «Difesa»; un altro personaggio: «Creazione»', async () => {

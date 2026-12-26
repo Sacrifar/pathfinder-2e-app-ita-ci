@@ -27,7 +27,7 @@ import type { Character, CreatureSize, EquippedItem, Proficiency, WeaponRunes } 
 import { ancestries } from '../data';
 import { getAncestryFeatures, getArmor, getBackgrounds, getClasses, getFeatById, getGear, getHeritageById, getShields, getWeapons } from '../data/pf2e-loader';
 import { getClassFeatureByName } from '../data/classFeatures';
-import { compareFeatSlots, getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { compareFeatSlots, getEffectiveFeats } from './featSlotUsage';
 import { MANUAL_RULE_PREFIX, manualRuleKey } from './manualRuleKey';
 import { getItemSelections, camelFlag } from './itemRuleChoices';
 import { normalizeLoreName } from './ancestryBackgroundEffects';
@@ -67,6 +67,7 @@ import { getCasterTraditions, getPrimaryDeitySlug } from './casterFacts';
 import { classViewOf, classViews } from './classFeatureOf';
 import { getEmblazonShieldRules } from './emblazonShield';
 import { isHeldShieldBroken } from './shieldStats';
+import { getAbilityModifier } from './abilityModifier';
 
 export interface FoundryRuleElement {
     key?: string;
@@ -399,7 +400,7 @@ function grantedAncestryFeaturesOf(character: Character, ancestry: { name: strin
             for (const f of byName.get(n) ?? []) if (!f.rules?.some(r => r?.key === 'Strike' || r?.key === 'BaseSpeed')) add(f);
         }
     }
-    for (const cf of getActiveFeats(character)) {
+    for (const cf of getEffectiveFeats(character)) {
         if (cf.level > character.level) continue;
         for (const rule of getFeatById(cf.featId)?.rules ?? []) {
             if (rule?.key !== 'GrantItem' || typeof rule.uuid !== 'string') continue;
@@ -448,7 +449,7 @@ function ancestryFeaturesOf(character: Character, ancestry: { name: string; feat
         for (const f of byFolder.get(foundrySlug(ancestry.name)) ?? []) add(f);
         for (const name of ancestry.featureNames ?? []) for (const f of byName.get(name) ?? []) add(f);
     }
-    for (const cf of getActiveFeats(character)) {
+    for (const cf of getEffectiveFeats(character)) {
         if (cf.level > character.level) continue;
         for (const rule of getFeatById(cf.featId)?.rules ?? []) {
             if (rule?.key !== 'GrantItem' || typeof rule.uuid !== 'string') continue;
@@ -513,7 +514,8 @@ export function getActiveRules(character: Character, keys?: string[]): ActiveRul
         // Dragon Disciple: un drago che la stirpe dello stregone non ammette resta salvato e non si legge
         const forbidden = feat.id === 'dragon-disciple-dedication' && isDragonTypeOutOfBloodline(character);
         const { selections, rollOptions } = forbidden ? { selections: {}, rollOptions: {} } : featSelections(cf.featId, cf.choices, cf.choiceMap, character.level, cf.level, enhancementPicks.get(cf));
-        push(feat.rules, { kind: 'feat', id: cf.featId, name: feat.name, slug: foundrySlug(feat.name), level: cf.level }, selections, rollOptions);
+        const rules = feat.actionType === 'reaction' ? reactionRules(feat.rules, rollOptions) : feat.rules;
+        push(rules, { kind: 'feat', id: cf.featId, name: feat.name, slug: foundrySlug(feat.name), level: cf.level }, selections, rollOptions);
     }
 
     // Ancestry features (own ancestry, or granted by a feat: Undead Benefits): defensive rules only
@@ -1068,7 +1070,7 @@ export function buildSheetFacts(character: Character, opts: { collect?: boolean 
         hpPercent: character.hitPoints?.max > 0 ? Math.floor((Math.max(0, character.hitPoints.current ?? 0) / character.hitPoints.max) * 100) : undefined,
         // The effective conditions (the rest of the sheet reads these): the Oracle's curse, Giant Instinct, a Large weapon and Encumbered by Bulk count too
         conditions: new Set(effectiveConditions.map(c => getConditionSlug(c.id))),
-        abilityMods: Object.fromEntries((['str', 'dex', 'con', 'int', 'wis', 'cha'] as const).map(a => [a, Math.floor(((character.abilityScores?.[a] ?? 10) - 10) / 2)])),
+        abilityMods: Object.fromEntries((['str', 'dex', 'con', 'int', 'wis', 'cha'] as const).map(a => [a, getAbilityModifier(character.abilityScores?.[a] ?? 10)])),
         conditionValues: Object.fromEntries(effectiveConditions.map(c => [getConditionSlug(c.id), c.value ?? 1])),
         cursebound: getOracleCurseboundApplied(character),
         choiceOptions,
@@ -1156,6 +1158,20 @@ function applyActorTraitRules(character: Character, facts: SheetFacts, rules: Ac
  */
 export const TOGGLE_WITH_PICK_OPTIONS: ReadonlySet<string> = new Set(['united-assault', 'draining-strike', 'death-from-above']);
 
+/** A reaction's suboption describes the trigger, never its activation. Without a choice even
+ * a fixed resistance (Dodging Roll) must be absent, rather than two conditional defenses. */
+function reactionRules(rules: FoundryRuleElement[], picks: Record<string, string>): FoundryRuleElement[] {
+    const option = rules.find(r => isToggleableOption(r) && Array.isArray(r.suboptions))?.option;
+    if (typeof option !== 'string') return rules;
+    return rules.flatMap(rule => {
+        const ac = rule.key === 'FlatModifier' && [rule.selector].flat().includes('ac');
+        if (rule.key !== 'Resistance' && !ac) return [rule];
+        if (!picks[option]) return [];
+        const predicate = Array.isArray(rule.predicate) ? rule.predicate : [];
+        return [predicate.includes(option) ? rule : { ...rule, predicate: [option, ...predicate] }];
+    });
+}
+
 function applyRollOptionRules(character: Character, facts: SheetFacts, rules: ActiveRule[]): void {
     const classRules = getAppliedClassFeatureRules(character, ['RollOption']);
     if (rules.length === 0 && classRules.length === 0) return;
@@ -1189,7 +1205,9 @@ function applyRollOptionRules(character: Character, facts: SheetFacts, rules: Ac
             facts.toggleableOptions.add(option);
             continue;
         }
-        if (typeof option !== 'string' || option.includes('{') || (Array.isArray(rule.suboptions) && !TOGGLE_WITH_PICK_OPTIONS.has(option)) || rule.disabledIf !== undefined) continue;
+        if (typeof option !== 'string' || option.includes('{') || rule.disabledIf !== undefined) continue;
+        if (Array.isArray(rule.suboptions) && !TOGGLE_WITH_PICK_OPTIONS.has(option)
+            && !(source.kind === 'feat' && getFeatById(source.id)?.actionType === 'reaction')) continue;
         // `toggleable: 'totm'` (target of the moment: origin:type:hazard, target:...) is a fact about the target of the roll, which the sheet does
         // not know: never on by default. The atom stays a roll-context ('conditional') atom, so the modifiers that read it are optional per roll.
         if (isTotmRollOption(rule)) continue;

@@ -77,7 +77,7 @@ export function getWeaponDiceProfile(
     equipped?: Parameters<typeof calculateWeaponDamage>[3]
 ): WeaponDiceProfile | null {
     const parts = getWeaponDamageParts(character, weapon, twoHanded, equipped);
-    return parts ? { ownDice: parts.ownDice, die: parts.die, strikingDice: parts.strikingDice } : null;
+    return parts?.die ? { ownDice: parts.ownDice, die: parts.die, strikingDice: parts.strikingDice } : null;
 }
 
 /**

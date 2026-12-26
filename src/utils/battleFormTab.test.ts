@@ -24,7 +24,7 @@ describe('hasBattleFormTab', () => {
         expect(hasBattleFormTab(base())).toBe(false);
     });
 
-    it('con l\'incantesimo Forma Animale c\'è; una forma attiva la tiene anche con un id sconosciuto (così si può terminare)', () => {
+    it('con l\'incantesimo Forma di Animale c\'è; una forma attiva la tiene anche con un id sconosciuto (così si può terminare)', () => {
         expect(hasBattleFormTab(withSpell(base()))).toBe(true);
         expect(hasBattleFormTab(base({ battleForm: { formId: 'non-esiste', rank: 2, source: 'spell' } }))).toBe(true);
     });
@@ -43,9 +43,14 @@ describe('hasBattleFormTab', () => {
         const families = new Set(getBattleForms().map(d => d.family));
         const feat = getFeats().find(f => families.has(f.name));
         expect(feat, 'no feat named like a battle form family').toBeDefined();
+        const dedication = getFeats().find(f => / Dedication$/.test(f.name) && feat!.prerequisites.includes(f.name));
         const inArchetypeSlot = (freeArchetype: boolean): Character => base({
             variantRules: { ...createEmptyCharacter().variantRules, freeArchetype },
-            feats: [{ featId: feat!.id, level: 2, source: 'class', slotType: 'archetype' }],
+            // the Dedication the feat requires sits in a class slot, always active: only the slot of the feat decides
+            feats: [
+                ...(dedication ? [{ featId: dedication.id, level: 2, source: 'class' as const, slotType: 'class' as const }] : []),
+                { featId: feat!.id, level: 2, source: 'class', slotType: 'archetype' },
+            ],
         });
         // off: no source at all (the full list is the fallback); on: only that family, with the 'feat' source
         expect(getBattleFormFamilyOptions(inArchetypeSlot(false)).fallbackAll).toBe(true);
@@ -209,7 +214,7 @@ describe('interruttori dei dadi condizionali legati alla forma (L7 ritocchi)', (
 });
 
 describe('etichette dei bersagli e della tradizione (L7)', () => {
-    const t = (k: string) => ({ 'gmCheat.cond.off-guard.name': 'Impreparato', 'traditions.primal': 'Primordiale', 'battleForm.noTradition': 'Nessuna' }[k] ?? k);
+    const t = (k: string) => ({ 'gmCheat.cond.off-guard.name': 'Impreparato', 'traditions.primal': 'Primevo', 'battleForm.noTradition': 'Nessuna' }[k] ?? k);
 
     it('condizione e tratto del bersaglio; condizione senza traduzione in inglese umanizzata', () => {
         expect(getBattleFormTargetAtomLabel('target:condition:off-guard', 'it', t)).toBe('Impreparato');
@@ -219,7 +224,7 @@ describe('etichette dei bersagli e della tradizione (L7)', () => {
 
     it('opzioni della tradizione: "nessuna" e le quattro tradizioni localizzate; titolo del selettore', () => {
         expect(getBattleFormChoiceOptionLabel('no-tradition', undefined, 'it', t)).toBe('Nessuna');
-        expect(getBattleFormChoiceOptionLabel('primal', undefined, 'it', t)).toBe('Primordiale');
+        expect(getBattleFormChoiceOptionLabel('primal', undefined, 'it', t)).toBe('Primevo');
         expect(getBattleFormChoiceTitleKey('spellTradition')).toBe('battleForm.choice.tradition');
     });
 });

@@ -123,8 +123,8 @@ const ABILITIES: Record<string, [string, string]> = {
 const SKILLS: Record<string, [string, string]> = {
     acrobatics: ['Acrobatics', 'Acrobazia'], arcana: ['Arcana', 'Arcano'], athletics: ['Athletics', 'Atletica'],
     crafting: ['Crafting', 'Artigianato'], deception: ['Deception', 'Inganno'], diplomacy: ['Diplomacy', 'Diplomazia'],
-    intimidation: ['Intimidation', 'Intimidire'], medicine: ['Medicine', 'Medicina'], nature: ['Nature', 'Natura'],
-    occultism: ['Occultism', 'Occultismo'], performance: ['Performance', 'Intrattenere'], religion: ['Religion', 'Religione'],
+    intimidation: ['Intimidation', 'Intimidazione'], medicine: ['Medicine', 'Medicina'], nature: ['Nature', 'Natura'],
+    occultism: ['Occultism', 'Occultismo'], performance: ['Performance', 'Esibizione'], religion: ['Religion', 'Religione'],
     society: ['Society', 'Società'], stealth: ['Stealth', 'Furtività'], survival: ['Survival', 'Sopravvivenza'], thievery: ['Thievery', 'Furto'],
 };
 const RANK_NAMES: Record<string, [string, string]> = {
@@ -151,7 +151,7 @@ function describeVariable(rawPath: string, language: FormulaLanguage): VarInfo {
     const path = rawPath.split('.').filter(segment => segment !== 'system');
     const [root, ...rest] = path;
     const tail = rest.join('.');
-    if (root === 'item' && /^(?:level|rank)(?:\.value)?$/.test(tail)) return { text: it ? "il rango dell'incantesimo" : "the spell's rank", kind: 'rank' };
+    if (root === 'item' && /^(?:level|rank)(?:\.value)?$/.test(tail)) return { text: it ? "il grado dell'incantesimo" : "the spell's rank", kind: 'rank' };
     if (root === 'actor' && (/^level(?:\.value)?$/.test(tail) || tail === 'details.level.value')) return { text: it ? 'il tuo livello' : 'your level', kind: 'level' };
     const ability = /^abilities\.(str|dex|con|int|wis|cha)\.mod$/.exec(tail);
     if (root === 'actor' && ability) return { text: it ? `il tuo modificatore di ${ABILITIES[ability[1]][1]}` : `your ${ABILITIES[ability[1]][0]} modifier` };

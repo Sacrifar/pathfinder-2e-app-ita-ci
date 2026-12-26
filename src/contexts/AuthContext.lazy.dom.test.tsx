@@ -22,6 +22,7 @@ vi.mock('../services/firebaseSync', () => ({
 }));
 
 import { AuthProvider, useAuth } from './AuthContext';
+import { LanguageProvider } from '../hooks/useLanguage';
 import { AUTH_HINT_KEY } from '../services/authHint';
 import { getActionNotice, clearActionNotice } from '../utils/actionNotice';
 
@@ -33,7 +34,7 @@ function Probe() {
 }
 let container: HTMLDivElement;
 let root: Root;
-const mount = () => act(async () => { root.render(<AuthProvider><Probe /></AuthProvider>); });
+const mount = () => act(async () => { root.render(<LanguageProvider><AuthProvider><Probe /></AuthProvider></LanguageProvider>); });
 const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
 
 beforeEach(() => {

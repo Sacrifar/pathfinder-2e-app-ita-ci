@@ -5,27 +5,10 @@
  */
 import type { ActiveEffect, Character, MinionCondition, MinionState } from '../types/character';
 import { dropOrphanedParts } from './effectActivation';
+import { withMinionState } from './minionStateUpdate';
 
 export function getMinionState(character: Pick<Character, 'minionStates'>, minionId: string): MinionState {
     return character.minionStates?.[minionId] ?? {};
-}
-
-const isEmpty = (state: MinionState): boolean => !state.effects?.length && !state.conditions?.length && !state.ticks?.length;
-
-/** The character with `state` for this minion; an empty state removes the entry, and the last entry removes the field */
-function withMinionState(character: Character, minionId: string, state: MinionState): Character {
-    const states = { ...(character.minionStates ?? {}) };
-    if (isEmpty(state)) delete states[minionId];
-    else {
-        states[minionId] = {
-            ...(state.effects?.length ? { effects: state.effects } : {}),
-            ...(state.conditions?.length ? { conditions: state.conditions } : {}),
-            ...(state.ticks?.length ? { ticks: state.ticks } : {}),
-        };
-    }
-    if (Object.keys(states).length > 0) return { ...character, minionStates: states };
-    const { minionStates: _removed, ...others } = character;
-    return others;
 }
 
 /**
@@ -33,7 +16,7 @@ function withMinionState(character: Character, minionId: string, state: MinionSt
  * conditions (no buffs, no offers to the allies, no temporary HP to expire): only its `activeEffects` and `conditions` are kept.
  * Same object when the step changes nothing.
  */
-export function mapMinionStates(character: Character, step: (view: Character) => Character): Character {
+export function mapMinionStates(character: Character, step: (view: Character, minionId: string) => Character): Character {
     let next = character;
     for (const [minionId, state] of Object.entries(character.minionStates ?? {})) {
         const view: Character = {
@@ -45,7 +28,7 @@ export function mapMinionStates(character: Character, step: (view: Character) =>
             manualAllyOffers: undefined,
             tempHpFromEffect: undefined,
         };
-        const stepped = step(view);
+        const stepped = step(view, minionId);
         if (stepped === view || (stepped.activeEffects === view.activeEffects && stepped.conditions === view.conditions)) continue;
         // The boxes ticked on a card that left go with it: an offer taken back and taken again must not come back ticked
         const kept = new Set((stepped.activeEffects ?? []).map(e => e.id));

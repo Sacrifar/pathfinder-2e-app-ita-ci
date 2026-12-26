@@ -8,7 +8,7 @@ import { tidyStatNote } from './monsterDisplay';
 import { monsterHpNoteIt } from './monsterRowsIt';
 
 /**
- * QA n240 FL5: «segment» inglese nelle Soglie della Folla di Leshy (Mais), anteprima di Evoca Pianta o Fungo. Sulla base 59593acde
+ * QA n240 FL5: «segment» inglese nelle Soglie della Folla di Leshy (Mais), anteprima di Evoca Piante e Funghi. Sulla base 59593acde
  * la resa italiana (la stessa copia dell'anteprima: localizeMonsterForDisplay, nota dei PF come nello statblock) non lo ha:
  * questo test lo tiene così per le due truppe di leshy.
  */

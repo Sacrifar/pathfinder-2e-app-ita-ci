@@ -600,7 +600,7 @@ export const MagusModal: React.FC<MagusModalProps> = ({
                                         {hasMagicSenseMagus(character) && (
                                             <div className="feat-card">
                                                 <span className="feat-card-icon"><Icon name="magic-sense" /></span>
-                                                <span className="feat-card-name">{language === 'it' ? 'Senso Magico' : 'Magic Sense'}</span>
+                                                <span className="feat-card-name">{language === 'it' ? 'Percepire Magia' : 'Magic Sense'}</span>
                                             </div>
                                         )}
                                         {hasOverwhelmingSpellstrike(character) && (

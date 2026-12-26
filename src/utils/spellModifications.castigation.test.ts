@@ -99,7 +99,7 @@ describe('Divine Castigation: quando il selettore c\'è', () => {
         const holy = cleric({ deityId: 'deity-sarenrae', sanctification: 'holy' });
         expect(getSpellModificationsFor(holy, spell('Heal'))[0].addsTrait).toBe('holy');
     });
-    it('senza tratto sacro/empio (divinità con scelta «nessuno», o nessuna divinità) niente selettore, e una scelta vecchia non cambia il danno', () => {
+    it('senza tratto sacro/sacrilego (divinità con scelta «nessuno», o nessuna divinità) niente selettore, e una scelta vecchia non cambia il danno', () => {
         for (const over of [{ deityId: 'deity-abadar', sanctification: 'none' as const }, { deityId: 'deity-abadar' }, { deityId: undefined }]) {
             const none = cleric(over as Partial<Character>);
             expect(getSpellModificationsFor(none, spell('Harm')), JSON.stringify(over)).toEqual([]);

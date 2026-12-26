@@ -9,12 +9,13 @@
  */
 
 import type { Character, CharacterFeat, Proficiency } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatById } from '../data/pf2e-loader';
 import { ARISTOCRATIC_ARMS_SLUG, designatedAristocraticTypesFor, houseListFromRules, weaponTypeOf } from './aristocraticArmsPicks';
 import { TENGU_FEAT_SLUG, TENGU_SWORD_FLAG } from './designatedItems';
 import { getDeityById } from '../data/deities';
 import { getClassNameById } from '../data/classMetadata';
+import { calculateProficiencyBonusWithVariant, proficiencyLevel } from './proficiencyBonus';
 import { isVindicator } from './rangerHuntersEdge';
 import { isAvengerFavoredWeapon } from './rogueAvenger';
 import { getSyncretismFavoredWeaponIds } from './clericSyncretism';
@@ -212,7 +213,7 @@ export function getWeaponProficiencyIndexForWeapon(character: Character, weapon:
         best = Math.max(best, categoryRank(character, 'weapon:alchemical-bomb'));
     }
 
-    for (const cf of getActiveFeats(character)) {
+    for (const cf of getEffectiveFeats(character)) {
         if (cf.level > character.level) continue;
 
         // Aristocratic Arms: «For the purpose of proficiency, treat any of these selections that are martial weapons as simple weapons and any that are advanced weapons
@@ -292,4 +293,20 @@ const RANK_VALUES = [0, 2, 4, 6, 8]; // matches ProficiencyRank enum in pf2e-mat
 /** Same numeric scale as ProficiencyRank (0/2/4/6/8) for a specific weapon, including familiarity. */
 export function getWeaponProficiencyRankForWeapon(character: Character, weapon: WeaponLike): number {
     return RANK_VALUES[Math.min(4, getWeaponProficiencyIndexForWeapon(character, weapon))];
+}
+
+/**
+ * The proficiency bonus of a weapon attack from its rank (0/2/4/6/8), for a weapon or a whole category. Without training it is 0, or the level when a rule says so
+ * (Martial Experience: «When wielding a weapon you aren't proficient with, treat your level as your proficiency bonus»). The data's rule has no condition on the
+ * training, so that limit is here; an unarmed attack is not a weapon. A rule that still asks something of the roll (Warrior's Training Ring) stays a tick of the panel.
+ */
+export function getWeaponProficiencyBonus(character: Character, category: string, rank: number): number {
+    const level = character.level || 1;
+    const withoutLevel = character.variantRules?.proficiencyWithoutLevel;
+    if (rank > 0) return calculateProficiencyBonusWithVariant(level, rank, withoutLevel);
+    if (category === 'unarmed') return 0;
+    const facts = buildSheetFacts(character);
+    const levelCounts = getActiveRules(character, ['FlatModifier']).some(({ rule }) => rule.type === 'proficiency' && rule.value === '@actor.level'
+        && [rule.selector].flat().includes('strike-attack-roll') && evaluateSheetPredicate(rule.predicate, facts) === 'pass');
+    return levelCounts ? proficiencyLevel(level, withoutLevel) : 0;
 }

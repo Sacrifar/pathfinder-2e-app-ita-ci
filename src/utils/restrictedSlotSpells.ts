@@ -4,7 +4,7 @@
  */
 import type { LoadedSpell } from '../data/pf2e-loader';
 import type { Character, RestrictedSlot } from '../types/character';
-import { isSignatureSpell } from './spellHeightening';
+import { offersRepertoireRank, repertoireSpellRanks } from './spellHeightening';
 import { getSpellBySlug } from './spellSlug';
 
 /**
@@ -15,37 +15,30 @@ const REPERTOIRE_SOURCES: ReadonlySet<RestrictedSlot['source']> = new Set<Restri
 
 type Resolve = (idOrSlug: string) => LoadedSpell | undefined;
 
-function castableFromRepertoire(character: Character, spell: LoadedSpell, slot: RestrictedSlot, resolve: Resolve): boolean {
-    const casting = character.spellcasting;
-    if (!(casting?.knownSpells ?? []).some(id => resolve(id)?.id === spell.id)) return false;
-    // Legendary Summoner (lo slot d'evocazione di 10° è solo suo): ogni summon / incarnate del repertorio, intensificato al 10°.
-    // Negli altri ranghi Master Summoner non cambia le regole dello spontaneo: conosciuto a quel rango, o distintivo (uno per rango).
-    if (spell.rank === slot.rank || (slot.source === 'master-summoner' && slot.rank === 10)) return true;
-    return isSignatureSpell(character, spell.id)
-        || !!casting?.heightenedSpells?.some(h => resolve(h.spellId)?.id === spell.id && h.heightenedLevel === slot.rank);
-}
-
 /**
  * Chiave del promemoria per il gruppo d'evocazione senza righe: manca un'evocazione nel repertorio, o c'è ma non si può
  * lanciare a quel rango. `undefined` per gli altri slot ristretti.
  */
 export function getEmptySummonSlotHint(character: Character, slot: RestrictedSlot, resolve: Resolve): string | undefined {
     if (slot.source !== 'master-summoner' || getRestrictedSlotSpells(character, slot, resolve).length > 0) return undefined;
-    const hasSummon = (character.spellcasting?.knownSpells ?? []).some(id => {
-        const spell = resolve(id);
-        return !!spell && spell.rank >= 1 && spell.rank <= slot.rank && spell.traits.some(t => t === 'summon' || t === 'incarnate');
-    });
+    const hasSummon = [...repertoireSpellRanks(character, resolve).values()].some(({ spell }) =>
+        spell.rank <= slot.rank && spell.traits.some(t => t === 'summon' || t === 'incarnate'));
     return hasSummon ? 'spells.summonSlotNotCastable' : 'spells.summonSlotNoSpell';
 }
 
 /** Gli incantesimi (non potenziati) dello slot, nell'ordine di `allowed`, fino al suo rango */
 export function getRestrictedSlotSpells(character: Character, slot: RestrictedSlot, resolve: Resolve): LoadedSpell[] {
     const out: LoadedSpell[] = [];
+    const repertoire = REPERTOIRE_SOURCES.has(slot.source) ? repertoireSpellRanks(character, resolve) : undefined;
     for (const entry of slot.allowed) {
         // lo slug senza apostrofo («deaths-call», come lo scrive lo Psichico) non è nell'indice del pannello
         const spell = resolve(entry) ?? getSpellBySlug(entry);
         if (!spell || spell.rank < 1 || spell.rank > slot.rank || out.some(s => s.id === spell.id)) continue;
-        if (REPERTOIRE_SOURCES.has(slot.source) && !castableFromRepertoire(character, spell, slot, resolve)) continue;
+        if (repertoire) {
+            const learned = repertoire.get(spell.id);
+            // Legendary Summoner intensifica al 10° ogni evocazione del repertorio.
+            if (!learned || (!(slot.source === 'master-summoner' && slot.rank === 10) && !offersRepertoireRank(learned, slot.rank))) continue;
+        }
         out.push(spell);
     }
     return out;

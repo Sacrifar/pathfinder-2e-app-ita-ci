@@ -46,7 +46,7 @@ const dcOf = (c: Character, spell: string) => {
 };
 
 describe('lo stato che l\'artefatto chiede', () => {
-    it('Serithtial lancia solo impugnata: Guarigione o Anello della Verità di rango 9, un uso all\'ora in comune, CD 45', () => {
+    it('Serithtial lancia solo impugnata: Guarire o Anello di Verità di rango 9, un uso all\'ora in comune, CD 45', () => {
         expect(rows(build([item('Serithtial')]))).toEqual([]);
         const c = build([held('Serithtial')]);
         expect(rows(c)).toEqual([['Heal', 9, 'hour', 1], ['Ring of Truth', 9, 'hour', 1]]);
@@ -123,10 +123,10 @@ describe('ranghi e usi particolari', () => {
         expect(rows(build([held('Phoenix Fighting Fan')]))).toEqual([['Quandary', 8, 'daily', 1], ['Raise Dead', 8, 'daily', 1]]);
     });
 
-    it('la Fiamma Primordiale sale a metà livello solo per chi lancia più in alto del rango scritto', () => {
+    it('la Fiamma Primeva sale a metà livello solo per chi lancia più in alto del rango scritto', () => {
         const ranks = (c: Character) => entries(c).map(e => [nameOf(e.spellId), e.rank]);
         expect(ranks(build([item('Primordial Flame')]))).toEqual([['Sunburst', 7], ['Ignition', 5]]);
-        // mago di 13°: slot fino al 7°, non oltre il 7° dello Scoppio Solare ma oltre il 5° di Accensione
+        // mago di 13°: slot fino al 7°, non oltre il 7° dell'Esplosione Solare ma oltre il 5° di Combustione
         expect(ranks(wizard([item('Primordial Flame')], { level: 13 }))).toEqual([['Sunburst', 7], ['Ignition', 7]]);
         expect(ranks(wizard([item('Primordial Flame')]))).toEqual([['Sunburst', 10], ['Ignition', 10]]);
     });

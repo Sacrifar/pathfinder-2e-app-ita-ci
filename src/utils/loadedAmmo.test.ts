@@ -48,7 +48,7 @@ describe('munizione caricata', () => {
         for (const id of ['w-sling', 'w-bow', 'w-gun']) expect(strike(c, id).materials ?? [], id).toEqual([]);
     });
 
-    it('Ghost Ammunition: la runa Tocco Spettrale solo sull\'arma in cui e\' caricata, anche un arco', () => {
+    it('Ghost Ammunition: la runa Tocco Fantasma solo sull\'arma in cui e\' caricata, anche un arco', () => {
         const c = build(kit, { 'w-bow': 'a-ghost' });
         expect(strike(c, 'w-bow').ruleRunes ?? []).toEqual(['ghostTouch']);
         expect(strike(c, 'w-sling').ruleRunes ?? []).toEqual([]);

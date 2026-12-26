@@ -46,7 +46,9 @@ describe('Megaton Strike: nessun dado contato due volte', () => {
 describe('Blessed Sentinel: il dado contro i demoni non si somma di nascosto', () => {
     const sentinel = (on: boolean): Character => {
         const f = getFeats().find(x => x.name === 'Blessed Sentinel')!;
-        const c = recalculateCharacter({ ...createEmptyCharacter(), level: 6, classId: classes.find(x => x.name === 'Fighter')!.id, feats: [{ featId: f.id, level: 4, source: 'class', slotType: 'class' }] } as unknown as Character);
+        // con la Dedizione che il talento richiede: senza non ha effetto
+        const feats = [{ featId: 'wylderheart-dedication', level: 2, source: 'class', slotType: 'class' }, { featId: f.id, level: 4, source: 'class', slotType: 'class' }];
+        const c = recalculateCharacter({ ...createEmptyCharacter(), level: 6, classId: classes.find(x => x.name === 'Fighter')!.id, feats } as unknown as Character);
         return on ? recalculateCharacter(setSituationToggle(c, 'blessed-sentinel', true)) : c;
     };
 

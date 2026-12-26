@@ -107,7 +107,7 @@ describe('schede d\'azione di combattimento', () => {
     }
   });
 
-  it('ci sono le manovre richieste, con la CD giusta (Tempra, Riflessi, Atletica per Fuggire)', () => {
+  it('ci sono le manovre richieste, con la CD giusta (Tempra, Riflessi, Atletica per Sfuggire)', () => {
     const by = (slug: string) => COMBAT_ACTION_CARDS.find((c) => c.slug === slug)!;
     expect(by('grapple')).toMatchObject({ skill: 'athletics', target: 'fortitudeDc', attack: true });
     expect(by('shove')).toMatchObject({ skill: 'athletics', target: 'fortitudeDc', attack: true });
@@ -119,7 +119,7 @@ describe('schede d\'azione di combattimento', () => {
     expect(by('feint')).toMatchObject({ skill: 'deception', target: 'perceptionDc' });
   });
 
-  it('Afferrare dice cosa succede a ogni grado; le manovre senza testo per un grado mostrano "nessun effetto"', () => {
+  it('Lottare dice cosa succede a ogni grado; le manovre senza testo per un grado mostrano "nessun effetto"', () => {
     const grapple = COMBAT_ACTION_CARDS.find((c) => c.slug === 'grapple')!;
     expect(grapple.degrees).toEqual(DEGREES_OF_SUCCESS);
     for (const slug of ['shove', 'trip', 'disarm', 'reposition', 'escape', 'feint']) {
@@ -150,7 +150,7 @@ describe('schede d\'azione di combattimento', () => {
       if (expected) expect(itDict[`gmCheat.combat.action.${c.slug}.name`], c.slug).toBe(expected);
     }
     // Sense Motive non e in actionNameTranslations ma nel glossario
-    expect(itDict['gmCheat.combat.action.sense-motive.name']).toBe('Intuire le Intenzioni');
+    expect(itDict['gmCheat.combat.action.sense-motive.name']).toBe('Intuire');
   });
 });
 
@@ -184,11 +184,11 @@ describe('testi gmCheat.combat.*', () => {
     expect(COMBAT_RULE_BLOCKS.map((b) => b.id)).toEqual(['map', 'degrees', 'flanking', 'persistent', 'basicSave', 'reactions']);
   });
 
-  it('in italiano distanze in metri (mai ft o piedi) e termini dell\'app (niente Sbilanciare, accerchiamento)', () => {
+  it('in italiano distanze in metri (mai ft o piedi) e termini dell\'app (niente Sgambettare per Trip, accerchiamento)', () => {
     for (const key of GM_CHEAT_COMBAT_I18N_KEYS) {
       const text = itDict[key];
       expect(text, key).not.toMatch(/\b(ft|feet|piedi|foot)\b/i);
-      expect(text, key).not.toMatch(/sbilancia/i);
+      expect(text, key).not.toMatch(/sgambett/i);
       expect(text, key).not.toMatch(/accerchiament/i);
     }
     expect(itDict['gmCheat.combat.action.shove.criticalSuccess']).toContain('3 m');

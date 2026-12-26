@@ -172,13 +172,13 @@ describe('4: Dedizione dello Stregone con stirpe draconica, la seconda abilità 
         bloodline(sheet([entry('Sorcerer Dedication')], known, over), 'draconic');
     const trainedSkills = (c: Character) => c.skills.filter(s => s.proficiency !== 'untrained').map(s => s.name).sort();
 
-    it.each(Object.entries(SKILL))('esemplare %s: Intimidire e %s', (value, skill) => {
+    it.each(Object.entries(SKILL))('esemplare %s: Intimidazione e %s', (value, skill) => {
         const c = exemplar(draconic(), value);
         expect(trainedSkills(c)).toEqual(['Intimidation', skill].sort());
         expect(exemplarRow(c)!.value).toBe(value);
     });
 
-    it('senza esemplare: solo Intimidire, e la casella lo chiede con le quattro tradizioni', () => {
+    it('senza esemplare: solo Intimidazione, e la casella lo chiede con le quattro tradizioni', () => {
         const c = draconic();
         expect(trainedSkills(c)).toEqual(['Intimidation']);
         expect(exemplarRow(c)!.value).toBe('');
@@ -203,7 +203,7 @@ describe('4: Dedizione dello Stregone con stirpe draconica, la seconda abilità 
         expect(picks(c)).toHaveLength(2);
     });
 
-    it('scheda salvata senza esemplare con la sostitutiva di Intimidire: resta dov\'è quando si sceglie', () => {
+    it('scheda salvata senza esemplare con la sostitutiva di Intimidazione: resta dov\'è quando si sceglie', () => {
         let c = draconic({ Intimidation: 1, Arcana: 1 });
         c = recalculateCharacter(choose(picks(c)[0], c, 'Stealth'));
         c = exemplar(c, 'arcane');
@@ -243,7 +243,7 @@ describe('4: Dedizione dello Stregone con stirpe draconica, la seconda abilità 
     const onFeat = (c: Character, value: string) => recalculateCharacter({ ...c,
         feats: c.feats.map(f => ({ ...f, choiceMap: { ...f.choiceMap, draconicExemplar: value } })) } as Character);
 
-    it('valore salvato che non è una tradizione (elemento, genio): casella vuota, solo Intimidire', () => {
+    it('valore salvato che non è una tradizione (elemento, genio): casella vuota, solo Intimidazione', () => {
         const c = onFeat(draconic(), 'fire');
         expect(exemplarRow(c)!.value).toBe('');
         expect(trainedSkills(c)).toEqual(['Intimidation']);
@@ -285,7 +285,7 @@ describe('4: Dedizione dello Stregone con stirpe draconica, la seconda abilità 
     const struck = (c: Character, over: Partial<Character> = {}) =>
         recalculateCharacter({ ...c, level: 4, feats: [...c.feats, entry('Bespell Strikes', 4)], ...over } as Character);
 
-    it.each([['arcane', 'arcano'], ['divine', 'divino'], ['occult', 'occulto'], ['primal', 'primordiale']])(
+    it.each([['arcane', 'arcano'], ['divine', 'divino'], ['occult', 'occulto'], ['primal', 'primevo']])(
         'Colpi Incantati, esemplare %s: il Colpo ottiene il tratto %s', (value, trait) => {
             expect(bespellTick(struck(exemplar(draconic(), value)))).toContain(`il tratto ${trait} `);
         });
@@ -392,7 +392,7 @@ describe('4: Dedizione dello Stregone con stirpe draconica, la seconda abilità 
     });
 });
 
-describe('6: Dedizione dell\'Oracolo con mistero della Conoscenza, la Conoscenza a scelta', () => {
+describe('6: Dedizione dell\'Oracolo con mistero della Sapienza, la Sapienza a scelta', () => {
     const loreRow = (c: Character) => rows(c).find(r => r.id.endsWith('-mysteryLore'));
     const mystery = (c: Character, name: string) => {
         const row = rows(c).find(r => r.id.endsWith('-mystery'))!;
@@ -403,7 +403,7 @@ describe('6: Dedizione dell\'Oracolo con mistero della Conoscenza, la Conoscenza
         mystery(sheet([entry('Oracle Dedication')], known, over), 'lore');
     const trainedSkills = (c: Character) => c.skills.filter(s => s.proficiency !== 'untrained').map(s => s.name).sort();
 
-    it('senza la Conoscenza: Religione e Occultismo, la casella la chiede a testo libero con i suggerimenti', () => {
+    it('senza la Sapienza: Religione e Occultismo, la casella la chiede a testo libero con i suggerimenti', () => {
         const c = oracle();
         expect(trainedSkills(c)).toEqual(['Occultism', 'Religion']);
         expect(loreRow(c)!.text).toBe(true);
@@ -420,13 +420,13 @@ describe('6: Dedizione dell\'Oracolo con mistero della Conoscenza, la Conoscenza
         expect(trainedSkills(c)).toEqual(['Occultism', 'Religion', name].sort());
     });
 
-    it('cambiata la Conoscenza: la vecchia si perde; vuotata: nessuna', () => {
+    it('cambiata la Sapienza: la vecchia si perde; vuotata: nessuna', () => {
         const c = typed(typed(oracle(), 'Library'), 'Warfare');
         expect(trainedSkills(c)).toEqual(['Occultism', 'Religion', 'Warfare Lore']);
         expect(trainedSkills(typed(c, ''))).toEqual(['Occultism', 'Religion']);
     });
 
-    it('cambiato mistero: niente casella né Conoscenza; tornando alla Conoscenza si ritrova', () => {
+    it('cambiato mistero: niente casella né Sapienza; tornando alla Sapienza si ritrova', () => {
         const other = mystery(typed(oracle(), 'Library'), 'flames');
         expect(loreRow(other)).toBeUndefined();
         expect(rank(other, 'Library Lore')).toBe(0);
@@ -435,7 +435,7 @@ describe('6: Dedizione dell\'Oracolo con mistero della Conoscenza, la Conoscenza
         expect(rank(back, 'Library Lore')).toBe(1);
     });
 
-    it('sostitutiva di Religione e Conoscenza insieme: tolta la fonte di Religione, la Conoscenza resta quella', () => {
+    it('sostitutiva di Religione e Sapienza insieme: tolta la fonte di Religione, la Sapienza resta quella', () => {
         let c = typed(oracle({ Religion: 1 }), 'Library');
         c = recalculateCharacter(choose(picks(c)[0], c, 'Stealth'));
         expect([rank(c, 'Stealth'), rank(c, 'Library Lore')]).toEqual([1, 1]);
@@ -454,15 +454,15 @@ describe('6: Dedizione dell\'Oracolo con mistero della Conoscenza, la Conoscenza
 
     it.each([
         ['en', 'Warfare', 'Warfare Lore'],
-        ['it', 'Warfare', 'Conoscenza (Guerra)'],
-        ['it', 'warfare lore', 'Conoscenza (Guerra)'],
+        ['it', 'Warfare', 'Sapienza (Guerra)'],
+        ['it', 'warfare lore', 'Sapienza (Guerra)'],
     // (the mystery is saved as an _id, which the labels have never listed)
     ] as const)('G3 (%s): scritto «%s», il talento elenca «%s» e nient\'altro', (language, value, shown) => {
         const c = typed(oracle(), value);
         expect([...getFeatChoiceDisplayLabels(c, { ...labels, language }).values()]).toEqual([[shown]]);
     });
 
-    it.each(['Lore', '   ', '()'])('G3: «%s» non è una Conoscenza, il talento non elenca niente', value => {
+    it.each(['Lore', '   ', '()'])('G3: «%s» non è una Sapienza, il talento non elenca niente', value => {
         expect([...getFeatChoiceDisplayLabels(typed(oracle(), value), labels).values()]).toEqual([]);
     });
 
@@ -483,7 +483,7 @@ describe('6: Dedizione dell\'Oracolo con mistero della Conoscenza, la Conoscenza
         expect(rank(c, 'Library Lore')).toBe(1);
     });
 
-    it.each(['Flames', 'Time', 'Battle'])('Conoscenza chiamata come un mistero («%s»): il mistero resta la Conoscenza', name => {
+    it.each(['Flames', 'Time', 'Battle'])('Sapienza chiamata come un mistero («%s»): il mistero resta la Sapienza', name => {
         const before = oracle();
         const c = typed(before, name);
         expect(rows(c).find(r => r.id.endsWith('-mystery'))!.value).toBe(rows(before).find(r => r.id.endsWith('-mystery'))!.value);
@@ -496,7 +496,7 @@ describe('6: Dedizione dell\'Oracolo con mistero della Conoscenza, la Conoscenza
         ['slug, mistero per slug', () => ({ featId: dedication().id, choices: ['lore'] })],
         ['_id, mistero per _id', () => ({ featId: dedication().rawId!, choices: [lore().id] })],
         ['_id, mistero in choiceMap', () => ({ featId: dedication().rawId!, choices: [], choiceMap: { mystery: lore().id } })],
-    ])('talento salvato come %s: casella e Conoscenza',(_name, saved) => {
+    ])('talento salvato come %s: casella e Sapienza',(_name, saved) => {
         const c = typed(sheet([{ ...entry('Oracle Dedication'), ...saved() }], {}), 'Library');
         expect(trainedSkills(c)).toEqual(['Library Lore', 'Occultism', 'Religion']);
     });
@@ -506,7 +506,7 @@ describe('6: Dedizione dell\'Oracolo con mistero della Conoscenza, la Conoscenza
     });
 });
 
-describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta', () => {
+describe('6: classe Oracolo con mistero della Sapienza, la Sapienza a scelta', () => {
     const ORACLE = () => getClassIdByName('Oracle')!;
     const slot = (c: Character, id: string) => getFeaturePlanChoices(c, labels).find(r => r.id === id);
     const loreRow = (c: Character, id = 'oracle-mystery-lore') => slot(c, id);
@@ -521,7 +521,7 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
     const reload = (c: Character) => recalculateCharacter(migrateCharacter(JSON.parse(JSON.stringify(c))));
     const dual = () => ({ secondaryClassId: ORACLE(), variantRules: { ...createEmptyCharacter().variantRules, dualClass: true } }) as Partial<Character>;
 
-    it('senza la Conoscenza: la casella la chiede a testo libero con i suggerimenti, nessuna in scheda', () => {
+    it('senza la Sapienza: la casella la chiede a testo libero con i suggerimenti, nessuna in scheda', () => {
         const c = oracle();
         expect(loreRow(c)!.text).toBe(true);
         expect(loreRow(c)!.parentId).toBe('classSpecialization');
@@ -541,14 +541,14 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
         expect(rank(c, 'Stealth')).toBe(0);
     });
 
-    it('cambiata la Conoscenza: la vecchia si perde; vuotata: nessuna', () => {
+    it('cambiata la Sapienza: la vecchia si perde; vuotata: nessuna', () => {
         const c = typed(typed(oracle(), 'Library'), 'Sailing');
         expect(lores(c)).toEqual(['Sailing Lore:trained']);
         expect(lores(typed(c, ''))).toEqual([]);
     });
 
     // R3 (deciso dal coordinatore): the name stays, only the Lore mystery reads it
-    it('R3: con ogni altro mistero la Conoscenza rimasta non cambia nulla; tornando alla Conoscenza si ritrova', () => {
+    it('R3: con ogni altro mistero la Sapienza rimasta non cambia nulla; tornando alla Sapienza si ritrova', () => {
         const c = typed(oracle(), 'Library');
         const mysteryRow = slot(c, 'classSpecialization')!;
         const others = mysteryRow.options.filter(o => !o.label.toLowerCase().includes('lore'));
@@ -567,7 +567,7 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
         expect('oracleMysteryLore' in typed(typed(oracle(), 'Library'), '')).toBe(false);
     });
 
-    it('riscelto lo stesso mistero: la Conoscenza resta', () => {
+    it('riscelto lo stesso mistero: la Sapienza resta', () => {
         const c = mystery(typed(oracle(), 'Library'), 'lore');
         expect(loreRow(c)!.value).toBe('Library');
     });
@@ -578,7 +578,7 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
         expect(lores(recalculateCharacter(c))).toEqual([]);
     });
 
-    it('seconda classe Oracolo: casella sotto la seconda classe, Conoscenza in scheda', () => {
+    it('seconda classe Oracolo: casella sotto la seconda classe, Sapienza in scheda', () => {
         const base = mystery(sheet([], {}, dual()), 'lore', 'secondaryClassSpecialization');
         expect(loreRow(base)).toBeUndefined();
         const c = typed(base, 'Library', 'second-oracle-mystery-lore');
@@ -590,12 +590,12 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
         expect(left.oracleMysteryLore ?? '').toBe('');
     });
 
-    it('cambiata la seconda classe di un Oracolo di prima classe: la Conoscenza resta', () => {
+    it('cambiata la seconda classe di un Oracolo di prima classe: la Sapienza resta', () => {
         const c = typed(oracle({}, { secondaryClassId: getClassIdByName('Rogue')!, variantRules: dual().variantRules }), 'Library');
         expect(applySecondaryClassSelection(c, getClassIdByName('Fighter')!).oracleMysteryLore).toBe('Library');
     });
 
-    it('Conoscenza già data dal background: una voce sola', () => {
+    it('Sapienza già data dal background: una voce sola', () => {
         const background = backgrounds.find(b => b.name === 'Acolyte')!;
         const before = oracle({}, { backgroundId: background.id });
         expect(lores(before)).toEqual(['Scribing Lore:trained']);
@@ -605,14 +605,14 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
         expect(getSkillTrainingSlots(c).totalSlots).toBe(getSkillTrainingSlots(before).totalSlots);
     });
 
-    it('Conoscenza fissa della seconda classe (Comandante, Guerra): una voce sola, al suo grado', () => {
+    it('Sapienza fissa della seconda classe (Comandante, Guerra): una voce sola, al suo grado', () => {
         const before = oracle({}, { level: 7, secondaryClassId: getClassIdByName('Commander')!, variantRules: dual().variantRules });
         const c = typed(before, 'Warfare');
         expect(lores(c)).toEqual(['Warfare Lore:master']);
         expect(c.skills.filter(s => s.name.toLowerCase() === 'warfare lore')).toHaveLength(1);
     });
 
-    it('Conoscenza già presa con Conoscenza Aggiuntiva: una voce sola, al grado più alto', () => {
+    it('Sapienza già presa con Sapienza Aggiuntiva: una voce sola, al grado più alto', () => {
         const before = mystery(sheet([lore('Library')], {}, { classId: ORACLE(), level: 7 }), 'lore');
         expect(lores(before)).toEqual(['Library Lore:master']);
         const c = typed(before, 'Library');
@@ -620,7 +620,7 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
         expect(c.skills.filter(s => s.name.toLowerCase() === 'library lore')).toHaveLength(1);
     });
 
-    it('le abilità libere restano quante erano; una Conoscenza presa a mano come ripiego libera il suo posto', () => {
+    it('le abilità libere restano quante erano; una Sapienza presa a mano come ripiego libera il suo posto', () => {
         const before = oracle();
         const c = typed(before, 'Library');
         expect(getSkillTrainingSlots(c).totalSlots).toBe(getSkillTrainingSlots(before).totalSlots);
@@ -631,7 +631,7 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
         expect(chosen.skills.filter(s => s.name.toLowerCase() === 'library lore')).toHaveLength(1);
     });
 
-    it('incremento al 3° sulla Conoscenza: esperta; livello abbassato e rialzato e ricarica: resta', () => {
+    it('incremento al 3° sulla Sapienza: esperta; livello abbassato e rialzato e ricarica: resta', () => {
         const c = recalculateCharacter({ ...typed(oracle(), 'Library'), level: 3, skillIncreases: { 3: 'Library Lore' } } as Character);
         expect(lores(c)).toEqual(['Library Lore:expert']);
         const low = recalculateCharacter({ ...c, level: 1 } as Character);
@@ -639,7 +639,7 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
         expect(lores(reload({ ...low, level: 3 } as Character))).toEqual(['Library Lore:expert']);
     });
 
-    it('la Dedizione che dà la stessa Conoscenza la vede già addestrata e offre la sostitutiva', () => {
+    it('la Dedizione che dà la stessa Sapienza la vede già addestrata e offre la sostitutiva', () => {
         const base = (c: Character) => recalculateCharacter({ ...c, feats: [entry('Commander Dedication')] } as Character);
         const without = base(oracle({}, { level: 2 }));
         const same = base(typed(oracle({}, { level: 2 }), 'Warfare'));
@@ -652,14 +652,14 @@ describe('6: classe Oracolo con mistero della Conoscenza, la Conoscenza a scelta
         expect(migrateCharacter({ oracleMysteryLore: 'Library' }).oracleMysteryLore).toBe('Library');
     });
 
-    it('campo rimasto senza il mistero della Conoscenza: non dà niente', () => {
+    it('campo rimasto senza il mistero della Sapienza: non dà niente', () => {
         const flames = recalculateCharacter({ ...mystery(oracle(), 'flames'), oracleMysteryLore: 'Library' } as Character);
         const fighter = sheet([], {}, { oracleMysteryLore: 'Library' } as Partial<Character>);
         expect([lores(flames), lores(fighter)]).toEqual([[], []]);
     });
 });
 
-describe('Conoscenza a scelta, casi comuni a classe e Dedizione', () => {
+describe('Sapienza a scelta, casi comuni a classe e Dedizione', () => {
     const lored = (value: string) => {
         const row = (c: Character) => rows(c).find(r => r.id.endsWith('-mystery'))!;
         const dedication = sheet([entry('Oracle Dedication')]);
@@ -673,11 +673,11 @@ describe('Conoscenza a scelta, casi comuni a classe e Dedizione', () => {
     };
     const trainedLores = (c: Character) => c.skills.filter(s => /(^|\s)lore$/i.test(s.name) && s.proficiency !== 'untrained').map(s => s.name);
 
-    it.each(['Lore', 'lore', '   ', '()'])('scritto «%s», che non è un argomento: nessuna Conoscenza addestrata', value => {
+    it.each(['Lore', 'lore', '   ', '()'])('scritto «%s», che non è un argomento: nessuna Sapienza addestrata', value => {
         expect([trainedLores(classLored(value)), trainedLores(lored(value))]).toEqual([[], []]);
     });
 
-    it('le migrazioni all\'apertura della scheda lasciano Conoscenza ed esemplare sul talento', () => {
+    it('le migrazioni all\'apertura della scheda lasciano Sapienza ed esemplare sul talento', () => {
         const withExemplar = sheet([{ ...entry('Sorcerer Dedication', 2, ['draconic']), featId: feat('Sorcerer Dedication').rawId!, choiceMap: { draconicExemplar: 'primal' } } as Entry]);
         for (const before of [lored('Library'), withExemplar]) {
             const after = recalculateCharacter(migrateFeatPlanChoices(migrateFeatIds(migrateCharacter(JSON.parse(JSON.stringify(before))))));
@@ -701,7 +701,7 @@ describe('revisione 775', () => {
         expect(grantRows(c)).toHaveLength(2);
     });
 
-    it('G11: la Conoscenza di un\'altra Dedizione uguale a quella di classe dà una voce sola', () => {
+    it('G11: la Sapienza di un\'altra Dedizione uguale a quella di classe dà una voce sola', () => {
         for (const name of ['War Mage Dedication', 'Ulfen Guard Dedication']) {
             const base = sheet([entry(name)], {}, { classId: getClassIdByName('Oracle')!, classSpecializationId: 'mystery_lore' } as Partial<Character>);
             const granted = base.skills.find(s => / lore$/i.test(s.name) && s.proficiency !== 'untrained');
@@ -715,7 +715,7 @@ describe('revisione 775', () => {
     });
 
     // taken as from the catalogue: the Dedication also materializes its bonus Additional Lore, which must not count as «already trained»
-    it.each(['War Mage Dedication', 'Ulfen Guard Dedication'])('G11, %s con la sua Conoscenza Aggiuntiva: la sostitutiva c\'è solo se il mistero ha la stessa Conoscenza', name => {
+    it.each(['War Mage Dedication', 'Ulfen Guard Dedication'])('G11, %s con la sua Sapienza Aggiuntiva: la sostitutiva c\'è solo se il mistero ha la stessa Sapienza', name => {
         const dedication = feat(name);
         const taken = (oracleMysteryLore?: string) => {
             const base = sheet([], {}, { classId: getClassIdByName('Oracle')!, classSpecializationId: 'mystery_lore', oracleMysteryLore } as Partial<Character>);
@@ -814,11 +814,13 @@ describe('8b: la sostitutiva non offre l\'altra abilità che il talento concede'
         for (const box of boxes) for (const skill of granted) expect(values(box)).not.toContain(skill);
     });
 
-    it.each(CASES)('%s %j, scheda salvata con la sostitutiva di %s uguale a %s: resta visibile e si cambia', (name, chosen, had, other) => {
+    it.each(CASES)('%s %j, scheda salvata con la sostitutiva di %s uguale a %s: resta visibile come non valida e si cambia', (name, chosen, had, other) => {
         const saved = withPicks(name, chosen, [had]);
         const old = recalculateCharacter(picks(saved)[0].select(saved, other));
         const box = picks(old)[0];
-        expect(box.value).toBe(other);
+        expect(box.value).toBe('');
+        expect(box.stalePick).toEqual({ label: other, reason: 'unavailable' });
+        expect(values(box)).not.toContain(other);
         const fixed = recalculateCharacter(choose(box, old, 'Arcana'));
         expect(rank(fixed, 'Arcana')).toBe(1);
     });
@@ -920,7 +922,7 @@ describe('18: una scelta di abilità non offre ciò che non si alzerebbe', () =>
         expect(values(boxes[1])).toContain('Arcana');
     });
 
-    it('le voci filtrate restano abilità vere (nessuna categoria «Conoscenza»)', () => {
+    it('le voci filtrate restano abilità vere (nessuna categoria «Sapienza»)', () => {
         const names = skills.filter(s => s.id !== 'lore').map(s => s.name);
         for (const value of offered('Pathfinder Agent Dedication', {})) expect(names).toContain(value);
     });

@@ -6,9 +6,9 @@ import { SharedInitiativeTable } from '../desktop/SharedInitiativeTable';
 import { CombatantConditions } from '../desktop/CombatantConditions';
 import { CombatantHealthBadge } from '../desktop/CombatantHealthBadge';
 import { readPlayerConditions } from '../../services/gmCombatantConditions';
-import { isRemovalFailure, saveManualOrder, watchManualOrder, watchMembers, watchRolls, watchSession } from '../../services/gmSession';
+import { isRemovalFailure, isReportedMonsterEdit, saveManualOrder, watchManualOrder, watchMembers, watchRolls, watchSession } from '../../services/gmSession';
 import type { ActiveSession, Member, Session } from '../../services/gmSession';
-import { applyManualOrder, initiativeOrder, moveInitiativeEntry, visibleRolls, type InitiativeEntry, type SessionRoll } from '../../services/gmSessionLogic';
+import { applyManualOrder, initiativeOrder, moveVisibleEntry, visibleRolls, type InitiativeEntry, type SessionRoll } from '../../services/gmSessionLogic';
 import { shownEntryName } from '../../utils/sessionNames';
 import { sessionMinionsByUid } from '../../utils/sessionMinionsRead';
 import { InitiativeMinions } from '../desktop/InitiativeMinions';
@@ -45,7 +45,7 @@ export function MobileInitiativePanel({ active, controls }: MobileInitiativePane
 
     if (!session) return <p role="status">{t('sheet.loadingPanel')}</p>;
 
-    const order = applyManualOrder(initiativeOrder(members, rolls, session.monsters || [], session.manualPlayerInitiatives, session.initiativeClearedAt), manualIds);
+    const order = applyManualOrder(initiativeOrder(members, rolls, session.monsters || [], session.manualPlayerInitiatives, session.initiativeClearedAt, session.rolledPlayerInitiatives, session.initiativeClearedAtServer), manualIds);
     // F6 L17-10: informative conditions the GM put on the player rows (read-only on the phone; none in a gmless session)
     const playerConditions = readPlayerConditions(session, members.map(m => m.uid));
     const minions = sessionMinionsByUid(members);
@@ -54,7 +54,10 @@ export function MobileInitiativePanel({ active, controls }: MobileInitiativePane
         saveManualOrder(active.code, ids).catch(e => { console.error('Initiative order not saved', e); setFailed(true); });
     };
     const run = (work: Promise<unknown>) => {
-        work.catch(e => { console.error('Session table operation failed', e); setFailed(true); });
+        work.catch(e => {
+            console.error('Session table operation failed', e);
+            if (!isReportedMonsterEdit(e)) setFailed(true);
+        });
     };
 
     return (
@@ -67,9 +70,10 @@ export function MobileInitiativePanel({ active, controls }: MobileInitiativePane
                     code={active.code}
                     session={session}
                     entries={order}
-                    rolls={visibleRolls(rolls, false, session.showRolls, session.hiddenPlayers, session.rollsClearedAt)}
+                    rolls={visibleRolls(rolls, false, session.showRolls, session.hiddenPlayers, session.rollsClearedAt, session.rollsClearedAtServer)}
                     manualOrder={manualIds.length > 0}
-                    onMove={(id, delta) => save(moveInitiativeEntry(order.map(x => x.id), id, delta))}
+                    manualIds={manualIds}
+                    onMove={(id, delta) => save(moveVisibleEntry(order, id, delta))}
                     onResetOrder={() => save([])}
                     run={run}
                     minions={minions}
@@ -88,7 +92,7 @@ export function MobileInitiativePanel({ active, controls }: MobileInitiativePane
                             return <li key={entry.id} aria-current={isCurrent ? 'step' : undefined} className={`mobile-initiative-row${isMe ? ' me' : ''}${isCurrent ? ' current' : ''}${entry.isMonster && entry.isNpc ? ' npc' : ''}`}>
                                 <span className="mobile-initiative-name">{nameOf(entry) || t('character.unnamed')}{isMe && <small> · {t('mobileSheet.you')}</small>}{entry.tiebreakFirst && <small title={t('gm.sessionTiebreakFirstHint')}> · {t('gm.sessionTiebreakFirst')}</small>}{entry.isMonster && entry.isNpc && <small className="mobile-initiative-npc-tag"> · {t('gm.npcTag')}</small>}{entry.isMonster && <CombatantHealthBadge band={entry.healthBand} />}{entry.isMonster && <CombatantConditions name={nameOf(entry)} conditions={entry.conditions} />}{!entry.isMonster && playerConditions[entry.id] && <CombatantConditions name={nameOf(entry)} conditions={playerConditions[entry.id]} nextTurnReminder />}</span>
                                 <strong>{entry.total}</strong>
-                                <InitiativeMoveButtons index={index} count={order.length} onMove={delta => save(moveInitiativeEntry(order.map(x => x.id), entry.id, delta))} />
+                                <InitiativeMoveButtons index={index} count={order.length} onMove={delta => save(moveVisibleEntry(order, entry.id, delta))} />
                                 {!entry.isMonster && <InitiativeMinions minions={minions.get(entry.id)} ownerId={entry.id} owner={nameOf(entry) || t('character.unnamed')} masterTurn={isCurrent} hiding={gmMinionHiding(active.gm, active.code, session, run)} />}
                             </li>;
                         })}

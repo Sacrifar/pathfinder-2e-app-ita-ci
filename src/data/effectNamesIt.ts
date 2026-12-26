@@ -23,13 +23,15 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     // Condividi Cacciatore (allyBuffCatalog.ts): «Vantaggio del Cacciatore» come la scheda del Ranger (ranger.edge.tab)
     // Effetto d'ambiente della spunta del pannello situazionale (rangeToggles.ts), non della libreria; nome approvato dall'utente
     'Aquatic Combat': 'Combattimento Acquatico',
-    "Share Hunter's Edge (Flurry)": 'Vantaggio del Cacciatore condiviso (Fitta)',
-    "Share Hunter's Edge (Outwit)": 'Vantaggio del Cacciatore condiviso (Superare in Astuzia)',
+    "Share Hunter's Edge (Flurry)": 'Vantaggio del Cacciatore condiviso (Raffica)',
+    "Share Hunter's Edge (Outwit)": 'Vantaggio del Cacciatore condiviso (Astuzia Superiore)',
     "Share Hunter's Edge (Precision)": 'Vantaggio del Cacciatore condiviso (Precisione)',
     "Share Hunter's Edge (Vindication)": 'Vantaggio del Cacciatore condiviso (Giustiziere)',
-    // Effetti generici delle azioni (L-E3): il nome è quello dell'azione (Mettersi al Riparo dà la copertura); «Scout» come «Scout Location» (Esplorare la Posizione)
+    // Effetti generici delle azioni (L-E3): il nome è quello dell'azione (Andare in Copertura dà la copertura); «Scout» come «Scout Location» (Esplorare la Posizione)
     'Cover': 'Copertura',
-    'Avert Gaze': 'Distogliere lo Sguardo',
+    // Le manette del catalogo hanno il grado nel nome («Manette Normali», lotto 5 dei nomi): il nome base non si ricava togliendo una parentesi
+    'Manacles': 'Manette',
+    'Avert Gaze': 'Evitare lo Sguardo',
     'Scout': 'Esplorare',
     'Follow The Expert': "Seguire l'Esperto",
     // --- Tranche 2, lotti l58-l60 (avventure): nomi delle capacità già nei testi; senza queste voci il parser li lasciava in inglese ---
@@ -72,7 +74,7 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     // La Parata del tratto parry (+1 circostanza alla CA): «Parata» come il tratto (traitLabel.ts)
     'Parry': 'Parata',
     'Treat Disease': 'Curare Malattia',
-    // Mazzo dei Punti Eroe (L-K16-3b-3): come «Vicious Swing» (Colpo Vizioso)
+    // Mazzo dei Punti Eroe (L-K16-3b-3): come «Vicious Swing» (Colpo Violento)
     'Desperate Swing': 'Colpo Disperato',
     // --- Tranche 2, lotti l40-l42 (avventure): nomi delle capacità già nei testi; senza queste voci il parser li lasciava in inglese ---
     "Nymph Queen's Inspiration": 'Ispirazione della Regina delle Ninfe',
@@ -94,7 +96,7 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     "Guardian's Deflection": 'Deviazione del Guardiano',
     // --- Tranche 2, lotti l34-l36 (avventure): nomi delle capacità già nei testi; senza queste voci il parser li lasciava in inglese ---
     'Blood Magic': 'Magia del Sangue',
-    'Bloodline Magic': 'Magia della Stirpe',
+    'Bloodline Magic': 'Magia della Linea di Sangue',
     'Blade Barrage': 'Sbarramento di Lame',
     // --- fine tranche 2 l34-l36 ---
     // Effetti di fonti non comuni/rare (L-E5) senza traduzione propria: il nome della fonte già tradotta (feats/equipment.it.json) o, per
@@ -123,11 +125,11 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     'Overwatch Field': 'Campo di Sorveglianza',
     'Terrain Attunement (Gravelands)': 'Sintonia con il Terreno (Terre Tombali)',
     "You're an Embarrassment": 'Sei una Vergogna!',
-    'Aeon Stone Resonance (Amplifying)': "Pietra dell'Eone (Amplificante)",
-    'Aeon Stone Resonance (Pearly White Spindle)': "Pietra dell'Eone (Fuso Bianco Perlaceo)",
-    // Lotto D1: effetti citati nelle descrizioni nuove; stesso nome della pietra (equipment.it.json) e, per «Devil's Work», dell'attivazione di Abilità Empia
-    'Aeon Stone Resonance (Vital Amplification)': "Pietra dell'Eone (Amplificazione Vitale)",
-    'Aeon Stone Resonance (Black Disc)': "Pietra dell'Eone (Disco Nero)",
+    'Aeon Stone Resonance (Amplifying)': "Pietra degli Eoni (Amplificante)",
+    'Aeon Stone Resonance (Pearly White Spindle)': "Pietra degli Eoni (Fuso Bianco Perlaceo)",
+    // Lotto D1: effetti citati nelle descrizioni nuove; stesso nome della pietra (equipment.it.json) e, per «Devil's Work», dell'attivazione di Abilità Sacrilega
+    'Aeon Stone Resonance (Vital Amplification)': "Pietra degli Eoni (Amplificazione Vitale)",
+    'Aeon Stone Resonance (Black Disc)': "Pietra degli Eoni (Disco Nero)",
     "Devil's Work": 'Opera del Diavolo',
     'Defense of Liberty': 'Difesa della Libertà',
     'Euryale (Curse) Card': 'Mazzo di Mille Cose (Euriale, maledizione)',
@@ -142,7 +144,7 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     'Watery Form': 'Forma Acquosa',
     // --- Tranche 2, lotti l70-l72 (Pathfinder Society): nomi delle capacità già nei testi; senza queste voci il parser li lasciava in inglese ---
     'Pinpoint Weakness': 'Individuare la Debolezza',
-    'Bloodline Magic (+1 deception)': 'Magia della Stirpe (+1 Inganno)',
+    'Bloodline Magic (+1 deception)': 'Magia della Linea di Sangue (+1 Inganno)',
     'Barbed Net': 'Rete Uncinata',
     "Bully's Rage": 'Rabbia del Prepotente',
     'Heart Break': 'Spezzacuori',
@@ -194,7 +196,7 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     'Ghast Stench': 'Fetore',
     'Sting of the Lash': 'Morso della Frusta',
     // --- fine tranche 2 l25-l27 ---
-    'Fanged Rune Animal Form': 'Runa Zannata (Forma Animale)',
+    'Fanged Rune Animal Form': 'Runa Zannata (Forma di Animale)',
     "God's Palm (Temporary Hit Points)": 'Palmo degli Dei (Punti Ferita Temporanei)',
     'Dedication of the Five': 'Dedizione ai Cinque',
     'Curse Maelstrom State': 'Vortice della Maledizione (Stato)',
@@ -232,7 +234,7 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     'Call Upon the Ancient Life': "Invocare l'Antica Vita",
     'Sip of Justice': 'Sorso di Giustizia',
     'Command Bravery': 'Comandare il Coraggio',
-    'Spined Shield Spines': 'Aculei dello Scudo Spinato',
+    'Spined Shield Spines': 'Aculei dello Scudo di Spine',
     'Bolster Flesh': 'Rafforzare la Carne',
     // --- Tranche 2, lotti l10-l12 (PR #496) ---
     // Fleshwarper (l12): come il nome della capacità (abilityNameIt «Mutazione della Carne»); senza questa voce il parser
@@ -273,7 +275,7 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     'Shield Thoughts': 'Proteggere i Pensieri',
     'Root Walk': 'Camminata delle Radici',
     'Be the Band': 'Sii la Banda',
-    'Be the Band (Sustain)': 'Sii la Banda (Sostenuta)',
+    'Be the Band (Sustain)': 'Sii la Banda (Mantenuta)',
     'Shed Cinders': 'Spargere Cenere',
     'A Night of Melancholic Dreams': 'Una Notte di Sogni Malinconici',
     'Poetic Spellcasting': 'Lancio di Incantesimi Poetico',
@@ -287,7 +289,7 @@ export const EFFECT_NAME_IT_OVERRIDES: Record<string, string> = {
     'Proclaim Resilience': 'Proclamare la Resilienza',
     'Convert Arrows': 'Convertire le Frecce',
     'Smoky Protections': 'Protezioni Fumose',
-    'Seek the Unholy': "Cercare l'Empio",
+    'Seek the Unholy': "Cercare il Sacrilego",
     'Commanding Draw': 'Estrazione Autorevole',
     'Temper Armament': "Temprare l'Armamento",
     // The action's name (the effect names look only at spells, equipment and feats)

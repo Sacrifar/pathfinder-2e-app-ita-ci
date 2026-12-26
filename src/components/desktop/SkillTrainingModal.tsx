@@ -4,14 +4,15 @@ import { PlanChoiceSummary } from './PlanChoiceSummary';
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Character, SkillProficiency } from '../../types';
-import { skillSlotsOverText } from '../../utils/skillTrainingSlots';
-import { buildSkillTraining, getInitialSkillTrainingPicks, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
+import { saveSkillTrainingPicks, skillSlotsOverText } from '../../utils/skillTrainingSlots';
+import { buildSkillTraining, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
 import { skills as allSkills } from '../../data';
 
 interface SkillTrainingModalProps {
     character: Character;
     onClose: () => void;
-    onApply: (trainedSkills: SkillProficiency[], manualSkillTraining: string[], classSkillChoice?: string) => void;
+    /** `draft`: the whole list after the player's changes, hidden picks included; undefined when nothing was changed */
+    onApply: (trainedSkills: SkillProficiency[], manualSkillTraining: string[], classSkillChoice?: string, draft?: string[]) => void;
 }
 
 export const SkillTrainingModal: React.FC<SkillTrainingModalProps> = ({
@@ -22,8 +23,12 @@ export const SkillTrainingModal: React.FC<SkillTrainingModalProps> = ({
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
 
-    const [boxes, setBoxes] = useState(() => getInitialSkillTrainingPicks(character));
-    const offer = useMemo(() => getSkillTrainingOffer(character, boxes), [character, boxes]);
+    // The whole list as it will be saved, with the picks another source trains for free; undefined until the player changes it.
+    // The boxes are read from it with the sources of now: they can change while the window is open (another device)
+    const [draft, setDraft] = useState<string[]>();
+    const edited = useMemo(() => (draft ? { ...character, manualSkillTraining: draft } : character), [character, draft]);
+    const offer = useMemo(() => getSkillTrainingOffer(edited), [edited]);
+    const boxes = offer.initialPicks;
     const { classSkillSlots, intMod, overlapSlots, totalSlots, autoTrainedSkills } = offer;
     const skillByName = (name: string) => allSkills.find(s => s.name.toLowerCase() === name.toLowerCase());
 
@@ -31,14 +36,14 @@ export const SkillTrainingModal: React.FC<SkillTrainingModalProps> = ({
 
     // Toggle skill selection
     const toggleSkill = (skillName: string) => {
-        setBoxes(prev => toggleSkillPick(offer, prev, skillName));
+        setDraft(saveSkillTrainingPicks(edited, toggleSkillPick(offer, boxes, skillName)));
     };
 
     // Apply the skill selections
     const handleApply = () => {
         const { skills, manualSkillTraining, classSkillChoice } = buildSkillTraining(offer, boxes);
         // Pass both the calculated skills AND the manual skill training selections
-        onApply(skills, manualSkillTraining, classSkillChoice);
+        onApply(skills, manualSkillTraining, classSkillChoice, draft);
     };
 
     const getSkillName = (skill: typeof allSkills[0]) => {

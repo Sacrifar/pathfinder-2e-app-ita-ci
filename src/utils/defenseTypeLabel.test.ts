@@ -11,7 +11,7 @@ describe('localizeDefenseType: tradition damage types', () => {
         expect(localizeDefenseType('arcane', tIt, 'it')).toBe('Arcano');
         expect(localizeDefenseType('divine', tIt, 'it')).toBe('Divino');
         expect(localizeDefenseType('occult', tIt, 'it')).toBe('Occulto');
-        expect(localizeDefenseType('primal', tIt, 'it')).toBe('Primordiale');
+        expect(localizeDefenseType('primal', tIt, 'it')).toBe('Primevo');
     });
     it('keeps the English names in English', () => {
         expect(localizeDefenseType('arcane', tEn, 'en')).toBe('Arcane');
@@ -88,6 +88,6 @@ describe('localizeDefenseType: Resistenza Furiosa, frasi dedicate (en/it)', () =
         }
         expect(localizeDefenseType('all damage from undead creatures', tIt, 'it')).toBe('Tutti i danni dalle creature non morte');
         expect(localizeDefenseType('all damage from fire creatures and abilities with the fire trait', tIt, 'it')).toBe('Tutti i danni dalle creature e dalle capacità con il tratto fuoco');
-        expect(localizeDefenseType('all damage from divine and primal spells', tIt, 'it')).toBe('Tutti i danni da incantesimi divini e primordiali');
+        expect(localizeDefenseType('all damage from divine and primal spells', tIt, 'it')).toBe('Tutti i danni da incantesimi divini e primevi');
     });
 });

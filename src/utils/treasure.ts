@@ -1,5 +1,9 @@
+import type { CoinShareWithId } from '../services/gmSession';
 import { treasureRowForLevel } from '../data/treasureByLevel';
 import { setItemNoRetry } from './safeStorage';
+import { validCoinGiftCopper } from './sessionGift';
+import { cpToCoins } from './coinPurse';
+import { sessionStorageSlot, type SessionStorageSlot } from './sessionMemberStorage';
 import { TREASURE_LEDGER_PREFIX, treasureLedgerKey, treasurePendingKey } from './sessionLocalKeys';
 
 /**
@@ -18,7 +22,7 @@ export function parseCoinAmount(value: string | number): number {
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
-export function coinsToCp(coins: Partial<TreasureCoins>): number {
+export function coinsToCp(coins: Partial<Record<keyof TreasureCoins, number | string>>): number {
     return (Object.keys(CP_PER_COIN) as Array<keyof TreasureCoins>)
         .reduce((sum, coin) => sum + parseCoinAmount(coins[coin] ?? 0) * CP_PER_COIN[coin], 0);
 }
@@ -107,25 +111,112 @@ export function clearTreasureLedger(code: string): TreasureLedgerEntry[] {
  * non e' confermato. Un ritentativo dopo un timeout (anche con il pannello richiuso o un destinatario uscito) riusa gli stessi id,
  * quindi un recapito gia' arrivato non si duplica; confermato l'invio gli id si buttano.
  */
-const pendingKey = treasurePendingKey;
+const pendingSlots = new Map<string, SessionStorageSlot>();
+function pendingSlot(code: string) {
+    let slot = pendingSlots.get(code);
+    if (!slot) {
+        slot = sessionStorageSlot(treasurePendingKey(code));
+        pendingSlots.set(code, slot);
+    }
+    return slot;
+}
 
-function readPending(code: string): Record<string, string> {
+function writePending(code: string, pending: Record<string, unknown>) {
+    const slot = pendingSlot(code);
+    if (Object.keys(pending).length) slot.write(JSON.stringify(pending));
+    else slot.remove();
+}
+
+function readPending(code: string, raw = pendingSlot(code).read()): Record<string, unknown> {
     try {
-        const parsed = JSON.parse(localStorage.getItem(pendingKey(code)) || '{}') as unknown;
-        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, string> : {};
+        const parsed = JSON.parse(raw || '{}') as unknown;
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {};
     } catch { return {}; }
+}
+
+/** Le quote restano quelle originali anche se cambia il gruppo online. */
+export interface CoinDelivery {
+    shares: CoinShareWithId[];
+    entry: TreasureLedgerEntry;
+    coins: Record<keyof TreasureCoins, string>;
+    mode: CoinDistributionMode;
+    failed?: boolean;
+    /** Avvisa le altre schede anche se quote e id del ritentativo sono identici. */
+    sendingUntil?: number;
+    /** The sender could not acquire Web Locks. Even tabs with a working query must wait. */
+    leaseOnly?: boolean;
+}
+
+function coinDeliveries(pending: Record<string, unknown>): CoinDelivery[] {
+    const saved: CoinDelivery[] = Array.isArray(pending.deliveries) ? pending.deliveries.filter((d: CoinDelivery) => d?.coins && d.entry?.kind === 'coin' && Array.isArray(d.entry.recipients)
+        && Array.isArray(d.shares) && d.shares.length && d.shares.every(s => typeof s?.uid === 'string'
+            && /^[A-Za-z0-9-]{8,64}$/.test(s.saleId) && Number.isInteger(s.copper) && s.copper > 0)) : [];
+    // Prima delle consegne complete rimaneva solo uid|rame. Non ci sono dati
+    // sul livello o sulla divisione: riuniamo le quote uguali fino al limite di invio.
+    const known = new Set(saved.flatMap(d => d.shares.map(s => s.saleId)));
+    const groups = new Map<number, CoinShareWithId[]>();
+    for (const [key, saleId] of Object.entries(pending)) {
+        const match = /^([^/]+)\|([1-9]\d*)$/.exec(key);
+        if (!match || key.startsWith('item|') || typeof saleId !== 'string' || !/^[A-Za-z0-9-]{8,64}$/.test(saleId) || known.has(saleId)) continue;
+        const copper = validCoinGiftCopper(Number(match[2]));
+        if (!copper) continue;
+        const group = groups.get(copper) ?? [];
+        group.push({ uid: match[1], copper, saleId });
+        groups.set(copper, group);
+    }
+    for (const [copper, group] of groups) {
+        const { pp, gp, sp, cp } = cpToCoins(copper);
+        while (group.length) {
+            const shares = group.splice(0, 15);
+            saved.push({
+                shares, mode: 'each', coins: { pp: String(pp || ''), gp: String(gp || ''), sp: String(sp || ''), cp: String(cp || '') },
+                entry: { id: shares.map(s => s.saleId).join('+'), at: 0, kind: 'coin', recipients: [], label: '', valueCp: copper * shares.length },
+            });
+        }
+    }
+    return saved;
+}
+
+export function loadCoinDeliveries(code: string, previous?: string | null): CoinDelivery[] {
+    return coinDeliveries(readPending(code, previous));
+}
+
+/** Una sola scrittura per consegna e relativi id. Una risposta tardiva non
+ * ripristina una consegna chiusa né libera gli id di un invio più recente. */
+export function updateCoinDelivery(code: string, delivery: CoinDelivery, action: 'start' | 'pending' | 'failed' | 'close') {
+    const pending = readPending(code);
+    const current = coinDeliveries(pending);
+    const id = delivery.entry.id;
+    if (action !== 'start' && !current.some(d => d.entry.id === id)) return false;
+    const deliveries = current.filter(d => d.entry.id !== id && !(action === 'start' && d.failed));
+    for (const d of current) {
+        if (deliveries.includes(d)) continue;
+        for (const s of d.shares) {
+            const key = `${s.uid}|${s.copper}`;
+            if (pending[key] === s.saleId) delete pending[key];
+        }
+    }
+    if (action !== 'close') {
+        deliveries.unshift(action === 'failed' ? { ...delivery, failed: true } : delivery);
+        for (const s of delivery.shares) pending[`${s.uid}|${s.copper}`] = s.saleId;
+    }
+    if (deliveries.length) pending.deliveries = deliveries;
+    else delete pending.deliveries;
+    writePending(code, pending);
+    return true;
 }
 
 export function pendingCoinGiftIds<T extends { uid: string; copper: number }>(code: string, shares: readonly T[], newId: () => string): Array<T & { saleId: string }> {
     const pending = readPending(code);
     const out = shares.map(share => {
         const key = `${share.uid}|${share.copper}`;
-        const saleId = typeof pending[key] === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(pending[key]) ? pending[key] : newId();
+        const saved = pending[key];
+        const saleId = typeof saved === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(saved) ? saved : newId();
         pending[key] = saleId;
         return { ...share, saleId };
     });
     // Senza retry: una riprova dell'avviso riscriverebbe id gia' scartati da clearPending*.
-    setItemNoRetry(pendingKey(code), JSON.stringify(pending)); // senza storage vale solo per questa visita
+    writePending(code, pending);
     return out;
 }
 
@@ -137,28 +228,23 @@ export function pendingCoinGiftIds<T extends { uid: string; copper: number }>(co
 export function pendingItemGiftId(code: string, uid: string, itemKey: string, quantity: number, newId: () => string): string {
     const pending = readPending(code);
     const key = `item|${uid}|${itemKey}|${quantity}`;
-    const id = typeof pending[key] === 'string' && /^gm-item-[A-Za-z0-9-]{8,64}$/.test(pending[key]) ? pending[key] : `gm-item-${newId()}`;
+    const saved = pending[key];
+    const id = typeof saved === 'string' && /^gm-item-[A-Za-z0-9-]{8,64}$/.test(saved) ? saved : `gm-item-${newId()}`;
     pending[key] = id;
-    setItemNoRetry(pendingKey(code), JSON.stringify(pending)); // senza storage vale solo per questa visita
+    writePending(code, pending);
     return id;
 }
 
 export function clearPendingItemGiftId(code: string, uid: string, itemKey: string, quantity: number): void {
     const pending = readPending(code);
     delete pending[`item|${uid}|${itemKey}|${quantity}`];
-    try {
-        if (Object.keys(pending).length === 0) localStorage.removeItem(pendingKey(code));
-        else setItemNoRetry(pendingKey(code), JSON.stringify(pending));
-    } catch { /* niente */ }
+    writePending(code, pending);
 }
 
 export function clearPendingCoinGiftIds(code: string, shares: readonly { uid: string; copper: number }[]): void {
     const pending = readPending(code);
     for (const share of shares) delete pending[`${share.uid}|${share.copper}`];
-    try {
-        if (Object.keys(pending).length === 0) localStorage.removeItem(pendingKey(code));
-        else setItemNoRetry(pendingKey(code), JSON.stringify(pending));
-    } catch { /* niente */ }
+    writePending(code, pending);
 }
 
 export interface TreasureComparison {

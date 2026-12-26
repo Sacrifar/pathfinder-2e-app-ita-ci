@@ -7,6 +7,11 @@ import { ancestries, backgrounds, classes, getHeritagesForAncestry, calculateSpe
 import { getBackgrounds, getClasses, getAncestries } from '../data/pf2e-loader';
 import { getClassProgression } from '../data/classProgressions';
 import { recalculateCharacter } from './characterRecalculator';
+import { specialBackgroundBoostLabel } from './backgroundBoosts';
+import { getFeaturePlanChoices } from './featurePlanChoices';
+import { applyAbilityBoosts, getBoostSources } from './boostActions';
+import { getLevelOneBoostProgress } from './levelOneBoosts';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
 import {
     sanitizeCustomEffect, emptyCustomPack, exportCustomPackJson, importCustomPackJson, resetCustomPackCache, sanitizeCustomPack, setCustomPack,
     upsertCustomAncestry, upsertCustomClass, upsertCustomDefinition, collectCustomDefinitionsUsed,
@@ -70,6 +75,36 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); resetCustomPackCache(); });
 
 describe('custom ancestry / background / class: pickers and live data', () => {
+    for (const name of ['The Hunted', 'Zodiac Bound', 'Raised by Belief', 'Sign Bound', 'Harrow-Chosen', 'Harrow-Led']) {
+        it(`Custom Pack: l’omonimo di ${name} conserva le proprie opzioni e la libera anche all’importazione`, () => {
+            upsertCustomDefinition('backgrounds', { ...background(), name, boosts: ['str', 'cha'] });
+            const bg = backgrounds.find(b => b.id === BACKGROUND_ID)!;
+            const c = { ...createEmptyCharacter(), backgroundId: bg.id, deityId: 'deity-abadar', backgroundChoice: 'archer' };
+            c.abilityBoosts.background = ['str', 'int'];
+            const loaded = prepareStoredCharacter(c);
+            expect.soft(loaded.abilityScores).toMatchObject({ str: 12, int: 12 });
+            expect.soft(getBoostSources(loaded).find(s => s.id === 'background')).toMatchObject({
+                backgroundOptions: ['str', 'cha'], hasFreeBoost: true, selected: ['str', 'int'],
+            });
+            expect.soft(specialBackgroundBoostLabel(bg, key => key)).toBeUndefined();
+            expect(getFeaturePlanChoices(loaded, { language: 'en', t: k => k, getName: e => e.name })
+                .filter(row => row.parentId === 'background')).toEqual([]);
+            expect(loaded.spellcasting?.innateSpells?.filter(row => row.sourceType === 'background')).toEqual([]);
+            expect.soft(getLevelOneBoostProgress(loaded, undefined, bg).current).toBe(2 + Number(!!loaded.abilityBoosts.class));
+            c.abilityBoosts.background = ['int', 'str'];
+            expect(prepareStoredCharacter(c).abilityBoosts.background).toEqual(['str', 'int']);
+        });
+    }
+
+    it('un omonimo personalizzato non conserva abilità extra per un ipotetico cambio di divinità', () => {
+        upsertCustomDefinition('backgrounds', { ...background(), name: 'Raised by Belief' });
+        const c = { ...createEmptyCharacter(), level: 5, backgroundId: BACKGROUND_ID, deityId: 'deity-abadar',
+            abilityBaseScores: { int: 16 }, intBonusSkills: { 5: ['Thievery'] } };
+        c.abilityBoosts.background = ['int', 'dex'];
+        c.abilityBoosts.levelUp = { 5: ['int'] };
+        expect(applyAbilityBoosts(c, c.abilityScores, c.abilityBoosts).intBonusSkills).toEqual({});
+    });
+
     it('shows up in every list the builder reads, with Italian names', () => {
         expect(getAncestries().some(a => a.id === ANCESTRY_ID)).toBe(true);
         expect(ancestries.find(a => a.id === ANCESTRY_ID)?.nameIt).toBe('Glimmerkin');

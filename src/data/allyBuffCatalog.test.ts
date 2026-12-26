@@ -85,7 +85,7 @@ describe('catalogo dei buff agli alleati', () => {
     });
 
     it('getAllyBuffEntry trova per chiave e ignora le sconosciute', () => {
-        expect(getAllyBuffEntry('composition:courageous-anthem')?.nameIt).toBe('Inno Coraggioso');
+        expect(getAllyBuffEntry('composition:courageous-anthem')?.nameIt).toBe('Inno di Coraggio');
         expect(getAllyBuffEntry('spell:non-esiste')).toBeUndefined();
     });
 });

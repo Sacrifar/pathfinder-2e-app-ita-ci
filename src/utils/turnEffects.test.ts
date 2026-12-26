@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tickTurnEffects, endedTurnKey, applyTurnStartEffects, applyCombatResetEffects, isEncounterEndTransition } from './turnEffects';
+import { tickTurnEffects, endedTurnKey, applyTurnStartEffects, applyCombatResetEffects, applyEncounterEndEffects, isEncounterEndTransition } from './turnEffects';
 import { createEmptyCharacter } from '../types';
 import { migrateCharacter } from '../types/character';
 import { recalculateCharacter } from './characterRecalculator';
@@ -31,6 +31,21 @@ const lastRound = (): Partial<Character> => ({
 const tick = (c: Character, times: number) => Array.from({ length: times }).reduce<Character>(acc => tickTurnEffects(acc), c);
 
 describe('tickTurnEffects', () => {
+    it('ricarica le sole risorse per incontro, preserva Bloodline Conduit e le spese giornaliere nascoste', () => {
+        const row = { frequency: 'per-encounter' as const, current: 0, max: 1 };
+        const daily = { ...row, id: 'day', frequency: 'daily' as const };
+        const conduit = { ...row, id: 'sorcerer-bloodline-conduit' };
+        const c = mk({
+            customResources: [{ ...row, id: 'fight', name: 'Fight' }, { ...conduit, name: 'Bloodline Conduit' }, { ...daily, name: 'Day' }],
+            dormantResources: [{ ...row, id: 'fight', max: 2 }, conduit, daily],
+            immortalTechniquesUsed: true,
+        });
+        const ended = applyEncounterEndEffects(c);
+        expect(ended.customResources.map(r => r.current)).toEqual([1, 0, 0]);
+        expect(ended.dormantResources).toEqual([daily, conduit]);
+        expect(ended.immortalTechniquesUsed).toBe(true);
+        expect(c.customResources[0].current).toBe(0);
+    });
     it('returns the same object when nothing has a duration', () => {
         const c = mk({ conditions: [{ id: 'prone' }], buffs: [{ id: 'b', name: 'B', bonus: 1, type: 'status', selector: 'ac' }] as Character['buffs'] });
         expect(tickTurnEffects(c)).toBe(c);

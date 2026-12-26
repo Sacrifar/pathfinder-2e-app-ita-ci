@@ -47,7 +47,7 @@
   "deity-achaekek": {
     "title": "Colui che Cammina nel Sangue",
     "areasOfConcern": "assassini, punizione divina, Mantide Rossa",
-    "edicts": "compiere assassinii, diffondere la fama sinistra della Mantide Rossa, combattere con sciabole seghettate",
+    "edicts": "compiere assassinii, diffondere la fama sinistra della Mantide Rossa, combattere con sciabole dentate",
     "anathema": "uccidere un sovrano legittimo, fissarsi su questioni futili come il genere o la stirpe altrui, abbandonare un contratto di assassinio che hai accettato di portare a termine",
     "symbol": "artigli di mantide incrociati",
     "sacredAnimal": "mantide cremisi",
@@ -269,7 +269,7 @@
     "areasOfConcern": "gli abusati, dignità, non morte involontaria",
     "edicts": "agire con dignità, fare tutto il necessario per sopravvivere, disprezzare e non perdonare mai chi ti ha ferito",
     "anathema": "creare non morti involontari, insultare Arazni",
-    "symbol": "stocco alato",
+    "symbol": "spada da lato alata",
     "sacredAnimal": "volpe rossa",
     "sacredColors": "cremisi, grigio"
   },
@@ -395,7 +395,7 @@
     "sacredColors": "marrone, grigio"
   },
   "deity-azathoth": {
-    "title": "Il Caos Primordiale",
+    "title": "Il Caos Primevo",
     "areasOfConcern": "entropia, follia, distruzione insensata",
     "edicts": "radunare una corte di devoti, creare un suono discordante di flauti o farfugliamenti",
     "anathema": "nessuno",
@@ -661,7 +661,7 @@
   "deity-chamidu": {
     "title": "Il Ruggito della Tempesta",
     "areasOfConcern": "bambini, fertilità, bestie selvatiche",
-    "edicts": "causare distruzione quando si è in collera, distruggere creature aberranti e immondi, vivere liberi da catene sociali o materiali",
+    "edicts": "causare distruzione quando si è in collera, distruggere creature aberranti e nefandi, vivere liberi da catene sociali o materiali",
     "anathema": "fare del male a un bambino, inquinare le terre selvagge, rifiutarsi di curare una malattia",
     "symbol": "mandala di fiori con un fulmine all'interno",
     "sacredAnimal": "tigre",

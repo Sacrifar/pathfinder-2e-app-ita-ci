@@ -19,7 +19,7 @@ const I18N = resolve(__dirname, '../data/i18n');
 const FILES = ['actions', 'backgrounds', 'conditions', 'equipment-combat', 'equipment', 'feats', 'spells'].map(f => `${f}.it.json`);
 
 /** Nomi base al maschile singolare (conditionNameTranslations) che cambiano al femminile o al plurale. */
-const MASCULINE = 'Accecato|Rotto|Maldestro|Occultato|Confuso|Controllato|Abbagliato|Assordato|Condannato|Prosciugato|Sovraccarico|Infiacchito|Affascinato|Affaticato|Spaventato|Afferrato|Nascosto|Immobilizzato|Osservato|Impreparato|Paralizzato|Pietrificato|Prono|Velocizzato|Trattenuto|Nauseato|Rallentato|Stordito|Stupefatto|Privo di Sensi|Non Individuato|Inosservato|Ferito';
+const MASCULINE = 'Accecato|Rotto|Maldestro|Occultato|Confuso|Controllato|Abbagliato|Assordato|Condannato|Risucchiato|Ingombrato|Indebolito|Affascinato|Affaticato|Spaventato|Afferrato|Nascosto|Immobilizzato|Osservato|Impreparato|Paralizzato|Pietrificato|Prono|Accelerato|Trattenuto|Nauseato|Rallentato|Stordito|Sbigottito|Privo di Sensi|Non Individuato|Inosservato|Ferito';
 /** Un link senza etichetta, o con un'etichetta al maschile singolare («{Spaventato 2}»): `m[2]` è l'etichetta, se c'è. */
 const LINK = new RegExp(String.raw`@UUID\[Compendium\.pf2e\.conditionitems\.Item\.([A-Za-z-]+)\](?:(?!\{)|\{((?:${MASCULINE})(?:\s+\d+)?)\})`, 'g');
 /** Etichetta di una condizione attaccata alla parola dopo («{Abbagliata}per»): Edit che perde lo spazio finale. */

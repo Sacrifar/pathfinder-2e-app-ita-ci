@@ -144,7 +144,7 @@ describe('Derring-Do: con Panache, prove con il tratto bravado', () => {
 
 describe('Discerning Gaze: Cercare Motivi su un condannato dal Giudizio Severo', () => {
     it('una spunta sulla Percezione, con le due condizioni, mai sull\'iniziativa', () => {
-        const [m, ...rest] = twice(build('Fighter', 10, ['discerning-gaze']));
+        const [m, ...rest] = twice(build('Fighter', 10, ['vigilante-dedication', 'discerning-gaze']));
         expect(rest).toHaveLength(0);
         expect(m).toMatchObject({ rollTwice: 'higher', selectors: ['perception'], conditions: ['action:sense-motive', 'target:mark:harsh-judgement'] });
         expect(modifierAppliesToRoll(m, ['perception', 'initiative'])).toBe(false);
@@ -237,10 +237,11 @@ describe('Perfect Finisher (lotto E2): il Colpo del finalizzatore tira due volte
 describe('i dati reali: ogni talento con una regola RollTwice produce una spunta «tira due volte» (rilevatore K16, lotto E2)', () => {
     const rapier = () => getWeapons().find(w => w.name === 'Rapier')!;
     // Per talento: personaggio che lo vede (classe, livello, Panache dove serve) e dove sta la spunta (pannello generale o carta dell'arma)
-    const CASES: Record<string, { cls: string; level: number; panache?: boolean; onWeapon?: boolean }> = {
+    // `dedication`: la Dedizione che un talento d'archetipo richiede (senza, il talento non ha effetto)
+    const CASES: Record<string, { cls: string; level: number; panache?: boolean; onWeapon?: boolean; dedication?: string }> = {
         'ascended-celestial-dedication': { cls: 'Fighter', level: 12 },
         'derring-do': { cls: 'Swashbuckler', level: 20, panache: true },
-        'discerning-gaze': { cls: 'Fighter', level: 10 },
+        'discerning-gaze': { cls: 'Fighter', level: 10, dedication: 'vigilante-dedication' },
         'incredible-luck-swashbuckler': { cls: 'Swashbuckler', level: 20 },
         'felicitous-riposte': { cls: 'Swashbuckler', level: 20, onWeapon: true },
         'perfect-finisher': { cls: 'Swashbuckler', level: 20, panache: true, onWeapon: true },
@@ -253,7 +254,8 @@ describe('i dati reali: ogni talento con una regola RollTwice produce una spunta
         const f = getFeats().find(x => x.id === slug)!;
         const c = CASES[slug];
         const id = form === 'slug' ? f.id : f.rawId || f.id;
-        let ch = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName(c.cls)!, level: c.level, feats: [{ featId: id, level: Number(f.level) || 1, source: 'class', slotType: 'class' }] } as Character);
+        const dedication = c.dedication ? [{ featId: c.dedication, level: 2, source: 'class', slotType: 'class' }] : [];
+        let ch = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName(c.cls)!, level: c.level, feats: [...dedication, { featId: id, level: Number(f.level) || 1, source: 'class', slotType: 'class' }] } as Character);
         if (c.panache) ch = panache(ch);
         const ticks = c.onWeapon ? getWeaponOptionalModifiers(ch, rapier(), undefined, undefined, 'w1').filter(m => m.rollTwice) : twice(ch);
         expect(ticks.map(m => m.rollTwice)).toEqual(['higher']);

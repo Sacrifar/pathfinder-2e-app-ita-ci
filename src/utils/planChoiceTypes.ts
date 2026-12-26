@@ -14,7 +14,7 @@ export interface PlanChoice {
     /** Name of a saved `value` that is no longer among the options: shown instead of the raw id */
     valueLabel?: string;
     text?: boolean;
-    /** "Up to N" pick (Spell Trickster Dedication's second feat): may stay empty, never shown as "choice required" */
+    /** "Up to N" pick (either feat of Spell Trickster Dedication): may stay empty, never shown as "choice required" */
     optional?: boolean;
     /** Name of a saved pick that is no longer valid (spell off the chosen tradition): `value` is empty, the pick stays saved and is shown as a note */
     staleLabel?: string;

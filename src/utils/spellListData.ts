@@ -9,7 +9,7 @@ import { getCantripsKnown } from '../data/spellSlotProgression';
 import { getClassNameById } from '../data/classSpecializations';
 import { getBardMuseSpell } from '../data/classGrantedSpells';
 import { getFacelessTricksterSpells } from './facelessTrickster';
-import { getEffectiveRepertoire } from './esotericPolymath';
+import { archetypeRepertoire, borrowedPolymathSpell } from './esotericPolymath';
 import { getBaseRepertoireLimits, getSorcererGiftSpells } from './sorcererBloodlineSpells';
 import { getCrossbloodGiftPicks } from './sorcererCrossblood';
 import { getSorcererRepertoireBonus, getGiftCantripLimitBonus } from './sorcererEvolutions';
@@ -49,10 +49,19 @@ export function getValidKnownSpellIds(character: Character, allSpells: readonly 
 export function getSpellsKnownLimits(character: Character, allSpells: readonly LoadedSpell[]): { [rank: number]: number } {
     const spellcasting = character.spellcasting;
     if (!spellcasting) return {};
+    const addBardExtras = (limits: Record<number, number>) => {
+        for (const granted of getFacelessTricksterSpells(character)) {
+            if (granted.rank >= 1 && !(spellcasting.knownSpells || []).includes(granted.id)) limits[granted.rank] = (limits[granted.rank] || 0) + 1;
+        }
+        const id = borrowedPolymathSpell(character);
+        const rank = id && allSpells.find(sp => sp.id.toLowerCase() === id.toLowerCase())?.rank;
+        if (rank && rank > 0) limits[rank] = (limits[rank] || 0) + 1;
+    };
     if (spellcasting.spellcastingType === 'spontaneous' && spellcasting.archetypeCasting) {
         // Archetype repertoire: one spell per archetype slot rank
         const archLimits: { [rank: number]: number } = {};
         for (const [r, sl] of Object.entries(spellcasting.spellSlots || {})) archLimits[Number(r)] = Math.max(1, sl.max); // Breadth adds repertoire spells too
+        addBardExtras(archLimits);
         return archLimits;
     }
     if (spellcasting.spellcastingType === 'spontaneous') {
@@ -71,18 +80,10 @@ export function getSpellsKnownLimits(character: Character, allSpells: readonly L
             limits[1] = (limits[1] || 0) + 1;
         }
 
-        // Faceless Trickster: the two granted spells sit on top of the repertoire limit (unless the player already learned them)
-        for (const granted of getFacelessTricksterSpells(character)) {
-            if (granted.rank >= 1 && !(spellcasting.knownSpells || []).includes(granted.id)) limits[granted.rank] = (limits[granted.rank] || 0) + 1;
-        }
-
         // Sacred Spells: i due scelti si sommano al repertorio (uno già imparato libera così la sua scelta normale)
         for (const picked of getSacredPicks(character)) if (picked.rank >= 1) limits[picked.rank] = (limits[picked.rank] || 0) + 1;
 
-        // Esoteric Polymath: the borrowed daily-preparation spell sits on top of the repertoire limit
-        const polymathExtra = getEffectiveRepertoire(character).find(id => !(spellcasting.knownSpells || []).includes(id));
-        const polymathSpell = polymathExtra ? allSpells.find(sp => sp.id.toLowerCase() === polymathExtra.toLowerCase()) : undefined;
-        if (polymathSpell && polymathSpell.rank >= 1) limits[polymathSpell.rank] = (limits[polymathSpell.rank] || 0) + 1;
+        addBardExtras(limits);
 
         // Il Dono è uno degli incantesimi «uno per slot» (B379): il limite di base lo lascia fuori e qui lo si somma per mostrare il totale
         for (const g of getSorcererGiftSpells(character)) {
@@ -207,7 +208,7 @@ export function getFocusSpellList(character: Character, resolve: SpellResolver):
 }
 
 /**
- * Trucchetto fra gli incantesimi di focalizzazione: solo il tratto 'cantrip'. 'composition' da solo non basta: Controesibizione e
+ * Trucchetto fra gli incantesimi di focalizzazione: solo il tratto 'cantrip'. 'composition' da solo non basta: Contro Esibizione e
  * le altre composizioni senza quel tratto costano 1 Punto.
  */
 export const isFocusCantrip = (spell: LoadedSpell): boolean => spell.traits.includes('cantrip');
@@ -244,7 +245,7 @@ export function getInnateSpellList(character: Character, resolve: SpellResolver)
             const atWill = !altered.has(item) && !item.usesGroup && !item.castCost && !item.conditionKey && getInnateUsesDisplay(item).isUnlimited;
             const key = atWill
                 ? `atwill|${item.spell.id}|${item.heightenedRank ?? ''}|${item.tradition ?? ''}|${item.keyAbility ?? 'cha'}|${item.removedTraits?.join() ?? ''}`
-                : innateRowKey(item);
+                : innateRowKey({ ...item, spellId: item.spell.id });
             if (seen.has(key)) return false;
             seen.add(key);
             return true;
@@ -300,6 +301,9 @@ export function getArchetypeEntries(spellcasting: Character['spellcasting']): Ar
 }
 
 export interface ArchetypeEntryView {
+    preparation?: ReturnType<typeof archetypeRepertoire>['prep'];
+    forms: string[];
+    bardSignature: (id: string) => boolean;
     dirge?: ReturnType<typeof dirgeCantrips>;
     ranks: number[];
     cantrips: LoadedSpell[];
@@ -315,14 +319,23 @@ export function getArchetypeEntryView(
 ): ArchetypeEntryView {
     const dirge = dirgeCantrips(character, entry);
     const ranks = Object.keys(entry.spellSlots).map(Number).sort((a, b) => a - b);
-    const spells = entry.knownSpells
+    const { ids, prep, forms } = archetypeRepertoire(character, entry);
+    const bardSignature = (id: string) => forms.includes(id) || (prep?.id === id && prep.signature);
+    const spells = ids
         .map(id => getSpellById(id))
         .filter((sp): sp is LoadedSpell => !!sp);
     const placedRank = (sp: LoadedSpell) => Math.max(sp.rank, entry.spellRanks?.[sp.id] ?? sp.rank);
     return {
         ranks,
+        preparation: prep,
+        forms, bardSignature,
         dirge,
         cantrips: dirge?.prepared ?? spells.filter(sp => sp.rank === 0),
-        spellsAtRank: (rank: number) => spells.filter(sp => sp.rank > 0 && (entry.signature || isSignature(sp.id) ? sp.rank <= rank : placedRank(sp) === rank)),
+        spellsAtRank: (rank: number) => spells.filter(sp => {
+            if (sp.rank === 0) return false;
+            if (bardSignature(sp.id)) return sp.rank <= rank && !!entry.spellSlots[rank]?.max;
+            if (prep?.id === sp.id) return sp.rank === rank;
+            return entry.signature || isSignature(sp.id) ? sp.rank <= rank : placedRank(sp) === rank;
+        }),
     };
 }

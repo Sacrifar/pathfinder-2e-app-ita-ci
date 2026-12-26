@@ -39,7 +39,7 @@ export function generateStatBlock(character: Character): string {
             // Bulk as the sheet's inventory row writes it («L» for Light, «-» for none)
             // A stack says its quantity after the Bulk, like the «×2» of the inventory row
             const quantity = (item.quantity ?? 1) > 1 ? ` ×${item.quantity}` : '';
-            statBlock += `• ${getRecomposedItemName(item, 'en')} (Bulk ${formatBulk(bulkOf.unit(item), '-')})${quantity}\n`;
+            statBlock += `• ${getRecomposedItemName(item, 'en')} (Bulk ${formatBulk(bulkOf.row(item), '-')})${quantity}\n`;
         });
     }
 

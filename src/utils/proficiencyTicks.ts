@@ -4,35 +4,44 @@
  * Improvvisazione da Non Addestrato: gli stessi di `calculateSkills`), e sparisce se non supera nulla. Con la competenza senza livello il livello non si da'.
  */
 import type { Character } from '../types/character';
-import { hasEclecticSkill } from './bardSkills';
-import { isEffectProficiencyBuff } from './recalcEffects';
+import { foundrySlug } from './foundrySlug';
+import { getSheetLoreSkills } from './sheetSkillDefinitions';
+import { skillProficiency } from './skillProficiency';
 import type { OptionalRollModifier } from './situationalEffects';
 import { localizeSourceName } from './sourceNameLabel';
 
-const RANKS = ['untrained', 'trained', 'expert', 'master', 'legendary'];
+const LORE_SELECTOR = 'lore-skill-check';
 
-function sheetProficiencyBonus(character: Character, skillSelector: string): number {
-    const skill = skillSelector.slice('skill-'.length);
-    const rank = RANKS.indexOf(character.skills.find(s => s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === skill)?.proficiency ?? 'untrained');
-    const level = character.level || 1;
-    const buffs = character.buffs ?? [];
-    return Math.max(
-        rank > 0 ? level + 2 * rank : 0,
-        rank <= 0 && hasEclecticSkill(character) ? level : 0,
-        ...buffs.filter(b => isEffectProficiencyBuff(b) && b.selector === skillSelector).map(b => b.bonus),
-        ...(rank <= 0 ? buffs.filter(b => b.source === 'feat:Untrained Improvisation' && b.selector === 'skill-*').map(b => b.bonus) : []),
-    );
+/** Il bonus di competenza sulla scheda dell'abilita' con questo slug; senza slug, di un'abilita' non addestrata che la scheda non elenca */
+function sheetProficiencyBonus(character: Character, slug = ''): number {
+    const skill = character.skills.find(s => foundrySlug(s.name) === slug);
+    const { bonus, improvisation } = skillProficiency(character, skill?.proficiency ?? 'untrained', skill?.name.toLowerCase() ?? slug, slug);
+    return improvisation?.bonus ?? bonus;
+}
+
+/** Tales of the Road vale per ogni Sapienza non addestrata: toglie cio' che la scheda da' gia' a tutte, e lascia fuori quelle che hanno gia' almeno il suo bonus */
+function fitLoreTick(character: Character, tick: OptionalRollModifier): OptionalRollModifier {
+    const covered = getSheetLoreSkills(character).filter(lore => sheetProficiencyBonus(character, foundrySlug(lore.name)) >= tick.bonus)
+        // Il selettore con cui si tira l'abilita' (CombatColumn, MobileCharacterSheet) tiene l'apostrofo
+        .map(lore => `skill-${lore.name.toLowerCase().replace(/\s+/g, '-')}`);
+    return {
+        ...tick, bonus: tick.bonus - sheetProficiencyBonus(character),
+        ...(covered.length ? { excludeSelectors: [...(tick.excludeSelectors ?? []), ...covered] } : {}),
+    };
 }
 
 export function fitProficiencyTicks(character: Character, ticks: OptionalRollModifier[]): OptionalRollModifier[] {
     return ticks.flatMap(tick => {
-        if (tick.bonusType !== 'proficiency' || !tick.selectors.every(s => s.startsWith('skill-'))) return [tick];
+        if (tick.bonusType !== 'proficiency') return [tick];
+        const isLoreTick = tick.selectors.every(s => s === LORE_SELECTOR);
+        if (!isLoreTick && !tick.selectors.every(s => s.startsWith('skill-'))) return [tick];
         if (character.variantRules?.proficiencyWithoutLevel) return [];
-        const bonus = tick.bonus - Math.min(...tick.selectors.map(s => sheetProficiencyBonus(character, s)));
-        if (bonus <= 0) return [];
+        const fitted = isLoreTick ? fitLoreTick(character, tick)
+            : { ...tick, bonus: tick.bonus - Math.min(...tick.selectors.map(s => sheetProficiencyBonus(character, s.slice('skill-'.length)))) };
+        if (fitted.bonus <= 0) return [];
         // Accanto alla spunta di circostanza della stessa fonte le etichette sarebbero uguali
-        if (!ticks.some(o => o !== tick && o.source === tick.source)) return [{ ...tick, bonus }];
+        if (!ticks.some(o => o !== tick && o.source === tick.source)) return [fitted];
         const source = `${tick.source} (proficiency)`, sourceIt = `${tick.sourceIt ?? localizeSourceName(tick.source, 'it')} (competenza)`;
-        return [{ ...tick, bonus, name: source, nameIt: sourceIt, source, sourceIt }];
+        return [{ ...fitted, name: source, nameIt: sourceIt, source, sourceIt }];
     });
 }

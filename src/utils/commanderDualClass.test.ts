@@ -79,7 +79,7 @@ describe('Comandante come seconda classe', () => {
         expect(offers(dual('Fighter', 1, {}, false))).toEqual([]);
     });
 
-    it('dal 3° l\'iniziativa può usare la Conoscenza Bellica; con la variante spenta no', () => {
+    it('dal 3° l\'iniziativa può usare la Sapienza Bellica; con la variante spenta no', () => {
         const offers = (c: Character) => getInitiativeSkills(c).some(o => o.id === 'warfare-lore');
         expect(offers(dual('Fighter', 3))).toBe(true);
         expect(offers(dual('Fighter', 3, {}, false))).toBe(false);

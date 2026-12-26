@@ -75,7 +75,7 @@ describe('Beastmaster\'s Trance (devotionSpellSources): la voce era scritta con 
     it('slug e _id dai dati danno l\'incantesimo di focalizzazione (primale, Carisma, +1 punto focus)', () => {
         const spellId = DEVOTION_SPELL_SOURCES[TRANCE].devotionSpell!.spellId;
         for (const featId of [TRANCE, rawIdOf(TRANCE)]) {
-            const c = withFeat(featId, 6);
+            const c = withFeat(featId, 6, { feats: [{ featId, level: 6, source: 'class' }, { featId: 'beastmaster-dedication', level: 2, source: 'class' }] });
             expect(getDevotionSpellsForCharacter(c), featId).toEqual([spellId]);
             expect(isDevotionSpellSource(getFeatById(featId)!.id), featId).toBe(true);
         }
@@ -133,7 +133,7 @@ describe('initiativeSkill: privilegi di classe che non sono talenti (Surprise At
         expect(options(base({ classId: getClassIdByName('Rogue')! }))).toContain('deception');
         const assassinFeat = getFeatById('surprise-attack')!;
         expect(assassinFeat.rawId).toBe('io6eJGrw701WbmYe');
-        for (const id of [assassinFeat.id, assassinFeat.rawId!]) expect(options(base({ level: 4, feats: [entry(id, 4)] })), id).toContain('deception');
+        for (const id of [assassinFeat.id, assassinFeat.rawId!]) expect(options(base({ level: 4, feats: [entry('assassin-dedication', 2), entry(id, 4)] })), id).toContain('deception');
         expect(options(base({ feats: [entry('w6rMqmGzhUahdnA7', 1)] }))).not.toContain('deception');
     });
     it('Rogue Dedication: «You gain … the rogue\'s Surprise Attack class feature» → Inganno per l\'iniziativa, per slug e _id dai dati, solo se la Dedizione è attiva (Archetipo Gratuito)', () => {
@@ -153,7 +153,7 @@ describe('initiativeSkill: privilegi di classe che non sono talenti (Surprise At
         }
         expect(options(fighter([], true))).not.toContain('deception');
     });
-    it('Warfare Expertise: Conoscenza (Guerra) per l\'iniziativa solo dal privilegio del Comandante (livello 3), non da una voce che finge di essere un talento', () => {
+    it('Warfare Expertise: Sapienza (Guerra) per l\'iniziativa solo dal privilegio del Comandante (livello 3), non da una voce che finge di essere un talento', () => {
         const warfareLore = { name: 'Warfare Lore', ability: 'int', proficiency: 'expert' } as Character['skills'][number];
         const commander = base({ classId: getClassIdByName('Commander')!, level: 3, skills: [warfareLore] });
         expect(options(commander)).toContain('warfare-lore');

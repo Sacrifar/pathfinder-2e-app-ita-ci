@@ -21,7 +21,7 @@ describe('CustomSpellEditor', () => {
         upsertCustomSpell({ id: 'custom:x', name: 'Ember', nameIt: 'Brace', action: '2', level: 3, lists: ['arcane', 'focus'], traits: [], range: '', target: '', area: '', duration: '', save: '', description: '' });
         const html = renderToStaticMarkup(<LanguageProvider><CustomSpellEditor /></LanguageProvider>);
         expect(html).toContain('Brace');
-        expect(html).toContain('Rango 3');
+        expect(html).toContain('Grado 3');
         expect(html).toContain('Arcana, Focalizzazione');
     });
 

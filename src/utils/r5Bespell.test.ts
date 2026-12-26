@@ -56,7 +56,7 @@ describe('Bespell Strikes: una spunta sul Colpo, mai sempre attiva', () => {
     });
     it('il registro dei tiri: etichetta «+1d6 forza Colpi Incantati» senza parentesi annidate (che il registro svuota), tipo in italiano; in inglese lo slug', () => {
         // Difetto del QA di R5: «(+1d6 Colpi Incantati (+1d6 forza))» col nome che conteneva già una parentesi → il registro mostrava «()» al posto del tipo
-        const c = build('Wizard', 10, [feat('Bespell Strikes', 4), feat('Secrets of Steel', 10)]);
+        const c = build('Wizard', 10, [feat('Bespell Strikes', 4), feat('War Mage Dedication', 2), feat('Secrets of Steel', 10)]);
         expect(bespell(c)!.name).toBe('Bespell Strikes');
         expect(bespell(c)!.nameIt).toBe('Colpi Incantati');
         const roll = (lang: 'it' | 'en', crit: boolean, cls = c) => {
@@ -71,7 +71,7 @@ describe('Bespell Strikes: una spunta sul Colpo, mai sempre attiva', () => {
             expect(roll('it', false)).toBe(' (+1d6 forza Colpi Incantati)');
             expect(roll('en', false)).toBe(' (+1d6 force Bespell Strikes)');
             expect(roll('it', true)).toBe(" (+1d6 forza Colpi Incantati) (+1d8 forza Segreti dell'Acciaio)");
-            const cold = build('Wizard', 10, [feat('Bespell Strikes', 4), feat('Secrets of Steel', 10)], { bespellStrikesType: 'cold' });
+            const cold = build('Wizard', 10, [feat('Bespell Strikes', 4), feat('War Mage Dedication', 2), feat('Secrets of Steel', 10)], { bespellStrikesType: 'cold' });
             const it = roll('it', true, cold);
             expect(it).toContain('+1d6 freddo Colpi Incantati');
             expect(it).not.toMatch(/cold|force/);
@@ -104,13 +104,13 @@ describe('Bespell Strikes: una spunta sul Colpo, mai sempre attiva', () => {
         } finally { clearArmedModifiers(); setActiveLanguage(null); }
     });
     it('il promemoria di Secrets of Steel rimanda all\'opzione «Specializzazione critica» della personalizzazione dell\'arma, da togliere a fine turno', () => {
-        const c = build('Wizard', 10, [feat('Bespell Strikes', 4), feat('Arcana of Iron', 8), feat('Secrets of Steel', 10)]);
+        const c = build('Wizard', 10, [feat('Bespell Strikes', 4), feat('War Mage Dedication', 2), feat('Arcana of Iron', 8), feat('Secrets of Steel', 10)]);
         expect(secrets(c)!.reminderTextIt).toMatch(/personalizzazione dell'arma e toglila a fine turno/);
         expect(secrets(c)!.reminderText).toMatch(/weapon's customization, and turn it off at the end of the turn/);
         expect(secrets(c)!.reminderTextIt).not.toMatch(/spunta della specializzazione/);
     });
     it('Arcana of Iron (War Mage) porta il dado a 1d8', () => {
-        const c = build('Wizard', 10, [feat('Bespell Strikes', 4), feat('Arcana of Iron', 8)]);
+        const c = build('Wizard', 10, [feat('Bespell Strikes', 4), feat('War Mage Dedication', 2), feat('Arcana of Iron', 8)]);
         expect(bespell(c)!.dice).toBe('1d8');
     });
     it('il tratto di tradizione: Mago arcano, Oracolo divino', () => {
@@ -127,7 +127,7 @@ describe('Bespell Strikes: una spunta sul Colpo, mai sempre attiva', () => {
 });
 
 describe('Secrets of Steel: +1d8 sul critico, dopo il raddoppio, dello stesso tipo', () => {
-    const wizard = (extra: Partial<Character> = {}) => build('Wizard', 10, [feat('Bespell Strikes', 4), feat('Arcana of Iron', 8), feat('Secrets of Steel', 10)], extra);
+    const wizard = (extra: Partial<Character> = {}) => build('Wizard', 10, [feat('Bespell Strikes', 4), feat('War Mage Dedication', 2), feat('Arcana of Iron', 8), feat('Secrets of Steel', 10)], extra);
     it('una seconda spunta, solo sul critico (non moltiplicata), del tipo di Colpi Incantati, che richiede Colpi Incantati attivi', () => {
         const m = secrets(wizard({ bespellStrikesType: 'cold' }))!;
         expect(m).toBeDefined();
@@ -166,7 +166,7 @@ describe('Secrets of Steel: +1d8 sul critico, dopo il raddoppio, dello stesso ti
         clearArmedModifiers();
     });
     it('senza il talento o senza Colpi Incantati nessuna spunta di Secrets of Steel', () => {
-        expect(secrets(build('Wizard', 10, [feat('Bespell Strikes', 4), feat('Arcana of Iron', 8)]))).toBeUndefined();
-        expect(getBespellStrikesModifiers(build('Wizard', 10, [feat('Secrets of Steel', 10)]))).toEqual([]);
+        expect(secrets(build('Wizard', 10, [feat('Bespell Strikes', 4), feat('War Mage Dedication', 2), feat('Arcana of Iron', 8)]))).toBeUndefined();
+        expect(getBespellStrikesModifiers(build('Wizard', 10, [feat('War Mage Dedication', 2), feat('Secrets of Steel', 10)]))).toEqual([]);
     });
 });

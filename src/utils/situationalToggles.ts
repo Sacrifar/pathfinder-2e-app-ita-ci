@@ -28,7 +28,7 @@ import { activateArcaneCascade, deactivateArcaneCascade } from './magusHybridStu
 import { HANDS_FREE_ATOM, getHandsFreeCounts } from './handsFree';
 // `hasFighterStance` = «a feat with this slug/_id is effective» (despite the name it is not limited to Fighter stances)
 import { hasFighterStance } from './fighterStanceSystem';
-import { isHeldShieldBroken } from './shieldStats';
+import { cannotRaiseHeldShield } from './shieldStats';
 
 /**
  * Class states that already have their own buttons (class modals): the matching roll option
@@ -135,8 +135,8 @@ export function getDerivedToggles(character: Character): Set<string> {
         out.add(`stance:${slug}`);
     }
 
-    // A broken shield is not raised (it gives no bonus), even if the state still says so
-    if (character.shieldState?.raised && !isHeldShieldBroken(character)) {
+    // A broken shield is not raised (it gives no bonus), even if the state still says so; the Thaumaturge's shield implement still is
+    if (character.shieldState?.raised && !cannotRaiseHeldShield(character)) {
         out.add('self:shield:raised');
         out.add('self:effect:raise-a-shield');
     }
@@ -292,6 +292,24 @@ export function registerRequiredToggleResolver(resolver: RequiredToggleResolver)
 let dependentToggleResolver: RequiredToggleResolver = () => [];
 export function registerDependentToggleResolver(resolver: RequiredToggleResolver): void {
     dependentToggleResolver = resolver;
+}
+
+function predicateAtomsBySign(predicate: unknown, negated: boolean, out: { wanted: Set<string>; denied: Set<string> }): typeof out {
+    if (typeof predicate === 'string') (negated ? out.denied : out.wanted).add(predicate);
+    else if (Array.isArray(predicate)) predicate.forEach(p => predicateAtomsBySign(p, negated, out));
+    else if (predicate && typeof predicate === 'object') {
+        for (const [op, value] of Object.entries(predicate)) predicateAtomsBySign(value, op === 'not' || op === 'nor' || op === 'nand' ? !negated : negated, out);
+    }
+    return out;
+}
+
+/**
+ * The atoms a predicate names only under a negation (`not`, `nor`, `nand`): there to be OFF for it to hold («you're not off-guard against it»: Cut From the
+ * Air, Deflect Projectile). A toggle the rule needs without naming it (Precision: its option waits for Hunt Prey through `disabledIf`) is not one of them.
+ */
+export function deniedPredicateAtoms(predicate: unknown): Set<string> {
+    const { wanted, denied } = predicateAtomsBySign(predicate, false, { wanted: new Set(), denied: new Set() });
+    return new Set([...denied].filter(atom => !wanted.has(atom)));
 }
 
 /** The atoms of a predicate that must all hold (strings, `and`, nested lists): `or`, `not`, `nor` and comparisons name no single requirement */

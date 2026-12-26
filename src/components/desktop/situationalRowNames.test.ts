@@ -1,4 +1,20 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import ts from 'typescript';
+import { ALLY_BUFF_CATALOG, allyRulesEffectId } from '../../data/allyBuffCatalog';
+import { getEffectById } from '../../data/effectLibrary';
+import { INNATE_CONDITIONS } from '../../data/innateSpellConditions';
+import { GRAVE_SPELL_TOGGLES } from '../../utils/graveSpellEffects';
+import { IMPULSE_STANCE_TOGGLE_ATOMS } from '../../utils/impulseStanceEffects';
+import { FOURBERIE_STANCE, STANCE_STRIKES } from '../../utils/grantedUnarmedStrikes';
+import { STRIKE_TRAIT_TOGGLES } from '../../utils/strikeTraitToggles';
+import { ANIMAL_FEATURE_TOGGLES } from '../../utils/rangerFeatEffects';
+import { FEATHERLIGHT_FLETCHING_ID, FEATHERLIGHT_FLETCHING_PREFIX } from '../../utils/rangeToggles';
+import { hasRangeIncrement } from '../../utils/weaponRange';
+import { MUTAGEN_TIERS, PHYSICAL_MUTAGEN_TOGGLES, setMutagenTier } from '../../utils/alchemistPhysicalMutagens';
+import { DYNAMO_CONFIGS, setDynamoConfig } from '../../utils/dinamoModular';
+import { BLOOD_MAGIC_FEAT_SLUGS, setBloodMagicChoice, setSecondBloodMagicChoice } from '../../utils/sorcererBloodMagicEffects';
 import { makeCustomId, resetCustomPackCache, upsertCustomDefinition } from '../../utils/customPack';
 import { createEmptyCharacter } from '../../types';
 import type { Character, EquippedItem } from '../../types';
@@ -10,15 +26,19 @@ import { getChoiceOptions } from '../../utils/featChoiceOptions';
 import { getEffectLibrary, type EffectDef } from '../../data/effectLibrary';
 import { CLASS_SPECIALIZATIONS_BY_NAME } from '../../data/classSpecializations';
 import { it as italian } from '../../i18n/it';
+import { getContentNameIt } from '../../data/translations';
 import { en as english } from '../../i18n/en';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { createActiveEffect } from '../../utils/effectInstances';
+import { getRequiredDedications } from '../../utils/dedicationRequirements';
 import { equipShieldFromInventory } from '../../utils/defenseEquip';
 import { itemKey } from '../../utils/equipmentInstance';
 import { foundrySlug } from '../../utils/foundrySlug';
 import { getOriginChoices } from '../../utils/originGrants';
 import { collectSituationalEffects, groupsForPanel } from '../../utils/situationalEffects';
-import { setSituationToggle } from '../../utils/situationalToggles';
+import { getDerivedToggles, positivePredicateAtoms, setSituationToggle } from '../../utils/situationalToggles';
+import { situationalDuration } from '../../utils/situationalDuration';
+import { getRollOptionPicks } from '../../utils/featDailyPicks';
 import { equipAndInvestArmor } from './InvestToggleLogic';
 import { situationalRowName, titleCase } from './situationalRowName';
 import { resolveAtomEntityName } from '../../hooks/useRollAtomFormatter';
@@ -70,14 +90,23 @@ function sheets(): Sheet[] {
     // non si provano, e nemmeno le scelte che sulla scheda di prova non offrono niente, perché chiedono armi possedute, gradi di
     // competenza, divinità o altro: Assurance, Aristocratic Arms, Bloodline Mutation, Greater e Lesser Augmentation, Mortal Herald
     // Dedication, Mortal Possibility, Psi Development, Signature Weapon, Skill Mastery, Tactical Excellence, Verdant Weapon
+    const archetypes = new Map<LoadedFeat, LoadedFeat[]>();
     const featSheets = (feat: LoadedFeat): Sheet[] => {
         const traits = (feat.traits ?? []).map(String);
         const level = Math.max(1, Math.min(20, Number(feat.level) || 1));
-        const withFeat = (picks?: string[]) => base({
+        // Un talento d'archetipo senza la Dedizione che richiede non ha effetto: la sua scheda non porterebbe nessuna riga
+        const [required] = traits.includes('archetype') && !/ dedication$/i.test(feat.name) ? getRequiredDedications(feat) : [];
+        const dedication = required && getFeats().find(f => f.name === required);
+        if (dedication) {
+            if (!archetypes.has(dedication)) archetypes.set(dedication, []);
+            archetypes.get(dedication)!.push(feat);
+        }
+        const withFeat = (picks?: string[], choiceMap?: Record<string, string>) => base({
             classId: classes.find(c => traits.includes(c.name.toLowerCase()))?.id ?? fighter,
             ancestryId: ancestries.find(a => traits.includes(a.name.toLowerCase()))?.id ?? human,
-            feats: [{
+            feats: [...(dedication ? [{ featId: dedication.rawId || dedication.id, level: dedication.level, source: 'class' as const }] : []), {
                 featId: feat.rawId || feat.id, level, source: 'class',
+                ...(choiceMap ? { choiceMap } : {}),
                 ...(picks ? { choices: picks, choiceMap: Object.fromEntries(parsed.map((c, i) => [`${feat.id}_${c.flag}_${i}`, picks[i]])) } : {}),
             }],
         });
@@ -89,10 +118,26 @@ function sheets(): Sheet[] {
         const distinct = [...new Map(picked.map(picks => [picks.join('|'), picks])).values()];
         return [
             [`talento ${feat.name}`, () => withFeat()],
+            ...getRollOptionPicks(feat.rules, level).flatMap(({ flag, options }) => options.map((value): Sheet =>
+                [`talento ${feat.name} [${flag}]`, () => withFeat(undefined, { [flag]: value })])),
             ...distinct.map((picks): Sheet => [`talento ${feat.name} [${picks.join(', ')}]`, () => withFeat(picks)]),
         ];
     };
     const feats: Sheet[] = withRules(getFeats()).flatMap(featSheets);
+    // Un talento può offrire l'opzione e un altro usarla (Glutton for Flesh e Grave Strength).
+    const combined: Sheet[] = [];
+    for (const [dedication, group] of archetypes) {
+        for (const provider of group) {
+            const options = new Set(provider.rules?.filter(r => r.key === 'RollOption' && r.toggleable).map(r => r.option));
+            if (!options.size) continue;
+            for (const reader of group) {
+                if (reader === provider || !reader.rules?.some(r => positivePredicateAtoms(r.predicate).some(a => options.has(a)))) continue;
+                combined.push([`${provider.name} + ${reader.name}`, () => base({
+                    feats: [dedication, provider, reader].map(f => ({ featId: f.rawId || f.id, level: f.level, source: 'class' })),
+                })]);
+            }
+        }
+    }
     const items: Sheet[] = withRules([...getGear(), ...getWeapons()]).map(item => [`oggetto ${item.name}`, () => base({ equipment: [used(item)] })]);
     const armors: Sheet[] = withRules(getArmor()).map(armor => [`armatura ${armor.name}`, () => {
         const character = base({ equipment: [plain(armor)] });
@@ -120,35 +165,215 @@ function sheets(): Sheet[] {
         .map((backgroundChoices): Sheet => [`background ${background.name}`, () => base({ classId: '', backgroundId: background.id, backgroundChoices })]));
     const classSheets: Sheet[] = classes.flatMap(cls => [undefined, ...(CLASS_SPECIALIZATIONS_BY_NAME[cls.name] ?? []).flatMap(t => t.options.map(o => o.id))]
         .map((specialization): Sheet => [`classe ${cls.name} ${specialization ?? ''}`, () => base({ classId: cls.id, ...(specialization ? { classSpecializationId: specialization } : {}) })]));
-    return [...feats, ...items, ...armors, ...shields, ...effects, ...heritages, ...origins, ...backgrounds, ...classSheets];
+    const allies = ALLY_BUFF_CATALOG.flatMap(entry => {
+        const def = getEffectById(entry.source.type === 'library' ? entry.source.effectId : allyRulesEffectId(entry.key))!;
+        const fromAlly = { uid: 'other', name: entry.name, key: entry.key };
+        return picksOf(def).map((choices): Sheet => [`alleato ${entry.key}`, () => base({
+            activeEffects: [{ ...createActiveEffect(def, 'e', { choices, rank: entry.maxRank }), fromAlly }],
+        })]);
+    });
+    return [...feats, ...combined, ...items, ...armors, ...shields, ...effects, ...allies, ...heritages, ...origins, ...backgrounds, ...classSheets];
+}
+
+// Follow only values that can reach a switch. A predicate, a map key or the
+// arguments of an unrelated call (including the first argument of the setter) aren't switches.
+function writtenAtoms(code: string, file = 'example.tsx'): Set<string> {
+    const atoms = new Set<string>();
+    const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
+    const bindings = new Map<ts.Node, Map<string, ts.Expression>>();
+    const writes: ts.Expression[] = [];
+    // Predicates of feats, weapons and rolls only. If used in a write, check them anyway.
+    const predicates = new Set(['KEEN_FOLLOWER_ATOM', 'DIE_FACES_ATOM', 'FIRST_INCREMENT_ATOM']);
+    const activeList = (node: ts.Node) => ts.isPropertyAccessExpression(node) && node.name.text === 'activeToggles';
+    function visit(node: ts.Node) {
+        if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer
+            && ts.isVariableDeclarationList(node.parent) && (node.parent.flags & ts.NodeFlags.Const)) {
+            const name = node.name.text;
+            const scope = node.parent.parent.parent;
+            if (!bindings.has(scope)) bindings.set(scope, new Map());
+            bindings.get(scope)!.set(name, node.initializer);
+            if ((name.endsWith('_TOGGLE') || name.endsWith('_ATOM')) && !predicates.has(name)) writes.push(node.initializer);
+            // Maps exported for use by a different file. The exemplar's reverse index
+            // contains ikon names as values, and SITUATION_ATOMS contains roll predicates.
+            if ((name.endsWith('_TOGGLES') || name.endsWith('_ATOMS'))
+                && name !== 'EXEMPLAR_IKON_ACTION_TOGGLES' && name !== 'SITUATION_ATOMS') {
+                let map = node.initializer;
+                while (ts.isAsExpression(map) || ts.isSatisfiesExpression(map)) map = map.expression;
+                if (ts.isObjectLiteralExpression(map) || ts.isNewExpression(map)) writes.push(map);
+            }
+        }
+        if (ts.isPropertyAssignment(node) && (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name))
+            && node.name.text === 'activeToggles') writes.push(node.initializer);
+        if (ts.isShorthandPropertyAssignment(node) && node.name.text === 'activeToggles') writes.push(node.name);
+        if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && activeList(node.left)) writes.push(node.right);
+        if (ts.isCallExpression(node)) {
+            const fn = node.expression;
+            const name = ts.isIdentifier(fn) ? fn.text : ts.isPropertyAccessExpression(fn) ? fn.name.text : undefined;
+            if (name === 'setSituationToggle' && node.arguments[1]) writes.push(node.arguments[1]);
+            if (ts.isPropertyAccessExpression(fn) && activeList(fn.expression) && name === 'push') writes.push(...node.arguments);
+        }
+        ts.forEachChild(node, visit);
+    }
+    const seen = new Set<ts.Expression>();
+    function collect(expr: ts.Expression): void {
+        if (seen.has(expr)) return;
+        seen.add(expr);
+        if (ts.isStringLiteralLike(expr)) {
+            if (expr.text && !expr.text.endsWith(':')) atoms.add(expr.text);
+        } else if (ts.isIdentifier(expr)) {
+            for (let scope: ts.Node | undefined = expr.parent; scope; scope = scope.parent) {
+                const value = bindings.get(scope)?.get(expr.text);
+                if (value) return collect(value);
+            }
+        } else if (ts.isConditionalExpression(expr)) {
+            collect(expr.whenTrue);
+            collect(expr.whenFalse);
+        } else if (ts.isArrayLiteralExpression(expr)) {
+            expr.elements.forEach(collect);
+        } else if (ts.isObjectLiteralExpression(expr)) {
+            for (const prop of expr.properties) {
+                if (ts.isPropertyAssignment(prop)) collect(prop.initializer);
+                if (ts.isShorthandPropertyAssignment(prop)) collect(prop.name);
+                if (ts.isSpreadAssignment(prop)) collect(prop.expression);
+            }
+        } else if (ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isSatisfiesExpression(expr)
+            || ts.isNonNullExpression(expr) || ts.isSpreadElement(expr) || ts.isElementAccessExpression(expr)
+            || ts.isTypeAssertionExpression(expr)) {
+            collect(expr.expression);
+        } else if (ts.isBinaryExpression(expr) && (expr.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
+            || expr.operatorToken.kind === ts.SyntaxKind.BarBarToken)) {
+            collect(expr.left);
+            collect(expr.right);
+        } else if (ts.isCallExpression(expr) && ts.isPropertyAccessExpression(expr.expression)) {
+            if (expr.expression.getText(source) === 'Object.values' && expr.arguments[0]) collect(expr.arguments[0]);
+            if (expr.expression.name.text === 'get') collect(expr.expression.expression);
+        } else if (ts.isNewExpression(expr) && ts.isIdentifier(expr.expression) && expr.expression.text === 'Map') {
+            const entries = expr.arguments?.[0];
+            if (entries && ts.isArrayLiteralExpression(entries)) {
+                for (const pair of entries.elements) if (ts.isArrayLiteralExpression(pair) && pair.elements[1]) collect(pair.elements[1]);
+            }
+        }
+    }
+    visit(source);
+    writes.forEach(collect);
+    return atoms;
+}
+
+it.each<[string, string[]]>([
+    ['const X_TOGGLE = "x";', ['x']],
+    ["const X_ATOM = 'x';", ['x']],
+    ["export const X_TOGGLE: string = 'x' as const;", ['x']],
+    ["setSituationToggle(c, 'x', true)", ['x']],
+    ["setSituationToggle(f(a, b), 'x', true)", ['x']],
+    ["const c = { activeToggles: ['x'] }", ['x']],
+    ["const c = { activeToggles: on ? [...rest, 'x'] : rest }", ['x']],
+    ["const c = { activeToggles:\n [\n  'x', 'y'\n ] }", ['x', 'y']],
+    ["const c = { activeToggles: [...(c.activeToggles ?? []), 'x'] }", ['x']],
+    ["setSituationToggle(c, on ? 'x' : 'y', true)", ['x', 'y']],
+    ["const values: Record<string, string> = { first: 'x', second: 'y' }; setSituationToggle(c, values[k], true)", ['x', 'y']],
+])('scritture delle spunte in %s', (code, expected) => {
+    expect([...writtenAtoms(code)]).toEqual(expected);
+});
+
+it('legge anche le mappe esportate e le Map locali, senza confondere chiavi, commenti e valori', () => {
+    const code = `
+        // const OLD_TOGGLE = 'old'
+        export const NEW_TOGGLES = { small: 'x', big: 'y' } as const;
+        const states = new Map([['first', 'a'], ['second', 'b']]);
+        setSituationToggle(f('ignored', 'too'), states.get(key)!, true);
+    `;
+    expect([...writtenAtoms(code)]).toEqual(['x', 'y', 'a', 'b']);
+});
+
+// Guardia delle durate: opzioni parametrizzate e scritture dirette delle finestre.
+// I valori composti si prendono dai cataloghi e dai setter, mai dalla tabella delle durate.
+function otherSwitches(rows: Map<string, string>) {
+    const atoms = new Map<string, string>();
+    function scan(dir: string) {
+        for (const file of readdirSync(dir, { withFileTypes: true })) {
+            const path = join(dir, file.name);
+            if (file.isDirectory()) {
+                if (!['pf2e', '__fixtures__', 'certificazione', 'audit', 'generated'].includes(file.name)) scan(path);
+            } else if (/\.tsx?$/.test(file.name) && !file.name.includes('.test.')) {
+                const code = readFileSync(path, 'utf8');
+                if (!['activeToggles', 'setSituationToggle', '_ATOM', '_TOGGLE'].some(key => code.includes(key))) continue;
+                for (const atom of writtenAtoms(code, path)) atoms.set(atom, path);
+            }
+        }
+    }
+    scan('src');
+    const c = createEmptyCharacter();
+    // The shield is derived from gear. Only two outcomes of Overdrive have
+    // panel rows, but saved sheets can also carry the failure option.
+    const shield = getShields().find(s => s.name === 'Steel Shield')!;
+    const raised = { ...c, equippedShield: shield.id, shieldState: { raised: true, currentHp: 20 } };
+    for (const atom of getDerivedToggles(raised)) if (atom.startsWith('self:effect:')) atoms.set(atom, shield.name);
+    for (const result of ['success', 'critical-success', 'failure']) {
+        const pg = setSituationToggle(c, 'self:effect:overdrive-' + result, true);
+        for (const atom of pg.activeToggles ?? []) atoms.set(atom, 'Overdrive');
+    }
+    // L'impennaggio genera una chiave diversa per ogni arma a distanza posseduta.
+    for (const w of getWeapons().filter(hasRangeIncrement)) {
+        const equipment = [
+            { id: FEATHERLIGHT_FLETCHING_ID, name: 'Featherlight Fletching', bulk: 0 },
+            { id: w.id, name: w.name, bulk: 0 },
+        ] as EquippedItem[];
+        const effects = collectSituationalEffects({ ...c, equipment });
+        for (const { toggle } of groupsForPanel(effects.groups)) rows.set(toggle, `impennaggio su ${w.name}`);
+    }
+    const picks = [
+        ...MUTAGEN_TIERS.map(t => setMutagenTier(c, t.tier)),
+        ...DYNAMO_CONFIGS.map(d => setDynamoConfig(c, d.id)),
+        ...[...BLOOD_MAGIC_FEAT_SLUGS, ...CLASS_SPECIALIZATIONS_BY_NAME.Sorcerer.flatMap(s => s.options.map(o => o.id))]
+            .flatMap(key => [setBloodMagicChoice(c, key), setSecondBloodMagicChoice(c, key)]),
+    ];
+    for (const atom of [
+        ...picks.flatMap(pg => pg.activeToggles ?? []),
+        ...Object.values(INNATE_CONDITIONS).flat().map(i => i.stateToggle),
+        ...Object.values(GRAVE_SPELL_TOGGLES), ...Object.values(IMPULSE_STANCE_TOGGLE_ATOMS),
+        ...Object.values(PHYSICAL_MUTAGEN_TOGGLES), ...Object.values(ANIMAL_FEATURE_TOGGLES),
+        FOURBERIE_STANCE, ...STANCE_STRIKES.map(s => s.toggle),
+        ...STRIKE_TRAIT_TOGGLES.flatMap(t => [t.slug, ...(t.setsOnSpend ?? [])]),
+    ]) if (atom) atoms.set(atom, 'catalogo');
+    return atoms;
 }
 
 /** Le righe di una scheda; le spunte trovate si accendono per due giri */
-function rowsOfSheet(build: () => Character): Set<string> {
+function rowsOfSheet(build: () => Character, stored = new Set<string>()): Set<string> {
     let character = recalculateCharacter(build());
     const seen = new Set<string>();
     for (let round = 0; round < 3; round++) {
-        const fresh = groupsForPanel(collectSituationalEffects(character).groups).map(g => g.toggle).filter(atom => !seen.has(atom));
+        const effects = collectSituationalEffects(character);
+        for (const e of effects.unresolved) if (e.manualKey) stored.add(e.manualKey);
+        const fresh = groupsForPanel(effects.groups).map(g => g.toggle).filter(atom => !seen.has(atom));
         if (fresh.length === 0) break;
         fresh.forEach(atom => seen.add(atom));
-        if (round < 2) character = recalculateCharacter(fresh.reduce((c, atom) => setSituationToggle(c, atom, true), character));
+        for (const atom of fresh) {
+            for (const value of setSituationToggle(character, atom, false).activeToggles ?? []) stored.add(value);
+            character = setSituationToggle(character, atom, true);
+            for (const value of character.activeToggles ?? []) stored.add(value);
+        }
+        if (round < 2) character = recalculateCharacter(character);
     }
     return seen;
 }
 
 /** Gli atomi di tutte le righe, ciascuno con una fonte che lo porta */
-function everyRow(): { rows: Map<string, string>; failures: string[]; sheetCount: number } {
+function everyRow() {
     const rows = new Map<string, string>();
+    const switches = otherSwitches(rows);
     const failures: string[] = [];
     const all = sheets();
     for (const [source, build] of all) {
         try {
-            rowsOfSheet(build).forEach(atom => { if (!rows.has(atom)) rows.set(atom, source); });
+            const stored = new Set<string>();
+            rowsOfSheet(build, stored).forEach(atom => { if (!rows.has(atom)) rows.set(atom, source); });
+            for (const atom of stored) if (!switches.has(atom)) switches.set(atom, source);
         } catch (error) {
             failures.push(`${source}: ${String(error).slice(0, 160)}`);
         }
     }
-    return { rows, failures, sheetCount: all.length };
+    return { rows, switches, failures, sheetCount: all.length };
 }
 
 // La passata su tutte le schede è lunga: le due verifiche sulle righe la fanno una volta sola
@@ -162,6 +387,33 @@ const atomContext = () => {
 };
 
 describe('nomi delle righe con interruttore del pannello situazionale', () => {
+    it('legge anche lo scudo alzato e il fallimento di Overdrive', () => {
+        const { switches } = allRows();
+        expect([...switches.keys()]).toEqual(expect.arrayContaining(['self:effect:raise-a-shield', 'self:effect:overdrive-failure']));
+    }, 600000);
+
+    it('il titolo dell’impennaggio coincide con il nome dell’arma in entrambe le lingue', () => {
+        const { rows } = allRows();
+        const wrong: string[] = [];
+        for (const weapon of getWeapons().filter(hasRangeIncrement)) {
+            const atom = FEATHERLIGHT_FLETCHING_PREFIX + foundrySlug(weapon.name);
+            const itName = getContentNameIt('equipment', weapon.name);
+            if (!rows.has(atom) || rowName(atom, 'it') !== itName || rowName(atom, 'en') !== weapon.name) wrong.push(weapon.name);
+        }
+        expect(wrong).toEqual([]);
+    }, 600000);
+
+    it('ogni spunta ha una durata dichiarata', () => {
+        const { rows, switches, failures } = allRows();
+        expect(failures).toEqual([]);
+        expect(rows.size).toBeGreaterThan(400);
+        expect([...rows.keys()]).toEqual(expect.arrayContaining(['consume-power', 'withstand-the-storm', 'dodging-roll', 'deflecting-wave']));
+        const atoms = new Map([...switches, ...rows]);
+        expect([...atoms].filter(([atom]) => !situationalDuration(atom))).toEqual([]);
+        expect(atoms.has('ghoul-fully-satiated')).toBe(true);
+        expect([...atoms.keys()].some(atom => atom.startsWith(FEATHERLIGHT_FLETCHING_PREFIX))).toBe(true);
+    }, 600000);
+
     it('ogni riga che è anche una condizione «solo se» si chiama così anche lì', () => {
         const { atoms } = collectRollConditions();
         // Un interruttore che nessuna regola di un'altra voce mostra come condizione non ha un secondo nome da allineare
@@ -184,12 +436,16 @@ describe('nomi delle righe con interruttore del pannello situazionale', () => {
         // una scheda che non si costruisce nasconderebbe le sue righe
         expect(failures).toEqual([]);
         const inEnglish = [...rows.keys()].filter(atom => isEnglish(atom));
-        const known = [...PENDING, ...SAME_BY_CHOICE];
+        // Nomi come «Bola» sono identici per scelta esplicita nel dizionario dell'equipaggiamento.
+        const sameWeapons = getWeapons().filter(hasRangeIncrement)
+            .filter(w => getContentNameIt('equipment', w.name) === w.name)
+            .map(w => FEATHERLIGHT_FLETCHING_PREFIX + foundrySlug(w.name));
+        const known = [...PENDING, ...SAME_BY_CHOICE, ...sameWeapons];
         expect(inEnglish.filter(atom => !known.includes(atom)).map(atom => `${atom} | ${rowName(atom, 'it')} | ${rows.get(atom)}`)).toEqual([]);
         expect(known.filter(atom => !inEnglish.includes(atom))).toEqual([]);
         // la guardia vede davvero le righe: se non ne trovasse più, i controlli qui sopra sarebbero vuoti
         expect(sheetCount).toBeGreaterThan(5000);
-        expect(rows.size).toBeGreaterThan(400);
+        expect(rows.size - getWeapons().filter(hasRangeIncrement).length).toBeGreaterThan(400);
         expect([...rows.keys()]).toEqual(expect.arrayContaining(['terrain:moonlight', 'terrain:dreamlands', 'make-a-wish', 'near-the-ocean']));
     }, 600000);
 

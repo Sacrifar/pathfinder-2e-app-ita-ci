@@ -391,6 +391,22 @@ describe('CharacterSheetPage, finestre di aumenti e abilità e le funzioni estra
         _resetCharacterStorageForTests();
     });
 
+    it('al salvataggio prima della notifica mostra la copia vincente, poi recepisce la cancellazione', async () => {
+        await open(rider());
+        flushCharacterStorage();
+        const altra = { ...page(), heroPoints: 3 };
+        upsertCharacter({ ...page(), heroPoints: 2 }, { silent: true });
+        localStorage.setItem(CHARACTERS_STORAGE_KEY, JSON.stringify([altra]));
+        await act(async () => { flushCharacterStorage(); await new Promise(resolve => setTimeout(resolve, 5)); });
+        expect(page().heroPoints).toBe(3);
+        localStorage.setItem(CHARACTERS_STORAGE_KEY, '[]');
+        await act(async () => {
+            window.dispatchEvent(new StorageEvent('storage', { key: CHARACTERS_STORAGE_KEY }));
+            await new Promise(resolve => setTimeout(resolve, 5));
+        });
+        expect(container.textContent).toContain('sheet.notFoundCharacter');
+    });
+
     it.each([
         ['investigatore', investigator],
         ['guerriero/mago (Doppia Classe)', dualClass],
@@ -403,6 +419,21 @@ describe('CharacterSheetPage, finestre di aumenti e abilità e le funzioni estra
         await playBoosts(w);
         const { changed } = await w.apply();
         expect(changed).toBe(true);
+    });
+
+    it.each([undefined, 'wandering-reverie'])('L2-8: aumento di classe bloccato per lo Psichico con mente %s', async mind => {
+        await open({ ...psychic(), psychicSubconsciousMind: mind });
+        await openSlot('boost');
+        const w = boostWindow();
+        expect(w.disabledOf('class')).toEqual(ABILITIES);
+        const row = container.querySelector('[data-testid="boost-class-int"]')!.closest('.boost-source')!;
+        expect(row.querySelector('.source-label')?.textContent).toContain('choice.psychicSubconscious');
+        expect(row.querySelector('.source-count')?.textContent).toBe(mind ? '1/1' : '0/1');
+        await w.pressDisabled('class', 'int');
+        await w.pressDisabled('class', 'cha');
+        expect(w.sources.find(s => s.id === 'class')!.selected).toEqual(mind ? ['cha'] : []);
+        await w.apply();
+        expect(page().abilityBoosts.class).toBe(mind ? 'cha' : '');
     });
 
     it('aumenti al 1° con le regole facoltative: aumenti di stirpe alternativi e difetto volontario', async () => {
@@ -517,10 +548,8 @@ describe('CharacterSheetPage, finestre di aumenti e abilità e le funzioni estra
         const levelUp = character.abilityBoosts.levelUp;
         const rules = getLevelUpBoostRules(character.variantRules, levelUp, 4);
         expect(rules.gradual).toBe(true);
-        // il blocco 2-5: le caratteristiche dei livelli prima del 4° (2° e 3°) sono nella regola
-        // (che le scelte dei livelli DOPO, qui il 5°, non contino è un difetto già nel codice di prima: lotto bug-banco-2;
-        // la prova non lo fissa, per questo non si esige che la regola contenga SOLO quelle)
-        expect(rules.usedInBlock).toEqual(expect.arrayContaining([...(levelUp[2] ?? []), ...(levelUp[3] ?? [])]));
+        // il blocco 2-5: le caratteristiche degli altri livelli del blocco (2°, 3° e anche il 5°, dopo: rilievo L2-9) sono nella regola
+        expect(rules.usedInBlock).toEqual(expect.arrayContaining([...(levelUp[2] ?? []), ...(levelUp[3] ?? []), ...(levelUp[5] ?? [])]));
         expect(rules.usedInBlock.length).toBeGreaterThan(0);
         // e nessuna caratteristica estranea al blocco: ogni caratteristica della regola è scelta in uno degli altri livelli del blocco (2°, 3°, 5°)
         const others = [2, 3, 5].flatMap(l => levelUp[l as 2] ?? []);
@@ -676,6 +705,42 @@ describe('CharacterChoiceModal e choiceActions: stesse offerte e stessa scheda',
         expect(abpItems(result)).toEqual(items);
     });
 
+    it('ABP: la finestra del 9° esclude la scelta scaduta e richiede una nuova selezione', async () => {
+        const sheet = { ...abpOn(dualClass()), level: 9 };
+        const results: Character[] = [];
+        root = createRoot(container);
+        const show = async (character: Character) => act(async () => {
+            root!.render(<CharacterChoiceModal kind="abpSkill" level={9} slotIndex={0} character={character}
+                onCharacterUpdate={c => results.push(c)} onClose={() => {}} />);
+        });
+        await show(sheet);
+        const select = all<HTMLSelectElement>('select.choice-select')[0];
+        const confirm = container.querySelector<HTMLButtonElement>('.modal-footer .modal-btn-primary')!;
+        expect(select.value).toBe('acrobatics');
+        expect(confirm.disabled).toBe(false);
+        // Anche un aggiornamento a finestra aperta deve invalidare la conferma.
+        await show({ ...sheet, abpSkillChoices: { ...abpPicks(), 3: ['nature'] } });
+        expect(all<HTMLOptionElement>('option', select).map(o => o.value)).toEqual(['', 'nature', 'athletics']);
+        expect(select.value).toBe('');
+        expect(confirm.disabled).toBe(true);
+        await click(confirm);
+        expect(results).toHaveLength(0);
+        await setSelect(select, 'athletics');
+        expect(confirm.disabled).toBe(false);
+        await click(confirm);
+        expect(abpItems(results[0])).toEqual({ nature: 1, athletics: 2 });
+    });
+
+    it('ABP: correggere una casella del 20° conserva la scelta inattiva in quella accanto', async () => {
+        const sheet = { ...abpOn(dualClass()), abpSkillChoices: { ...abpPicks(), 20: ['acrobatics', 'nature', 'nature'] } };
+        const { result } = await choose(sheet, 'abpSkill', 20, 1);
+        expect(result.abpSkillChoices?.[20]).toEqual(['acrobatics', 'society', 'nature']);
+        expect(getChoiceSlots(result, 'abpSkill', 20).map(s => s.value)).toEqual(['', 'society', '']);
+        const restored = applyCharacterChoice(result, 'abpSkill', 17, ['arcana', 'society']);
+        expect(getChoiceSlots(restored, 'abpSkill', 20).map(s => s.value)).toEqual(['acrobatics', 'society', '']);
+        expect(abpItems(restored)).toEqual({ acrobatics: 3, athletics: 2, arcana: 3, nature: 1, society: 2 });
+    });
+
     it('scelta di una sola casella (ABP, seconda del 20°): le altre due caselle del 20° restano', async () => {
         // le tre caselle del 20° già scelte: Arcano sale a +3, Società a +2 (da +1), una nuova abilità a +1
         const picks20 = ['arcana', 'society', 'stealth'];
@@ -813,6 +878,20 @@ describe('CharacterChoiceModal in italiano: titoli e nomi non sono chiavi né in
         await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
         const legend = await show(dualClass(), 'fighterWarriorOfLegend');
         expect([...legend.options[0]].sort()).toEqual(['none', 'bludgeoning', 'piercing', 'slashing'].map(v => itDict[`choice.fighterWarriorOfLegend.${v}`]).sort());
+    });
+
+    it('ABP: la Sapienza salvata è selezionata e confermabile con il nome italiano anche in anteprima', async () => {
+        const base = fixture('FL8-monaco-perfezione-L5');
+        const sheet = { ...base, level: 9, variantRules: { ...base.variantRules, automaticBonusProgression: true },
+            abpSkillChoices: { 3: ['Warfare Lore'], 6: ['athletics'], 9: ['Warfare Lore'] } };
+        for (const level of [3, 9]) {
+            const shown = await show(sheet, 'abpSkill', level);
+            expect(shown.options[0].filter(name => name === 'Sapienza (Guerra)')).toHaveLength(1);
+            expect(all<HTMLSelectElement>('select.choice-select')[0].value).toBe('warfare lore');
+            expect(container.querySelector('.modal-content strong')?.textContent).toContain(`Sapienza (Guerra) +${level === 3 ? 1 : 2}`);
+            expect(container.querySelector<HTMLButtonElement>('.modal-footer .modal-btn-primary')!.disabled).toBe(false);
+            await act(async () => { root!.unmount(); }); root = null;
+        }
     });
 
     it('cammino del monaco: le salvezze col nome italiano; ABP: abilità col nome italiano', async () => {

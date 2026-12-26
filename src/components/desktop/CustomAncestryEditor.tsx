@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useMemo, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { distanceNumber } from '../../utils/formatDistance';
@@ -155,7 +156,7 @@ export const CustomAncestryEditor: React.FC<{ onChanged: () => void; onEditingCh
                             }}>{t('customPackUi.copy')}</button>
                             <button type="button" onClick={() => setEditing(draftOf(a))}>{t('customPackUi.edit')}</button>
                             <button type="button" className="danger" onClick={() => {
-                                if (!window.confirm(t('customPackUi.deleteConfirm').replace('{name}', a.name))) return;
+                                if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: a.name }))) return;
                                 removeCustomAncestry(a.id);
                                 done();
                             }}>{t('customPackUi.delete')}</button>

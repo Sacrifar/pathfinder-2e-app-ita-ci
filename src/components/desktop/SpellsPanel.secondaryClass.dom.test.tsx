@@ -53,6 +53,16 @@ async function mount(character: Character, language: 'it' | 'en', onCharacterUpd
 const subtabs = () => Array.from(container.querySelectorAll<HTMLButtonElement>('.subtab-btn')).map(b => b.textContent?.trim());
 const inner = () => container.querySelector<HTMLElement>('[data-testid="secondary-class-spells"]');
 
+it('Mago leggendario al 20°: il dettaglio separa grado e livello con entrambe le varianti', async () => {
+    const c = dual('Wizard', undefined, 20);
+    for (const withoutLevel of [false, true]) {
+        await mount({ ...c, variantRules: { ...c.variantRules, proficiencyWithoutLevel: withoutLevel } }, 'it');
+        const parts = Array.from(container.querySelectorAll('.stat-breakdown span')).map(s => s.textContent);
+        expect(parts).toContain('Comp +8');
+        expect(parts).toContain(withoutLevel ? 'Liv. +0' : 'Liv. +20');
+    }
+});
+
 describe('pannello Incantesimi con due classi incantatrici', () => {
     it('IT: Mago + Chierico, due sotto-linguette con i nomi delle classi; la seconda mostra la CD del Chierico', async () => {
         const c = dual('Wizard', 'Cleric', 5);

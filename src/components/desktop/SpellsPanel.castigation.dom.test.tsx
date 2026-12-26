@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * Divine Castigation (Chierico) nel pannello incantesimi: lo stesso selettore «Normale / Modifica» del Spell Trickster, sulle righe di Harm e di Heal, solo con il
- * talento e un tratto sacro/empio. Con la scelta accesa la colonna danni mostra il ramo danno in spirito (la cura non cambia), compare il tratto aggiunto e la
+ * talento e un tratto sacro/sacrilego. Con la scelta accesa la colonna danni mostra il ramo danno in spirito (la cura non cambia), compare il tratto aggiunto e la
  * riga «danneggia anche le creature con il tratto opposto»; la scelta resta finché la si cambia. Senza tratto il selettore non c'è.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -89,7 +89,7 @@ describe('Divine Castigation nel pannello incantesimi', () => {
         expect(note.textContent).toMatch(/Added trait: unholy\./);
         expect(note.textContent).toMatch(/opposing trait/);
         const rows = damageText();
-        // le due righe di Harm: quella del rango 1 e quella della Fonte divina (Abraxas: Danno, rango 3)
+        // le due righe di Harm: quella del rango 1 e quella della Fonte divina (Abraxas: Ferire, rango 3)
         expect(rows.filter(t => /spirit/.test(t))).toHaveLength(2);
         expect(rows.some(t => /3d8 spirit/.test(t))).toBe(true);
         expect(rows.some(t => /vitality/.test(t) && !/spirit/.test(t)), 'Heal resta vitality').toBe(true);
@@ -98,13 +98,13 @@ describe('Divine Castigation nel pannello incantesimi', () => {
         expect(latest.spellModification).toBeUndefined();
         expect(damageText().join('|')).not.toMatch(/spirit/);
     });
-    it('in italiano: etichetta, nota con il tratto «empio» e «il danno diventa spirituale»; la colonna danni dice «spirituale»', async () => {
+    it('in italiano: etichetta, nota con il tratto «sacrilego» e «il danno diventa spirituale»; la colonna danni dice «spirituale»', async () => {
         localStorage.setItem('pf2e-language', 'it');
         await mount(cleric());
-        expect(selects()[0].getAttribute('aria-label')).toBe("Modifica dell'incantesimo (Castigazione Divina)");
+        expect(selects()[0].getAttribute('aria-label')).toBe("Modifica dell'incantesimo (Castigo Divino)");
         await pick(selects()[0], 'divine-castigation');
         const note = (container.querySelector('[data-testid="spell-modification-trait-note"]') as HTMLElement).textContent ?? '';
-        expect(note).toMatch(/Tratto aggiunto: empio\./);
+        expect(note).toMatch(/Tratto aggiunto: sacrilego\./);
         expect(note).toMatch(/il danno diventa spirituale/);
         // la colonna danni usa la tabella dei tipi di danno (spellText.ts): «spirituale»
         expect(Array.from(container.querySelectorAll('.spell-row-damage')).map(e => damageElementText(e)).join('|')).toMatch(/1d8 spirituale/);
@@ -139,7 +139,7 @@ describe('Divine Castigation nel pannello incantesimi', () => {
         await click(rowOf('Heal').querySelector('.spell-row-name.clickable')!);
         expect(container.querySelector('[data-testid="spell-modification-detail"]')).toBeNull();
     });
-    it('il dettaglio di Guarigione e di Danno con la Castigazione: il campo dice già «Healing» / «Damage», il valore non ripete l\'etichetta del suo ramo', async () => {
+    it('il dettaglio di Guarire e di Ferire con la Castigazione: il campo dice già «Healing» / «Damage», il valore non ripete l\'etichetta del suo ramo', async () => {
         const statBox = (label: string) => Array.from(container.querySelectorAll<HTMLElement>('.spell-detail-modal .detail-stat-box')).find(b => b.querySelector('.stat-label')?.textContent === label);
         await mount(setSpellModification(setSpellModification(cleric(), rank1('Heal'), 'divine-castigation'), rank1('Harm'), 'divine-castigation'));
         await click(rowOf('Heal').querySelector('.spell-row-name.clickable')!);
@@ -152,7 +152,7 @@ describe('Divine Castigation nel pannello incantesimi', () => {
         const harm = statBox('Damage')!.querySelector('.stat-value')!.textContent ?? '';
         expect(harm).toBe('Healing: 1d8 void · 1d8 spirit');
     });
-    it('una Guarigione preparata in uno slot di rango 3 (riga di slot): il selettore c\'è e il danno è 3d8 spirito', async () => {
+    it('un Guarire preparato in uno slot di rango 3 (riga di slot): il selettore c\'è e il danno è 3d8 spirito', async () => {
         const base = cleric();
         const slotted = { ...base, spellcasting: { ...base.spellcasting!, knownSpells: [], preparedSlots: { 3: [{ spellId: rank1('Heal').id }] } } } as Character;
         await mount(setSpellModification(slotted, rank1('Heal'), 'divine-castigation'));
@@ -160,7 +160,7 @@ describe('Divine Castigation nel pannello incantesimi', () => {
         const dmg = Array.from(container.querySelectorAll('.spell-row-damage')).map(e => damageElementText(e));
         expect(dmg.some(t => /3d8 spirit/.test(t)), dmg.join('|')).toBe(true);
     });
-    it('senza tratto sacro/empio (divinità con scelta «nessuno») niente selettore, e la scelta già salvata non cambia il danno', async () => {
+    it('senza tratto sacro/sacrilego (divinità con scelta «nessuno») niente selettore, e la scelta già salvata non cambia il danno', async () => {
         await mount(cleric({ deityId: 'deity-abadar', sanctification: 'none', spellModification: { harm: 'divine-castigation' } }));
         expect(selects()).toHaveLength(0);
         expect(Array.from(container.querySelectorAll('.spell-row-damage')).map(e => damageElementText(e)).join('|')).not.toMatch(/spirit/);

@@ -13,6 +13,11 @@ const title = (damageType: string | undefined, lang: 'en' | 'it', critical = fal
     renderRollLabel(weaponDamageLabelParts({ nameParts: [{ en: 'Chimera Flail', it: 'Flagello della Chimera' }], damageType, critical, suffix }), tr(lang), lang);
 
 describe('title of the weapon Damage roll carries the effective damage type', () => {
+    it('R16 i tipi del Colpo si leggono anche nel registro di un’altra lingua', () => {
+        const parts = weaponDamageLabelParts({ nameParts: [{ s: 'X' }], damageType: 'fire', typedNote: { en: '+1d6 cold', it: '+1d6 freddo' } });
+        expect(renderRollLabel(parts, tr('it'), 'it')).toBe('Tiro del danno: X (fuoco) (+1d6 freddo)');
+        expect(renderRollLabel(parts, tr('en'), 'en')).toBe('Damage Roll: X (fire) (+1d6 cold)');
+    });
     it('Chimera Flail: dragon head piercing, goat head bludgeoning (after the weapon own options)', () => {
         const flail = getWeapons().find(w => w.name === 'Chimera Flail')!;
         const HEAD = 'chimeraFlail:head';

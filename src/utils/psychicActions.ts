@@ -6,8 +6,10 @@
  */
 
 import type { Character, Buff } from '../types/character';
+import { addBuffToCharacter } from './customBuff';
 import { getPsychicSubconsciousMind } from './characterChoices';
-import { isPsycheUnleashed } from './psychicUnleashPsyche';
+import { classViewOf } from './classFeatureOf';
+import { isPsycheUnleashed, restUnleashPsyche } from './psychicUnleashPsyche';
 import { setSituationToggle } from './situationalToggles';
 import { getConditionSlug } from './conditionModifiers';
 
@@ -32,19 +34,19 @@ export const PSYCHE_ACTIONS: PsycheAction[] = [
         textIt: 'Bonus di circostanza +2 a CA e tiri salvezza su Riflessi fino all\'inizio del tuo prossimo turno.',
     },
     {
-        id: 'fade-into-daydreams', mindId: 'wandering-reverie', nameEn: 'Fade Into Daydreams', nameIt: 'Svanire nelle Fantasticherie', selfEffect: true,
+        id: 'fade-into-daydreams', mindId: 'wandering-reverie', nameEn: 'Fade Into Daydreams', nameIt: 'Svanire nei Sogni a Occhi Aperti', selfEffect: true,
         textEn: 'You become Concealed until the start of your next turn (it cannot be used to Hide).',
         textIt: 'Diventi Nascosto alla vista (Concealed) fino all\'inizio del tuo prossimo turno (non vale per Nascondersi).',
     },
     {
-        id: 'recall-the-teachings', mindId: 'gathered-lore', nameEn: 'Recall the Teachings', nameIt: 'Ricordare gli Insegnamenti', selfEffect: false,
+        id: 'recall-the-teachings', mindId: 'gathered-lore', nameEn: 'Recall the Teachings', nameIt: 'Richiamare gli Insegnamenti', selfEffect: false,
         textEn: 'Until the start of your next turn you count as prepared to Aid all allies within 30 feet; when you Aid one of them you roll Occultism (auditory, linguistic).',
         textIt: 'Fino all\'inizio del tuo prossimo turno conti come preparato ad Aiutare tutti gli alleati entro 9 m; quando Aiuti uno di loro tiri Occultismo (uditivo, linguistico).',
     },
     {
         id: 'restore-the-mind', mindId: 'emotional-acceptance', nameEn: 'Restore the Mind', nameIt: 'Ripristinare la Mente', selfEffect: false,
         textEn: 'One ally within 30 feet (then immune for 10 minutes) gets either +1 status bonus to saves against mental effects until your psyche ends, or regains HP equal to 2 + double your level.',
-        textIt: 'Un alleato entro 9 m (poi immune per 10 minuti) ottiene un bonus di stato +1 ai TS contro effetti mentali finché la tua psiche non termina, oppure recupera PF pari a 2 + il doppio del tuo livello.',
+        textIt: 'Un alleato entro 9 m (poi immune per 10 minuti) ottiene un bonus di status +1 ai TS contro effetti mentali finché la tua psiche non termina, oppure recupera PF pari a 2 + il doppio del tuo livello.',
     },
 ];
 
@@ -92,8 +94,7 @@ export function applyPsycheAction(character: Character, id: PsycheActionId): { c
     if (getCharacterPsycheAction(character)?.id !== id) return { character, error: 'wrong-mind' };
     if (!isPsycheUnleashed(character)) return { character, error: 'not-unleashed' };
     if (id === 'calculate-threats') {
-        const rest = (character.buffs || []).filter(b => b.source !== THREATS_BUFF_PREFIX);
-        return { character: { ...character, buffs: [...rest, ...threatsBuffs()] } };
+        return { character: threatsBuffs().reduce(addBuffToCharacter, character) };
     }
     if (id === 'fade-into-daydreams') return { character: setSituationToggle(character, CONCEALED_ATOM, true) };
     return { character };
@@ -106,4 +107,14 @@ export function endPsycheAction(character: Character, id: PsycheActionId): Chara
     }
     if (id === 'fade-into-daydreams') return setSituationToggle(character, CONCEALED_ATOM, false);
     return character;
+}
+
+/**
+ * The night: the Unleashed Psyche, its recovery and the effect of the mind's action (until the next turn at most) are over, even when the
+ * Psyche had already subsided. Same object when nothing was on. The class is asked too: a mind stays on the sheet when the class changes.
+ */
+export function endPsycheOnRest(character: Character): Character {
+    const calm = restUnleashPsyche(character);
+    const action = classViewOf(calm, 'Psychic') ? getCharacterPsycheAction(calm) : undefined;
+    return action && isPsycheActionActive(calm, action.id) ? endPsycheAction(calm, action.id) : calm;
 }

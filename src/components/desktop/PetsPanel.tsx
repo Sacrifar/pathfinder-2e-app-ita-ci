@@ -52,6 +52,7 @@ import { PetHealingRoll } from '../common/PetHealingRoll';
 import { getEidolonType } from '../../utils/summonerEidolon';
 import { getSummons, removeSummon, updateSummon } from '../../utils/summonedCreatures';
 import { removeMinionState } from '../../utils/minionStates';
+import { healedMinionConditions } from '../../utils/minionStateUpdate';
 import { getMinionNumbers, getPetNature } from '../../utils/minionModifiers';
 import { defenseText, mergeDefenses, noDefenses, parseOwnResistance, type MinionDefense, type MinionDefenses } from '../../utils/minionDefenses';
 import { companionView, familiarView } from '../../utils/minionView';
@@ -159,32 +160,24 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
             onCharacterUpdate({ ...character, ...healCompanion(character, source, change) });
             return;
         }
-        const updatedPets = pets.map(p => {
-            if (p.id !== petId) return p;
-
-            if (isFamiliarPet(p)) return changeFamiliarHp(p, character, change);
-            // The eidolon shares the summoner's HP pool
-            if (!isAnimalCompanionPet(p)) return p;
-
-            const data = p.data;
-            const hitPoints = calculateCompanionStats(p, character)?.hitPoints ?? data.hitPoints;
-            const max = hitPoints.max;
-            const current = hitPoints.current;
-            const newHP = Math.max(0, Math.min(max, current + change));
-
-            return {
-                ...p,
-                data: {
-                    ...data,
-                    hitPoints: {
-                        ...data.hitPoints,
-                        current: newHP,
-                        max, // saved with the HP: a companion at full HP follows its maximum on level changes (followCompanionMaxHp)
-                    },
-                },
-            };
+        const pet = pets.find(p => p.id === petId);
+        // The eidolon shares the summoner's HP pool.
+        if (!pet || (!isFamiliarPet(pet) && !isAnimalCompanionPet(pet))) return;
+        let updated;
+        if (isFamiliarPet(pet)) {
+            updated = changeFamiliarHp(pet, character, change);
+        } else {
+            const { current, max } = calculateCompanionStats(pet, character)?.hitPoints ?? pet.data.hitPoints;
+            const hitPoints = { ...pet.data.hitPoints, current: Math.max(0, Math.min(max, current + change)), max };
+            updated = { ...pet, data: { ...pet.data, hitPoints } };
+        }
+        const hp = updated.data.hitPoints;
+        const revived = pet.data.hitPoints?.current === 0 && hp && hp.current > 0;
+        onCharacterUpdate({
+            ...character,
+            pets: pets.map(p => p === pet ? updated : p),
+            ...(revived && healedMinionConditions(character, petId, 0, hp, false)),
         });
-        onCharacterUpdate({ ...character, pets: updatedPets });
     };
 
     // Nimble or savage (once an incredible companion feat is taken) and young size chosen by the
@@ -252,11 +245,11 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                     break;
                 case 'animal-companion':
                     if (!selectedTemplateId) return;
-                    newPet = createAnimalCompanion(newPetName.trim(), selectedTemplateId, character.level);
+                    newPet = createAnimalCompanion(newPetName.trim(), selectedTemplateId, character.level, character.variantRules?.proficiencyWithoutLevel);
                     break;
                 case 'eidolon':
                     if (!selectedTemplateId) return;
-                    newPet = createEidolon(newPetName.trim(), selectedTemplateId, character.level, newKeyAttribute);
+                    newPet = createEidolon(newPetName.trim(), selectedTemplateId, character.level, newKeyAttribute, character.variantRules?.proficiencyWithoutLevel);
                     break;
                 default:
                     return;
@@ -465,7 +458,7 @@ export const PetsPanel: React.FC<PetsPanelProps> = ({
                         <div className="pet-stat-line pet-stat-wide">
                             {t('pets.skills')}: {stats.skills.map(skill => {
                                 const definition = skillDefinitions.find(d => d.id === skill.id);
-                                // Lore skills: 'warfare-lore' -> "Warfare Lore" / "Conoscenza (Guerra)"
+                                // Lore skills: 'warfare-lore' -> "Warfare Lore" / "Sapienza (Guerra)"
                                 const loreName = skill.id.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
                                 const name = definition
                                     ? (language === 'it' ? definition.nameIt : definition.name)

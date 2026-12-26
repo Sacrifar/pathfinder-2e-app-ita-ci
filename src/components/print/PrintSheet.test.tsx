@@ -88,7 +88,7 @@ describe('rotta e componente PrintSheet (stampa, pagina 1)', () => {
         // pagina 4: voce di classe (divino, preparato), attacco e CD del blocco di stampa, rango e slot
         expect(html).toContain('Divino · Preparato');
         expect(html).toMatch(/Sag · Attacco \+\d+ · CD \d+ · Addestrato/);
-        expect(html).toContain('Rango 1');
+        expect(html).toContain('Grado 1');
     });
 
     it('la riga «Rigenerazione» della pagina 1 compare solo se il PG ha rigenerazione', () => {
@@ -116,7 +116,7 @@ describe('rotta e componente PrintSheet (stampa, pagina 1)', () => {
         for (const n of [1, 2, 3]) expect(html).toContain(`class="ps-page ps-page-${n}" data-page="${n}"`);
         // pagina 2: 20 righe di livello, etichette in italiano, slot non scelti come righe vuote, inventario e ricchezza
         expect(html.match(/class="ps-level-row"/g)).toHaveLength(20);
-        for (const label of ['Inventario', 'Ricchezza', 'Ingombro', 'Talento di stirpe', 'ps-slot-empty']) expect(html, label).toContain(label);
+        for (const label of ['Inventario', 'Ricchezza', 'Volume', 'Talento di stirpe', 'ps-slot-empty']) expect(html, label).toContain(label);
         // pagina 3: riquadri della biografia (vuoti) e azioni
         for (const label of ['Schizzo del personaggio', 'Note di campagna', 'Alleati', 'Nemici', 'Organizzazioni', 'Azioni e attività', 'Etnia']) expect(html, label).toContain(label);
     });
@@ -146,7 +146,7 @@ describe('rotta e componente PrintSheet (stampa, pagina 1)', () => {
                 ...cleric!, id: 'ferente',
                 equipment: [{ id: sword.id, instanceId: 'spada', name: 'Longsword', quantity: 1, wielded: { hands: 1 }, runes: { potencyRune: 1, propertyRunes: ['wounding'] } }],
             } as unknown as Character);
-            expect(render('ferente', 'it')).toMatch(/class="ps-strike-traits">[^<]*Danno persistente: 1d6 sanguinamento - Ferente/);
+            expect(render('ferente', 'it')).toMatch(/class="ps-strike-traits">[^<]*Danno persistente: 1d6 sanguinamento - Ferimento/);
         } finally {
             stored.character = cleric;
         }

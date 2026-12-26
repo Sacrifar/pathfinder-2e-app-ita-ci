@@ -3,6 +3,7 @@ import { CUSTOM_ITEM_ID_PREFIX } from './customItems';
 import { generateInstanceId } from './equipmentInstance';
 import { safeSetItem, setItemNoRetry } from './safeStorage';
 import { generateId } from './uuid';
+import { archiveIsCurrent, invalidateGMReceipt } from './archiveSession';
 
 export const GM_ITEM_LIBRARY_KEY = 'pf2e-gm-item-library';
 
@@ -52,10 +53,15 @@ export function sanitizeGMItemLibrary(value: unknown): GMItemLibraryEntry[] {
     });
 }
 
-export function loadGMItemLibrary(): GMItemLibraryEntry[] {
+export function readGMItemLibrary(): { entries: GMItemLibraryEntry[]; ok: boolean } {
     try {
-        return sanitizeGMItemLibrary(JSON.parse(localStorage.getItem(GM_ITEM_LIBRARY_KEY) ?? '[]'));
-    } catch { return []; }
+        const data: unknown = JSON.parse(localStorage.getItem(GM_ITEM_LIBRARY_KEY) ?? '[]');
+        return { entries: sanitizeGMItemLibrary(data), ok: Array.isArray(data) };
+    } catch { return { entries: [], ok: false }; }
+}
+
+export function loadGMItemLibrary(): GMItemLibraryEntry[] {
+    return readGMItemLibrary().entries;
 }
 
 /**
@@ -63,9 +69,13 @@ export function loadGMItemLibrary(): GMItemLibraryEntry[] {
  * (B607), so the failure also reaches the common save-error notice (with retry of the last value). Callers that keep their previous
  * state on failure (the library panel, sync merges) pass `retry: false`: a retry would write the value they rejected.
  */
+const canSave = () => archiveIsCurrent() && readGMItemLibrary().ok;
+
 export function saveGMItemLibrary(entries: readonly GMItemLibraryEntry[], retry = true): boolean {
+    if (!canSave()) return false;
+    invalidateGMReceipt(GM_ITEM_LIBRARY_KEY);
     const json = JSON.stringify(sanitizeGMItemLibrary(entries));
-    return retry ? safeSetItem(GM_ITEM_LIBRARY_KEY, json) : setItemNoRetry(GM_ITEM_LIBRARY_KEY, json);
+    return retry ? safeSetItem(GM_ITEM_LIBRARY_KEY, json, undefined, canSave) : setItemNoRetry(GM_ITEM_LIBRARY_KEY, json);
 }
 
 /** Fresh detached inventory copy for each recipient, or for duplicating a template. */

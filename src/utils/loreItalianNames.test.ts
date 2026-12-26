@@ -6,7 +6,7 @@ import { getClassIdByName } from '../data/classMetadata';
 import { englishLoreSubject } from '../data/translations';
 import { getFeats, getHeritages } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
-import { normalizeLoreName } from './ancestryBackgroundEffects';
+import { normalizeLoreName, savedSkillName } from './ancestryBackgroundEffects';
 import { loreBonusSelector } from './customItems';
 import { getKnownLoreNames, getLoreLabel } from './knownLore';
 import { applyFeatSelection } from './featSelection';
@@ -19,7 +19,7 @@ import { getFeatsByLevel } from './printLevels';
 import { buildLevelSections } from '../components/desktop/levelSections';
 
 /**
- * QA n265 KO-2: una Conoscenza scritta in italiano nella casella libera («Spionaggio») è la stessa di «Espionage Lore»: una riga
+ * QA n265 KO-2: una Sapienza scritta in italiano nella casella libera («Spionaggio») è la stessa di «Espionage Lore»: una riga
  * sola sulla scheda, e chi la concede la riconosce già addestrata.
  */
 const labels: PlanChoiceLabels = { language: 'it', t: key => key, getName: x => x.name };
@@ -28,15 +28,15 @@ const entry = (name: string, level: number, choices: string[] = [], slotType = '
     ({ featId: feat(name).rawId || feat(name).id, level, source: slotType, slotType, choices } as CharacterFeat);
 const build = (patch: Partial<Character>): Character =>
     recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 4, ...patch } as Character);
-/** Le righe che a schermo si chiamano «Conoscenza (X)» */
+/** Le righe che a schermo si chiamano «Sapienza (X)» */
 const rows = (c: Character, label: string) => c.skills.filter(s => getLoreLabel(s.name, 'it') === label).map(s => `${s.name}:${s.proficiency}`);
-const SPY = 'Conoscenza (Spionaggio)';
+const SPY = 'Sapienza (Spionaggio)';
 
 const takeLionBlade = (c: Character, level = 2) => {
     const ded = feat('Lion Blade Dedication');
     return applyFeatSelection(c, { feat: ded, source: 'class', slotType: 'class', level, grantedItems: parseGrantedItems(ded) }, 0)!;
 };
-/** La casella «Conoscenza a tua scelta» (testo libero) della Dedizione */
+/** La casella «Sapienza a tua scelta» (testo libero) della Dedizione */
 const replacement = (c: Character) => {
     const index = c.feats.findIndex(f => f.featId === feat('Lion Blade Dedication').rawId);
     return getFeatPlanChoices(c, labels, index).filter(s => s.text);
@@ -49,15 +49,27 @@ describe('normalizeLoreName: l\'italiano dà il nome inglese salvato', () => {
         ['Spionaggio', 'Espionage Lore'],
         ['  spionaggio  ', 'Espionage Lore'],
         ['Spionaggio Lore', 'Espionage Lore'],
-        ['Conoscenza (Spionaggio)', 'Espionage Lore'],
-        ['Conoscenza di Spionaggio', 'Espionage Lore'],
+        ['Sapienza (Spionaggio)', 'Espionage Lore'],
+        ['Sapienza di Spionaggio', 'Espionage Lore'],
         ['Guerra', 'Warfare Lore'],
         ['Lore della Guerra', 'Warfare Lore'],
-        ['Conoscenza della Guerra', 'Warfare Lore'],
+        ['Sapienza della Guerra', 'Warfare Lore'],
         ['Piano dell’Aria', 'Plane Of Air Lore'],
         ['Non Morti', 'Undead Lore'],
         ['Tradizione Bardica', 'Bardic Lore'],
-        ['Conoscenza Esoterica', 'Esoteric Lore'],
+        ['Sapienza Esoterica', 'Esoteric Lore'],
+        // Il solo aggettivo delle Sapienze con un nome proprio, e l'identificativo col trattino
+        ['Sapienza Bardica', 'Bardic Lore'],
+        ['Sapienza (Bardica)', 'Bardic Lore'],
+        ['Bardica Lore', 'Bardic Lore'],
+        ['Sapienza (Esoterica)', 'Esoteric Lore'],
+        ['Esoterica Lore', 'Esoteric Lore'],
+        ['bardic-lore', 'Bardic Lore'],
+        ['wild-mimic-lore', 'Wild Mimic Lore'],
+        ['leggende-popolari-lore', 'Folktales Lore'],
+        ['fortune-telling-lore', 'Fortune-Telling Lore'],
+        ['Fortune-Telling Lore', 'Fortune-Telling Lore'],
+        ['Fortune-Telling', 'Fortune-Telling Lore'],
         // Due chiavi inglesi per la stessa parola: vince quella che i dati usano di più
         ['Nani', 'Dwarf Lore'],
         ['Alchimia', 'Alchemical Lore'],
@@ -72,39 +84,51 @@ describe('normalizeLoreName: l\'italiano dà il nome inglese salvato', () => {
         ['Goblin', 'Goblin Lore'],
         ['Gelato QA', 'Gelato QA Lore'],
         ['Scuola di Prova', 'Scuola Di Prova Lore'],
-        ['Conoscenza del Gelato', 'Gelato Lore'],
+        ['Sapienza del Gelato', 'Gelato Lore'],
         // L'apostrofo di «dell'»
-        ['Conoscenza dell\'Inferno', 'Hell Lore'],
-        ['Conoscenza dell’Abisso', 'Abyssal Lore'],
+        ['Sapienza dell\'Inferno', 'Hell Lore'],
+        ['Sapienza dell’Abisso', 'Abyssal Lore'],
         ['Lore dell\'Arte', 'Art Lore'],
-        ['Conoscenza dell\'Uncinetto', 'Uncinetto Lore'],
-        // «Fate» da sola è la parola inglese; detta in italiano è la Conoscenza Fatata
+        ['Sapienza dell\'Uncinetto', 'Uncinetto Lore'],
+        ['Fatati', 'Fey Lore'],
+        ['Sapienza (Fatati)', 'Fey Lore'],
+        ['Sapienza dei Fatati', 'Fey Lore'],
+        ['Sapienza (Nefandi)', 'Fiend Lore'],
+        // Nomi di prima del lotto 3b, scritti sulle schede salvate. «Fate» da sola è la parola inglese; detta in italiano era la Sapienza sui Fatati
+        ['Sapienza (Immondi)', 'Fiend Lore'],
         ['Fate', 'Fate Lore'],
         ['Fate Lore', 'Fate Lore'],
-        ['Conoscenza (Fate)', 'Fey Lore'],
-        ['Conoscenza delle Fate', 'Fey Lore'],
+        ['Sapienza (Fate)', 'Fey Lore'],
+        ['Sapienza delle Fate', 'Fey Lore'],
         // «Caverne»: la chiave che i terreni salvano
         ['Caverne', 'Cavern Lore'],
         ['una a scelta', 'Una A Scelta Lore'],
-        ['Conoscenza (Mutageno)', 'Mutagen Lore'],
+        ['Sapienza (Mutageno)', 'Mutagen Lore'],
         ['', ''],
     ])('«%s» → «%s»', (typed, expected) => {
         expect(normalizeLoreName(typed)).toBe(expected);
     });
 
-    // Le sole Conoscenze che, riscritte in italiano, danno un altro nome salvato: la gemella con la stessa parola italiana,
-    // il segnaposto «una a scelta» e la parola «Fate» scritta da sola (è inglese)
+    it('nome salvato in un aumento: le Sapienze danno il nome inglese, il resto non cambia', () => {
+        expect(['Sapienza (Guerra)', 'Sapienza Bardica', 'Tradizione Bardica', 'warfare-lore'].map(savedSkillName))
+            .toEqual(['Warfare Lore', 'Bardic Lore', 'Bardic Lore', 'Warfare Lore']);
+        const same = ['Arcana', 'Nature', 'Sapienza', 'Lore', 'Lore: Guerra', 'Tradizione Orale', 'plane of earth Lore', 'Guerra'];
+        expect(same.map(savedSkillName)).toEqual(same);
+    });
+
+    // Le sole Sapienze che, riscritte in italiano, danno un altro nome salvato: la gemella con la stessa parola italiana,
+    // e il segnaposto «una a scelta»
     const TWINS: Record<string, string> = {
         'Alchemy Lore': 'Alchemical Lore', 'Cave Lore': 'Cavern Lore', 'Dwarven Lore': 'Dwarf Lore', 'Fortune Telling Lore': 'Fortune-Telling Lore',
         'Herbology Lore': 'Herbalism Lore', 'Meteorology Lore': 'Weather Lore', 'Mountains Lore': 'Mountain Lore', 'The Void Lore': 'Void Lore',
     };
-    const NOT_REVERSED = ['Any One Lore: Conoscenza (una a scelta)', 'Any One Lore: una a scelta', 'Fey Lore: Fate'];
+    const NOT_REVERSED = ['Any One Lore: Sapienza (una a scelta)', 'Any One Lore: una a scelta'];
 
-    it('ogni Conoscenza nota, riscritta come la mostra l\'italiano, dà lo stesso nome salvato', () => {
+    it('ogni Sapienza nota, riscritta come la mostra l\'italiano, dà lo stesso nome salvato', () => {
         const broken = getKnownLoreNames().flatMap(name => {
             const saved = normalizeLoreName(name);
             const shown = getLoreLabel(saved, 'it');
-            const inner = /^Conoscenza \((.*)\)$/.exec(shown)?.[1] ?? shown;
+            const inner = /^Sapienza \((.*)\)$/.exec(shown)?.[1] ?? shown;
             return [shown, inner].filter(typed => normalizeLoreName(typed) !== (TWINS[saved] ?? saved)).map(typed => `${saved}: ${typed}`);
         });
         expect([...new Set(broken)].sort()).toEqual(NOT_REVERSED);
@@ -116,24 +140,24 @@ describe('normalizeLoreName: l\'italiano dà il nome inglese salvato', () => {
         expect([...getKnownLoreNames(), ...granted].filter(name => englishLoreSubject(name) !== undefined)).toEqual([]);
     });
 
-    it('il bonus di un oggetto sulla Conoscenza scritta in italiano mira la stessa abilità', () => {
-        expect(['Spionaggio', 'Spionaggio Lore', 'Conoscenza (Spionaggio)', 'Meteorologia'].map(loreBonusSelector))
+    it('il bonus di un oggetto sulla Sapienza scritta in italiano mira la stessa abilità', () => {
+        expect(['Spionaggio', 'Spionaggio Lore', 'Sapienza (Spionaggio)', 'Meteorologia'].map(loreBonusSelector))
             .toEqual(['skill-espionage-lore', 'skill-espionage-lore', 'skill-espionage-lore', 'skill-weather-lore']);
     });
 });
 
 describe('sulla scheda: una riga sola', () => {
-    it.each(['Spionaggio', 'Spionaggio Lore', 'Conoscenza (Spionaggio)', 'Espionage Lore'])(
-        'riga 12: Conoscenza Aggiuntiva «%s» al 1°, poi Lama del Leone: già addestrata, casella a scelta', typed => {
+    it.each(['Spionaggio', 'Spionaggio Lore', 'Sapienza (Spionaggio)', 'Espionage Lore'])(
+        'riga 12: Sapienza Aggiuntiva «%s» al 1°, poi Lama del Leone: già addestrata, casella a scelta', typed => {
             const c = takeLionBlade(build({ feats: [entry('Additional Lore', 1, [typed])] }));
             expect(rows(c, SPY)).toEqual(['Espionage Lore:expert']);
             const boxes = replacement(c);
             expect(boxes).toHaveLength(1);
             const picked = recalculateCharacter(boxes[0].select(c, 'Guerra'));
-            expect(rows(picked, 'Conoscenza (Guerra)')).toEqual(['Warfare Lore:trained']);
+            expect(rows(picked, 'Sapienza (Guerra)')).toEqual(['Warfare Lore:trained']);
         });
 
-    it('riga 15: la Conoscenza scelta nel retaggio, come quella scritta in inglese', () => {
+    it('riga 15: la Sapienza scelta nel retaggio, come quella scritta in inglese', () => {
         const heritageId = getHeritages().find(h => h.name === 'Lorekeeper Shisk')!.id;
         const taken = (lore: string) => takeLionBlade(build({ heritageId, heritageGrantPicks: [lore] }));
         const c = taken('Spionaggio');
@@ -142,16 +166,16 @@ describe('sulla scheda: una riga sola', () => {
         expect(replacement(c)).toHaveLength(1);
     });
 
-    it('riga 17: la sostitutiva resta attiva con la Conoscenza Aggiuntiva in italiano, spenta senza', () => {
+    it('riga 17: la sostitutiva resta attiva con la Sapienza Aggiuntiva in italiano, spenta senza', () => {
         const taken = takeLionBlade(build({}));
         const index = taken.feats.findIndex(f => f.featId === feat('Lion Blade Dedication').rawId);
         const withPick = { ...taken, feats: taken.feats.map((f, i) => (i === index ? { ...f, choices: ['deception', 'Pesca'] } : f)) };
         const on = recalculateCharacter({ ...withPick, feats: [...withPick.feats, entry('Additional Lore', 2, ['Spionaggio'])] });
-        expect(rows(on, 'Conoscenza (Pesca)')).toEqual(['Fishing Lore:trained']);
-        expect(rows(recalculateCharacter(withPick), 'Conoscenza (Pesca)')).toEqual([]);
+        expect(rows(on, 'Sapienza (Pesca)')).toEqual(['Fishing Lore:trained']);
+        expect(rows(recalculateCharacter(withPick), 'Sapienza (Pesca)')).toEqual([]);
     });
 
-    it('scheda vecchia: aumento salvato con il nome italiano sulla Conoscenza scritta in inglese', () => {
+    it('scheda vecchia: aumento salvato con il nome italiano sulla Sapienza scritta in inglese', () => {
         const c = build({ level: 7, feats: [entry('Additional Lore', 1, ['Espionage Lore'])], skillIncreases: { 7: 'Spionaggio Lore' } });
         expect(rows(c, SPY)).toHaveLength(1);
     });
@@ -202,8 +226,10 @@ describe('sulla scheda: una riga sola', () => {
         }
     });
 
-    it('la Conoscenza scelta a un livello più alto col nome italiano non si può riprendere più in basso', () => {
-        const c = build({ level: 5, intBonusSkills: { 10: ['Spionaggio Lore'] } });
+    it('la Sapienza scelta a un livello più alto col nome italiano non si può riprendere più in basso', () => {
+        // (il 10° con un aumento di Intelligenza: una scelta che nessun aumento paga è dormiente e non occupa l'abilità, R3 della #824)
+        const abilityBoosts = { ...createEmptyCharacter().abilityBoosts, levelUp: { 10: ['int', 'str', 'dex', 'con'] } } as Character['abilityBoosts'];
+        const c = build({ level: 5, abilityBoosts, intBonusSkills: { 10: ['Spionaggio Lore'] } });
         expect(getIntBonusUnavailableSkills(c, 5).has('espionage lore')).toBe(true);
     });
 

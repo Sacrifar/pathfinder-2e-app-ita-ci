@@ -145,7 +145,7 @@ describe('cuori magici: il danno persistente è un pulsante sull\'arma scelta', 
         ['Beastmaster\'s Sigil', '1d6'],
         ['Beastmaster\'s Sigil (Greater)', '2d6'],
         ['Beastmaster\'s Sigil (Major)', '3d6'],
-    ])('Sigillo del Domatore (%s): %s di sanguinamento solo con un critico, da confermare (bersaglio adiacente all\'evocato)', (grade, dice) => {
+    ])('Sigillo del Signore delle Bestie (%s): %s di sanguinamento solo con un critico, da confermare (bersaglio adiacente all\'evocato)', (grade, dice) => {
         const on = switchOn(base(), 'Beastmaster\'s Sigil - Ranged Weapon', 'bow', { 'beastmasters-sigil': item(grade) });
         expect(buttons(on, 'bow')).toEqual([`criticalOnly ${dice} bleed`]);
         expect(ticks(on, 'bow', 'Beastmaster\'s Sigil - Ranged Weapon').map(m => m.conditions)).toEqual([['adjacent-sigil-summon']]);
@@ -308,7 +308,7 @@ describe('bonus, rune e tipo di danno dell\'arma scelta', () => {
         expect(strike(on, 'knife').item.weaponData.materials ?? []).not.toContain(value);
     });
 
-    it('Sangue e Spirito: sacro o empio come scelto col talento', () => {
+    it('Sangue e Spirito: sacro o sacrilego come scelto col talento', () => {
         const feat = getFeats().find(f => f.name === 'Blood and Spirit')!;
         for (const pick of ['holy', 'unholy']) {
             const c = recalculateCharacter({ ...base(), feats: [{ featId: feat.rawId || feat.id, level: 5, source: 'ancestry', choices: [pick] }] } as Character);

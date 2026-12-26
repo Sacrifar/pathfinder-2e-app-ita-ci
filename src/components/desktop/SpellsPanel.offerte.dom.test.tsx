@@ -314,7 +314,7 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
                 if (!container.querySelector(id)) await clicca(bottone('.spell-rank-toggle', translate('stats.spellRank') + ' ' + rank));
                 const row = [...container.querySelectorAll(id + ' .spell-row')].find(r => r.textContent?.includes(soothe.name))!;
                 const name = row.querySelector('.spell-row-name')!;
-                const label = language === 'it' ? 'Concesso da Tradizione profonda' : 'Granted by Deep Lore';
+                const label = language === 'it' ? 'Concesso da Profonda Sapienza' : 'Granted by Deep Lore';
                 if (rank === 1) {
                     expect(name.getAttribute('title')).toContain(label);
                     expect(name.getAttribute('aria-label')).toContain(label);

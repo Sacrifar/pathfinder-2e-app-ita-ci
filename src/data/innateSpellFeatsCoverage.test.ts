@@ -115,7 +115,7 @@ describe('Merge with the Source: le forme del proprio Speaker', () => {
 });
 
 // «half your level» senza altro: si arrotonda per difetto (Player Core, «Rounding»), e il minimo è il 6°
-describe('Mortal Herald Dedication: Guarigione a metà livello per difetto', () => {
+describe('Mortal Herald Dedication: Guarire a metà livello per difetto', () => {
     it.each([[12, 6], [13, 6], [14, 7], [15, 7], [19, 9], [20, 10]])('al %i° è di rango %i', (level, rank) => {
         expect(rows(withFeats(level, { featId: 'mortal-herald-dedication', level: 12 }))).toEqual([['Heal', rank, 1, 'divine']]);
     });

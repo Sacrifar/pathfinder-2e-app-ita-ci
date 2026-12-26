@@ -198,7 +198,8 @@
       "featId": "shape-of-the-cloud-dragon",
       "level": 14,
       "source": "class",
-      "slotType": "class"
+      "slotType": "class",
+      "customSlot": true
     },
     {
       "featId": "student-of-the-canon",

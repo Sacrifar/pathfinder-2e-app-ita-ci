@@ -5,6 +5,8 @@ export async function start(opts={}){
   const o = await open(opts.profile||'q870');
   const {page}=o; page.setDefaultTimeout(30000);
   await page.addInitScript(()=>{ try{ if(!localStorage.getItem('pf2e-language')) localStorage.setItem('pf2e-language','it'); }catch{} });
+  // Le ricette mtab della versione 8.7.0 usano le linguette classiche.
+  if(opts.mobile) await page.addInitScript(()=>localStorage.setItem('pf2e-mobile-ui','attuale'));
   if(opts.mobile) await page.setViewportSize({width:375,height:812}); else await page.setViewportSize({width:1280,height:800});
   return o;
 }

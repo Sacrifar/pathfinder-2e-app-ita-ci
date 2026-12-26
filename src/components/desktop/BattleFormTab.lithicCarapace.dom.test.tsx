@@ -12,7 +12,7 @@ import { DiceRollerProvider } from '../../hooks/useDiceRoller';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { loadContentTranslations } from '../../data/i18n';
 import { createEmptyCharacter, type Character, type EquippedItem } from '../../types/character';
-import { getGear } from '../../data/pf2e-loader';
+import { getArmor, getGear } from '../../data/pf2e-loader';
 import { getClassIdByName } from '../../data/classMetadata';
 import { getBattleForms, getItemBattleForms, getBattleFormNameIt } from '../../data/battleForms';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
@@ -102,6 +102,19 @@ const Harness: React.FC<{ initial: Character }> = ({ initial }) => {
 };
 
 describe('linguetta Forma col Mantello Monolito', () => {
+    it('mostra Ingombrante una volta e riduce anche il volo del rotore', async () => {
+        localStorage.setItem('pf2e-language', 'it');
+        const initial = { ...fighter(17, mantle('Monolith Mantle')), equippedArmor: getArmor().find(a => a.name === 'Lamellar Breastplate')!.id };
+        await act(async () => { root.render(<LanguageProvider><Harness initial={initial} /></LanguageProvider>); });
+        await act(async () => { (container.querySelector('.battle-form-picker .btn-primary') as HTMLElement).click(); });
+        const details = () => container.querySelector('[data-stat="speeds"]')!.textContent!;
+        expect(details()).toContain('7,5 m');
+        expect(details()).toContain('volo 10,5 m');
+        await act(async () => { (container.querySelector('[data-form-toggle="rotor"] input') as HTMLInputElement).click(); });
+        expect(details()).toContain('Volo 10,5 m');
+        expect(details().match(/Ingombrante -1,5 m/g)).toHaveLength(1);
+    });
+
     it('attivando: forma dall\'oggetto, niente volo; acceso il rotore, volo 12 m; avviso sul lancio con la prova semplice', async () => {
         localStorage.setItem('pf2e-language', 'it');
         await act(async () => { root.render(<LanguageProvider><Harness initial={fighter(17, mantle('Monolith Mantle'))} /></LanguageProvider>); });

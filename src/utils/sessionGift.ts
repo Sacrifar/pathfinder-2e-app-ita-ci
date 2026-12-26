@@ -4,6 +4,12 @@ import { addCoins, cpToCoins } from './coinPurse';
 import { activateEffect } from './effectActivation';
 import { timedLibraryEffect } from './compositionDuration';
 import { createActiveEffect, defaultEffectRank, effectMaxRank, normalizeEffectChoices } from './effectInstances';
+import { keepEquippedDefenseItem } from './defenseEquip';
+import { getEquippedShieldEntry } from './equippedDefense';
+import { syncBlessedShieldHp } from './blessedShieldHp';
+import { containerCopies } from './containerCopies';
+import { withCatalogStorage } from '../data/pf2e-loader';
+import { itemKey } from './equipmentInstance';
 
 /** Largest coin gift a member may send in one go, in copper (1,000,000 gp). Mirrored by firestore.rules. */
 export const COIN_GIFT_MAX_CP = 100_000_000;
@@ -153,10 +159,16 @@ export function applyGiftToCharacter(character: Character, gift: SessionGift, in
     }
     // A GM's inventory location and equipped state do not belong to the recipient.
     const { containerId: _container, wielded: _wielded, ...item } = (gift as SessionItemGift).item;
-    return {
-        ...character,
-        equipment: [...(character.equipment || []), { ...item, instanceId, worn: false, invested: false }],
+    // The shield in hand without an inventory entry gets its own first, as for «Buy»: an equal one received would resolve as the one in hand
+    const owner = item.id === character.equippedShield && !getEquippedShieldEntry(character) ? keepEquippedDefenseItem(character, 'shield') : character;
+    const received = withCatalogStorage({ ...item, instanceId, worn: false, invested: false });
+    const copies = containerCopies(received, new Set((owner.equipment ?? []).map(itemKey)));
+    const result = {
+        ...owner,
+        equipment: [...(owner.equipment || []), ...copies],
         receivedSessionGiftIds: receipts,
         updatedAt: receivedAt,
     };
+    return received.customization && 'currentHP' in received.customization
+        ? syncBlessedShieldHp(result, true, received) : result;
 }

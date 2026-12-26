@@ -181,7 +181,8 @@ export function alterStrike(strike: LoadedWeapon, slug: string, tags: ReadonlySe
 
     let damage = strike.damage;
     // 1. the ItemAlteration `damage-dice-faces` (item preparation: first). An increase applies ONCE (Foundry `damageFacesUpgraded`)
-    let facesUpgraded = false;
+    // (the Strike may come with its increase already: Animal Instinct from 7th level). The result carries the mark for the later steps (weaponDie.ts)
+    let facesUpgraded = strike.dieIncreased === true;
     for (const ar of rules) {
         if (!isWeaponAlteration(ar, 'damage-dice-faces')) continue;
         if (ar.rule.mode === 'upgrade' && !facesUpgraded) { damage = stepDie(damage, 1); facesUpgraded = true; }
@@ -190,11 +191,12 @@ export function alterStrike(strike: LoadedWeapon, slug: string, tags: ReadonlySe
     // 2. the DamageDice die steps: one increase and one decrease at most for a weapon, and none after the item's own increase (Foundry: maxIncreases 0)
     const overrides = rules.map(overrideOf).filter((o): o is NonNullable<ReturnType<typeof overrideOf>> => !!o);
     if (!facesUpgraded) {
-        const delta = Math.min(1, overrides.filter(o => o.upgrade === true).length) - Math.min(1, overrides.filter(o => o.downgrade === true).length);
+        facesUpgraded = overrides.some(o => o.upgrade === true);
+        const delta = (facesUpgraded ? 1 : 0) - Math.min(1, overrides.filter(o => o.downgrade === true).length);
         if (delta !== 0) damage = stepDie(damage, delta > 0 ? 1 : -1);
     }
-    // 3. the die size overrides (they set the die outright: the last one wins)
-    for (const o of overrides) if (typeof o.dieSize === 'string' && /^d\d+$/.test(o.dieSize)) damage = withDie(damage, o.dieSize);
+    // 3. the die size overrides (they set the die outright: the last one wins, and no increase is in it)
+    for (const o of overrides) if (typeof o.dieSize === 'string' && /^d\d+$/.test(o.dieSize)) { damage = withDie(damage, o.dieSize); facesUpgraded = false; }
     // 4. traits: `add` and `remove` (Fang Sharpener takes finesse off the razortooth jaws)
     let traits = [...strike.traits];
     for (const ar of rules) {
@@ -222,9 +224,10 @@ export function alterStrike(strike: LoadedWeapon, slug: string, tags: ReadonlySe
     }
     const sameMaterials = materials.length === (strike.materials ?? []).length;
     const sameRunes = ruleRunes.length === (strike.ruleRunes ?? []).length;
-    return damage === strike.damage && sameTraits && sameMaterials && sameRunes && damageType === strike.damageType
+    const sameMark = facesUpgraded === (strike.dieIncreased === true);
+    return damage === strike.damage && sameMark && sameTraits && sameMaterials && sameRunes && damageType === strike.damageType
         ? strike
-        : { ...strike, damage, traits, damageType, ...(materials.length > 0 ? { materials } : {}), ...(ruleRunes.length > 0 ? { ruleRunes } : {}) };
+        : { ...strike, damage, traits, damageType, ...(sameMark ? {} : { dieIncreased: facesUpgraded }), ...(materials.length > 0 ? { materials } : {}), ...(ruleRunes.length > 0 ? { ruleRunes } : {}) };
 }
 
 /** A DamageDice override of the die (`upgrade`, `dieSize`) on the generic `strike-damage` selector: what the Strike's own tick reads (Dual-Handed Assault: `getFighterStrikeModifiers`, a `dieChange` of the damage roll) */
@@ -258,15 +261,14 @@ export interface StrikeRuleContext {
  */
 export function strikeAlterationTraits(
     strike: LoadedWeapon, slug: string, tags: ReadonlySet<string>, rules: ActiveRule[], facts: SheetFacts, ctx: StrikeRuleContext = {},
-): { add: string[]; remove: string[]; faces: number; setFaces?: number; damageType?: string; damageTypeFromEffect?: boolean } {
-    const out: { add: string[]; remove: string[]; faces: number; setFaces?: number; damageType?: string; damageTypeFromEffect?: boolean } = { add: [], remove: [], faces: 0 };
+): { add: string[]; remove: string[]; faces: number; upgraded?: boolean; setFaces?: number; damageType?: string; damageTypeFromEffect?: boolean } {
+    const out: { add: string[]; remove: string[]; faces: number; upgraded?: boolean; setFaces?: number; damageType?: string; damageTypeFromEffect?: boolean } = { add: [], remove: [], faces: 0 };
     // `baseItem`: a magic staff (Wanderer's Staff) is still a `staff`, an Aldori sword with a name of its own still an `aldori-dueling-sword`
     const weapon: PredicateWeapon = {
         name: slug, group: strike.group, category: strike.category, traits: strike.traits, range: strike.range ?? null, damageType: strike.damageType,
         hands: strike.hands, equipped: true, ...(strike.baseItem ? { baseItem: strike.baseItem } : {}),
         ...(ctx.handsHeld !== undefined ? { handsHeld: ctx.handsHeld } : {}), ...(ctx.magical !== undefined ? { magical: ctx.magical } : {}),
     };
-    let upgraded = false;
     for (const ar of rules) {
         const { rule } = ar;
         // The die of a held weapon, one step (Grasping Reach: one step down; Shield Warfare: one step up, once only like Foundry's `damageFacesUpgraded`)
@@ -274,7 +276,7 @@ export function strikeAlterationTraits(
             const predicate = itemAlterationPredicate(rule);
             if (predicate !== undefined && evaluate(predicate, weapon, tags, factsForRule(facts, ar)) !== 'pass') continue;
             if (rule.mode === 'downgrade') out.faces -= 1;
-            else if (!upgraded) { out.faces += 1; upgraded = true; }
+            else if (!out.upgraded && !strike.dieIncreased) { out.faces += 1; out.upgraded = true; }
             continue;
         }
         // The die a weapon takes outright (Guerrilla Weaponry: the blowgun's 1 becomes 1d4): set last, over the steps (Foundry runs the override of the faces first)
@@ -362,7 +364,7 @@ export function withVirtualRunes<T extends { potencyRune?: number; strikingRune?
  */
 export function applyStrikeAlterationTraits(strike: LoadedWeapon, rules: ActiveRule[], facts: SheetFacts, ctx: StrikeRuleContext = {}): LoadedWeapon {
     if (rules.length === 0) return strike;
-    const { add, remove, faces, setFaces, damageType, damageTypeFromEffect } = strikeAlterationTraits(strike, strike.ruleSlug ?? foundrySlug(strike.name), ctx.tags ?? new Set<string>(), rules, facts, ctx);
+    const { add, remove, faces, upgraded, setFaces, damageType, damageTypeFromEffect } = strikeAlterationTraits(strike, strike.ruleSlug ?? foundrySlug(strike.name), ctx.tags ?? new Set<string>(), rules, facts, ctx);
     let traits = [...strike.traits];
     // Foundry `addOrUpgradeTrait`: a trait with a die (deadly-d10, fatal-d12...) the Strike already has in another size keeps the LARGER die, never both
     for (const t of add) {
@@ -378,8 +380,9 @@ export function applyStrikeAlterationTraits(strike: LoadedWeapon, rules: ActiveR
     const damage = setFaces === undefined ? stepped : stepped.replace(/^(\d+)(?:d\d+)?/, `$1d${setFaces}`);
     const typeChanged = damageType !== undefined && damageType !== strike.damageType;
     // An effect's type is marked even when the weapon already deals it: the player's custom type must not hide it
-    if (damage === strike.damage && !typeChanged && !damageTypeFromEffect && traits.length === strike.traits.length && traits.every((t, i) => t === strike.traits[i])) return strike;
-    return { ...strike, traits, damage, ...(typeChanged ? { damageType } : {}), ...(damageTypeFromEffect ? { damageTypeFromEffect } : {}) };
+    const marked = upgraded && setFaces === undefined; // the one increase of the die is in it (weaponDie.ts)
+    if (damage === strike.damage && !marked && !typeChanged && !damageTypeFromEffect && traits.length === strike.traits.length && traits.every((t, i) => t === strike.traits[i])) return strike;
+    return { ...strike, traits, damage, ...(marked ? { dieIncreased: true } : {}), ...(typeChanged ? { damageType } : {}), ...(damageTypeFromEffect ? { damageTypeFromEffect } : {}) };
 }
 
 /** The ids of the favored weapons of the character's deity (`fist` = unarmed); empty without a deity */

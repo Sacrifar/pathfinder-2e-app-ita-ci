@@ -239,6 +239,8 @@ function verificaSceltaOfferta(fonte: string, flag: string, frase: string, perso
     }
 }
 
+// I legami fra i talenti (planChoiceId, catena delle concessioni) si provano in strati/legami.cert.test.ts, che gira nel giro.
+
 it('Secret Speech conserva la società scelta alla riapertura', () => {
     verificaSceltaOfferta('Secret Speech', 'testo:altro', 'Choose a secret society',
         ['rogue-09', 'rogue-10', 'rogue-26', 'rogue-34', 'bard-13', 'bard-14']);
@@ -263,7 +265,7 @@ it('sceglie due abilità distinte di Kreighton e le ritrova alla riapertura', ()
     expect(picks.map(p => p.value)).toEqual(['arcana', 'crafting']);
 });
 
-it('completa anche la specialità quando Kreighton offre Conoscenza come seconda abilità', () => {
+it('completa anche la specialità quando Kreighton offre Sapienza come seconda abilità', () => {
     const { s, indice, azione } = primaDellaScelta("Kreighton's Cognitive Crossover", 'rogue-04');
     const c = verificaRiapertura(s.esegui(azione));
     const { picks, lore } = crossoverPicks(c.feats[indice], 'en');
@@ -272,7 +274,7 @@ it('completa anche la specialità quando Kreighton offre Conoscenza come seconda
     expect(picks[1].label).toBe(lore);
 });
 
-it('A2 accetta la variante 0 di Kreighton dopo Conoscenza con specialità', () => {
+it('A2 accetta la variante 0 di Kreighton dopo Sapienza con specialità', () => {
     const fonte = "Kreighton's Cognitive Crossover";
     const { s, indice, azione } = primaDellaScelta(fonte, 'rogue-04');
     const prima = s.esegui(azione);
@@ -356,6 +358,14 @@ function umano() {
     return s;
 }
 
+it('R6 legge le caselle dei segni e dei semi e conta la scelta singola fra i campi salvati', () => {
+    const s = umano();
+    for (const nome of ['Sign Bound', 'Harrow-Chosen', 'Harrow-Led', 'Zodiac Bound']) {
+        const c = s.esegui({ a: 'background', livello: 1, nome });
+        expect(campiSalvati({ ...c, backgroundChoice: 'ox' })).not.toEqual(campiSalvati(c));
+    }
+});
+
 function maestro() {
     const s = new Sessione();
     s.esegui({ a: 'nuovo', livello: 1, nome: 'Prova' });
@@ -391,7 +401,7 @@ it('Secret Speech rifiuta come non offerta la società della seconda copia già 
     verificaRiapertura(prima);
 });
 
-it.each([false, true])('Quah esplicito ripetuto in Religione conserva la sostitutiva, Conoscenza %s', conoscenza => {
+it.each([false, true])('Quah esplicito ripetuto in Religione conserva la sostitutiva, Sapienza %s', conoscenza => {
     const s = legameQuah(true);
     const variante = conoscenza ? s.personaggio.skills.filter(x => x.proficiency === 'untrained' && !x.name.endsWith(' Lore')).length : 0;
     const comando: Azione = { a: 'scelta', livello: 1, copia: 0, riservati: [],
@@ -420,7 +430,7 @@ it('Quah esplicito in Religione già addestrata lascia libera la sostitutiva', (
     expect(c.skills.find(x => x.name === sostitutiva)?.assuranceRanks).toBe(1);
 });
 
-it('Quah esplicito con variante Conoscenza completa la specialità prima di verificare Assurance', () => {
+it('Quah esplicito con variante Sapienza completa la specialità prima di verificare Assurance', () => {
     const s = legameQuah(true);
     const variante = s.personaggio.skills.filter(x => x.proficiency === 'untrained' && !x.name.endsWith(' Lore')).length;
     const c = verificaRiapertura(s.esegui({ a: 'scelta', livello: 1, copia: 0, riservati: [],
@@ -480,6 +490,26 @@ it('conserva lingua, talento e scelta del 5° livello scendendo al 4° e risalen
     expect(campiSalvati(ritorno)).toEqual(campiSalvati(quinto));
 });
 
+it('correttivo 2 della #824, B3: riconfermare gli aumenti del 10° dopo aver cambiato il 5° conserva la scelta di Intelligenza', () => {
+    const s = umano();
+    // Intelligenza 16 al 1°: stirpe, background e un aumento libero
+    s.esegui({ ...iniziali, stirpe: ['int', 'con'], background: ['dex', 'int'], liberi: ['int', 'dex', 'con', 'wis'] });
+    s.esegui({ a: 'livello', livello: 5 });
+    s.esegui({ a: 'aumenti', livello: 5, nomi: ['str', 'dex', 'con', 'wis'] });
+    s.esegui({ a: 'livello', livello: 10 });
+    // 16 → 18 al 10°: un'abilità di Intelligenza
+    s.esegui({ a: 'aumenti', livello: 10, nomi: ['int', 'dex', 'con', 'wis'] });
+    const scelta = s.esegui({ a: 'intelligenza', livello: 10 }).intBonusSkills?.[10];
+    expect(scelta).toHaveLength(1);
+    // il 5° prende Intelligenza: al 10° 18 → 19 non paga più, ma la scelta resta salvata
+    s.esegui({ a: 'livello', livello: 5 });
+    s.esegui({ a: 'aumenti', livello: 5, nomi: ['int', 'dex', 'con', 'wis'] });
+    s.esegui({ a: 'livello', livello: 10 });
+    const dopo = s.esegui({ a: 'aumenti', livello: 10, nomi: ['int', 'dex', 'con', 'wis'] });
+    expect(dopo.intBonusSkills?.[10]).toEqual(scelta);
+    verificaRiapertura(dopo);
+});
+
 it('A3 conserva repertorio e firme del Bardo dal 5° al 4° e di nuovo al 5°', () => {
     const s = maestro();
     s.esegui({ a: 'livello', livello: 5 });
@@ -526,6 +556,40 @@ it('R3 rifiuta una prima lingua diversa da quella dichiarata anche se attiva', (
     guasto(c => c.chosenLanguages?.length ? { ...c, chosenLanguages: ['Elven'], languages: ['Common', 'Elven'] } : c);
     expect(() => s.esegui({ a: 'lingue', livello: 1 })).toThrow(/chosenLanguages/);
 });
+
+it('completa anche il posto lasciato vuoto da una scelta diventata gratuita, in qualunque casella', () => {
+    for (const altre of [[], ['arcana'], ['arcana', 'nature', 'medicine', 'occultism', 'survival', 'crafting']]) {
+        pulisci();
+        const s = ladro();
+        s.esegui({ a: 'addestramento', livello: 1, nomi: [...altre, 'religion'], completa: true, riservate: [] });
+        const conAccolito = s.esegui({ a: 'background', livello: 1, nome: 'Acolyte' });
+        const visibili = getSkillTrainingOffer(conAccolito).initialPicks.filter(Boolean);
+        expect([altre, visibili.length, getSkillTrainingOffer(conAccolito).totalSlots]).toEqual([altre, 6, 7]);
+        const c = s.esegui({ a: 'addestramento', livello: 1, nomi: [], completa: true, riservate: [] });
+        const dopo = getSkillTrainingOffer(c).initialPicks.filter(Boolean);
+        expect([altre, dopo.length]).toEqual([altre, 7]);
+        expect(dopo).toEqual(expect.arrayContaining(visibili));
+        expect(c.manualSkillTraining).toContain('Religion');
+        verificaRiapertura(c);
+    }
+});
+
+it('il talento concesso da background e retaggio porta la scelta già fissata dai dati', () => {
+    const s = ladro();
+    const conBackground = s.esegui({ a: 'background', livello: 1, nome: 'Farmhand' });
+    expect(conBackground.feats.find(f => getFeatById(f.featId)?.id === 'assurance')?.choiceMap).toEqual({ assurance: 'athletics' });
+    // un cambio di background e il ritorno
+    s.esegui({ a: 'background', livello: 1, nome: 'Tomb Born' });
+    s.esegui({ a: 'background', livello: 1, nome: 'Farmhand' });
+    s.esegui({ a: 'stirpe', livello: 1, nome: 'Orc' });
+    const conRetaggio = s.esegui({ a: 'retaggio', livello: 1, nome: 'Deep Orc' });
+    expect(conRetaggio.feats.find(f => getFeatById(f.featId)?.id === 'terrain-expertise')?.choiceMap).toEqual({ terrain: 'underground' });
+});
+
+it.each(['Firebrand Follower', 'Friend of Greensteeples', 'Scholar', 'Stargazer', 'Tapestry Refugee', 'Toymaker', 'Conservator', 'Dedicated Delver'])(
+    'rifiuta il background %s: la scelta fissata dipende da un’altra scelta', nome => {
+        expect(() => ladro().esegui({ a: 'background', livello: 1, nome })).toThrow(/caso non coperto/);
+    });
 
 it('R6 rifiuta Nature nel piano se il primo addestramento del Ladro è Arcana', () => {
     const s = ladro();
@@ -1097,9 +1161,11 @@ it('sostituisce il compagno di Zoofonia sulla stessa copia della Dedizione al 2�
     const tipi = (c: Character) => c.pets?.filter(isAnimalCompanionPet).map(p => p.data.companionType);
     const prima = rispondi(0);
     expect(tipi(prima)).toEqual(['wolf']);
+    expect(prima.pets![0].name).toBe('Lupo');
     const dopo = rispondi(1);
     expect(dopo.pets![0].id).toBe(prima.pets![0].id);
     expect(tipi(dopo)).toEqual(['bear']);
+    expect(dopo.pets![0].name).toBe('Orso');
     expect(tipi(riapri())).toEqual(['bear']);
 });
 

@@ -13,7 +13,7 @@ import { resetPlanRecalcMemo } from './planRecalc';
 import type { PlanChoiceLabels } from './planChoiceTypes';
 
 /**
- * Potenziamento dell'Automa su Conoscenza Automa (QA n265 KO-3): «Increase your proficiency rank in your choice of either Arcana or
+ * Potenziamento dell'Automa su Sapienza Automa (QA n265 KO-3): «Increase your proficiency rank in your choice of either Arcana or
  * Crafting to expert. If you were already an expert in the chosen skill, increase your rank to master instead.» La regola sta sul
  * talento di 1° livello, la scelta su Potenziamento Inferiore (9°) / Superiore (17°). Fighter: nessuna delle due abilità dalla classe.
  */
@@ -36,7 +36,7 @@ const rank = (c: Character, skill: string) => c.skills.find(s => s.name === skil
 const ranks = (c: Character) => [rank(c, 'Arcana'), rank(c, 'Crafting')];
 
 const LORE = () => taken('Automaton Lore', 1);
-// Caselle: in Inferiore 0 = talento, 1 = abilità di Conoscenza Automa; in Superiore 0 = lista greater, 1 = lista lesser, 2 = abilità
+// Caselle: in Inferiore 0 = talento, 1 = abilità di Sapienza Automa; in Superiore 0 = lista greater, 1 = lista lesser, 2 = abilità
 const lesser = (skill: string) => taken('Lesser Augmentation', 9, ['automaton-lore', skill]);
 const greater = (skill: string) => taken('Greater Augmentation', 17, ['automaton-lore', '', skill]);
 
@@ -49,7 +49,7 @@ const values = (c: Character, name: 'Lesser Augmentation' | 'Greater Augmentatio
 
 beforeEach(resetPlanRecalcMemo);
 
-describe('Conoscenza Automa, Potenziamento: il grado sale', () => {
+describe('Sapienza Automa, Potenziamento: il grado sale', () => {
     it.each([
         ['arc-expert', {}, ['expert', 'trained']],
         ['cra-expert', {}, ['trained', 'expert']],
@@ -60,11 +60,11 @@ describe('Conoscenza Automa, Potenziamento: il grado sale', () => {
         expect(ranks(build(9, [LORE(), lesser(skill)], extra))).toEqual(expected);
     });
 
-    it('Superiore al 17° su Conoscenza Automa', () => {
+    it('Superiore al 17° su Sapienza Automa', () => {
         expect(ranks(build(17, [LORE(), greater('arc-expert')]))).toEqual(['expert', 'trained']);
     });
 
-    it('Superiore → Potenziamento Inferiore → Conoscenza Automa', () => {
+    it('Superiore → Potenziamento Inferiore → Sapienza Automa', () => {
         const feats = [LORE(), taken('Magical Resistance', 5, ['cold']), taken('Lesser Augmentation', 9, ['magical-resistance', '', 'all']),
             taken('Greater Augmentation', 17, ['lesser-augmentation', 'automaton-lore', 'cra-expert'])];
         expect(ranks(build(17, feats))).toEqual(['trained', 'expert']);
@@ -106,7 +106,7 @@ describe('Conoscenza Automa, Potenziamento: il grado sale', () => {
     });
 });
 
-/** La ricetta del browser: fixture Q09 con «Conoscenza Automa» al posto di Cuscino di Vento e Potenziamento Inferiore spostato su di essa */
+/** La ricetta del browser: fixture Q09 con «Sapienza Automa» al posto di Cuscino di Vento e Potenziamento Inferiore spostato su di essa */
 it('scheda QA Q09 (Automa 17°): Arcano da +20 a +22', () => {
     const fixture = migrateCharacter(JSON.parse(readFileSync('scripts/qa/fixtures/Q09-automa-augmentation-L17.json', 'utf8')));
     const lore = byName('Automaton Lore');
@@ -122,7 +122,7 @@ it('scheda QA Q09 (Automa 17°): Arcano da +20 a +22', () => {
     const moved = select(swapped, 0, 'automaton-lore');
     const picked = select(moved, 1, 'arc-expert');
     const arcana = (c: Character) => calculateSkills(c, calculateConditionPenalties([]), getArmorPenalties(0, null)).find(s => s.id === 'arcana')!.modifier;
-    // «Conoscenza Automa» dà già l'addestramento in entrambe le abilità
+    // «Sapienza Automa» dà già l'addestramento in entrambe le abilità
     expect([arcana(moved), arcana(picked), rank(picked, 'Crafting')]).toEqual([20, 22, 'trained']);
     expect([arcana(recalculateCharacter({ ...picked, level: 8 })), rank(recalculateCharacter({ ...picked, level: 8 }), 'Arcana')]).toEqual([10, 'trained']);
 });
@@ -140,7 +140,7 @@ const shownAs = (c: Character, name: string, choiceIndex: number) => {
 const RESIST = () => taken('Magical Resistance', 5, ['cold']);
 
 describe('Potenziamento: solo un talento posseduto, e una volta sola (revisione #782)', () => {
-    it('senza Conoscenza Automa la scelta salvata è «non attiva» e la casella dell\'abilità non c\'è', () => {
+    it('senza Sapienza Automa la scelta salvata è «non attiva» e la casella dell\'abilità non c\'è', () => {
         const c = build(9, [lesser('arc-expert')]);
         expect(ranks(c)).toEqual(['untrained', 'untrained']);
         expect(planBox(c, 'Lesser Augmentation', 1)).toBeUndefined();
@@ -217,7 +217,7 @@ describe('«esperto, o maestro se lo eri già»: l\'aumento precedente ritirato 
     });
 });
 
-describe('Conoscenza Automa, Potenziamento: la casella', () => {
+describe('Sapienza Automa, Potenziamento: la casella', () => {
     it('la scelta fatta dal piano applica il grado e resta scelta, offerta e non «spesa»', () => {
         const start = build(9, [LORE(), taken('Lesser Augmentation', 9, ['automaton-lore'])]);
         expect(values(start)).toEqual(['arc-expert', 'cra-expert']);
@@ -280,7 +280,7 @@ describe('Conoscenza Automa, Potenziamento: la casella', () => {
 describe('talento preso in un posto più alto del Potenziamento, sotto-scelta ancora vuota (revisione #782)', () => {
     const noSub = (feat: string) => taken('Lesser Augmentation', 9, [feat]);
 
-    it.each([13, 10])('Conoscenza Automa al 13°, livello %i: la casella c\'è, e il grado vale dal 13°', level => {
+    it.each([13, 10])('Sapienza Automa al 13°, livello %i: la casella c\'è, e il grado vale dal 13°', level => {
         const c = build(level, [noSub('automaton-lore'), taken('Automaton Lore', 13)]);
         const box = planBox(c, 'Lesser Augmentation', 1)!;
         expect(box?.options.map(o => o.value)).toEqual(['arc-expert', 'cra-expert']);

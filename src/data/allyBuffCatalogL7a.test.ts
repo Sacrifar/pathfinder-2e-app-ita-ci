@@ -72,10 +72,10 @@ describe('catalogo L7a: forma delle voci', () => {
         expect(ALLY_BUFF_CATALOG.filter(e => e.legacy).map(e => e.key)).toEqual(['spell:call-to-arms']);
     });
 
-    it('portate italiane: metri, rango (mai grado per gli incantesimi)', () => {
+    it('portate italiane: metri, grado (mai rango, lotto 3b)', () => {
         for (const key of L7A_KEYS) {
             const e = getAllyBuffEntry(key)!;
-            expect(e.rangeIt, key).not.toMatch(/\b(ft|feet|piedi|grado|rank)\b/i);
+            expect(e.rangeIt, key).not.toMatch(/\b(ft|feet|piedi|rang(?:o|hi)|rank)\b/i);
         }
         expect(getAllyBuffEntry('spell:call-to-arms')!.rangeIt).toBe('emanazione di 6 m');
         expect(getAllyBuffEntry('spell:downpour')!.rangeIt).toContain('esplosione di 9 m');
@@ -112,7 +112,7 @@ describe('Chiamata alle Armi: +2 stato all\'iniziativa (+3 dal rango 6, +4 dal 9
     });
 });
 
-describe('Acquazzone: resistenza al fuoco 10 al rango 4, +2 per rango', () => {
+describe('Nubifragio: resistenza al fuoco 10 al rango 4, +2 per rango', () => {
     const key = 'spell:downpour';
 
     it('rango 4 -> fuoco 10, nessun bonus a statistiche', () => {
@@ -169,7 +169,7 @@ describe('Benedizione della Sfida: +4 stato al tiro salvezza scelto (round 1); c
     });
 });
 
-describe('Convinzione Zelante: 12 PF temporanei e +2 stato ai TS Volonta\' contro effetti mentali (18 e +3 al rango 9)', () => {
+describe('Convincimento Zelante: 12 PF temporanei e +2 stato ai TS Volonta\' contro effetti mentali (18 e +3 al rango 9)', () => {
     const key = 'spell:zealous-conviction';
     const willVsMental = (c: Character) => listOptionalRollModifiers(c).filter(m => m.source === 'Zealous Conviction' && m.selectors.includes('will'));
 

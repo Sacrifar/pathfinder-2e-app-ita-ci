@@ -1,10 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { activeSession, watchSession, type ActiveSession } from '../services/gmSession';
-import { applyEncounterEndEffects, applyTurnStartEffects, claimTurnMark, clearTurnMarks, endPassingTurnEffects, hasTurnPassed, isEncounterEndTransition,endedTurnKey, startedTurnKey, tickTurnEffects, turnMark, turnMarkKeys, type TurnSnapshot } from '../utils/turnEffects';
+import {
+    applyEncounterEndEffects, applyTurnStartEffects, claimTurnMark, clearTurnMarks, endPassingTurnEffects, hasTurnPassed,
+    isEncounterEndTransition, endedTurnKey, startedTurnKey, tickTurnEffects, turnMark, turnMarkKeys, type TurnSnapshot,
+} from '../utils/turnEffects';
 import type { Character } from '../types/character';
 import { sessionCharacterRole } from '../utils/sessionCharacter';
 import { setSessionTurn } from '../utils/sessionTurnStore';
+import { flushCharacterStorage, getCharacter } from '../utils/characterStorage';
+import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
+import { shouldAdoptStoredCopy } from '../utils/storedCopyAdoption';
+
+function applyTransition(current: Character, active: ActiveSession, before: TurnSnapshot, next: TurnSnapshot, clear?: number) {
+    let updated = hasTurnPassed(before, next) ? endPassingTurnEffects(current) : current;
+    if (clear) {
+        try { clearTurnMarks(localStorage, current.id); } catch { /* storage unavailable */ }
+        updated = { ...applyEncounterEndEffects(updated), lastInitiativeClear: { sessionCode: active.code, initiativeClearedAt: clear } };
+    }
+    const start = startedTurnKey(before, next, active.uid);
+    // Only a new clear suppresses the turn end. A replay can arrive with a real handoff.
+    const end = endedTurnKey(before, { ...next, initiativeClearedAt: clear }, active.uid);
+    try {
+        if (start && claimTurnMark(localStorage, turnMarkKeys(current.id).start, turnMark(active.code, start))) {
+            updated = applyTurnStartEffects(updated);
+        }
+        if (end && claimTurnMark(localStorage, turnMarkKeys(current.id).tick, turnMark(active.code, end))) {
+            updated = tickTurnEffects(updated);
+        }
+    } catch { /* storage unavailable: keep the other changes and the listener */ }
+    return updated;
+}
 
 /**
  * Applies the turn effects of the remote session's initiative: at the start of the owner's turn the durations in rounds
@@ -17,7 +43,9 @@ import { setSessionTurn } from '../utils/sessionTurnStore';
  * (sessionTurnStore.ts). On a tracker stopped on the owner's turn a step they run takes the same mark, so the hook does not repeat it.
  */
 export function useTurnEffects(character: Character | null, onCharacterUpdate: (c: Character) => void): void {
-    const { user } = useAuth();
+    const { user, syncCloud } = useAuth();
+    const syncRef = useRef(user ? syncCloud : null);
+    syncRef.current = user ? syncCloud : null;
     const [active, setActive] = useState<ActiveSession | null>(activeSession);
     const characterRef = useRef(character);
     characterRef.current = character;
@@ -37,51 +65,88 @@ export function useTurnEffects(character: Character | null, onCharacterUpdate: (
         let prev: TurnSnapshot | null = null; // the first snapshot only sets the baseline
         // The sheet's own turn buttons read this: they are there while no turn of the initiative is in progress
         const publish = (round: number, currentTurn: string, running: boolean) => setSessionTurn({ code: active.code, uid: active.uid, characterId, round, currentTurn, running });
+        let stopped = false;
+        const joined = (c: Character | null): c is Character => {
+            const session = activeSession();
+            return !stopped && c?.id === characterId && session?.code === active.code && session.uid === active.uid && sessionCharacterRole(c) === 'self';
+        };
+        const latest = () => {
+            const current = characterRef.current;
+            if (!joined(current)) return null;
+            // A download can be in storage before CharacterSheetPage's deferred adoption runs.
+            const stored = getCharacter(characterId);
+            // A sync may also have removed a character deleted on another device.
+            if (!stored && syncRef.current) return null;
+            return stored && shouldAdoptStoredCopy(stored, current, characterId) ? prepareStoredCharacter(stored) : current;
+        };
+        // A sleeping phone can receive the table before the PC's newer sheet. Only
+        // delayed clears wait for that download. All turns received meanwhile share
+        // the same deadline, even if the request never settles.
+        const pending: (TurnSnapshot & { delayed: boolean })[] = [];
+        let resume: (() => void) | undefined;
+        const alreadyApplied = (c: Character, at: number, delayed: boolean) => {
+            const last = c.lastInitiativeClear;
+            // Keep the protection against older replays on wake-up. Live GMs can have different clocks.
+            return last?.sessionCode === active.code && (last.initiativeClearedAt === at || (delayed && last.initiativeClearedAt > at));
+        };
+        const drain = () => {
+            for (const next of pending.splice(0)) {
+                const before = prev;
+                prev = next;
+                const current = latest();
+                if (!before || !current) continue;
+                const clear = isEncounterEndTransition(before, next) ? next.initiativeClearedAt : undefined;
+                const reset = clear && !alreadyApplied(current, clear, next.delayed) ? clear : undefined;
+                if (clear && !reset && next.delayed) {
+                    // On wake the marks belong to the old encounter. Live tabs may already share new ones.
+                    try { clearTurnMarks(localStorage, current.id); } catch { /* storage unavailable */ }
+                    continue;
+                }
+                const updated = applyTransition(current, active, before, next, reset);
+                if (updated !== current) {
+                    characterRef.current = updated;
+                    updateRef.current(updated);
+                }
+            }
+        };
         const stop = watchSession(active.code, session => {
             const next: TurnSnapshot = { currentTurn: session.currentTurn || '', round: session.round ?? 1, initiativeClearedAt: session.initiativeClearedAt };
-            publish(next.round, next.currentTurn, !!next.currentTurn && !session.closed);
-            const key = prev ? endedTurnKey(prev, next, active.uid) : null;
-            const sKey = prev ? startedTurnKey(prev, next, active.uid) : null;
-            const encounterEnded = prev ? isEncounterEndTransition(prev, next) : false;
-            const passed = prev ? hasTurnPassed(prev, next) : false;
-            prev = next;
-            let current = characterRef.current;
-            // The character joined to the session: the initiative counts only its turns
-            const joined = (c: Character) => c.id === characterId && sessionCharacterRole(c) === 'self';
-            // Another creature's turn is over (whoever's): what lasted until its end falls, before the owner's own counts below
-            if (passed && current && joined(current)) {
-                const dropped = endPassingTurnEffects(current);
-                if (dropped !== current) { current = dropped; updateRef.current(dropped); }
-            }
-            if (sKey && current && joined(current)) {
-                try {
-                    if (claimTurnMark(localStorage, turnMarkKeys(characterId).start, turnMark(active.code, sKey))) {
-                        const started = applyTurnStartEffects(current);
-                        if (started !== current) updateRef.current(started);
-                    }
-                } catch { /* storage unavailable: a step that fails must not stop the listener; the cards stay editable by hand */ }
-            }
-            if (encounterEnded && current && joined(current)) {
-                // A new combat starts again at round 1: forget the old marks so its first turn is not taken for a repeat
-                try { clearTurnMarks(localStorage, characterId); } catch { /* storage unavailable */ }
-                const reset = applyEncounterEndEffects(current);
-                // The end-of-turn tick below may run in this same snapshot (initiative cleared during one's own turn): it must start from the reset sheet
-                if (reset !== current) { current = reset; updateRef.current(reset); }
-            }
-            if (!key || !current || !joined(current)) return;
-            try {
-                if (!claimTurnMark(localStorage, turnMarkKeys(characterId).tick, turnMark(active.code, key))) return;
-            } catch {
-                return;
-            }
-            const ticked = tickTurnEffects(current);
-            if (ticked !== current) updateRef.current(ticked);
+            publish(next.round, next.currentTurn, !session.closed && !!(next.currentTurn || session.pendingTurn));
+            const last = pending[pending.length - 1] ?? prev;
+            const clear = last && isEncounterEndTransition(last, next) ? next.initiativeClearedAt : undefined;
+            if (last && last.currentTurn === next.currentTurn && last.round === next.round && !clear) return;
+            const delayed = !!clear && Date.now() - clear > 10_000;
+            pending.push({ ...next, delayed });
+            if (resume) return;
+            const sync = syncRef.current;
+            if (!sync || !clear || !delayed) return drain();
+            const current = latest();
+            if (!current || alreadyApplied(current, clear, delayed)) return drain();
+
+            const finish = () => {
+                if (resume !== finish) return; // timeout, close or late response
+                resume = undefined;
+                clearTimeout(timer);
+                drain();
+            };
+            resume = finish;
+            const timer = setTimeout(finish, 3000);
+            try { void sync().then(finish, finish); } catch { finish(); }
         }, e => {
             // Nobody will advance the turns from here: the buttons come back
             publish(1, '', false);
             console.error('Session turn tracking unavailable', e);
         });
+        const flushPending = () => {
+            if (!resume) return;
+            resume();
+            flushCharacterStorage();
+        };
+        window.addEventListener('pagehide', flushPending);
         return () => {
+            window.removeEventListener('pagehide', flushPending);
+            flushPending();
+            stopped = true;
             stop?.();
             setSessionTurn(null);
         };

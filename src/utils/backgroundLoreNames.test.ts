@@ -10,12 +10,12 @@ import { recalculateCharacter } from './characterRecalculator';
 import { getFeatPlanChoices } from './featPlanChoices';
 import { normalizeLoreName } from './ancestryBackgroundEffects';
 
-/* QA E1-4, O: tra le opzioni dell'Assicurazione si leggeva «Conoscenza (Plane Of Wood)», «(Plane Of Metal)», «(Clown)». Il nome della
- * Conoscenza in scheda ha tutte le iniziali maiuscole («Plane Of Wood») e la tabella lo cercava con le maiuscole esatte. */
+/* QA E1-4, O: tra le opzioni della Garanzia si leggeva «Sapienza (Plane Of Wood)», «(Plane Of Metal)», «(Clown)». Il nome della
+ * Sapienza in scheda ha tutte le iniziali maiuscole («Plane Of Wood») e la tabella lo cercava con le maiuscole esatte. */
 beforeAll(async () => { await loadContentTranslations(); }, 60000);
 
 const labels = { language: 'it' as const, t: (key: string) => (italian as Record<string, string>)[key] || key, getName: (entity: { name: string; nameIt?: string }) => entity.nameIt || entity.name };
-/** Le opzioni di un'Assicurazione presa al 2° livello da un personaggio con quel background */
+/** Le opzioni di una Garanzia presa al 2° livello da un personaggio con quel background */
 const assuranceOptions = (name: string) => {
     const base = { ...createEmptyCharacter(), level: 2, ancestryId: ancestries.find(a => a.name === 'Human')!.id } as Character;
     const withBackground = applyBackgroundSelection(base, backgrounds.find(b => b.name === name)!.id, undefined, undefined)!;
@@ -34,22 +34,22 @@ const PROPER_NAMES = [
     // Firebrand e Roseguard non stanno più qui: le organizzazioni si traducono (decisione dell'utente 2026-12-06, supera quella del 2026-11-26)
     'Deskari', 'Droskar', 'Goka', 'Gorum', 'Harrow', 'Highhelm', 'Hillcross', 'Isger', 'Kalistrade', 'Kintargo', 'Magaambya',
     'Mzali', 'Nantambu', 'Nidal', 'Otari', 'Quah', 'Ravounel', 'Razmir', 'Sandpoint', 'Sarenrae', 'Sekmin', 'Shelyn', 'Shory',
-    'Thassilon', 'Treerazer', 'Urgathoa', 'Westcrown', 'Xin-Edasseril', 'Zevgavizeb',
+    'Thassilon', 'Urgathoa', 'Westcrown', 'Xin-Edasseril', 'Zevgavizeb',
 ];
-describe('Conoscenze dei background in italiano', () => {
+describe('Sapienze dei background in italiano', () => {
     it.each([
-        ['Dendrologist', 'Conoscenza (Piano del Legno)'],
-        ['Alloysmith', 'Conoscenza (Piano del Metallo)'],
-        ['Clown', 'Conoscenza (Pagliacci)'],
-        ['Borderborn', 'Conoscenza (Primo Mondo)'],
-        ['Green-Touched', 'Conoscenza (Erboristeria)'],
-        ['Driver', 'Conoscenza (Guida)'],
-        ['Shadowcaller Outcast', 'Conoscenza (Oltretomba)'],
-    ])('%s: tra le opzioni dell’Assicurazione «%s»', (name, expected) => {
+        ['Dendrologist', 'Sapienza (Piano del Legno)'],
+        ['Alloysmith', 'Sapienza (Piano del Metallo)'],
+        ['Clown', 'Sapienza (Pagliacci)'],
+        ['Borderborn', 'Sapienza (Primo Mondo)'],
+        ['Green-Touched', 'Sapienza (Erboristeria)'],
+        ['Driver', 'Sapienza (Guida)'],
+        ['Shadowcaller Outcast', 'Sapienza (Oltretomba)'],
+    ])('%s: tra le opzioni della Garanzia «%s»', (name, expected) => {
         expect(assuranceOptions(name)).toContain(expected);
     });
 
-    // La descrizione italiana del background nomina le sue Conoscenze: la scheda usa lo stesso nome
+    // La descrizione italiana del background nomina le sue Sapienze: la scheda usa lo stesso nome
     it.each([
         ['Weaver', ['Cesteria', 'Arazzi', 'Tessitura']],
         ['The Returned', ['Primo Mondo']],
@@ -57,28 +57,28 @@ describe('Conoscenze dei background in italiano', () => {
         ['Ruin Delver', ['Guardia della Rosa']],
     ])('%s', (name, subjects) => {
         const lores = backgrounds.find(b => b.name === name)!.loreOptions!.map(l => getLoreNameIt(normalizeLoreName(l)));
-        expect(lores).toEqual(expect.arrayContaining(subjects.map(s => `Conoscenza (${s})`)));
+        expect(lores).toEqual(expect.arrayContaining(subjects.map(s => `Sapienza (${s})`)));
     });
 
     it('i sei Piani si leggono anche con le iniziali maiuscole della scheda', () => {
         expect(['Air', 'Earth', 'Fire', 'Metal', 'Water', 'Wood'].map(p => getLoreNameIt(normalizeLoreName(`Plane of ${p} Lore`))))
-            .toEqual(['Piano dell\'Aria', 'Piano della Terra', 'Piano del Fuoco', 'Piano del Metallo', 'Piano dell\'Acqua', 'Piano del Legno'].map(s => `Conoscenza (${s})`));
+            .toEqual(['Piano dell\'Aria', 'Piano della Terra', 'Piano del Fuoco', 'Piano del Metallo', 'Piano dell\'Acqua', 'Piano del Legno'].map(s => `Sapienza (${s})`));
     });
 
-    // Uniformazioni D: le Conoscenze date dai talenti (di stirpe, di archetipo, Animal Actor) si leggono come nelle descrizioni
-    // italiane, che le scrivono «Conoscenza (Elfi)»; prima la scheda mostrava «Conoscenza (Elf)», «(Catfolk)», «(Dueling)»…
+    // Uniformazioni D: le Sapienze date dai talenti (di stirpe, di archetipo, Animal Actor) si leggono come nelle descrizioni
+    // italiane, che le scrivono «Sapienza (Elfi)»; prima la scheda mostrava «Sapienza (Elf)», «(Catfolk)», «(Dueling)»…
     it.each([
         ['Elf Lore', 'Elfi'], ['Catfolk Lore', 'Felinidi'], ['Android Lore', 'Androidi'], ['Automaton Lore', 'Automi'],
         ['Centaur Lore', 'Centauri'], ['Awakened Animal Lore', 'Animali Risvegliati'], ['Skeletal Lore', 'Scheletri'],
         ['Lizardfolk Lore', 'Lucertoloidi'], ['Merfolk Lore', 'Marinidi'], ['Ratfolk Lore', 'Rattoidi'], ['Dueling Lore', 'Duello'],
-        ['Espionage Lore', 'Spionaggio'], ['Loremaster Lore', 'Maestro di Sapere'], ['Folktales Lore', 'Leggende Popolari'],
+        ['Espionage Lore', 'Spionaggio'], ['Loremaster Lore', 'Maestro di Sapienza'], ['Folktales Lore', 'Leggende Popolari'],
         ['Canine Lore', 'Canidi'], ['Ursine Lore', 'Ursidi'], ['Primate Lore', 'Primati'], ['Alchemy Lore', 'Alchimia'],
-    ])('talenti: %s = «Conoscenza (%s)»', (english, subject) => {
-        expect(getLoreNameIt(normalizeLoreName(english))).toBe(`Conoscenza (${subject})`);
+    ])('talenti: %s = «Sapienza (%s)»', (english, subject) => {
+        expect(getLoreNameIt(normalizeLoreName(english))).toBe(`Sapienza (${subject})`);
     });
 
     // «Netherworld» passava la guardia di prima perché anche la descrizione italiana lo scriveva in inglese: la fonte è l'elenco
-    it('guardia: ogni Conoscenza dei background ha una traduzione, oppure è un nome proprio ammesso', () => {
+    it('guardia: ogni Sapienza dei background ha una traduzione, oppure è un nome proprio ammesso', () => {
         const translated = new Set(Object.keys(loreSubtypeTranslations).map(name => name.toLowerCase()));
         const allowed = new Set(PROPER_NAMES.map(name => name.toLowerCase()));
         const missing = new Set<string>();

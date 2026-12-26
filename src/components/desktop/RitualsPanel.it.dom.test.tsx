@@ -30,7 +30,7 @@ describe('RitualsPanel', () => {
     it('in italiano mostra prove e costo tradotti', async () => {
         const text = await card('it');
         expect(text).toContain('Occultismo (addestrato)');
-        expect(text).toContain('Inganno, Intrattenere, Occultismo o Furto');
+        expect(text).toContain('Inganno, Esibizione, Occultismo o Furto');
         expect(text).toContain('costumi, oggetti di scena e reagenti');
         expect(text).not.toContain('Thievery');
         expect(getContentNameIt('spell', 'Confound the Eye and Confuse the Mind')).toBe('Confondere l\'Occhio e Confondere la Mente');

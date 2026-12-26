@@ -1,9 +1,9 @@
-import { generateInstanceId } from "../utils/equipmentInstance";
+import { migrateInventory } from "../utils/containerCopies";
 import { generateId } from "../utils/uuid";
 import { sanitizeSummonPets } from '../utils/summonedCreatures';
 import { migrateFamiliarPets } from '../utils/familiarMigration';
 import { mergeClassCompanionDuplicates } from '../utils/classCompanionMigration';
-import { getBackgroundById, getFeatById, getHeritageById, getSpells } from '../data/pf2e-loader';
+import { getBackgroundById, getFeatById, getHeritageById, getSpells, isInventoryContainer, withCatalogStorage } from '../data/pf2e-loader';
 import { isGameDataReady } from '../data/gameDataStore';
 import { getBattleFormMinRank } from '../data/battleFormMinRank';
 import type { InnateSpellFrequency } from '../data/innateSpellSources';
@@ -13,6 +13,7 @@ import type { GMMonster } from '../data/gmMonsters';
 import { sanitizeCustomEffect } from '../utils/customPack';
 import { migrateConfirmedHeritageSpeed } from '../utils/heritageChoiceMigration';
 import { migrateConfirmedBackgroundRows, migrateSharedBackgroundChoice } from '../utils/backgroundChoiceMigration';
+import { backgroundBoostRule } from '../utils/backgroundBoostRule';
 /**
  * Core Character Types for Pathfinder 2e
  */
@@ -108,10 +109,25 @@ export interface HitPoints {
     temporary: number;
     /** Manual base maximum; drained still reduces the effective maximum. */
     maxOverride?: number;
-    /** Derived: temporary HP currently granted by Custom Pack effects (removing the effect takes back what is still unspent of it) */
+    /** Derived: temporary HP currently granted by Custom Pack effects, the highest source */
     customTempHpGrant?: number;
+    /**
+     * Whose the temporary HP are, for the Custom Pack (utils/customTempHp.ts): the source that grants `customTempHpGrant`, the pool at the last
+     * recalculation, the HP that came from elsewhere, and what is left of the sources with spent HP (at the maximum they had then).
+     */
+    customTempHp?: { source?: string; shown: number; other?: number; spent?: { id: string; max: number; current: number }[] };
+    /** Drained value whose Hit Points were already lost: only a higher one takes more (drainedHitPoints.ts). */
+    drainedValue?: number;
     /** Current HP before the maximum clamped them (level went down): restored on the way back up unless the HP were changed meanwhile */
     dormantCurrent?: number;
+    /** With `dormantCurrent`: the HP shown now, when Drained left them below what the maximum allows */
+    dormantShown?: number;
+    /** With `dormantCurrent`: the HP of the lower levels where Drained changed, up to that maximum before Drained (lowest first) */
+    dormantLower?: { upTo: number; hp: number }[];
+    /** With `dormantCurrent`: the Drained value those HP had already paid */
+    dormantDrained?: number;
+    /** With `dormantCurrent`: the character was at full HP while drained, and still follows the maximum */
+    dormantFull?: boolean;
 }
 
 export interface Speed {
@@ -409,6 +425,10 @@ export interface EquippedItem {
     ruleExtraDamage?: WeaponExtraDamage[];
     /** The runes built into this specific item (Blood Red Bludgeon +1 striking...) were already merged into `runes` (utils/baseRunes.ts) */
     baseRunesApplied?: boolean;
+    /** A shield with corrected numbers (Worldscale Shield...): its HP already count against them (`restoreCorrectedShields`, utils/shieldStats.ts) */
+    shieldStatsCorrected?: boolean;
+    /** Damage remembered when lowering the level temporarily leaves this shield at zero. */
+    dormantShieldDamage?: number;
     /** Hardlight Buckler (bracelet): state of its barrier between activations (utils/hardlightBuckler.ts) */
     hardlight?: HardlightBarrierState;
     /** Temporary shield an item created (the Hardlight barrier): key of the item that made it; the entry is deleted when the shield ends */
@@ -483,6 +503,11 @@ export interface ArchetypeSpellcastingEntry {
     knownSpells: string[];
     /** Daily preparations belonging to this dedication when it changes position. */
     preparedSlots?: { [rank: number]: PreparedSlot[] };
+    lastPreparedSlots?: { [rank: number]: PreparedSlot[] };
+    preparedSpells?: PreparedSpell[];
+    /** Individual repertoire choices from the main block, distinct from the apparition-wide signature flag. */
+    signatureSpells?: string[];
+    heightenedSpells?: HeightenedSpell[];
     /** Spell ids currently added to knownSpells by a feat (Witch archetype lessons); rebuilt on every recalculation */
     grantedSpells?: string[];
     cantrips: number;
@@ -512,11 +537,15 @@ export interface PreparedSpell {
 export interface InnateSpell {
     spellId: string;      // The spell ID from pf2e data
     uses: number;         // Current uses remaining today
-    maxUses: number;      // Maximum uses per day (usually 1)
+    maxUses: number;      // Effective maximum, including extra uses from feats
+    baseMaxUses?: number; // Before feat adjustments, for rows whose capacity can change
+    spentBeyondMax?: number; // Uses already spent above the current capacity
     source: string;       // Source description (e.g., "Heritage: Fey-Touched", "Background")
     sourceType: 'heritage' | 'background' | 'feat' | 'item'; // Where the spell comes from
     /** Registry id of the source (heritage, background, feat): two sources of one spell keep their own row and uses */
     sourceKey?: string;
+    /** Distinguishes repeatable grants without changing the source used for labels and rules. */
+    copyKey?: string;
     /** Rows that share one use («X or Y», chosen at each casting): spending one spends them all */
     usesGroup?: string;
     /** Ranks the player picks at each casting (Skeletal Transformation: 3rd to 5th); `heightenedRank` is the starting one */
@@ -578,18 +607,20 @@ export interface SpellSlots {
 export interface FocusPool {
     current: number;
     max: number;
-    /** Punti che la riserva aveva quando il massimo e` sceso a 0 (livello sotto il talento): al ritorno del massimo si ripristinano invece di riempire */
+    /** Current and maximum at the last spend or recovery, while the sheet has a different maximum. */
     dormantCurrent?: number;
-    /** Massimo che la riserva aveva quando e` scesa a 0 (accompagna dormantCurrent): al ritorno la riserva si tratta come {max: dormantMax, current: dormantCurrent} e cresce o cala da li` */
     dormantMax?: number;
-    /**
-     * Punti spesi che non entrano più nel massimo perché questo è sceso (livello sotto il talento, fonte tolta): quando il massimo risale
-     * tornano spesi invece di rifare piena la riserva. Il punto nuovo (massimo che cresce senza un livello più basso di mezzo) parte disponibile.
-     */
+    /** Points of this maximum from sources that came after that spend or recovery, in the place of others: they arrive full. */
+    dormantNew?: number;
+    /** Legacy saves: spent points removed by a lower maximum. */
     spentBeyondMax?: number;
 }
 
 export interface CharacterFeat {
+    /** Initial level and slot of a repeatable innate source. Stays with the copy when it moves. */
+    innateOrigin?: string;
+    /** Tie-breaker for otherwise identical copies granting innate spells in the same slot. */
+    innateCopy?: number;
     /** Stable ownership for child grants when multiple copies of a feat occupy the same level. */
     planChoiceId?: string;
     choiceParentId?: string;
@@ -638,6 +669,10 @@ export type BonusSelector =
     | 'strike-attack'      // Every Strike (weapon or unarmed) but not spell attacks or impulses (Foundry `strike-attack-roll`)
     | 'unarmed-attack'     // Unarmed Strikes only (Bestial Mutagen)
     | 'dex-attack'         // Attack rolls using Dexterity (Quicksilver Mutagen)
+    | 'str-attack'
+    | 'int-attack' | 'wis-attack' | 'cha-attack' | 'con-attack'
+    | 'dex-damage'
+    | 'str-damage'
     | 'spell-attack'       // Spell attack rolls (Deck of Destiny, Shadow Signet)
     | 'spell-dc'           // Spell DC
     | 'fortitude-dc' | 'reflex-dc' | 'will-dc' | 'perception-dc' | 'athletics-dc' | 'deception-dc' // Defensive DCs (10 + statistic) against enemy actions
@@ -652,6 +687,9 @@ export interface Buff {
     type: BonusType;
     selector: BonusSelector;
     duration?: number;  // In rounds, undefined = permanent
+    /** Round count at creation, before countdown or manual corrections. Absent on older saves. */
+    initialDuration?: number;
+    seenTurn?: boolean;
     /** 'turn-end' = the duration runs out at the end of the owner's turn; absent = rounds drop at the start of it (Player Core, «Durations»).
      *  'daily' = no round counter, lasts until the next daily preparations (the long rest drops it) */
     expiry?: 'turn-end' | 'daily';
@@ -668,6 +706,8 @@ export interface Buff {
     slug?: string;
     /** The proficiency buff of an effect that makes you trained in the skill of its selector (Cognitive Mutagen): the sheet shows the rank too */
     grantsTrained?: boolean;
+    /** Original ability of an effect expanded into per-skill buffs, for checks that substitute another ability. */
+    skillAbility?: AbilityName;
 }
 
 /** One switched-on effect of the effect library (src/data/effectLibrary.ts): the effect id plus the choices made when it was switched on */
@@ -771,6 +811,9 @@ export interface CustomResource {
     frequency: 'daily' | 'per-encounter';
     description?: string;
 }
+
+/** Uses last left at another maximum of the resource with this id, to find them again there (utils/classResources.ts) */
+export type DormantResource = Omit<CustomResource, 'name' | 'description'>;
 
 /** Critical Hit / Fumble Deck: the card numbers (1-53) already drawn since the last shuffle, and the last card drawn */
 export interface CriticalDeckState {
@@ -1005,7 +1048,7 @@ export interface SummonData {
     roundsRemaining?: number;
     /** La durata e' «sostenuta»: va sostenuta ogni turno (un'azione) altrimenti l'incantesimo finisce a fine turno. */
     requiresSustain: boolean;
-    /** Sostenuta (o evocata) in questo turno; si azzera a fine turno. */
+    /** Mantenuta (o evocata) in questo turno; si azzera a fine turno. */
     sustained: boolean;
     /** A fine turno non era sostenuta: l'effetto e' finito. Solo un avviso, la creatura non viene rimossa da sola. */
     lapsed?: boolean;
@@ -1057,6 +1100,19 @@ export interface CharacterBiography {
     organizations?: string;
 }
 
+/** Frozen before the first batch. Retrying must reproduce the same gift documents. */
+export interface PendingSale {
+    saleId: string;
+    code: string;
+    fromUid: string;
+    fromName: string;
+    shares: { uid: string; name: string; copper: number }[];
+    lines: { key: string; label: string; quantity: number }[];
+    sellerCp: number;
+    totalCp: number;
+    retry?: 'attempted' | 'refused';
+}
+
 export interface Character {
     id: string;
     name: string;
@@ -1083,7 +1139,8 @@ export interface Character {
     abpSkillChoices?: Record<number, string[]>;
     heritageSkillChoice?: string; // Skill chosen for heritages that train a skill (e.g. Skilled Human); expert at level 5
     backgroundLoreChoice?: string; // Lore chosen when the background offers several (e.g. Ruby Phoenix Fanatic)
-    chosenLanguages?: string[]; // Languages picked for free Intelligence/ancestry language slots
+    /** Languages picked for the free Intelligence/ancestry slots, in slot order. Holds the emptied slots too ('∅3' = the third): read it with getLanguageChoices, write it with chooseLanguages (utils/chosenLanguages.ts) */
+    chosenLanguages?: string[];
     unassignedLanguageSlots?: number; // Derived: free language slots not yet filled (Int bonus etc.)
     backgroundId: string;
     backgroundChoice?: string; // Choice for backgrounds with options (e.g., zodiac sign for Zodiac Bound)
@@ -1227,16 +1284,23 @@ export interface Character {
     equipment: EquippedItem[];
     /** Durable receipts: keep even when the received item is later removed. */
     receivedSessionGiftIds?: string[];
+    /** Split sale whose delivery is still unknown. Saved with the sheet, never carried by duplicates, files or links. */
+    pendingSale?: PendingSale;
     equippedArmor?: string;
     equippedShield?: string;
     /** Exact inventory entry (`EquipmentItem.instanceId`) of the worn armor, when several copies share `equippedArmor`. Optional: absent = first entry with that game id. */
     equippedArmorInstanceId?: string;
     /** Same as `equippedArmorInstanceId`, for the carried shield. */
     equippedShieldInstanceId?: string;
+    /** Blessed Shield rune when the shield HP were last counted. Absent on older sheets. */
+    shieldHpBlessing?: number;
     // Shield state for HP tracking and Raise Shield action
     shieldState?: {
         currentHp: number;
         raised: boolean;  // True when shield is raised (+2 AC)
+        /** The mark of `EquippedItem.shieldStatsCorrected`, for these HP */
+        statsCorrected?: boolean;
+        dormantShieldDamage?: number;
     };
     currency: {
         cp: number;
@@ -1246,7 +1310,7 @@ export interface Character {
     };
 
     // Conditions
-    /** `source`: origine automatica della condizione (es. `bloodrager` = Prosciugato dai lanci del Furiasangue); assente = messa a mano */
+    /** `source`: origine automatica della condizione (es. `bloodrager` = Risucchiato dai lanci del Furiasangue); assente = messa a mano */
     conditions: { id: string; value?: number; duration?: number; source?: string }[];
     /** Derived by recalculation: carried Bulk exceeds 5 + Str mod (Encumbered: clumsy 1, -10 ft Speeds) */
     encumberedByBulk?: boolean;
@@ -1288,6 +1352,12 @@ export interface Character {
 
     // Custom Resources (for daily/per-encounter abilities)
     customResources: CustomResource[];
+    /** Last GM initiative clear applied to this sheet, shared across devices. */
+    lastInitiativeClear?: { sessionCode: string; initiativeClearedAt: number };
+    /** Legacy saves: the spent use of Studious Capacity while above the current level (`migrateCharacter` moves it to `dormantResources`). */
+    dormantStudiousCapacity?: true;
+    /** Resources with spent uses whose maximum changed or that hide below their level: the uses last left, at the old maximum. */
+    dormantResources?: DormantResource[];
 
     // Rest Cooldowns
     restCooldowns?: RestCooldown;
@@ -1328,12 +1398,19 @@ export interface Character {
         /** Spent uses of restricted slots (Divine Font...) above their current maximum or missing at this level, by `source` */
         dormantRestrictedUsed?: { [source: string]: number };
         knownSpells: string[];
+        /** Chosen rank when a dedication occupies the main block (same meaning as on its separate entry). */
+        spellRanks?: Record<string, number>;
         preparedSpells?: PreparedSpell[];
         /** Slot-by-slot preparation for prepared casters (index = slot, rank >= 1). May be longer than the current slot max (level went down) */
         preparedSlots?: { [rank: number]: PreparedSlot[] };
         /** Last complete preparation (saved at the first slot spent of the day), for "Repeat last preparation"; never holds `expended` */
         lastPreparedSlots?: { [rank: number]: PreparedSlot[] };
         focusPool?: FocusPool;
+        /**
+         * From the first spent Focus Point to the long rest: where the points came from at the last spend (feats, and how many from the rest). The spent
+         * ones stay while those sources do. With a full pool it follows the sources of the moment.
+         */
+        focusSpentSources?: { feats: string[]; other: number };
         focusSpells?: string[];
         /** Focus spell ids added by archetype spell feats (Arcane School Spell, Order Spell...); rebuilt on every recalculation */
         archetypeFocusSpells?: string[];
@@ -1347,6 +1424,7 @@ export interface Character {
         /** Create Undead added by Macabre Virtuoso (Reanimator), so it is removed again when the feat is gone (reanimator.ts) */
         reanimatorRitual?: boolean;
         innateSpells?: InnateSpell[];  // Spells granted by backgrounds/feats/items with daily uses
+        dormantInnateSpells?: InnateSpell[]; // Spent rows whose source only applies at a higher level
         /** Focus spell ids added by Custom Pack effects (tracked so they are removed again with their source) */
         customFocusSpells?: string[];
         // Heightening system for spontaneous casters (Bard, Sorcerer, etc.)
@@ -1380,9 +1458,11 @@ export interface Character {
         dailyItems: { id: string; quantity: number }[];  // Temporary items (Alchemist/Advanced Alchemy)
         projects: Array<{
             id: string;  // Unique project ID
-            name: string;  // Item being crafted
+            name: string;  // Item being crafted: its English name (older sheets: the Italian name of that day, see findItemBySavedName)
             targetValue: number;  // Total cost in silver pieces (sp)
             progress: number;  // Accumulated progress in sp
+            /** Actual expenses in copper. Absent for legacy projects, which never charge or refund coins. */
+            paidCopper?: number;
             daysSpent: number;
             isFinished: boolean;
         }>;
@@ -1399,8 +1479,9 @@ export interface Character {
     // Esoteric Polymath Spellbook (Bard feat)
     spellbook?: {
         esotericPolymath?: {
-            occultSpells: string[];  // All spells in the occult spellbook
-            manualSpells?: string[];  // Spells learned from scrolls/campaign (should NOT be auto-removed)
+            occultSpells: string[];  // Additions made in the book. The repertoire is derived.
+            additionsOnly?: true;  // Absent on old sheets that also stored a copy of knownSpells
+            manualSpells?: string[];  // Subset marked as learned from scrolls
             dailyPreparation: string | null;  // Spell ID selected for today
         };
         deepLore?: {
@@ -2174,7 +2255,12 @@ export interface Character {
     qiSpellDamageType?: Record<string, string>;  // Monk qi spells: damage type picked for Qi Blast / Inner Upheaval / Qi Form (utils/qiSpellDamageTypes.ts)
     languages?: string[];  // List of known languages
     /** Applied custom buffs: snapshot of their effects (customEffects.ts reads it; removing an entry removes the effects at the next recalculation) */
-    customBuffs?: { id: string; name: string; nameIt?: string; effects: CustomEffect[] }[];
+    customBuffs?: {
+        id: string; name: string; nameIt?: string; effects: CustomEffect[];
+        description?: string; descriptionIt?: string;
+        /** One clock per applied model, shared by all its effects. */
+        duration?: number; initialDuration?: number; ownTurnEnded?: boolean; seenTurn?: boolean;
+    }[];
     generalStats?: GeneralFeatStats;  // Dying limit, recovery DC, rest healing, investiture limit, void healing (generalFeatEffects.ts)
     createdAt: string;
     updatedAt: string;
@@ -2578,6 +2664,9 @@ function storedNumber(value: unknown, fallback: number): number {
     return typeof number === 'number' && Number.isFinite(number) ? number : fallback;
 }
 
+/** A count of uses or points: a whole number from 0 up */
+const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
 /** Switched-on library effects from a save or an imported file: only entries with id and effect, only fields of the right type */
 function sanitizeActiveEffects(value: unknown): ActiveEffect[] {
     if (!Array.isArray(value)) return [];
@@ -2686,6 +2775,16 @@ const MIGRATED_EFFECT_IDS: Readonly<Record<string, string>> = {
     'ally-rules:ability:kineticist:shattershields': '6hh788S8hznyD66m',
 };
 
+/** The saved record of the Custom Pack temporary HP; undefined when it is broken (the sheet opens as one saved before the field). */
+function storedCustomTempHp(value: unknown): HitPoints['customTempHp'] {
+    const { source, shown, other, spent } = storedRecord(value);
+    const valid = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+    if (!valid(shown) || (source !== undefined && typeof source !== 'string')) return undefined;
+    const kept = (Array.isArray(spent) ? spent : []).map(storedRecord).flatMap(({ id, max, current }) =>
+        typeof id === 'string' && valid(max) && valid(current) && current < max ? [{ id, max, current }] : []);
+    return { shown, ...(source !== undefined ? { source } : {}), ...(valid(other) && other > 0 ? { other } : {}), ...(kept.length ? { spent: kept } : {}) };
+}
+
 /**
  * Migration utility to ensure backwards compatibility
  * Adds missing fields to existing characters loaded from localStorage
@@ -2722,6 +2821,9 @@ function migrateBoundWeapons(character: Character): void {
  */
 const LEGACY_SAVED_MATERIALS: Readonly<Record<string, SpecialMaterial>> = { darkwood: 'duskwood' };
 
+/** Foundry `_id` of Drained, how the sheet stores the condition (older sheets: the slug) */
+const DRAINED_CONDITION_ID = '4D2KBtexWXa6oUMR';
+
 /** Personalizzazione con il materiale legacy riscritto (idempotente: senza materiale legacy restituisce lo stesso oggetto). */
 function migrateLegacyMaterial<T>(customization: T): T {
     const material = (customization as { material?: unknown } | null | undefined)?.material;
@@ -2748,6 +2850,15 @@ export function migrateCharacter(data: object | null | undefined): Character {
     }
     character.feats = normalizeFeatEntries(character).feats;
     character.level = storedNumber(character.level, defaults.level);
+    if (character.lastInitiativeClear !== undefined) {
+        const { sessionCode, initiativeClearedAt } = storedRecord(character.lastInitiativeClear);
+        if (typeof sessionCode === 'string' && sessionCode.trim() && typeof initiativeClearedAt === 'number'
+            && Number.isSafeInteger(initiativeClearedAt) && initiativeClearedAt > 0) {
+            character.lastInitiativeClear = { sessionCode, initiativeClearedAt };
+        } else {
+            delete character.lastInitiativeClear;
+        }
+    }
     character.heroPoints = storedNumber(character.heroPoints, 1);
     if (character.xp != null) character.xp = storedNumber(character.xp, 0);
     for (const ability of Object.keys(defaults.abilityScores) as AbilityName[]) {
@@ -2762,6 +2873,30 @@ export function migrateCharacter(data: object | null | undefined): Character {
     const dormantHp = storedNumber(character.hitPoints.dormantCurrent, NaN);
     if (Number.isFinite(dormantHp) && dormantHp >= 0) character.hitPoints.dormantCurrent = dormantHp;
     else delete character.hitPoints.dormantCurrent;
+    for (const field of ['dormantShown', 'dormantDrained'] as const) {
+        const value = storedNumber(character.hitPoints[field], NaN);
+        if (Number.isFinite(value) && value >= 0) character.hitPoints[field] = value;
+        else delete character.hitPoints[field];
+    }
+    const lowerHp = character.hitPoints.dormantLower;
+    if (!Array.isArray(lowerHp) || !lowerHp.every(e => Number.isFinite(e?.upTo) && Number.isFinite(e.hp))) delete character.hitPoints.dormantLower;
+    if (character.hitPoints.dormantFull !== true) delete character.hitPoints.dormantFull;
+    // A stored Drained without its paid value comes from a sheet saved before the app took the HP: opening it takes none
+    const storedDrained = character.conditions.find(c => c.id === 'drained' || c.id === DRAINED_CONDITION_ID);
+    const drained = storedNumber(character.hitPoints.drainedValue ?? storedDrained?.value ?? (storedDrained && 1), 0);
+    if (drained > 0) character.hitPoints.drainedValue = drained;
+    else delete character.hitPoints.drainedValue;
+    const customTempHp = storedCustomTempHp(character.hitPoints.customTempHp);
+    if (customTempHp) character.hitPoints.customTempHp = customTempHp;
+    else delete character.hitPoints.customTempHp;
+    const dormantResources = Array.isArray(character.dormantResources) ? character.dormantResources.filter(r =>
+        typeof r?.id === 'string' && isCount(r.max) && isCount(r.current) && r.current < r.max) : [];
+    if (character.dormantStudiousCapacity === true && !dormantResources.some(r => r.id === 'bard-studious-capacity')) {
+        dormantResources.push({ id: 'bard-studious-capacity', frequency: 'daily', max: 1, current: 0 });
+    }
+    delete character.dormantStudiousCapacity;
+    if (dormantResources.length) character.dormantResources = dormantResources;
+    else delete character.dormantResources;
     const currency = storedRecord((data as Partial<Character> | null | undefined)?.currency);
     for (const coin of ['cp', 'sp', 'gp', 'pp'] as const) {
         // Missing denominations in an import are zero; do not add starting gold.
@@ -2782,8 +2917,9 @@ export function migrateCharacter(data: object | null | undefined): Character {
     const boosts = (value: unknown): AbilityName[] => Array.isArray(value) ? value.filter(isAbility) : [];
     // boostActions uses '' in AbilityName[] for an empty slot, even after a single named pick.
     const savedBackground: unknown[] = Array.isArray(character.abilityBoosts.background) ? character.abilityBoosts.background : [];
-    const backgroundBoosts = character.backgroundId && isGameDataReady()
-        ? getBackgroundById(character.backgroundId)?.boosts : undefined;
+    const background = character.backgroundId && isGameDataReady()
+        ? getBackgroundById(character.backgroundId) : undefined;
+    const backgroundBoosts = background?.boosts;
     function migrateBackgroundBoosts(): AbilityName[] {
         if (!savedBackground.length) return [];
         // Until the data is available we cannot tell which positions matter.
@@ -2792,6 +2928,12 @@ export function migrateCharacter(data: object | null | undefined): Character {
         const options = backgroundBoosts.filter(isAbility);
         const freeCount = backgroundBoosts.filter(b => b === 'free').length;
         const picks = [...new Set(boosts(savedBackground))];
+        // These slots depend on the current sign, deity or allowed group. Keep positions
+        // (including a free pick made first) and let the boost reader mask dormant picks.
+        if (backgroundBoostRule(background?.id)
+            && savedBackground.length <= 2 && savedBackground.every(b => b === '' || isAbility(b))) {
+            return [...savedBackground] as AbilityName[];
+        }
         if (!options.length) return picks.slice(0, freeCount);
 
         const forced = options.length === 1 ? options[0] : undefined;
@@ -2942,17 +3084,26 @@ export function migrateCharacter(data: object | null | undefined): Character {
                 }) : [],
             ]));
         }
+        if (Array.isArray(casting.dormantInnateSpells)) {
+            casting.dormantInnateSpells = casting.dormantInnateSpells.filter(s =>
+                typeof s?.spellId === 'string' && Number.isFinite(s.uses) && s.uses >= 0 && s.uses < s.maxUses);
+        } else delete casting.dormantInnateSpells;
         if (casting.focusPool != null) {
             const pool = storedRecord(casting.focusPool);
             casting.focusPool = {
                 current: storedNumber(pool.current, 0),
                 max: storedNumber(pool.max, 0),
-                // punti ricordati mentre il massimo e` a 0 (livello sotto il talento): vanno conservati a ogni ricarica/import
+                // Preserve the reference pool across reloads at a different maximum.
                 ...(typeof pool.dormantCurrent === 'number' && Number.isFinite(pool.dormantCurrent) ? { dormantCurrent: pool.dormantCurrent } : {}),
                 ...(typeof pool.dormantMax === 'number' && Number.isFinite(pool.dormantMax) && pool.dormantMax > 0 ? { dormantMax: pool.dormantMax } : {}),
+                ...(isCount(pool.dormantNew) && pool.dormantNew > 0 ? { dormantNew: pool.dormantNew } : {}),
                 ...(typeof pool.spentBeyondMax === 'number' && Number.isFinite(pool.spentBeyondMax) && pool.spentBeyondMax > 0 ? { spentBeyondMax: pool.spentBeyondMax } : {}),
             };
         }
+        const { feats: spentFeats, other: spentOther } = storedRecord(casting.focusSpentSources);
+        if (Array.isArray(spentFeats) && spentFeats.every((id): id is string => typeof id === 'string') && isCount(spentOther)) {
+            casting.focusSpentSources = { feats: spentFeats, other: spentOther };
+        } else delete casting.focusSpentSources;
         return casting;
     };
     character.spellcasting = sanitizeCasting(character.spellcasting);
@@ -2960,7 +3111,7 @@ export function migrateCharacter(data: object | null | undefined): Character {
         const secondary = sanitizeCasting(character.secondarySpellcasting);
         if (secondary) {
             // The second class's block never holds the shared lists: the pass above fills them with [] when absent
-            for (const key of ['focusSpells', 'rituals', 'innateSpells', 'focusPool'] as const) delete secondary[key];
+            for (const key of ['focusSpells', 'rituals', 'innateSpells', 'dormantInnateSpells', 'focusPool', 'focusSpentSources'] as const) delete secondary[key];
             for (const key of ['classFocusSpells', 'classRituals'] as const) {
                 const list = secondary[key] as unknown;
                 if (list === undefined) continue;
@@ -3084,6 +3235,10 @@ export function migrateCharacter(data: object | null | undefined): Character {
     // Migrate shieldState (added earlier)
     if (character.shieldState === undefined) {
         character.shieldState = undefined;
+    } else if (character.shieldState && 'currentHp' in character.shieldState && !Number.isFinite(character.shieldState.currentHp)) {
+        // HP of the shield saved as `null` («Opzioni scudo» saved with an empty field): not written, so the shield is whole
+        const { currentHp: _unreadable, ...rest } = character.shieldState;
+        character.shieldState = rest as Character['shieldState'];
     }
 
     // Migrate restCooldowns (added earlier)
@@ -3117,16 +3272,7 @@ export function migrateCharacter(data: object | null | undefined): Character {
         character.heritageChoice = undefined;
     }
 
-    // Migrate equipment items with magical properties (added for Spellcasting Enhancements)
-    if (character.equipment) {
-        character.equipment = character.equipment.map(item => {
-            const withInstance = item.instanceId ? item : { ...item, instanceId: generateInstanceId() };
-            if (!withInstance.magical) {
-                return { ...withInstance, magical: undefined };
-            }
-            return withInstance;
-        });
-    }
+    migrateInventory(character, isGameDataReady() ? { withCatalogStorage, isInventoryContainer } : undefined);
 
     migrateBoundWeapons(character);
 
@@ -3140,6 +3286,13 @@ export function migrateCharacter(data: object | null | undefined): Character {
         const first = gameId ? character.equipment.find(i => i.id === gameId) : undefined;
         if (first?.instanceId) character[instanceKey] = first.instanceId;
         else delete character[instanceKey];
+    }
+
+    // Older sheets could show the same copy both in use and inside a container.
+    for (const item of character.equipment) {
+        if (!item.containerId) continue;
+        const inDefense = item.instanceId && (item.instanceId === character.equippedArmorInstanceId || item.instanceId === character.equippedShieldInstanceId);
+        if (inDefense || item.worn || item.invested || item.wielded) delete item.containerId;
     }
 
     // Migrate deityId (added for Notes & Biology module)

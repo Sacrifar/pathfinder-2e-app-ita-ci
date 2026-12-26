@@ -126,7 +126,7 @@ describe('extra damage', () => {
         const parts = partitionExtraFlat(flat, 'piercing');
         expect(parts.same.map(f => f.damageType)).toEqual(['physical']);
         expect(parts.other.map(f => f.damageType)).toEqual(['holy', 'unholy', 'nonlethal', 'positive']);
-        expect(saved.map(type => localizeSpellDamage(type, 'it'))).toEqual(['sacro', 'empio', 'non letale', 'fisico', 'positivo']);
+        expect(saved.map(type => localizeSpellDamage(type, 'it'))).toEqual(['sacro', 'sacrilego', 'non letale', 'fisico', 'positivo']);
     });
     it('la competenza forzata offre solo Trained..Legendary', () => {
         expect(PROFICIENCY_OVERRIDE_ORDER).toEqual(['trained', 'expert', 'master', 'legendary']);

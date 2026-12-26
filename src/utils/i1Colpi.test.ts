@@ -108,8 +108,10 @@ describe('Werecreature: i Colpi della forma (Feeding Frenzy sulle fauci)', () =>
     });
 });
 describe('Guerrilla Weaponry: la cerbottana passa da 1 a 1d4 e prende mortale d4', () => {
+    // la Dedizione che il talento richiede c'è sempre: la differenza la fa solo Guerrilla Weaponry
+    const dedication = () => ({ ...featEntry('Guerrilla Dedication'), source: 'class', slotType: 'class' }) as CharacterFeat;
     const blowgun = (feats: CharacterFeat[]) => recalculateCharacter({
-        ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 6, feats,
+        ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 6, feats: [dedication(), ...feats],
         equipment: [{ id: getWeapons().find(w => w.name === 'Blowgun')!.id, name: 'Blowgun', quantity: 1, bulk: 0.1, wielded: { hands: 1 } } as never],
     } as Character);
     const read = (c: Character) => {

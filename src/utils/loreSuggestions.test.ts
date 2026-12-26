@@ -45,8 +45,8 @@ describe('Scout terrain Lore: closed list of terrains', () => {
             expect(options.map(o => o.label)).toEqual([...options.map(o => o.label)].sort(collator.compare));
         }
         const it_ = slotOf(scout(), 'it');
-        expect(it_.options.find(o => o.value === 'Cavern Lore')?.label).toBe('Conoscenza (Caverne)');
-        expect(it_.options.find(o => o.value === 'Forest Lore')?.label).toBe('Conoscenza (Foreste)');
+        expect(it_.options.find(o => o.value === 'Cavern Lore')?.label).toBe('Sapienza (Caverne)');
+        expect(it_.options.find(o => o.value === 'Forest Lore')?.label).toBe('Sapienza (Foreste)');
         expect(it_.prompt).toBe(italian['featChoice.grantTerrainLore']);
     });
 
@@ -149,7 +149,7 @@ describe('Additional Lore: free text with the existing Lores as suggestions', ()
 
     it('localizes the labels in Italian (value stays the English Lore name) and sorts them', () => {
         const [slot] = loreSlots(withAdditional(), 'it');
-        expect(slot.options.find(o => o.value === 'Warfare Lore')?.label).toBe('Conoscenza (Guerra)');
+        expect(slot.options.find(o => o.value === 'Warfare Lore')?.label).toBe('Sapienza (Guerra)');
         expect(slot.prompt).toBe(italian['featChoice.loreSubcategory']);
         const collator = new Intl.Collator('it');
         expect(slot.options.map(o => o.label)).toEqual([...slot.options.map(o => o.label)].sort(collator.compare));

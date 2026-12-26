@@ -10,7 +10,10 @@
 import { endCompanionSupport } from './companionSupportState';
 import { gainInexorableIronTempHp, getInexorableIronTempHp, isWieldingTwoHandedMelee } from './magusHybridStudy';
 import { hasGuardiansTechniques, resetEverReady, setEverReadyUsed } from './guardianTechniques';
+import { clearAllTaunts, deactivateStance as deactivateGuardianStance } from './guardianTaunt';
 import { isToggleOn, setSituationToggle } from './situationalToggles';
+import { situationalDuration, UNTIL_END_OF_TURN_ITEM_TOGGLES, UNTIL_START_OF_TURN_TOGGLES } from './situationalDuration';
+export { UNTIL_END_OF_TURN_ITEM_TOGGLES, UNTIL_START_OF_TURN_TOGGLES };
 import type { ActiveEffect, Buff, Character } from '../types/character';
 import { dropOrphanedParts } from './effectActivation';
 import { getEffectById } from '../data/effectLibrary';
@@ -22,9 +25,11 @@ import { endOneRoundAllyOffers, tickManualAllyOffers } from './allyOffers';
 import { renewAllyTempHp } from './allyEffects';
 import { hasRevitalizingRage, stopRaging } from './barbarianRage';
 import { clearRageTempHpLock, tickRageTempHpLock } from './rageTempHp';
-import { expireTimedTempHp, reconcileEffectTempHp } from './tempHpFromEffect';
+import { expireTimedTempHp, ONE_MINUTE_ROUNDS, reconcileEffectTempHp } from './tempHpFromEffect';
 import { endEncounterEffects } from './compositionDuration';
 import { resetTenMinuteTactics } from './tacticUse';
+import { restoreEncounterResources } from './classResources';
+import { isCustomBuffPaused } from './customEffects';
 import { getRottingRageDamage } from './barbarianFeatEffects';
 
 /** Damage that hits temporary Hit Points first, then Hit Points (never below 0). */
@@ -59,39 +64,47 @@ function tickConditions(character: Character): Character {
     return changed ? { ...character, conditions: next } : character;
 }
 
-/** One round less on the buffs `counts` picks; a buff at 0 ends. Paused buffs are frozen. Same object when none is picked. */
-function countDownBuffs(character: Character, counts: (b: Buff) => boolean): Character {
-    const buffs = character.buffs || [];
-    const picked = (b: Buff) => b.duration !== undefined && counts(b);
-    if (!buffs.some(picked)) return character;
-    const next = buffs
-        .map(b => picked(b) ? { ...b, duration: b.duration! - 1 } : b)
-        .filter(b => b.duration === undefined || b.duration > 0);
-    return { ...character, buffs: next };
+/** The applied model is the source rebuilt on recalculation, including for effects with no bonus row (resistances). */
+function tickBuffs(character: Character, phase: 'start' | 'end' | 'reset'): Character {
+    function tick<T extends Pick<Buff, 'id' | 'duration' | 'initialDuration' | 'seenTurn' | 'expiry' | 'ownTurnEnded'>>(list: T[] | undefined, paused?: (b: T) => boolean) {
+        if (!list) return list;
+        let changed = false;
+        const next = list.flatMap(b => {
+            if (b.duration === undefined || paused?.(b)) return [b];
+            if (phase === 'reset') {
+                // Older saves only know the remaining rounds. New buffs follow the written duration like cards.
+                const ends = b.initialDuration === undefined ? b.duration <= 1
+                    : b.initialDuration <= ONE_MINUTE_ROUNDS && (b.duration <= 1 || b.seenTurn);
+                if (!ends) return [b];
+                changed = true;
+                return [];
+            }
+            const duration = b.duration;
+            if (b.initialDuration !== undefined && !b.seenTurn) {
+                b = { ...b, seenTurn: true };
+                changed = true;
+            }
+            // A 1-round buff from an ally who acts before you has to last through your turn.
+            if (phase === 'end' && b.expiry !== 'turn-end') {
+                if (b.ownTurnEnded) return [b];
+                changed = true;
+                return [{ ...b, ownTurnEnded: true }];
+            }
+            if (phase === 'start' && (b.expiry === 'turn-end' || !b.ownTurnEnded)) return [b];
+            changed = true;
+            return duration > 1 ? [{ ...b, duration: duration - 1 }] : [];
+        });
+        return changed ? next : list;
+    }
+    const buffs = tick(character.buffs);
+    const customBuffs = tick(character.customBuffs, model => isCustomBuffPaused(character, model));
+    if (buffs === character.buffs && customBuffs === character.customBuffs) return character;
+    return { ...character, buffs: buffs ?? [], ...(customBuffs && { customBuffs }) };
 }
 
-/** End of turn: «until the end of the turn» buffs count down; the others only note that a turn of yours has gone by. */
-function tickBuffsAtTurnEnd(character: Character): Character {
-    const ended = countDownBuffs(character, b => b.expiry === 'turn-end');
-    const unmarked = (b: Buff) => b.duration !== undefined && b.expiry !== 'turn-end' && !b.ownTurnEnded;
-    if (!(ended.buffs || []).some(unmarked)) return ended;
-    return { ...ended, buffs: ended.buffs.map(b => unmarked(b) ? { ...b, ownTurnEnded: true } : b) };
-}
-
-/**
- * Start of turn: the other timed buffs lose a round. One not yet seen by a turn end is left alone: the sheet does not know who cast it,
- * and a 1-round buff from an ally who acts before you has to last through your turn.
- */
-function tickBuffsAtTurnStart(character: Character): Character {
-    return countDownBuffs(character, b => b.expiry !== 'turn-end' && !!b.ownTurnEnded);
-}
-
-/** A finished combat has no next turn start: buffs with a single round left end. */
-function endOneRoundBuffs(character: Character): Character {
-    const buffs = character.buffs || [];
-    const next = buffs.filter(b => b.duration === undefined || b.duration > 1);
-    return next.length === buffs.length ? character : { ...character, buffs: next };
-}
+const tickBuffsAtTurnStart = (c: Character) => tickBuffs(c, 'start');
+const tickBuffsAtTurnEnd = (c: Character) => tickBuffs(c, 'end');
+const endOneRoundBuffs = (c: Character) => tickBuffs(c, 'reset');
 
 /**
  * Library effects with `roundsRemaining` lose 1 round at the start of the turn and are switched off at 0. Received from an ally:
@@ -339,7 +352,7 @@ export function applyTurnStartEffects(character: Character): Character {
         tickWildShape, tickBattleForm, tickUnleashPsyche, countSummonRounds, minionTurnStart,
         // An animal companion's Support lasts «until the start of your next turn» (Player Core, Support)
         endCompanionSupport,
-        endUntilTurnStartToggles,
+        endUntilTurnStartEffects,
         // Before the renewals below: the temporary HP of an effect that has just ended no longer count, nor do those kept «until
         // the start of your next turn» (an aura that has left, a feat or class ability)
         (c: Character) => expireTimedTempHp(c, 'turn-start'),
@@ -361,27 +374,37 @@ export function applyCombatResetEffects(character: Character): Character {
     // endOneRoundTimers first: a Rage it ends leaves a wait, which this reset then drops
     const ended = endEncounterEffects(endOneRoundActiveEffects(endOneRoundBuffs(endOneRoundAllyOffers(clearRageTempHpLock(endOneRoundTimers(resetEverReady(character)))))));
     // Temporary HP waiting for a turn start that will not come
-    return minionEncounterEnd(endMutagenTimersWithEncounter(endCompanionSupport(restUnleashPsyche(endUntilTurnStartToggles(expireTimedTempHp(ended, 'encounter-end'))))));
+    const expired = endEncounterClassStates(endUntilTurnStartEffects(expireTimedTempHp(ended, 'encounter-end')));
+    return minionEncounterEnd(endMutagenTimersWithEncounter(endCompanionSupport(restUnleashPsyche(expired))));
+}
+
+/** Class states stored outside activeToggles. Both a rest and the encounter end close them, even with turns left. */
+export function endEncounterClassStates(character: Character): Character {
+    let c = character.guardianTaunt?.activeStance ? deactivateGuardianStance(character) : character;
+    if (c.swashbucklerPanache?.hasPanache) c = setSituationToggle(c, 'self:effect:panache', false);
+    if (c.magusHybridStudy?.cascadeActive || c.activeMagusStance) c = setSituationToggle(c, 'self:effect:arcane-cascade', false);
+    if (c.activeFighterStance) c = { ...c, activeFighterStance: null };
+    if (c.activeMonkStance) c = { ...c, activeMonkStance: undefined };
+    return c;
 }
 
 /** The encounter is over: the Rage ends with it, then the combat reset (which also drops the wait that ending would start). */
 export function applyEncounterEndEffects(character: Character): Character {
     // The Commander's «once per 10 minutes» tactics come back between encounters: not every Commander has a Refocus
-    return resetTenMinuteTactics(applyCombatResetEffects(stopRaging(character)));
+    const c = restoreEncounterResources(resetTenMinuteTactics(applyCombatResetEffects(stopRaging(character))));
+    const kept = c.activeToggles?.filter(atom => situationalDuration(atom, c.level) !== 'encounter');
+    return kept?.length === c.activeToggles?.length ? c : { ...c, activeToggles: kept };
 }
 
 /** Activations of a weapon that last «until the end of your turn» (Glacier Hammer Grow Icicles, Smoking Sword Stoke Flames, Storm Hammer Electrify): their switch goes off with the turn */
-const UNTIL_END_OF_TURN_ITEM_TOGGLES: readonly string[] = ['grow-icicles', 'stoke-flames', 'electrify'];
-
-function tickItemToggles(character: Character): Character {
+export function tickItemToggles(character: Character): Character {
     return UNTIL_END_OF_TURN_ITEM_TOGGLES.reduce((c, atom) => (isToggleOn(c, atom) ? setSituationToggle(c, atom, false) : c), character);
 }
 
 /** Switches that last «until the beginning of your next turn» (Thaumaturge, Intensify Vulnerability: one for each implement) */
-const UNTIL_START_OF_TURN_TOGGLES: readonly string[] = ['amulet', 'censer', 'lantern', 'weapon'].map(id => `self:effect:intensify-${id}`);
-
-export function endUntilTurnStartToggles(character: Character): Character {
-    return UNTIL_START_OF_TURN_TOGGLES.reduce((c, atom) => (isToggleOn(c, atom) ? setSituationToggle(c, atom, false) : c), character);
+export function endUntilTurnStartEffects(character: Character): Character {
+    const cleared = clearAllTaunts(character);
+    return UNTIL_START_OF_TURN_TOGGLES.reduce((c, atom) => (isToggleOn(c, atom) ? setSituationToggle(c, atom, false) : c), cleared);
 }
 
 /** End-of-turn effects. Returns the same object when nothing ticks, so callers can skip saving. */

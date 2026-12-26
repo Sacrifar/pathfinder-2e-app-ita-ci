@@ -86,7 +86,7 @@ describe('finestre di classe: comandi della cavalcatura apocalittica', () => {
     }
 
     it('Rovina Immortale: i tratti della cavalcatura nella finestra e sulla carta', () => {
-        const traits = 'Daemon, Immondo, Empio';
+        const traits = 'Dàimon, Nefando, Sacrilego';
         const window = mount(fixture('AR5-ranger-rovina-immortale-L20'), WINDOWS[0].view);
         expect(window.querySelector('.companion-stats')!.textContent).toContain(`Tratti${traits}`);
         const card = mount(fixture('AR5-ranger-rovina-immortale-L20'), (c, update) => <PetsPanel character={c} onCharacterUpdate={update} />);
@@ -95,7 +95,7 @@ describe('finestre di classe: comandi della cavalcatura apocalittica', () => {
 
     it('destriero auspicale e unicorno: la riga «Tratti» in italiano', () => {
         const base = fixture('AR4-campione-destriero-auspicale-L18');
-        for (const [auspiceTrait, label] of [['celestial', 'Celestiale, Sacro'], ['monitor', 'Monitor']] as const) {
+        for (const [auspiceTrait, label] of [['celestial', 'Celestiale, Sacro'], ['monitor', 'Osservatore']] as const) {
             const chosen = { ...base, championCompanion: { ...base.championCompanion!, auspiceTrait } };
             const window = mount(chosen, (c, update) => <ClassCompanionPanel character={c} onCharacterUpdate={update} source="champion" />);
             expect(window.querySelector('.companion-stats')!.textContent).toContain(`Tratti${label}`);
@@ -103,13 +103,13 @@ describe('finestre di classe: comandi della cavalcatura apocalittica', () => {
             expect(card.querySelector('.pet-card')!.textContent).toContain(`Tratti: ${label}`);
         }
         const unicorn = mount(fixture('A-guerriero-unicorn-rider-L2'), (c, update) => <PetsPanel character={c} onCharacterUpdate={update} />);
-        expect(unicorn.querySelector('.pet-card')!.textContent).toContain('Tratti: Bestia, Fata, Sacro');
+        expect(unicorn.querySelector('.pet-card')!.textContent).toContain('Tratti: Bestia, Fatato, Sacro');
     });
 
     it('destriero auspicale: la debolezza nella finestra e sulla carta, in italiano e in inglese', () => {
         const base = fixture('AR4-campione-destriero-auspicale-L18');
         const rows = [
-            { auspiceTrait: 'celestial', it: ['Debolezza', 'Empio 5'], en: ['Weakness', 'Unholy 5'] },
+            { auspiceTrait: 'celestial', it: ['Debolezza', 'Sacrilego 5'], en: ['Weakness', 'Unholy 5'] },
             { auspiceTrait: 'fiend', it: ['Debolezza', 'Sacro 5'], en: ['Weakness', 'Holy 5'] },
         ] as const;
         for (const row of rows) {

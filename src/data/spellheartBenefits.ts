@@ -105,7 +105,7 @@ const FAMILIES: Record<string, Partial<Record<SpellheartPart, Builder>>> = {
             note: {
                 outcomes: ['success', 'criticalSuccess'],
                 text: 'Choose a creature adjacent to the target: it gains a +1 status bonus to AC until the start of your next turn (one creature per turn)',
-                textIt: 'Scegli una creatura adiacente al bersaglio: ha +1 di stato alla CA fino all\'inizio del tuo turno successivo (una sola creatura per turno)',
+                textIt: 'Scegli una creatura adiacente al bersaglio: ha +1 di status alla CA fino all\'inizio del tuo turno successivo (una sola creatura per turno)',
             },
         }),
     },

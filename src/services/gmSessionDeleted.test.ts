@@ -198,7 +198,8 @@ describe('deleteSession sul dispositivo del GM', () => {
         // una scrittura del tavolo che non risponde mai (rete caduta a metà): la coda delle scritture resta occupata
         let release!: () => void;
         fb.batchHangs = new Promise<void>(resolve => { release = resolve; });
-        const stuck = mod.addSessionMonster('ABCD1234', 'Goblin', 10).catch(() => undefined);
+        // Reset still uses the queued batch. Adding a monster now runs in a transaction.
+        const stuck = mod.clearSessionInitiative('ABCD1234').catch(() => undefined);
         await settle();
         expect(fb.writes).toEqual(['batch']);
         await mod.deleteSession('ABCD1234');

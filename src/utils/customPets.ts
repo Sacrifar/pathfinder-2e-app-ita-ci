@@ -16,7 +16,7 @@ import type { AnimalCompanionTemplate, PetAttackTemplate } from '../data/pets';
 import type { EidolonTemplate } from '../data/eidolonTemplates';
 import { safeSetItem } from './safeStorage';
 import { DAMAGE_TYPES, WEAPON_BASE_DAMAGE_SLUGS } from '../data/damageTypes';
-import { TRAIT_IT, traitNameIt } from './traitLabel';
+import { FORMER_TRAIT_IT, TRAIT_IT, traitNameIt } from './traitLabel';
 
 export const CUSTOM_PETS_STORAGE_KEY = 'pf2e-custom-pets';
 export const CUSTOM_PET_KINDS: CustomPetKind[] = ['animalCompanions', 'familiars', 'eidolons', 'others'];
@@ -367,7 +367,7 @@ function cardTraitsOf(typed: string[]): string[] {
     return [...new Set(typed.map(text => {
         const lower = text.toLowerCase();
         if (traitNameIt(lower)) return lower;
-        return Object.keys(TRAIT_IT).find(slug => TRAIT_IT[slug].toLowerCase() === lower) ?? text;
+        return Object.keys(TRAIT_IT).find(slug => TRAIT_IT[slug].toLowerCase() === lower) ?? FORMER_TRAIT_IT[lower] ?? text;
     }))];
 }
 

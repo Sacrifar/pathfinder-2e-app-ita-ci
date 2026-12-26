@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** Il menu «Pietra dell'eone incastonata» del Trovastrada (fix-investiti-2): cosa vede il giocatore e cosa salva */
+/** Il menu «Pietra degli eoni incastonata» del Navimagnete (fix-investiti-2): cosa vede il giocatore e cosa salva */
 import React, { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -59,11 +59,11 @@ const choose = async (value: string, i = 0) => {
 };
 const resonant = () => getItemGrantedSpellEntries(saved).map(e => getSpellById(e.spellId)?.name).filter(n => n !== 'Light');
 
-describe('menu della pietra nel Trovastrada', () => {
-    it('Trovastrada: un posto, le pietre dell\'inventario; scelta la pietra, il potere risonante compare negli Innati e conta un oggetto solo', async () => {
+describe('menu della pietra nel Navimagnete', () => {
+    it('Navimagnete: un posto, le pietre dell\'inventario; scelta la pietra, il potere risonante compare negli Innati e conta un oggetto solo', async () => {
         await open([entry('Wayfinder', 'wf'), entry('Aeon Stone (Crescent)', 'stone'), entry('Accompaniment Cloak', 'cloak')], 'wf');
         expect(selects()).toHaveLength(1);
-        expect(options()).toEqual([dictionary['wayfinder.none'], 'Pietra dell\'Eone (Mezzaluna)']);
+        expect(options()).toEqual([dictionary['wayfinder.none'], 'Pietra degli Eoni (Mezzaluna)']);
         expect(resonant()).toEqual(['Phantom Crowd']);
         await choose('stone');
         expect(saved.equipment.find(i => i.instanceId === 'stone')!.affixedTo).toBe('wf');
@@ -75,21 +75,21 @@ describe('menu della pietra nel Trovastrada', () => {
         expect(resonant()).not.toContain('Forbidding Ward');
     });
 
-    it('Trovastrada non investito: la riga sotto il menu dice di investirlo', async () => {
+    it('Navimagnete non investito: la riga sotto il menu dice di investirlo', async () => {
         await open([entry('Wayfinder', 'wf', { invested: false }), entry('Aeon Stone (Crescent)', 'stone', { affixedTo: 'wf' })], 'wf');
         expect(statuses()).toEqual([dictionary['wayfinder.status.not-invested']]);
     });
 
-    it('Trovastrada Birisonante: due menu; la pietra scelta nel primo non è offerta nel secondo', async () => {
+    it('Navimagnete Birisonante: due menu; la pietra scelta nel primo non è offerta nel secondo', async () => {
         await open([entry('Bi-Resonant Wayfinder', 'bi'), entry('Aeon Stone (Crescent)', 'a'), entry('Aeon Stone (Clear Quartz Octagon)', 'b')], 'bi');
         expect(selects()).toHaveLength(2);
         await choose('a', 0);
-        expect(options(1)).toEqual([dictionary['wayfinder.none'], 'Pietra dell\'Eone (Ottagono di Quarzo Trasparente)']);
+        expect(options(1)).toEqual([dictionary['wayfinder.none'], 'Pietra degli Eoni (Ottagono di Quarzo Trasparente)']);
         await choose('b', 1);
         expect(resonant()).toEqual(['Forbidding Ward', 'Mending']);
     });
 
-    it('un oggetto che non è un Trovastrada non ha il menu', async () => {
+    it('un oggetto che non è un Navimagnete non ha il menu', async () => {
         await open([entry('Wayfinderfinder', 'wff'), entry('Aeon Stone (Crescent)', 'stone')], 'wff');
         expect(container.querySelector('[data-testid="wayfinder-stones"]')).toBeNull();
     });

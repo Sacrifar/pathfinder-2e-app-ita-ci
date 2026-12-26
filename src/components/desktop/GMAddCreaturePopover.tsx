@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import '../../styles/gm-session.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -86,7 +87,7 @@ export function GMAddCreaturePopover({ monsters, selectedMonsterId, onSelectMons
     // What the session receives is decided by `onAddCopies` (sessionNames.ts `writtenMonsterName`), never by this name.
     const displayName = (m: GMMonster) => shownMonsterName(m, language) || t('gm.unnamed');
     const visible = filterMonsters(monsters, query, language);
-    const addedMessage = (name: string, count: number) => t('gm.addCreature.added').replace('{name}', name).replace('{count}', String(count));
+    const addedMessage = (name: string, count: number) => formatMessage(t('gm.addCreature.added'), { name, count });
 
     const handleAdd = async (m: GMMonster) => {
         const count = clampMonsterCopies(copiesText[m.id] ?? '1');

@@ -12,7 +12,7 @@
 
 import type { Character } from '../types/character';
 import { getDeityById } from '../data/deities';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getClassDeitySkills } from './classDeitySkill';
 
 // ============================================
@@ -65,7 +65,7 @@ export function getDivineFontType(character: Character): DivineFontType {
  * Healing Hands makes Heal spell use d10 instead of d8
  */
 export function hasHealingHands(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'healing-hands' || feat.featId === 'zYhcEX4JnrZ08HfV')
         && (feat.level ?? 1) <= (character.level || 1) // builder: sopra il livello attuale nessun effetto
     );
@@ -76,7 +76,7 @@ export function hasHealingHands(character: Character): boolean {
  * Harming Hands makes Harm spell use d10 instead of d8
  */
 export function hasHarmingHands(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'harming-hands' || feat.featId === '1W0a6YCyoYv8dm4e')
         && (feat.level ?? 1) <= (character.level || 1) // builder: sopra il livello attuale nessun effetto
     );
@@ -95,7 +95,7 @@ export function fontHandsRuleRead(rule: { override?: { dieSize?: unknown } }, fe
  * Versatile Font allows using both Heal and Harm as font spells
  */
 export function hasVersatileFont(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'versatile-font' || feat.featId === 'versatileFont' || feat.featId === VERSATILE_FONT_ID)
         // Builder: una voce presa a un livello sopra quello attuale non ha effetto (resta in `feats`, torna salendo)
         && (feat.level ?? 1) <= (character.level || 1)
@@ -171,13 +171,13 @@ export function getDivineFontDescriptionIt(character: Character): string {
     const fontInfo = getDivineFontInfo(character);
 
     if (fontInfo.versatileFont) {
-        return 'Puoi usare sia Guarigione che Danno come incantesimi del font.';
+        return 'Puoi usare sia Guarire che Ferire come incantesimi del font.';
     }
 
     if (fontInfo.fontType === 'healing') {
-        return 'Puoi usare Guarigione come incantesimo del font.';
+        return 'Puoi usare Guarire come incantesimo del font.';
     } else {
-        return 'Puoi usare Danno come incantesimo del font.';
+        return 'Puoi usare Ferire come incantesimo del font.';
     }
 }
 
@@ -205,11 +205,11 @@ export function getDiceSizeDescriptionIt(character: Character): string {
     const fontInfo = getDivineFontInfo(character);
 
     if (fontInfo.healWithD10) {
-        return 'Il tuo incantesimo Guarigione usa d10 invece di d8.';
+        return 'Il tuo incantesimo Guarire usa d10 invece di d8.';
     }
 
     if (fontInfo.harmWithD10) {
-        return 'Il tuo incantesimo Danno usa d10 invece di d8.';
+        return 'Il tuo incantesimo Ferire usa d10 invece di d8.';
     }
 
     return '';

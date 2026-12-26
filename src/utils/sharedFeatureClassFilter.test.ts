@@ -65,26 +65,26 @@ describe('formato 3: gruppo di classe con più paragrafi e sottotitoli non di cl
         expect(headings(text)).toEqual(['Oracle', 'Swapping Spells in Your Repertoire']);
     });
 
-    it('IT: un Evocatore tiene il suo gruppo con il sottotitolo tradotto', () => {
+    it('IT: un Convocatore tiene il suo gruppo con il sottotitolo tradotto', () => {
         const text = filterSharedClassParagraphs(itText('Spell Repertoire'), ['Summoner']);
-        expect(headings(text)).toEqual(['Evocatore', 'Sostituire gli Incantesimi nel Tuo Repertorio']);
+        expect(headings(text)).toEqual(['Convocatore', 'Sostituire gli Incantesimi nel Tuo Repertorio']);
         expect(text).toContain('legame');
     });
 });
 
 describe('formato 4: IT con liste di classi', () => {
-    it('Weapon Expertise IT: Mago -> "Strega, Mago"', () => {
+    it('Weapon Expertise IT: Mago -> "Fattucchiere, Mago"', () => {
         const text = filterSharedClassParagraphs(itText('Weapon Expertise'), ['Wizard']);
-        expect(headings(text)).toEqual(['Strega, Mago']);
+        expect(headings(text)).toEqual(['Fattucchiere, Mago']);
     });
 
-    it('Expert Spellcaster IT: Bardo; Perception Mastery IT: Pistolero dentro "Bardo, Pistolero, Ladro"', () => {
+    it('Expert Spellcaster IT: Bardo; Perception Mastery IT: Tiratore dentro "Bardo, Tiratore, Canaglia"', () => {
         expect(headings(filterSharedClassParagraphs(itText('Expert Spellcaster'), ['Bard']))).toEqual(['Bardo']);
-        expect(headings(filterSharedClassParagraphs(itText('Perception Mastery'), ['Gunslinger']))).toEqual(['Bardo, Pistolero, Ladro']);
+        expect(headings(filterSharedClassParagraphs(itText('Perception Mastery'), ['Gunslinger']))).toEqual(['Bardo, Tiratore, Canaglia']);
     });
 
-    it('Magical Fortitude IT: Strega', () => {
-        expect(headings(filterSharedClassParagraphs(itText('Magical Fortitude'), ['Witch']))).toEqual(['Strega']);
+    it('Magical Fortitude IT: Fattucchiere', () => {
+        expect(headings(filterSharedClassParagraphs(itText('Magical Fortitude'), ['Witch']))).toEqual(['Fattucchiere']);
     });
 });
 
@@ -210,7 +210,7 @@ describe('scheda: le card dei privilegi di classe usano solo il paragrafo della 
     });
 
     it('Mago IT: stessi privilegi in italiano', () => {
-        expect(headings(card(wizard(), 'it', 'Weapon Expertise')!)).toEqual(['Strega, Mago']);
+        expect(headings(card(wizard(), 'it', 'Weapon Expertise')!)).toEqual(['Fattucchiere, Mago']);
         expect(headings(card(wizard(), 'it', 'Expert Spellcaster')!)).toEqual(['Mago']);
     });
 

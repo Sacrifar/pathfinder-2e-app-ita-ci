@@ -32,14 +32,16 @@ describe('initiative skills', () => {
         expect(options({ ...c, variantRules: { ...c.variantRules!, dualClass: false } })).not.toContain('deception');
     });
     it.each(['surprise-attack', 'io6eJGrw701WbmYe'])('resolves the assassin Surprise Attack identifier %s', id => {
-        expect(options(base({ feats: [feat(id)] }))).toContain('deception');
-        expect(options(base({ level: 3, feats: [feat(id)] }))).not.toContain('deception');
+        const feats = [feat('assassin-dedication', 2), feat(id)];
+        expect(options(base({ feats }))).toContain('deception');
+        expect(options(base({ level: 3, feats }))).not.toContain('deception');
+        expect(options(base({ feats: [feat(id)] }))).not.toContain('deception');
     });
     it('does not confuse Assassin Dedication with Surprise Attack', () => {
         expect(options(base({ feats: [feat('iBmqKjsq4iTtoqvl', 2)] }))).not.toContain('deception');
     });
     it.each(['solo-dancer', '0Rr1uS9pmYa5j9f9'])('allows unconditional Performance initiative for Solo Dancer %s', id => {
-        const c = base({ feats: [feat(id)], initiativeSkill: 'performance' });
+        const c = base({ feats: [feat('fan-dancer-dedication', 2), feat(id)], initiativeSkill: 'performance' });
         expect(options(c)).toContain('performance');
         expect(getInitiativeReadiness(c, 'performance').canRoll).toBe(true);
     });
@@ -57,7 +59,7 @@ describe('initiative skills', () => {
         expect(getSelectedInitiativeSkill({ ...lowered, level: 3 })).toBe('warfare-lore');
     });
     it.each(['dueling-acumen', 'Y2Tb87cd2P3WAa5j'])('supports contextual Dueling Lore through %s', id => {
-        expect(options(base({ feats: [feat(id, 2)], skills: [{ name: 'Dueling Lore', ability: 'int', proficiency: 'trained' }] }))).toContain('dueling-lore');
+        expect(options(base({ feats: [feat('aldori-duelist-dedication', 2), feat(id, 2)], skills: [{ name: 'Dueling Lore', ability: 'int', proficiency: 'trained' }] }))).toContain('dueling-lore');
     });
     it('makes dueling skills contextual and permits any concrete skill with GM approval', () => {
         expect(options(base({ initiativeContext: 'duel' }))).toContain('intimidation');
@@ -159,11 +161,11 @@ describe('initiative skills', () => {
         const c = base({ initiativeContext: 'gm', skills: [{ name: 'Fortune-Telling Lore', ability: 'int', proficiency: 'trained' }] });
         const id = getInitiativeSkills(c).map(o => o.id).find(o => o.endsWith('-lore'))!;
         expect(id).toBe('fortune-telling-lore');
-        expect(getInitiativeSkillName(id, 'it')).toBe('Conoscenza (Predizione del Futuro)');
+        expect(getInitiativeSkillName(id, 'it')).toBe('Sapienza (Predizione del Futuro)');
         expect(getInitiativeSkillName(id, 'en')).toBe('Fortune-Telling Lore');
-        expect(getInitiativeSkillName('creations-forge-lore', 'it')).toBe('Conoscenza (Fucina della Creazione)');
-        expect(getInitiativeSkillName('hero-god-lore', 'it')).toBe('Conoscenza (Dei Eroi)');
-        expect(getInitiativeSkillName('xin-edasseril-lore', 'it')).toBe('Conoscenza (Xin-Edasseril)');
+        expect(getInitiativeSkillName('creations-forge-lore', 'it')).toBe('Sapienza (Fucina della Creazione)');
+        expect(getInitiativeSkillName('hero-god-lore', 'it')).toBe('Sapienza (Dei Eroi)');
+        expect(getInitiativeSkillName('xin-edasseril-lore', 'it')).toBe('Sapienza (Xin-Edasseril)');
         // a free Lore, unknown to the translations, keeps the old rendering
         expect(getInitiativeSkillName('sky-pirate-lore', 'en')).toBe('Sky Pirate Lore');
     });

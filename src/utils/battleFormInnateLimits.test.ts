@@ -23,7 +23,10 @@ const ELEMENT = 'spellEffectElementalForm';
 describe('Shape of the Cloud Dragon: attacchi e soffio del talento', () => {
     const dragonForm = () => getBattleFormsByFamily('Dragon Form')[0];
     const owner = (level: number, over: Partial<Character> = {}) =>
-        character([feat('shape-of-the-cloud-dragon', { level: 14, slotType: 'class', source: 'class' })], { level, ...over });
+        character([
+            feat('dragon-disciple-dedication', { level: 2, slotType: 'class', source: 'class' }), // la richiede il talento
+            feat('shape-of-the-cloud-dragon', { level: 14, slotType: 'class', source: 'class' }),
+        ], { level, ...over });
     const view = (c: Character, rank: number, source: 'spell' | 'feat' = 'spell', dragon = 'cloud') =>
         computeBattleFormView(c, { formId: dragonForm().id, rank, choices: { dragonForm: dragon }, source })!;
     const strikes = (v: ReturnType<typeof view>) => Object.fromEntries(v.strikes.map(s => [s.slug, [s.damage.totalFormula, s.damage.damageType, s.traits.find(t => t.startsWith('reach')) ?? '']]));
@@ -84,7 +87,7 @@ describe('forme da incantesimo innato: solo la variante del talento', () => {
         expect(forms(character([feat('form-of-the-beloved-mother')]), 'Animal Form')).toEqual(['Animal Form (Snake)']);
     });
 
-    it('Form of the Beloved Mother: anche Strisciare al 5°, riga a sé con il suo uso e la condizione', () => {
+    it('Form of the Beloved Mother: anche Serpeggiare al 5°, riga a sé con il suo uso e la condizione', () => {
         const rows = character([feat('form-of-the-beloved-mother')]).spellcasting!.innateSpells!;
         const slither = rows.find(r => r.spellId === getSpellBySlug('slither')!.id);
         expect(slither).toMatchObject({ uses: 1, maxUses: 1, heightenedRank: 5, tradition: 'occult', conditionKey: 'spells.innate.condition.withAnimalForm' });

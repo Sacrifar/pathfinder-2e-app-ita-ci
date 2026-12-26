@@ -36,7 +36,9 @@ describe('N2: nomi di creatura di Monster Core 1', () => {
     });
 
     it('«in originale»: nomi propri senza resa diversa', () => {
-        for (const name of ['Treerazer', 'Gargoyle', 'Choral', 'Pipefox', 'Quai Dau To', 'Raja-Krodha', 'Lich']) {
+        // Treerazer non è più qui: l'editore italiano lo chiama Fitànatos (utente 2026-12-23)
+        expect(creatureNameIt('Treerazer')).toBe('Fitànatos');
+        for (const name of ['Gargoyle', 'Choral', 'Pipefox', 'Quai Dau To', 'Raja-Krodha', 'Lich']) {
             expect(isLeftOriginal('names', name)).toBe(true);
             expect(creatureNameIt(name)).toBe(name);
         }
@@ -46,11 +48,11 @@ describe('N2: nomi di creatura di Monster Core 1', () => {
 
 describe('N2: Colpi', () => {
     it('rune composte dai nomi delle armi, nomi verbatim di Foundry', () => {
-        expect(strikeTableNameIt('Keen Returning Hatchet')).toBe('Accetta Affilata del Ritorno');
+        expect(strikeTableNameIt('Keen Returning Hatchet')).toBe('Accetta Affilata Ritornante');
         expect(strikeTableNameIt('Frost Greatsword')).toBe('Spadone Gelido');
         expect(strikeTableNameIt('Hand Of Fate')).toBe('Mano del Fato');
         expect(strikeTableNameIt('Thunderbolt')).toBe('Saetta');
-        expect(strikeNameIt('Glaive')).toBe('Glaive');
+        expect(strikeNameIt('Glaive')).toBe('Falcione');
         expect(isLeftOriginal('strikes', 'Taravari')).toBe(true);
     });
 });

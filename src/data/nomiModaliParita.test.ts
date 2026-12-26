@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { getBackgrounds } from './backgrounds';
 import { getClassFeatureNameIt } from './classFeatureNamesIt';
 import { getContentNameIt, heritageTranslations } from './translations';
 import { loadContentTranslations } from './i18n';
@@ -89,6 +90,55 @@ describe('nomi del registro degli incantesimi innati = nomi di talenti ed eredit
             if (atteso !== s.nameIt) diversi.push(`${s.name}: registro «${s.nameIt}» ≠ «${atteso}»`);
         }
         expect(confrontati).toBeGreaterThan(25);
+        expect(diversi).toEqual([]);
+    });
+});
+
+/**
+ * Correttivo del lotto 3a dei nomi: le tabelle interne (`name: '…', nameIt: '…'` in src/utils e src/data) ripetono nomi di talenti, incantesimi e
+ * azioni e a schermo vincono sul catalogo. Un nome inglese che il catalogo conosce va scritto con lo stesso nome italiano.
+ */
+describe('nomi delle tabelle interne = nomi del catalogo', () => {
+    /** Stesso nome inglese, cosa diversa: file → nomi inglesi. */
+    const OMONIMI: Record<string, string[]> = {
+        'armorRunes.ts': ['Ready'], // runa, non l'azione
+        'classSpecializations.ts': ['Blight'], // mistero dell'Oracolo, non l'incantesimo
+        'oracleMystery.ts': ['Blight'],
+        'pets.ts': ['Wrecker'], // specializzazione del compagno animale
+        'pf2e-loader.ts': ['Forager'], // capacità del famiglio, non il talento
+        'weaponRunes.ts': ['Bane'], // runa «Anatema» (come in equipment.it.json), non l'incantesimo «Anatema»
+        'shieldRunes.ts': ['Energy Absorption'], // runa, non l'incantesimo
+        'clericDomainSystem.ts': ['Travel'], // dominio, non l'azione
+        'monkStances.ts': ['Wolf Fang', 'Dragon Breath'], // Colpi delle posizioni
+    };
+    const STRINGA = `(?:'((?:[^'\\\\\\n]|\\\\.)*)'|"((?:[^"\\\\\\n]|\\\\.)*)")`;
+    const COPPIA = new RegExp(`\\bname(?:En)?:\\s*${STRINGA},\\s*nameIt:\\s*${STRINGA}`, 'g');
+    const pulita = (s: string) => s.replace(/\\(.)/g, '$1');
+
+    it('i background: la tabella di backgrounds.ts vince sul catalogo e deve dire lo stesso nome', async () => {
+        await loadContentTranslations();
+        const conNome = getBackgrounds().filter(b => b.nameIt && getContentNameIt('background', b.name));
+        expect(conNome.length).toBeGreaterThan(300);
+        expect(conNome.filter(b => b.nameIt !== getContentNameIt('background', b.name)).map(b => `${b.name}: «${b.nameIt}»`)).toEqual([]);
+    });
+
+    it('nessuna tabella chiama la stessa cosa con un altro nome', async () => {
+        await loadContentTranslations();
+        let confrontati = 0;
+        const diversi: string[] = [];
+        for (const cartella of [__dirname, join(__dirname, '..', 'utils')]) {
+            for (const file of readdirSync(cartella).filter(f => /\.ts$/.test(f) && !/\.test\.ts$/.test(f))) {
+                for (const m of readFileSync(join(cartella, file), 'utf8').matchAll(COPPIA)) {
+                    const en = pulita(m[1] ?? m[2]);
+                    const it = pulita(m[3] ?? m[4]);
+                    const catalogo = (['feat', 'spell', 'action'] as const).map(c => getContentNameIt(c, en)).filter(Boolean);
+                    if (!catalogo.length || OMONIMI[file]?.includes(en)) continue;
+                    confrontati++;
+                    if (!catalogo.includes(it)) diversi.push(`${file}: ${en} «${it}» ≠ «${catalogo.join('» / «')}»`);
+                }
+            }
+        }
+        expect(confrontati).toBeGreaterThan(300);
         expect(diversi).toEqual([]);
     });
 });

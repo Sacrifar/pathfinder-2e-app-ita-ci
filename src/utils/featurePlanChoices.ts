@@ -1,10 +1,15 @@
 import type { Character } from '../types';
-import { classes, backgrounds, skills, heritages } from '../data';
+import { classes, skills, heritages } from '../data';
+import { getBoostBackground } from './backgroundBoosts';
+import { HARROW_CHOSEN_ID, HARROW_LED_ID, SIGN_BOUND_ID, ZODIAC_BOUND_ID } from './backgroundBoostRule';
+import { CARAVAN_SIGNS, HARROW_SUITS } from '../data/backgroundSigns';
+import { getSpellBySlug } from './spellSlug';
 import { getSpells, getFeatById, getWeapons } from '../data/pf2e-loader';
 import { weaponOptions } from './featChoiceParsing';
 import { foundrySlug } from './foundrySlug';
 import { getClassNameById } from '../data/classMetadata';
 import { classFeatSlotOf, hasClassFeatureOf } from './classFeatureOf';
+import { getEffectiveFeats, isInactiveSecondClassGrant } from './featSlotUsage';
 import { getOwnQiSpellFeats, hasStudentOfPerfection } from './archetypeSpellFeats';
 import { getSpecializationsForClass, getSpecializationById } from '../data/classSpecializations';
 import { getClassFeatureByName } from '../data/classFeatures';
@@ -16,7 +21,7 @@ import { foundryChoiceLabel } from './featChoiceLabels';
 import { heritageNeedsSkillChoice, backgroundHasFreeLoreChoice, normalizeLoreName } from './ancestryBackgroundEffects';
 import { getHeritageSkillGrantByName } from '../data/featSkillGrants';
 import { walkSkillGrant, buildWalkContext } from './featSkillGrantWalk';
-import { getDragonbloodLineageTradition, getInnateSpellSource, getSpellSelections, filterSpellsByConfig, ZODIAC_SIGNS } from '../data/innateSpellSources';
+import { getDragonbloodLineageTradition, getInnateSpellSource, getSpellSelections, filterSpellsByConfig, SINGLE_SPELL_KEY, ZODIAC_SIGNS } from '../data/innateSpellSources';
 import { getSorcererBloodline } from './sorcererBloodline';
 import { getArcaneEvolutionOptions, getOccultEvolutionOptions, getEvolutionPick, EVOLUTION_SPELL_KEY, getBlessedBloodOptions, getBlessedBloodSpellNames, BLESSED_BLOOD_SLOTS } from './sorcererEvolutions';
 import { getSecondaryBloodline, getSecondaryExemplar, getCrossbloodGiftOptions, getCrossbloodGiftPicks, exemplarValuesFor, EXEMPLAR_BLOODLINES, CROSSBLOOD_GIFT_SLOTS } from './sorcererCrossblood';
@@ -31,9 +36,9 @@ import { recalculateCharacter } from './characterRecalculator';
 import { characterBeforeHeritage } from './recalcAbilitiesSkills';
 import type { PlanChoice, PlanChoiceLabels } from './planChoiceTypes';
 import { recordEnglishNames } from './planOptionOrder';
-import { findBackgroundClassSkillOverlap, getClassTrainedSkills } from './classTrainedSkills';
+import { findBackgroundClassSkillOverlap, getClassSkillChoice, getClassTrainedSkills } from './classTrainedSkills';
 import { applyClassSpecializationSelection, applySecondaryClassSpecializationSelection } from './characterSelections';
-import { getActiveSecondaryClassId, secondaryClassView } from './secondaryClassView';
+import { getActiveSecondaryClassId, secondaryClassModalView, secondaryClassView } from './secondaryClassView';
 import { getMysteryById } from './oracleMystery';
 import { getPsychicSubconsciousMind, PSYCHIC_SUBCONSCIOUS_MINDS } from './characterChoices';
 import { abilityShortLabel } from './customPackLabels';
@@ -47,9 +52,12 @@ import { hasUnifiedMagicalTheory, getUmtFeatOptions, getUmtSpellOptions, getUmtF
 import { COMPANION_FEAT_IDS, getSelectableCompanionTypes, chooseCompanionType, chooseIncredibleAdvancement } from './animalCompanion';
 import { canBeMount } from './companionStage';
 import { setTattooRune } from './runesmithRunes';
-import { getSkillTrainingSlotPicks, getSkillTrainingSlots, setSkillTrainingSlotPick } from './skillTrainingSlots';
+import { setSkillTrainingSlotPick } from './skillTrainingSlots';
+import { getSkillTrainingBoxes } from './skillActions';
+import { keptPicksOfOtherLevels } from './intBonusSkills';
 import { getLoreLabel } from './knownLore';
-import { getLoreSuggestions,getTerrainLoreOptions, backgroundLoreIsTerrain } from './loreSuggestions';
+import { getFixedRankLores } from './fixedRankLores';
+import { getLoreSuggestions, getTerrainLoreOptions, backgroundLoreIsTerrain, savedLorePick } from './loreSuggestions';
 import { getBackgroundPickedLore, getBackgroundLoreRule, getBackgroundLorePick, backgroundLoreFlag, getBackgroundWeaponChoice, backgroundAsksPersona, PERSONA_FLAG, PERSONA_TRAITS } from './backgroundPickedSkills';
 
 import {
@@ -79,7 +87,7 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
     const localizedText = (entity?: { description?: string; descriptionIt?: string }) => language === 'it' ? entity?.descriptionIt || entity?.description : entity?.description;
     /** Class-feature description in the UI language: Italian from classFeatureDescriptionsIt (key = displayed name, e.g. "Hexes" for the Foundry "Hex Spells"), English Foundry text as fallback. */
     const classFeatureText = (name: string, italianKey = name) => language === 'it' ? getClassFeatureDescriptionIt(italianKey) || getClassFeatureByName(name)?.description : getClassFeatureByName(name)?.description;
-    // A Lore subtype ("Warfare Lore") is not in the skills list: label it as the sheet does ("Conoscenza (Guerra)"); the stored value stays English.
+    // A Lore subtype ("Warfare Lore") is not in the skills list: label it as the sheet does ("Sapienza (Guerra)"); the stored value stays English.
     const skillLabel = (value: string) => {
         const skill = skills.find(s => s.id === value || s.name.toLowerCase() === value.toLowerCase());
         if (skill) return getName(skill);
@@ -100,9 +108,19 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
             if (sameFeat) value = sameFeat.value;
             else options = [{ value, label: feat ? getName(feat) : skillLabel(value) }, ...options];
         }
+        // The box belongs to the background / heritage it was built for: a window still open after that one changed (another device)
+        // must not write its answer on the new one
+        const origin = parentId === 'background' ? 'backgroundId' : parentId === 'heritage' ? 'heritageId' : undefined;
         slots.push({ id, parentId, label, prompt, value: value || '', options, level, text, description,
-            select: (current, picked) => recalculateCharacter(select(current, picked)),
+            select: (current, picked) => origin && current[origin] !== character[origin] ? current : recalculateCharacter(select(current, picked)),
         });
+    };
+    /** A box that trains a Lore: without the Lores whose rank a feat of the character fixes (Gossip Lore), a saved one is to pick again */
+    const addLore: typeof add = (id, parentId, label, prompt, saved, options, ...rest) => {
+        const fixed = getFixedRankLores(character).map(lore => lore.name);
+        const { value, stalePick } = savedLorePick(character, saved, language);
+        add(id, parentId, label, prompt, value, options.filter(o => !fixed.includes(o.value)), ...rest);
+        if (stalePick) slots[slots.length - 1].stalePick = stalePick;
     };
     const className = getClassNameById(character.classId);
     const classData = classes.find(c => c.id === character.classId);
@@ -132,7 +150,7 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
     /** Lore mystery: «one Lore skill of your choice», under the class that is the Oracle */
     const addOracleLore = (mystery: Character['classSpecializationId'], id: string, parentId: string) => {
         if (!getMysteryById(String(mystery ?? ''))?.loreOfChoice) return;
-        add(id, parentId, t('oracle.mysterySkills'), t('featChoice.grantLore'), character.oracleMysteryLore,
+        addLore(id, parentId, t('oracle.mysterySkills'), t('featChoice.grantLore'), character.oracleMysteryLore,
             getLoreSuggestions(character, language, character.oracleMysteryLore), (c, value) => {
                 const next: Character = { ...c, oracleMysteryLore: value };
                 if (!value) delete next.oracleMysteryLore;
@@ -166,11 +184,11 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
             (c, value) => ({ ...c, wizardElement: value }));
     };
     // Dual Class: the second class's parts that live in the same top-level fields as the first class's (the first class is another class)
-    const secondView = secondClassName === 'Sorcerer' || secondClassName === 'Wizard' ? secondaryClassView(character) : undefined;
+    const secondView = secondaryClassModalView(character);
     if (secondView && secondClassName === 'Sorcerer') addSorcererExemplar(secondView, 'second-sorcerer-exemplar', 'secondaryClassSpecialization');
     if (secondView && secondClassName === 'Wizard') addWizardElement(secondView, 'second-wizard-element', 'secondaryClassSpecialization');
     // Psychic as second class: the subconscious mind (key attribute Int or Cha) is a top-level field, as for the first class (CharacterChoiceModal).
-    // The class boost suggestion (withPsychicMindBoost) is left out: the class boost belongs to the first class
+    // The class boost belongs to the first class. This choice only sets the second class's key.
     if (secondClassName === 'Psychic') {
         add('second-psychic-subconscious', 'secondaryClassSpecialization', t('choice.psychicSubconscious'), t('builder.choice'), getPsychicSubconsciousMind(character)?.id,
             PSYCHIC_SUBCONSCIOUS_MINDS.map(m => ({ value: m.id, label: `${language === 'it' ? m.nameIt : m.name} (${t('choice.keyAttribute')}: ${abilityShortLabel(t, m.keyAbility)})` })),
@@ -179,27 +197,26 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
     // Dual Class: the second class's level-1 skill choice (Fighter: Acrobatics or Athletics) in its own field, under the second class's row
     // (GMG p. 192: «apply the skills automatically granted by each class»)
     const secondClassData = secondClassId ? classes.find(c => c.id === secondClassId) : undefined;
-    if (secondClassData?.skillChoices?.options.length) {
+    const secondOptions = secondView ? getClassSkillChoice(secondClassData, secondView).options : [];
+    if (secondClassData && secondOptions.length) {
         add('second-class-skill', 'secondaryClass', getName(secondClassData), t('builder.classSkillChoice'), character.secondaryClassSkillChoice,
-            optionList(secondClassData.skillChoices.options.map(s => s.toLowerCase())), (c, value) => ({ ...c, secondaryClassSkillChoice: value }));
+            optionList(secondOptions.map(s => s.toLowerCase())), (c, value) => ({ ...c, secondaryClassSkillChoice: value }));
     }
 
     if (classData) {
-        const { totalSlots: count } = getSkillTrainingSlots(character);
-        // Calculated skills also include feat grants: only stored manual picks belong here.
-        const picked = getSkillTrainingSlotPicks(character);
-        for (let index = 0; index < count; index++) {
-            const value = picked[index] || undefined;
-            const available = skills.filter(s => s.id !== 'lore' && (s.name.toLowerCase() === value?.toLowerCase()
-                || !character.skills.some(p => p.name.toLowerCase() === s.name.toLowerCase() && p.proficiency !== 'untrained')));
-            add(`class-training-${index}`, 'class-skill-training', t('builder.skillTraining'), `${t('builder.choice')} ${index + 1}`, value,
-                available.map(s => ({ value: s.name, label: getName(s) })),
+        // Calculated skills also include feat grants: only stored manual picks belong here. Same offer as the training window
+        getSkillTrainingBoxes(character).forEach(({ value, options }, index) => {
+            add(`class-training-${index}`, 'class-skill-training', t('builder.skillTraining'), `${t('builder.choice')} ${index + 1}`, value || undefined,
+                options.map(s => ({ value: s.name, label: getName(s) })),
                 (c, value) => ({ ...c, manualSkillTraining: setSkillTrainingSlotPick(c, index, value) }));
-        }
+        });
     }
-    if (classData?.skillChoices?.options.length) {
-        add('class-skill', 'class', getName(classData), t('builder.classSkillChoice'), character.classSkillChoice,
-            optionList(classData.skillChoices.options.map(s => s.toLowerCase())), (c, value) => ({ ...c, classSkillChoice: value }));
+    const classChoice = getClassSkillChoice(classData, character);
+    if (classData && classChoice.options.length) {
+        // Only a choice among this class's options fills the box: one kept from another class stays saved (it counts again
+        // switching back) but the box asks for an answer, as the recalculation ignores it
+        add('class-skill', 'class', getName(classData), t('builder.classSkillChoice'), classChoice.selected,
+            optionList(classChoice.options.map(s => s.toLowerCase())), (c, value) => ({ ...c, classSkillChoice: value }));
     }
     // Cleric / Champion (first or second class) with a deity of two divine skills (Shelyn): which one it trains
     const god = character.deityId ? getDeityById(character.deityId) : undefined;
@@ -214,12 +231,17 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
         const slotCount = getCombatFlexibilityFeatCount(character);
         for (let position = 0; position < slotCount; position++) {
             const max = getCombatFlexibilityMaxLevel(character, position);
+            const eligible = getEligibleFlexibilityFeats(character, position);
+            const saved = getFighterFlexibilityState(character).temporaryFeats[position]?.featId;
+            const selected = saved && eligible.find(f => f.id === saved || f.rawId === saved);
             add(`fighter-flexibility-${position}`, 'class', t('fighter.combatFlexibility'),
                 t('fighter.flexibilitySlot').replace('{n}', String(position + 1)).replace('{max}', String(max)),
-                getFighterFlexibilityState(character).temporaryFeats[position]?.featId || undefined,
-                sortOptionsByLabel(getEligibleFlexibilityFeats(character, position).map(f => ({ ...entityOption(f), value: f.rawId || f.id })), language),
+                selected ? selected.rawId || selected.id : undefined,
+                sortOptionsByLabel(eligible.map(f => ({ ...entityOption(f), value: f.rawId || f.id })), language),
                 (c, value) => setTemporaryFeat(c, position, value), getCombatFlexibilitySlotLevel(character, position), false,
                 classFeatureText(position === 1 ? 'Improved Flexibility' : 'Combat Flexibility'));
+            const stale = saved && !selected && getFeatById(saved);
+            if (stale) slots[slots.length - 1].stalePick = { label: getName(stale), reason: 'unavailable' };
         }
     }
     const witchSlot = classFeatSlotOf(character, 'Witch');
@@ -281,6 +303,7 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
         add('wizard-school', 'class', t('featChoice.arcaneSchool'), t('builder.choice'), getCharacterArcaneSchool(character)?.id,
             getAllArcaneSchools().map(entityOption),
             (c, value) => {
+                if (value === getCharacterArcaneSchoolId(c)) return c;
                 const next = { ...applyClassSpecializationSelection(c, value), wizardArcaneSchool: undefined, wizardElement: undefined };
                 return hasUnifiedMagicalTheory(next) ? next : clearUmtExtras(next);
             });
@@ -325,7 +348,7 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
         GRIM_FASCINATIONS.filter(o => o.key === slot.fascination || o.key !== getGrimFascination(character) && !getWidespreadFeatSlots(character).some(s => s.fascination === o.key))
             .map(o => ({ ...entityOption(o), value: o.key })), (c, value) => setWidespreadFascination(c, slot.index, value as typeof slot.fascination & string), slot.level));
     if (className === 'Exemplar') {
-        const extra = character.feats.find(f => getFeatById(f.featId)?.id === 'additional-ikon');
+        const extra = character.feats.find(f => !isInactiveSecondClassGrant(character, f) && getFeatById(f.featId)?.id === 'additional-ikon');
         for (let i = 0; i < (extra ? 4 : 3); i++) {
             const selected = character.exemplarIkons?.selectedIkons || [];
             add(`exemplar-ikon-${i}`, i === 3 ? `feat-${character.feats.indexOf(extra!)}` : 'class', t('exemplar.ikons'), `${t('builder.choice')} ${i + 1}`, selected[i],
@@ -343,13 +366,43 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
         }
     }
 
-    const background = backgrounds.find(b => b.id === character.backgroundId);
-    if (background?.name === 'Zodiac Bound') add('background-zodiac', 'background', getName(background), t('builder.zodiacSign'), character.backgroundChoice,
-        Object.entries(ZODIAC_SIGNS).map(([value, sign]) => ({ value, label: getName(sign) })),
-        (c, value) => ({ ...c, backgroundChoice: value }), 1, false, localizedText(background));
+    const background = getBoostBackground(character.backgroundId);
+    if (background) {
+        // Old sheets can still hold a sign from another background. Only a current option completes a box.
+        const pick = (id: string, prompt: string, options: PlanChoice['options'], flag?: string) => {
+            const stored = flag ? character.backgroundChoices?.[flag] : character.backgroundChoice;
+            const value = flag === SINGLE_SPELL_KEY && typeof stored === 'string' && !options.some(o => o.value === stored)
+                ? getSpellBySlug(stored)?.id : stored;
+            add('background-' + id, 'background', getName(background), t(prompt), options.find(o => o.value === value)?.value, options,
+                (c, answer) => flag ? { ...c, backgroundChoices: { ...c.backgroundChoices, [flag]: answer } }
+                    : { ...c, backgroundChoice: answer }, 1, false, localizedText(background));
+        };
+        const named = (table: Record<string, { name: string; nameIt: string }>) =>
+            Object.entries(table).map(([value, entry]) => ({ value, label: getName(entry) }));
+        switch (background.id) {
+            case ZODIAC_BOUND_ID: pick('zodiac', 'builder.zodiacSign', named(ZODIAC_SIGNS)); break;
+            case SIGN_BOUND_ID: pick('sign', 'builder.constellation', named(CARAVAN_SIGNS)); break;
+            case HARROW_CHOSEN_ID: {
+                pick('suit', 'builder.harrowSuit', named(HARROW_SUITS));
+                const config = getInnateSpellSource(background.id)?.spellSelection;
+                if (config) {
+                    const ids = new Set(filterSpellsByConfig(getSpells(), config.filter));
+                    pick(SINGLE_SPELL_KEY, 'builder.cantrip', getSpells().filter(s => ids.has(s.id)).map(entityOption), SINGLE_SPELL_KEY);
+                }
+                break;
+            }
+            case HARROW_LED_ID:
+                for (const flag of ['alignedSuit', 'misalignedSuit']) pick(flag, 'builder.' + flag, named(HARROW_SUITS), flag);
+                break;
+        }
+    }
     if (findBackgroundClassSkillOverlap(background?.trainedSkills, getClassTrainedSkills(classData, character), undefined)) {
+        const replacement = character.skillIncreases?.[0]?.toLowerCase();
+        // As the other 1st-level trainings: not a skill an Intelligence pick of another level keeps, or one of the two is wasted
+        const kept = keptPicksOfOtherLevels(character);
         add('background-overlap', 'background', background ? getName(background) : '', t('featChoice.grantSkill'), character.skillIncreases?.[0],
-            optionList(skills.filter(s => s.id !== 'lore' && !character.skills.some(p => p.name === s.name && p.proficiency !== 'untrained' && p.name.toLowerCase() !== character.skillIncreases?.[0]?.toLowerCase())).map(s => s.name)),
+            optionList(skills.filter(s => s.id !== 'lore' && (s.name.toLowerCase() === replacement
+                || !kept.has(s.name.toLowerCase()) && !character.skills.some(p => p.name === s.name && p.proficiency !== 'untrained'))).map(s => s.name)),
             (c, value) => ({ ...c, skillIncreases: { ...c.skillIncreases, 0: value } }), 1, false, localizedText(background));
     }
     const lores = background?.loreOptions || [];
@@ -372,14 +425,14 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
             const suggestions = loreRule.options ? [] : getLoreSuggestions(character, language, saved);
             const options = loreRule.options ? optionList(loreRule.options.filter(o => !others.includes(o)))
                 : [...(loreRule.suggested ? optionList([loreRule.suggested]) : []), ...suggestions.filter(o => o.value !== loreRule.suggested)];
-            add(index ? `background-lore-${index + 1}` : 'background-lore', 'background', background ? getName(background) : '',
+            addLore(index ? `background-lore-${index + 1}` : 'background-lore', 'background', background ? getName(background) : '',
                 count > 1 ? `${t('featChoice.grantLore')} ${index + 1}` : t('featChoice.grantLore'), saved, options,
                 (c, value) => index ? { ...c, backgroundChoices: { ...c.backgroundChoices, [backgroundLoreFlag(index)]: value } } : { ...c, backgroundLoreChoice: value },
                 1, !loreRule.options, localizedText(background));
         });
     }
     // Brevic Noble, Child Of Notoriety: no Lore box, the choice of the origin decides it
-    if (!loreRule && !additionalLore && !getBackgroundPickedLore(character) && (freeLore || lores.length > 1)) add('background-lore', 'background', background ? getName(background) : '', t(terrainLore ? 'featChoice.grantTerrainLore' : 'featChoice.grantLore'), savedTerrain?.value ?? character.backgroundLoreChoice,
+    if (!loreRule && !additionalLore && !getBackgroundPickedLore(character) && (freeLore || lores.length > 1)) addLore('background-lore', 'background', background ? getName(background) : '', t(terrainLore ? 'featChoice.grantTerrainLore' : 'featChoice.grantLore'), savedTerrain?.value ?? character.backgroundLoreChoice,
         terrainLore ? terrainOptions : freeLore ? getLoreSuggestions(character, language, character.backgroundLoreChoice) : optionList(lores),
         (c, value) => ({ ...c, backgroundLoreChoice: value }), 1, freeLore && !terrainLore, localizedText(background));
     // Student of Archery: a ranged weapon of the list the data filter. One option for each kind of weapon (its base): the rules read `item:base:<pick>`
@@ -408,7 +461,7 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
         const picks = character.heritageGrantPicks || [];
         walkSkillGrant(grant, buildWalkContext(baseline, baseline.skills)).slots.forEach(slot => {
             const values = slot.options || skills.filter(s => s.id !== 'lore' && !picks.some((p, i) => i !== slot.index && p.toLowerCase() === s.name.toLowerCase())).map(s => s.name);
-            add(`heritage-grant-${slot.index}`, 'heritage', heritage ? getName(heritage) : '', t(slot.kind === 'lore' ? 'featChoice.grantLore' : 'featChoice.grantSkill'), picks[slot.index],
+            addLore(`heritage-grant-${slot.index}`, 'heritage', heritage ? getName(heritage) : '', t(slot.kind === 'lore' ? 'featChoice.grantLore' : 'featChoice.grantSkill'), picks[slot.index],
                 slot.kind === 'lore' && !slot.options ? getLoreSuggestions(character, language, picks[slot.index]) : optionList(values),
                 (c, value) => { const next = [...(c.heritageGrantPicks || [])]; next[slot.index] = value; return { ...c, heritageGrantPicks: next }; }, 1, slot.kind === 'lore', localizedText(heritage));
         });
@@ -439,6 +492,7 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
             (c, value) => ({ ...c, [field]: { ...c[field], [choice.flag]: value } }), 1, false, localizedText(origin)));
     }
     character.feats.forEach((entry, index) => {
+        if (isInactiveSecondClassGrant(character, entry)) return;
         const feat = getFeatById(entry.featId);
         if (!feat) return;
         if (feat.id === 'eternal-guide') add(`eternal-guide-${index}`, `feat-${index}`, getName(feat), t('builder.settlement'), character.animistApparitions?.eternalGuideSettlement,
@@ -447,9 +501,10 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
             [{ value: '__none', label: t('runesmith.tattooNone') }, ...(character.runesmithData?.repertoire || []).map(r => ({ value: r.name, label: r.name }))],
             (c, value) => setTattooRune(c, value === '__none' ? undefined : value), entry.level, false, localizedText(feat));
         if (feat.id === 'deep-lore') {
+            const bard = secondClassName === 'Bard' ? secondaryClassView(character) : undefined;
             for (let rank = 1; rank <= 10; rank++) {
                 const saved = character.spellbook?.deepLore?.extraSpells?.[rank];
-                const options = getAvailableSpellsForDeepLore(character, rank);
+                const options = getAvailableSpellsForDeepLore(bard ?? character, rank);
                 const savedSpell = getSpells().find(s => s.id === saved);
                 if (savedSpell && !options.includes(savedSpell)) options.unshift(savedSpell);
                 // Rank explainer: shown for every option (the modal otherwise only shows the picked spell's own text)
@@ -458,12 +513,15 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
                     options.map(spell => ({ ...entityOption(spell), description: `<p><em>${rankText}</em></p>${describe(spell) || ''}` })), (c, value) => {
                         const previous = c.spellbook?.deepLore?.extraSpells?.[rank];
                         if (previous === value) return c;
+                        const owner = secondClassName === 'Bard' ? secondaryClassView(c) : undefined;
+                        const block = owner ? 'secondarySpellcasting' : 'spellcasting';
+                        const casting = c[block];
                         return { ...c,
                             spellbook: { ...c.spellbook, deepLore: { ...c.spellbook?.deepLore, extraSpells: { ...c.spellbook?.deepLore?.extraSpells, [rank]: value } } },
-                            spellcasting: c.spellcasting ? {
-                                ...c.spellcasting,
-                                knownSpells: c.spellcasting.knownSpells.filter(id => id !== previous),
-                                heightenedSpells: versionsAfterLearningBase(c, value)?.filter(h => h.spellId !== previous),
+                            [block]: casting ? {
+                                ...casting,
+                                knownSpells: casting.knownSpells?.filter(id => id !== previous),
+                                heightenedSpells: versionsAfterLearningBase(owner ?? c, value)?.filter(h => h.spellId !== previous),
                             } : undefined,
                         };
                     }, Math.max(entry.level, rank * 2 - 1), false, rankText);
@@ -558,9 +616,20 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
             if (forbidden) slots[slots.length - 1].stalePick = { label: getName(DRAGON_TYPES[saved!]), reason: 'bloodline' };
         }
     });
+    // A companion has one shared question. Attaching it to a redundant
+    // copy would hide the prompt even when the effective copy needs it.
+    let planned: Character['feats'] | undefined;
+    const indexOf = (id: string) => {
+        const matches = (f: Character['feats'][number]) => !isInactiveSecondClassGrant(character, f)
+            && (f.featId === id || getFeatById(f.featId)?.rawId === id);
+        const first = character.feats.findIndex(matches);
+        if (first < 0 || !character.feats.some((f, i) => i > first && matches(f))) return first;
+        planned ??= getEffectiveFeats({ ...character, level: 20 });
+        const active = planned.find(matches);
+        return active ? character.feats.indexOf(active) : first;
+    };
     for (const source of ['ranger', 'druid', 'commander', 'champion'] as const) {
         const ids = COMPANION_FEAT_IDS[source];
-        const indexOf = (id: string) => character.feats.findIndex(f => f.featId === id || getFeatById(f.featId)?.rawId === id);
         const index = indexOf(ids.companion);
         const state = source === 'ranger' ? character.rangerCompanion : source === 'commander' ? character.commanderCompanion : source === 'champion' ? character.championCompanion : character.druidCompanion;
         if (index >= 0) add(`companion-${source}-type`, `feat-${index}`, t('companion.chooseType'), t('builder.choice'), state?.companionTypeId,

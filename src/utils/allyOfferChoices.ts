@@ -3,7 +3,7 @@
  * chi riceve le legge dall'offerta. Modulo foglia: lo importa `allyOffers.ts`.
  */
 import type { Character } from '../types/character';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getChampionSanctificationTrait } from './sanctificationTrait';
 
 /** Tratti tra cui il Campione giura (Oath of the Defender); celestial non con holy, fiend non con unholy */
@@ -22,7 +22,7 @@ export function isOathTraitForbidden(character: Character, trait: string): boole
 
 /** Il tratto giurato oggi (scelta giornaliera del talento), o `undefined` se non l'ha scelto o non e' ammesso dalla santificazione */
 export function getOathOfTheDefenderTrait(character: Character): OathDefenderTrait | undefined {
-    const feat = getActiveFeats(character).find(f => (f.featId === OATH_DEFENDER_FEAT.slug || f.featId === OATH_DEFENDER_FEAT.rawId) && f.level <= character.level);
+    const feat = getEffectiveFeats(character).find(f => (f.featId === OATH_DEFENDER_FEAT.slug || f.featId === OATH_DEFENDER_FEAT.rawId) && f.level <= character.level);
     const picked = feat?.choiceMap?.[OATH_DEFENDER_PICK_FLAG]?.toLowerCase();
     const trait = OATH_DEFENDER_TRAITS.find(t => t === picked);
     if (!trait) return undefined;

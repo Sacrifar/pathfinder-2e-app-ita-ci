@@ -35,7 +35,7 @@ describe('Vera Metamorfosi', () => {
         expect(canTrueShapeshift(low)).toBe(false);
     });
 
-    it('non vale per Natura Incarnata presa col talento (la forma non è di Forma Selvaggia)', () => {
+    it('non vale per Incarnare Natura presa col talento (la forma non è di Forma Selvaggia)', () => {
         const c = take(druid(), ANIMAL);
         const fromFeat = { ...c, battleForm: { ...c.battleForm!, source: 'feat' as const, grantedBy: 'True Shapeshifter' } };
         expect(canTrueShapeshift(fromFeat)).toBe(false);

@@ -44,7 +44,7 @@ describe('riferimenti {item|...} negli atomi di predicato', () => {
     });
 
     it("Spellmaster's Resilience: la condizione mostra la tradizione, mai la chiave grezza", () => {
-        const ch = build([feat("Spellmaster's Resilience", 8, ['arcane'])]);
+        const ch = build([feat('Spellmaster Dedication', 2), feat("Spellmaster's Resilience", 8, ['arcane'])]);
         const mod = listOptionalRollModifiers(ch).find(m => m.source === "Spellmaster's Resilience");
         expect(mod).toBeDefined();
         expect(mod!.conditions).toEqual(['arcane']);
@@ -69,7 +69,7 @@ describe('tipo di danno non risolto (Secrets of Steel)', () => {
     // (`{actor|flags.system.bespellStrikesDamage}`, tipo variabile) non esiste più (FEATS_WITH_TICK_ELSEWHERE) e nessun testo della spunta mostra un riferimento grezzo.
     it('la riga generica della regola non esiste più, nemmeno con l\'interruttore acceso', () => {
         for (const on of [false, true]) {
-            const base = build([feat('Secrets of Steel', 6)], 6);
+            const base = build([feat('War Mage Dedication', 2), feat('Secrets of Steel', 6)], 6);
             const ch = on ? setSituationToggle(base, 'self:effect:bespell-strikes', true) : base;
             const eff = collectSituationalEffects(ch);
             const generic = [...eff.groups.flatMap(g => g.effects), ...eff.unresolved, ...eff.rollModifiers].filter(e => e.source.name === 'Secrets of Steel');
@@ -78,7 +78,7 @@ describe('tipo di danno non risolto (Secrets of Steel)', () => {
         }
     });
     it('la spunta di Colpi Incantati / Secrets of Steel non mostra {…}: il tipo è risolto (forza) in inglese e in italiano', () => {
-        const ch = build([feat('Bespell Strikes', 4), feat('Secrets of Steel', 6)], 6);
+        const ch = build([feat('War Mage Dedication', 2), feat('Bespell Strikes', 4), feat('Secrets of Steel', 6)], 6);
         const ticks = getWeaponOptionalModifiers(ch, getWeapons().find(w => w.name === 'Longsword')!, undefined, undefined, 'k-1').filter(m => /bespell-strikes/.test(m.id));
         expect(ticks).toHaveLength(2);
         for (const m of ticks) {
@@ -127,7 +127,7 @@ describe('atomi di predicato propri del talento e atomi nudi', () => {
         expect(formatRollAtom('necromancy', ctx)).toBe('Necromanzia');
         expect(formatRollAtom('spirit-warrior-spirit-damage', ctx)).toBe('Danni spirituali del Guerriero Spirituale');
         expect(formatRollAtom('terrain:forest', ctx)).toBe('Terreno: Foresta');
-        expect(formatRollAtom('werecreature:werewolf', ctx)).toBe('Forma di licantropo: Lupo mannaro');
+        expect(formatRollAtom('werecreature:werewolf', ctx)).toBe('Forma di mannaro: Lupo mannaro');
     });
 
     it('stesse chiavi in inglese e italiano per i nuovi testi', () => {
@@ -182,8 +182,8 @@ describe('atomi rari di taglia e azioni con nome solo nei JSON di contenuto (E3 
     });
     it('Identify Magic (Eldritch Researcher): nome italiano dall\'elenco delle azioni di contenuto', async () => {
         await loadContentTranslations();
-        expect(resolveAtomEntityName('action', 'identify-magic', 'it', tIt)).toBe('Identificare la Magia');
+        expect(resolveAtomEntityName('action', 'identify-magic', 'it', tIt)).toBe('Identificare Magia');
         expect(resolveAtomEntityName('action', 'identify-magic', 'en', tEn)).toBe('Identify Magic');
-        expect(formatRollAtom('action:identify-magic', { ...ctxIt, entityName: (k, s) => resolveAtomEntityName(k, s, 'it', tIt) })).toBe('Azione: Identificare la Magia');
+        expect(formatRollAtom('action:identify-magic', { ...ctxIt, entityName: (k, s) => resolveAtomEntityName(k, s, 'it', tIt) })).toBe('Azione: Identificare Magia');
     });
 });

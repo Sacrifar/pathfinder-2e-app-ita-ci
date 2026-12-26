@@ -23,7 +23,7 @@
 import type { Character, SummonData } from '../types/character';
 import type { GMMonster, MonsterAction } from '../data/gmMonsters';
 import type { SummonPet } from './summonedCreatures';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 // ------------------------------------------------------------------ tipi
 
@@ -324,7 +324,7 @@ export const THOUGHTFORM_SUMMONING_FEAT = { slug: 'thoughtform-summoning', rawId
 const REANIMATOR_FEAT = { slug: 'reanimator-dedication', rawId: '5Cm2TYHzoO2DbQNM' } as const;
 
 function hasFeat(character: Pick<Character, 'feats' | 'level'> & Partial<Pick<Character, 'variantRules'>>, ids: { slug: string; rawId: string }): boolean {
-    return getActiveFeats(character).some(f => f.level <= character.level && (f.featId === ids.slug || f.featId === ids.rawId));
+    return getEffectiveFeats(character).some(f => f.level <= character.level && (f.featId === ids.slug || f.featId === ids.rawId));
 }
 
 /** Oggetti del personaggio che danno PF temporanei alle creature evocate (un interruttore per tipo, anche con piu' versioni). */

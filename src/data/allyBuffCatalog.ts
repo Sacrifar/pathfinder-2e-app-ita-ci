@@ -61,7 +61,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         key: 'composition:courageous-anthem',
         traits: ['mental'],
         name: 'Courageous Anthem',
-        nameIt: 'Inno Coraggioso',
+        nameIt: 'Inno di Coraggio',
         category: 'composition',
         source: { type: 'library', effectId: 'beReeFroAx24hj83' },
         range: '60-foot emanation',
@@ -74,7 +74,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         key: 'spell:bless',
         traits: ['mental'],
         name: 'Bless',
-        nameIt: 'Benedire',
+        nameIt: 'Benedizione',
         category: 'spell',
         source: { type: 'library', effectId: 'Gqy7K6FnbLtwGpud' },
         includesSelf: true,
@@ -248,7 +248,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         key: 'aura:heritage:hopeful-athamaru',
         traits: ['mental'],
         name: 'Hopeful Athamaru',
-        nameIt: 'Athamaru Speranzoso',
+        nameIt: 'Athamaru Aspirante',
         description: 'Any ally in the 10-foot aura gains a +1 circumstance bonus to saving throws against fear (an emotion and mental effect).',
         category: 'aura',
         source: { type: 'rules', level: 1, rules: [{ key: 'FlatModifier', selector: 'saving-throw', type: 'circumstance', value: 1, predicate: ['item:trait:fear'] }] },
@@ -262,7 +262,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // Primal Aegis (Druido 18): «You gain resistance to acid, cold, electricity, fire, vitality, and void damage» pari al modificatore di Saggezza del druido (il grado pubblicato = quel modificatore, letto come @item.level).
         key: 'aura:druid:primal-aegis',
         name: 'Primal Aegis',
-        nameIt: 'Egida Primordiale',
+        nameIt: 'Egida Primeva',
         description: "You gain resistance to acid, cold, electricity, fire, vitality, and void damage equal to the druid's Wisdom modifier (the rank of this effect is that value).",
         category: 'aura',
         source: {
@@ -468,7 +468,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     },
     {
         // Recupero Schermato (Comandante 4): «When you use Battle Medicine on an ally while wielding a shield, they gain a +1 circumstance bonus to AC and Reflex saves that lasts until the start of your next turn or until they are no longer adjacent to you.»
-        // Basta lo scudo in mano (rotto non vale) quando si usa Medicina da Battaglia; dopo, riporlo o romperlo non toglie nulla (`shieldOnlyToOffer`).
+        // Basta lo scudo in mano (rotto non vale) quando si usa Medicina di Combattimento; dopo, riporlo o romperlo non toglie nulla (`shieldOnlyToOffer`).
         key: 'ability:commander:shielded-recovery',
         name: 'Shielded Recovery',
         nameIt: 'Recupero Schermato',
@@ -476,7 +476,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         category: 'ability',
         source: { type: 'rules', level: 4, rules: [{ key: 'FlatModifier', selector: ['ac', 'reflex'], type: 'circumstance', value: 1 }] },
         range: 'the ally you used Battle Medicine on, while adjacent',
-        rangeIt: "l'alleato su cui hai usato Medicina da Battaglia, finché adiacente",
+        rangeIt: "l'alleato su cui hai usato Medicina di Combattimento, finché adiacente",
         ownedBy: [{ featSlug: 'shielded-recovery', featRawId: 'xhqteilfGucKMGkU' }],
         requiresShield: 'held',
         shieldOnlyToOffer: true,
@@ -575,7 +575,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         key: 'aura:item:standard-of-the-primeval-howl',
         traits: ['mental'],
         name: 'Standard of the Primeval Howl',
-        nameIt: "Stendardo dell'Ululato Primevo",
+        nameIt: "Stendardo dell'Ululato Primordiale",
         description: 'Creatures in a 20-foot emanation gain a +1 item bonus to initiative checks.',
         category: 'aura',
         source: { type: 'rules', level: 10, rules: [{ key: 'FlatModifier', selector: 'initiative', type: 'item', value: 1 }] },
@@ -781,7 +781,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         // La condizione Occultato non e' modellata dall'effetto della libreria: qui si applica solo la resistenza al fuoco (10 al grado 4, +2 per grado).
         key: 'spell:downpour',
         name: 'Downpour',
-        nameIt: 'Acquazzone',
+        nameIt: 'Nubifragio',
         category: 'spell',
         source: { type: 'library', effectId: 'LMXxICrByo7XZ3Q3' },
         range: '30-foot burst (range 120 feet)',
@@ -811,7 +811,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         key: 'spell:zealous-conviction',
         traits: ['mental'],
         name: 'Zealous Conviction',
-        nameIt: 'Convinzione Zelante',
+        nameIt: 'Convincimento Zelante',
         category: 'spell',
         source: { type: 'library', effectId: 'nemThuhp3praALY6' },
         range: 'within 30 feet, up to 10 willing creatures',
@@ -829,7 +829,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         category: 'spell',
         source: { type: 'library', effectId: 'con2Hzt47JjpuUej' },
         range: 'touch (up to 2 creatures at rank 4, up to 5 at rank 7+)',
-        rangeIt: 'contatto (fino a 2 creature al rango 4, fino a 5 dal rango 7)',
+        rangeIt: 'contatto (fino a 2 creature al grado 4, fino a 5 dal grado 7)',
         rounds: 100,
         minRank: 4,
         maxRank: 10,
@@ -843,7 +843,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         category: 'spell',
         source: { type: 'library', effectId: 'RawLEPwyT5CtCZ4D' },
         range: 'touch; at rank 3+ also allies in a 10-foot emanation around the target',
-        rangeIt: 'contatto; dal rango 3 anche gli alleati in un\'emanazione di 3 m attorno al bersaglio',
+        rangeIt: 'contatto; dal grado 3 anche gli alleati in un\'emanazione di 3 m attorno al bersaglio',
         rounds: 10,
         minRank: 3,
         maxRank: 10,
@@ -857,7 +857,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         traits: ['mental'],
         ownedBy: { spell: 'Rallying Anthem' },
         name: 'Rallying Anthem',
-        nameIt: 'Inno di Raccolta',
+        nameIt: 'Inno di Raduno',
         description: "You and all allies in the area gain a +1 status bonus to AC and saving throws, as well as resistance equal to half the spell's rank to physical damage.",
         category: 'composition',
         source: {
@@ -881,7 +881,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         traits: ['mental'],
         ownedBy: { spell: 'Song of Strength' },
         name: 'Song of Strength',
-        nameIt: 'Canto della Forza',
+        nameIt: 'Canto di Forza',
         description: "You and your allies gain a +1 status bonus to Athletics checks and to their DCs against Athletics skill actions such as Disarm, Reposition, Shove, and Trip.",
         category: 'composition',
         source: {
@@ -889,7 +889,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
             level: 1,
             rules: [
                 { key: 'FlatModifier', selector: 'athletics', type: 'status', value: 1 },
-                // Le CD contro Disarmare/Riposizionare/Spingere/Sgambettare: Foundry le tratta come modificatore di Tempra e Riflessi con questo predicato (opzionale sul tiro)
+                // Le CD contro Disarmare/Riposizionare/Spingere/Sbilanciare: Foundry le tratta come modificatore di Tempra e Riflessi con questo predicato (opzionale sul tiro)
                 { key: 'FlatModifier', selector: ['fortitude', 'reflex'], type: 'status', value: 1, predicate: [{ or: ['action:disarm', 'action:reposition', 'action:trip', 'action:shove'] }] },
             ],
         },
@@ -938,18 +938,18 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
     },
     {
         // Benediction: «You and your allies gain a +1 status bonus to AC while within the emanation. Once per round on subsequent turns, you can Sustain the spell to increase the emanation's radius by 10 feet.»
-        // Il raggio (15 ft, +10 ft per ogni Sostenere) e' solo testo; durata 1 minuto = 10 round.
+        // Il raggio (15 ft, +10 ft per ogni Mantenere) e' solo testo; durata 1 minuto = 10 round.
         key: 'spell:benediction',
         traits: ['mental'],
         includesSelf: true,
         ownedBy: { spell: 'Benediction' },
         name: 'Benediction',
-        nameIt: 'Benedizione',
+        nameIt: 'Benedizione Protettiva',
         description: 'You and your allies gain a +1 status bonus to AC while within the emanation.',
         category: 'spell',
         source: { type: 'rules', level: 1, rules: [{ key: 'FlatModifier', selector: 'ac', type: 'status', value: 1 }] },
         range: '15-foot emanation (+10 feet each time you Sustain)',
-        rangeIt: 'emanazione di 4,5 m (+3 m a ogni Sostenere)',
+        rangeIt: 'emanazione di 4,5 m (+3 m a ogni Mantenere)',
         rounds: 10,
     },
     {
@@ -1200,7 +1200,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         key: 'ability:ranger:shared-hunters-edge:flurry',
         requiresHuntersEdge: 'flurry',
         name: "Share Hunter's Edge (Flurry)",
-        nameIt: 'Vantaggio del Cacciatore condiviso (Fitta)',
+        nameIt: 'Vantaggio del Cacciatore condiviso (Raffica)',
         description: "Hunt Prey benefits: +2 circumstance bonus to Perception to Seek and to Survival to Track the marked creature, and you ignore the range penalty up to the second increment. Flurry: your multiple attack penalty against the marked creature is -3 (-2 with an agile attack) on your second attack of the turn instead of -5, and -6 (-4 with an agile attack) on your third or subsequent attack instead of -10.",
         ...SHARED_EDGE_COMMON,
         source: {
@@ -1218,7 +1218,7 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
         key: 'ability:ranger:shared-hunters-edge:outwit',
         requiresHuntersEdge: 'outwit',
         name: "Share Hunter's Edge (Outwit)",
-        nameIt: 'Vantaggio del Cacciatore condiviso (Superare in Astuzia)',
+        nameIt: 'Vantaggio del Cacciatore condiviso (Astuzia Superiore)',
         description: "Hunt Prey benefits: +2 circumstance bonus to Perception to Seek and to Survival to Track the marked creature, and you ignore the range penalty up to the second increment. Outwit: +2 circumstance bonus to Deception, Intimidation and Stealth checks and to checks to Recall Knowledge about the marked creature, and +1 circumstance bonus to AC against the marked creature's attacks.",
         ...SHARED_EDGE_COMMON,
         source: {
@@ -1227,8 +1227,8 @@ export const ALLY_BUFF_CATALOG: readonly AllyBuffEntry[] = [
             rules: [
                 ...SHARED_HUNT_PREY_RULES,
                 { key: 'FlatModifier', selector: ['deception', 'intimidation', 'stealth'], type: 'circumstance', value: 2, predicate: [SHARED_PREY_MARK] },
-                // Ricordare Conoscenza: la prova e' di Arcano, Artigianato, Medicina, Natura, Occultismo, Religione, Società o di un Sapere (come il Vantaggio del Ranger,
-                // classFeatureChoices.ts; Inganno, Intimidire e Furtività sono sopra: una sola voce per prova, senza doppioni)
+                // Ricordare Conoscenze: la prova e' di Arcano, Artigianato, Medicina, Natura, Occultismo, Religione, Società o di un Sapere (come il Vantaggio del Ranger,
+                // classFeatureChoices.ts; Inganno, Intimidazione e Furtività sono sopra: una sola voce per prova, senza doppioni)
                 { key: 'FlatModifier', selector: ['arcana', 'crafting', 'medicine', 'nature', 'occultism', 'religion', 'society', 'lore-skill-check'], type: 'circumstance', value: 2, predicate: ['action:recall-knowledge', SHARED_PREY_MARK] },
                 { key: 'FlatModifier', selector: 'ac', type: 'circumstance', value: 1, predicate: ['origin:mark:share-hunters-edge'] },
             ],

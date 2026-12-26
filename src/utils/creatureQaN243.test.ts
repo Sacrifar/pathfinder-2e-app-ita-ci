@@ -1,6 +1,6 @@
 /**
  * QA n243 (docs/report/fix-qa-n243-nomi.md): nomi di creature rimasti in inglese accanto al testo italiano (Orc Hunter, Gigantic Bee Drone,
- * Aspis Striker, Brain Guzzler, Bastion Archon) e il talento Versatile Performance, che diventa «Intrattenimento Versatile».
+ * Aspis Striker, Brain Guzzler, Bastion Archon) e il talento Versatile Performance, che diventa «Esecuzione Versatile».
  */
 import { describe, expect, it } from 'vitest';
 import { creatureNameIt } from './creatureNames';
@@ -84,7 +84,7 @@ describe('QA n243b FL3: tag fra parentesi delle varianti', () => {
         expect(creatureNameIt('Enhanced Brain Guzzler (Central Research)')).toBe('Trangugiacervelli Potenziato (Ricerca Centrale)');
         expect(creatureNameIt('Kobold Dragon Mage (Black, BB)')).toBe('Mago Draconico Coboldo (Nero, BB)');
         expect(creatureNameIt('Arboreal Snag (Axan Wood)')).toBe('Ceppo Arboreo (Bosco Axan)');
-        expect(creatureNameIt('Elite Boggard Swampseer (PFS 1-24, Animal Staff)')).toBe('Veggente delle Paludi Boggard Élite (PFS 1-24, Bastone Animale)');
+        expect(creatureNameIt('Elite Boggard Swampseer (PFS 1-24, Animal Staff)')).toBe('Veggente delle Paludi Boggard Élite (PFS 1-24, Bastone degli Animali)');
         expect(creatureNameIt('Living Graffiti (Chalk)')).toBe('Graffito Vivente (Gesso)');
         expect(creatureNameIt('Cobbleswarm (AoE)')).toBe('Sciame di Ciottoli (AoE)');
         expect(creatureNameIt('Elite Sewer Ooze (Q9)')).toBe('Melma di Fogna Élite (Q9)');
@@ -159,9 +159,9 @@ describe('QA n243b FL2: la copia Élite/Debole salva il nome italiano tradotto',
     });
 });
 
-describe('QA n243: Intrattenimento Versatile', () => {
-    it('il talento (e la capacità omonima delle creature) si chiama «Intrattenimento Versatile»', () => {
-        expect(getContentNameIt('feat', 'Versatile Performance')).toBe('Intrattenimento Versatile');
-        expect(abilityNameIt('Versatile Performance')).toBe('Intrattenimento Versatile');
+describe('QA n243: Esecuzione Versatile', () => {
+    it('il talento (e la capacità omonima delle creature) si chiama «Esecuzione Versatile»', () => {
+        expect(getContentNameIt('feat', 'Versatile Performance')).toBe('Esecuzione Versatile');
+        expect(abilityNameIt('Versatile Performance')).toBe('Esecuzione Versatile');
     });
 });

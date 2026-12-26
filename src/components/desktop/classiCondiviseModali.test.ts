@@ -409,7 +409,7 @@ describe('classi condivise tra le finestre (.section-title e sorelle)', () => {
         ['animist-modal.css', '.set-primary-btn', '#ff9500'],
         ['animist-modal.css', '.vessel-name', '#ffd4f8'],
         ['animist-modal.css', '.familiar-status', '#d4ffd4'],
-        // riquadri chiari: il testo senza colore proprio (icone, «Abilità di Conoscenza:», scelta nel piano)
+        // riquadri chiari: il testo senza colore proprio (icone, «Abilità di Sapienza:», scelta nel piano)
         ...['.apparition-card', '.apparition-item', '.vessel-spell-card', '.eternal-guide-section']
             .map(box => ['animist-modal.css', `:where(.animist-modal-content) ${box}`, '#e8e4ff']),
         // il secondario di tutta l'app («Annulla» nel piede dei dettagli) e quello dello Spadaccino archetipo

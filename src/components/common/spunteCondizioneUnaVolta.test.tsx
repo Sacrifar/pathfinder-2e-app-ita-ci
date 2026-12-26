@@ -54,7 +54,7 @@ describe('spunte sul tiro: la condizione e il «solo critico» compaiono una vol
         expect(volte(en_, /only on a critical hit/gi)).toBe(1);
     });
 
-    it('Attaccante del Terrore: bersaglio Spaventato (qui la ripetizione era nel testo dell\'effetto)', () => {
+    it('Aggressore Terrificante: bersaglio Spaventato (qui la ripetizione era nel testo dell\'effetto)', () => {
         const ladro: Character = {
             ...createEmptyCharacter(), level: 12, classId: getClassIdByName('Rogue')!,
             feats: [{ featId: 'dread-striker', level: 4, source: 'class', slotType: 'class' }],
@@ -89,14 +89,14 @@ describe('spunte sul tiro: la condizione e il «solo critico» compaiono una vol
         const mod = spuntaEsemplare(c, 'Longsword', 'restless');
         expect(volte(testo(mod, 'it'), /critico/gi)).toBe(1);
         expect(volte(testo(mod, 'en'), /critical/gi)).toBe(1);
-        expect(testo(mod, 'it')).toContain('da schizzo');
+        expect(testo(mod, 'it')).toContain('da spargimento');
     });
 
     it('Liberarsi: il nome non ricompare dentro la condizione', () => {
         const c: Character = { ...esemplare(IKON.bands), exemplarIkons: { selectedIkons: [IKON.gaze, IKON.bands, IKON.blade], activeIkon: IKON.bands } };
         const [mod] = getExemplarRollModifiers(sparkTranscend(c));
         expect(volte(testo(mod, 'it'), /liberarsi/gi)).toBe(1);
-        expect(testo(mod, 'it')).toContain('Fuggire');
+        expect(testo(mod, 'it')).toContain('Sfuggire');
         expect(volte(testo(mod, 'en'), /break free/gi)).toBe(1);
     });
 

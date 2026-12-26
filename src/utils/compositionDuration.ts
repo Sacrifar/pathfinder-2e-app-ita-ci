@@ -4,8 +4,8 @@
  * Effetti»), i doni del GM, l'Ascesa Ciclonica e la Sintonia del terreno (`timedLibraryEffect`); le offerte accettate dagli
  * alleati hanno i round dell'offerta (allyEffects.ts).
  * La carta di una composizione offerta agli alleati (`ownCardId`, allyOffers.ts) è un'unica cosa con l'offerta: round e fine insieme.
- * Composizione Persistente (trucchetto di composizione da 1 round: 3 round, 4 con un successo critico): il giocatore alza i round
- * sulla carta dell'effetto; il tiro di Intrattenere non lo fa l'app.
+ * Composizione Prolungata (trucchetto di composizione da 1 round: 3 round, 4 con un successo critico): il giocatore alza i round
+ * sulla carta dell'effetto; il tiro di Esibizione non lo fa l'app.
  */
 import type { ActiveEffect, Character } from '../types/character';
 import { getEffectById, type EffectDef } from '../data/effectLibrary';

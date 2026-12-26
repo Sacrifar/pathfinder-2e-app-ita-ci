@@ -1,9 +1,9 @@
 /**
  * Bardic Lore Utility Functions
- * Handles the Bardic Lore feat which creates a special Lore skill
+ * Handles the Bardic Lore feat which creates a special Lore skill (its rank: fixedRankLores.ts)
  */
 
-import { Character, Proficiency, SkillProficiency } from '@/types/character';
+import type { Character } from '@/types/character';
 import { getClassNameById } from '../data/classSpecializations';
 import { getEffectiveFeats } from './featSlotUsage';
 import { museMatches } from './bardMuse';
@@ -36,46 +36,6 @@ export function hasEnigmaMuse(character: Character): boolean {
 }
 
 /**
- * Get the Bardic Lore proficiency based on Occultism rank
- * - Trained by default (from the feat)
- * - Expert if legendary in Occultism
- *
- * @param character - The character to check
- * @returns The proficiency level for Bardic Lore
- */
-export function getBardicLoreProficiency(character: Character): Proficiency {
-    if (!hasBardicLoreFeat(character)) {
-        return 'untrained';
-    }
-
-    // Get Occultism proficiency
-    const occultismSkill = character.skills?.find(s => s.name.toLowerCase() === 'occultism');
-    const occultismProficiency = occultismSkill?.proficiency || 'untrained';
-
-    // If legendary in Occultism, Bardic Lore becomes expert
-    if (occultismProficiency === 'legendary') {
-        return 'expert';
-    }
-
-    // Default to trained (granted by the feat)
-    return 'trained';
-}
-
-/**
- * Create the Bardic Lore skill object for a character
- *
- * @param character - The character to create Bardic Lore for
- * @returns A SkillProficiency object for Bardic Lore
- */
-export function createBardicLoreSkill(character: Character): SkillProficiency {
-    return {
-        name: BARDIC_LORE_SKILL_NAME,
-        ability: 'int', // Bardic Lore uses Intelligence
-        proficiency: getBardicLoreProficiency(character),
-    };
-}
-
-/**
  * Check if a given skill is Bardic Lore
  *
  * @param skillName - The name of the skill to check
@@ -95,50 +55,6 @@ export function isBardicLore(skillName: string): boolean {
  */
 export function canUseBardicLoreForAction(skillName: string, action: string): boolean {
     return isBardicLore(skillName) && action.toLowerCase() === 'recall-knowledge';
-}
-
-/**
- * Initialize Bardic Lore for a character when they take the feat
- * This ensures Bardic Lore is added to the character's skills
- *
- * @param character - The character to initialize Bardic Lore for
- * @returns The updated character with Bardic Lore skill
- */
-export function initializeBardicLore(character: Character): Character {
-    if (!hasBardicLoreFeat(character)) {
-        // If feat is removed, remove Bardic Lore skill
-        const filteredSkills = character.skills?.filter(s => !isBardicLore(s.name)) || [];
-        return {
-            ...character,
-            skills: filteredSkills,
-        };
-    }
-
-    // Check if Bardic Lore already exists
-    const existingBardicLore = character.skills?.find(s => isBardicLore(s.name));
-
-    if (existingBardicLore) {
-        // Update existing Bardic Lore proficiency
-        const newProficiency = getBardicLoreProficiency(character);
-        if (existingBardicLore.proficiency !== newProficiency) {
-            return {
-                ...character,
-                skills: character.skills?.map(s =>
-                    isBardicLore(s.name)
-                        ? { ...s, proficiency: newProficiency }
-                        : s
-                ) || [],
-            };
-        }
-        return character;
-    }
-
-    // Add Bardic Lore skill
-    const bardicLoreSkill = createBardicLoreSkill(character);
-    return {
-        ...character,
-        skills: [...(character.skills || []), bardicLoreSkill],
-    };
 }
 
 /**

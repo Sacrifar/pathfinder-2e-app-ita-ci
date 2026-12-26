@@ -20,7 +20,7 @@ export function getRogueManualStrikeModifiers(c: Character): OptionalRollModifie
     const out: OptionalRollModifier[] = [];
     if (hasDreadStriker(c)) {
         out.push({
-            id: 'rogue:dread-striker', name: 'Dread Striker', sourceIt: 'Attaccante del Terrore', bonus: 0, bonusType: 'untyped', selectors: ['damage'],
+            id: 'rogue:dread-striker', name: 'Dread Striker', sourceIt: 'Aggressore Terrificante', bonus: 0, bonusType: 'untyped', selectors: ['damage'],
             conditions: ['frightened target'], source: 'Dread Striker',
             degreeNote: 'the target is off-guard against your attacks (Sneak Attack applies)',
             degreeNoteIt: 'il bersaglio è Impreparato contro i tuoi attacchi (si applica Attacco Furtivo)',
@@ -28,7 +28,7 @@ export function getRogueManualStrikeModifiers(c: Character): OptionalRollModifie
     }
     if (hasPowerfulSneak(c)) {
         out.push({
-            id: 'rogue:powerful-sneak', name: 'Powerful Sneak', sourceIt: 'Furtività Potente', bonus: 0, bonusType: 'untyped', selectors: ['damage'],
+            id: 'rogue:powerful-sneak', name: 'Powerful Sneak', sourceIt: 'Attacco Furtivo Possente', bonus: 0, bonusType: 'untyped', selectors: ['damage'],
             conditions: ['sneak-attack'], source: 'Powerful Sneak',
             degreeNote: 'sneak attack ignores precision immunity/resistance; if you Sneaked and designated this creature, sneak attack dice below 3 count as 3',
             degreeNoteIt: 'l\'Attacco Furtivo ignora immunità/resistenza alla precisione; se hai usato Furtività e designato questa creatura, i dadi di Attacco Furtivo inferiori a 3 contano come 3',

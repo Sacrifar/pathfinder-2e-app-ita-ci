@@ -79,14 +79,14 @@ describe('Classe Doppia: finestra vera del Mago come seconda classe', () => {
         expect(wizardButton, 'bottone Mago').toBeTruthy();
         await act(async () => { wizardButton.click(); });
         // la finestra vera arriva in lazy (lazyComponents): si aspetta che compaia
-        const findTab = () => [...container.querySelectorAll('button.wizard-tab')].find(b => b.textContent?.includes('Grimorio')) as HTMLElement | undefined;
+        const findTab = () => [...container.querySelectorAll('button.wizard-tab')].find(b => b.textContent?.includes('Libro degli incantesimi')) as HTMLElement | undefined;
         for (let i = 0; i < 100 && !findTab(); i++) await act(async () => { await new Promise(r => setTimeout(r, 50)); });
         const spellbookTab = findTab()!;
-        expect(spellbookTab, `linguetta Grimorio; bottoni: ${[...container.querySelectorAll('button')].map(b => b.textContent).join(' | ')}`).toBeTruthy();
+        expect(spellbookTab, `linguetta Libro degli incantesimi; bottoni: ${[...container.querySelectorAll('button')].map(b => b.textContent).join(' | ')}`).toBeTruthy();
         await act(async () => { spellbookTab.click(); });
         const select = [...container.querySelectorAll('select.mastery-select')]
             .find(s => [...(s as HTMLSelectElement).options].some(o => o.value === spellId)) as HTMLSelectElement;
-        expect(select, `casella di Spell Mastery del rango ${spellRank}`).toBeTruthy();
+        expect(select, `casella di Spell Mastery del grado ${spellRank}`).toBeTruthy();
         await act(async () => {
             select.value = spellId;
             select.dispatchEvent(new Event('change', { bubbles: true }));

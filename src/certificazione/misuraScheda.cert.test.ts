@@ -116,6 +116,8 @@ async function monta(personaggio: Parameters<typeof upsertCharacter>[0], lingua:
     localStorage.clear();
     sessionStorage.clear();
     safeSetItem('pf2e-language', lingua);
+    // Mantiene confrontabili le misure di montaggio sul piano della classica.
+    if (larghezza < 768) safeSetItem('pf2e-mobile-ui', 'attuale');
     impostaSchermo(larghezza);
     _resetCharacterStorageForTests();
     upsertCharacter(personaggio);

@@ -2,7 +2,7 @@ import { useBackToClose } from '../../hooks/useBackToClose';
 import { Icon } from '../common/Icon';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
-import { getCurrencyUnits } from '../../utils/currency';
+import { formatAmount, getCurrencyUnits } from '../../utils/currency';
 import { getContentNameIt, getSpells } from '../../data';
 import { areContentTranslationsLoaded, loadContentTranslations } from '../../data/i18n';
 import {
@@ -12,7 +12,7 @@ import {
     type CustomItemGrantedSpell, type CustomItemModifier,
 } from '../../types/character';
 import {
-    CUSTOM_ITEM_CATEGORIES, CUSTOM_ITEM_RARITIES, CustomActivationFormValues, CustomItemFormValues, emptyCustomActivation,
+    CUSTOM_ITEM_CATEGORIES, CUSTOM_ITEM_RARITIES, CustomActivationFormValues, CustomItemFormValues, customItemTotalGp, emptyCustomActivation,
     emptyCustomItemForm, emptyCustomModifier, parseBulkInput, buildScrollFormValues, loreBonusSelector, loreNameFromSelector, hasEmptyLoreBonus,
 } from '../../utils/customItems';
 import { getKnownLoreNames, getLoreLabel } from '../../utils/knownLore';
@@ -34,18 +34,20 @@ const DAMAGE_TYPES = [...DAMAGE_TYPE_SLUGS, 'physical'];
 interface CustomItemModalProps {
     /** Existing values when editing; defaults to an empty form. */
     initialValues?: CustomItemFormValues;
+    /** The GM library can refresh initialValues until the first edit. */
+    onFirstEdit?: () => void;
     /** Offer the "pay the price" checkbox (creation only). */
     allowPay?: boolean;
     allowSaveToLibrary?: boolean;
     title?: string;
     saveLabel?: string;
     busy?: boolean;
-    error?: string;
+    error?: string | React.ReactElement;
     onSave: (values: CustomItemFormValues, pay: boolean, saveToLibrary: boolean) => void;
     onClose: () => void;
 }
 
-export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues, allowPay = false, allowSaveToLibrary = false, title, saveLabel, busy = false, error, onSave, onClose }) => {
+export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues, onFirstEdit, allowPay = false, allowSaveToLibrary = false, title, saveLabel, busy = false, error, onSave, onClose }) => {
     useBackToClose(true, onClose);
     const { t, language } = useLanguage();
     const getName = useLocalizedName();
@@ -71,7 +73,12 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
             .join(' ').toLocaleLowerCase().includes(query)).slice(0, 20) : [];
     }, [allSpells, scrollSearch, translationsReady]);
     const editing = !!initialValues;
-    const [values, setValues] = useState<CustomItemFormValues>(() => ({ ...emptyCustomItemForm(), ...initialValues }));
+    const [draft, setDraft] = useState<CustomItemFormValues | undefined>(() => onFirstEdit ? undefined : { ...emptyCustomItemForm(), ...initialValues });
+    const values = draft ?? initialValues ?? emptyCustomItemForm();
+    const setValues = (change: (previous: CustomItemFormValues) => CustomItemFormValues) => {
+        if (!draft) onFirstEdit?.();
+        setDraft(previous => change(previous ?? values));
+    };
     const [pay, setPay] = useState(false);
     // Lore name as typed (spaces and capitals), per modifier: the selector only keeps its slug
     const [loreText, setLoreText] = useState<Record<string, string>>({});
@@ -155,6 +162,11 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                         </div>
                     </div>
                     <span className="form-hint">{bulkValid ? t('customItem.bulkHint') : t('customItem.bulkInvalid')}</span>
+                    {allowPay && !editing && (
+                        <output htmlFor="custom-item-price custom-item-qty">
+                            {`${t('gear.total')}: ${formatAmount(customItemTotalGp(values), language)} ${getCurrencyUnits(t).gp}`}
+                        </output>
+                    )}
                     <div className="custom-item-row">
                         <div className="form-group">
                             <label htmlFor="custom-item-category">{t('browse.category')}</label>
@@ -463,7 +475,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                     )}
                 </div>
                 <div className="modal-footer">
-                    {error && <p role="alert">{error}</p>}
+                    {typeof error === 'string' ? error && <p role="alert">{error}</p> : error}
                     <button className="btn-secondary" disabled={busy} onClick={onClose}>{t('actions.cancel')}</button>
                     <button className="btn-primary" disabled={!canSave || busy} onClick={() => onSave(values, pay, saveToLibrary)}>
                         {saveLabel ?? (editing ? t('actions.save') : t('customItem.add'))}

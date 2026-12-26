@@ -49,7 +49,7 @@ describe('regole di grado senza predicato di un effetto acceso (L-K16-3b-2)', ()
         expect(checkRollOutcome({ total: 10, d20: 4 }, rollOf(on, 'skill-athletics'), 20)).toMatchObject({ degree: 0, applied: null });
     });
 
-    it('Silvertongue: la penalità a Società e il bonus a Diplomazia restano nei totali, e la regola «Ricordare Conoscenza» è una spunta (una sola, nessun doppione)', () => {
+    it('Silvertongue: la penalità a Società e il bonus a Diplomazia restano nei totali, e la regola «Ricordare Conoscenze» è una spunta (una sola, nessun doppione)', () => {
         const on = withEffects(['Silvertongue Mutagen (Lesser)']);
         const mods = on.buffs!.filter(b => b.source?.startsWith('effect:'));
         expect(mods.find(b => b.selector === 'skill-diplomacy')?.bonus).toBe(1);
@@ -63,7 +63,7 @@ describe('regole di grado senza predicato di un effetto acceso (L-K16-3b-2)', ()
         expect(sit.unresolved).toEqual([]);
     });
 
-    it('Orchestral Brooch: su Intrattenere un successo diventa critico, su Diplomazia no', () => {
+    it('Orchestral Brooch: su Esibizione un successo diventa critico, su Diplomazia no', () => {
         const c = withEffects(['Orchestral Brooch']);
         expect(checkRollOutcome({ total: 20, d20: 12 }, rollOf(c, 'skill-performance'), 20)).toMatchObject({ unadjusted: 2, degree: 3 });
         expect(checkRollOutcome({ total: 20, d20: 12 }, rollOf(c, 'skill-diplomacy'), 20)).toMatchObject({ degree: 2, applied: null });
@@ -298,7 +298,7 @@ describe('residui delle regole di grado (L-K16-3b-5)', () => {
     });
 
     it('Rope Runner (check:statistic dentro or/and): Equilibrio solo su Acrobazia e Salire solo su Atletica, mai l\'altra abilità', () => {
-        const c = setSituationToggle(build('Fighter', 4, [feat('Rope Runner', 4)]), 'rope-runner', true);
+        const c = setSituationToggle(build('Fighter', 4, [feat('Pirate Dedication', 2), feat('Rope Runner', 4)]), 'rope-runner', true);
         const ticks = listOptionalRollModifiers(c).filter(m => m.name === 'Rope Runner' && m.degreeRule);
         expect(ticks.map(t => t.selectors[0]).sort()).toEqual(['skill-acrobatics', 'skill-athletics']);
         const athletics = ticks.find(t => t.selectors[0] === 'skill-athletics')!;
@@ -318,7 +318,7 @@ describe('residui delle regole di grado (L-K16-3b-5)', () => {
         expect(out).toMatchObject({ unadjusted: 2, degree: 3 });
         expect(out.applied?.label).toBe('Rope Runner');
         // Player Core 2: il critico su Scalare / Equilibrio e' generale (solo velocita' di scalata e «fuori guardia» sono legati alle corde): la spunta c'e' anche con l'interruttore spento
-        const off = build('Fighter', 4, [feat('Rope Runner', 4)]);
+        const off = build('Fighter', 4, [feat('Pirate Dedication', 2), feat('Rope Runner', 4)]);
         const offTicks = listOptionalRollModifiers(off).filter(m => m.name === 'Rope Runner' && m.degreeRule);
         expect(offTicks.map(t => t.selectors[0]).sort()).toEqual(['skill-acrobatics', 'skill-athletics']);
         expect(offTicks.find(t => t.selectors[0] === 'skill-athletics')!.conditions).toEqual(['action:climb']);

@@ -9,7 +9,7 @@
  * Armi da fuoco e balestre hanno gradi propri, più alti delle altre armi: esperto con semplici/marziali già al 1° (Initial Proficiencies),
  * maestro al 5° (Gunslinger Weapon Mastery), leggendario al 13° (Gunslinging Legend); avanzate T/E/M. Le altre armi (semplici, marziali, senz'armi)
  * T → E (5°) → M (13°). Nella spec: categoria = gradi generali, `weaponGroup.firearm` e `weaponGroup.crossbow` = gradi di armi da fuoco/balestre.
- * Una via (Way of the Drifter) dà l'abilità addestrata Acrobatics; niente scelta (il Pistolero dei dati sceglie tra Inganno e Intimidire).
+ * Una via (Way of the Drifter) dà l'abilità addestrata Acrobatics; niente scelta (il Pistolero dei dati sceglie tra Inganno e Intimidazione).
  * Slinger's Precision: +1d4 di precisione con le armi da fuoco non ripetitive (+1d6 dal 13°, Gunslinging Legend), +2 (+3) con le balestre.
  * Non copre: Initial Deed / Advanced / Greater Deed della via (azioni), Stubborn, Blast Dodger, Lead Constitution, Shootist's Edge (successo → critico
  * o CD maggiore), Gunslinging Legend (ignora la penalità di distanza oltre il primo incremento), talenti di classe.

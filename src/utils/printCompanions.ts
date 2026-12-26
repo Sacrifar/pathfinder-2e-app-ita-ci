@@ -143,7 +143,7 @@ function attributesLine(ctx: Context, attributes: Partial<Record<typeof ATTRIBUT
 function skillName(ctx: Context, id: string): string {
     const definition = skillDefinitions.find(d => d.id === id);
     if (definition) return ctx.language === 'it' ? definition.nameIt : definition.name;
-    // Lore skills: 'warfare-lore' -> "Warfare Lore" / "Conoscenza (Guerra)"
+    // Lore skills: 'warfare-lore' -> "Warfare Lore" / "Sapienza (Guerra)"
     const lore = id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
     return ctx.language === 'it' ? getLoreNameIt(lore) ?? lore : lore;
 }

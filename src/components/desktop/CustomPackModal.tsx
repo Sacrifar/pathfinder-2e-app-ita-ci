@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useMemo, useRef, useState } from 'react';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -351,7 +352,7 @@ export const CustomPackModal: React.FC<CustomPackModalProps> = ({ onClose, onCha
         changed();
     };
     const remove = (def: AnyDef) => {
-        if (!window.confirm(t('customPackUi.deleteConfirm').replace('{name}', def.name))) return;
+        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: def.name }))) return;
         removeCustomDefinition(tab, def.id);
         changed();
     };

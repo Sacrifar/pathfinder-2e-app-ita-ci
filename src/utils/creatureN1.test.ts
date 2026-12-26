@@ -22,9 +22,9 @@ describe('N1: nomi di creatura, Colpi e tratti', () => {
         expect(strikeTableNameIt('Stinging Tentacle')).toBe('Tentacolo Urticante');
     });
 
-    it('tratti: Dinosauro, Tirapiedi, Truppa, Astrale; boggard e xulgath restano in originale', () => {
+    it('tratti: Dinosauro, Servitore, Truppa, Astrale; boggard e xulgath restano in originale', () => {
         expect(traitNameIt('dinosaur')).toBe('Dinosauro');
-        expect(traitNameIt('minion')).toBe('Tirapiedi');
+        expect(traitNameIt('minion')).toBe('Servitore');
         expect(traitNameIt('troop')).toBe('Truppa');
         expect(traitNameIt('astral')).toBe('Astrale');
         expect(traitNameIt('boggard')).toBeUndefined();

@@ -115,7 +115,7 @@ describe('champion deity domain feats (7.4)', () => {
     });
 
     it('Blessed Sacrifice: Protector Sacrifice spell', () => {
-        const a = recalculateCharacter(mk('Champion', 4, [cf('Blessed Sacrifice', 4)]));
+        const a = recalculateCharacter(mk('Champion', 4, [cf('Blessed One Dedication', 2), cf('Blessed Sacrifice', 4)]));
         expect(focusNames(a)).toContain("Protector's Sacrifice");
     });
 });

@@ -20,7 +20,7 @@ import { getClassIdByName } from '../data/classMetadata';
 import { CLASS_SPECIALIZATIONS_BY_NAME } from '../data/classSpecializations';
 import { recalculateCharacter } from '../utils/characterRecalculator';
 import { initializeSpellcastingForClass, updateSpellSlotsForLevel } from '../utils/spellcastingInitializer';
-import { addConditionToCharacter, buyDefenseCopy } from '../utils/sheetCharacterActions';
+import { addConditionToCharacter, buildGearEquipmentItem, buyDefenseCopy } from '../utils/sheetCharacterActions';
 import { equipAndInvestArmor } from '../components/desktop/InvestToggleLogic';
 import { itemKey } from '../utils/equipmentInstance';
 import { safeSetItem } from '../utils/safeStorage';
@@ -74,8 +74,8 @@ export function buildSubject(id: SubjectId): Character {
         ancestryId: byName(ancestries, 'Human', 'stirpe').id, classId: getClassIdByName(build.cls)!,
         ...(specialization ? { classSpecializationId: specialization } : {}),
         // punteggi di partenza scritti a mano (come i punteggi tirati): senza aumenti scelti il ricalcolo li lascia cosi'
-        // (la scheda vuota ha l'aumento di classe in For: la partenza di For e' 2 sotto)
-        abilityBaseScores: { ...wanted, str: wanted.str - 2 },
+        // Il Ladro senza racket ha l'aumento di classe in Des. Gli altri soggetti partono con quello in For.
+        abilityBaseScores: id === 'ladro' ? { ...wanted, dex: wanted.dex - 2 } : { ...wanted, str: wanted.str - 2 },
         equipment: (build.weapons ?? []).map((w, i) => {
             const weapon = byName(getWeapons(), w.name, 'arma');
             return { id: weapon.id, instanceId: `k10-w${i}`, name: weapon.name, bulk: 0, wielded: { hands: 1 }, ...(w.runes ? { runes: w.runes } : {}) } as EquippedItem;
@@ -173,10 +173,11 @@ export const INJECTORS: Record<string, Injector> = {
     prono: condition('prone'),
     accecato: condition('blinded'),
     ingombrato: {
-        // uno zaino a cui si da' Ingombro 12, oltre il limite di ogni soggetto: l'Ingombrato non si scrive a mano, lo decide il ricalcolo
+        // quattro scale col volume vero del catalogo (3 l'una, 12 in tutto), oltre il limite di ogni soggetto (al massimo 5 + For 3):
+        // l'Ingombrato non si scrive a mano, lo decide il ricalcolo. Non un contenitore: il suo volume portato (`heldOrStowed`) viene dal catalogo
         apply: c => {
-            const backpack = byName(getGear(), 'Backpack', 'oggetto');
-            return recalc({ ...c, equipment: [...(c.equipment ?? []), { id: backpack.id, instanceId: 'k10-peso', name: backpack.name, bulk: 12, quantity: 1 } as EquippedItem] });
+            const ladder = byName(getGear(), 'Ladder (10-foot)', 'oggetto');
+            return recalc({ ...c, equipment: [...(c.equipment ?? []), { ...buildGearEquipmentItem(ladder), instanceId: 'k10-peso', quantity: 4 }] });
         },
         present: c => !!c.encumberedByBulk,
     },
@@ -213,12 +214,12 @@ export interface Stage {
     show: (c: Character) => Promise<void>;
     /** Legge tutte le righe del soggetto; `armed` arma la spunta della colonna prima di ogni tiro; `second` legge il secondo attacco */
     read: (options: { armed: boolean; second: boolean }) => Promise<Readings>;
-    /** Solo per il chierico: la cura di Guarigione con le azioni scelte nel selettore della riga */
+    /** Solo per il chierico: la cura di Guarire con le azioni scelte nel selettore della riga */
     healWith: (actions: 1 | 2) => Promise<Reading>;
     unmount: () => Promise<void>;
 }
 
-/** Il chierico con Guarigione preparata solo in uno slot del rango dato (la matrice usa il rango 1) */
+/** Il chierico con Guarire preparata solo in uno slot del rango dato (la matrice usa il rango 1) */
 export function buildHealer(rank: 1 | 3): Character {
     const c = buildSubject('chierico');
     const sc = c.spellcasting!;
@@ -402,12 +403,12 @@ export async function mountStage(subject: SubjectId, base: Character): Promise<S
     async function read({ armed, second }: { armed: boolean; second: boolean }): Promise<Readings> {
         const readings: Readings = new Map();
         if (subject === 'marziale') {
-            await readStrike(readings, 'm.spada.atk', 'm.spada.danno', /Spada Lunga/i, armed, second);
+            await readStrike(readings, 'm.spada.atk', 'm.spada.danno', /Spada d'Arme/i, armed, second);
             await readStrike(readings, 'm.pugnale.atk', 'm.pugnale.danno', /Pugnale/i, armed, second);
             await readStrike(readings, 'm.arco.atk', 'm.arco.danno', /Arco/i, armed, second);
             if (!second) await readLayout(readings, armed, 'm');
         } else if (subject === 'ladro') {
-            await readStrike(readings, 'r.stocco.atk', 'r.stocco.danno', /Stocco/i, armed, second);
+            await readStrike(readings, 'r.stocco.atk', 'r.stocco.danno', /Spada da Lato/i, armed, second);
             if (!second) await readLayout(readings, armed, 'r');
         } else if (subject === 'mago' || subject === 'stregone') {
             const prefix = subject === 'mago' ? 'w' : 's';
@@ -424,7 +425,7 @@ export async function mountStage(subject: SubjectId, base: Character): Promise<S
             if (subject === 'mago') readings.set('w.inc.danno', await damage(mainDamage, armed, 'danno dell\'incantesimo'));
         } else if (subject === 'chierico') {
             if (second) return readings;
-            await openSpell('Guarigione');
+            await openSpell('Guarire');
             readings.set('h.inc.cd', await written(spellDc, armed, true));
             readings.set('h.cura', await damage(healingButton, armed, 'cura'));
         } else {
@@ -456,13 +457,13 @@ export async function mountStage(subject: SubjectId, base: Character): Promise<S
         },
         read,
         healWith: async actions => {
-            const select = (await spellRow('Guarigione'))?.querySelector<HTMLSelectElement>('.spell-row-damage select');
-            if (!select) throw new Error('K10: il selettore delle azioni di Guarigione non c\'e\'');
+            const select = (await spellRow('Guarire'))?.querySelector<HTMLSelectElement>('.spell-row-damage select');
+            if (!select) throw new Error('K10: il selettore delle azioni di Guarire non c\'e\'');
             await act(async () => {
                 select.value = String(actions);
                 select.dispatchEvent(new Event('change', { bubbles: true }));
             });
-            await openSpell('Guarigione');
+            await openSpell('Guarire');
             return damage(healingButton, false, `cura a ${actions} azioni`);
         },
         unmount: async () => {

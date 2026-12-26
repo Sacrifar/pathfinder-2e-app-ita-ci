@@ -3,13 +3,14 @@
  * Utility functions for Captivator archetype feats
  */
 
-import { Character } from '@/types/character';
-import { getSpellById } from '../data/pf2e-loader';
+import type { Character, InnateSpell } from '@/types/character';
+import { getFeatById, getSpellById } from '../data/pf2e-loader';
+import { fitsCantripChoice, isChoiceOpen, parseFeatChoices } from './featChoiceParsing';
 import { getEffectiveFeats } from './featSlotUsage';
 
 /**
  * Check if character has Captivating Intensity feat
- * This feat grants +1 use per day for each occult innate spell from captivator feats
+ * This feat grants +1 use per day for each occult innate spell from captivator feats, except the two highest-ranked ones
  */
 export function hasCaptivatingIntensity(character: Character): boolean {
     return getEffectiveFeats(character).some(feat =>
@@ -17,77 +18,47 @@ export function hasCaptivatingIntensity(character: Character): boolean {
     ) || false;
 }
 
-/**
- * Get the effective maximum uses for an innate spell, considering Captivating Intensity
- * If the character has Captivating Intensity and the spell is an occult innate spell
- * from a captivator feat, increase maxUses by 1
- */
-export function getEffectiveInnateSpellMaxUses(
-    character: Character,
-    spell: { spellId: string; maxUses: number; source: string }
-): number {
-    const baseMaxUses = spell.maxUses;
+type SourcedRow = Pick<InnateSpell, 'source' | 'sourceKey'>;
 
-    // Captivating Intensity only applies to:
-    // 1. Occult innate spells from captivator feats
-    // 2. Spells with limited uses (maxUses > 0), not cantrips (maxUses = -1 means unlimited)
+/** A row granted by a feat of the Captivator archetype (rows saved before `sourceKey` are known by the feat's name). */
+const isCaptivatorRow = (row: SourcedRow): boolean => {
+    const id = row.sourceKey ?? (row.source?.startsWith('Feat: ') ? row.source.slice(6).toLowerCase().replace(/\s+/g, '-') : '');
+    return getFeatById(id)?.archetypeFolder === 'captivator';
+};
 
-    // Check if character has Captivating Intensity
-    if (!hasCaptivatingIntensity(character)) {
-        return baseMaxUses;
-    }
-
-    // Check if this is a captivator spell (source starts with "Feat:" and contains "Captivator")
-    const isCaptivatorSpell = spell.source.startsWith('Feat:') &&
-        (spell.source.includes('Captivator Dedication') ||
-         spell.source.includes('Basic Captivator Spellcasting'));
-
-    if (!isCaptivatorSpell) {
-        return baseMaxUses;
-    }
-
-    // Check if the spell is occult tradition
-    const spellData = getSpellById(spell.spellId);
-    if (!spellData || !spellData.traditions.includes('occult')) {
-        return baseMaxUses;
-    }
-
-    // Captivating Intensity grants +1 use per day
-    // Only applies to spells with limited uses (not cantrips)
-    if (baseMaxUses > 0) {
-        return baseMaxUses + 1;
-    }
-
-    return baseMaxUses;
+/** Ranks the Captivator feats have opened at this level: one per question that asks for a ranked spell, also while it is still empty. */
+function openCaptivatorRanks(character: Character): number[] {
+    const ranks = getEffectiveFeats(character).flatMap(entry => {
+        const feat = getFeatById(entry.featId);
+        if (feat?.archetypeFolder !== 'captivator') return [];
+        return parseFeatChoices(feat)
+            .filter(c => c.type === 'spell' && isChoiceOpen(c, character.level || 1) && fitsCantripChoice(c, []))
+            .map(c => c.filter?.level ?? 1);
+    });
+    return [...new Set(ranks)].sort((a, b) => a - b);
 }
 
-/**
- * Get all captivator innate spells for a character
- * Returns all occult innate spells granted by captivator archetype feats
- */
-export function getCaptivatorInnateSpells(character: Character): Array<{
-    spellId: string;
-    uses: number;
-    maxUses: number;
-    source: string;
-}> {
-    if (!character.spellcasting?.innateSpells) {
-        return [];
-    }
+/** Rebuild from the base even when a reader receives a row already adjusted by recalculation. */
+export function getEffectiveInnateSpellMaxUses(
+    character: Character,
+    row: Pick<InnateSpell, 'spellId' | 'maxUses' | 'baseMaxUses'> & SourcedRow
+): number {
+    const base = row.baseMaxUses ?? row.maxUses;
+    if (base <= 0 || !isCaptivatorRow(row) || !hasCaptivatingIntensity(character)) return base;
+    const spell = getSpellById(row.spellId);
+    if (!spell?.traditions.includes('occult')) return base;
+    const [secondHighest] = openCaptivatorRanks(character).slice(-2);
+    return spell.rank < secondHighest ? base + 1 : base;
+}
 
-    return character.spellcasting.innateSpells.filter(innate => {
-        // Must be from a feat
-        if (innate.sourceType !== 'feat') {
-            return false;
-        }
+/** The only rows that had the extra use before `baseMaxUses` existed. */
+const BOOSTED_IN_OLD_SAVES = ['Feat: Captivator Dedication', 'Feat: Basic Captivator Spellcasting'];
 
-        // Must be from a captivator feat
-        if (!innate.source.includes('Captivator')) {
-            return false;
-        }
-
-        // Must be occult spell
-        const spellData = getSpellById(innate.spellId);
-        return spellData?.traditions.includes('occult') ?? false;
-    });
+/** Old saves stored the base maximum even after resting at the boosted maximum. */
+export function withInnateCapacity(character: Character, row: InnateSpell, saved = false): InnateSpell {
+    if (row.maxUses <= 0 || row.baseMaxUses !== undefined || !isCaptivatorRow(row)) return row;
+    // The other old rows never had an extra use: 1/1 is full and 0/1 is spent, as saved
+    if (saved && !BOOSTED_IN_OLD_SAVES.includes(row.source)) return row;
+    const maxUses = getEffectiveInnateSpellMaxUses(character, row);
+    return { ...row, baseMaxUses: row.maxUses, maxUses, uses: saved ? row.uses : maxUses };
 }

@@ -4,14 +4,14 @@ import { recalculateCharacter } from './characterRecalculator';
 import { initializeArchetypeSpellcasting } from './spellcastingInitializer';
 import { reconcileCraftingChoices } from './alchemicalCraftingFormulas';
 import { completeLegacyGrants, linkGrantsForRemoval, reconcileDedicationTracking } from './archetypeDedication';
-import { parseGrantedItems } from './featChoiceParsing';
-import { occupiesFeatSlot } from './featSlotUsage';
+import { getFeatChoiceValue, parseFeatChoices, parseGrantedItems } from './featChoiceParsing';
+import { isInactiveSecondClassGrant, occupiesFeatSlot } from './featSlotUsage';
 import { featsForSlots } from './featSlotRows';
 import { isSpecializationGrantTag } from './grantTags';
 import { isGrantedFeatEntry } from './backgroundItemFeats';
 import { isRepeatableFeat } from './repeatableFeat';
 import { canonicalFeatId as canonId } from './backgroundOwnEntry';
-import { applyGrantedFeats, featAliases, planGrantedFeatRemoval, withGrantParent, type FeatGrant } from './grantOwnership';
+import { applyGrantedFeats, featAliases, planGrantedFeatRemoval, type FeatGrant } from './grantOwnership';
 
 // Shared with Dedication removal, which must not import the selection / recalculation pipeline.
 export { applyGrantedFeats, collectGrantedFeats, grantedChoiceFlag, planGrantedFeatRemoval } from './grantOwnership';
@@ -53,14 +53,17 @@ export function addMissingRepeatableGrants(character: Character, includeEarlierG
             .filter(f => isGrantOfDef(f) && !others.includes(f))
             .filter(f => {
                 const target = findFeat(f.featId);
-                // Old saves could skip a fixed, non-repeatable grant just because the
-                // player had already planned a manual copy at a later level.
+                // Old saves could skip a fixed grant because a later manual copy
+                // or a suspended grant was already on the sheet.
                 return !!target && others.some(o => canonId(o.featId) === target.id
-                    && (isRepeatableFeat(target) || (includeEarlierGrants && !o.grantedBy && o.level > parent.level)));
+                    && (isRepeatableFeat(target) || (includeEarlierGrants
+                        && (isInactiveSecondClassGrant(character, o) || (!o.grantedBy && o.level > parent.level)))));
             });
-        // A copy at the level of another take of this feat is that take's
+        // A linked copy says whose it is: its level can be another take's (a grant starting at 11th, a rank reached later).
+        // Without a link, a copy at the level of another take of this feat is that take's
         const otherTakes = new Set(parents.filter(p => p !== parent && p.level !== parent.level && canonId(p.featId) === def.id).map(p => p.level));
-        const held = feats.filter(f => isGrantOfDef(f) && !counted.has(f) && !otherTakes.has(f.level));
+        const isOfParent = (f: CharacterFeat) => f.choiceParentId && parent.planChoiceId ? f.choiceParentId === parent.planChoiceId : !otherTakes.has(f.level);
+        const held = feats.filter(f => isGrantOfDef(f) && !counted.has(f) && isOfParent(f));
         const missing = skipped.filter(copy => {
             const i = held.findIndex(f => canonId(f.featId) === canonId(copy.featId));
             if (i < 0) return true;
@@ -126,6 +129,13 @@ export function isLockedFeatEntry(character: Character, entry: CharacterFeat): b
     return entry.source === 'heritage' || entry.slotType === 'impulse' || isGrantedFeatEntry(character, entry);
 }
 
+/** Reconfirming choices rebuilds the entry, but it is still the same copy of the same feat. */
+function withInnateIdentity(previous: CharacterFeat, next: CharacterFeat): CharacterFeat {
+    if ((!previous.innateOrigin && previous.innateCopy === undefined) || !featAliases(previous.featId).includes(next.featId)) return next;
+    return { ...next, innateOrigin: previous.innateOrigin,
+        ...(previous.innateCopy !== undefined ? { innateCopy: previous.innateCopy } : {}) };
+}
+
 /** Merge pending choices, replace the entry in the open slot or append a new pick. Rebuild grants and tracking,
  * recalculate, then add spells picked as feat choices. A granted entry cannot be replaced. */
 export function applyFeatSelection(character: Character, selection: FeatSelection, slotIndex: number): Character | null {
@@ -157,10 +167,10 @@ export function applyFeatSelection(character: Character, selection: FeatSelectio
 
     // Check if we're updating an existing feat with the same featId (for pending choices scenario)
     // This happens when user makes additional choices for a feat they already own
-    const repeatable = isRepeatableFeat(feat);
     const existingSameFeatIndex = grantedBy ? -1 : character.feats.findIndex(f =>
-        (f.featId === newFeat.featId || f.featId === feat.id || f.featId === feat.rawId) &&
-        (!repeatable || (f.level === targetLevel && f.source === source && f.slotType === slotType))
+        !isInactiveSecondClassGrant(character, f) &&
+        findFeat(f.featId) === feat && f.level === targetLevel && f.source === source && f.slotType === slotType &&
+        !f.grantedBy
     );
 
     let updatedFeats: CharacterFeat[];
@@ -206,17 +216,35 @@ export function applyFeatSelection(character: Character, selection: FeatSelectio
             if (!existingFeat || isGrantedFeatEntry(character, existingFeat)) return null;
             replacedFeatId = existingFeat.featId;
             updatedFeats = [...character.feats];
-            const sameFeat = featAliases(existingFeat.featId).includes(feat.id);
+            const sameFeat = findFeat(existingFeat.featId) === feat;
             updatedFeats[existingIndex] = sameFeat && !choices
                 ? { ...existingFeat, ...newFeat, choices: existingFeat.choices, choiceMap: existingFeat.choiceMap }
-                : { ...newFeat, ...(existingFeat.planChoiceId ? { planChoiceId: existingFeat.planChoiceId } : {}) };
+                : withInnateIdentity(existingFeat, { ...newFeat, ...(existingFeat.planChoiceId ? { planChoiceId: existingFeat.planChoiceId } : {}) });
         }
     }
 
     // Granted feats: drop the ones of the replaced feat, (re)apply the ones of this feat
     const selectedEntry = replaceIndex !== undefined ? updatedFeats[replaceIndex]
         : occupiesFeatSlot(newFeat) && slotType ? featsForSlots(updatedFeats, targetLevel, slotType)[slotIndex] : undefined;
-    const currentChoices = choices || (selectedEntry && featAliases(selectedEntry.featId).includes(feat.id) ? selectedEntry.choiceMap : undefined);
+    let currentChoices = choices || (selectedEntry && featAliases(selectedEntry.featId).includes(feat.id) ? selectedEntry.choiceMap : undefined);
+    // On a partial edit the untouched box wins, even when it is B. Simultaneous
+    // duplicates are resolved in rule order by migrateFeatPlanChoices, as on load.
+    if (choices && existingSameFeatIndex >= 0) {
+        const previous = character.feats[existingSameFeatIndex];
+        const parsed = parseFeatChoices(feat);
+        if (parsed.some(c => c.type === 'feat' && c.optional && c.distinctFromFlags?.length)) {
+            const incoming = { choiceMap: choices };
+            const answers = parsed.map(({ flag, distinctFromFlags }) => {
+                const value = getFeatChoiceValue(incoming, feat, flag);
+                if (value === undefined) return getFeatChoiceValue(previous, feat, flag) ?? '';
+                const duplicate = value && distinctFromFlags?.some(other => getFeatChoiceValue(incoming, feat, other) === undefined
+                    && canonId(getFeatChoiceValue(previous, feat, other) ?? '') === canonId(value));
+                return duplicate ? '' : value;
+            });
+            currentChoices = Object.fromEntries(parsed.map((c, i) => [c.flag, answers[i]]));
+            updatedFeats[existingSameFeatIndex] = { ...updatedFeats[existingSameFeatIndex], choices: answers, choiceMap: currentChoices };
+        }
+    }
     updatedFeats = applyGrantedFeats(character, updatedFeats, feat, grantedItems, currentChoices, targetLevel, slotType, replacedFeatId, selectedEntry?.planChoiceId);
 
     // Recalculation reconciles the final plan, including replacements and granted Dedications (Multitalented).
@@ -321,7 +349,7 @@ export function applyFeatInnateSpellSelection(
 
         replacedFeatId = existingFeat.featId;
         updatedFeats = [...character.feats];
-        updatedFeats[existingIndex] = newFeat;
+        updatedFeats[existingIndex] = withInnateIdentity(existingFeat, newFeat);
     }
 
     updatedFeats = applyGrantedFeats(character, updatedFeats, feat, grantedItems, mergedChoices, level, slotType, replacedFeatId);
@@ -351,16 +379,6 @@ export function clearFeatSlotType(character: Character, slotType: CharacterFeat[
 /** Remove the selected entries and their descendants, retaining grants shared with surviving parents. */
 export function withoutFeatEntries(character: Character, slotFeats: CharacterFeat[]): Character {
     const feats = linkGrantsForRemoval(character, slotFeats);
-    const { removed, reparent } = planGrantedFeatRemoval({ ...character, feats }, slotFeats);
-    return reconcileDedicationTracking({
-        ...character,
-        // A feat also granted by a parent that stays is kept and handed over to that parent: same grantedBy, level, slot and
-        // choice link a new grant of that parent would get (B611), so it follows the parent's level and plan choices
-        feats: feats
-            .filter(f => !slotFeats.includes(f) && !removed.includes(f))
-            .map(f => {
-                const to = reparent.get(f);
-                return to ? withGrantParent(f, to) : f;
-            }),
-    });
+    const plan = planGrantedFeatRemoval({ ...character, feats }, slotFeats);
+    return reconcileDedicationTracking({ ...character, feats: plan.feats });
 }

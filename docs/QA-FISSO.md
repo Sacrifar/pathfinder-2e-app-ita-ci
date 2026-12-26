@@ -25,7 +25,7 @@ Vista: `1440` = 1440×900, `375` = 375×812 con `mobile:true`. IT/EN = lingua de
 
 | Sigla | File in `scripts/qa/fixtures/` |
 |---|---|
-| **G5** | `qf/QF-guerriero-L5.json`: «QF Guerriero», Guerriero Umano 5, Cotta di Maglia, Scudo d'Acciaio, Spada Lunga, 15 mo. Creato dalla UI ed esportato. |
+| **G5** | `qf/QF-guerriero-L5.json`: «QF Guerriero», Guerriero Umano 5, Cotta di Maglia, Scudo d'Acciaio, Spada d'Arme, 15 mo. Creato dalla UI ed esportato. |
 | **CH** | `stampa-incantesimi-L9.json`: chierico preparato 9. |
 | **MR** | `stampa-molte-righe-L5.json` |
 
@@ -33,17 +33,17 @@ G5 sta in `qf/` perché le fixture alla radice entrano nella foto del danno (`st
 
 Stampa: «Menu → Stampa / Salva come PDF» apre la vista `/print` in una scheda nuova col dialogo di stampa (chiudilo); le pagine e i testi si controllano lì, o con `PRINT_MODE=route` di `print-pdf.mjs`.
 
-G5 ha scelte volutamente non fatte (retaggio, talenti di classe, abilità e generali, incrementi): l'avviso «scelte da fare» è atteso, non è un rilievo. **Al 5° non scegliere il gruppo della Maestria nelle armi**: con le Spade la Spada Lunga passa da +13 a +15 e le righe sotto non tornano.
+G5 ha scelte volutamente non fatte (retaggio, talenti di classe, abilità e generali, incrementi): l'avviso «scelte da fare» è atteso, non è un rilievo. **Al 5° non scegliere il gruppo della Maestria nelle armi**: con le Spade la Spada d'Arme passa da +13 a +15 e le righe sotto non tornano.
 
 Il test `src/utils/qaFissoFixture.test.ts` controlla i numeri di G5: se fallisce, aggiorna fixture e ricette insieme.
 
-Numeri di G5 a riposo (usati sotto): CA 22, PF 78/78, Tempra +13, Riflessi +11, Volontà +10, Percezione +10, Atletica +11, Intimidire +8, Spada Lunga +13/+8/+3 e 1d8+4, Pugno +13/+9/+5 e 1d4+4.
+Numeri di G5 a riposo (usati sotto): CA 22, PF 78/78, Tempra +13, Riflessi +11, Volontà +10, Percezione +10, Atletica +11, Intimidire +8, Spada d'Arme +13/+8/+3 e 1d8+4, Pugno +13/+9/+5 e 1d4+4.
 
 ## Blocco A: creazione, livello, salvataggio, stampa (senza login)
 
 | Riga | Vista | Stato | Passi dalla UI | Atteso |
 |---|---|---|---|---|
-| QF-01 | 1440 IT | da zero | Home → Crea personaggio. Stirpe Umano, Background Guerriero, Classe Guerriero; abilità di classe Atletica; Aumenti: stirpe For e Cos, background For e Cos, classe For, liberi Des, Cos, Int, Car | For 16, Des 12, Cos 16, Int 12, Sag 10, Car 12; PF 21; CA 14; Tempra +8, Riflessi +6, Volontà +3; Percezione +5; Atletica +6, Intimidire +4; Pugno +8 |
+| QF-01 | 1440 IT | da zero | Home → Crea personaggio. Stirpe Umano, Background Combattente, Classe Guerriero; abilità di classe Atletica; Aumenti: stirpe For e Cos, background For e Cos, classe For, liberi Des, Cos, Int, Car | For 16, Des 12, Cos 16, Int 12, Sag 10, Car 12; PF 21; CA 14; Tempra +8, Riflessi +6, Volontà +3; Percezione +5; Atletica +6, Intimidire +4; Pugno +8 |
 | QF-02 | 375 EN | da zero | Come QF-01 (Create Character, Human, Warrior, Fighter, Athletics; stessi aumenti), dalla scheda «BUILD» | Stessi numeri di QF-01; nessun testo italiano; nessuno scorrimento orizzontale |
 | QF-03 | 375 IT | PG di QF-01 | Ricarica la pagina; apri CREAZIONE e DIFESA | Scelte e numeri identici a QF-01 |
 | QF-04 | 1440 IT | PG di QF-01 | Talento di classe del 1° livello → «Carica Improvvisa» | Nome nel piano e nella scheda Talenti; il contatore «scelte da fare» scende di 1 |
@@ -55,9 +55,9 @@ Numeri di G5 a riposo (usati sotto): CA 22, PF 78/78, Tempra +13, Riflessi +11, 
 | QF-10 | 1440 EN | G5 | «+» fino al 20°, poi «−» fino al 5° | Nessun errore a schermo o in console; al 5° di nuovo CA 22, HP 78/78, Fort +13 |
 | QF-11 | 1440 IT | G5 | Menu → Esporta come JSON; elenco personaggi → Importa da file con quel file | File scaricato; una sola copia in più, con gli stessi numeri ed equipaggiamento; l'originale è invariato |
 | QF-12 | 375 EN | G5 | Menu → Import from JSON, scegli il file `qf/QF-guerriero-L5.json` | Si apre una copia nuova (due «QF Guerriero» in elenco): AC 22, HP 78, Longsword, Chain Mail, Steel Shield |
-| QF-13 | 1440 IT | G5 | Cambia lingua IT → EN → IT | In EN «Longsword», «Athletics», «Warfare Lore»; in IT «Spada Lunga», «Atletica», «Conoscenza (Guerra)»; numeri identici |
-| QF-14 | 1440 IT | G5 | Armi → Aggiungi arma → Spada Lunga → «Compra (1 mo)»; apri Equipaggiamento | Una Spada Lunga in più; monete 14 mo; CA e tiri invariati |
-| QF-15 | 1440 IT | G5 | Menu → Stampa / Salva come PDF | 3 pagine (le tre fisse della stampa: la 4ª c'è solo con incantesimi, la 5ª solo con compagni), nessuna vuota; «QF Guerriero», CA 22, PF 78, Tempra +13, Cotta di Maglia, Spada Lunga +13 |
+| QF-13 | 1440 IT | G5 | Cambia lingua IT → EN → IT | In EN «Longsword», «Athletics», «Warfare Lore»; in IT «Spada d'Arme», «Atletica», «Conoscenza (Guerra)»; numeri identici |
+| QF-14 | 1440 IT | G5 | Armi → Aggiungi arma → Spada d'Arme → «Compra (1 mo)»; apri Equipaggiamento | Una Spada d'Arme in più; monete 14 mo; CA e tiri invariati |
+| QF-15 | 1440 IT | G5 | Menu → Stampa / Salva come PDF | 3 pagine (le tre fisse della stampa: la 4ª c'è solo con incantesimi, la 5ª solo con compagni), nessuna vuota; «QF Guerriero», CA 22, PF 78, Tempra +13, Cotta di Maglia, Spada d'Arme +13 |
 | QF-16 | 375 EN | G5 | Apri `/sheet/qf-guerriero-l5/print` | Testi inglesi (ARMOR CLASS 22, Fortitude +13); nessuno scorrimento orizzontale; pulsante «Print / Save as PDF» |
 | QF-17 | 1440 EN | CH | Menu → Print / Save as PDF | 4 pagine (le tre fisse più quella degli incantesimi), nessuna vuota; DC 24, attacco +14 |
 | QF-18 | 1440 IT | MR | Menu → Stampa / Salva come PDF | In pagina 1 il riquadro dei Colpi, che non li contiene tutti, chiude con la riga «+N altri» (N > 0). In ogni riquadro l'ultima riga è intera, dentro il bordo |
@@ -66,19 +66,19 @@ Numeri di G5 a riposo (usati sotto): CA 22, PF 78/78, Tempra +13, Riflessi +11, 
 
 | Riga | Vista | Stato | Passi dalla UI | Atteso |
 |---|---|---|---|---|
-| QF-19 | 1440 IT | G5 | Armi → dado della Spada Lunga → Attacco, poi Attacco -5 | Titolo con «Spada Lunga»; modificatore +13 poi +8; dado + modificatore = totale |
+| QF-19 | 1440 IT | G5 | Armi → dado della Spada d'Arme → Attacco, poi Attacco -5 | Titolo con «Spada d'Arme»; modificatore +13 poi +8; dado + modificatore = totale |
 | QF-20 | 375 EN | G5 | OFFENSE → dado della Longsword → Damage, poi Crit | 1d8+4, tipo tagliente (slashing); il critico mostra «(1d8+4) ×2» e il totale doppio |
 | QF-21 | 1440 IT | G5 | Dado accanto ad Atletica | «Prova di Atletica», +11 |
 | QF-22 | 1440 EN | G5 | Clic sul valore del tiro salvezza Tempra in testa alla scheda | Titolo con «Fortitude», +13 |
 | QF-23 | 1440 IT | CH | Incantesimi: leggi i trucchetti; «Lancia» Benedire | CD 24, attacco +14; Distorsione del Vuoto 6d4; rango 1 da 2/3 a 1/3 |
 | QF-24 | 375 EN | CH | SPELLS → Cast «Bless»; poi «Restore All Spell Slots» | Spell Rank 1 da 2/3 a 1/3, poi 3/3 |
-| QF-25 | 375 IT | G5 | DIFESA → Aggiungi condizione → Spaventato; poi «+»; poi «×» (Rimuovi effetto). A 1 il «−» è disattivato | Con 1: CA 21, Tempra +12, Riflessi +10, Volontà +9, Spada Lunga +12/+7/+2, danno invariato. Con 2: CA 20, Tempra +11, Riflessi +9, Volontà +8, Spada Lunga +11/+6/+1. Tolta: numeri di G5 |
-| QF-26 | 1440 IT | G5 | Difesa → Alzare uno Scudo, poi abbassalo | CA 24 con «Scudo alzato (+2 CA)», poi 22; tiri per colpire invariati |
+| QF-25 | 375 IT | G5 | DIFESA → Aggiungi condizione → Spaventato; poi «+»; poi «×» (Rimuovi effetto). A 1 il «−» è disattivato | Con 1: CA 21, Tempra +12, Riflessi +10, Volontà +9, Spada d'Arme +12/+7/+2, danno invariato. Con 2: CA 20, Tempra +11, Riflessi +9, Volontà +8, Spada d'Arme +11/+6/+1. Tolta: numeri di G5 |
+| QF-26 | 1440 IT | G5 | Difesa → Alzare lo Scudo, poi abbassalo | CA 24 con «Scudo alzato (+2 CA)», poi 22; tiri per colpire invariati |
 | QF-27 | 375 EN | G5 | DEFENSE → Raise Shield | AC 24, «Shield Raised (+2 AC)»; scudo Hardness 5, HP 20/20 |
 | QF-28 | 1440 IT | G5 | Barra PF → PF personalizzati −12 → Applica; ricarica; poi +20 | 66/78, resta dopo la ricarica; poi 78/78 (mai oltre il massimo) |
 | QF-29 | 375 EN | G5 | HP bar → Temp HP 5 (Invio); poi custom −8 → Apply | Temp 5; poi HP 75/78 e temp 0 |
 | QF-30 | 1440 IT | G5 | Togli 12 PF come in QF-28 → Riposo → Riposo lungo → conferma | Anteprima 66 → 78; dopo il riposo 78/78 |
-| QF-31 | 1440 IT | da zero | `/gm/monsters?tab=archive`, cerca «goblin warrior», apri il primo | «Guerriero Goblin», livello -1, CA 16, PF 6, Tempra +5, Riflessi +7, Volontà +3, Taglia-Cani +7 per 1d6 |
+| QF-31 | 1440 IT | da zero | `/gm/monsters?tab=archive`, cerca «goblin warrior», apri il primo | «Guerriero Goblin», livello -1, CA 16, PF 6, Tempra +5, Riflessi +7, Volontà +3, Affettacani +7 per 1d6 |
 | QF-32 | 375 EN | da zero | Come QF-31 | «Goblin Warrior», AC 16, HP 6, +5/+7/+3, Dogslicer +7; nessuno scorrimento orizzontale |
 | QF-33 | 375 IT | da zero | `/gm/monsters` → vista «Cerca» → Promemoria | Promemoria del GM aperto, con «Penalità per attacchi multipli» (0, −5, −10) e «Morte e Morente»; si chiude |
 | QF-34 | 1440 EN | da zero | `?tab=editor` → Crea mostro; nome «QF Ogre», AC 18, HP 30 → salva; ricarica; elimina | «QF Ogre» resta dopo la ricarica con AC 18 e HP 30; l'eliminazione chiede conferma, poi non c'è più |
@@ -101,7 +101,7 @@ Regole del blocco:
 | QF-36 | come QF-35 | continua | GM: se non c'è già, Archivio creature → «goblin warrior» → «Copia nel mio bestiario». Nel tracker: «Creatura» → «Cerca nel Bestiario» (cerca solo fra le tue creature) «goblin» → aggiungi; iniziativa 10 alla creatura e 20 al giocatore | Ordine uguale sui due schermi: QF Guerriero 20, poi il goblin 10. Il GM (IT) legge «Guerriero Goblin», il giocatore (EN) «Goblin Warrior»; PF 6 e CA 16 sul tracker del GM |
 | QF-37 | come QF-35 | continua | GM: «Turno successivo» finché tocca a QF Guerriero (round 1); da lì premilo ancora due volte; poi «Turno precedente» | Dopo la prima di queste due pressioni: il goblin, round 1; dopo la seconda: QF Guerriero, round 2; il precedente rimette il goblin al round 1. Il giocatore vede lo stesso turno senza ricaricare |
 | QF-38 | come QF-35 | continua | GM: condizione Spaventato 1 al giocatore, poi toglila | La condizione compare e sparisce nei due tracker. Sulla scheda del giocatore i numeri non cambiano (le condizioni del tracker sui PG sono informative) |
-| QF-39 | come QF-35 | continua | Giocatore: tira l'attacco della Longsword | Nel registro «Tiri della sessione» del GM un tiro di QF Guerriero con Spada Lunga/Longsword, stesso dado e totale visti dal giocatore, +13 |
+| QF-39 | come QF-35 | continua | Giocatore: tira l'attacco della Longsword | Nel registro «Tiri della sessione» del GM un tiro di QF Guerriero con Spada d'Arme/Longsword, stesso dado e totale visti dal giocatore, +13 |
 | QF-40 | come QF-35 | continua | Ricarica i due schermi; poi GM «Chiudi sessione»; il giocatore tira di nuovo l'attacco | Dopo la ricarica stessi tracker, turno e PF. Dopo la chiusura il giocatore, senza ricaricare, legge «The GM closed the session. You can leave; if the GM reopens it you will see it running again.»; il tiro avvisa che resta sul dispositivo; la scheda resta intatta |
 
 ## Riga di HANDOFF per ogni giro

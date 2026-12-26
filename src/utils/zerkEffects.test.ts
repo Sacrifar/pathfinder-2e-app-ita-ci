@@ -102,8 +102,8 @@ describe('Zerk e «Svuota iniziativa»', () => {
     });
 });
 
-describe('Zerk, stadio 2: Prosciugato 1', () => {
-    it('sostituisce lo stadio 1, mette Prosciugato 1 tra le condizioni e toglie i PF massimi (livello × 1)', () => {
+describe('Zerk, stadio 2: Risucchiato 1', () => {
+    it('sostituisce lo stadio 1, mette Risucchiato 1 tra le condizioni e toglie i PF massimi (livello × 1)', () => {
         const first = switchOn(build(), 1);
         const second = switchOn(first, 2);
         expect(cards(second)).toEqual([stage(2).id]);
@@ -114,13 +114,13 @@ describe('Zerk, stadio 2: Prosciugato 1', () => {
         expect(zerkTicks(second)).toEqual([]);
     });
 
-    it('Prosciugato resta quando l\'effetto finisce, e tolto a mano non torna anche se l\'effetto è ancora acceso', () => {
+    it('Risucchiato resta quando l\'effetto finisce, e tolto a mano non torna anche se l\'effetto è ancora acceso', () => {
         const second = switchOn(build(), 2);
         expect(drained(recalculateCharacter(deactivateEffect(second, 'zerk-2')))).toEqual([1]);
         expect(drained(recalculateCharacter({ ...second, conditions: [] }))).toEqual([]);
     });
 
-    it('chi è già Prosciugato 2 resta a 2 (vale il più alto), senza una seconda condizione', () => {
+    it('chi è già Risucchiato 2 resta a 2 (vale il più alto), senza una seconda condizione', () => {
         const second = switchOn(build({ conditions: [drainedCondition(2)] }), 2);
         expect(second.conditions).toEqual([drainedCondition(2)]);
     });

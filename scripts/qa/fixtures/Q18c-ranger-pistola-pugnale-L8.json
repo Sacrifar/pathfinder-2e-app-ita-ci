@@ -202,7 +202,8 @@
       "featId": "triangulate",
       "level": 4,
       "source": "class",
-      "slotType": "archetype"
+      "slotType": "archetype",
+      "customSlot": true
     },
     {
       "featId": "animal-companion-ranger",

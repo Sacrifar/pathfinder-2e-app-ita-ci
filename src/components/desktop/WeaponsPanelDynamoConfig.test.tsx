@@ -23,7 +23,7 @@ const render = (character: Character, lang: 'it' | 'en', touchControls = false) 
     );
 };
 
-/** Guerriero 12° con la Dedizione (manuale), Dinamo Modulare due volte (falce rotante, manganello) e, se si vuole, la configurazione attiva */
+/** Guerriero 12° con la Dedizione (manuale), Dinamo Modulare due volte (falce rotante, sfollagente) e, se si vuole, la configurazione attiva */
 const dynamoSheet = (picks: string[], active?: string): Character => recalculateCharacter({
     ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 12,
     feats: [
@@ -41,7 +41,7 @@ describe('WeaponsPanel: selettore della configurazione della dinamo (Modular Dyn
         expect(it).toContain(itDict['weapons.dynamoConfig']);
         expect(it).toContain(`<select aria-label="${itDict['weapons.dynamoConfig']}"`); // nome accessibile del select
         const options = [...it.matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)].filter(m => ['', 'rotating-sickle', 'extendable-baton'].includes(m[1]));
-        expect(options.map(m => [m[1], m[2]])).toEqual([['', itDict['weapons.dynamoConfigInitial']], ['rotating-sickle', 'Falce rotante'], ['extendable-baton', 'Manganello estensibile']]);
+        expect(options.map(m => [m[1], m[2]])).toEqual([['', itDict['weapons.dynamoConfigInitial']], ['rotating-sickle', 'Falce rotante'], ['extendable-baton', 'Sfollagente estensibile']]);
         const enHtml = render(dynamoSheet(['rotating-sickle']), 'en');
         expect(enHtml).toContain(en['weapons.dynamoConfig']);
         expect(enHtml).toContain('>Rotating sickle<');
@@ -50,13 +50,13 @@ describe('WeaponsPanel: selettore della configurazione della dinamo (Modular Dyn
     it('la configurazione attiva e\' quella selezionata; la riga del Colpo mostra il danno di quella configurazione', () => {
         const html = render(dynamoSheet(['rotating-sickle'], 'rotating-sickle'), 'it');
         expect(html).toMatch(/<option value="rotating-sickle"[^>]*selected/);
-        // la falce rotante da' il tratto Sgambetto (l'iniziale, leva di potenza manuale, ha Spinta)
-        expect(html).toContain('>Sgambetto<');
-        expect(html).not.toContain('>Spinta<');
+        // la falce rotante da' il tratto Sbilanciare (l'iniziale, leva di potenza manuale, ha Spingere)
+        expect(html).toContain('>Sbilanciare<');
+        expect(html).not.toContain('>Spingere<');
         const initial = render(dynamoSheet(['rotating-sickle']), 'it');
         expect(initial).toMatch(/<option value=""[^>]*selected/);
-        expect(initial).toContain('>Spinta<');
-        expect(initial).not.toContain('>Sgambetto<');
+        expect(initial).toContain('>Spingere<');
+        expect(initial).not.toContain('>Sbilanciare<');
     });
 
     it('senza Dinamo Modulare, o con la sola configurazione iniziale: nessun select; stesso markup con i controlli touch (scheda mobile)', () => {

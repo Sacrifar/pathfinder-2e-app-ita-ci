@@ -101,7 +101,7 @@
     "title": "Principe della Brughiera Devastata",
     "areasOfConcern": "malattia, funghi, parassiti",
     "edicts": "corrompere tutto ciò che esiste con parassiti o funghi, promuovere la crescita dei funghi, banchettare con carne marcia o funghi",
-    "anathema": "purificare il proprio cibo, curare una malattia o uccidere un parassita, tollerare un altro signore dei demoni o i suoi servitori (tranne Treerazer)",
+    "anathema": "purificare il proprio cibo, curare una malattia o uccidere un parassita, tollerare un altro signore dei demoni o i suoi servitori (tranne Fitànatos)",
     "symbol": "tentacolo ammuffito a spirale",
     "sacredAnimal": "centopiedi",
     "sacredColors": "verde, giallo"
@@ -469,7 +469,7 @@
     "sacredColors": "bronzo, guscio d'uovo, verde acqua"
   },
   "deity-garhaazh": {
-    "title": "Il Re Primordiale",
+    "title": "Il Re Primevo",
     "areasOfConcern": "conflitto, dominio, caccia",
     "edicts": "agire con reciproca brutalità, lasciare che la forza faccia la ragione, vantarsi sempre delle proprie vittorie",
     "anathema": "agire con umiltà, concedere pietà senza che venga implorata, morire con grazia",
@@ -480,8 +480,8 @@
   "deity-gendowyn": {
     "title": "Signora del Bosco delle Zanne",
     "areasOfConcern": "Foresta Fangwood",
-    "edicts": "preservare le aree primordiali, distruggere le fate corrotte e gli agenti di Cyth-V'sug, proteggere chi la placa con offerte",
-    "anathema": "parlamentare o scendere a patti con gli immondi, perdonare chi inganna, fare del male a un bambino innocente",
+    "edicts": "preservare le aree primeve, distruggere i fatati corrotti e gli agenti di Cyth-V'sug, proteggere chi la placa con offerte",
+    "anathema": "parlamentare o scendere a patti con i nefandi, perdonare chi inganna, fare del male a un bambino innocente",
     "symbol": "occhio fiorito circondato da una corona di rampicanti",
     "sacredAnimal": "cerva",
     "sacredColors": "verde, viola"

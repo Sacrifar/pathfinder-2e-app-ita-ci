@@ -58,7 +58,7 @@ export const SorcererModal: React.FC<SorcererModalProps> = ({
         return [...gifts, ...focus].map(g => ({ ...g, spell: byId.get(g.spellId) })).filter(g => g.spell);
     }, [character]);
 
-    const TRADITION_IT: Record<string, string> = { arcane: 'Arcana', divine: 'Divina', occult: 'Occulta', primal: 'Primordiale' };
+    const TRADITION_IT: Record<string, string> = { arcane: 'Arcana', divine: 'Divina', occult: 'Occulta', primal: 'Primevo' };
     const tradition = bloodline ? getBloodlineTradition(bloodline, getClassExemplarTradition(character)) : undefined;
     const bloodlineSkillLabels = bloodline
         ? getBloodlineSkillIds(bloodline, getClassExemplar(character)).map(id => {

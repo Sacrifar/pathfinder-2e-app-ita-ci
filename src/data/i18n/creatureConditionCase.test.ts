@@ -1,5 +1,5 @@
 /**
- * Testi italiani delle creature: il nome di una condizione di gioco si scrive maiuscolo («diventa Affaticato», «valore di Prosciugato»).
+ * Testi italiani delle creature: il nome di una condizione di gioco si scrive maiuscolo («diventa Affaticato», «valore di Risucchiato»).
  * Lista chiusa degli usi comuni della parola, che restano minuscoli, con quante volte compare ogni frase: una minuscola fuori lista è un
  * errore, e lo è anche un conteggio diverso (una frase in più può essere una condizione di gioco con le stesse parole).
  */
@@ -8,8 +8,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { it as it_ } from '../../i18n/it';
 
-/** Condizioni con pochi usi comuni: ogni minuscola è controllata. */
-const CONDITION = /(?<!\p{L})(?:condannat|prosciugat|infiacchit|affaticat|nauseat|maldestr|paralizzat|spaventat|stordit|rallentat|immobilizzat|occultat|assordat|affascinat|abbagliat|stupefatt|impreparat|trattenut|pietrificat|accecat|velocizzat|afferrat)[oaie](?!\p{L})/gu;
+/** Condizioni con pochi usi comuni: ogni minuscola è controllata («accelerate» no: è anche il verbo inglese dei campi `en`). */
+const CONDITION = /(?<!\p{L})(?:accelerat(?!e)|condannat|risucchiat|indebolit|sbigottit|ingombrat|prosciugat|infiacchit|affaticat|nauseat|maldestr|paralizzat|spaventat|stordit|rallentat|immobilizzat|occultat|assordat|affascinat|abbagliat|stupefatt|impreparat|trattenut|pietrificat|accecat|velocizzat|afferrat)[oaie](?!\p{L})/gu;
 
 /**
  * Parole con troppi usi comuni («un passaggio nascosto», «cade ferito»): si controllano solo i contesti sicuri, cioè dopo
@@ -26,6 +26,14 @@ const COMMON_USES: Readonly<Record<string, number>> = {
     // prosciugare = svuotare, seccare
     'ha prosciugato il sangue': 2, 'ha prosciugato il grasso': 1, "ha prosciugato l'acqua": 2, 'ha prosciugato con successo': 1,
     'averne prosciugato i ricordi': 1, "letto d'acqua prosciugato": 1, 'completamente prosciugata di vitalità': 2, 'involucri prosciugati di sangue': 3,
+    // risucchiare = tirare dentro, assorbire
+    'sciolto e risucchiato': 1, 'viene risucchiato dai tentacoli': 1, 'risucchiati nella sua massa': 1, 'ectoplasma risucchiato': 1,
+    'viene risucchiata interamente': 1, 'risucchiata verso': 1, "ha risucchiato l'anima": 2, 'viene risucchiata nel': 1,
+    'sogni vengono risucchiati': 1,
+    // indebolire = togliere forza a un sigillo, a un nemico, a un popolo; accelerare = rendere più rapido
+    'indebolito da qualsiasi speranza': 1, 'recisi o indeboliti': 1, 'si è indebolita con': 2, 'indebolito ancora una volta': 2,
+    'il genitore indebolito': 1, 'oggi molto indebolito': 1, 'rapidamente indebolita': 1, 'Vavakia indebolito': 1, 'indebolito istituzioni': 1,
+    'malattia lo ha indebolito': 1, 'ciottoli indebolito': 1, 'a ritmo accelerato': 1,
     // condannare = destinare, giudicare
     'si ritrova condannato a': 14, 'un ruolo che ha condannato': 3, 'condannati a compiere': 3, 'umanoidi condannati a': 5,
     'ciclico, condannato e malleabile': 1, 'Perennemente condannato a': 1, 'insediamento condannato': 3, 'famigerato condannato': 1,

@@ -13,6 +13,7 @@ import { TrueShapeshiftPicker } from './TrueShapeshiftPicker';
 import { battleFormRangePenalty, computeBattleFormView, type BattleFormView, type BattleFormViewExtra, type BattleFormViewStrike } from '../../utils/battleFormView';
 import { getSacredFormWeaponOptions, getSacredFormWeaponPick, setSacredFormWeapon } from '../../utils/battleFormSacredWeapon';
 import { MAX_RANGE_INCREMENTS } from '../../utils/weaponRange';
+import { hinderingSpeedLabel } from '../../utils/speedLabel';
 import {
     canActivateBattleForm, getBattleFormChoiceOptions,getBattleFormChoices, getBattleFormChoiceTitleKey, getBattleFormDamageRollFormula, getBattleFormFamilyOptions,
     getBattleFormFrequency, getBattleFormGrantName, innateFormConditions,
@@ -180,7 +181,8 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
 
     const renderView = (v: BattleFormView) => {
         // Speeds the player switches on while in the form (Monolith Mantle: Activate Rotor); off again on every new activation
-        const toggles = v.def.toggles ?? [];
+        const toggles = v.speedToggles;
+        const hindering = hinderingSpeedLabel(v.hinderingPenalty, language);
         const allSpeeds: Record<string, number> = { ...v.speeds };
         for (const tg of toggles) {
             if (!switchedOn.has(`toggle-${tg.id}`)) continue;
@@ -234,6 +236,7 @@ export const BattleFormTab: React.FC<BattleFormTabProps> = ({ character, onChara
                             <span className="battle-form-stat-text">
                                 {speeds.map(s => `${t(`battleForm.speed.${s}`) === `battleForm.speed.${s}` ? s : t(`battleForm.speed.${s}`)} ${formatDistance(allSpeeds[s], language)}`).join(', ')}
                             </span>
+                            {hindering && <span className="battle-form-stat-note">{hindering}</span>}
                             {toggles.map(tg => (
                                 <label key={tg.id} className="battle-form-stat-note" data-form-toggle={tg.id}>
                                     <input type="checkbox" checked={switchedOn.has(`toggle-${tg.id}`)} onChange={() => toggleExtra(`toggle-${tg.id}`)} />

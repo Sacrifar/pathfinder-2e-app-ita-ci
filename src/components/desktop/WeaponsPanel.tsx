@@ -2,7 +2,7 @@ import { Icon } from '../common/Icon';
 import { weaponGroupLabel } from '../../utils/characterChoices';
 import { buildWeaponEquipmentItem, buyWeaponForCharacter } from '../../utils/sheetCharacterActions';
 import { applyWeaponInnovation } from '../../utils/inventorWeapon';
-import { applyDeadlySimplicityDamage } from '../../utils/clericWeapon';
+import { applyDeadlySimplicity } from '../../utils/clericWeapon';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { DamageFormula, DamageTypeIcon } from '../common/DamageFormula';
 import { strikeTraitText, traitNameIt } from '../../utils/traitLabel';
@@ -15,7 +15,8 @@ import { BrowserFiltersToggle } from './BrowserFiltersToggle';
 import { useDiceRoller } from '../../hooks/useDiceRoller';
 import { Character, EquippedItem, WeaponCustomization, WeaponRunes } from '../../types';
 import { getWeapons, LoadedWeapon } from '../../data/pf2e-loader';
-import { getAbilityModifier, getWeaponProficiencyRank,calculateProficiencyBonusWithVariant, ProficiencyRank } from '../../utils/pf2e-math';
+import { getAbilityModifier, getWeaponProficiencyRank, ProficiencyRank } from '../../utils/pf2e-math';
+import { getWeaponProficiencyBonus } from '../../utils/weaponFamiliarity';
 import { getPassiveMapStep } from '../../utils/strikeMap';
 import { WeaponOptionsModal } from './WeaponOptionsModal';
 import { getEquippedWeaponDisplayName } from '../../utils/weaponName';
@@ -67,7 +68,7 @@ import { itemKey, matchesItemKey } from '../../utils/equipmentInstance';
 import { activeElementalDice, activeElementalTypes, activeRunesOf, toggleRuneOf } from '../../utils/conditionalDamage';
 import { removeWeaponCopy, stowWeaponCopy, toggleWeaponGrip } from '../../utils/weaponInventory';
 import { confirmGrantedRemoval, inactiveUseButtonProps, wieldActiveWeaponCopy } from '../../utils/grantedItemsLabels';
-import { isInactiveGrantedItem } from '../../utils/grantedItems';
+import { isInactiveGrantedItem, isShelvedSeed } from '../../utils/grantedItemsActive';
 import { GrantedItemBadge } from './GrantedItemBadge';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
 import { CustomGearModal } from './CustomGearModal';
@@ -90,14 +91,18 @@ interface WeaponsPanelProps {
     character: Character;
     onCharacterUpdate: (character: Character) => void;
     touchControls?: boolean;
+    editModeToggle?: boolean;
 }
 
 export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
     character,
     onCharacterUpdate,
     touchControls = false,
+    editModeToggle = false,
 }) => {
     const { t, language } = useLanguage();
+    const [editing, setEditing] = useState(false);
+    const showTools = !editModeToggle || editing;
     const categoryLabel = (category: string): string => {
         const key = `weaponProficiency.${category}`;
         const v = t(key);
@@ -383,11 +388,7 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
     // Get proficiency display (name and value)
     const getProficiencyDisplay = (category: string) => {
         const profRank = getWeaponProficiencyRank(character, category);
-        const profBonus = calculateProficiencyBonusWithVariant(
-            character.level,
-            profRank,
-            character.variantRules?.proficiencyWithoutLevel
-        );
+        const profBonus = getWeaponProficiencyBonus(character, category, profRank);
 
         const profNames: Record<ProficiencyRank, string> = {
             [ProficiencyRank.Untrained]: t('proficiency.untrained') || 'Untrained',
@@ -451,6 +452,10 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
         <div className="weapons-panel">
             <div className="panel-header">
                 <h3>{t('tabs.weapons') || 'Weapons'}</h3>
+                {editModeToggle && <button type="button" className="header-btn" aria-pressed={editing}
+                    onClick={() => setEditing(on => !on)}>
+                    {t(editing ? 'phone.finishEditing' : 'actions.edit')}
+                </button>}
                 <button className="header-btn" onClick={() => setShowBrowser(true)}>
                     + {t('actions.addWeapon') || 'Add Weapon'}
                 </button>
@@ -624,7 +629,7 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                                     <div className="weapon-title-section">
                                         <span className="weapon-name" title={ln(weapon)}>{displayName}{alloyNames}</span>
                                         <GrantedItemBadge character={character} item={entry} />
-                                        {item.isFist && !item.isShieldBash && !isMindWeapon(weapon) && handwrapsItem && (
+                                        {showTools && item.isFist && !item.isShieldBash && !isMindWeapon(weapon) && handwrapsItem && (
                                         <button
                                             className="weapon-options-btn"
                                             onClick={() => handleOpenOptions(allWeapons.find(w => w.id === HANDWRAPS_ID) ?? weapon, handwrapsItem)}
@@ -634,16 +639,16 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                                             <Icon name="settings" />
                                         </button>
                                         )}
-                                        {touchControls && !item.isFist && (() => {
+                                        {showTools && touchControls && !item.isFist && (() => {
                                             const position = character.equipment.findIndex(entry => itemKey(entry) === itemKey(item));
-                                            const weaponPositions = character.equipment.flatMap((entry, index) => entry.wielded && allWeapons.some(weapon => weapon.id === entry.id) ? [index] : []);
+                                            const weaponPositions = character.equipment.flatMap((entry, index) => entry.wielded && !isShelvedSeed(entry) && allWeapons.some(weapon => weapon.id === entry.id) ? [index] : []);
                                             const order = weaponPositions.indexOf(position);
                                             return <>{([-1, 1] as const).map(direction => <button type="button" key={direction} className="weapon-options-btn" aria-label={`${t(direction < 0 ? 'mobileSheet.moveUp' : 'mobileSheet.moveDown')}: ${displayName}`} disabled={order < 0 || order + direction < 0 || order + direction >= weaponPositions.length} onClick={() => onCharacterUpdate({ ...character, equipment: moveInventoryItem(character.equipment, position, weaponPositions[order + direction]) })}><Icon name={direction < 0 ? 'arrow-up' : 'arrow-down'} /></button>)}</>;
                                         })()}
                                         {!item.isFist && !isInactiveGrantedItem(entry) && isInvestableWeaponOrArmor(item) && (
                                             <InvestToggle item={item} character={character} onCharacterUpdate={onCharacterUpdate} />
                                         )}
-                                        {!item.isFist && (<>
+                                        {showTools && !item.isFist && (<>
                                         <button
                                             className="weapon-options-btn"
                                             onClick={() => handleOpenOptions(allWeapons.find(w => w.id === item.id) ?? weapon, item)}
@@ -1077,9 +1082,8 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                         draftItem = { ...draftItem, ruleExtraDamage: deriveRuleExtraDamage(def.rules as Array<Record<string, unknown>> | undefined, { toggles: getEffectiveToggles(character), weaponDamageType: def.damageType }) };
                         const own = applyWeaponOwnDamageType(def, draftItem.ruleChoices);
                         const innovated = draftItem.innovation === 'weapon' ? applyWeaponInnovation(character, own) : own;
-                        const deadly = applyDeadlySimplicityDamage(character, innovated);
                         const altered = applyAgileShieldGripTrait(applyWeaponCustomOptions(
-                            applyMonkStrikeAlterations(deadly === innovated.damage ? innovated : { ...innovated, damage: deadly }, character),
+                            applyMonkStrikeAlterations(applyDeadlySimplicity(character, innovated), character),
                             draftItem.customization as WeaponCustomization | undefined
                         ), character);
                         // like the Strike data of the card, the weapon says which inventory entry it is: what a bound weapon (ikon) is matched with

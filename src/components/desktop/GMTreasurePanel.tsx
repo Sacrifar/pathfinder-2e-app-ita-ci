@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { formatMessage } from '../../utils/formatMessage';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import type { EquippedItem } from '../../types/character';
 import type { CoinShareWithId, Member } from '../../services/gmSession';
@@ -6,9 +7,11 @@ import '../../styles/gm-item-library.css';
 import { loadGMItemLibrary, copyGMItem } from '../../utils/gmItemLibrary';
 import { cpToCoins } from '../../utils/coinPurse';
 import { generateId } from '../../utils/uuid';
+import { treasureLedgerKey, treasurePendingKey } from '../../utils/sessionLocalKeys';
 import {
-    appendTreasureLedger, clearPendingCoinGiftIds, clearPendingItemGiftId, clearTreasureLedger, pendingItemGiftId, compareWithTreasureTable, coinsToCp, ledgerTotalCp,
-    ledgerUnpriced, loadTreasureLedger, parseCoinAmount, pendingCoinGiftIds, planCoinDistribution, priceGpToCp, type CoinDistributionMode, type TreasureCoins, type TreasureLedgerEntry,
+    appendTreasureLedger, clearPendingItemGiftId, clearTreasureLedger, pendingItemGiftId, compareWithTreasureTable, coinsToCp, ledgerTotalCp,
+    ledgerUnpriced, loadTreasureLedger, parseCoinAmount, planCoinDistribution, priceGpToCp, type CoinDistributionMode, type TreasureCoins, type TreasureLedgerEntry,
+    loadCoinDeliveries, updateCoinDelivery, type CoinDelivery,
 } from '../../utils/treasure';
 import {
     catalogEntryToEquipped, searchTreasureCatalog, treasureCatalog, type TreasureCatalogEntry,
@@ -23,12 +26,24 @@ export interface GMTreasurePanelProps {
     sessionCode?: string;
     /** Giocatori connessi */
     members: Member[];
+    /** Anche i disconnessi sono ancora membri e possono ricevere una quota già promessa. */
+    roster?: Member[];
     /** Una consegna per destinatario, ciascuna con il proprio id stabile (`saleId`, vedi `pendingCoinGiftIds`) */
-    onSendCoins: (shares: CoinShareWithId[]) => Promise<void>;
+    onSendCoins: (shares: CoinShareWithId[], onSlow: () => void) => Promise<void>;
     /** `giftId`: id stabile del dono per destinatario+oggetto+quantita' (rinvio senza duplicati) */
     onSendItem: (uid: string, item: EquippedItem, giftId: string) => Promise<void>;
 }
 
+
+// Cambiare linguetta smonta il pannello. L'invio e la conferma appartengono alla sessione.
+type CoinStatus = 'sending' | 'slow' | 'coinsSent' | 'unknown' | 'error' | '';
+const inFlight = new Map<string, 'sending' | 'slow'>();
+const listeners = new Set<(code: string, status: CoinStatus, ledger?: TreasureLedgerEntry[]) => void>();
+function notifyCoins(code: string, status: CoinStatus, ledger?: TreasureLedgerEntry[]) {
+    if (status === 'sending' || status === 'slow') inFlight.set(code, status);
+    else inFlight.delete(code);
+    listeners.forEach(listener => listener(code, status, ledger));
+}
 
 function coinsText(cp: number, t: (key: string) => string): string {
     const coins = cpToCoins(cp);
@@ -36,19 +51,117 @@ function coinsText(cp: number, t: (key: string) => string): string {
     return parts.length > 0 ? parts.join(', ') : `0 ${t('currency.cp').toLowerCase()}`;
 }
 
-export function GMTreasurePanel({ sessionCode, members, onSendCoins, onSendItem }: GMTreasurePanelProps) {
+const SEND_LEASE_MS = 90_000;
+const leaseActive = (d: CoinDelivery) => (d.sendingUntil ?? 0) > Date.now();
+
+// Hold the lock through the actual reply, even after the slow notice or a tab change.
+// Never queue a decision taken while another tab was still sending.
+async function withCoinLock(code: string, action: (leaseOnly: boolean) => void | Promise<void>) {
+    let granted = false;
+    try {
+        if (navigator.locks) {
+            return await navigator.locks.request(treasurePendingKey(code), { ifAvailable: true }, lock => {
+                if (!lock) return;
+                granted = true;
+                if (!loadCoinDeliveries(code).some(d => d.leaseOnly && leaseActive(d))) return action(false);
+            });
+        }
+    } catch (error) {
+        // Never repeat work that failed inside an acquired lock.
+        if (granted) throw error;
+    }
+    if (!loadCoinDeliveries(code).some(leaseActive)) return action(true);
+}
+
+function resolveCoins(code: string, delivery: CoinDelivery, entry?: TreasureLedgerEntry) {
+    void withCoinLock(code, () => {
+        if (!updateCoinDelivery(code, delivery, 'close')) return;
+        notifyCoins(code, entry ? 'coinsSent' : '', entry ? appendTreasureLedger(code, entry) : loadTreasureLedger(code));
+    });
+}
+
+export function GMTreasurePanel({ sessionCode, members, roster = members, onSendCoins, onSendItem }: GMTreasurePanelProps) {
     const { t, language } = useLanguage();
     // A sheet without a name publishes '': the GM reads the default name in their own language (FL-A3)
     const memberName = (member: Member) => member.characterName || t('character.unnamed');
-    const [coins, setCoins] = useState<Record<keyof TreasureCoins, string>>({ pp: '', gp: '', sp: '', cp: '' });
-    const [mode, setMode] = useState<CoinDistributionMode>('each');
-    const [picked, setPicked] = useState<string[] | null>(null); // null = tutti i connessi
-    const [busy, setBusy] = useState(false);
-    const [status, setStatus] = useState<'' | 'coinsSent' | 'itemSent' | 'error'>('');
+    const [deliveries, setDeliveries] = useState(() => sessionCode ? loadCoinDeliveries(sessionCode) : []);
+    const [discard, setDiscard] = useState<string>();
+    const draft = deliveries[0];
+    const [coins, setCoins] = useState<Record<keyof TreasureCoins, string>>(draft?.coins ?? { pp: '', gp: '', sp: '', cp: '' });
+    const [mode, setMode] = useState<CoinDistributionMode>(draft?.mode ?? 'each');
+    const [picked, setPicked] = useState<string[] | null>(() => draft?.shares.map(s => s.uid) ?? null); // null = tutti i connessi
+    const [itemBusy, setBusy] = useState(false);
+    const [status, setStatus] = useState<CoinStatus | 'itemSent'>(() => inFlight.get(sessionCode ?? '') ?? (draft?.failed ? 'error' : ''));
+    // Keep the choices hidden until we know the sender has gone away.
+    const [released, setReleased] = useState<CoinDelivery>();
+    const attempt = deliveries.find(d => d.sendingUntil);
+    const sendingCoins = status === 'sending' || status === 'slow';
+    const otherTab = !sendingCoins && !!attempt && released !== attempt;
+    const busy = itemBusy || sendingCoins || otherTab;
+    useEffect(() => {
+        if (!sessionCode || !otherTab || !attempt) return;
+        setDiscard(undefined);
+        // A tab closing releases its lock without writing to storage.
+        let stopped = false;
+        let timer: ReturnType<typeof setTimeout>;
+        const check = async () => {
+            const snapshot = attempt.leaseOnly ? undefined : await navigator.locks?.query().catch(() => undefined);
+            if (stopped) return;
+            const held = snapshot?.held?.some(lock => lock.name === treasurePendingKey(sessionCode)) ?? leaseActive(attempt);
+            if (held) timer = setTimeout(check, 500);
+            else setReleased(attempt);
+        };
+        void check();
+        return () => { stopped = true; clearTimeout(timer); };
+    }, [sessionCode, attempt, otherTab]);
     const [ledger, setLedger] = useState<TreasureLedgerEntry[]>(() => (sessionCode ? loadTreasureLedger(sessionCode) : []));
-    const [partyLevel, setPartyLevel] = useState('1');
+    const [partyLevel, setPartyLevel] = useState(String(draft?.entry.level ?? 1));
     const [playersOverride, setPlayersOverride] = useState('');
     const sending = useRef(false);
+    const observed = useRef(attempt);
+    useEffect(() => {
+        const receive = (code: string, state: CoinStatus, entries?: TreasureLedgerEntry[]) => {
+            if (code !== sessionCode) return;
+            setStatus(state);
+            setDeliveries(loadCoinDeliveries(code));
+            if (entries) {
+                setLedger(entries);
+                setPicked(null);
+                setDiscard(undefined);
+                setCoins({ pp: '', gp: '', sp: '', cp: '' });
+            }
+        };
+        const sync = ({ key, oldValue }: StorageEvent) => {
+            if (!sessionCode) return;
+            const pendingKey = treasurePendingKey(sessionCode);
+            if (key !== null && key !== treasureLedgerKey(sessionCode) && key !== pendingKey) return;
+            const entries = loadTreasureLedger(sessionCode);
+            const saved = loadCoinDeliveries(sessionCode);
+            setLedger(entries);
+            setDeliveries(saved);
+            if (inFlight.has(sessionCode)) return;
+            // The ledger and pending list generate separate events. For a fast reply
+            // even the first event can arrive after both writes have completed.
+            const previous = observed.current ?? (key === pendingKey && oldValue
+                ? loadCoinDeliveries(sessionCode, oldValue).find(d => d.sendingUntil) : undefined);
+            const active = saved.find(d => d.sendingUntil);
+            if (previous && entries.some(e => e.id === previous.entry.id)) {
+                setStatus('coinsSent');
+                const ids = picked ?? members.map(m => m.uid);
+                if (mode === previous.mode && coinsToCp(coins) === coinsToCp(previous.coins)
+                    && ids.length === previous.shares.length && previous.shares.every(s => ids.includes(s.uid))) {
+                    setPicked(null);
+                    setCoins({ pp: '', gp: '', sp: '', cp: '' });
+                }
+            } else if (saved[0]?.failed) setStatus('error');
+            else if (active || previous) setStatus('');
+            observed.current = active;
+            if (!saved.length) setDiscard(undefined);
+        };
+        window.addEventListener('storage', sync);
+        listeners.add(receive);
+        return () => { listeners.delete(receive); window.removeEventListener('storage', sync); };
+    }, [sessionCode, coins, members, mode, picked]);
 
     const [query, setQuery] = useState('');
     const [libraryId, setLibraryId] = useState('');
@@ -59,39 +172,86 @@ export function GMTreasurePanel({ sessionCode, members, onSendCoins, onSendItem 
     const catalog = useMemo(() => (query.trim().length >= 2 ? treasureCatalog() : []), [query]);
     const results = useMemo(() => searchTreasureCatalog(catalog, query), [catalog, query]);
 
-    const selectedUids = picked ?? members.map(m => m.uid);
-    const recipients = members.filter(m => selectedUids.includes(m.uid));
-    const totalCp = coinsToCp({ pp: parseCoinAmount(coins.pp), gp: parseCoinAmount(coins.gp), sp: parseCoinAmount(coins.sp), cp: parseCoinAmount(coins.cp) });
-    const plan = planCoinDistribution(totalCp, recipients.length, mode);
-    const canSendCoins = !!sessionCode && !busy && plan.shareCp > 0 && recipients.length <= MAX_RECIPIENTS;
+    const recipients = members.filter(m => !picked || picked.includes(m.uid));
+    const selectedUids = recipients.map(m => m.uid);
+    const totalCp = coinsToCp(coins);
+    const proposed = planCoinDistribution(totalCp, recipients.length, mode);
+    const level = Math.min(20, Math.max(1, parseCoinAmount(partyLevel) || 1));
+    const byUid = new Map(roster.map(m => [m.uid, memberName(m)]));
+    const prepare = (delivery: CoinDelivery) => {
+        const { shares, entry } = delivery;
+        const names = shares.map((s, i) => entry.recipients[i] || byUid.get(s.uid) || t('character.unnamed'));
+        const remaining = shares.filter(s => byUid.has(s.uid));
+        const departed = names.filter((_, i) => !byUid.has(shares[i].uid));
+        const original = { ...entry, recipients: names, label: entry.label || coinsText(shares[0].copper, t), at: entry.at || Date.now(), level: entry.level ?? level };
+        const sent = { ...original, recipients: names.filter((_, i) => byUid.has(shares[i].uid)), valueCp: remaining.reduce((n, s) => n + s.copper, 0) };
+        return { remaining, departed, original, sent };
+    };
+    const pending = deliveries.filter(d => !d.failed);
+    const findRetry = (saved: CoinDelivery[]) => saved.find(d => {
+        if (d.failed) return false;
+        const sameSplit = mode === 'split' && d.mode === 'split' && coinsToCp(d.coins) === totalCp;
+        return d.shares.some(s => selectedUids.includes(s.uid) && (sameSplit || s.copper === proposed.shareCp));
+    });
+    const retry = findRetry(pending);
+    const preview = retry && prepare(retry);
+    const plan = retry ? planCoinDistribution(coinsToCp(retry.coins), retry.shares.length, retry.mode) : proposed;
+    const canSendCoins = !!sessionCode && !busy && plan.shareCp > 0 && recipients.length <= MAX_RECIPIENTS && (!preview || preview.remaining.length > 0);
 
     const toggle = (uid: string, on: boolean) => setPicked(current => {
         const base = current ?? members.map(m => m.uid);
         return on ? [...base, uid] : base.filter(id => id !== uid);
     });
 
-    const level = Math.min(20, Math.max(1, parseCoinAmount(partyLevel) || 1));
     const record = (entry: TreasureLedgerEntry) => setLedger(appendTreasureLedger(sessionCode!, { ...entry, level }));
 
-    const sendCoins = async () => {
-        if (!canSendCoins || sending.current) return;
-        sending.current = true; setBusy(true); setStatus('');
-        // Un id per destinatario e importo, tenuto sul dispositivo finche' l'invio non e' confermato: un ritentativo (anche col pannello
-        // richiuso o un destinatario uscito) non paga due volte chi aveva gia' ricevuto
-        const shares = pendingCoinGiftIds(sessionCode!, recipients.map(r => ({ uid: r.uid, copper: plan.shareCp })), generateId);
+    const sendCoins = (original?: CoinDelivery) => {
+        if (!sessionCode || (!original && !canSendCoins) || sending.current || inFlight.has(sessionCode)) return;
+        return withCoinLock(sessionCode, leaseOnly => deliverCoins(sessionCode, leaseOnly, original));
+    };
+    const deliverCoins = async (sessionCode: string, leaseOnly: boolean, original?: CoinDelivery) => {
+        const saved = loadCoinDeliveries(sessionCode);
+        const existing = original ? saved.find(d => d.entry.id === original.entry.id) : findRetry(saved);
+        // A storage event can arrive after this click. Never silently change what the button promised.
+        if (existing?.entry.id !== original?.entry.id) { setDeliveries(saved); return; }
+        const failed = saved.filter(d => d.failed).flatMap(d => d.shares);
+        const shares = existing?.shares ?? recipients.map(({ uid }) => {
+            const copper = plan.shareCp;
+            return { uid, copper, saleId: failed.find(s => s.uid === uid && s.copper === copper)?.saleId ?? generateId() };
+        });
+        const delivery: CoinDelivery = existing ?? {
+            coins, mode, shares,
+            entry: { id: shares.map(s => s.saleId).join('+'), level, at: Date.now(), kind: 'coin', recipients: recipients.map(memberName), valueCp: plan.totalCp, label: coinsText(plan.shareCp, t) },
+        };
+        const { remaining, sent, original: fullEntry } = prepare(delivery);
+        if (!remaining.length) return;
+        // A failed retry leaves the original delivery available for manual confirmation.
+        const unconfirmed = { ...delivery, entry: fullEntry, sendingUntil: undefined, leaseOnly: undefined };
+        const markSending = (action: 'start' | 'pending') =>
+            updateCoinDelivery(sessionCode, { ...unconfirmed, leaseOnly, sendingUntil: Date.now() + SEND_LEASE_MS }, action);
+        markSending('start');
+        // Without Web Locks a closed sender stops renewing its deadline.
+        const renewal = leaseOnly ? setInterval(() => markSending('pending'), 20_000) : undefined;
+        notifyCoins(sessionCode, 'sending');
         try {
-            await onSendCoins(shares);
-            record({ id: shares.map(s => s.saleId).join('+'), at: Date.now(), kind: 'coin', recipients: recipients.map(memberName), valueCp: plan.totalCp, label: coinsText(plan.shareCp, t) });
-            clearPendingCoinGiftIds(sessionCode!, shares);
-            setCoins({ pp: '', gp: '', sp: '', cp: '' });
-            setStatus('coinsSent');
+            await onSendCoins(remaining, () => notifyCoins(sessionCode, 'slow'));
+            // A server confirmation still counts after a discard in another tab.
+            // The ledger already deduplicates confirmations by delivery id.
+            const entries = appendTreasureLedger(sessionCode, sent);
+            updateCoinDelivery(sessionCode, delivery, 'close');
+            notifyCoins(sessionCode, 'coinsSent', entries);
         } catch (err) {
             console.error('Treasure coins failed:', err);
-            setStatus('error');
-        } finally { sending.current = false; setBusy(false); }
+            const code = (err as { code?: string } | null)?.code;
+            const uncertain = code && !['permission-denied', 'invalid-argument', 'unauthenticated'].includes(code);
+            // Il rifiuto di un ritentativo non chiarisce se il primo invio sia arrivato.
+            updateCoinDelivery(sessionCode, unconfirmed, !uncertain && !original ? 'failed' : 'pending');
+            notifyCoins(sessionCode, uncertain ? 'unknown' : 'error');
+        } finally { clearInterval(renewal); }
     };
 
     const itemQuantity = Math.max(1, parseCoinAmount(quantity) || 1);
+    const lotSize = chosen?.qty ?? 1;
     const libraryEntry = library.find(entry => entry.id === libraryId);
     const itemLabel = chosen ? (language === 'it' && chosen.nameIt ? chosen.nameIt : chosen.name) : libraryEntry?.item.name ?? '';
     const canSendItem = !!sessionCode && !busy && !!itemTarget && members.some(m => m.uid === itemTarget) && (!!chosen || !!libraryEntry);
@@ -110,7 +270,7 @@ export function GMTreasurePanel({ sessionCode, members, onSendCoins, onSendItem 
             const target = members.find(m => m.uid === itemTarget)!;
             record({
                 id: generateId(), at: Date.now(), kind: 'item', recipients: [memberName(target)], valueCp: priceCp * itemQuantity,
-                label: `${itemLabel} ×${itemQuantity}`, ...(priceCp === 0 ? { unpriced: true } : {}),
+                label: `${itemLabel} ×${item.quantity}`, ...(priceCp === 0 ? { unpriced: true } : {}),
             });
             setStatus('itemSent');
         } catch (err) {
@@ -163,15 +323,35 @@ export function GMTreasurePanel({ sessionCode, members, onSendCoins, onSendItem 
                 {recipients.length > MAX_RECIPIENTS && <p role="alert">{t('gm.treasure.tooMany')}</p>}
                 {plan.shareCp > 0 && (
                     <p data-testid="gm-treasure-plan">
-                        {`${t('gm.treasure.each')}: ${coinsText(plan.shareCp, t)} · ${t('gm.treasure.total')}: ${coinsText(plan.totalCp, t)}`}
+                        {`${t('gm.treasure.each')}: ${coinsText(plan.shareCp, t)} · ${t('gm.treasure.total')}: ${coinsText(preview?.sent.valueCp ?? plan.totalCp, t)}`}
                         {plan.remainderCp > 0 && ` · ${t('gm.treasure.remainder')}: ${coinsText(plan.remainderCp, t)}`}
                     </p>
                 )}
-                {mode === 'split' && plan.remainderCp > 0 && <p>{t('gm.treasure.remainderHelp')}</p>}
-                <button type="button" className="btn btn-primary" disabled={!canSendCoins} onClick={() => { void sendCoins(); }}>
+                {plan.remainderCp > 0 && <p>{t('gm.treasure.remainderHelp')}</p>}
+                {!busy && preview && <p role="status">{t(preview.departed.length ? 'gm.treasure.retryRemaining' : 'gm.treasure.retryWhole')} {preview.sent.recipients.join(', ')}</p>}
+                <button type="button" className="btn btn-primary" disabled={!canSendCoins} onClick={() => { void sendCoins(retry); }}>
                     {busy ? t('gm.giftSending') : t('gm.treasure.sendCoins')}
                 </button>
             </fieldset>
+
+            {!busy && sessionCode && pending.map(delivery => {
+                const { remaining, departed, original } = prepare(delivery);
+                return (
+                    <div key={original.id}>
+                        <p role="alert">{t('gm.treasure.coinsUnknown')} {original.recipients.join(', ')} · {coinsText(delivery.shares[0].copper, t)} {t('gm.treasure.each').toLowerCase()}</p>
+                        {departed.length > 0 && <p>{formatMessage(t('gm.treasure.departed'), { names: departed.join(', ') })}</p>}
+                        <button type="button" className="btn btn-primary" disabled={!remaining.length} onClick={() => { void sendCoins(delivery); }}>{t('gm.treasure.retry')}</button>
+                        <button type="button" className="btn btn-secondary" onClick={() => resolveCoins(sessionCode, delivery, original)}>{t('gm.treasure.arrived')}</button>
+                        {discard === original.id ? (
+                            <div role="alertdialog" aria-label={t('gm.treasure.notArrived')}>
+                                <p>{t('gm.treasure.discardAsk')}</p>
+                                <button type="button" className="btn btn-danger" onClick={() => resolveCoins(sessionCode, delivery)}>{t('gm.treasure.discard')}</button>
+                                <button type="button" className="btn btn-ghost" onClick={() => setDiscard(undefined)}>{t('actions.cancel')}</button>
+                            </div>
+                        ) : <button type="button" className="btn btn-secondary" onClick={() => setDiscard(original.id)}>{t('gm.treasure.notArrived')}</button>}
+                    </div>
+                );
+            })}
 
             <fieldset disabled={busy}>
                 <legend>{t('gm.treasure.item')}</legend>
@@ -203,7 +383,9 @@ export function GMTreasurePanel({ sessionCode, members, onSendCoins, onSendItem 
                 )}
                 {itemLabel && <strong data-testid="gm-treasure-chosen">{itemLabel}</strong>}
                 <div className="form-group">
-                    <label htmlFor="gm-treasure-quantity">{t('gm.treasure.quantity')}</label>
+                    <label htmlFor="gm-treasure-quantity">
+                        {t('gm.treasure.quantity') + (lotSize > 1 ? ` × ${lotSize} = ${itemQuantity * lotSize}` : '')}
+                    </label>
                     <input id="gm-treasure-quantity" type="number" min={1} step={1} value={quantity} onChange={event => setQuantity(event.target.value)} />
                 </div>
                 <div className="form-group">
@@ -219,6 +401,8 @@ export function GMTreasurePanel({ sessionCode, members, onSendCoins, onSendItem 
             </fieldset>
 
             {status === 'coinsSent' && <p role="status">{t('gm.treasure.coinsSent')}</p>}
+            {status === 'slow' && <p role="status">{t('gm.treasure.coinsWaiting')}</p>}
+            {otherTab && <p role="status">{t('gm.treasure.sendingElsewhere')}</p>}
             {status === 'itemSent' && <p role="status">{t('gm.itemLibraryGiftSent')}</p>}
             {status === 'error' && <p role="alert">{t('gm.treasure.sendError')}</p>}
 

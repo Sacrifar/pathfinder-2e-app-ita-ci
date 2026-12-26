@@ -17,6 +17,7 @@ export interface CarryContainerOption {
 
 interface CarryPositionSelectProps {
     item: EquippedItem;
+    inDefense?: boolean;
     /** Display name of the item (aria-label) */
     itemName: string;
     containers: CarryContainerOption[];
@@ -25,9 +26,9 @@ interface CarryPositionSelectProps {
     showLabel?: boolean;
 }
 
-export const CarryPositionSelect: React.FC<CarryPositionSelectProps> = ({ item, itemName, containers, onMove, showLabel = false }) => {
+export const CarryPositionSelect: React.FC<CarryPositionSelectProps> = ({ item, inDefense, itemName, containers, onMove, showLabel = false }) => {
     const { t } = useLanguage();
-    const section = getItemSection(item);
+    const section = getItemSection(item, inDefense);
     const value = section === 'worn' ? 'worn' : section === 'stowed' ? `container:${item.containerId}` : 'ready';
     const locked = isCarryMoveBlocked(item, 'ready');
     const hintId = `carry-hint-${item.instanceId ?? item.id}`;

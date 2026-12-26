@@ -9,13 +9,24 @@ import { TERRAIN_LORES } from '../data/terrainLores';
 import { getLoreNameIt } from '../data/translations';
 import { getExistingLores } from './existingLores';
 import { normalizeLoreName } from './ancestryBackgroundEffects';
+import { hasFixedRankLore } from './fixedRankLores';
+import type { PlanChoice } from './planChoiceTypes';
 
 export interface LoreSuggestion { value: string; label: string }
 
-/** Plan and feats tab text of a hand-written Lore name: "warfare" -> "Warfare Lore" / "Conoscenza (Guerra)" */
+/** Plan and feats tab text of a hand-written Lore name: "warfare" -> "Warfare Lore" / "Sapienza (Guerra)" */
 export function loreDisplayName(raw: string, language: string): string {
     const name = normalizeLoreName(raw);
     return (language === 'it' ? getLoreNameIt(name) : undefined) ?? name;
+}
+
+/**
+ * What a box that trains a Lore shows for its saved pick: the pick itself, or nothing when a feat of the character fixes the rank of
+ * that Lore (Gossip Lore, fixedRankLores). The pick gives nothing then: it stays saved, the box is to fill again and the note names it.
+ */
+export function savedLorePick(character: Character, saved: string | undefined, language: string, level = character.level): Pick<PlanChoice, 'value' | 'stalePick'> {
+    if (!saved || !hasFixedRankLore(character, saved, level)) return { value: saved ?? '' };
+    return { value: '', stalePick: { label: loreDisplayName(saved, language), reason: 'unavailable' } };
 }
 
 /** Normalized (lower-case) names of the Lore skills the character already has trained */

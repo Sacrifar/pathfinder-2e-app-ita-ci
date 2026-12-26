@@ -6,7 +6,7 @@ import {
     thoughtformPhysicalResistance, toggleSummonRemains, toggleSummonTempHpSource, toggleSummonThoughtform, type SummonElement,
 } from '../../utils/summonModifiers';
 import type { SummonPet } from '../../utils/summonedCreatures';
-import { getActiveFeats } from '../../utils/featSlotUsage';
+import { getEffectiveFeats } from '../../utils/featSlotUsage';
 
 export interface SummonModifiersPanelProps {
     pet: SummonPet;
@@ -19,7 +19,7 @@ export interface SummonModifiersPanelProps {
 export function SummonModifiersPanel({ pet, character, onChange }: SummonModifiersPanelProps) {
     const { t, language } = useLanguage();
     // Talenti ATTIVI: un talento in slot archetipo con Archetipo Gratuito spento non da' l'interruttore (summonModifiers non importa featSlotUsage: ciclo)
-    const available = getAvailableSummonModifiers({ ...character, feats: getActiveFeats(character) }, pet);
+    const available = getAvailableSummonModifiers({ ...character, feats: getEffectiveFeats(character) }, pet);
     if (!available.tempHp.length && !available.primalSummons && !available.thoughtform && !available.remains) return null;
     const state = getSummonModifiers(pet);
     const active = new Set(state.tempHpSources ?? []);

@@ -15,7 +15,7 @@ import { getFeatById } from '../data/pf2e-loader';
  */
 
 import type { Character, CharacterFeat } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /**
  * Beast Lord companion data
@@ -42,7 +42,7 @@ export interface BeastLordData {
  * Check if character has Beast Lord Dedication feat
  */
 export function hasBeastLordDedication(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'beast-lord-dedication' || getFeatById(feat.featId)?.id === 'beast-lord-dedication') &&
         feat.level <= character.level
     ) ?? false;
@@ -52,7 +52,7 @@ export function hasBeastLordDedication(character: Character): boolean {
  * Get the Beast Lord Dedication feat
  */
 export function getBeastLordDedication(character: Character): CharacterFeat | undefined {
-    return getActiveFeats(character).find(feat =>
+    return getEffectiveFeats(character).find(feat =>
         (feat.featId === 'beast-lord-dedication' || getFeatById(feat.featId)?.id === 'beast-lord-dedication') &&
         feat.level <= character.level
     );
@@ -63,7 +63,7 @@ export function getBeastLordDedication(character: Character): CharacterFeat | un
  * Allows multiple companions
  */
 export function hasPackOfTheBeastLord(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'pack-of-the-beast-lord' || getFeatById(feat.featId)?.id === 'pack-of-the-beast-lord') &&
         feat.level <= character.level
     ) ?? false;
@@ -106,7 +106,7 @@ export function getBeastLordCompanions(character: Character): BeastLordCompanion
 
     // Add additional companions from Pack of the Beast Lord
     if (hasPackOfTheBeastLord(character)) {
-        const packFeat = getActiveFeats(character).find(feat =>
+        const packFeat = getEffectiveFeats(character).find(feat =>
             (feat.featId === 'pack-of-the-beast-lord' || getFeatById(feat.featId)?.id === 'pack-of-the-beast-lord') &&
             feat.level <= character.level
         );

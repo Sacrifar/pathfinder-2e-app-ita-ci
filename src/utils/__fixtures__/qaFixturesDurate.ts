@@ -11,7 +11,7 @@ import { initialEffectRank } from '../effectPickerRank';
 export const QA_SPECS_DURATE: QaSpec[] = [
     {
         file: 'DUR1-chierico-acquazzone-L9', no: 960, name: 'Chierico Acquazzone QA L9', cls: 'Cleric', level: 9, classKey: 'wis', boosts: ['wis', 'dex', 'con', 'str'], specialization: 'doctrine_cloistered',
-        note: 'Chierico di Gozreh, dominio Acqua con Dominio Avanzato (L8): ha Acquazzone (focalizzazione), il selettore della libreria degli effetti parte dal rango 5',
+        note: 'Chierico di Gozreh, dominio Acqua con Dominio Avanzato (L8): ha Nubifragio (focalizzazione), il selettore della libreria degli effetti parte dal grado 5',
         feats: [{ feat: 'Advanced Domain', choices: ['water'] }],
         // Domain Initiate della dottrina di clausura col dominio Acqua (di Gozreh)
         patch: c => ({
@@ -24,7 +24,7 @@ export const QA_SPECS_DURATE: QaSpec[] = [
         check: c => {
             expect(c.level).toBe(9);
             expect(c.deityId).toBeTruthy();
-            expect(initialEffectRank(getEffectByName('Downpour')!, c), 'Acquazzone parte da metà livello per eccesso').toBe(5);
+            expect(initialEffectRank(getEffectByName('Downpour')!, c), 'Nubifragio parte da metà livello per eccesso').toBe(5);
         },
     },
 ];

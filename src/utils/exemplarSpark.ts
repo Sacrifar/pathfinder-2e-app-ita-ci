@@ -17,7 +17,7 @@ import { getIkonById, getUsableIkonIds, type IkonType } from './exemplarIkons';
 import { getSpiritStrikingBonus, isExemplarCharacter } from './exemplarStrikes';
 import { getEpithetEnergizedTrait } from './exemplarEpithets';
 import type { WeaponLike } from './weaponFamiliarity';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export interface ImbueFeatDef {
     slug: string;
@@ -70,7 +70,7 @@ export function getOwnedImbueFeats(character: Character): ImbueFeatDef[] {
     if (!isExemplarCharacter(character)) return [];
     const level = character.level || 1;
     const result: ImbueFeatDef[] = [];
-    for (const f of getActiveFeats(character)) {
+    for (const f of getEffectiveFeats(character)) {
         const def = getImbueDef(f.featId);
         if (def && (f.level ?? def.level) <= level && !result.includes(def)) result.push(def);
     }
@@ -277,7 +277,7 @@ export function getSanctifiedSoulTrait(character: Character): 'holy' | 'unholy' 
     if (!isExemplarCharacter(character)) return undefined;
     // Livello della voce del talento (quando e' stato preso), non quello del dato: invariante builder
     const level = character.level || 1;
-    const feat = getActiveFeats(character).find(f => (f.featId === 'sanctified-soul' || f.featId === 'qV9sAyHN90uYu4OO') && (f.level ?? 1) <= level);
+    const feat = getEffectiveFeats(character).find(f => (f.featId === 'sanctified-soul' || f.featId === 'qV9sAyHN90uYu4OO') && (f.level ?? 1) <= level);
     if (!feat) return undefined;
     const values = [...(feat.choices ?? []), ...Object.values(feat.choiceMap ?? {})].map(v => String(v).toLowerCase());
     if (values.includes('holy')) return 'holy';
@@ -330,7 +330,7 @@ export function getEnergizedSparkTraits(character: Character): string[] {
     if (!isExemplarCharacter(character)) return [];
     const out: string[] = [];
     const level = character.level || 1;
-    for (const f of getActiveFeats(character)) {
+    for (const f of getEffectiveFeats(character)) {
         if (f.featId !== 'energized-spark' && f.featId !== '9rHQn9Hn8JhY2e4V') continue;
         // Una copia presa a un livello piu' alto resta inattiva scendendo sotto quel livello (livello della voce)
         if ((f.level ?? 1) > level) continue;

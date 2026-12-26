@@ -2,7 +2,7 @@
 // Moved out of the panel without changing behaviour: the panel calls getCharacterActions, so the list has ONE source.
 // Pure: no React, no hooks.
 import type { Character, Proficiency } from '../types';
-import { getActions, getFeats, getActionsByClass } from '../data/pf2e-loader';
+import { getActions, getFeatById, getFeats, getActionsByClass } from '../data/pf2e-loader';
 import { classes } from '../data';
 import { isInvestigatorActionAvailable } from './investigatorMethodology';
 import { getFeatGrantedActionNames, getAncestryGrantedActionNames, getHeritageGrantedActionNames, getClassFeatureGrantedActionNames, getBackgroundGrantedActionNames } from './featGrantedActions';
@@ -12,7 +12,7 @@ import { getSummonerTradition } from './summonerSpells';
 import { getDedicationEidolon } from './summonerDedication';
 import { getSwingTheCenserInfo } from './thaumaturgeImplement';
 import { getInvalidAncestryFeats } from './characterRecalculator';
-import { getFeatsInPlay } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getUnmetDedicationFeats } from './unmetFeatPrereqs';
 import { actionWithLevelDamage, actionWithPickedDamageType, descriptionWithLevelDamage } from './featInlineDamage';
 import { hasCompanionFeat } from './animalCompanion';
@@ -41,7 +41,7 @@ export const PET_ACTIONS: PetAction[] = [
     {
         id: 'pet-command-animal',
         name: 'Command an Animal',
-        nameIt: 'Comando un Animale',
+        nameIt: 'Comandare Animali',
         cost: '1',
         description: 'You issue an instruction to an animal. Attempt a Nature check against the animal\'s Will DC.',
         descriptionIt: 'Dai un\'istruzione a un animale. Tenta un tiro Natura contro la CD su Volontà dell\'animale.',
@@ -51,10 +51,10 @@ export const PET_ACTIONS: PetAction[] = [
     {
         id: 'pet-sustain-eidolon',
         name: 'Sustain Eidolon',
-        nameIt: 'Sostenere Eidolon',
+        nameIt: 'Mantenere Eidolon',
         cost: '1',
         description: 'You sustain a spell or effect your eidolon created. This allows you to extend the duration of certain spells.',
-        descriptionIt: 'Sostieni un incantesimo o effetto che il tuo eidolon ha creato. Questo ti permette di estendere la durata di certi incantesimi.',
+        descriptionIt: 'Mantieni un incantesimo o effetto che il tuo eidolon ha creato. Questo ti permette di estendere la durata di certi incantesimi.',
         traits: ['concentrate'],
         petType: 'eidolon',
     },
@@ -84,7 +84,7 @@ export const PET_ACTIONS: PetAction[] = [
         nameIt: 'Condividere i Sensi',
         cost: '1',
         description: 'Requirement: your eidolon is manifested. You project your senses into your eidolon for up to 1 minute (you lose the sensory information from your own body); you can Dismiss it. Your eidolon can also use this ability, projecting its senses into your body.',
-        descriptionIt: "Requisito: il tuo eidolon è manifestato. Proietti i tuoi sensi nell'eidolon per un massimo di 1 minuto (perdi le informazioni sensoriali del tuo corpo); puoi Congedare l'effetto. Anche l'eidolon può usare questa capacità, proiettando i suoi sensi nel tuo corpo.",
+        descriptionIt: "Requisito: il tuo eidolon è manifestato. Proietti i tuoi sensi nell'eidolon per un massimo di 1 minuto (perdi le informazioni sensoriali del tuo corpo); puoi Interrompere l'effetto. Anche l'eidolon può usare questa capacità, proiettando i suoi sensi nel tuo corpo.",
         traits: ['concentrate'],
         petType: 'eidolon',
     },
@@ -229,7 +229,7 @@ const meetsSkillRequirement = (
  */
 function getEffectiveFeatEntries(character: Character): NonNullable<Character['feats']> {
     const invalid = new Set<unknown>([...getInvalidAncestryFeats(character), ...getUnmetDedicationFeats(character).map(u => u.feat)]);
-    return getFeatsInPlay(character).filter(f => !invalid.has(f));
+    return getEffectiveFeats(character).filter(f => !invalid.has(f));
 }
 
 /** Ids (slug or Foundry _id, as stored) of the effective feat entries. */
@@ -256,9 +256,8 @@ export function getCharacterActions(character: Character, language: string): Cha
     // not an ancestry feat of another ancestry, not an archetype feat whose Dedication is gone (the same flags the level sidebar shows)
     const characterFeatIds = getEffectiveFeatIds(character);
 
-    // Load all feats to check which ones grant actions
-    const allFeats = getFeats();
-    const characterFeats = allFeats.filter(f => characterFeatIds.has(f.id) || (!!f.rawId && characterFeatIds.has(f.rawId)));
+    // Resolve each entry only once, including names shared by different feats.
+    const characterFeats = [...new Set([...characterFeatIds].map(getFeatById).filter((f): f is ActionFeat => !!f))];
 
     // Only these Stamina feats are represented by the catalog action itself.
     // A name match alone can instead select an unrelated action (Worm Caller's Shake It Off).
@@ -376,7 +375,7 @@ export function getCharacterActions(character: Character, language: string): Cha
                 // The Lore subject can be free text. Keep it literal in the formatted action, too.
                 const safeReminder = reminder.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 actions.push({
-                    id: `feat-${feat.id}`,  // Use feat ID prefix
+                    id: `feat-${characterFeats.some(other => other !== feat && other.id === feat.id) ? feat.rawId || feat.id : feat.id}`,
                     name: feat.name,
                     nameIt: feat.nameIt,
                     cost: cost,
@@ -444,6 +443,9 @@ export function isOwnedClassFeatAction(character: Character, actionName: string)
     // Same source as the action list: a feat above the level or invalid does not count
     const characterFeatIds = getEffectiveFeatIds(character);
     const matchingFeat = findFeatForActionName(actionName);
-    return !!matchingFeat && matchingFeat.category === 'class' && (characterFeatIds.has(matchingFeat.id) || (!!matchingFeat.rawId && characterFeatIds.has(matchingFeat.rawId)));
+    if (!matchingFeat || matchingFeat.category !== 'class') return false;
+    if (characterFeatIds.has(matchingFeat.id) || (matchingFeat.rawId && characterFeatIds.has(matchingFeat.rawId))) return true;
+    // The name index can point to the other Keep Up the Good Fight.
+    return matchingFeat.id === 'keep-up-the-good-fight' && [...characterFeatIds].some(id => getFeatById(id)?.id === matchingFeat.id);
 }
 

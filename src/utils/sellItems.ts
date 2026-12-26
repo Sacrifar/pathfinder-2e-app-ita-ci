@@ -7,6 +7,8 @@ import { ALL_MATERIALS } from '../data/weaponMaterials';
 import { getCustomMaterialById } from './customMaterials';
 import { getMaterialItemLevel, getMaterialItemPrice } from './materialCost';
 import { itemKey, matchesItemKey, isInContainer } from './equipmentInstance';
+import { getEquippedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
+import { containerCopies, stackQuantity as getStackQuantity } from './containerCopies';
 import { armorRunesBeyondBase, shieldRunesBeyondBase, weaponRunesBeyondBase, withoutBombRunes } from './baseRunes';
 import type { Currency } from './currency';
 import { addCoins, cpToCoins } from './coinPurse';
@@ -22,12 +24,6 @@ import { addCoins, cpToCoins } from './coinPurse';
 const MILLS_PER_CP = 1000;
 const CP_PER_GP = 100;
 const MILLS_PER_GP = MILLS_PER_CP * CP_PER_GP;
-
-/**
- * Consumables whose Price is for a lot of 10 (the data keeps the lot price only; ammunition already carries its lot
- * size in `bulkPer`). Keyed by the English name of the game item.
- */
-const LOT_OF_TEN_CONSUMABLES = new Set(['Candle', 'Chalk', 'Light Writer Plates', 'Practice Target', 'Sling Darts', 'Spray Pellets']);
 
 export type SellMode = 'half' | 'full';
 
@@ -66,14 +62,20 @@ export interface SellQuote {
 
 const toMills = (gp: number): number => Math.round(gp * MILLS_PER_GP);
 
-function fundamentalPrice<T extends { value: number | string; price: number }>(table: readonly T[], value: number | string | undefined): number {
-    return value === undefined || value === 0 || value === '' ? 0 : table.find(r => r.value === value)?.price ?? 0;
+/** GM Core, Upgrading Items: the catalog Price already covers the original grade of this rune. */
+function fundamentalPrice<T extends { value: number | string; price: number }>(
+    table: readonly T[], value?: number | string, included?: number | string,
+): number {
+    if (!value || value === included) return 0;
+    const price = table.find(r => r.value === value)?.price ?? 0;
+    const base = included ? table.find(r => r.value === included)?.price ?? 0 : 0;
+    return Math.max(0, price - base);
 }
 
-function weaponRunesPrice(runes?: WeaponRunes): number {
+function weaponRunesPrice(runes?: WeaponRunes, included?: WeaponRunes): number {
     if (!runes) return 0;
-    return fundamentalPrice(FUNDAMENTAL_RUNES.potency, runes.potencyRune)
-        + fundamentalPrice(FUNDAMENTAL_RUNES.striking, runes.strikingRune)
+    return fundamentalPrice(FUNDAMENTAL_RUNES.potency, runes.potencyRune, included?.potencyRune)
+        + fundamentalPrice(FUNDAMENTAL_RUNES.striking, runes.strikingRune, included?.strikingRune)
         + (runes.propertyRunes ?? []).reduce((sum, id) => sum + (PROPERTY_RUNES[id]?.price ?? 0), 0);
 }
 
@@ -89,8 +91,8 @@ export function getItemUnitPriceGp(item: EquippedItem): number {
     if (weapon) {
         const custom = item.customization as WeaponCustomization | undefined;
         return getMaterialItemPrice(custom?.material, custom?.materialGrade, { kind: 'weapon', bulk: weapon.bulk, basePrice: weapon.priceGp }, custom?.isLarge ? 2 : 1)
-            // The runes built into a specific item are already part of its Price
-            + weaponRunesPrice(weaponRunesBeyondBase(item.id, item.runes as WeaponRunes | undefined));
+            // Handwraps are also gear: their +1 is in the catalog but deliberately absent from the weapon merge map.
+            + weaponRunesPrice(weaponRunesBeyondBase(item.id, item.runes as WeaponRunes | undefined), weapon.baseRunes);
     }
 
     const armor = getArmor().find(a => a.id === item.id);
@@ -98,8 +100,8 @@ export function getItemUnitPriceGp(item: EquippedItem): number {
         const runes = armorRunesBeyondBase(item.id, item.runes as ArmorRunes | undefined);
         const custom = item.customization as ArmorCustomization | undefined;
         return getMaterialItemPrice(custom?.material, custom?.materialGrade, { kind: 'armor', bulk: armor.bulk, basePrice: armor.priceGp })
-            + fundamentalPrice(ARMOR_FUNDAMENTAL_RUNES.potency, runes?.potencyRune)
-            + fundamentalPrice(ARMOR_FUNDAMENTAL_RUNES.resilient, runes?.resilientRune)
+            + fundamentalPrice(ARMOR_FUNDAMENTAL_RUNES.potency, runes?.potencyRune, armor.baseRunes?.potencyRune)
+            + fundamentalPrice(ARMOR_FUNDAMENTAL_RUNES.resilient, runes?.resilientRune, armor.baseRunes?.resilientRune)
             + (runes?.propertyRunes ?? []).reduce((sum, id) => sum + (ARMOR_PROPERTY_RUNES[id]?.price ?? 0), 0);
     }
 
@@ -109,16 +111,13 @@ export function getItemUnitPriceGp(item: EquippedItem): number {
         const runes = shieldRunesBeyondBase(item.id, item.runes as ShieldRunes | undefined);
         const custom = item.customization as ShieldCustomization | undefined;
         return getMaterialItemPrice(custom?.material, custom?.materialGrade, { kind: 'shield', bulk: shield.bulk, basePrice: shield.priceGp, itemName: shield.name })
-            + fundamentalPrice(SHIELD_FUNDAMENTAL_RUNES.reinforcing, runes?.reinforcingRune)
+            + fundamentalPrice(SHIELD_FUNDAMENTAL_RUNES.reinforcing, runes?.reinforcingRune, shield.baseRunes?.reinforcingRune)
             + (runes?.propertyRunes ?? []).reduce((sum, id) => sum + (SHIELD_PROPERTY_RUNES[id]?.price ?? 0), 0)
             + weaponRunesPrice(runes?.weaponRunes);
     }
 
     const gear = getGear().find(g => g.id === item.id);
-    if (gear) {
-        const lot = gear.bulkPer ?? (LOT_OF_TEN_CONSUMABLES.has(gear.name) ? 10 : 1);
-        return gear.priceGp / lot;
-    }
+    if (gear) return gear.priceGp / (gear.qty ?? 1);
 
     return 0;
 }
@@ -194,16 +193,13 @@ export function isSellable(item: EquippedItem): boolean {
 
 export { cpToCoins };
 
-export function getStackQuantity(item: EquippedItem): number {
-    return item.isContainer ? 1 : Math.max(1, Math.floor(item.quantity ?? 1));
-}
+export { getStackQuantity };
 
 function matchesEquipped(character: Character, item: EquippedItem, slot: 'armor' | 'shield'): boolean {
-    const id = slot === 'armor' ? character.equippedArmor : character.equippedShield;
-    const instanceId = slot === 'armor' ? character.equippedArmorInstanceId : character.equippedShieldInstanceId;
-    if (!id || id !== item.id) return false;
-    if (instanceId) return item.instanceId === instanceId;
-    return (character.equipment ?? []).find(e => e.id === id) === item;
+    // Defense can fall back to a newly acquired copy after the previous instance was deleted.
+    if (item.id !== (slot === 'armor' ? character.equippedArmor : character.equippedShield)) return false;
+    const equipped = slot === 'armor' ? getEquippedArmorEntry(character) : getEquippedShieldEntry(character);
+    return equipped === item || (!!item.instanceId && equipped?.instanceId === item.instanceId);
 }
 
 /** Is this entry the armor / shield currently worn, wielded as a weapon, or invested (in use)? */
@@ -240,19 +236,29 @@ export function quoteSale(character: Character, requests: SellRequest[]): SellQu
  * Entries in use are unequipped consistently when their whole stack goes: the worn armor / carried shield slot is
  * cleared (as the Defense panel does), a wielded or invested entry simply disappears with its flags. Items stowed in a
  * sold container return to the open inventory. Returns the same character when nothing is sellable.
- *
- * `options.payoutCp` credits the seller with that many copper pieces instead of the whole proceeds (common fund: the
- * rest has been delivered to the other session members; see splitProceeds). It is clamped to the quoted total.
  */
-export function applySale(character: Character, requests: SellRequest[], options: { payoutCp?: number } = {}): Character {
+export function applySale(character: Character, requests: SellRequest[]): Character {
     const quote = quoteSale(character, requests);
     if (quote.lines.length === 0) return character;
 
+    return settleSale(character, quote.lines, quote.coins);
+}
+
+/** Use the original total even when a stack is missing or the price has changed. */
+export function completePendingSale(character: Character): Character {
+    const sale = character.pendingSale;
+    if (!sale) return character;
+    const payout = Math.min(sale.totalCp, Math.max(0, Math.floor(sale.sellerCp)));
+    return settleSale({ ...character, pendingSale: undefined }, sale.lines, cpToCoins(payout));
+}
+
+function settleSale(character: Character, lines: SellRequest[], coins: Currency): Character {
     const equipment = character.equipment ?? [];
-    const sold = new Map(quote.lines.map(line => [line.key, line.quantity]));
+    const sold = new Map(lines.map(line => [line.key, line.quantity]));
     const removed: EquippedItem[] = [];
     const nextEquipment: EquippedItem[] = [];
     const handled = new Set<string>();
+    const used = new Set(equipment.map(itemKey));
     for (const item of equipment) {
         const key = itemKey(item);
         const quantity = sold.get(key);
@@ -260,21 +266,19 @@ export function applySale(character: Character, requests: SellRequest[], options
         if (quantity === undefined || handled.has(key)) { nextEquipment.push(item); continue; }
         handled.add(key);
         const left = getStackQuantity(item) - quantity;
-        if (left > 0) nextEquipment.push({ ...item, quantity: left });
+        if (left > 0) nextEquipment.push(...containerCopies({ ...item, quantity: left }, used));
         else removed.push(item);
     }
     // Items inside a sold container go back to the open inventory
     const finalEquipment = nextEquipment.map(item =>
-        item.containerId && removed.some(container => container.isContainer && isInContainer(item, container))
+        item.containerId && removed.some(container => container.isContainer && isInContainer(item, container, equipment))
             ? { ...item, containerId: undefined }
             : item);
 
     let next: Character = {
         ...character,
         equipment: finalEquipment,
-        currency: addCoins(character.currency, options.payoutCp === undefined
-            ? quote.coins
-            : cpToCoins(Math.min(quote.totalCp, Math.max(0, Math.floor(options.payoutCp))))),
+        currency: addCoins(character.currency, coins),
     };
     if (removed.some(item => matchesEquipped(character, item, 'armor'))) {
         next = {

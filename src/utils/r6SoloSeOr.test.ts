@@ -93,7 +93,7 @@ describe('condizioni miste «e/o»: la struttura si legge', () => {
     const write = (atoms: string[], predicate: unknown, language: 'en' | 'it' = 'it') =>
         formatRollAtoms(atoms, ctx(language), undefined, rollAtomsJoinOf(predicate, keepAll));
 
-    it('Kanchil: «(Mentire o Intuire le Intenzioni) e il pericolo» dalla spunta vera del retaggio', () => {
+    it('Kanchil: «(Mentire o Intuire) e il pericolo» dalla spunta vera del retaggio', () => {
         const heritageId = getHeritages().find(h => h.name === 'Kanchil')!.id;
         const c = build('Fighter', 1, [], { heritageId });
         const mod = listOptionalRollModifiers(c).find(m => m.conditions.includes(lie))!;

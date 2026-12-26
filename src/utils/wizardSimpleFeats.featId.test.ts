@@ -37,7 +37,8 @@ function jsonIdsUnder(dir: string): string[] {
 }
 
 const withFeat = (featId: string, level = 1, slotType: CharacterFeat['slotType'] = 'class', charLevel = 20): Character =>
-    ({ ...createEmptyCharacter(), level: charLevel, feats: [{ featId, level, source: 'class' as const, slotType }] }) as Character;
+    // Sempre con Wizard Dedication, che Arcane Breadth (archetipo) richiede: da sola non accende nessun rilevatore (vedi «un altro talento»)
+    ({ ...createEmptyCharacter(), level: charLevel, feats: [{ featId: 'wizard-dedication', level: 2, source: 'class' as const, slotType: 'class' as const }, { featId, level, source: 'class' as const, slotType }] }) as Character;
 
 const idOf = (slug: string): string => {
     const raw = getFeatById(slug)?.rawId;

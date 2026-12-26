@@ -4,7 +4,6 @@
 import type { ReactNode } from 'react';
 import type { PrintPage4 as PrintPage4Data, SpellCostKey, SpellPageLine, SpellUsage } from '../../utils/printSpellPage';
 import { formatPrintBonus } from '../../utils/printSheet';
-import { moreLabel } from '../../utils/printLayout';
 import { PageHead } from './printParts';
 import type { Translate } from './printParts';
 
@@ -74,6 +73,8 @@ function Line({ l, t }: { l: SpellPageLine; t: Translate }) {
                 </div>
             );
         }
+        case 'all-signature':
+            return <div className="ps-sp-stats">{t('print.spells.allSignature')}</div>;
         case 'heading':
             return (
                 <div className="ps-sp-heading" data-heading={l.id}>
@@ -109,22 +110,20 @@ function Line({ l, t }: { l: SpellPageLine; t: Translate }) {
             return <SpellRow l={l} t={t} />;
         case 'blank':
             return <div className="ps-sp-blank" />;
-        case 'more':
-            return <div className="ps-sp-line ps-more" data-more="spells">{moreLabel(t, l.hidden)}</div>;
     }
 }
 
 export function PrintPage4({ data, subtitle, t }: { data: PrintPage4Data; subtitle: string; t: Translate }) {
-    return (
-        <section className="ps-page ps-page-4" data-page="4">
+    return <>{[data.columns, ...data.additionalPages].map((page, i) => (
+        <section key={i} className="ps-page ps-page-4" data-page="4">
             <PageHead name={data.name} subtitle={subtitle} />
             <div className="ps-sp-cols">
-                {data.columns.columns.map((col, c) => (
+                {page.columns.map((col, c) => (
                     <div key={c} className="ps-sp-col">
                         {col.map((l, i) => <Line key={i} l={l} t={t} />)}
                     </div>
                 ))}
             </div>
         </section>
-    );
+    ))}</>;
 }

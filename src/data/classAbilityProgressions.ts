@@ -37,6 +37,12 @@ export interface AbilityProgression<T = unknown> {
  * All class ability progressions indexed by ID
  */
 export const CLASS_ABILITY_PROGRESSIONS: Record<string, AbilityProgression> = {
+    'wings-of-bone-and-sinew': {
+        id: 'wings-of-bone-and-sinew',
+        className: 'Necromancer',
+        abilityName: 'Wings of Bone and Sinew',
+        progression: [{ level: 1, value: 'minutes' }, { level: 16, value: 'permanent' }],
+    },
     // ============================================================================
     // ROGUE: Sneak Attack
     // ============================================================================
@@ -62,7 +68,7 @@ export const CLASS_ABILITY_PROGRESSIONS: Record<string, AbilityProgression> = {
         id: 'weapon-specialization',
         className: 'Fighter',
         abilityName: 'Weapon Specialization',
-        abilityNameIt: 'Specializzazione nelle Armi',
+        abilityNameIt: 'Specializzazione con le Armi',
         progression: [
             { level: 7, value: 2 },
             { level: 15, value: 4 },
@@ -383,7 +389,7 @@ export const CLASS_ABILITY_PROGRESSIONS: Record<string, AbilityProgression> = {
         id: 'eidolon-weapon-specialization',
         className: 'Summoner',
         abilityName: 'Eidolon Weapon Specialization',
-        abilityNameIt: "Specializzazione nelle Armi dell'Eidolon",
+        abilityNameIt: "Specializzazione con le Armi dell'Eidolon",
         progression: [
             { level: 7, value: { expert: 2, master: 3, legendary: 4 } },
             { level: 15, value: { expert: 4, master: 6, legendary: 8 } },

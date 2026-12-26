@@ -45,15 +45,16 @@ describe('DamageDice rules', () => {
     });
 
     it('evaluates the dice number formula by level', () => {
-        const low = setSituationToggle(build({ level: 10, feats: [feat('Blade of Law', 10)] }), 'blade-of-law', true);
+        const feats = [feat('Hellknight Dedication', 2), feat('Blade of Law', 10)]; // without its Dedication the feat has no effect
+        const low = setSituationToggle(build({ level: 10, feats }), 'blade-of-law', true);
         expect(getAppliedDamageDice(low).map(d => d.dice)).toEqual(['1d8']);
-        const high = setSituationToggle(build({ level: 18, feats: [feat('Blade of Law', 10)] }), 'blade-of-law', true);
+        const high = setSituationToggle(build({ level: 18, feats }), 'blade-of-law', true);
         expect(getAppliedDamageDice(high).map(d => d.dice)).toEqual(['2d8']);
     });
 
     it('roll-context dice become an optional roll modifier appended to the damage formula', () => {
         // Fatal Shot (era Pierce the Eye, il cui sanguinamento e' persistente e non entra mai nella formula)
-        const ch = setSituationToggle(build({ level: 18, feats: [feat('Fatal Shot', 18)] }), 'fatal-shot', true);
+        const ch = setSituationToggle(build({ level: 18, feats: [feat('Eldritch Archer Dedication', 6), feat('Fatal Shot', 18)] }), 'fatal-shot', true);
         expect(getAppliedDamageDice(ch)).toEqual([]);
         const mods = listOptionalRollModifiers(ch).filter(m => m.source === 'Fatal Shot' && m.dice);
         expect(mods).toHaveLength(1);

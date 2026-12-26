@@ -78,8 +78,8 @@ describe('B10: righe di velocità nel pannello', () => {
         } as Character);
         context.language = 'it';
         const it = text(render(<m.SituationalEffectsPanel character={ch} onCharacterUpdate={() => undefined} />));
-        expect(it).toMatch(/\+(1,5|3) m Stato/);
-        expect(it).not.toMatch(/\+(5|10) Stato/);
+        expect(it).toMatch(/\+(1,5|3) m Status/);
+        expect(it).not.toMatch(/\+(5|10) Status/);
         context.language = 'en';
         expect(text(render(<m.SituationalEffectsPanel character={ch} onCharacterUpdate={() => undefined} />))).toMatch(/\+(5|10) ft Status/);
     });

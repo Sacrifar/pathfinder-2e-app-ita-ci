@@ -62,7 +62,7 @@ describe('validateOffer / validateMemberOffers', () => {
         expect(validateOffer({ key: ANTHEM.key, rounds: 1.5, choices: 'x' })).toEqual({ key: ANTHEM.key, kind: 'composition' });
     });
     it('i round sono limitati alla durata del catalogo e tolti per le voci senza durata', () => {
-        // Inno Coraggioso dura 1 round (4 con Lingering Composition: tetto di rete, B466)
+        // Inno di Coraggio dura 1 round (4 con Lingering Composition: tetto di rete, B466)
         expect(validateOffer({ key: ANTHEM.key, rounds: 50 })?.rounds).toBe(4);
         expect(validateOffer({ key: ANTHEM.key, rounds: 0 })?.rounds).toBe(0);
         // Aura di Vita non ha durata: i round dalla rete si ignorano, l'offerta resta

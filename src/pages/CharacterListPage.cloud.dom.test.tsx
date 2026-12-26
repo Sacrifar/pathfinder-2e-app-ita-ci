@@ -33,6 +33,11 @@ let container: HTMLDivElement;
 let root: Root;
 const cloudSave = vi.fn();
 const cloudDelete = vi.fn();
+const pendingSale = {
+    saleId: 'vendita-1', code: 'TAVOLO01', fromUid: 'mio', fromName: 'Valeros',
+    lines: [{ key: 'corda', label: 'Corda', quantity: 1 }],
+    shares: [{ uid: 'kyra', name: 'Kyra', copper: 12 }], sellerCp: 13, totalCp: 25,
+};
 
 async function renderPage(): Promise<void> {
     await act(async () => {
@@ -66,7 +71,7 @@ describe('CharacterListPage: cloud una sola volta (utente loggato)', () => {
         await renderPage();
         setCloudSynchronizer({ save: cloudSave, delete: vi.fn().mockResolvedValue(undefined) });
         const input = document.body.querySelector<HTMLInputElement>('input[type="file"]')!;
-        const file = new File([JSON.stringify({ ...createEmptyCharacter(), name: 'Dal File' })], 'pg.json', { type: 'application/json' });
+        const file = new File([JSON.stringify({ ...createEmptyCharacter(), name: 'Dal File', pendingSale })], 'pg.json', { type: 'application/json' });
         Object.defineProperty(input, 'files', { value: [file], configurable: true });
         await act(async () => {
             input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -75,11 +80,12 @@ describe('CharacterListPage: cloud una sola volta (utente loggato)', () => {
         expect(document.body.textContent).toContain('Dal File');
         expect(cloudSave).toHaveBeenCalledTimes(1);
         expect((cloudSave.mock.calls[0][0] as Character).name).toBe('Dal File');
+        expect(cloudSave.mock.calls[0][0].pendingSale).toBeUndefined();
         expect(auth.saveToCloud).not.toHaveBeenCalled();
     });
 
     it('duplica: il cloudSynchronizer salva la copia una sola volta e saveToCloud della pagina non viene chiamato', async () => {
-        upsertCharacter({ ...createEmptyCharacter(), id: 'originale', name: 'Originale' } as Character, { immediate: true });
+        upsertCharacter({ ...createEmptyCharacter(), id: 'originale', name: 'Originale', pendingSale } as Character, { immediate: true });
         // I pulsanti della carta compaiono con l'hover, o sempre su touch: si emula il touch ((hover: none))
         vi.stubGlobal('matchMedia', (query: string) => ({
             matches: query.includes('hover: none'), media: query, onchange: null,
@@ -94,6 +100,7 @@ describe('CharacterListPage: cloud una sola volta (utente loggato)', () => {
         const copy = cloudSave.mock.calls[0][0] as Character;
         expect(copy.id).not.toBe('originale');
         expect(copy.name).toContain('Originale');
+        expect(copy.pendingSale).toBeUndefined();
         expect(auth.saveToCloud).not.toHaveBeenCalled();
     });
 

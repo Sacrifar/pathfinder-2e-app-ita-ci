@@ -49,10 +49,13 @@ function traitsInEnglish(): string[] {
     });
 }
 
-/** Tetti (nomi distinti ancora uguali all'inglese o senza resa) misurati dopo il lotto N2 */
+/**
+ * Tetti (nomi distinti ancora uguali all'inglese o senza resa) misurati dopo il lotto N2. Dal 2026-12-22 i retaggi sono 15:
+ * i manuali italiani lasciano in inglese Changeling e Nephilim (docs/report/nomi-lotto3.md).
+ */
 const CEILING: Record<string, number> = {
-    talenti: 18, incantesimi: 10, azioni: 3, armi: 70, armature: 4, scudi: 1, equipaggiamento: 16, background: 2, 'privilegi di classe': 10, divinita: 395, tratti: 59,
-    ascendenze: 30, retaggi: 13, classi: 2, condizioni: 0, 'effetti libreria': 0,
+    talenti: 18, incantesimi: 10, azioni: 3, armi: 70, armature: 4, scudi: 1, equipaggiamento: 16, background: 2, 'privilegi di classe': 7, divinita: 394, tratti: 59,
+    ascendenze: 30, retaggi: 15, classi: 2, condizioni: 0, 'effetti libreria': 0,
 };
 
 describe('nomi ancora in inglese: lista chiusa per categoria (lotto N2)', () => {
@@ -84,14 +87,15 @@ describe('nomi ancora in inglese: lista chiusa per categoria (lotto N2)', () => 
         expect(counts.scudi).toEqual(['Klar']);
         expect([...counts.background].sort()).toEqual(['Curandero', 'Detective']);
         expect([...counts.classi].sort()).toEqual(['Magus', 'Ranger']);
-        // privilegi: nomi propri o identici in italiano (Baba Yaga, Cobyslarni, Uzunjati, Eidolon, Enigma, Maestro, Medium, Panache, Regalia) e Magnum Opus (gruppo (b), latino, approvato invariato)
+        // privilegi: nomi propri o identici in italiano (Baba Yaga, Cobyslarni, Uzunjati, Eidolon, Medium, Panache, Regalia); Enigma, Maestro e Magnum Opus hanno il nome dei manuali italiani dal 2026-12-22
         expect([...counts['privilegi di classe']].sort()).toEqual([
-            'Baba Yaga', 'Cobyslarni', 'Eidolon', 'Enigma', 'Maestro', 'Magnum Opus', 'Medium', 'Panache', 'Regalia', 'Uzunjati',
+            'Baba Yaga', 'Cobyslarni', 'Eidolon', 'Medium', 'Panache', 'Regalia', 'Uzunjati',
         ]);
     });
 
-    it('i nomi di N1 del gruppo (b) restano come sono (Alley-Oop, Magnum Opus, Set…); i rami del Mago; The Cunning e The Godclaw sono tradotti', () => {
-        expect(counts['privilegi di classe']).toContain('Magnum Opus');
+    it('i nomi di N1 del gruppo (b) restano come sono (Alley-Oop, Set…); i rami del Mago; The Cunning, The Godclaw e Magnum Opus sono tradotti', () => {
+        // «Magnum Opus» = «Capolavoro» (manuali italiani, 2026-12-22)
+        expect(counts['privilegi di classe']).not.toContain('Magnum Opus');
         // i rami del Mago e i cinque senza resa sono tradotti (decisione dell'utente 2026-11-25)
         for (const name of ['Cascade Bearers', 'Emerald Boughs', 'Rain-Scribes', 'Tempest-Sun Mages', 'Alertness', 'Patron Theme']) expect(counts['privilegi di classe'], name).not.toContain(name);
         // «The Cunning» = «L'Astuto» (decisione del coordinatore): non è più in inglese
@@ -102,6 +106,7 @@ describe('nomi ancora in inglese: lista chiusa per categoria (lotto N2)', () => 
         // e i nomi tradotti da N2 non sono più nella lista
         for (const name of ['Curse of Creeping Ashes', 'Animal Instinct', 'Hex Spells', 'Evasion']) expect(counts['privilegi di classe'], name).not.toContain(name);
         for (const name of ['Black Butterfly', 'The Green Mother', 'Nyarlathotep (The Crawling Chaos)']) expect(counts.divinita, name).not.toContain(name);
-        for (const name of ['thrall', 'hex', 'nephilim', 'oath']) expect(counts.tratti, name).not.toContain(name);
+        // nephilim e changeling non sono qui: i manuali italiani li lasciano in inglese (utente 2026-12-22)
+        for (const name of ['thrall', 'hex', 'oath']) expect(counts.tratti, name).not.toContain(name);
     });
 });

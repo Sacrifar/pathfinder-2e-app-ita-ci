@@ -96,11 +96,11 @@ describe('righe degli oggetti: frequenze che non sono «una al giorno»', () => 
 
     it('Verga della Negazione: «Si ricarica dopo l\'uso», non «una volta all\'ora», con «Disponibile di nuovo»', async () => {
         await open(wearing('Rod of Negation'));
-        expect(row('Dissolvi Magia').querySelector('[data-testid="item-spell-frequency"]')!.textContent).toBe(` · ${dictionary['customItem.spellFrequency.recharge']}`);
-        await click('Dissolvi Magia', 'item-spell-cast');
-        expect(left('Dissolvi Magia')).toBe('0/1');
-        await click('Dissolvi Magia', 'item-spell-restore');
-        expect(left('Dissolvi Magia')).toBe('1/1');
+        expect(row('Dissolvi Magie').querySelector('[data-testid="item-spell-frequency"]')!.textContent).toBe(` · ${dictionary['customItem.spellFrequency.recharge']}`);
+        await click('Dissolvi Magie', 'item-spell-cast');
+        expect(left('Dissolvi Magie')).toBe('0/1');
+        await click('Dissolvi Magie', 'item-spell-restore');
+        expect(left('Dissolvi Magie')).toBe('1/1');
     });
 
     it('due al giorno: 2/2, poi 1/2, senza pulsante di ripristino', async () => {
@@ -165,19 +165,19 @@ describe('righe degli oggetti: periodi brevi, una volta sola, riserva di ranghi'
         expect(itemRow(item).querySelector('[data-testid="item-spell-restore"]')).toBeNull();
     });
 
-    it('Terzo Occhio: Individuazione del Magico è una riga «Costante», senza «Lancia» né contatore; Vista Verace resta 1/1', async () => {
+    it('Terzo Occhio: Individuazione del Magico è una riga «Costante», senza «Lancia» né contatore; Visione del Vero resta 1/1', async () => {
         await open(wearing('Third Eye'));
         const detect = row('Individuazione del Magico');
         expect(detect.querySelector('.spell-row-uses')!.textContent).toBe(dictionary['customItem.spellFrequency.constant']);
         expect(detect.querySelector('[data-testid="item-spell-cast"]')).toBeNull();
         expect(detect.querySelector('[data-testid="item-spell-restore"]')).toBeNull();
-        expect(left('Vista Verace')).toBe('1/1');
+        expect(left('Visione del Vero')).toBe('1/1');
     });
 
-    it('Mago col solo Guscio Dimenticato: riga «Costante» di Velo di Riservatezza, senza la striscia di attacco e CD degli oggetti (non si lancia)', async () => {
+    it('Mago col solo Guscio Dimenticato: riga «Costante» di Velo Privato, senza la striscia di attacco e CD degli oggetti (non si lancia)', async () => {
         const shell = { id: 'zPSImy0ENQjnRJNs', instanceId: 'i-shell', name: 'Forgotten Shell', bulk: 0, quantity: 1, invested: true } as EquippedItem;
         await open(recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Wizard')!, level: 13, equipment: [shell] } as Character));
-        expect(row('Velo di Riservatezza').querySelector('.spell-row-uses')!.textContent).toBe(dictionary['customItem.spellFrequency.constant']);
+        expect(row('Velo Privato').querySelector('.spell-row-uses')!.textContent).toBe(dictionary['customItem.spellFrequency.constant']);
         expect(container.querySelector('.item-granted-spells > .item-stats-strip')).toBeNull();
     });
 });

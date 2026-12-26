@@ -76,12 +76,12 @@ async function openByRawDuration(raw: string, language: 'en' | 'it'): Promise<st
     return container.querySelector('.effect-library-duration')?.textContent ?? '';
 }
 
-describe('SF2 H2: durate sostenuta/incontro nel dettaglio del selettore', () => {
-    it('«-1 sustained»: Sustained / Sostenuta, mai il grezzo', async () => {
+describe('SF2 H2: durate mantenuta/incontro nel dettaglio del selettore', () => {
+    it('«-1 sustained»: Sustained / Mantenuta, mai il grezzo', async () => {
         expect(await openByRawDuration('-1 sustained', 'en')).toBe('Duration: Sustained');
         act(() => { root.unmount(); });
         root = createRoot(container);
-        expect(await openByRawDuration('-1 sustained', 'it')).toBe('Durata: Sostenuta');
+        expect(await openByRawDuration('-1 sustained', 'it')).toBe('Durata: Mantenuta');
     });
     it('«-1 encounter»: fino alla fine dell\'incontro, mai il grezzo', async () => {
         expect(await openByRawDuration('-1 encounter', 'en')).toBe('Duration: Until the end of the encounter');

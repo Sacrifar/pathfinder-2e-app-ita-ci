@@ -48,7 +48,7 @@ export const QA_SPECS_OGGETTI_FORME: QaSpec[] = [
     },
     {
         file: 'OF3-mago-cuori-incantati-L12', no: 263, name: 'Mago Cuori Incantati QA L12', cls: 'Wizard', level: 12, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
-        note: 'Cuori incantati e altri incantesimi degli oggetti (fix-oggetti-incantesimi): Bobina a Scossa (Maggiore) sulla spada impugnata, Goccia Perfetta (Superiore) sull\'armatura di cuoio indossata, Sigillo del Domatore non applicato, Apertura Alare del Wyrm (Superiore) e Mantello del Pipistrello investiti',
+        note: 'Cuori incantati e altri incantesimi degli oggetti (fix-oggetti-incantesimi): Bobina a Scossa (Maggiore) sulla spada impugnata, Goccia Perfetta (Superiore) sull\'armatura di cuoio indossata, Sigillo del Signore delle Bestie non applicato, Apertura Alare del Wyrm (Superiore) e Mantello del Pipistrello investiti',
         items: [
             { name: 'Longsword', kind: 'weapon', hands: 1 },
             { name: 'Leather Armor', kind: 'armor', equip: true },

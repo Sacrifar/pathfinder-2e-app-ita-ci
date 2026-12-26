@@ -7,7 +7,7 @@
  *  1. la capacità della stessa creatura con il suo `nameIt` (come gli effetti dei Colpi, glossario riga 303);
  *  2. il nome cercato senza badare a maiuscole e apostrofi tra quelli già tradotti (`abilityNameIt`, incantesimi, azioni),
  *     con le regole per famiglie che `abilityNameIt` ha già (Rigenerazione N (Disattivata da …), Guarigione Rapida, «+N di stato
- *     a tutti i tiri salvezza contro …», Telepatia N, «+N a Intuire le Intenzioni»).
+ *     a tutti i tiri salvezza contro …», Telepatia N, «+N a Intuire»).
  * Voce sconosciuta = resta com'è (mai una frase mezza tradotta). Solo VISUALIZZAZIONE: la creatura salvata resta in inglese.
  */
 import { getContentNameIt } from '../data/translations';
@@ -155,7 +155,7 @@ export const SENSE_NOTES_IT: Readonly<Record<string, string>> = {
     'to notice ailments': 'per notare i malanni', 'to smell and taste': 'per annusare e assaggiare', 'to spot fish': 'per avvistare i pesci',
     'to eavesdrop': 'per origliare', 'for initiative': "all'iniziativa", initiative: "all'iniziativa", 'when rolling initiative': "quando tira l'iniziativa",
     'vs. traps': 'contro le trappole', 'in animal form': 'in forma animale',
-    'to sense motive or vs. conceal an object': 'a Intuire le Intenzioni o contro Nascondere un Oggetto',
+    'to sense motive or vs. conceal an object': 'a Intuire o contro Nascondere un Oggetto',
 };
 
 /** «tremorsense (imprecise) within their entire bound X» (tabella B2): il luogo. */
@@ -198,7 +198,7 @@ export const SKILL_NOTES_IT: Readonly<Record<string, string>> = {
     'to imitate stone': 'per imitare la pietra', 'to jump': 'a Saltare', 'to jump or swim': 'a Saltare o Nuotare',
     'to high jump or long jum': 'a Salto in Alto o Salto in Lungo', 'to track a bleeding creature': 'a Seguire Tracce di una creatura sanguinante',
     'to hide and sneak while in a tree': 'a Nascondersi e Muoversi Furtivamente su un albero', 'to hide in dim light': 'a Nascondersi in luce fioca',
-    'to command an animal that is a reptile': 'a Comandare un Animale rettile',
+    'to command an animal that is a reptile': 'a Comandare Animali che siano rettili',
     'to impersonate a small mound or island in its native environment': "a Impersonare una piccola collina o un'isola nel suo ambiente",
     'to impersonate while inhabiting a body': 'a Impersonare mentre Abita un Corpo',
     // QA n241: la parte prima di «while» in «in dungeons while wearing camouflage suit»
@@ -207,12 +207,12 @@ export const SKILL_NOTES_IT: Readonly<Record<string, string>> = {
     'against animals': 'contro gli animali', 'against demons': 'contro i demoni', 'against devils': 'contro i diavoli',
     'against humanoids': 'contro gli umanoidi', 'against sleeping creatures': 'contro le creature addormentate',
     'among junk or debris': 'tra rottami o detriti', 'for alchemy and medication': "per l'alchimia e i medicinali",
-    'for blacksmithing': 'per la forgiatura', 'for checks to recall knoweldge': 'per le prove per Ricordare Conoscenza',
+    'for blacksmithing': 'per la forgiatura', 'for checks to recall knoweldge': 'per le prove per Ricordare Conoscenze',
     'for firearms': 'per le armi da fuoco', 'for items with the healing trait': 'per gli oggetti con il tratto guarigione',
     'for oratory': "per l'oratoria", 'for poison': 'per i veleni', 'for poisons': 'per i veleni', 'for shoes': 'per le scarpe',
     'for siege weapons': "per le armi d'assedio", 'for sleight of hand': 'per i giochi di prestigio',
     'for stringed instruments': 'per gli strumenti a corda', 'for toys': 'per i giocattoli', 'for visual arts': 'per le arti visive',
-    'in acidic surroundings': 'in ambienti acidi', 'in animal form': 'in forma animale', 'in pest form': 'in forma di parassita',
+    'in acidic surroundings': 'in ambienti acidi', 'in animal form': 'in forma animale', 'in pest form': 'in Forma Minuscola',
     'in arctic terrain': 'su terreno artico', 'in areas of rusty objects': 'in zone con oggetti arrugginiti',
     'in blood or water': "nel sangue o nell'acqua", 'in darkness or smoke': "nell'oscurità o nel fumo",
     'in dim light or darker': "in luce fioca o nell'oscurità", 'in dim light or darkness': "in luce fioca o nell'oscurità",
@@ -228,17 +228,17 @@ export const SKILL_NOTES_IT: Readonly<Record<string, string>> = {
     'in the shooting gallery': 'nel tiro a segno', 'in thick vegetation': 'nella vegetazione fitta', 'in tundra': 'nella tundra',
     'in water or mud': "nell'acqua o nel fango", 'in wooded or underground areas': 'in zone boscose o sotterranee',
     'shoving with maul': 'a Spingere con un maglio', 'to appear as an inanimate object': 'per sembrare un oggetto inanimato',
-    'to balance on slippery ice': "a Mantenere l'Equilibrio sul ghiaccio scivoloso",
+    'to balance on slippery ice': "a Bilanciarsi sul ghiaccio scivoloso",
     'to climb in hybrid or spider form': 'a Scalare in forma ibrida o di ragno', 'to climb in spider or hybrid form': 'a Scalare in forma di ragno o ibrida',
     'to climb in true form or spider form': 'a Scalare in forma vera o di ragno', 'to command their wyvern': 'a Comandare la propria viverna',
     'to craft alchemical items': 'a Fabbricare oggetti alchemici', 'to craft jewelry': 'a Fabbricare gioielli',
     'to craft snares': 'a Fabbricare trappole artigianali', 'to craft traps': 'a Fabbricare trappole',
     'to craft traps and snares': 'a Fabbricare trappole e trappole artigianali', 'to make traps': 'per costruire trappole',
-    'to create forgeries': 'a Creare una Falsificazione', 'to create or evaluate visual art': "per creare o valutare opere d'arte visiva",
+    'to create forgeries': 'a Falsificare', 'to create or evaluate visual art': "per creare o valutare opere d'arte visiva",
     'to deliver sermons': 'per tenere sermoni', 'to demoralize with threatening lunge': 'a Demoralizzare con Affondo Minaccioso',
     'to disarm a metal item': 'a Disarmare un oggetto di metallo', 'to disarm magic staves and wands': 'a Disarmare bastoni e bacchette magici',
     'to disarm stone or metal objects': 'a Disarmare oggetti di pietra o di metallo',
-    'to disarm, grapple, or avoid being disarmed': 'a Disarmare, Afferrare o evitare di essere disarmato',
+    'to disarm, grapple, or avoid being disarmed': 'a Disarmare, Lottare o evitare di essere disarmato',
     'to hide in dim light or darkness': "a Nascondersi in luce fioca o nell'oscurità", 'to hide in sewage': 'a Nascondersi nei liquami',
     'to hide in snow or ice': 'a Nascondersi nella neve o nel ghiaccio',
     'to hide or sneak among inscriptions': 'a Nascondersi o Muoversi Furtivamente tra le iscrizioni',
@@ -247,20 +247,20 @@ export const SKILL_NOTES_IT: Readonly<Record<string, string>> = {
     'to impersonate a human version of themselves': 'a Impersonare una versione umana di sé',
     'to impersonate a past self': 'a Impersonare un sé del passato', 'to impersonate a peasant or laborer': 'a Impersonare un contadino o un manovale',
     'to impersonate a zombie': 'a Impersonare uno zombie', 'to impersonate clothing': 'a Impersonare un indumento',
-    'to jump or climb': 'a Saltare o Scalare', 'to make an impressions': 'a Fare Buona Impressione', 'to manuver in flight': 'a Manovrare in Volo',
+    'to jump or climb': 'a Saltare o Scalare', 'to make an impressions': 'a Impressionare', 'to manuver in flight': 'a Manovrare in Volo',
     'to navigate': 'per navigare', 'to pose as a harmless pet': 'per fingersi un animaletto innocuo',
     'to shove with shield raised': 'a Spingere con lo scudo alzato', 'to spout prophecy': 'per declamare profezie',
     'to track a creature at half its hit points or fewer': 'a Seguire Tracce di una creatura con metà dei suoi Punti Ferita o meno',
     'to track anyone involved in the desecration that created them': 'a Seguire Tracce di chiunque abbia preso parte alla profanazione che lo ha creato',
-    'to trip and tangle': 'a Sgambettare e Impigliare',
-    'to tumble through spaces of medium or larger creatures': 'a Rotolare Attraverso gli spazi di creature Medie o più grandi',
+    'to trip and tangle': 'a Sbilanciare e Impigliare',
+    'to tumble through spaces of medium or larger creatures': 'a Destreggiarsi attraverso gli spazi di creature Medie o più grandi',
     'to weaving': 'per tessere', 'with demons': 'con i demoni', "with entertainer's cincture": "con la Cintura dell'Intrattenitore",
     "with liar's lexicon": 'con il Lessico del Bugiardo', 'with members of own faith': 'con i membri della propria fede',
     'with sculpture': 'per la scultura', 'with spirits': 'con gli spiriti', 'with spirits and haunts': 'con gli spiriti e le infestazioni',
     'with tesla coil': 'con la bobina di Tesla', 'with violin': 'con il violino',
 };
 
-/** Parentesi delle Conoscenze dello statblock: «Lore (any one subcategory)» (tabella B1). */
+/** Parentesi delle Sapienze dello statblock: «Lore (any one subcategory)» (tabella B1). */
 export const LORE_NOTES_IT: Readonly<Record<string, string>> = {
     'any one subcategory': 'una sottocategoria a scelta', 'any one': 'una a scelta', 'any one region or settlement': 'una regione o un insediamento a scelta',
     'any two specific locations': 'due luoghi specifici a scelta', 'any three specific locations': 'tre luoghi specifici a scelta',
@@ -279,14 +279,14 @@ export const LORE_NOTES_IT: Readonly<Record<string, string>> = {
     'applies only to the woodland the waldgeist is bonded to': 'solo il bosco a cui il waldgeist è legato',
     'any one subcategory related to their job, such as alcohol lore, baking lore, or household lore':
         'una sottocategoria legata al loro lavoro, come Alcolici, Panificazione o Economia Domestica',
-    // QA n242: «Art Lore (+13 for visual arts)» del Forlorn Artist (NPC Core), nota con il bonus dentro il nome della Conoscenza
+    // QA n242: «Art Lore (+13 for visual arts)» del Forlorn Artist (NPC Core), nota con il bonus dentro il nome della Sapienza
     '+13 for visual arts': '+13 per le arti visive',
 };
 
 /** Nomi di abilità dello statblock che sono una frase intera (tabella B1). */
 export const SKILL_NAMES_EXTRA_IT: Readonly<Record<string, string>> = {
-    'one or more lore skills related to a specific plane': 'una o più Conoscenze relative a un piano specifico',
-    'lore about a magical creature type': 'Conoscenza (un tipo di creatura magica)', 'all lores': 'Tutte le Conoscenze',
+    'one or more lore skills related to a specific plane': 'una o più Sapienze relative a un piano specifico',
+    'lore about a magical creature type': 'Sapienza (un tipo di creatura magica)', 'all lores': 'Tutte le Sapienze',
     'ghoran memories': 'Memorie dei Ghoran', craft: 'Artigianato',
 };
 
@@ -318,7 +318,7 @@ export const WHILE_STATE_IT: Readonly<Record<string, string>> = {
     'withdrawn into its shell': 'è ritirato nel guscio', waterlogged: 'è zuppo d\'acqua', 'touching metal': 'tocca il metallo',
     // il nome del mezzo resta in originale (decisione utente 2026-12-05)
     'inhabiting a centaur body': 'abita un corpo di centauro', 'piloting solar jian ii': 'pilota Solar Jian II',
-    // QA n241: note delle abilità, delle velocità e dei TS (azioni con il nome dell'app: Seguire Tracce, Rotolare Attraverso, Spingere)
+    // QA n241: note delle abilità, delle velocità e dei TS (azioni con il nome dell'app: Seguire Tracce, Destreggiarsi, Spingere)
     'posing as a mundane wooden statue': 'finge di essere una comune statua di legno',
     'pretending to be a mundane stump or log': 'finge di essere un comune ceppo o tronco',
     'buried in a bog': 'è sepolto in una palude', 'buried in silt': 'è sepolto nel limo', 'submerged in mud or water': "è immerso nel fango o nell'acqua",
@@ -326,7 +326,7 @@ export const WHILE_STATE_IT: Readonly<Record<string, string>> = {
     'in the swardlands': 'è nelle Swardlands', 'attached to the throne': 'è attaccato al trono',
     jumping: 'salta', swimming: 'nuota', dancing: 'danza', singing: 'canta', painting: 'dipinge', orating: 'declama', juggling: 'fa giocoleria',
     'fortune-telling': 'predice il futuro', 'acting or miming': 'recita o mima', 'acting, orating, performing comedy, or singing': 'recita, declama, fa commedia o canta',
-    'playing the lute': 'suona il liuto', 'playing an instrument': 'suona uno strumento', tracking: 'Segue Tracce', 'tumbling through': 'Rotola Attraverso',
+    'playing the lute': 'suona il liuto', 'playing an instrument': 'suona uno strumento', tracking: 'Segue Tracce', 'tumbling through': 'si Destreggia',
     'crafting poison': 'crea veleni', 'crafting gadgets': 'crea congegni', 'repairing mechanical devices': 'ripara congegni meccanici',
     'manipulating a corpse': 'manipola un cadavere', 'shoving with their aqueous maul': 'Spinge con il suo maglio acqueo',
     'wearing camouflage suit': 'indossa la tuta mimetica', 'water striding or swimming': "cammina sull'acqua o nuota", driving: 'guida',
@@ -345,7 +345,7 @@ export function conditionPhraseIt(text: string): string | undefined {
 
 /** Contro chi vale un bonus senza voce nelle tabelle dei TS (tabella B7). */
 export const SAVE_AGAINST_EXTRA_IT: Readonly<Record<string, string>> = {
-    evil: 'gli effetti del male', 'evil creatures': 'le creature malvagie', 'grapple, reposition, or shove': 'Afferrare, Riposizionare o Spingere',
+    evil: 'gli effetti del male', 'evil creatures': 'le creature malvagie', 'grapple, reposition, or shove': 'Lottare, Riposizionare o Spingere',
 };
 
 /** Voci della nota dei linguaggi (tabella B8). */
@@ -359,14 +359,14 @@ export const LANGUAGE_NOTES_EXTRA_IT: Readonly<Record<string, string>> = {
     'three additional mortal languages': 'altre tre lingue mortali', 'plus any one language they knew while alive': 'più una lingua che conosceva in vita',
     'plus any two languages they knew while alive': 'più due lingue che conosceva in vita', 'one language their creator speaks': 'una lingua parlata dal suo creatore',
     'two languages their creator speaks': 'due lingue parlate dal suo creatore', 'any one ancient language': 'una lingua antica a scelta',
-    'one or more planar languages': 'una o più lingue planari', 'skeletal lore languages': 'le lingue di Conoscenza (Scheletri)',
+    'one or more planar languages': 'una o più lingue planari', 'skeletal lore languages': 'le lingue di Sapienza (Scheletri)',
     'one other language the champion knew in life usually jistkan': "un'altra lingua che il campione conosceva in vita, di solito il Jistkan",
     'one other language the stalker knew in life usually jistkan': "un'altra lingua che il persecutore conosceva in vita, di solito il Jistkan",
     'such as jistkan': 'come il Jistkan', touch: 'contatto', 'touch only': 'solo contatto', 'fungi only': 'solo funghi', 'gourds only': 'solo zucche',
     'trees only': 'solo alberi', 'munavris only': 'solo munavri', 'myceloids and those afflicted by purple pox only': 'solo miceloidi e chi è affetto dal vaiolo viola',
     'universal language': 'lingua universale',
     // QA n252: frasi intere delle note dei linguaggi
-    'speak with plants fungi only': 'parlare con le piante, solo funghi', 'telepathy (with its creator only) 100 feet': 'telepatia 30 m (solo con il suo creatore)',
+    'speak with plants fungi only': 'parlare con i vegetali, solo funghi', 'telepathy (with its creator only) 100 feet': 'telepatia 30 m (solo con il suo creatore)',
     'cannot speak any language': 'non può parlare alcuna lingua', "can't speak any langauge": 'non può parlare alcuna lingua', 'cannot read': 'non sa leggere',
     'can speak pre-recorded phrases only': 'può dire solo frasi preregistrate', 'can speak only destrachan': 'può parlare solo Destrachan',
     'can speak and understand only simple words': 'può parlare e capire solo parole semplici', 'can speak only through simulacra': 'può parlare solo attraverso simulacri',
@@ -380,7 +380,7 @@ export const LANGUAGE_NOTES_EXTRA_IT: Readonly<Record<string, string>> = {
     'unlimited range to other stolen identities worn by cultists of vulot': 'portata illimitata verso le altre identità rubate indossate dai cultisti di Vulot',
     'same type as leshy': 'dello stesso tipo del leshy',
     // Nomi già esistenti con la grafia dei dati: Tongues è il nome pre-Remaster di Truespeech; «indominable» è un refuso
-    tongues: 'parola verace', 'indominable oration': 'orazione indomabile',
+    tongues: 'lingua primeva', 'indominable oration': 'orazione indomabile',
 };
 
 /** «X Only» nelle note degli incantesimi (tabella B9): chi o cosa. */
@@ -403,7 +403,7 @@ export const SPELL_ONLY_IT: Readonly<Record<string, string>> = {
     'within amneros': 'in Amneros', 'within tanglebriar': 'a Tanglebriar', wood: 'legno',
     'plant creatures': 'creature vegetali', 'root vegetables': 'ortaggi a radice', 'with jin-hae': 'con Jin-Hae',
     'tumbleweeds and scrubland brush': 'erbe rotolanti e sterpaglia', 'astral or material plane': 'il Piano Astrale o il Piano Materiale',
-    'biting ants': 'formiche mordaci', daemons: 'daemon', 'remove frightened': 'per rimuovere Spaventato', 'water elementals': "elementali dell'acqua",
+    'biting ants': 'formiche mordaci', daemons: 'dàimon', 'remove frightened': 'per rimuovere Spaventato', 'water elementals': "elementali dell'acqua",
     weeds: 'erbacce', zombie: 'zombie', 'shadows and greater shadows': 'ombre e ombre superiori', shadows: 'ombre', dinosaurs: 'dinosauri',
     mochi: 'mochi', suzu: 'suzu', tonta: 'Tonta', water: 'acqua', earth: 'terra', acid: 'acido', gems: 'gemme', 'forest terrain': 'terreno forestale',
     auditory: 'uditivo', 'willing targets': 'bersagli consenzienti', 'dimension of time and universe': "la Dimensione del Tempo e l'Universo",
@@ -495,7 +495,7 @@ export const SPELL_NOTES_IT: Readonly<Record<string, string>> = {
     'wall is made of rusty iron, not stone': 'il muro è di ferro arrugginito, non di pietra',
     'appears as a burnt, dead tree': 'appare come un albero morto e bruciato', 'image resembles the brainchild': "l'immagine somiglia alla creatura generata",
     'to plane indicated by locate target only': 'solo verso il piano indicato dal bersaglio localizzato',
-    'self plus skiff and passengers only, astral, ethereal, and unholy planes only': 'solo su sé stesso, la barca e i passeggeri; solo Piano Astrale, Piano Etereo e piani empi',
+    'self plus skiff and passengers only, astral, ethereal, and unholy planes only': 'solo su sé stesso, la barca e i passeggeri; solo Piano Astrale, Piano Etereo e piani sacrileghi',
     // QA n249: note con una frase intera (Eumenide, Bhuta). «Tar Root» resta in originale come Tanglebriar; chiave planare come negli oggetti
     'no planar key required for amneros and the plane the quarry is on': 'non serve una chiave planare per Amneros e per il piano in cui si trova la preda',
     "only while within the tar root's cursed domain": 'solo mentre è nel Dominio Maledetto del Tar Root',
@@ -505,7 +505,7 @@ export const SPELL_NOTES_IT: Readonly<Record<string, string>> = {
     "causes those who are affected to believe they're being turned inside out": 'fa credere a chi ne è colpito di essere rivoltato come un guanto',
     'creates a flesh-eating swarm of red nindoru butterflies': 'crea uno sciame mangiacarne di farfalle nindoru rosse',
     "doesn't require secondary casters and can target a willing creature of any level": 'non richiede incantatori secondari e può bersagliare una creatura consenziente di qualsiasi livello',
-    'drawing in moisture rather than blood': "assorbendo umidità invece del sangue", 'loblobi can dismiss the spell': "Loblobi può Congedare l'incantesimo",
+    'drawing in moisture rather than blood': "assorbendo umidità invece del sangue", 'loblobi can dismiss the spell': "Loblobi può Interrompere l'incantesimo",
     'only to move': 'solo per spostare', 'or soil small amounts of water': "o sporcare piccole quantità d'acqua",
     'only to the first world or the material plane': 'solo verso il Primo Mondo o il Piano Materiale',
     "only within terimor's tower": 'solo nella Torre di Terimor', 'self-only': 'solo su sé stesso', 'spiders instead of snakes': 'ragni invece di serpenti',
@@ -641,7 +641,7 @@ function spellNotePieceIt(piece: string, own: readonly OwnAbility[]): string {
     }
     // «3rd», «Constant 3rd» (QA n253): il rango dell'incantesimo
     m = /^(constant )?(\d+)(?:st|nd|rd|th)$/.exec(key);
-    if (m) return `${m[1] ? 'costante, ' : ''}${m[2]}° rango`;
+    if (m) return `${m[1] ? 'costante, ' : ''}${m[2]}° grado`;
     // «Treat as Wasp Swarms» (QA n252): trattali come gli sciami indicati
     m = /^treat as (.+)$/.exec(key);
     if (m && SPELL_TREAT_AS_IT[m[1]]) return `trattali come ${SPELL_TREAT_AS_IT[m[1]]}`;

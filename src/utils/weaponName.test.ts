@@ -18,7 +18,7 @@ describe('weapon material names', () => {
     it('allows explicit grade options to override customization and retains localization/custom names', () => {
         expect(getEnhancedWeaponName('Pugnale', undefined, { material: 'dawnsilver', materialGrade: 'low' }, {
             language: 'it', materialGrade: 'high',
-        })).toBe("Pugnale (Argento dell'Alba di grado alto)");
+        })).toBe("Pugnale (Argentalba di grado alto)");
         expect(getEquippedWeaponDisplayName({
             id: 'test', name: 'Dagger', bulk: 0.1,
             customization: { material: 'silver', materialGrade: 'high', customName: 'Starlight' },

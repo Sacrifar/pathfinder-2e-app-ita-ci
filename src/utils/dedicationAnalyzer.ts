@@ -20,6 +20,7 @@ import { skills } from '../data/skills';
 import { getFeatSkillGrantByName } from '../data/featSkillGrants';
 import { NATURAL_SKILL_LORE_PICKS } from './activeRules';
 import { getExistingLores } from './existingLores';
+import { getOwnedFeatEntries } from './featSlotUsage';
 import { walkSkillGrant, buildWalkContext, type GrantPickSlot } from './featSkillGrantWalk';
 
 /**
@@ -161,8 +162,7 @@ export function extractAllGrantedSkills(
     }
 
     // 2. Check if this feat has choices that might grant additional skills
-    // feats-grezzo: legge le scelte salvate sulla voce del talento che si sta analizzando (anche inattiva: e' l'anteprima di quella voce, non un effetto)
-    const charFeat = character.feats?.find(f => f.featId === feat.id);
+    const charFeat = getOwnedFeatEntries(character).find(f => f.featId === feat.id);
     if (!charFeat || !charFeat.choices || !feat.rules) {
         return Array.from(allSkills);
     }

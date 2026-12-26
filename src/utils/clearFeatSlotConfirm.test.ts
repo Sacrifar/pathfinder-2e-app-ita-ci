@@ -21,7 +21,11 @@ const feat = (featId: string, level: number, slotType: CharacterFeat['slotType']
 const withFeats = (feats: CharacterFeat[]): Character => ({ ...createEmptyCharacter(), feats });
 const isDedication = (id: string) => id.endsWith('-dedication');
 
-const tpl = (d: Record<string, string>) => ({ one: d['feats.clearConfirmOne'], many: d['feats.clearConfirm'], dedication: d['feats.clearConfirmDedication'], ask: d['feats.clearConfirmAsk'] });
+const tpl = (d: Record<string, string>) => ({
+    one: d['feats.clearConfirmOne'], many: d['feats.clearConfirm'],
+    sharedOne: d['feats.clearConfirmSharedOne'], sharedMany: d['feats.clearConfirmSharedMany'],
+    dedication: d['feats.clearConfirmDedication'], ask: d['feats.clearConfirmAsk'],
+});
 const names: Record<string, string> = { 'rogue-dedication': 'Dedizione del Ladro', x: 'Colpo X', y: 'Colpo Y' };
 
 describe('summarizeClearSlot', () => {
@@ -60,14 +64,14 @@ describe('buildClearSlotConfirmMessage', () => {
         expect(buildClearSlotConfirmMessage(summary, tpl(itDict as Record<string, string>), id => names[id] ?? id)).toBe(
             'Svuota non libera solo questo slot: rimuove tutti i 3 talenti di questo tipo, a ogni livello (L2, L4, L6). '
             + 'Verranno rimossi: L2 Dedizione del Ladro, L4 Colpo X, L6 Colpo Y. '
-            + 'Tra questi c\'è una Dedizione di archetipo: togliendola vanno persi anche i talenti di archetipo che ne dipendono. Continuare?');
+            + 'Perdi anche una Dedizione di archetipo e i talenti concessi solo da quella Dedizione. Continuare?');
     });
 
     it('English plural with levels and Dedication warning', () => {
         expect(buildClearSlotConfirmMessage(summary, tpl(en as Record<string, string>), id => names[id] ?? id)).toBe(
             'Clear does not free just this slot: it removes all 3 feats of this type, at every level (L2, L4, L6). '
             + 'These will be removed: L2 Dedizione del Ladro, L4 Colpo X, L6 Colpo Y. '
-            + 'One of them is an archetype Dedication: removing it also removes the archetype feats that depend on it. Continue?');
+            + 'You also lose an archetype Dedication and any feats granted by that Dedication alone. Continue?');
     });
 
     it('singular, no Dedication: no explanation, the feat is named', () => {
@@ -79,6 +83,29 @@ describe('buildClearSlotConfirmMessage', () => {
     it('without getName the stored id is shown', () => {
         const one = summarizeClearSlot(withFeats([feat('x', 4, 'skill')]), 'skill', isDedication);
         expect(buildClearSlotConfirmMessage(one, { one: '{list}', many: '', dedication: '' })).toBe('L4 x');
+    });
+
+    it('una copia coperta da un’altra fonte libera solo il posto, in entrambe le lingue', () => {
+        const shared = summarizeClearSlot(withFeats([
+            feat('shield-block', 3, 'general', { source: 'general' }), feat('viking-weapon-familiarity', 4, 'class'),
+        ]), 'general');
+        expect(buildClearSlotConfirmMessage(shared, tpl(itDict), () => 'Parare con lo Scudo')).toBe(
+            'Svuota libera il posto di L3 Parare con lo Scudo. Il talento resta concesso da un’altra fonte. Continuare?');
+        expect(buildClearSlotConfirmMessage(shared, tpl(en), () => 'Shield Block')).toBe(
+            'Clear frees the slot for L3 Shield Block. Another source still grants the feat. Continue?');
+    });
+
+    it('più posti, con una concessione precedente già salvata e la copia manuale futura', () => {
+        const c = withFeats([
+            feat('viking-shieldbearer', 1, 'ancestry'),
+            feat('shield-block', 1, 'ancestry', { source: 'bonus', grantedBy: 'viking-shieldbearer' }),
+            feat(getFeatById('shield-block')!.rawId!, 3, 'general', { source: 'general' }),
+            feat('fleet', 7, 'general', { source: 'general' }),
+        ]);
+        const summary = summarizeClearSlot(c, 'general');
+        const name = (id: string) => getFeatById(id)!.name;
+        expect(buildClearSlotConfirmMessage(summary, tpl(en), name)).toMatch(/Other sources still grant the following feats: Shield Block\. Continue\?$/);
+        expect(clearFeatSlotType(c, 'general')!.feats).toEqual(c.feats.slice(0, 2));
     });
 });
 

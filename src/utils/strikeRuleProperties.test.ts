@@ -105,7 +105,7 @@ describe('talenti e oggetti addosso senza predicato: runa di proprieta\' su ogni
         const c = build(2, [['Ghost Dedication', 2]]);
         const item = strikes(c).find(i => i.isFist && !i.isGranted)!;
         const t = (key: string) => key;
-        expect(getStrikeLine(c, item, { language: 'it', t }).traitBadges.map(b => b.label)).toContain('Tocco Spettrale');
+        expect(getStrikeLine(c, item, { language: 'it', t }).traitBadges.map(b => b.label)).toContain('Tocco Fantasma');
         expect(getStrikeLine(c, item, { language: 'en', t }).traitBadges.map(b => b.label)).toContain('Ghost Touch');
     });
 });
@@ -207,7 +207,7 @@ describe('Shadow of Death: arma prediletta della divinita\' (item:deity-favored)
 describe('nessuna voce nel pannello quando non serve', () => {
     const rowsOf = (c: Character, name: string) => collectSituationalEffects(c).unresolved.filter(e => e.source.name === name && e.kind === 'damage-alteration');
 
-    it('regole senza predicato (Ghost Dedication) o decise dalla scheda (Sister of the Golden Erinys senza essere empio): nessuna riga', () => {
+    it('regole senza predicato (Ghost Dedication) o decise dalla scheda (Sister of the Golden Erinys senza essere sacrilego): nessuna riga', () => {
         expect(rowsOf(build(2, [['Ghost Dedication', 2]]), 'Ghost Dedication')).toHaveLength(0);
         expect(rowsOf(build(2, [['Sister of the Golden Erinys Dedication', 2]]), 'Sister of the Golden Erinys Dedication')).toHaveLength(0);
         const stone = findItem('Aeon Stone (Pearlescent Pyramid)');
@@ -256,7 +256,7 @@ describe('lettore e rilevatore concordano', () => {
         expect(strikePropertyNotRead({ ...base, mode: 'override' }, 'x')).toBe('not-add');
     });
 
-    it('Sister of the Golden Erinys Dedication: il tratto unholy aspetta che il personaggio sia empio (errata)', () => {
+    it('Sister of the Golden Erinys Dedication: il tratto unholy aspetta che il personaggio sia sacrilego (errata)', () => {
         const feat = getFeats().find(f => f.name === 'Sister of the Golden Erinys Dedication')!;
         const rules = fixKnownFeatRules('sister-of-the-golden-erinys-dedication', feat.rules as Array<Record<string, unknown>>)!;
         const adjust = rules.find(r => r.key === 'AdjustStrike')!;

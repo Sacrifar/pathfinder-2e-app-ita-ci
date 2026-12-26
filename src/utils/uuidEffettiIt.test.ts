@@ -63,8 +63,8 @@ describe('effetto di un oggetto con gradi: il nome base si traduce dall\'oggetto
     it('suffissi « - Armor / Weapon / Melee Weapon / Ranged Weapon»: oggetto tradotto per ripiego + Armatura / Arma / Arma da Mischia / Arma a Distanza', () => {
         expect(parseUUIDAnnotation(`${E} Clay Sphere - Armor`, 'it')).toBe("Sfera d'Argilla - Armatura");
         expect(parseUUIDAnnotation(`${E} Clay Sphere - Weapon`, 'it')).toBe("Sfera d'Argilla - Arma");
-        expect(parseUUIDAnnotation(`${E} Beastmaster's Sigil - Melee Weapon`, 'it')).toBe('Sigillo del Domatore - Arma da Mischia');
-        expect(parseUUIDAnnotation(`${E} Beastmaster's Sigil - Ranged Weapon`, 'it')).toBe('Sigillo del Domatore - Arma a Distanza');
+        expect(parseUUIDAnnotation(`${E} Beastmaster's Sigil - Melee Weapon`, 'it')).toBe('Sigillo del Signore delle Bestie - Arma da Mischia');
+        expect(parseUUIDAnnotation(`${E} Beastmaster's Sigil - Ranged Weapon`, 'it')).toBe('Sigillo del Signore delle Bestie - Arma a Distanza');
         // oggetto senza traduzione: resta tutto com'era (niente testo misto)
         expect(parseUUIDAnnotation(`${E} Zzz Inesistente - Armor`, 'it')).toBe('Zzz Inesistente - Armor');
         expect(parseUUIDAnnotation(`${E} Clay Sphere - Armor`, 'en')).toBe('Effect: Clay Sphere - Armor');

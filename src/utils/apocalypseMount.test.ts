@@ -37,7 +37,7 @@ const championSteed = (level: number, feats: [string, number][], incredibleChoic
 describe('Apocalypse Rider Dedication: la cavalcatura è agile o selvaggia', () => {
     it.each(DEDICATION)('%s: il cavallo diventa agile (o selvaggio, a scelta) con i numeri di Incredible Mount', featId => {
         const rider = withFeats(12, [[featId, 12]]);
-        const cavalier = withFeats(12, [['incredible-mount', 8]]);
+        const cavalier = withFeats(12, [['cavalier-dedication', 2], ['incredible-mount', 8]]);
         expect(stats('horse', rider)).toEqual(expect.objectContaining({
             stage: 'nimble',
             armorClass: stats('horse', cavalier).armorClass,
@@ -105,7 +105,7 @@ describe('Apocalypse Rider Dedication: la cavalcatura è agile o selvaggia', () 
 describe('Behold, a Pale Horse: una specializzazione per volta, fino a tre', () => {
     it.each(PALE_HORSE)('%s: un posto, con i numeri di Specialized Mount', featId => {
         const rider = withFeats(14, [['apocalypse-rider-dedication', 12], [featId, 14]]);
-        const cavalier = withFeats(14, [['incredible-mount', 8], ['specialized-mount', 14]]);
+        const cavalier = withFeats(14, [['cavalier-dedication', 2], ['incredible-mount', 8], ['specialized-mount', 14]]);
         expect(getCompanionSpecializationSlots(rider, { companionType: 'horse' })).toBe(1);
         const picks = { specializations: ['wrecker'] };
         expect(stats('horse', rider, picks).attacks).toEqual(stats('horse', cavalier, picks).attacks);
@@ -312,7 +312,7 @@ describe('tratti sulla carta: cavalcatura auspicale e unicorno', () => {
     const auspicious = (level = 16) => withFeats(level, [['incredible-mount', 8], ['auspicious-mount', 16]]);
     const traits = (auspiceTrait?: string, master = auspicious()) => stats('horse', master, { specializations: ['auspice'], auspiceTrait }).addedTraits;
 
-    it('il tratto dei servitori scelto, con sacro o empio', () => {
+    it('il tratto dei servitori scelto, con sacro o sacrilego', () => {
         expect(traits('celestial')).toEqual(['celestial', 'holy']);
         expect(traits('fiend')).toEqual(['fiend', 'unholy']);
         expect(traits('monitor')).toEqual(['monitor']);
@@ -329,7 +329,7 @@ describe('tratti sulla carta: cavalcatura auspicale e unicorno', () => {
         expect(traits('fiend', ruined)).toEqual(['fiend', 'unholy', 'daemon']);
     });
 
-    it('l\'unicorno ha sempre bestia, fata e sacro', () => {
+    it('l\'unicorno ha sempre bestia, fatato e sacro', () => {
         expect(stats('unicorn', withFeats(4, [['unicorn-rider-dedication', 2]])).addedTraits).toEqual(['beast', 'fey', 'holy']);
     });
 
@@ -353,7 +353,7 @@ describe('tratti sulla carta: cavalcatura auspicale e unicorno', () => {
     // weakness 5 to holy»
     const weaknesses = (auspiceTrait?: string, master = auspicious()) => stats('horse', master, { specializations: ['auspice'], auspiceTrait }).weaknesses;
 
-    it('la debolezza 5 della cavalcatura auspicale: empio se celestiale, sacro se immondo, niente se monitor', () => {
+    it('la debolezza 5 della cavalcatura auspicale: sacrilego se celestiale, sacro se nefando, niente se osservatore', () => {
         expect(weaknesses('celestial')).toEqual([{ type: 'unholy', value: 5 }]);
         expect(weaknesses('fiend')).toEqual([{ type: 'holy', value: 5 }]);
         expect(weaknesses('monitor')).toBeUndefined();
@@ -374,7 +374,7 @@ describe('Immortal Ruin: i tratti della cavalcatura', () => {
     const IMMORTAL_RUIN = ['immortal-ruin', 'Nn2vUOpKJpr6ps89'];
     const ruined = (featId: string, level = 20) => withFeats(level, [['apocalypse-rider-dedication', 12], [featId, 20]]);
 
-    it.each(IMMORTAL_RUIN)('%s: daemon, immondo ed empio sulla cavalcatura, dal 20°', featId => {
+    it.each(IMMORTAL_RUIN)('%s: dàimon, nefando e sacrilego sulla cavalcatura, dal 20°', featId => {
         expect(stats('horse', ruined(featId)).addedTraits).toEqual(['daemon', 'fiend', 'unholy']);
         expect(stats('horse', ruined(featId, 19)).addedTraits).toBeUndefined();
     });

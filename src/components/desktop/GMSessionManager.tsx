@@ -5,11 +5,13 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Icon } from '../common/Icon';
 import { useDiceRoller } from '../../hooks/useDiceRoller';
-import { loadGMMonsters, type GMMonster } from '../../utils/gmMonsterStorage';
+import { GM_MONSTERS_KEY, loadGMMonsters, type GMMonster } from '../../utils/gmMonsterStorage';
+import { listenGMArchive } from '../../utils/gmArchiveEditor';
 import { GM_MONSTERS_SYNCED_EVENT } from '../../utils/gmMonsterSync';
 import { syncGMMonstersThrottled } from '../../services/gmMonstersCloud';
 import {
     activeSession,
+    isReportedMonsterEdit,
     createSession,
     joinSessionAsGM,
     leaveSession,
@@ -17,6 +19,7 @@ import {
     reopenSession,
     removeSessionMember,
     changeSession,
+    keepSessionMonsterRollSecret,
     updateSessionMonsterInitiative,
     updateSessionPlayerInitiative,
     addSessionMonsterCopies,
@@ -61,13 +64,13 @@ import {
     applyManualOrder,
     clampMonsterCopies,
     initiativeOrder,
-    keepMonsterRollSecret,
-    moveInitiativeEntry,
+    moveVisibleEntry,
     visibleRolls
 } from '../../services/gmSessionLogic';
 import { localizedClassDcName } from '../../utils/classDcName';
 import { isMemberOnline, nextOpenStrip, playersSummary, readOpenStrip, writeOpenStrip, type StripPanelId } from '../../utils/gmCombatStrip';
 import { SessionPanel } from './SessionPanel';
+import { MonsterEditNotice } from './MonsterEditNotice';
 import { GMCopyButton } from './GMCopyButton';
 import { statblockStats, withStatblockDefaults } from '../../services/gmCombatantStats';
 import { readPlayerConditions } from '../../services/gmCombatantConditions';
@@ -215,9 +218,9 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
     const [, setMonstersVersion] = useState(0);
     useEffect(() => {
         const refresh = () => setMonstersVersion(v => v + 1);
-        window.addEventListener(GM_MONSTERS_SYNCED_EVENT, refresh);
+        const stop = listenGMArchive(GM_MONSTERS_KEY, GM_MONSTERS_SYNCED_EVENT, refresh);
         if (user) void syncGMMonstersThrottled();
-        return () => window.removeEventListener(GM_MONSTERS_SYNCED_EVENT, refresh);
+        return stop;
     }, [user]);
     const monsters = loadGMMonsters().monsters;
     // Monsters of the bestiary made by hand (no publication): the tracker never translates their names (sessionNames.ts)
@@ -231,7 +234,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
         setError(false);
         return work.then(() => true, err => {
             console.error('GM Session operation failed:', err);
-            setError(true);
+            if (!isReportedMonsterEdit(err)) setError(true);
             return false;
         });
     };
@@ -271,16 +274,22 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
 
     // F6 L3: with the health switch on, a bestiary monster with no stored hit points gets its band from the statblock
     // (a no-op while every monster already has its values: the service writes only what is missing)
+    const seedAttempt = useRef('');
     useEffect(() => {
-        if (!active || !session?.showMonsterHealth || session.deleting) return;
+        if (!active || !session?.showMonsterHealth || session.deleting) { seedAttempt.current = ''; return; }
+        if (session.monsterEditPending) return;
         const defaultsFor = (entry: { monsterId?: string }) => statblockStats(monsters.find(m => m.id === entry.monsterId));
-        const needsSeed = (session.monsters || []).some(m => m.isMonster && m.monsterId && !m.hp && !m.healthHidden && defaultsFor(m).hp);
-        if (needsSeed) void seedStatblockHealthBands(active.code, defaultsFor).catch(err => console.warn('Statblock health not seeded', err));
+        const missing = (session.monsters || []).filter(m => m.isMonster && m.monsterId && !m.hp && !m.healthHidden && defaultsFor(m).hp);
+        // A refusal must not cause an effect loop or disable seeding for later arrivals.
+        const key = JSON.stringify([active.code, ...missing.map(m => m.id)]);
+        if (seedAttempt.current === key) return;
+        seedAttempt.current = key;
+        if (missing.length) void seedStatblockHealthBands(active.code, defaultsFor).catch(err => console.warn('Statblock health not seeded', err));
         // eslint-disable-next-line react-hooks/exhaustive-deps -- `monsters` is re-read from storage on every render; the table is what triggers the seeding
     }, [active, session]);
 
-    const sorted = applyManualOrder(initiativeOrder(members, rolls, session?.monsters || [], session?.manualPlayerInitiatives, session?.initiativeClearedAt), manualIds);
-    const moveEntry = (id: string, delta: -1 | 1) => run(saveManualOrder(active!.code, moveInitiativeEntry(sorted.map(e => e.id), id, delta)));
+    const sorted = applyManualOrder(initiativeOrder(members, rolls, session?.monsters || [], session?.manualPlayerInitiatives, session?.initiativeClearedAt, session?.rolledPlayerInitiatives, session?.initiativeClearedAtServer), manualIds);
+    const moveEntry = (id: string, delta: -1 | 1) => run(saveManualOrder(active!.code, moveVisibleEntry(sorted, id, delta)));
     const resetOrder = () => run(saveManualOrder(active!.code, []));
 
     const handleUpdateCombatantInitiative = (id: string, isMonster: boolean, total: number) => {
@@ -295,7 +304,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
 
     const removeMonsterFromSession = (id: string) => {
         if (!session || !active) return;
-        run(removeSessionMonster(active.code, id));
+        return run(removeSessionMonster(active.code, id, sorted, manualIds.includes(id)));
     };
 
     const handleAddQuickCombatant = async (name: string, initiative: number, isNpc?: boolean): Promise<boolean> => {
@@ -305,8 +314,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
 
     const onMonsterRoll = (roll: SessionRoll, action: 'show' | 'secret') => {
         if (!session || !active) return;
-        const secretRollIds = session.secretRollIds ?? [];
-        if (action === 'secret') return run(changeSession(active.code, { secretRollIds: keepMonsterRollSecret(secretRollIds, roll) }));
+        if (action === 'secret') return run(keepSessionMonsterRollSecret(active.code, roll.id));
         run(showSessionMonsterRoll(active.code, roll));
     };
 
@@ -390,8 +398,9 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
     const treasurePanel = <GMTreasurePanel
         key={active?.code ?? 'offline'}
         sessionCode={usable?.code}
+        roster={usable ? members : []}
         members={usable ? members.filter(member => isMemberOnline(member, now)) : []}
-        onSendCoins={shares => sendSessionCoinGiftsWithIds(active!.code, 'GM', shares)}
+        onSendCoins={(shares, onSlow) => sendSessionCoinGiftsWithIds(active!.code, 'GM', shares, onSlow)}
         onSendItem={(uid, item, giftId) => sendSessionGift(active!.code, uid, item, giftId)}
     />;
 
@@ -597,6 +606,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                 : headerSlot && createPortal(sessionControls, headerSlot)}
 
             {error && <p style={{ color: '#ef4444', marginBottom: '12px' }}>{t('gm.sessionError')}</p>}
+            {session && <MonsterEditNotice code={active.code} session={session} />}
             {giftSent && <p role="status">{t('gm.itemLibraryGiftSent')}</p>}
 
             {goingAway && (
@@ -719,7 +729,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                                                     setTab('library');
                                                 }}
                                                 onAskRemoval={() => setRemoveCandidate(m.uid)}
-                                                onConfirmRemoval={() => { setRemoveCandidate(null); run(removeSessionMember(active.code, m.uid)); }}
+                                                onConfirmRemoval={() => { setRemoveCandidate(null); run(removeSessionMember(active.code, m.uid, sorted, manualIds.includes(m.uid))); }}
                                                 onCancelRemoval={() => setRemoveCandidate(null)}
                                             />
                                             <label className="gm-inline-check gm-member-show">
@@ -781,17 +791,20 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                         <SessionPanel
                             key={active.code}
                             initiativeClearedAt={session.initiativeClearedAt}
+                            initiativeClearedAtServer={session.initiativeClearedAtServer}
                             handMadeMonsterIds={handMadeMonsterIds}
                             entries={sorted.map(entry => entry.isMonster && entry.monsterId ? withStatblockDefaults(entry, monsters.find(m => m.id === entry.monsterId)) : entry)}
                             currentTurn={session.currentTurn}
+                            pendingTurn={session.pendingTurn}
                             round={session.round || 1}
                             gm={true}
                             onTurn={(id, newRound) => { void run(changeSession(active.code, { currentTurn: id, ...(newRound !== undefined ? { round: newRound } : {}) })).then(saved => { if (saved) void tickCooldownsOnTurn(active.code, session, id, newRound ?? (session.round || 1)); }); }}
                             onRoundChange={newRound => run(changeSession(active.code, { round: newRound }))}
-                            rolls={visibleRolls([...rolls, ...secret], true, session.showRolls, session.hiddenPlayers, session.rollsClearedAt)}
+                            rolls={visibleRolls([...rolls, ...secret], true, session.showRolls, session.hiddenPlayers, session.rollsClearedAt, session.rollsClearedAtServer)}
                             secretRollIds={session.secretRollIds ?? []}
                             onMonsterRoll={onMonsterRoll}
                             manualOrder={manualIds.length > 0}
+                            manualIds={manualIds}
                             onMove={moveEntry}
                             onResetOrder={resetOrder}
                             onRemoveMonster={removeMonsterFromSession}
@@ -807,7 +820,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                             statsLocalOnly={statsLocalOnly}
                             onOpenStatBlock={onOpenCombatant ? entry => { if (entry.monsterId) onOpenCombatant(entry.monsterId, entry.id); } : undefined}
                             onUpdateCombatantInitiative={handleUpdateCombatantInitiative}
-                            onClearRolls={() => run(clearSessionRolls(active.code))}
+                            onClearRolls={() => run(clearSessionRolls(active.code, [...rolls, ...secret]))}
                             selection={{ ids: selectedMonsterIds, onToggle: toggleSelected }}
                             stealthInfo={stealthInfo}
                             barActions={<>

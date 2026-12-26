@@ -15,7 +15,7 @@ const feat = (name: string, level: number): CharacterFeat => {
 const build = (level: number, feats: CharacterFeat[]): Character =>
     recalculateCharacter({ ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level, ancestryId: ancestries.find(a => a.name === 'Human')!.id, feats } as Character);
 const withPick = (level: number, value?: string): Character => {
-    const base = build(level, [feat("Golden Dragon's Bounty", 8)]);
+    const base = build(level, [feat("Golden Dragon's Bounty", 8), feat('Familiar Sage Dedication', 2)]);
     if (value === undefined) return base;
     const [p] = listFeatDailyPicks(base);
     return recalculateCharacter(setFeatDailyPick(base, p.featId, p.flag, value));

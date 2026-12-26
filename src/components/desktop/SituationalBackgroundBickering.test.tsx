@@ -36,7 +36,7 @@ const panel = (character: Character) => renderToStaticMarkup(<LanguageProvider><
     .replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, '\'').replace(/\s+/g, ' ');
 
 describe('Famiglia Litigiosa: interruttore del pannello situazionale', () => {
-    it.each(NAMES)('%s: con «Litigiosa» c’è una riga, spenta; accesa dà +1 di stato ai tre tiri salvezza', name => {
+    it.each(NAMES)('%s: con «Litigiosa» c’è una riga, spenta; accesa dà +1 di status ai tre tiri salvezza', name => {
         const off = sheet(name, BICKERING);
         expect(rows(off)).toHaveLength(1);
         expect(rows(off)[0].on).toBe(false);
@@ -69,7 +69,7 @@ describe('Famiglia Litigiosa: interruttore del pannello situazionale', () => {
         expect(rows(sheet('Guard', BICKERING))).toEqual([]);
     });
 
-    it('il cumulo con gli altri bonus e penalità di stato lo fa il motore', () => {
+    it('il cumulo con gli altri bonus e penalità di status lo fa il motore', () => {
         const buff = (bonus: number) => ({ id: 'manuale', name: 'Prova', bonus, type: 'status' as const, selector: 'all-saves' as const, duration: 3, source: 'Custom' });
         expect(saveBonuses(turn(sheet('Close Ties', BICKERING, { buffs: [buff(2)] }), true))).toEqual([2, 2, 2]);
         expect(saveBonuses(turn(sheet('Close Ties', BICKERING, { buffs: [buff(1)] }), true))).toEqual([1, 1, 1]);
@@ -155,7 +155,7 @@ describe('Famiglia Litigiosa: interruttore del pannello situazionale', () => {
 
     it('in italiano la riga si chiama come richiesto e non mostra scelte da confermare', () => {
         const text = panel(sheet('Willowshore Urchin', BICKERING));
-        expect(text).toContain('Famiglia Litigiosa: +1 di stato ai TS');
+        expect(text).toContain('Famiglia Litigiosa: +1 di status ai TS');
         expect(text).not.toMatch(/background-variant|bickering|solo se/i);
     });
 });

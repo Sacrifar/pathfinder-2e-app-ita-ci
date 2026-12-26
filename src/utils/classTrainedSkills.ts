@@ -7,11 +7,30 @@
  */
 
 import type { Character } from '../types/character';
+import { getWarriorOfLegendSkills, getWarriorOfLegendType } from './fighterWarriorOfLegend';
 import { isVindicator } from './rangerHuntersEdge';
 
 interface ClassTrainedSkillsData {
     trainedSkills?: string[];
     trainedSkillsUnlessFeature?: Record<string, string>;
+}
+
+type ClassSkillChoices = { skillChoices?: { options: string[] } };
+
+/** A choice saved for another class stays on the sheet but grants no training. */
+export function getValidClassSkillChoice(classData: ClassSkillChoices | undefined, choice: string | undefined): string | undefined {
+    if (!choice || !classData?.skillChoices) return undefined;
+    const lower = choice.toLowerCase();
+    return classData.skillChoices.options.some(o => o.toLowerCase() === lower) ? choice : undefined;
+}
+
+/** Use the view of the class making the choice. Warrior of Legend replaces the choice with two fixed skills. */
+export function getClassSkillChoice(classData: ClassSkillChoices | undefined, character: Character) {
+    if (getWarriorOfLegendType(character)) return { options: [], selected: undefined };
+    return {
+        options: classData?.skillChoices?.options ?? [],
+        selected: getValidClassSkillChoice(classData, character.classSkillChoice),
+    };
 }
 
 /** Class features that can switch a class skill off. Only the ones the class data names are listed. */
@@ -47,7 +66,7 @@ export function findBackgroundClassSkillOverlap(
  */
 export function hasBackgroundClassOverlap(
     classData: ClassTrainedSkillsData | null | undefined,
-    character: Partial<Character>,
+    character: Character,
     backgroundSkills: string[] | undefined,
 ): boolean {
     return findBackgroundClassSkillOverlap(backgroundSkills, getClassTrainedSkills(classData, character), undefined) !== null;
@@ -55,9 +74,11 @@ export function hasBackgroundClassOverlap(
 
 export function getClassTrainedSkills(
     classData: ClassTrainedSkillsData | null | undefined,
-    character: Partial<Character>,
+    character: Character,
 ): string[] {
     const skills = classData?.trainedSkills ?? [];
+    const legend = getWarriorOfLegendSkills(character);
+    if (legend.length) return [...skills, ...legend];
     const unless = classData?.trainedSkillsUnlessFeature;
     if (!unless) return skills;
     return skills.filter(skill => {

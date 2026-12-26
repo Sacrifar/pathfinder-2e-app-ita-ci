@@ -10,6 +10,7 @@ import { useLanguage, useLocalizedName } from '../hooks/useLanguage';
 import { RichDescription } from '../components/common/RichDescription';
 import { browseHtml } from './browseHtml';
 import { abilityLabel } from '../utils/uiLabels';
+import { specialBackgroundBoostLabel } from '../utils/backgroundBoosts';
 import { Icon } from '../components/common/Icon';
 import '../styles/browse-page.css';
 
@@ -415,7 +416,7 @@ function BackgroundsBrowser({ search, selectedId, onSelect, t, getName }: {
 
                     <h3 className="font-semibold mb-2">{t('builder.abilityBoosts')}</h3>
                     <div className="flex gap-2 mb-4">
-                        {selectedBackground.abilityBoosts.map((boost, i) => (
+                        {specialBackgroundBoostLabel(selectedBackground, t) ?? selectedBackground.abilityBoosts.map((boost, i) => (
                             <span key={i} className="tag tag-success">+{abilityLabel(t, boost)}</span>
                         ))}
                     </div>

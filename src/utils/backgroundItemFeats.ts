@@ -11,7 +11,8 @@ import { getFeatById, type LoadedFeat } from '../data/pf2e-loader';
 import { isRepeatableFeat } from './featAvailability';
 import { entryHasChoices, playerCopiesAtLevelOne } from './originGrants';
 import { isHeritagePickFeat } from './heritageFeatChoices';
-import { grantsLeavingWith } from './grantOwnership';
+import { planGrantedFeatRemoval } from './grantOwnership';
+import { getOwnedFeatEntries } from './featSlotUsage';
 import { backgroundItemFeatIds, canonicalFeatId, findBackground, isBackgroundOwnEntry, isOwnEntryOf } from './backgroundOwnEntry';
 import { BACKGROUND_GRANT_PREFIX, BACKGROUND_SKILL_GRANT_PREFIX, HERITAGE_GRANT_PREFIX } from './redundantFeatCopies';
 
@@ -79,27 +80,25 @@ export function isOriginFeatEntry(character: Pick<Character, 'backgroundId'>, en
  * source and cannot be removed on its own. The feat picked through the heritage's choice stays the player's, and so does an
  * entry whose granting feat is no longer on the sheet (nothing else would ever take it away).
  */
-export function isGrantedFeatEntry(character: Pick<Character, 'backgroundId' | 'feats'>, entry: CharacterFeat): boolean {
+export function isGrantedFeatEntry(character: Pick<Character, 'backgroundId' | 'feats' | 'variantRules'>, entry: CharacterFeat): boolean {
     if (isOriginFeatEntry(character, entry)) return true;
     if (!entry.grantedBy || isHeritagePickFeat(entry)) return false;
     const granter = getFeatById(entry.grantedBy);
-    // feats-grezzo: il concedente conta anche sopra il livello
-    return !granter || (character.feats || []).some(f => canonicalFeatId(f.featId) === granter.id);
+    return !granter || getOwnedFeatEntries(character).some(f => canonicalFeatId(f.featId) === granter.id);
 }
 
 const isCopyOf = (entry: CharacterFeat, feat: Pick<LoadedFeat, 'id' | 'rawId'>) => entry.featId === feat.id || (!!feat.rawId && entry.featId === feat.rawId);
 
 /** «Remove» is not offered when the sheet holds only granted copies. A copy the player took can always be removed. */
-export function hasOnlyGrantedCopies(character: Pick<Character, 'backgroundId' | 'feats'> | undefined, feat: Pick<LoadedFeat, 'id' | 'rawId'>): boolean {
+export function hasOnlyGrantedCopies(character: Pick<Character, 'backgroundId' | 'feats' | 'variantRules'> | undefined, feat: Pick<LoadedFeat, 'id' | 'rawId'>): boolean {
     if (!character) return false;
-    // feats-grezzo: guarda tutte le copie salvate, anche quelle sopra il livello
-    const copies = (character.feats || []).filter(f => isCopyOf(f, feat));
+    const copies = getOwnedFeatEntries(character).filter(f => isCopyOf(f, feat));
     return copies.length > 0 && copies.every(f => isGrantedFeatEntry(character, f));
 }
 
 /** A missing slot match (undefined) leaves the sheet alone. Only an explicit slotless removal
  * ('no-slot', historically -1) takes every personal copy and its grants. */
-export function withoutRemovedFeat(character: Pick<Character, 'backgroundId' | 'feats'>, featId: string, feat: Pick<LoadedFeat, 'id' | 'rawId'>, target: number | 'no-slot' | undefined): CharacterFeat[] {
+export function withoutRemovedFeat(character: Character, featId: string, feat: Pick<LoadedFeat, 'id' | 'rawId'>, target: number | 'no-slot' | undefined): CharacterFeat[] {
     // feats-grezzo: riscrive la lista completa salvata
     const feats = character.feats || [];
     if (target === undefined) return feats;
@@ -107,6 +106,5 @@ export function withoutRemovedFeat(character: Pick<Character, 'backgroundId' | '
     const removed = feats.filter((f, i) => (noSlot || i === target)
         && (f.featId === featId || isCopyOf(f, feat)) && !isGrantedFeatEntry(character, f));
     if (!removed.length) return feats;
-    const leaving = new Set([...removed, ...grantsLeavingWith(feats, removed)]);
-    return feats.filter(f => !leaving.has(f));
+    return planGrantedFeatRemoval(character, removed).feats;
 }

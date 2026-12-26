@@ -56,7 +56,7 @@ describe('frequenze degli oggetti', () => {
         expect(uses(twice, 'Wall of Stone')).toEqual(['daily', 1, 1]);
     });
 
-    it("Anello del Messaggero (Superiore): Trasmissione una volta all'ora, come il Berretto", () => {
+    it("Anello del Messaggero (Superiore): Inviare una volta all'ora, come il Berretto", () => {
         expect(uses(wearing("Messenger's Ring (Greater)"), 'Sending')).toEqual(['hour', 1, 1]);
     });
 
@@ -178,7 +178,7 @@ describe('effetti costanti degli oggetti investiti (fix-investiti-2)', () => {
         expect(getItemGrantedSpellEntries(wearingId(id, name, false)).some(e => getSpellById(e.spellId)?.name === spell)).toBe(false);
     });
 
-    it('Stivali Elfici superiori: Tracce Svanite costante solo con un Mantello Elfico investito («If you\'re wearing a cloak of elvenkind»)', () => {
+    it('Stivali Elfici superiori: Tracce Nascoste costante solo con un Mantello Elfico investito («If you\'re wearing a cloak of elvenkind»)', () => {
         const boots = { id: '8NgA4PFFXZPZ9SSg', instanceId: 'i-boots', name: 'Boots of Elvenkind (Greater)', bulk: 0, quantity: 1, invested: true } as EquippedItem;
         const cloak = (invested: boolean) => ({ id: 'MNBnZn0b80Q7yHJM', instanceId: 'i-cloak', name: 'Cloak of Elvenkind', bulk: 0, quantity: 1, invested } as EquippedItem);
         const withGear = (equipment: EquippedItem[]) => recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 20, equipment } as Character);
@@ -188,7 +188,7 @@ describe('effetti costanti degli oggetti investiti (fix-investiti-2)', () => {
         expect([tracks(withGear([boots, cloak(true)]))?.frequency, tracks(withGear([boots, cloak(true)]))?.maxCasts]).toEqual(['constant', 999]);
     });
 
-    it('Terzo Occhio: Vista Verace resta una volta al giorno accanto alla riga costante', () => {
+    it('Terzo Occhio: Visione del Vero resta una volta al giorno accanto alla riga costante', () => {
         expect(uses(wearingId('7MTjAlCVVLsNFo7w', 'Third Eye'), 'Truesight')).toEqual(['daily', 1, 1]);
     });
 });

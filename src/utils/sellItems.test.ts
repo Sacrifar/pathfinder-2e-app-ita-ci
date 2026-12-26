@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getArmor, getGear, getShields, getWeapons } from '../data/pf2e-loader';
 import type { Character, EquippedItem } from '../types';
-import { applySale, cpToCoins, getDefaultSellMode, getItemUnitPriceGp, hasUnlistedMaterialPrice, isItemInUse, isSellable, quoteSale } from './sellItems';
+import { applySale, completePendingSale, cpToCoins, getDefaultSellMode, getItemUnitPriceGp, hasUnlistedMaterialPrice, isItemInUse, isSellable, quoteSale } from './sellItems';
 
 const gear = (name: string) => {
     const g = getGear().find(x => x.name === name);
@@ -168,13 +168,17 @@ describe('applySale', () => {
         const character = makeCharacter([agate], { currency: { pp: 0, gp: 0, sp: 0, cp: 0 } });
         const total = quoteSale(character, [{ key: agate.instanceId!, quantity: 4 }]).totalCp;
         const purseCp = (c: Character['currency']) => c.pp * 1000 + c.gp * 100 + c.sp * 10 + c.cp;
-        const partial = applySale(character, [{ key: agate.instanceId!, quantity: 4 }], { payoutCp: 77 });
+        const complete = (sellerCp: number) => completePendingSale({ ...character, pendingSale: {
+            saleId: 'sale-0001', code: 'TAVOLO01', fromUid: 'seller', fromName: 'Valeros', shares: [],
+            lines: [{ key: agate.instanceId!, label: agate.name, quantity: 4 }], totalCp: total, sellerCp,
+        } });
+        const partial = complete(77);
         expect(partial.equipment).toHaveLength(0);
         expect(purseCp(partial.currency)).toBe(77);
         expect(partial.currency).toEqual(cpToCoins(77));
-        const clamped = applySale(character, [{ key: agate.instanceId!, quantity: 4 }], { payoutCp: total + 5000 });
+        const clamped = complete(total + 5000);
         expect(purseCp(clamped.currency)).toBe(total);
-        expect(purseCp(applySale(character, [{ key: agate.instanceId!, quantity: 4 }], { payoutCp: 0 }).currency)).toBe(0);
+        expect(purseCp(complete(0).currency)).toBe(0);
     });
 
     it('returns the same character when nothing can be sold', () => {

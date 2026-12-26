@@ -247,54 +247,6 @@
   "conditions": [],
   "buffs": [
     {
-      "id": "exemplar-ikon-immanence:warped-by-rage:ac",
-      "name": "Warped by Rage (Enlarge: Clumsy 1)",
-      "bonus": -1,
-      "type": "penalty",
-      "selector": "ac",
-      "source": "exemplar-ikon-immanence"
-    },
-    {
-      "id": "exemplar-ikon-immanence:warped-by-rage:reflex",
-      "name": "Warped by Rage (Enlarge: Clumsy 1)",
-      "bonus": -1,
-      "type": "penalty",
-      "selector": "reflex",
-      "source": "exemplar-ikon-immanence"
-    },
-    {
-      "id": "exemplar-ikon-immanence:warped-by-rage:dex-attack",
-      "name": "Warped by Rage (Enlarge: Clumsy 1)",
-      "bonus": -1,
-      "type": "penalty",
-      "selector": "dex-attack",
-      "source": "exemplar-ikon-immanence"
-    },
-    {
-      "id": "exemplar-ikon-immanence:warped-by-rage:skill-acrobatics",
-      "name": "Warped by Rage (Enlarge: Clumsy 1)",
-      "bonus": -1,
-      "type": "penalty",
-      "selector": "skill-acrobatics",
-      "source": "exemplar-ikon-immanence"
-    },
-    {
-      "id": "exemplar-ikon-immanence:warped-by-rage:skill-stealth",
-      "name": "Warped by Rage (Enlarge: Clumsy 1)",
-      "bonus": -1,
-      "type": "penalty",
-      "selector": "skill-stealth",
-      "source": "exemplar-ikon-immanence"
-    },
-    {
-      "id": "exemplar-ikon-immanence:warped-by-rage:skill-thievery",
-      "name": "Warped by Rage (Enlarge: Clumsy 1)",
-      "bonus": -1,
-      "type": "penalty",
-      "selector": "skill-thievery",
-      "source": "exemplar-ikon-immanence"
-    },
-    {
       "id": "exemplar-ikon-immanence:hfn5w8ZuI22vfimn:perception",
       "name": "Gaze Sharp as Steel (immanence)",
       "bonus": 1,

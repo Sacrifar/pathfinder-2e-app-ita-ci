@@ -14,6 +14,7 @@ import { grantTimedTempHp } from './tempHpFromEffect';
 import { getClassFeatEntries } from './classFeatEntries';
 import { getEffectiveFeats } from './featSlotUsage';
 import { isCommander, hasTactics, getMaxPreparedTactics as getCommanderMaxPreparedTactics } from './commanderTactics';
+import { getAbilityModifier } from './abilityModifier';
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -523,7 +524,7 @@ export function getDrilledReactionsMaxTargets(character: Character): number {
 
 /** Squadmates a Commander can have: 2 + Intelligence modifier (Commander's Companion does not count). */
 export function getMaxSquadmates(character: Character): number {
-    return Math.max(1, 2 + Math.floor(((character.abilityScores?.int ?? 10) - 10) / 2));
+    return Math.max(1, 2 + getAbilityModifier(character.abilityScores?.int ?? 10));
 }
 
 /** Squadmate names (free text), kept within the maximum. */
@@ -545,7 +546,7 @@ export function getPlantBannerTempHp(level: number): number {
 
 /** Plant Banner: extra Hardness of the pole/weapon the banner is attached to (level + Intelligence modifier). */
 export function getPlantBannerHardness(character: Character): number {
-    return Math.max(0, character.level + Math.floor(((character.abilityScores?.int ?? 10) - 10) / 2));
+    return Math.max(0, character.level + getAbilityModifier(character.abilityScores?.int ?? 10));
 }
 
 /** Drilled Reactions: sets how many allies were given an extra reaction this round (clamped to the maximum). */

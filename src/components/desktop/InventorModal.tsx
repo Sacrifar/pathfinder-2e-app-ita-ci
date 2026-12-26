@@ -388,7 +388,7 @@ export const InventorModal: React.FC<InventorModalProps> = ({
                                         )}
                                         {hasFullAutomation(character) && (
                                             <p className="inventor-mod-slot-note">{language === 'it'
-                                                ? `Automazione Completa: sei permanentemente Veloce. Usa l'azione extra per Falcata/Passo o il movimento dell'armatura (Armatura), per Comandare il costrutto (Costrutto) o per Colpire con l'arma (Arma).`
+                                                ? `Automazione Completa: sei permanentemente Accelerato. Usa l'azione extra per Avanzare/Passo o il movimento dell'armatura (Armatura), per Comandare il costrutto (Costrutto) o per Colpire con l'arma (Arma).`
                                                 : `Full Automation: you are permanently Quickened. Use the extra action to Stride/Step or your armor's movement (Armor), to Command your construct (Construct), or to Strike with your weapon (Weapon).`}</p>
                                         )}
                                     </div>
@@ -429,7 +429,7 @@ export const InventorModal: React.FC<InventorModalProps> = ({
                                                 ))}
                                             </div>
                                         )}
-                                        {([['Modular Head', 'nonlethal-modular-head', 'Nonlethal'], ['Pacification Tools', 'nonlethal-pacification-tools', 'Nonlethal'], ['Segmented Frame', 'innovation-collapsed', language === 'it' ? 'Ripiegata (occultabile)' : 'Collapsed (concealable)']] as const)
+                                        {([['Modular Head', 'nonlethal-modular-head', 'Nonlethal'], ['Pacification Tools', 'nonlethal-pacification-tools', 'Nonlethal'], ['Segmented Frame', 'innovation-collapsed', language === 'it' ? 'Ripiegata (nascondibile)' : 'Collapsed (concealable)']] as const)
                                             .filter(([mod]) => activeWeaponMods.includes(mod)).map(([mod, key, label]) => (
                                                 <label key={key} className="inventor-mod-slot">
                                                     <input type="checkbox" checked={!!weaponChoices.toggles?.[key]}

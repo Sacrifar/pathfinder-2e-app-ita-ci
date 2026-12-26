@@ -51,7 +51,7 @@ const WIZARD_ARCANE_THESES_BASE: Record<string, WizardThesis> = {
     'experimental-spellshaping': {
         id: 'experimental-spellshaping',
         name: "Experimental Spellshaping",
-        nameIt: "Plasmaggio Sperimentale",
+        nameIt: "Sperimentazione Magimorfica",
         description: "Your thesis posits that spellshaping can be realized more efficiently by altering variables and parameters as you cast. You gain one 1st-level spellshape wizard feat of your choice.",
         source: "Player Core",
         grantsFeat: true,
@@ -63,13 +63,13 @@ const WIZARD_ARCANE_THESES_BASE: Record<string, WizardThesis> = {
         abilities: [
             {
                 name: "Initial Spellshape Feat",
-                nameIt: "Talento Plasmaggio Iniziale",
+                nameIt: "Talento Magimorfico Iniziale",
                 description: "Gain one 1st-level spellshape wizard feat of your choice.",
                 level: 1,
             },
             {
                 name: "Daily Spellshape Selection",
-                nameIt: "Selezione Plasmaggio Giornaliero",
+                nameIt: "Selezione Magimorfica Giornaliera",
                 description: "At 4th level, during your daily preparations, you can gain a spellshape wizard feat of your choice that has a level requirement of no more than half your level, which you can use until your next daily preparations.",
                 level: 4,
             },
@@ -79,7 +79,7 @@ const WIZARD_ARCANE_THESES_BASE: Record<string, WizardThesis> = {
     'improved-familiar-attunement': {
         id: 'improved-familiar-attunement',
         name: "Improved Familiar Attunement",
-        nameIt: "Sintonia Migliorata con il Famiglio",
+        nameIt: "Armonizzazione Migliorata con il Famiglio",
         description: "You gain the Familiar wizard feat and a pact that grants your familiar more abilities than most wizards' familiars.",
         source: "Player Core",
         grantsFeat: false,
@@ -92,7 +92,7 @@ const WIZARD_ARCANE_THESES_BASE: Record<string, WizardThesis> = {
             },
             {
                 name: "Drain Familiar",
-                nameIt: "Drena Famiglio",
+                nameIt: "Scaricare Famiglio",
                 description: "Your arcane bond stores your magical energy in your familiar rather than an item. You gain the Drain Familiar free action instead of Drain Bonded Item; it can be used any time an ability would allow Drain Bonded Item and functions identically, drawing magic from your familiar.",
                 level: 1,
             },
@@ -125,7 +125,7 @@ const WIZARD_ARCANE_THESES_BASE: Record<string, WizardThesis> = {
     'spell-substitution': {
         id: 'spell-substitution',
         name: "Spell Substitution",
-        nameIt: "Sostituzione di Incantesimo",
+        nameIt: "Rimpiazzo di Incantesimi",
         description: "You've uncovered a shortcut allowing you to substitute new spells for those you originally prepared.",
         source: "Player Core",
         grantsFeat: false,
@@ -142,7 +142,7 @@ const WIZARD_ARCANE_THESES_BASE: Record<string, WizardThesis> = {
     'staff-nexus': {
         id: 'staff-nexus',
         name: "Staff Nexus",
-        nameIt: "Nesso del Bastone",
+        nameIt: "Legame del Bastone",
         description: "Your thesis maintains that early and intense adoption of staves can create a symbiotic bond between spellcaster and staff. You begin play with a makeshift staff of your own invention.",
         source: "Player Core",
         grantsFeat: false,

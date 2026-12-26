@@ -44,7 +44,7 @@ describe('Inventore: tratti delle modifiche dell’arma in italiano', () => {
         } as unknown as Character);
         await act(async () => { root.render(<InventorModal isOpen onClose={() => undefined} character={c} onCharacterUpdate={() => undefined} initialTab="innovation" />); });
         const label = (value: string) => Array.from(document.body.querySelectorAll('option')).find(o => o.getAttribute('value') === value)?.textContent;
-        expect(['razing', 'versatile-b', 'versatile-p', 'versatile-s'].map(label)).toEqual(['Demolizione', 'Versatile C', 'Versatile P', 'Versatile T']);
-        expect(['deadly-d8', 'deadly-d10', 'deadly-d12'].map(label)).toEqual(['Letale d8', 'Letale d10', 'Letale d12']);
+        expect(['razing', 'versatile-b', 'versatile-p', 'versatile-s'].map(label)).toEqual(['Demolitrice', 'Versatile C', 'Versatile P', 'Versatile T']);
+        expect(['deadly-d8', 'deadly-d10', 'deadly-d12'].map(label)).toEqual(['Micidiale d8', 'Micidiale d10', 'Micidiale d12']);
     });
 });

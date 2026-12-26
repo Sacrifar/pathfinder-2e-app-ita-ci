@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { lazy, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -120,7 +121,7 @@ export function CombatantConditions({ name, conditions, onChange, nextTurnRemind
             {onChange && browserOpen && createPortal(
                 <ChunkSuspense fallback={null}>
                     <ConditionBrowser
-                        subtitle={t('gm.conditionFor').replace('{name}', name)}
+                        subtitle={formatMessage(t('gm.conditionFor'), { name })}
                         onClose={() => setBrowserOpen(false)}
                         maxValue={condition => maxConditionValue(getConditionSlug(condition.id))}
                         onAdd={(condition, value) => {

@@ -57,8 +57,8 @@ const threatened = (en: string, it: string): Text => ({ en: `${en} (if the compa
 /** The reminders of the benefits that change no number, by companion type */
 const NOTES: Record<string, Array<{ outcomes: OutcomeNote['outcomes']; text: Text }>> = {
     wolf: [
-        { outcomes: ['success'], text: threatened('The target takes a -5-foot status penalty to its Speeds for 1 minute', 'Il bersaglio ha una penalità di stato di -1,5 m alle Velocità per 1 minuto') },
-        { outcomes: ['criticalSuccess'], text: threatened('The target takes a -10-foot status penalty to its Speeds for 1 minute', 'Il bersaglio ha una penalità di stato di -3 m alle Velocità per 1 minuto') },
+        { outcomes: ['success'], text: threatened('The target takes a -5-foot status penalty to its Speeds for 1 minute', 'Il bersaglio ha una penalità di status di -1,5 m alle Velocità per 1 minuto') },
+        { outcomes: ['criticalSuccess'], text: threatened('The target takes a -10-foot status penalty to its Speeds for 1 minute', 'Il bersaglio ha una penalità di status di -3 m alle Velocità per 1 minuto') },
     ],
     bird: [{ outcomes: HIT, text: threatened('The target is dazzled until it removes the bleed', 'Il bersaglio è Abbagliato finché non elimina il sanguinamento') }],
     cat: [{ outcomes: HIT, text: reach('The target is off-guard until the end of your next turn', 'Il bersaglio è Impreparato fino alla fine del tuo prossimo turno') }],
@@ -69,7 +69,7 @@ const NOTES: Record<string, Array<{ outcomes: OutcomeNote['outcomes']; text: Tex
     badger: [{ outcomes: HIT, text: threatened('The target can\'t Step until it moves from its position', 'Il bersaglio non può Fare un Passo finché non si sposta') }],
     bat: [{ outcomes: HIT, text: reach('The target takes a -1 circumstance penalty to its attack rolls', 'Il bersaglio ha una penalità di circostanza di -1 ai tiri per colpire') }],
     crocodile: [{ outcomes: HIT, text: reach('The companion can latch onto the target', 'Il compagno può aggrapparsi al bersaglio') }],
-    elephant: [{ outcomes: HIT, text: reach('The target takes a -4 status penalty to hearing-only Perception checks', 'Il bersaglio ha una penalità di stato di -4 alle prove di Percezione basate solo sull\'udito') }],
+    elephant: [{ outcomes: HIT, text: reach('The target takes a -4 status penalty to hearing-only Perception checks', 'Il bersaglio ha una penalità di status di -4 alle prove di Percezione basate solo sull\'udito') }],
     snake: [{ outcomes: ANY, text:{ en: 'Creatures the companion threatens can\'t use reactions triggered by your actions, unless their level is higher than yours', it: 'Le creature minacciate dal compagno non possono usare reazioni innescate dalle tue azioni, se il loro livello non supera il tuo' } }],
     dromaeosaur: [{ outcomes: ANY, text:{ en: 'For flanking, the companion counts as being in its space or an empty space within 10 feet of it', it: 'Per fiancheggiare, il compagno conta come se fosse nel suo spazio o in uno spazio libero entro 3 m' } }],
     unicorn: [{ outcomes: ANY, text:{ en: 'Within 10 feet of the horn\'s light, your Strikes are holy and have the benefits of a ghost touch rune', it: 'Entro 3 m, nella luce del corno, i tuoi Colpi sono sacri e hanno i benefici di una runa fantasma' } }],
@@ -80,9 +80,9 @@ const supportLabel = (benefitName: string, who: string): string => (benefitName.
 
 function describe(pet: Pet, stats: PetCombatStats, benefit: PetAbility): SupportCompanion {
     const template = getAnimalCompanionById((pet.data as AnimalCompanionData).companionType);
-    const who: Text = pet.name.trim()
-        ? { en: pet.name.trim(), it: pet.name.trim() }
-        : { en: template?.name ?? '', it: template?.nameIt || template?.name || '' };
+    // A saved name is the player's choice, even when it matches the template.
+    const name = pet.name.trim();
+    const who = { en: name || template?.name || '', it: name || template?.nameIt || template?.name || '' };
     return {
         petId: pet.id,
         ...(template && !template.custom ? { typeId: template.id } : {}),

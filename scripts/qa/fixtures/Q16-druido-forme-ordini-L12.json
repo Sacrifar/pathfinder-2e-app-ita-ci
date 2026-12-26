@@ -314,8 +314,8 @@
       ]
     },
     "focusPool": {
-      "current": 2,
-      "max": 2
+      "max": 2,
+      "current": 2
     },
     "focusSpells": [
       "0xR9vrt6uDFl0Umo",

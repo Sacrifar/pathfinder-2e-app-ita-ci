@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Mira Mortale (spunta condivisa attacco + danno di un'arma) nel percorso reale della finestra dei dadi: i clic veri sul pulsante Attacco (non `beginStrike`
+ * Mira Letale (spunta condivisa attacco + danno di un'arma) nel percorso reale della finestra dei dadi: i clic veri sul pulsante Attacco (non `beginStrike`
  * chiamato a mano), il title del pulsante contro il tiro che parte, la casella della spunta, la finestra chiusa e riaperta.
  * Tabella degli stati e degli eventi: utils/optionalRollStore.sharedStrike.test.ts. Math.random a 0.45: d20 = 10.
  */
@@ -27,7 +27,7 @@ let root: Root;
 const Probe = () => { api = useDiceRoller(); return null; };
 
 const aim: OptionalRollModifier = {
-    id: scopedModifierId('k', 'strike-deadly-aim'), name: 'Deadly Aim', source: 'Deadly Aim', sourceIt: 'Mira Mortale', conditions: [], bonus: 4, bonusType: 'circumstance',
+    id: scopedModifierId('k', 'strike-deadly-aim'), name: 'Deadly Aim', source: 'Deadly Aim', sourceIt: 'Mira Letale', conditions: [], bonus: 4, bonusType: 'circumstance',
     selectors: ['ranged-attack', 'damage'], bonusBySelector: { 'ranged-attack': -2 }, sharedAcross: ['ranged-attack', 'damage'],
 };
 const bow = (optionalModifiers: OptionalRollModifier[] = [aim]): WeaponRollData => ({
@@ -58,7 +58,7 @@ afterEach(async () => {
     vi.restoreAllMocks();
 });
 
-describe('Mira Mortale: due clic sul pulsante Attacco (title e tiro dicono lo stesso numero)', () => {
+describe('Mira Letale: due clic sul pulsante Attacco (title e tiro dicono lo stesso numero)', () => {
     it('primo Attacco −2 (title e tiro), il secondo Attacco apre un nuovo Colpo: niente −2 ne\' nel title ne\' nel tiro', async () => {
         await mount();
         await open(bow());

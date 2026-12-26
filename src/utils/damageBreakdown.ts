@@ -5,7 +5,6 @@
 
 import { Character, EquippedItem, WeaponRunes, WeaponCustomization } from '../types';
 import { LoadedWeapon } from '../data/pf2e-loader';
-import { weaponStrikeDamageType } from '../data/damageTypes';
 import { buffsWithWeaponEffects, formatWeaponDamage, withoutBombRunes } from './pf2e-math';
 import { calculateActiveModifiers, getEffectiveConditions, withStrikeDamageBuffs } from './conditionModifiers';
 import { isRangedWeapon } from './weaponIsRanged';
@@ -13,6 +12,7 @@ import { PROPERTY_RUNES } from '../data/weaponRunes';
 import { getRageDamageType } from './barbarianRage';
 import { getStrikeTraits } from './championSanctification';
 import { getStrikeDamageSources } from './strikeDamageSources';
+import { minimumFlatDamage } from './diceFormula';
 import { localizeSourceName } from './sourceNameLabel';
 import { exemplarFlatNameIt } from './exemplarImmanence';
 
@@ -35,6 +35,8 @@ export interface DamageBreakdown {
     buffs: DamageComponent[];  // Active buffs (rage, etc.)
     conditional: DamageComponent[];  // Conditional damage (vs specific creatures)
     total: string;  // Total damage formula
+    /** Original fixed damage when the displayed total was raised to the minimum. */
+    beforeMinimum?: number;
 }
 
 /**
@@ -67,8 +69,6 @@ export function calculateDamageBreakdown(
     // A bomb has no runes (Player Core / GM Core): the options preview and every other caller read none of what is saved on it
     const weaponRunes = withoutBombRunes(weapon, equippedItem?.runes as WeaponRunes | undefined);
     const weaponCustomization = equippedItem?.customization as WeaponCustomization | undefined;
-    // The Strike's damage type (card, print, options preview): the weapon's «Custom damage type» when set, as in the roll
-    const weaponDamageType = weaponStrikeDamageType(weapon, weaponCustomization?.customDamageType);
 
     // THE parts of the Strike's damage, shared with the roll window (strikeDamageSources.ts, MAPPA D1): the roll's own numbers (getWeaponDamageParts: the
     // dice, the die of the grip with every step the roll applies, the striking dice, the fixed bonus), the rules' and class features' always-on dice and the
@@ -80,7 +80,7 @@ export function calculateDamageBreakdown(
         customization: weaponCustomization,
         ruleExtraDamage: equippedItem?.ruleExtraDamage,
     });
-    const { parts, customExtra } = sources;
+    const { parts, customExtra, effectiveType: weaponDamageType } = sources;
     const customExtraFlat = sources.extraFlat.same.reduce((n, f) => n + f.value, 0);
 
     /** Always-on dice of the rules and the class features, and the custom extra damage: the same for a die-based weapon and a flat one (bomb) */
@@ -124,34 +124,7 @@ export function calculateDamageBreakdown(
         }
     };
 
-    if (!parts) {
-        // Danno piatto senza dado (bombe alchemiche: dice 1, die ""): la formula è un intero, il tipo è quello dell'arma. Le regole e gli extra personalizzati
-        // aggiungono i loro dadi come per ogni Colpo (D1: prima la carta della bomba li saltava, la finestra li tirava).
-        const isFlat = /^\d+$/.test(weapon.damage);
-        const flatRunes: DamageComponent[] = [];
-        const flatBuffs: DamageComponent[] = [];
-        const flatModifier: DamageComponent[] = [];
-        if (isFlat) listExtras(flatRunes, flatBuffs);
-        // The player's manual bonus counts on a flat weapon too (inside the base, as the roll writes it)
-        if (isFlat && sources.flatCustom !== 0) {
-            flatModifier.push({
-                label: 'Custom Bonus',
-                labelIt: 'Bonus Personalizzato',
-                value: sources.flatCustom > 0 ? `+${sources.flatCustom}` : `${sources.flatCustom}`,
-                type: 'buff',
-                damageType: weaponDamageType,
-            });
-        }
-        return {
-            base: isFlat ? [{ label: 'Base Weapon', labelIt: 'Danno Base', value: weapon.damage, type: 'base', damageType: weaponDamageType }] : [],
-            runes: flatRunes,
-            modifier: flatModifier,
-            buffs: flatBuffs,
-            conditional: [],
-            total: isFlat ? `${sources.baseDamage.replace(/ /g, '')}${flatRunes.map(r => `+${r.value}`).join('')}${customExtraFlat > 0 ? `+${customExtraFlat}` : customExtraFlat < 0 ? `${customExtraFlat}` : ''}` : weapon.damage,
-        };
-    }
-    let baseDiceCount = parts.ownDice;
+    if (!parts) return { base: [], runes: [], modifier: [], buffs: [], conditional: [], total: sources.baseDamage };
     const actualDieSize = parts.die;
 
     const base: DamageComponent[] = [];
@@ -161,10 +134,13 @@ export function calculateDamageBreakdown(
     const conditional: DamageComponent[] = [];
 
     // ===== BASE DAMAGE =====
-    base.push({
+    base.push(parts.customBase ? {
+        label: 'Extra damage', labelIt: 'Danno extra', type: 'base', source: 'Custom', damageType: weaponDamageType,
+        value: 'dice' in parts.customBase ? parts.customBase.dice : String(parts.customBase.value),
+    } : {
         label: 'Base Weapon',
         labelIt: 'Danno Base',
-        value: `${baseDiceCount}d${actualDieSize}`,
+        value: actualDieSize ? `${parts.ownDice}d${actualDieSize}` : String(parts.baseFixed),
         type: 'base',
         damageType: weaponDamageType,
     });
@@ -177,13 +153,12 @@ export function calculateDamageBreakdown(
     if (strikingBonus > 0) {
         runes.push({
             label: 'Striking Rune',
-            labelIt: 'Runa Colpo Potente',
+            labelIt: 'Runa Poderosa',
             value: `+${strikingBonus}d${actualDieSize}`,
             type: 'rune-striking',
             damageType: weaponDamageType,
             source: strikingBonus === 1 ? 'Striking' : strikingBonus === 2 ? 'Greater Striking' : strikingBonus === 3 ? 'Major Striking' : 'Mythic Striking',
         });
-        baseDiceCount += strikingBonus;
     }
 
     // ===== PROPERTY RUNES (elemental damage) =====
@@ -225,7 +200,7 @@ export function calculateDamageBreakdown(
     if (weaponSpecBonus > 0) {
         modifier.push({
             label: 'Weapon Specialization',
-            labelIt: 'Specializzazione nelle Armi',
+            labelIt: 'Specializzazione con le Armi',
             value: `+${weaponSpecBonus}`,
             type: 'ability',
             damageType: weaponDamageType,
@@ -248,7 +223,7 @@ export function calculateDamageBreakdown(
     listExtras(runes, buffs);
 
     // ===== BUFFS (e.g., Rage) =====
-    const strikeBuffs = withStrikeDamageBuffs(buffsWithWeaponEffects(character, weapon), !isRangedWeapon(weapon));
+    const strikeBuffs = withStrikeDamageBuffs(buffsWithWeaponEffects(character, weapon), !isRangedWeapon(weapon), parts.abilityKind);
     // The effective conditions (the derived ones too: Enfeebled of the Axe of the Dwarven Lords), like the total of the parts (D5)
     const activeModifiers = calculateActiveModifiers(
         getEffectiveConditions(character),
@@ -291,7 +266,7 @@ export function calculateDamageBreakdown(
         if (damageBuffs.status !== 0) {
             buffs.push({
                 label: 'Status Bonus',
-                labelIt: 'Bonus di Stato',
+                labelIt: 'Bonus di Status',
                 value: damageBuffs.status > 0 ? `+${damageBuffs.status}` : `${damageBuffs.status}`,
                 type: 'buff',
                 damageType: weaponDamageType,
@@ -350,7 +325,9 @@ export function calculateDamageBreakdown(
     // The total: the roll's fixed bonus (the parts) PLUS the custom extra flat damage: the dice window adds it to the roll's damage (WeaponsPanel
     // `fullDamage`), so this total is the flat the player really rolls, and what the lines above show (the line of the card sums the extra flat of the
     // weapon's type into the modifier). Written as the roll writes it (formatWeaponDamage).
-    const total = formatWeaponDamage(`${baseDiceCount}d${actualDieSize}`, parts.fixed + customExtraFlat);
+    const total = actualDieSize
+        ? formatWeaponDamage(`${parts.diceCount}d${actualDieSize}`, parts.fixed + customExtraFlat)
+        : minimumFlatDamage(formatWeaponDamage(sources.baseDamage + runes.filter(r => r.isActive !== false).map(r => `+${r.value}`).join(''), customExtraFlat).replace(/ /g, ''));
 
     return {
         base,
@@ -359,6 +336,8 @@ export function calculateDamageBreakdown(
         buffs,
         conditional,
         total,
+        ...(!actualDieSize && !total.includes('d') && parts.fixed + customExtraFlat < 1
+            ? { beforeMinimum: parts.fixed + customExtraFlat } : {}),
     };
 }
 
@@ -391,8 +370,8 @@ function getConditionLabel(damageType: string): string {
  */
 function getConditionLabelIt(damageType: string): string {
     const labels: Record<string, string> = {
-        'holy': 'vs non santo',
-        'unholy': 'vs santo',
+        'holy': 'vs sacrilego',
+        'unholy': 'vs sacro',
         'chaotic': 'vs legale',
         'lawful': 'vs caotico',
         'axiomatic': 'vs caotico',
@@ -480,6 +459,7 @@ export function hasConditionalDamage(runes?: WeaponRunes): boolean {
  * Example: "4d4+4 bludgeoning +3d6 fire +1d6 cold +1d6 acid"
  */
 export function formatDamageInline(breakdown: DamageBreakdown, activeConditionalDamage: string[] = []): string {
+    if (!breakdown.base.length) return breakdown.total;
     const parts: string[] = [];
 
     // Get base damage type
@@ -498,7 +478,7 @@ export function formatDamageInline(breakdown: DamageBreakdown, activeConditional
             baseDiceCount += parseInt(match[1]);
             baseDieSize = parseInt(match[2]);  // All base dice have same size
         } else if (/^\d+$/.test(comp.value)) {
-            flatBase += parseInt(comp.value);  // danno piatto senza dado (Fiala di Acido)
+            flatBase += parseInt(comp.value);  // danno piatto senza dado (Ampolla d'Acido)
         }
     }
 
@@ -522,6 +502,9 @@ export function formatDamageInline(breakdown: DamageBreakdown, activeConditional
                 precisionFlat += val;
             } else if (mod.damageType && mod.damageType !== baseDamageType) {
                 otherTypeFlat.set(mod.damageType, (otherTypeFlat.get(mod.damageType) ?? 0) + val);
+            } else if (!baseDieSize && mod.source !== 'Custom' && !(mod.type === 'buff' && breakdown.modifier.includes(mod))) {
+                // Fold automatic bonuses into the flat base. Manual bonuses and extras stay visible.
+                flatBase += val;
             } else {
                 physicalModifier += val;
             }
@@ -529,7 +512,13 @@ export function formatDamageInline(breakdown: DamageBreakdown, activeConditional
     }
 
     // Build base damage string
-    const baseDice = baseDieSize === 0 && flatBase > 0 ? `${flatBase}` : `${baseDiceCount}d${baseDieSize}`;
+    if (!baseDieSize && flatBase + physicalModifier + precisionFlat < 1 && !breakdown.runes.some(r =>
+        r.type === 'rune-property' && (!r.conditionalId || activeConditionalDamage.includes(r.conditionalId)))) {
+        flatBase = 1;
+        physicalModifier = 0;
+        precisionFlat = 0;
+    }
+    const baseDice = baseDieSize ? `${baseDiceCount}d${baseDieSize}` : String(flatBase);
     const baseStr = physicalModifier > 0
         ? `${baseDice}+${physicalModifier}`
         : physicalModifier < 0

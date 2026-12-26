@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * QA n265 riga 17: la carta di un'arma scriveva la specializzazione critica (Straziante: «2d6 … sanguinamento»), la stampa no.
+ * QA n265 riga 17: la carta di un'arma scriveva la specializzazione critica (Atroce: «2d6 … sanguinamento»), la stampa no.
  * Monta la pagina di stampa vera e legge la riga del Dardo.
  */
 import { renderToStaticMarkup } from 'react-dom/server';

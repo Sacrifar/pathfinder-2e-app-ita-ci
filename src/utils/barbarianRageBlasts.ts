@@ -10,7 +10,8 @@
  */
 import type { Character } from '../types/character';
 import { getAbilityModifier } from './pf2e-math';
-import { calculateClassDCWithConditions, proficiencyIndex } from './classProficiency';
+import { getProficiencyBonusForRank } from './proficiencyBonus';
+import { calculateClassDCWithConditions } from './classProficiency';
 import { viewForClass } from './classFeatureOf';
 import { DRAGON_INSTINCT_DAMAGE, getRageDamageType, getRageInstinct, isRaging } from './barbarianRage';
 import { hasBarbarianFeat } from './barbarianFeatEffects';
@@ -43,9 +44,7 @@ function barbarianClassDC(character: Character): number | undefined {
 
 function martialProficiencyBonus(character: Character): number {
     const entry = character.weaponProficiencies?.find(p => p.category === 'martial');
-    const rank = proficiencyIndex(entry?.proficiency);
-    if (rank === 0) return 0;
-    return (character.variantRules?.proficiencyWithoutLevel ? 0 : character.level || 1) + rank * 2;
+    return getProficiencyBonusForRank(entry?.proficiency, character.level || 1, character.variantRules?.proficiencyWithoutLevel);
 }
 
 /**

@@ -1,4 +1,9 @@
 import { formatDistance } from './formatDistance';
+import { localizeTrait } from './traitLabel';
+
+export function hinderingSpeedLabel(penalty: number | undefined, language: string): string {
+    return penalty ? `${localizeTrait('hindering', language)} ${signedModifierValue(penalty, ['all-speeds'], language)}` : '';
+}
 
 /** Movement types shown after the land Speed (header of the sheet, mobile Profile). */
 export const OTHER_SPEED_TYPES = ['swim', 'climb', 'fly', 'burrow'] as const;

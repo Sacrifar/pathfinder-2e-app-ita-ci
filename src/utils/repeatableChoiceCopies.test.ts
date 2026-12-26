@@ -120,14 +120,14 @@ describe('prima il talento, poi il background: il doppione salvato resta e si se
 });
 
 describe('la stessa regola per gli altri talenti ripetibili', () => {
-    it('Assicurazione: l’abilità di una copia non si offre all’altra', () => {
+    it('Garanzia: l’abilità di una copia non si offre all’altra', () => {
         let character = take(background(sheet(), 'Acolyte'), hand('assurance', 2), hand('assurance', 4));
         const pick = values(slot(character, 'assurance', 2))[0];
         character = choose(character, 'assurance', 2, pick);
         expect(values(slot(character, 'assurance', 4))).not.toContain(pick);
     });
 
-    it('«Conoscenza» tra le abilità è una famiglia: due copie di Addestramento nelle Abilità possono sceglierla tutte e due', () => {
+    it('«Sapienza» tra le abilità è una famiglia: due copie di Addestramento nelle Abilità possono sceglierla tutte e due', () => {
         let character = take(sheet(), hand('skill-training', 2), hand('skill-training', 4));
         character = choose(character, 'skill-training', 2, 'Lore');
         expect(values(slot(character, 'skill-training', 4))).toContain('Lore');
@@ -150,7 +150,7 @@ describe('la stessa regola per gli altri talenti ripetibili', () => {
         expect(slot(character, 'versatile-mutation', 8).duplicate).toBeFalsy();
     });
 
-    it('Conoscenza Aggiuntiva (testo libero): la stessa Conoscenza scritta in un altro modo si segnala', () => {
+    it('Sapienza Aggiuntiva (testo libero): la stessa Sapienza scritta in un altro modo si segnala', () => {
         const character = take(sheet(), hand('additional-lore', 2, { choices: ['Warfare'] }), hand('additional-lore', 4, { choices: ['warfare Lore'] }));
         expect(slot(character, 'additional-lore', 2).duplicate).toBe(true);
         expect(slot(character, 'additional-lore', 4).duplicate).toBe(true);

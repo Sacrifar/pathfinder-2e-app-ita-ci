@@ -1,9 +1,9 @@
 /**
  * Creature evocate (Pet di tipo `summon`): creazione, danni, durata e rimozione. Funzioni pure.
  *
- * Regole (Player Core p. 301, tratti Summoned e Minion; p. 419, Sostenere):
+ * Regole (Player Core p. 301, tratti Summoned e Minion; p. 419, Mantenere):
  * - la creatura e' un minion: agisce nel turno dell'evocatore (2 azioni, 0 reazioni), senza iniziativa propria;
- * - dura al massimo 1 minuto (10 round) e va sostenuta ogni turno; senza Sostenere l'incantesimo finisce a fine turno;
+ * - dura al massimo 1 minuto (10 round) e va sostenuta ogni turno; senza Mantenere l'incantesimo finisce a fine turno;
  * - a 0 PF o a fine incantesimo e' bandita.
  * Qui "finisce" e "bandita" sono stati da segnalare: la creatura non viene mai rimossa da sola (decisione di design).
  * Non tocca le statistiche del personaggio: nessun ricalcolo.
@@ -33,7 +33,7 @@ export interface CreateSummonedPetOptions {
     sourceName?: string;
     /** Rango a cui e' stato lanciato (gia' potenziato). */
     castRank: number;
-    /** Durata sostenuta (default sì). Con `false` la creatura non ha l'avviso di Sostenere. */
+    /** Durata sostenuta (default sì). Con `false` la creatura non ha l'avviso di Mantenere. */
     requiresSustain?: boolean;
     /** Round di durata: default 10 se sostenuta, nessun limite altrimenti; `null` = nessun limite. */
     durationRounds?: number | null;
@@ -79,7 +79,7 @@ export function createSummonedPet(monster: GMMonster, options: CreateSummonedPet
 
 export type SummonStatus = 'active' | 'banished' | 'expired' | 'lapsed';
 
-/** A 0 PF e' bandita; poi scaduta (round finiti), poi finita per mancato Sostenere. */
+/** A 0 PF e' bandita; poi scaduta (round finiti), poi finita per mancato Mantenere. */
 export function getSummonStatus(pet: SummonPet): SummonStatus {
     const { data } = pet;
     if (data.hp.current <= 0) return 'banished';
@@ -118,7 +118,7 @@ export function grantSummonTempHp(pet: SummonPet, amount: number): SummonPet {
     return { ...pet, data: { ...pet.data, tempHp: granted } };
 }
 
-// ------------------------------------------------------------------ durata e Sostenere
+// ------------------------------------------------------------------ durata e Mantenere
 
 /** Segna la creatura come sostenuta in questo turno. Non fa nulla se l'effetto e' gia' finito (scaduta, bandita o non sostenuta). */
 export function markSummonSustained(pet: SummonPet): SummonPet {
@@ -127,7 +127,7 @@ export function markSummonSustained(pet: SummonPet): SummonPet {
 }
 
 /**
- * Interruttore «Sostieni» della scheda (Player Core p. 301/419): comandata (sostenuta) in questo turno si', no. Spegnerlo
+ * Interruttore «Mantieni» della scheda (Player Core p. 301/419): comandata (sostenuta) in questo turno si', no. Spegnerlo
  * corregge un clic sbagliato prima di fine turno. Se a fine turno la creatura era risultata «finita» (non sostenuta),
  * riaccenderlo corregge un clic dimenticato: toglie l'avviso. Scaduta (round finiti) o bandita (0 PF): nessun effetto.
  */
@@ -169,7 +169,7 @@ export function setSummonTempHp(pet: SummonPet, value: number): SummonPet {
 }
 
 /**
- * Fine del turno dell'evocatore: una creatura che richiede Sostenere e non e' stata sostenuta risulta «finita» (avviso),
+ * Fine del turno dell'evocatore: una creatura che richiede Mantenere e non e' stata sostenuta risulta «finita» (avviso),
  * poi `sustained` si azzera. I round della durata calano invece all'inizio del turno (`countSummonRound`). Non rimuove nulla.
  */
 export function tickSummonPet(pet: SummonPet): SummonPet {
@@ -201,7 +201,7 @@ function mapSummons(character: Character, step: (pet: SummonPet) => SummonPet): 
     return changed ? { ...character, pets: next } : character;
 }
 
-/** Passo della catena di fine turno (turnEffects): il controllo di Sostenere. */
+/** Passo della catena di fine turno (turnEffects): il controllo di Mantenere. */
 export const tickSummons = (character: Character): Character => mapSummons(character, tickSummonPet);
 
 /** Passo della catena di inizio turno: i round della durata. */

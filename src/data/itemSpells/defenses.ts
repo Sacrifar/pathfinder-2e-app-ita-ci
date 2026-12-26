@@ -46,7 +46,7 @@ const lifeSaverMail = (id: string, name: string, shieldRank: number): CastItemDe
         { spellId: SHIELD, rank: shieldRank, frequency: 'unlimited' },
     ],
     note: 'Second Chance (reaction, once per day, when you would die): the armor casts Breath of Life on you. Shielding Light (2 actions): Shield; after a Shield Block with it you cannot cast Shield again for 10 minutes.',
-    noteIt: 'Seconda Possibilità (reazione, una volta al giorno, quando moriresti): l’armatura lancia Respiro di Vita su di te. Luce Protettiva (2 azioni): Scudo; dopo un Blocco con lo Scudo non puoi lanciare di nuovo Scudo per 10 minuti.',
+    noteIt: 'Seconda Possibilità (reazione, una volta al giorno, quando moriresti): l’armatura lancia Respiro di Vita su di te. Luce Protettiva (2 azioni): Scudo; dopo un Parare con lo Scudo non puoi lanciare di nuovo Scudo per 10 minuti.',
 });
 
 const lionsPelt = (id: string, name: string): CastItemDef => defense({
@@ -54,7 +54,7 @@ const lionsPelt = (id: string, name: string): CastItemDef => defense({
     name,
     casts: [{ spellId: MESSAGE, rank: 1, frequency: 'hour' }],
     note: 'Contact Ally (1 action, once per hour): only to someone you know is also wearing a lion’s pelt. If you share the insignia, it is heightened to 3rd rank.',
-    noteIt: 'Contattare un Alleato (1 azione, una volta all’ora): solo a qualcuno che sai indossare anche una pelle di leone. Se avete lo stesso emblema, è intensificato al 3° rango.',
+    noteIt: 'Contattare un Alleato (1 azione, una volta all’ora): solo a qualcuno che sai indossare anche una pelle di leone. Se avete lo stesso emblema, è intensificato al 3° grado.',
 });
 
 const medusasScream = (id: string, name: string, dc: number): CastItemDef => defense({
@@ -97,7 +97,7 @@ export const DEFENSES: ItemSpellCategory = {
             name: 'Cursebreak Bulwark',
             casts: [{ spellId: CLEANSE_AFFLICTION, rank: 8, frequency: 'daily' }],
             note: 'Reaction, once per day, when a curse spell targets you and the shield is raised: counteract modifier +27 against that curse.',
-            noteIt: 'Reazione, una volta al giorno, quando un incantesimo di maledizione ti bersaglia e lo scudo è alzato: modificatore di controbilanciamento +27 contro quella maledizione.',
+            noteIt: 'Reazione, una volta al giorno, quando un incantesimo di maledizione ti bersaglia e lo scudo è alzato: modificatore di contrasto +27 contro quella maledizione.',
         }),
         defense({
             id: 'WgxgGLp3q9Et6BwC',
@@ -118,7 +118,7 @@ export const DEFENSES: ItemSpellCategory = {
             name: 'Guardian Shield',
             casts: [{ spellId: SPIRITUAL_GUARDIAN, rank: 5, frequency: 'daily', noRolls: true }],
             note: '2 actions, once per day, sustained: the guardian carries a shield and cannot attack. It appears next to an ally and Raises a Shield: +2 circumstance bonus to AC; each Sustain it moves to the ally and Raises it again. Reaction, when the ally takes damage beyond the 10 redirected to the guardian: 20 more is prevented and the guardian is Dismissed.',
-            noteIt: '2 azioni, una volta al giorno, sostenuta: il guardiano porta uno scudo e non attacca. Appare accanto a un alleato e Alza lo Scudo: bonus di circostanza +2 alla CA; a ogni Sostenere raggiunge l’alleato e lo alza di nuovo. Reazione, quando l’alleato subisce danni oltre i 10 deviati sul guardiano: ne impedisce altri 20 e il guardiano è Congedato.',
+            noteIt: '2 azioni, una volta al giorno, mantenuta: il guardiano porta uno scudo e non attacca. Appare accanto a un alleato e Alza lo Scudo: bonus di circostanza +2 alla CA; a ogni Mantenere raggiunge l’alleato e lo alza di nuovo. Reazione, quando l’alleato subisce danni oltre i 10 deviati sul guardiano: ne impedisce altri 20 e il guardiano svanisce.',
         }),
         helmsmansRecourse('19T3MHwhB6Wk4AjV', "Helmsman's Recourse (Greater)", '', ''),
         helmsmansRecourse('kSjfrC31qFi2qovr', "Helmsman's Recourse (Major)", '. You can also breathe underwater for 10 minutes', '. Puoi anche respirare sott’acqua per 10 minuti'),
@@ -132,7 +132,7 @@ export const DEFENSES: ItemSpellCategory = {
                 { spellId: HEAL, rank: 4, frequency: 'daily', useKey: 'secure-site' },
             ],
             note: 'Secure Site (10 minutes, once per day): plant the shield at the edge of a camp no more than 30 feet on a side. Thorns like Wall of Thorns protect it for 8 hours, and every creature inside is affected by a 3-action Heal. One use covers both.',
-            noteIt: 'Mettere al Sicuro il Campo (10 minuti, una volta al giorno): pianti lo scudo al bordo di un accampamento di non più di 9 m di lato. Spine come Muro di Spine lo proteggono per 8 ore, e ogni creatura al suo interno riceve una Guarigione a 3 azioni. Un solo uso vale per entrambi.',
+            noteIt: 'Mettere al Sicuro il Campo (10 minuti, una volta al giorno): pianti lo scudo al bordo di un accampamento di non più di 9 m di lato. Spine come Muro di Spine lo proteggono per 8 ore, e ogni creatura al suo interno riceve un Guarire a 3 azioni. Un solo uso vale per entrambi.',
         }),
         lifeSaverMail('h9sZfo6UmHIOU5wb', 'Life-Saver Mail', 5),
         lifeSaverMail('oRBcuFdQDRCn1pwo', 'Life-Saver Mail (Greater)', 9),

@@ -5,13 +5,15 @@ import type { EquippedItem } from '../../types/character';
 import { sendSessionGift, type Member } from '../../services/gmSession';
 import { applyCustomItemValues, createCustomEquippedItem, customItemToFormValues, type CustomItemFormValues } from '../../utils/customItems';
 import {
-    addGMItemLibraryEntry, copyGMItem, loadGMItemLibrary, removeGMItemLibraryEntry,
+    addGMItemLibraryEntry, copyGMItem, GM_ITEM_LIBRARY_KEY, readGMItemLibrary, removeGMItemLibraryEntry,
     saveGMItemLibrary, updateGMItemLibraryEntry, type GMItemLibraryEntry,
 } from '../../utils/gmItemLibrary';
 import { formatBulk } from '../../utils/bulk';
-import { notifyGMItemLibraryChanged, syncGMItemLibraryThrottled } from '../../services/gmItemLibraryCloud';
+import { itemRecovery, notifyGMItemLibraryChanged, syncGMItemLibraryThrottled } from '../../services/gmItemLibraryCloud';
+import { GMArchiveWarning } from './GMArchiveWarning';
 import { subscribeToAuth } from '../../services/firebaseSync';
 import { GM_ITEM_LIBRARY_SYNCED_EVENT } from '../../utils/gmItemLibrarySync';
+import { listenGMArchive, mergeGMFields } from '../../utils/gmArchiveEditor';
 import { CustomItemModal } from './CustomItemModal';
 import { GMDeleteConfirm } from './GMDeleteConfirm';
 import '../../styles/gm-item-library.css';
@@ -27,8 +29,8 @@ interface GMItemLibraryProps {
 
 export function GMItemLibrary({ sessionCode, members, giftMember, onGiftClose }: GMItemLibraryProps) {
     const { t } = useLanguage();
-    const [entries, setEntries] = useState(loadGMItemLibrary);
-    const [editor, setEditor] = useState<{ entry?: GMItemLibraryEntry; forGift?: boolean } | null>(null);
+    const [{ entries, ok }, setLibrary] = useState(readGMItemLibrary);
+    const [editor, setEditor] = useState<{ entry?: GMItemLibraryEntry; forGift?: boolean; deleted?: boolean; edited?: boolean } | null>(null);
     const [storageError, setStorageError] = useState(false);
     const [giving, setGiving] = useState(false);
     const [selectedId, setSelectedId] = useState('');
@@ -59,28 +61,43 @@ export function GMItemLibrary({ sessionCode, members, giftMember, onGiftClose }:
             setSignedIn(!!user);
             if (user) void syncGMItemLibraryThrottled({ force: true });
         });
-        const reload = () => setEntries(loadGMItemLibrary());
+        const reload = () => {
+            const latest = readGMItemLibrary();
+            setLibrary(latest);
+            setStorageError(false);
+            if (latest.ok) setEditor(open => {
+                if (!open?.entry || open.edited || open.deleted) return open;
+                const { id } = open.entry;
+                const entry = latest.entries.find(e => e.id === id);
+                return entry ? { entry } : null;
+            });
+        };
         const resync = () => { void syncGMItemLibraryThrottled(); };
         const onVisibility = () => { if (document.visibilityState === 'visible') resync(); };
-        window.addEventListener(GM_ITEM_LIBRARY_SYNCED_EVENT, reload);
+        const stop = listenGMArchive(GM_ITEM_LIBRARY_KEY, GM_ITEM_LIBRARY_SYNCED_EVENT, reload);
         window.addEventListener('online', resync);
         document.addEventListener('visibilitychange', onVisibility);
         return () => {
             unsubscribe();
-            window.removeEventListener(GM_ITEM_LIBRARY_SYNCED_EVENT, reload);
+            stop();
             window.removeEventListener('online', resync);
             document.removeEventListener('visibilitychange', onVisibility);
         };
     }, []);
 
-    const persist = (next: GMItemLibraryEntry[]) => {
-        const ok = saveGMItemLibrary(next, false); // on failure the panel keeps the previous list: no notice whose retry would write `next`
-        setStorageError(!ok);
-        if (ok) {
-            notifyGMItemLibraryChanged(entries, next);
-            setEntries(next);
-        }
-        return ok;
+    const persist = (change: (current: GMItemLibraryEntry[]) => GMItemLibraryEntry[] | undefined) => {
+        if (!ok) return false;
+        const latest = readGMItemLibrary();
+        if (!latest.ok) { setLibrary(latest); return false; }
+        const next = change(latest.entries);
+        if (!next) { setLibrary(latest); return false; }
+        const saved = saveGMItemLibrary(next, false);
+        setStorageError(!saved);
+        if (saved) {
+            notifyGMItemLibraryChanged(latest.entries, next);
+            setLibrary({ entries: next, ok: true });
+        } else if (!readGMItemLibrary().ok) setLibrary({ entries, ok: false });
+        return saved;
     };
 
     const closeGift = () => {
@@ -105,9 +122,18 @@ export function GMItemLibrary({ sessionCode, members, giftMember, onGiftClose }:
         const item = editor?.entry
             ? applyCustomItemValues(editor.entry.item, values) : createCustomEquippedItem(values);
         if (!editor?.forGift || saveToLibrary) {
-            const next = editor?.entry
-                ? updateGMItemLibraryEntry(entries, editor.entry.id, item) : addGMItemLibraryEntry(entries, item);
-            if (!persist(next)) return;
+            if (!persist(current => {
+                if (!editor?.entry || editor.deleted) return addGMItemLibraryEntry(current, item);
+                const { entry } = editor;
+                const latest = current.find(e => e.id === entry.id);
+                if (!latest) {
+                    setStorageError(false);
+                    setEditor({ ...editor, deleted: true });
+                    return;
+                }
+                const merged = mergeGMFields(customItemToFormValues(entry.item), values, customItemToFormValues(latest.item));
+                return updateGMItemLibraryEntry(current, latest.id, applyCustomItemValues(latest.item, merged));
+            })) return;
         }
         if (editor?.forGift) {
             setDraft(item);
@@ -150,19 +176,23 @@ export function GMItemLibrary({ sessionCode, members, giftMember, onGiftClose }:
         }
     };
 
+    const warning = !ok ? <GMArchiveWarning source={itemRecovery} signedIn={signedIn} message={t('gm.itemLibraryReadError')} retry={() => {
+        setLibrary(readGMItemLibrary()); setStorageError(false);
+    }} /> : undefined;
     return (
         <section className="gm-session-card gm-item-library">
             <div className="gm-item-library-heading">
                 <h2>{t('gm.itemLibrary')}</h2>
-                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => {
+                <button type="button" className="btn btn-primary" disabled={busy || !ok} onClick={() => {
                     setStorageError(false); setEditor({});
                 }}>{t('customItem.createTitle')}</button>
             </div>
             <p>{t('gm.itemLibraryDescription')}</p>
             <p className="gm-item-library-details">{signedIn ? t('gm.itemLibraryCloudOn') : t('gm.itemLibraryCloudOff')}</p>
-            {storageError && !editor && <p role="alert">{t('gm.itemLibrarySaveError')}</p>}
+            {ok && storageError && !editor && <p role="alert">{t('gm.itemLibrarySaveError')}</p>}
             {sent && <p role="status">{t('gm.itemLibraryGiftSent')}</p>}
-            {entries.length === 0 && <p>{t('gm.itemLibraryEmpty')}</p>}
+            {!editor && warning}
+            {ok && entries.length === 0 && <p>{t('gm.itemLibraryEmpty')}</p>}
             <ul className="gm-item-library-list">
                 {entries.map(entry => (
                     <li key={entry.id}>
@@ -171,7 +201,7 @@ export function GMItemLibrary({ sessionCode, members, giftMember, onGiftClose }:
                         </div></div>
                         {deleting === entry.id ? (
                             <GMDeleteConfirm className="gm-item-library-actions" label={t('actions.delete')} name={entry.item.name}
-                                onConfirm={() => { if (persist(removeGMItemLibraryEntry(entries, entry.id))) setDeleting(null); }}
+                                onConfirm={() => { if (persist(current => removeGMItemLibraryEntry(current, entry.id))) setDeleting(null); }}
                                 onCancel={() => setDeleting(null)} />
                         ) : (
                             <div className="gm-item-library-actions">
@@ -181,7 +211,7 @@ export function GMItemLibrary({ sessionCode, members, giftMember, onGiftClose }:
                                 <button type="button" className="btn btn-secondary" disabled={busy}
                                     onClick={() => setDeleting(entry.id)}>{t('actions.delete')}</button>
                                 <button type="button" className="btn btn-secondary" disabled={busy}
-                                    onClick={() => persist(addGMItemLibraryEntry(entries, entry.item))}>{t('gm.itemLibraryDuplicate')}</button>
+                                    onClick={() => persist(current => addGMItemLibraryEntry(current, entry.item))}>{t('gm.itemLibraryDuplicate')}</button>
                                 <button type="button" className="btn btn-secondary" disabled={busy || !sessionCode || members.length === 0}
                                     onClick={() => startGift(entry)}>{t('gm.itemLibraryGiveTo')}</button>
                             </div>
@@ -191,9 +221,10 @@ export function GMItemLibrary({ sessionCode, members, giftMember, onGiftClose }:
             </ul>
             {editor && <CustomItemModal
                 initialValues={editor.entry ? customItemToFormValues(editor.entry.item) : undefined}
+                onFirstEdit={editor.entry && !editor.edited ? () => setEditor({ ...editor, edited: true }) : undefined}
                 allowSaveToLibrary={editor.forGift}
-                saveLabel={editor.forGift ? t('actions.continue') : t('actions.save')}
-                error={storageError ? t('gm.itemLibrarySaveError') : undefined}
+                saveLabel={editor.deleted ? t('gm.saveAsNew') : editor.forGift ? t('actions.continue') : t('actions.save')}
+                error={warning ?? (storageError ? t('gm.itemLibrarySaveError') : editor.deleted ? t('gm.deletedElsewhere') : undefined)}
                 onSave={saveEditor}
                 onClose={() => { setEditor(null); setStorageError(false); }}
             />}

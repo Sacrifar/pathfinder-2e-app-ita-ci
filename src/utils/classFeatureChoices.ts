@@ -29,6 +29,7 @@ import { getMagusStudyData } from './magusSpellcasting';
 import { getAlteredWornArmor } from './armorAlterations';
 import { getActiveInventorModifications } from './inventorModificationSlots';
 import { getShieldAcBonus } from './itemToggleStats';
+import { getRaisedShieldAcBonus, isBrokenShieldImplement } from './shieldStats';
 import { viewForClass } from './classFeatureOf';
 
 /** Classes whose specialization is itself a class feature with rules (gate, hunter's edge, hybrid study, innovation). */
@@ -276,7 +277,8 @@ function getMagusStudyCascadeRules(character: Character, base: number, damageTyp
         const shield = character.equippedShield ? getShields().find(sh => sh.id === character.equippedShield) : undefined;
         out.push({
             key: 'FlatModifier', selector: 'saving-throw', type: 'circumstance', slug: 'sparkling-targe-shield-saves',
-            value: getShieldAcBonus(character, shield),
+            // Dual Class with a Thaumaturge: the broken shield implement is still raised, with one less
+            value: Math.max(0, getShieldAcBonus(character, shield) - (isBrokenShieldImplement(character) ? 1 : 0)),
             predicate: ['self:effect:arcane-cascade', 'self:shield:raised', 'defend-against-magic'],
         });
     }
@@ -467,10 +469,12 @@ export function getClassFeatureSupplementRules(slug: string, character: Characte
             // Shield adept: while the shield implement is raised, status bonus to saves against spells and magic effects
             // equal to the shield's circumstance bonus to AC (Shield Raised comes from the sheet; "magical" is the roll's).
             const shield = character.equippedShield ? getShields().find(s => s.id === character.equippedShield) : undefined;
-            if (!shield?.acBonus) return [];
+            // the AC's own number: one less while the implement is broken, down to nothing
+            const value = shield ? getRaisedShieldAcBonus(character, shield) : 0;
+            if (!value) return [];
             return [{
                 key: 'FlatModifier', selector: 'saving-throw', slug: 'shield-adept-magic-saves', type: 'status',
-                value: shield.acBonus, predicate: ['implement:shield:equipped', 'self:shield:raised', 'item:magical'],
+                value, predicate: ['implement:shield:equipped', 'self:shield:raised', 'item:magical'],
             }];
         }
         case 'adept-benefit-regalia': {

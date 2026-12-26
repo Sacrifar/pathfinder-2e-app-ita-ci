@@ -116,7 +116,7 @@ let buffCounter = 0;
 const buff = (selector: Buff['selector'], type: 'status' | 'circumstance' | 'item' | 'untyped', bonus: number): Buff =>
     ({ id: `b${buffCounter++}`, name: `${type} ${bonus} ${selector}`, selector, type: type === 'untyped' ? 'penalty' : type, bonus } as Buff);
 const withBuffs = (c: Character, buffs: Buff[]): Character => ({ ...c, buffs: [...(c.buffs ?? []), ...buffs] });
-/** Effetti della libreria (Eroismo, Inno Coraggioso) accesi come fa il pannello effetti, poi il ricalcolo. */
+/** Effetti della libreria (Eroismo, Inno di Coraggio) accesi come fa il pannello effetti, poi il ricalcolo. */
 function withEffects(c: Character, effects: { name: string; rank?: number }[]): Character {
     return quietly(() => recalculateCharacter({
         ...c,
@@ -191,12 +191,12 @@ describe('bonus oggetto: la runa e un bonus oggetto da effetto competono (vale i
     });
 });
 
-describe('bonus di stato: Eroismo e Inno Coraggioso (e ogni altro bonus di stato) → ne vale uno solo, il più alto', () => {
-    it('Eroismo 3° rango (+1) + Inno Coraggioso (+1): colpire +1, non +2; Percezione, TS e abilità +1 da Eroismo', () => {
+describe('bonus di stato: Eroismo e Inno di Coraggio (e ogni altro bonus di stato) → ne vale uno solo, il più alto', () => {
+    it('Eroismo 3° rango (+1) + Inno di Coraggio (+1): colpire +1, non +2; Percezione, TS e abilità +1 da Eroismo', () => {
         expectSheet(withEffects(base, [{ name: 'Heroism', rank: 3 }, { name: 'Courageous Anthem' }]),
-            rolls(1, { damage: 1 })); // Inno Coraggioso dà anche +1 di stato ai danni (nessun altro bonus di stato ai danni)
+            rolls(1, { damage: 1 })); // Inno di Coraggio dà anche +1 di stato ai danni (nessun altro bonus di stato ai danni)
     });
-    it('Eroismo 6° rango (+2) + Inno Coraggioso (+1): colpire +2 (il più alto), danni +1 (solo Inno)', () => {
+    it('Eroismo 6° rango (+2) + Inno di Coraggio (+1): colpire +2 (il più alto), danni +1 (solo Inno)', () => {
         expectSheet(withEffects(base, [{ name: 'Heroism', rank: 6 }, { name: 'Courageous Anthem' }]),
             rolls(2, { damage: 1 }));
     });
@@ -217,19 +217,19 @@ describe('bonus di stato: Eroismo e Inno Coraggioso (e ogni altro bonus di stato
     it('due bonus di stato +1 e +2 alla CA → +2', () => {
         expectSheet(withBuffs(base, [buff('ac', 'status', 1), buff('ac', 'status', 2)]), { ac: 2 });
     });
-    it('Inno Coraggioso (+1 danni di stato) + bonus di stato +2 ai danni → +2, non +3', () => {
+    it('Inno di Coraggio (+1 danni di stato) + bonus di stato +2 ai danni → +2, non +3', () => {
         const c = withBuffs(withEffects(base, [{ name: 'Courageous Anthem' }]), [buff('damage', 'status', 2)]);
         expectSheet(c, { attack: 1, damage: 2 });
     });
 });
 
-describe('bonus di circostanza: scudo alzato, Mettersi al Riparo e simili → vale il più alto', () => {
+describe('bonus di circostanza: scudo alzato, Andare in Copertura e simili → vale il più alto', () => {
     // Un brocchiere alzato dà +1 circostanza, la copertura +2 (Player Core ~30785): si prende il +2, non +3.
     // B382 (corretto): `getAC` mette lo scudo alzato (circostanza) nello stesso insieme dei bonus di circostanza dei buff: vale il più alto.
-    it('B382: CA: Brocchiere alzato (+1) + Mettersi al Riparo (+2 circostanza) → +2 in tutto, non +3', () => {
+    it('B382: CA: Brocchiere alzato (+1) + Andare in Copertura (+2 circostanza) → +2 in tutto, non +3', () => {
         expectSheet(withBuffs(withRaisedShield(base, 'Buckler'), [buff('ac', 'circumstance', 2)]), { ac: 2 });
     });
-    it('B382: CA: Scudo d\'acciaio alzato (+2) + Mettersi al Riparo (+2) → +2 in tutto, non +4', () => {
+    it('B382: CA: Scudo d\'acciaio alzato (+2) + Andare in Copertura (+2) → +2 in tutto, non +4', () => {
         expectSheet(withBuffs(withRaisedShield(base, 'Steel Shield'), [buff('ac', 'circumstance', 2)]), { ac: 2 });
     });
     it('B382: CA: Scudo d\'acciaio alzato (+2) + bonus di circostanza +1 → resta +2', () => {
@@ -247,7 +247,7 @@ describe('bonus di circostanza: scudo alzato, Mettersi al Riparo e simili → va
     it('B382: CA: Posizione della Gru (+1) + Scudo d\'acciaio alzato (+2) → +2 in tutto, non +3', () => {
         expect(read(withCraneStance(withRaisedShield(base, 'Steel Shield'))).ac).toBe(baseline.ac + 2);
     });
-    it('B382: CA: Posizione della Gru (+1) + Mettersi al Riparo (+2 circostanza) → +2 in tutto, non +3', () => {
+    it('B382: CA: Posizione della Gru (+1) + Andare in Copertura (+2 circostanza) → +2 in tutto, non +3', () => {
         expect(read(withBuffs(withCraneStance(base), [buff('ac', 'circumstance', 2)])).ac).toBe(baseline.ac + 2);
     });
     it('CA: Scudo d\'acciaio alzato da solo → +2; Brocchiere alzato da solo → +1 (la base del confronto qui sopra)', () => {
@@ -292,7 +292,7 @@ describe('tipi diversi si sommano tra loro (stato + circostanza + oggetto + senz
         const c = withBuffs(base, [buff('ac', 'status', 1), buff('ac', 'circumstance', 2), buff('ac', 'item', 7), buff('ac', 'untyped', 1)]);
         expectSheet(c, { ac: 1 + 2 + 2 + 1 });
     });
-    it('colpire: Inno Coraggioso +1 stato, circostanza +1, oggetto +3 (sopra la potenza +2: +1), senza tipo +1 → +4', () => {
+    it('colpire: Inno di Coraggio +1 stato, circostanza +1, oggetto +3 (sopra la potenza +2: +1), senza tipo +1 → +4', () => {
         const c = withBuffs(withEffects(base, [{ name: 'Courageous Anthem' }]),
             [buff('attack', 'circumstance', 1), buff('attack', 'item', 3), buff('attack', 'untyped', 1)]);
         expectSheet(c, { attack: 1 + 1 + 1 + 1, damage: 1 });
@@ -360,7 +360,7 @@ describe('bonus e penalità dello stesso tipo si applicano entrambi (Player Core
         expectSheet(withBuffs(withConditions(base, [cond('frightened', 1)]), [buff('ac', 'status', 1)]),
             { ...checks(-1), ac: 0 });
     });
-    it('Inno Coraggioso (+1 stato colpire) + Nauseato 2 → colpire −1; danni +1 (Inno)', () => {
+    it('Inno di Coraggio (+1 stato colpire) + Nauseato 2 → colpire −1; danni +1 (Inno)', () => {
         expectSheet(withConditions(withEffects(base, [{ name: 'Courageous Anthem' }]), [cond('sickened', 2)]),
             { ...checks(-2), attack: -1, damage: 1 });
     });
@@ -390,8 +390,8 @@ describe('Maldestro e Indebolito: penalità di stato sulle prove e CD della loro
     });
 });
 
-describe('B381: `skill-check` (ogni abilità) e Improvvisazione Senza Addestramento (solo le non addestrate) restano distinti', () => {
-    it('Improvvisazione Senza Addestramento (livello 10 → +10) dà il bonus alle abilità non addestrate (Arcano) e non alle addestrate (Atletica)', () => {
+describe('B381: `skill-check` (ogni abilità) e Improvvisare Senza Addestramento (solo le non addestrate) restano distinti', () => {
+    it('Improvvisare Senza Addestramento (livello 10 → +10) dà il bonus alle abilità non addestrate (Arcano) e non alle addestrate (Atletica)', () => {
         const entry = base.equipment.find(e => e.id === findWeaponData(weaponGear).id)!;
         const withFeat = quietly(() => recalculateCharacter({
             ...base,
@@ -416,7 +416,7 @@ describe('Impreparato (−2 circostanza alla CA) con lo scudo e con altri tipi',
         expectSheet(withConditions(withRaisedShield(base, 'Buckler'), [{ id: offGuardId }]), { ac: -1 });
     });
     // B382 (corretto): scudo alzato e bonus di circostanza manuale non si sommano, la penalità −2 sì
-    it('B382: Impreparato + Scudo d\'acciaio alzato + Mettersi al Riparo (+2 circostanza): il bonus è uno solo (+2), la penalità −2 → CA 0', () => {
+    it('B382: Impreparato + Scudo d\'acciaio alzato + Andare in Copertura (+2 circostanza): il bonus è uno solo (+2), la penalità −2 → CA 0', () => {
         const c = withBuffs(withConditions(withRaisedShield(base, 'Steel Shield'), [{ id: offGuardId }]), [buff('ac', 'circumstance', 2)]);
         expectSheet(c, {});
     });

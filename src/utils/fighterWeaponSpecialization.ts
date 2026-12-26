@@ -224,7 +224,7 @@ export function getWeaponSpecializationDescriptionIt(character: Character): stri
     let description = `Infliggi ${bonus} danni extra con le armi con cui sei competente.`;
 
     if (character.level >= 15) {
-        description += ' (Specializzazione nelle Armi Maggiore)';
+        description += ' (Specializzazione con le Armi Superiore)';
     }
 
     return description;

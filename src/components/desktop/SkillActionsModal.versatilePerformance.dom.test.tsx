@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
- * QA n242 FL1: con Versatile Performance le azioni Fare Buona Impressione, Demoralizzare e Impersonare compaiono anche «tramite
- * Intrattenere», accanto all'azione base (che è senza addestramento e c'è sempre), con i due modificatori a confronto. Prima la
+ * QA n242 FL1: con Versatile Performance le azioni Impressionare, Demoralizzare e Impersonare compaiono anche «tramite
+ * Esibizione», accanto all'azione base (che è senza addestramento e c'è sempre), con i due modificatori a confronto. Prima la
  * variante si aggiungeva solo se l'azione base mancava, cioè mai.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -61,33 +61,33 @@ describe('Versatile Performance nelle azioni di abilità (QA n242 FL1)', () => {
         expect(versatilePerformanceActionsFor('Athletics')).toEqual([]);
     });
 
-    it('Diplomazia: Fare Buona Impressione due volte, la seconda «tramite Intrattenere» con i modificatori', async () => {
+    it('Diplomazia: Impressionare due volte, la seconda «tramite Esibizione» con i modificatori', async () => {
         const { titles, text } = await openModal('Diplomacy', bard(true));
-        const impression = titles.filter(t => t.startsWith('Fare Buona Impressione'));
-        expect(impression).toEqual(['Fare Buona Impressione', 'Fare Buona Impressione (tramite Intrattenere)']);
-        expect(text).toContain('Usando Intrattenere (+12) al posto di Diplomazia (+3)');
+        const impression = titles.filter(t => t.startsWith('Impressionare'));
+        expect(impression).toEqual(['Impressionare', 'Impressionare (tramite Esibizione)']);
+        expect(text).toContain('Usando Esibizione (+12) al posto di Diplomazia (+3)');
     });
 
-    it('Intimidire e Inganno: Demoralizzare e Impersonare con la variante', async () => {
+    it('Intimidazione e Inganno: Demoralizzare e Impersonare con la variante', async () => {
         const intimidation = await openModal('Intimidation', bard(true));
-        expect(intimidation.titles, intimidation.titles.join(' | ')).toContain('Demoralizzare (tramite Intrattenere)');
+        expect(intimidation.titles, intimidation.titles.join(' | ')).toContain('Demoralizzare (tramite Esibizione)');
         const deception = await openModal('Deception', bard(true));
-        expect(deception.titles).toContain('Impersonare (tramite Intrattenere)');
-        expect(deception.text).toContain('Usando Intrattenere (+12) al posto di Inganno (+1)');
+        expect(deception.titles).toContain('Impersonare (tramite Esibizione)');
+        expect(deception.text).toContain('Usando Esibizione (+12) al posto di Inganno (+1)');
     });
 
-    it('Intrattenere: le tre azioni sociali compaiono tra quelle di Intrattenere', async () => {
+    it('Esibizione: le tre azioni sociali compaiono tra quelle di Esibizione', async () => {
         const { titles } = await openModal('Performance', bard(true));
         expect(titles).toEqual(expect.arrayContaining([
-            'Fare Buona Impressione (tramite Intrattenere)',
-            'Demoralizzare (tramite Intrattenere)',
-            'Impersonare (tramite Intrattenere)',
+            'Impressionare (tramite Esibizione)',
+            'Demoralizzare (tramite Esibizione)',
+            'Impersonare (tramite Esibizione)',
         ]));
     });
 
     it('senza il talento nessuna variante', async () => {
         const { titles } = await openModal('Diplomacy', bard(false));
-        expect(titles.some(t => t.includes('tramite Intrattenere'))).toBe(false);
-        expect(titles).toContain('Fare Buona Impressione');
+        expect(titles.some(t => t.includes('tramite Esibizione'))).toBe(false);
+        expect(titles).toContain('Impressionare');
     });
 });

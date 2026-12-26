@@ -229,7 +229,7 @@ describe('Rifocalizzare coi talenti che riempiono la riserva', () => {
     });
 
     it('Crimson Oath Devotion: 2 punti se se ne sono spesi almeno 2; senza la spunta 1', async () => {
-        const c = emptied('Wizard', 'Druid', 14, [feat('crimson-oath-devotion', 14, 'class')]);
+        const c = emptied('Wizard', 'Druid', 14, [feat('knight-reclaimant-dedication', 6, 'class'), feat('crimson-oath-devotion', 14, 'class')]);
         await render(c);
         expect(await clickRefocus()).toBe(2);
         await render({ ...c, id: 'unchecked' });

@@ -61,7 +61,7 @@ describe('selettore: fonti non-incantesimo (E5)', () => {
         expect(html).not.toContain('>Source<');
     });
 
-    it('con la Viper Arrow: menu «Fonte» con l\'oggetto; scelto, l\'unica riga e\' la Viper (livello -1) e non ci sono incantesimo/rango', () => {
+    it('con la Viper Arrow: menu «Fonte» con l\'oggetto; scelto, l\'unica riga e\' la Viper (livello -1) e non ci sono incantesimo/grado', () => {
         const character = arrowCharacter();
         const [source] = getSummonItemSources(character);
         const html = picker(character, source.key);
@@ -91,7 +91,7 @@ describe('selettore: fonti non-incantesimo (E5)', () => {
         const italian = picker(character, source.key);
         expect(rowNames(italian)).toEqual([]);
         expect(italian).toContain(itStrings['summonPicker.none']);
-        expect(italian).toContain('al rango 5 si arriva al livello 5');
+        expect(italian).toContain('al grado 5 si arriva al livello 5');
     });
 
     it('Beastmaster\'s Sigil applicato a un\'arma da mischia impugnata: la sola riga di quell\'ospite', () => {
@@ -167,7 +167,7 @@ describe('selettore: fonti non-incantesimo (E5)', () => {
         context.language = 'it';
         const italian = picker(character, source.key);
         expect(italian).toContain('>Frammento Elementale (Fuoco)</option>');
-        expect(italian).toContain('la creatura va sostenuta. Evocando');
+        expect(italian).toContain('la creatura va mantenuta. Evocando');
     });
 
     it('chiave sconosciuta: si parte dagli incantesimi', () => {
@@ -203,7 +203,7 @@ describe('PetsPanel e SummonCard con fonti non-incantesimo (E5)', () => {
         expect(back).toContain('Mimì');
     });
 
-    it('l\'evocazione da oggetto mostra il nome dell\'oggetto senza rango e il testo di regole dell\'oggetto', async () => {
+    it('l\'evocazione da oggetto mostra il nome dell\'oggetto senza grado e il testo di regole dell\'oggetto', async () => {
         const character = arrowCharacter();
         const [source] = getExtraSummonSources(character);
         const entry = getSourceCandidates(source, index)[0];

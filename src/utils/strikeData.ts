@@ -3,16 +3,17 @@
 // attack bonus, the damage text and the trait list have ONE formula. Pure: no React, no hooks.
 import type { Character, EquippedItem, WeaponCustomization, WeaponRunes } from '../types';
 import type { LoadedWeapon } from '../data/pf2e-loader';
-import { getWeaponAttackBonus, getWeaponAttackAbility, getABPBonuses, getStrikingDice, weaponDamageUsesStrength, withoutBombRunes } from './pf2e-math';
+import { customStrikeBase, getWeaponAttackBonus, getWeaponAttackAbility, attackContribution, getStrikingDice, getWeaponAbilityDamageParts, damageModifiers, withoutBombRunes } from './pf2e-math';
+import { getWeaponProficiencyBonus, getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
+import { countStrikeRuleDice, hasNoDirectDamage } from './strikeRuleDice';
 import { getWeaponEffectNotes, getWeaponEffectProperties, getWeaponEffectRunes, getWeaponEffectStrikeData, type WeaponEffectTarget } from './weaponChoiceEffects';
-import { applyDieChange } from './optionalRollStore';
-import { isRangedWeapon } from './weaponIsRanged';
-import { weaponTraitsMatch, calculateConditionPenalties, getEffectiveConditions, getAttackPenaltyParts, getDamagePenaltyParts } from './conditionModifiers';
+import { increaseWeaponDie } from './weaponDie';
+import { calculateConditionPenalties, getEffectiveConditions } from './conditionModifiers';
 import type { ExistingBonuses } from './optionalRollStore';
 import { isExemplarSpiritStrike } from './exemplarImmanence';
-import { applyWeaponOwnDamageType,weaponAlwaysOnDamage, weaponToggledFlatDamage, weaponToggledStateDice } from './weaponOwnRules';
+import { applyWeaponOwnDamageType,weaponAlwaysOnDamage, weaponOwnAttackBuffs, weaponToggledFlatDamage, weaponToggledStateDice } from './weaponOwnRules';
 import { applyWeaponInnovation, hasInnovationCritSpec } from './inventorWeapon';
-import { applyDeadlySimplicityDamage } from './clericWeapon';
+import { applyDeadlySimplicity } from './clericWeapon';
 import { isHardlightBarrierShield } from './hardlightBuckler';
 import { applyMonkStrikeAlterations, hasAutoCriticalSpecialization } from './monkStrikeAlterations';
 import { applyAgileShieldGripTrait } from './agileShieldGripTrait';
@@ -32,7 +33,7 @@ import { getGrantedUnarmedStrikes, heritageAttackReplacesFist, isStrikeStanceAct
 import { wieldedWeapons } from './wieldedWeapons';
 export { getFourberie } from './wieldedWeapons';
 import { getMindWeapon, getMindProjectileWeapon, getMindWeaponRunes } from './mindSmithWeapon';
-import { activeEquipment } from './grantedItemsActive';
+import { activeEquipment, shownEquipment } from './grantedItemsActive';
 import { getStrikeTraits } from './championSanctification';
 import { applyBlessedArmamentRune, hasBlessedArmamentCritSpec } from './championBlessingSystem';
 import { applySpellheartRunes } from './spellheartPassives';
@@ -79,7 +80,7 @@ export function getStrikeAttackBonus(
     runesOverride?: WeaponRunes,
     equippedItem?: EquippedItem,
 ): number {
-    const equippedEntry = equippedItem ?? character.equipment?.find(e => e.id === weapon.id);
+    const equippedEntry = equippedItem ?? activeEquipment(character.equipment).find(e => e.id === weapon.id);
 
     // The single attack calculation (pf2e-math.ts): ability, per-weapon rank (weapon familiarity / Unconventional Weaponry),
     // potency rune or ABP, manual bonus, condition penalties stacked with the buffs. The row only supplies the item's data.
@@ -106,25 +107,15 @@ export function getStrikeExistingBonuses(
     /** The always-on flat damage of the class features already in the damage (`getClassFeatureStrikeDamage(...).flat`): the typed ones count */
     classFlat: Array<{ value: number; bonusType: string }> = [],
 ): { attack: ExistingBonuses; damage: ExistingBonuses } {
-    const ranged = isRangedWeapon(weapon);
-    const buffs = [...(character.buffs || []), ...(weapon.effectBuffs ?? [])].filter(b => !b.condition && weaponTraitsMatch(b.weaponTraits, weapon.traits));
-    // Same selectors as getWeaponAttackBonus, renamed to the roll's own `attack` so the optional tick matches every one of them
-    const attackAbility = getWeaponAttackAbility(character, weapon, customization?.attackAbilityOverride);
-    const attackSelectors: string[] = ['strike-attack', 'attack', ...(ranged ? ['ranged-attack'] : weapon.category === 'unarmed' ? ['unarmed-attack'] : []), ...(attackAbility === 'dex' ? ['dex-attack'] : [])];
-    const attack: ExistingBonuses = buffs.filter(b => attackSelectors.includes(b.selector)).map(b => ({ type: b.type, bonus: b.bonus, selector: 'attack' as const }));
-    // Condition penalties already in the two numbers (Frightened, Sickened, Enfeebled...): a ticked penalty of the same type keeps only the worst
     const penalties = calculateConditionPenalties(getEffectiveConditions(character));
-    const addPenalties = (list: ExistingBonuses, parts: { status: number; other: number }, selector: 'attack' | 'damage') => {
-        if (parts.status < 0) list.push({ type: 'status', bonus: parts.status, selector });
-        if (parts.other < 0) list.push({ type: 'circumstance', bonus: parts.other, selector });
-    };
-    addPenalties(attack, getAttackPenaltyParts(penalties, attackAbility), 'attack');
-    // Potency rune (or ABP) and the weapon's own attack bonus are one item bonus, competing with the item buffs
-    const itemBonus = character.variantRules?.automaticBonusProgression ? getABPBonuses(character.level || 1).potency : Math.max(runes?.potencyRune || 0, weapon.attackBonus || 0);
-    if (itemBonus > 0) attack.push({ type: 'item', bonus: itemBonus, selector: 'attack' });
-    // + `melee-damage` on a melee Strike (Enlarge's +2 status): a ticked status bonus of the same type keeps only the highest, as with every other damage buff
-    const damage: ExistingBonuses = buffs.filter(b => b.selector === 'damage' || b.selector === 'strike-damage' || (!ranged && (b.selector as string) === 'melee-damage')).map(b => ({ type: b.type, bonus: b.bonus, selector: 'damage' as const }));
-    addPenalties(damage, getDamagePenaltyParts(penalties, weaponDamageUsesStrength(character, weapon)), 'damage');
+    const attackAbility = getWeaponAttackAbility(character, weapon, customization?.attackAbilityOverride, penalties, runes?.potencyRune);
+    const attack = attackContribution(character, weapon, attackAbility, penalties, runes?.potencyRune).existing;
+    // Only one proficiency bonus counts: the level Martial Experience gives to an untrained weapon is not added again by the tick of the Warrior's Training Ring
+    const untrainedLevel = getWeaponProficiencyRankForWeapon(character, weapon) === 0 ? getWeaponProficiencyBonus(character, weapon.category, 0) : 0;
+    if (untrainedLevel > 0) attack.push({ type: 'proficiency', bonus: untrainedLevel, selector: 'attack' });
+    if (hasNoDirectDamage(weapon.damage) && !customStrikeBase(weapon.damage, customization)) return { attack, damage: [] };
+    const { kind } = getWeaponAbilityDamageParts(character, weapon, penalties);
+    const damage = damageModifiers(character, weapon, kind, penalties).existing;
     for (const f of classFlat) if (f.value !== 0 && ['circumstance', 'status', 'item'].includes(f.bonusType)) damage.push({ type: f.bonusType as 'circumstance' | 'status' | 'item', bonus: f.value, selector: 'damage' });
     return { attack, damage };
 }
@@ -175,8 +166,7 @@ export function getEquippedStrikeItems(character: Character, allWeapons: LoadedW
                         ? { ...ownType, damageType: 'spirit' }
                         : ownType;
                     const base = item.innovation === 'weapon' ? applyWeaponInnovation(character, own) : own;
-                    const damage = applyDeadlySimplicityDamage(character, base);
-                    return damage === base.damage ? base : { ...base, damage };
+                    return applyDeadlySimplicity(character, base);
                 })(),
                 isTwoHanded,
                 isFist: false,
@@ -189,12 +179,10 @@ export function getEquippedStrikeItems(character: Character, allWeapons: LoadedW
     // Only the Weapons panel asks for the inactive granted weapons (K16 P3): a wielded granted weapon whose source went
     // invalid stays visible as a grey card (so it can be removed), after the live Strikes. getStrikeLine skips its attack and
     // the print sheet / every other reader keep the active ones only.
-    const inactiveWielded = options.includeInactive ? mapWielded((character.equipment || []).filter(e => e.grantedInactive)) : [];
+    const inactiveWielded = options.includeInactive ? mapWielded(shownEquipment(character.equipment).filter(e => e.grantedInactive)) : [];
 
     // Every character always has a Fist unarmed Strike (d6 with the Monk's Powerful Fist); never stored in equipment
-    const baseFist = getFistWeapon(character);
-    const fistDamage = applyDeadlySimplicityDamage(character, baseFist);
-    const fistWeapon = fistDamage === baseFist.damage ? baseFist : { ...baseFist, damage: fistDamage };
+    const fistWeapon = applyDeadlySimplicity(character, getFistWeapon(character));
     const fistItem = {
         id: FIST_WEAPON_ID,
         name: fistWeapon.name,
@@ -330,7 +318,7 @@ export function applyWeaponEffects(
     const striking = getStrikingDice(character, weapon, runes?.strikingRune);
     const effects = getWeaponEffectStrikeData(character, target, {
         // `@weapon.system.damage.dice`: the dice of this Strike (its own plus the striking rune's)
-        damageDice: parseInt(/^(\d+)/.exec(String(weapon.damage))?.[1] ?? '1', 10) + striking,
+        damageDice: countStrikeRuleDice(weapon, striking),
         strikingBonus: striking,
         potency: runes?.potencyRune ?? 0,
     });
@@ -344,15 +332,16 @@ export function applyWeaponEffects(
     const traits = properties.traits.filter(t => !weapon.traits.includes(t));
     const materials = properties.materials.filter(m => !(weapon.materials ?? []).includes(m));
     const notes = getWeaponEffectNotes(character, target);
-    const changed = effects.damageType !== undefined || effects.buffs.length > 0 || traits.length > 0 || materials.length > 0 || properties.critSpec || effects.dieStep === true || notes.length > 0;
+    // What the weapon's own rules add to its attack rolls (Caress of the Great Serpent, Dragon's Crest) goes with the effects' bonuses: this Strike only
+    const buffs = [...effects.buffs, ...weaponOwnAttackBuffs(weapon, getEffectiveToggles(character))];
+    const changed = effects.damageType !== undefined || buffs.length > 0 || traits.length > 0 || materials.length > 0 || properties.critSpec || effects.dieStep === true || notes.length > 0;
     const weaponData: LoadedWeapon = changed
         ? {
-            ...weapon,
-            // Mutate Weapon: one die step (die size increases do not stack: Player Core)
-            ...(effects.dieStep ? { damage: applyDieChange(String(weapon.damage), { step: 1 }) } : {}),
+            // Mutate Weapon: one die step (die size increases do not stack: weaponDie.ts)
+            ...(effects.dieStep ? increaseWeaponDie(weapon) : weapon),
             ...(notes.length ? { effectNotes: notes } : {}),
             ...(effects.damageType ? { damageType: effects.damageType } : {}),
-            ...(effects.buffs.length ? { effectBuffs: effects.buffs } : {}),
+            ...(buffs.length ? { effectBuffs: buffs } : {}),
             ...(traits.length ? { traits: [...weapon.traits, ...traits] } : {}),
             ...(materials.length ? { materials: [...(weapon.materials ?? []), ...materials] } : {}),
             ...(properties.critSpec ? { effectCritSpec: true } : {}),

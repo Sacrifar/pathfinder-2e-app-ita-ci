@@ -163,7 +163,7 @@ export const QA_SPECS_F: QaSpec[] = [
     // ------------------------------------------------------------------ 06-07: Eldritch Trickster (racket)
     {
         file: 'QFA-06-ladro-eldritch-trickster-L10', no: 78, name: 'Ladro ET QA L10', cls: 'Rogue', level: 10, classKey: 'dex', boosts: ['dex', 'str', 'con', 'int'], specialization: 'Eldritch Trickster', freeArchetype: false,
-        note: 'FA / 06-07. Il Truffatore Mistico concede Dedizione del Mago al 1°. Attivando Archetipo Gratuito, Lancio di Incantesimi Base del Mago al 4° dà uno slot di rango 1, 2 e 3. La Dedizione manuale al 10° passa da inattiva a doppione da sostituire.',
+        note: 'FA / 06-07. Il Truffatore Mistico concede Dedizione del Mago al 1°. Attivando Archetipo Gratuito, Lancio di Incantesimi Base del Mago al 4° dà uno slot di grado 1, 2 e 3. La Dedizione manuale al 10° passa da inattiva a doppione da sostituire.',
         // la concessione del racket la scrive l'app con ensureEldritchTricksterDedication (voce `source: 'bonus'`, `grantedBy: 'eldritch-trickster'`)
         feats: [fa('Basic Wizard Spellcasting', 4), fa('Wizard Dedication', 10)],
         inactive: ['Basic Wizard Spellcasting'],
@@ -184,7 +184,7 @@ export const QA_SPECS_F: QaSpec[] = [
             expect(getEffectiveFeats(enabled).filter(f => qaFeatIs(f, 'Wizard Dedication'))).toEqual([granted]);
             const duplicates = buildLevelSections({
                 character: enabled, language: 'it', t: makePrintTranslator('it'), getName: e => e.name, choiceSummary: () => '',
-                ancestryName: '', className: 'Ladro', secondaryClassName: null, backgroundName: '', heritageName: '',
+                ancestryName: '', className: 'Canaglia', secondaryClassName: null, backgroundName: '', heritageName: '',
                 selectedAncestry: undefined, selectedBackground: undefined, selectedClass: undefined,
                 onOpenSelection: () => {}, openChoiceModal: () => {},
             }).flatMap(s => s.choices).filter(r => r.invalidDuplicate);
@@ -227,14 +227,14 @@ export const QA_SPECS_F: QaSpec[] = [
             expect(getSelectedBlessings(c).sort()).toEqual(['blessed-armament', 'blessed-shield']);
         },
     },
-    // ------------------------------------------------------------------ 13-02 / 13-03: Guarigione Animale
+    // ------------------------------------------------------------------ 13-02 / 13-03: Guarire Animale
     {
         file: 'Q34-druido-ordine-animale-L5', no: 83, name: 'Druido Animale QA L5', cls: 'Druid', level: 5, classKey: 'wis', boosts: ['wis', 'dex', 'con', 'str'], specialization: 'Animal Order',
-        note: 'PG-13 / 13-02, 13-03: Druido ordine Animale L5: Guarigione Animale (3d8; 1 az. / 2 az. con +24 a 2 azioni) tra i focus',
+        note: 'PG-13 / 13-02, 13-03: Druido ordine Animale L5: Guarire Animale (3d8; 1 az. / 2 az. con +24 a 2 azioni) tra i focus',
         check: c => {
             expect(c.classSpecializationId).toBe('order_animal');
             expect((c.spellcasting?.focusPool?.max ?? 0)).toBeGreaterThanOrEqual(1);
-            // Guarigione Animale e' l'incantesimo d'ordine (focus) dell'ordine Animale
+            // Guarire Animale e' l'incantesimo d'ordine (focus) dell'ordine Animale
             expect(getDruidOrderSpell(c)?.spellName).toBe('Heal Animal');
             // salvato tra i focus per id (`Zmh4ynfnCtwKeAYl`) e Animal Companion concesso dalla specializzazione
             expect(c.spellcasting?.focusSpells).toContain('Zmh4ynfnCtwKeAYl');
@@ -313,7 +313,7 @@ export const QA_SPECS_F: QaSpec[] = [
     // ------------------------------------------------------------------ 22-15: Halfling
     {
         file: 'Q41-halfling-danza-ribaltante-L13', no: 91, name: 'Halfling QA L13', cls: 'Fighter', level: 13, ancestry: 'Halfling', heritage: 'Gutsy Halfling',
-        note: 'PG-22 / 22-15: Halfling L13 con Toppling Dance (Danza Ribaltante): la spunta dona il tratto Sgambetto',
+        note: 'PG-22 / 22-15: Halfling L13 con Toppling Dance (Danza Ribaltante): la spunta dona il tratto Sbilanciare',
         feats: [{ feat: 'Step Lively', slot: 'ancestry' }, { feat: 'Dance Underfoot', slot: 'ancestry' }, { feat: 'Toppling Dance', slot: 'ancestry' }],
         items: [{ name: 'Longsword', kind: 'weapon', hands: 1 }, { name: 'Shortbow', kind: 'weapon' }],
         effective: ['Step Lively', 'Dance Underfoot', 'Toppling Dance'],
@@ -342,13 +342,14 @@ export const QA_SPECS_F: QaSpec[] = [
         feats: [fa('Wizard Dedication', 2), fa('Ranger Dedication', 4), fa('Far Shot', 6), { feat: 'Basic Wizard Spellcasting', level: 4 }],
         items: [{ name: 'Shortbow', kind: 'weapon', hands: 2 }],
         inactive: ['Wizard Dedication', 'Ranger Dedication', 'Far Shot'],
-        effective: ['Basic Wizard Spellcasting'],
         check: c => {
             expect(c.variantRules.freeArchetype).toBe(false);
             expect(getClassFeatureByName('Combat Flexibility')).toBeDefined();
             // a FA spento il talento di classe c'e' ma la sua Dedizione (slot archetipo) e' barrata: l'avviso «Dedizione mancante» compare
             expect(names(c).has('Wizard Dedication')).toBe(false);
-            expect(names(c).has('Basic Wizard Spellcasting')).toBe(true);
+            expect(c.feats.some(f => qaFeatIs(f, 'Basic Wizard Spellcasting'))).toBe(true);
+            expect(names(c).has('Basic Wizard Spellcasting')).toBe(false);
+            expect(names({ ...c, variantRules: { ...c.variantRules, freeArchetype: true } }).has('Basic Wizard Spellcasting')).toBe(true);
         },
     },
     {
@@ -425,7 +426,7 @@ export const QA_SPECS_F: QaSpec[] = [
         file: 'QFA-27-bardo-deep-lore-spento-L18', no: 219, name: 'Bardo Deep Lore FA spento L18', cls: 'Bard', level: 18, classKey: 'cha', boosts: ['cha', 'dex', 'con', 'wis'], specialization: 'Enigma', freeArchetype: false,
         // Deep Lore richiede la musa Enigma e Occultismo LEGGENDARIO: addestrato per classe, esperto al 3°, maestro al 7°, leggendario al 15°
         skillIncreases: { 3: 'Occultism', 7: 'Occultism', 15: 'Occultism' },
-        note: 'FA-17: Bardo Enigma L18 (Occultismo leggendario) con Deep Lore nello slot archetipo e Archetipo Gratuito spento: il repertorio non guadagna l\'incantesimo in piu\' per rango (con Archetipo Gratuito acceso si)',
+        note: 'FA-17: Bardo Enigma L18 (Occultismo leggendario) con Deep Lore nello slot archetipo e Archetipo Gratuito spento: il repertorio non guadagna l\'incantesimo in piu\' per grado (con Archetipo Gratuito acceso si)',
         feats: [fa('Deep Lore', 18)],
         inactive: ['Deep Lore'],
         check: c => {
@@ -482,6 +483,7 @@ export const QA_SPECS_F: QaSpec[] = [
     {
         file: 'QFA-21-psichico-spenti-L6', no: 106, name: 'Psichico FA spento L6', cls: 'Psychic', level: 6, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'], freeArchetype: false,
         note: 'FA-24: Parallel Breakthrough nello slot archetipo con Archetipo Gratuito spento',
+        patch: { psychicSubconsciousMind: 'gathered-lore' },
         feats: [fa('Parallel Breakthrough', 6)],
         inactive: ['Parallel Breakthrough'],
         check: c => { expect(c.variantRules.freeArchetype).toBe(false); },
@@ -603,7 +605,7 @@ export const QA_SPECS_F: QaSpec[] = [
     // ------------------------------------------------------------------ 14-03: Patron's Breadth
     {
         file: 'Q47-guerriero-strega-patrons-breadth-L8', no: 119, name: 'Guerriero Strega QA L8', cls: 'Fighter', level: 8, freeArchetype: true,
-        note: 'PG-14 / 14-03: Witch Dedication + Basic Witch Spellcasting + Patron\'s Breadth (livello 8): lo slot di rango 1 della Dedizione passa da 1 a 2',
+        note: 'PG-14 / 14-03: Witch Dedication + Basic Witch Spellcasting + Patron\'s Breadth (livello 8): lo slot di grado 1 della Dedizione passa da 1 a 2',
         feats: [fa('Witch Dedication', 2), fa('Basic Witch Spellcasting', 4), fa("Patron's Breadth", 8)],
         effective: ['Witch Dedication', 'Basic Witch Spellcasting', "Patron's Breadth"],
         check: c => { expect(names({ ...c, level: 7 } as Character).has("Patron's Breadth")).toBe(false); expect(c.feats.filter(f => qaFeatIs(f, "Patron's Breadth"))).toHaveLength(1); },
@@ -611,7 +613,7 @@ export const QA_SPECS_F: QaSpec[] = [
     // ------------------------------------------------------------------ 17-02 / 17-03: Runista con Ankylostar
     {
         file: 'Q48-runista-ankylostar-L7', no: 120, name: 'Runista Ankylostar QA L7', cls: 'Runesmith', level: 7, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
-        note: 'PG-17 / 17-02, 17-03: Runista L7 con Ankylostar (potenza +1, greater striking) e Spada lunga con le stesse rune: modale opzioni dell\'Ankylostar `3d6`, nota sotto la runa colpo potente; il Mutageno Bestiale dell\'Alchimista resta dalla UI',
+        note: 'PG-17 / 17-02, 17-03: Runista L7 con Ankylostar (potenza +1, greater striking) e Spada lunga con le stesse rune: modale opzioni dell\'Ankylostar `3d6`, nota sotto la runa Poderosa; il Mutageno Bestiale dell\'Alchimista resta dalla UI',
         items: [
             { name: 'Ankylostar', kind: 'weapon', runes: { potencyRune: 1, strikingRune: 'greaterStriking' } },
             { name: 'Longsword', kind: 'weapon', hands: 1, runes: { potencyRune: 1, strikingRune: 'greaterStriking' } },
@@ -717,18 +719,18 @@ export const QA_SPECS_F: QaSpec[] = [
     {
         file: 'Q11b-stregone-innato-L20', no: 129, name: 'Stregone Innato QA L20', cls: 'Sorcerer', level: 20, classKey: 'cha', boosts: ['cha', 'dex', 'con', 'wis'], specialization: 'Aesir',
         ancestry: 'Elf', heritage: 'Seer Elf',
-        note: 'N-03 / SS-03: Stregone L20 (Aesir) con incantesimo innato da retaggio (Elfo Veggente: Individuazione del Magico), i plasmaggi Widen Spell e Quickened Casting (senza un plasmaggio la barra non compare) accanto al repertorio: lancio innato con la barra plasmaggi',
+        note: 'N-03 / SS-03: Stregone L20 (Aesir) con incantesimo innato da lignaggio (Elfo Veggente: Individuazione del Magico), i plasmaggi Widen Spell e Quickened Casting (senza un plasmaggio la barra non compare) accanto al repertorio: lancio innato con la barra plasmaggi',
         feats: [{ feat: 'Widen Spell' }, { feat: 'Quickened Casting' }],
         effective: ['Widen Spell', 'Quickened Casting'],
         check: c => {
             expect(c.spellcasting?.spellcastingType).toBe('spontaneous'); expect(c.heritageId).toBeTruthy();
-            expect((c.spellcasting?.innateSpells ?? []).some(s => s.sourceType !== 'item'), 'incantesimo innato da retaggio').toBe(true);
+            expect((c.spellcasting?.innateSpells ?? []).some(s => s.sourceType !== 'item'), 'incantesimo innato da lignaggio').toBe(true);
             expect(getAvailableBarSpellshapes(c).length, 'la barra dei plasmaggi ha almeno una voce').toBeGreaterThan(0);
         },
     },
     {
         file: 'Q14b-strega-segreto-spirituale-L20', no: 135, name: 'Strega Segreto QA L20', cls: 'Witch', level: 20, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'], specialization: 'spinner-of-threads', freeArchetype: true,
-        note: 'N-04 / SS-20 / D02: Strega L20 (patrono Tessitore di Fili: tradizione occulta) con Seneschal Witch Dedication (slug `seneschal-witch-dedication`) + Spiritual Secret (livello 6) e Vampiric Feast (occulto, di rango 3 nei dati, preparato intensificato a rango 4; «Vampiric Touch» non esiste) preparato (barra plasmaggi / pulsante «Segreto Spirituale»)',
+        note: 'N-04 / SS-20 / D02: Strega L20 (patrono Tessitore di Fili: tradizione occulta) con Seneschal Witch Dedication (slug `seneschal-witch-dedication`) + Spiritual Secret (livello 6) e Vampiric Feast (occulto, di grado 3 nei dati, preparato intensificato a grado 4; «Vampiric Touch» non esiste) preparato (barra plasmaggi / pulsante «Segreto Spirituale»)',
         feats: [fa('Seneschal Witch Dedication', 2), fa('Spiritual Secret', 6)],
         spells: { prepared: { 4: ['Vampiric Feast'] } },
         effective: ['Seneschal Witch Dedication', 'Spiritual Secret'],
@@ -788,7 +790,7 @@ export const QA_SPECS_F: QaSpec[] = [
     // N-05: oggetti che concedono incantesimi (SS-11, SS-22, 13-10). Gli oggetti personalizzati (`kind: 'custom'`) sono creati come li crea l'app (createCustomEquippedItem)
     {
         file: 'Q10o-mago-oggetti-incantesimi-L10', no: 143, name: 'Mago Oggetti QA L10', cls: 'Wizard', level: 10, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'], freeArchetype: true,
-        note: 'N-05 / SS-11, SS-22: Mago L10 con Elementalist Dedication + Burning Spell e tre oggetti che concedono incantesimi: Hunter\'s Brooch (ufficiale, Vitality Lash a volonta\'), «Bacchetta QA Palla di Fuoco» (Fireball rango 3, una volta al giorno) e «Amuleto QA Cura» (Heal rango 3)',
+        note: 'N-05 / SS-11, SS-22: Mago L10 con Elementalist Dedication + Burning Spell e tre oggetti che concedono incantesimi: Hunter\'s Brooch (ufficiale, Vitality Lash a volonta\'), «Bacchetta QA Palla di Fuoco» (Fireball grado 3, una volta al giorno) e «Amuleto QA Cura» (Heal grado 3)',
         // SS-11: Spell Trickster Dedication + Scattered Fire (L8, modifica di Fireball) negli slot di CLASSE, cosi' le righe di Fireball (preparata e da oggetto) hanno il selettore «Normale / Modifica».
         // Le due Dedizioni non rispettano la regola «due talenti prima della successiva» (l'app non la impone); Burning Spell e' di livello 6
         feats: [fa('Elementalist Dedication', 2), fa('Burning Spell', 6), { feat: 'Spell Trickster Dedication', level: 4 }, { feat: 'Scattered Fire', level: 8 }],
@@ -830,7 +832,7 @@ export const QA_SPECS_F: QaSpec[] = [
     // N-07 (oggetti): CC-09, CC-10, CC-13
     {
         file: 'Q10q-lavasoul-bleeding-canines-L5', no: 145, name: 'Lavasoul Canines QA L5', cls: 'Fighter', level: 5, ancestry: 'Human', patch: () => ({ heritageId: 'Svk2CHwvurK1QQhD' }), // Naari e' un retaggio versatile (non e' nell'elenco di Umano): `_id` dai dati
-        note: 'N-07 / CC-09: Guerriero L5 con retaggio Naari (Lavasoul ha il tratto naari), il talento Lavasoul e l\'impianto Bleeding Canines: i loro danni propri nella finestra dadi',
+        note: 'N-07 / CC-09: Guerriero L5 con lignaggio Naari (Lavasoul ha il tratto naari), il talento Lavasoul e l\'impianto Bleeding Canines: i loro danni propri nella finestra dadi',
         feats: [{ feat: 'Lavasoul', slot: 'ancestry', level: 1 }],
         items: [{ name: 'Bleeding Canines', kind: 'gear', equip: true }],
         effective: ['Lavasoul'],
@@ -842,7 +844,7 @@ export const QA_SPECS_F: QaSpec[] = [
     },
     {
         file: 'Q10r-mago-unholy-plate-lions-shield-L10', no: 146, name: 'Mago Colpi Oggetti QA L10', cls: 'Wizard', level: 10, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
-        note: 'N-07 / CC-10: Mago L10 con Unholy Plate e Lion\'s Shield equipaggiati: i Colpi (corna / testa del leone) usano la competenza marziale (Mago non addestrato)',
+        note: 'N-07 / CC-10: Mago L10 con Unholy Plate e Lion\'s Shield equipaggiati: i Colpi (corna / testa del leone) usano la competenza marziale (Mago senza addestramento)',
         items: [{ name: 'Unholy Plate', kind: 'armor', equip: true }, { name: "Lion's Shield", kind: 'shield', equip: true }],
         check: c => {
             expect(c.equippedArmor).toBeTruthy(); expect(c.equippedShield).toBeTruthy();
@@ -853,7 +855,7 @@ export const QA_SPECS_F: QaSpec[] = [
     },
     {
         file: 'Q10s-mago-blink-charge-L20', no: 147, name: 'Mago Blink Charge QA L20', cls: 'Wizard', level: 20, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
-        note: 'N-07 / CC-13: Mago L20 con Blink Charge (Carica di Balzo, rango 5) nel libro e preparato a rango 5',
+        note: 'N-07 / CC-13: Mago L20 con Blink Charge (Carica di Balzo, grado 5) nel libro e preparato a grado 5',
         spells: { prepared: { 5: ['Blink Charge'] } },
         patch: () => ({ wizardSpellbook: { spells: [{ spellId: qaSpellId('Blink Charge'), rank: 5, source: 'learned' as const }] } }),
         check: c => { expect(c.spellcasting?.preparedSlots?.[5]?.length).toBeGreaterThan(0); },
@@ -879,7 +881,7 @@ export const QA_SPECS_F: QaSpec[] = [
     },
     {
         file: 'Q10n-folletto-firefly-scintilla-L5', no: 142, name: 'Folletto Firefly QA L5', cls: 'Fighter', level: 5, ancestry: 'Sprite', heritage: 'Firefly Sprite',
-        note: 'N-07 / CC-02: Folletto retaggio Firefly con Sprite\'s Spark (D04: danno «senza tipo» e nome dei Colpi)',
+        note: 'N-07 / CC-02: Folletto lignaggio Firefly con Sprite\'s Spark (D04: danno «senza tipo» e nome dei Colpi)',
         feats: [{ feat: "Sprite's Spark", slot: 'ancestry', level: 1 }], effective: ["Sprite's Spark"],
         check: c => { expect(c.heritageId).toBeTruthy(); expect(strikeNames(c).some(n => /spark/i.test(n)), `Colpo Sprite's Spark tra ${strikeNames(c).join(', ')}`).toBe(true); },
     },
@@ -937,14 +939,14 @@ export const QA_SPECS_F: QaSpec[] = [
     {
         // QA con login m6c, riga 4: Perfect Finisher e' un talento di livello 14 (Q19c arriva a 16 ma non lo ha); l'opzione «Finalizzatore Perfetto» compare con Panache attivo
         file: 'Q19f-spadaccino-finalizzatore-perfetto-L16', no: 225, name: 'Spadaccino Perfetto QA L16', cls: 'Swashbuckler', level: 16, classKey: 'dex', boosts: ['dex', 'cha', 'con', 'wis'],
-        note: 'QA login m6c, riga 4: come Q19c ma con Perfect Finisher: lo Stocco ha l\'opzione «Finalizzatore Perfetto» (attacco tirato due volte, vale il migliore)',
+        note: 'QA login m6c, riga 4: come Q19c ma con Perfect Finisher: la Spada da Lato ha l\'opzione «Finalizzatore Perfetto» (attacco tirato due volte, vale il migliore)',
         feats: [{ feat: 'Perfect Finisher' }],
         items: [{ name: 'Rapier', kind: 'weapon', hands: 1 }],
         effective: ['Perfect Finisher'],
         check: c => {
             expect(c.level).toBe(16);
             expect(hasPerfectFinisher(c)).toBe(true);
-            // con Panache acceso lo Stocco ha l'opzione «Finalizzatore Perfetto» (tira due volte, vale il migliore)
+            // con Panache acceso la Spada da Lato ha l'opzione «Finalizzatore Perfetto» (tira due volte, vale il migliore)
             const rapier = getWeapons().find(w => w.name === 'Rapier')!;
             const perfect = getSwashbucklerStrikeModifiers(setSituationToggle(c, 'self:effect:panache', true), rapier).find(m => m.id === 'swashbuckler:perfect-finisher');
             expect(perfect?.sourceIt, 'opzione Finalizzatore Perfetto').toBe('Finalizzatore Perfetto');

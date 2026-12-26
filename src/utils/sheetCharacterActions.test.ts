@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Character } from '../types';
 import { getClassIdByName } from '../data/classMetadata';
+import { emptyCustomItemForm } from './customItems';
 import {
     applyHpChange, addBuffToCharacter, setBuffDuration, removeBuffFromCharacter, togglePreparedTacticOnCharacter,
     buyGearForCharacter, addGearToCharacter, addCustomItemToCharacter,
@@ -57,5 +58,15 @@ describe('sheetCharacterActions', () => {
     it('addCustomItemToCharacter returns null when paying without funds', () => {
         const values = { name: 'Thing', priceGp: '999' } as never;
         expect(addCustomItemToCharacter(base(), values, true)).toBeNull();
+    });
+
+    it('charges only paid custom stacks and checks the whole price down to the last copper', () => {
+        const values = { ...emptyCustomItemForm(), name: 'Bead', priceGp: 0.1, quantity: 3 };
+        const owner = base({ currency: { gp: 0, pp: 0, sp: 2, cp: 9 } });
+        expect(addCustomItemToCharacter(owner, values, true)).toBeNull();
+        expect(addCustomItemToCharacter(owner, values, false)).toMatchObject({
+            currency: owner.currency, equipment: [{ quantity: 3, custom: { priceGp: 0.1 } }],
+        });
+        expect(addCustomItemToCharacter(base(), values, true)?.currency).toEqual({ gp: 9, pp: 0, sp: 7, cp: 0 });
     });
 });

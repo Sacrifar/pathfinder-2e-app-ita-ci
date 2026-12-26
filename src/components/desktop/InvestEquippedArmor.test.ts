@@ -20,7 +20,7 @@ const entryOf = (name: string, instanceId = 'a1'): { entry: EquippedItem; data: 
 const equip = (c: Character, data: { id: string; acBonus: number; dexCap: number }, key: string) => equipAndInvestArmor(c, data, key);
 
 describe('B26: equipaggiare un\'armatura investibile la investe', () => {
-    it('Piastre Empie (tratto invested): dopo l\'equipaggiamento è investita', () => {
+    it('Piastre Sacrileghe (tratto invested): dopo l\'equipaggiamento è investita', () => {
         const { entry, data } = entryOf('Unholy Plate');
         expect(data.traits.map(t => t.toLowerCase())).toContain('invested');
         const plain = equipArmorFromInventory(base([entry]), data, 'a1');

@@ -17,6 +17,7 @@ import { getFeats, getSpells } from '../../data/pf2e-loader';
 import { createEmptyCharacter, type Character } from '../../types/character';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { setSpellModification } from '../../utils/spellModifications';
+import { initializeSpellcastingForClass } from '../../utils/spellcastingInitializer';
 import { getEffectByName } from '../../data/effectLibrary';
 import { createActiveEffect, defaultEffectChoices, defaultEffectRank } from '../../utils/effectInstances';
 import { en as enDict } from '../../i18n/en';
@@ -34,7 +35,9 @@ const Probe = () => { api = useDiceRoller(); return null; };
 const spellId = (name: string) => getSpells().find(s => s.name === name)!.id;
 const spellByName = (name: string) => getSpells().find(s => s.name === name)!;
 const feat = (slug: string, level: number) => { const f = getFeats().find(x => x.id === slug)!; return { featId: f.rawId || f.id, level, source: 'class' as const, slotType: 'class' as const }; };
-const FEATS = [feat('scattered-fire', 8), feat('lingering-flames', 8)];
+/** La Dedizione che tutte le modifiche richiedono: senza, i talenti non hanno effetto */
+const TRICKSTER = feat('spell-trickster-dedication', 2);
+const FEATS = [TRICKSTER, feat('scattered-fire', 8), feat('lingering-flames', 8)];
 
 function Harness({ initial }: { initial: Character }) {
     const [c, setC] = useState(initial);
@@ -163,7 +166,7 @@ describe.each(SITES.map(s => [s.label, s] as const))('punto: %s', (_label, site)
 
 describe('voci d\'archetipo, trucchetti (il secondo blocco di renderArchetypeEntry)', () => {
     it('un trucchetto modificabile (Telekinetic Hand: Forceful Push, Larcenous Hand): selettore, scelta salvata, nessun dettaglio aperto', async () => {
-        const bard = caster('Bard', 10, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'occult', knownSpells: [] }, { feats: [feat('forceful-push', 4), feat('larcenous-hand', 8)] });
+        const bard = caster('Bard', 10, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'occult', knownSpells: [] }, { feats: [TRICKSTER, feat('forceful-push', 4), feat('larcenous-hand', 8)] });
         const entry = { archetype: 'Wizard', archetypeSlug: 'wizard-dedication', tradition: 'arcane', spellcastingType: 'prepared', keyAbility: 'int', proficiency: 'trained', spellSlots: { 1: { max: 2, used: 0 } }, knownSpells: [spellId('Telekinetic Hand')], cantrips: 1 };
         await mount(withSpellcasting(bard, { archetypeEntry: entry }));
         const [sel] = selects();
@@ -203,8 +206,51 @@ describe('senza i talenti: nessun marcatore', () => {
         }
     });
     it('un talento per un altro incantesimo non mette il selettore su Fireball', async () => {
-        await mount({ ...SITES[0].build(), feats: [feat('animate-net', 6)] });
+        await mount({ ...SITES[0].build(), feats: [TRICKSTER, feat('animate-net', 6)] });
         expect(selects()).toHaveLength(0);
+    });
+});
+
+describe('Toppling Tentacles su Slither', () => {
+    it('sostituisce tutto il danno nella riga, nei dadi e nel dettaglio anche al rango 7', async () => {
+        const id = spellId('Slither');
+        const bard = recalculateCharacter(initializeSpellcastingForClass({
+            ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 14, feats: [TRICKSTER, feat('toppling-tentacles', 10)],
+        }));
+        await mount(withSpellcasting(bard, { knownSpells: [id], heightenedSpells: [{ spellId: id, heightenedLevel: 7 }] }));
+        await openRank(5);
+        await openRank(7);
+        expect(selects()).toHaveLength(2);
+        await pick(selects()[0], 'toppling-tentacles');
+        for (const rank of [5, 7]) {
+            const row = container.querySelector(`[id="spell-rank-rows-${rank}"] .spell-row`)!;
+            await click(row.querySelector('.spell-row-actions.clickable')!);
+            expect.soft(api.pendingSpellData?.damage, `rango ${rank}`).toBe('3d6 bludgeoning');
+            expect(api.pendingSpellData?.requiresAttackRoll).toBe(true);
+            expect(api.pendingSpellData?.conditionalPersistent).toBeUndefined();
+            expect.soft(row.querySelector('.spell-row-damage')?.getAttribute('title')).toBe('Damage: 3d6 bludgeoning');
+        }
+        await click(container.querySelector('[id="spell-rank-rows-7"] .spell-row-name.clickable')!);
+        expect(container.querySelector('.spell-detail-modal .damage-text')?.textContent).toBe('3d6 bludgeoning');
+    });
+    // «Replace the spell's standard effects […] Attempt spell attack rolls against the Reflex DCs»: con la modifica il bersaglio non tira
+    it.each(['en', 'it'] as const)('il dettaglio non mostra il tiro salvezza con la modifica attiva, e lo rimostra senza (%s)', async lang => {
+        localStorage.setItem('pf2e-language', lang);
+        const id = spellId('Slither');
+        const bard = recalculateCharacter(initializeSpellcastingForClass({
+            ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 14, feats: [TRICKSTER, feat('toppling-tentacles', 10)],
+        }));
+        await mount(withSpellcasting(bard, { knownSpells: [id], heightenedSpells: [] }));
+        await openRank(5);
+        const saveBox = () => Array.from(container.querySelectorAll('.spell-detail-modal .detail-stat-box')).find(b => b.querySelector('.stat-label')?.textContent === (lang === 'it' ? itDict : enDict)['spell.save']);
+        await click(container.querySelector('[id="spell-rank-rows-5"] .spell-row-name.clickable')!);
+        expect(container.querySelector('.spell-detail-modal')).not.toBeNull();
+        expect(saveBox()?.textContent).toMatch(lang === 'it' ? /Riflessi/ : /Reflex/i);
+        await pick(selects()[0], 'toppling-tentacles');
+        expect(container.querySelector('.spell-detail-modal .damage-text')?.textContent).toMatch(/^3d6/);
+        expect(saveBox()).toBeUndefined();
+        await pick(selects()[0], '');
+        expect(saveBox()?.textContent).toMatch(lang === 'it' ? /Riflessi/ : /Reflex/i);
     });
 });
 
@@ -340,7 +386,7 @@ describe('rango minimo di lancio: Smoldering Explosion 4+, Choking Smoke 6+ (rig
     });
     it('Drenching Mist (rango minimo 3) su una riga innata di Mist: rango 2 vale «Normale», rango 3 vale', async () => {
         const mistAt = (rank: number): Character => setSpellModification(
-            withSpellcasting(caster('Sorcerer', 12, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'arcane', knownSpells: [] }, { feats: [feat('drenching-mist', 6)] }), {
+            withSpellcasting(caster('Sorcerer', 12, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'arcane', knownSpells: [] }, { feats: [TRICKSTER, feat('drenching-mist', 6)] }), {
                 innateSpells: [{ spellId: spellId('Mist'), uses: 1, maxUses: 1, source: 'Heritage', sourceType: 'heritage', tradition: 'arcane', keyAbility: 'cha', heightenedRank: rank }],
             }),
             spellByName('Mist'), 'drenching-mist',
@@ -357,7 +403,7 @@ describe('rango minimo di lancio: Smoldering Explosion 4+, Choking Smoke 6+ (rig
     });
     it('trucchetto d\'archetipo (Sigil con Beacon Mark, rango minimo 4): al livello 6 il rango automatico è 3 e vale «Normale», al livello 7 è 4 e la modifica vale', async () => {
         const at = (level: number): Character => {
-            const bard = caster('Bard', level, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'occult', knownSpells: [] }, { feats: [feat('beacon-mark', Math.min(8, level))] });
+            const bard = caster('Bard', level, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'occult', knownSpells: [] }, { feats: [TRICKSTER, feat('beacon-mark', Math.min(8, level))] });
             const entry = { archetype: 'Wizard', archetypeSlug: 'wizard-dedication', tradition: 'arcane', spellcastingType: 'prepared', keyAbility: 'int', proficiency: 'trained', spellSlots: { 1: { max: 2, used: 0 } }, knownSpells: [spellId('Sigil')], cantrips: 1 };
             return setSpellModification(withSpellcasting(bard, { archetypeEntry: entry }), spellByName('Sigil'), 'beacon-mark');
         };
@@ -401,7 +447,7 @@ describe('rango minimo di lancio: Smoldering Explosion 4+, Choking Smoke 6+ (rig
         root = createRoot(container);
         await openInnate(innateAt(5, 'choking-smoke'), 'it');
         expect(option().disabled).toBe(true);
-        expect(option().textContent).toContain('dal rango 6');
+        expect(option().textContent).toContain('dal grado 6');
     });
 
     it('Choking Smoke: rango 5 vale «Normale» (titolo senza modifica), rango 6 vale (titolo con il nome, nessun «dadi diversi»)', async () => {
@@ -455,7 +501,7 @@ describe('rango minimo di lancio: Smoldering Explosion 4+, Choking Smoke 6+ (rig
     });
     it('in italiano l\'avviso è tradotto', async () => {
         await openInnate(innateAt(3, 'smoldering-explosion'), 'it');
-        expect(note()?.textContent ?? '').toContain('Sotto il rango 4');
+        expect(note()?.textContent ?? '').toContain('Sotto il grado 4');
     });
     it('una modifica senza rango minimo (Scattered Fire, Lingering Flames) non viene filtrata, nemmeno al rango 3', async () => {
         await openInnate(innateAt(3, 'scattered-fire'));
@@ -478,7 +524,7 @@ describe('rango minimo di lancio: Smoldering Explosion 4+, Choking Smoke 6+ (rig
 });
 
 describe('tiro per colpire aggiunto da una modifica (lotto 3a): Forceful Push su Telekinetic Hand, Animate Net su Animate Rope', () => {
-    const ATTACK_FEATS = [feat('forceful-push', 4), feat('agile-hand', 4), feat('larcenous-hand', 8), feat('animate-net', 6)];
+    const ATTACK_FEATS = [TRICKSTER, feat('forceful-push', 4), feat('agile-hand', 4), feat('larcenous-hand', 8), feat('animate-net', 6)];
     // riga innata dell'incantesimo: la finestra dei dadi si apre con il clic sulla riga (niente slot da spendere)
     const innateOf = (name: string, mod: string | undefined, extra: Partial<Character> = {}): Character => {
         const c = withSpellcasting(caster('Sorcerer', 12, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'arcane', knownSpells: [] }, { feats: ATTACK_FEATS, ...extra }), {
@@ -516,7 +562,7 @@ describe('tiro per colpire aggiunto da una modifica (lotto 3a): Forceful Push su
     });
     it('D4: con Magical Trickster (Ladro) l\'attacco aggiunto conta come tiro per colpire (spunte dell\'attacco), ma i dadi dell\'Attacco Furtivo ci sono solo se c\'è un danno da tirare', async () => {
         const rogue = (name: string, mod: string, feats: ReturnType<typeof feat>[]): Character => setSpellModification(
-            withSpellcasting(caster('Rogue', 12, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'arcane', knownSpells: [] }, { feats: [feat('magical-trickster', 4), ...feats], classSpecializationId: 'racket_scoundrel' }), {
+            withSpellcasting(caster('Rogue', 12, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'arcane', knownSpells: [] }, { feats: [TRICKSTER, feat('magical-trickster', 4), ...feats], classSpecializationId: 'racket_scoundrel' }), {
                 innateSpells: [{ spellId: spellId(name), uses: 1, maxUses: 1, source: 'Heritage', sourceType: 'heritage', tradition: 'arcane', keyAbility: 'cha' }],
             }),
             spellByName(name), mod,
@@ -532,7 +578,7 @@ describe('tiro per colpire aggiunto da una modifica (lotto 3a): Forceful Push su
         expect(data.requiresAttackRoll).toBe(true);
         expect(sneak(data)).toBe(false);
     });
-    it('D4, spunte dell\'attacco: un Bardo con Forceful Push scelto ha nella finestra la spunta spell-attack dell\'Inno Coraggioso (nessuna spell-damage: niente danno) e il «tira due volte» di Ill Omen (degreeStatics); con «Normale» né l\'una né l\'altro', async () => {
+    it('D4, spunte dell\'attacco: un Bardo con Forceful Push scelto ha nella finestra la spunta spell-attack dell\'Inno di Coraggio (nessuna spell-damage: niente danno) e il «tira due volte» di Ill Omen (degreeStatics); con «Normale» né l\'una né l\'altro', async () => {
         const ill = getEffectByName('Ill Omen')!;
         const bard = (mod: string | undefined): Character => {
             const c = withSpellcasting(
@@ -560,7 +606,7 @@ describe('tiro per colpire aggiunto da una modifica (lotto 3a): Forceful Push su
         expect(normal.degreeStatics, 'Normale: nessun tira due volte').toBeUndefined();
     });
     it('Black Tentacles (ha già il tratto attack) resta com\'è con Toppling Tentacles scelto', async () => {
-        const c = withSpellcasting(caster('Sorcerer', 12, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'arcane', knownSpells: [] }, { feats: [feat('toppling-tentacles', 10)] }), {
+        const c = withSpellcasting(caster('Sorcerer', 12, { spellcastingType: 'spontaneous', keyAbility: 'cha', tradition: 'arcane', knownSpells: [] }, { feats: [TRICKSTER, feat('toppling-tentacles', 10)] }), {
             innateSpells: [{ spellId: spellId('Black Tentacles'), uses: 1, maxUses: 1, source: 'Heritage', sourceType: 'heritage', tradition: 'arcane', keyAbility: 'cha' }],
         });
         expect((await openWindow(setSpellModification(c, spellByName('Black Tentacles'), 'toppling-tentacles'))).requiresAttackRoll).toBe(true);

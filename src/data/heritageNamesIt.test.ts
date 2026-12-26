@@ -6,7 +6,7 @@ describe('nomi italiani dei retaggi elfici (mini 3a)', () => {
         ['Arctic Elf', 'Elfo Artico'],
         ['Desert Elf', 'Elfo del Deserto'],
         ['Cavern Elf', 'Elfo delle Caverne'],
-        ['Woodland Elf', 'Elfo dei Boschi'],
+        ['Woodland Elf', 'Elfo Silvano'],
     ])('%s -> %s', (name, nameIt) => {
         expect(heritages.find(h => h.name === name)?.nameIt).toBe(nameIt);
     });

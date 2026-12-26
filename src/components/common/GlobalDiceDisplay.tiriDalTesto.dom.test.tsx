@@ -188,7 +188,7 @@ describe('la nota delle cure alternative è della riga di Faro Vitale', () => {
         expect(/:where\(\.weapon-actions-grid\) > \.text-roll-triple\s*\{([^}]*)\}/.exec(css)?.[1]).toContain('grid-template-columns: repeat(3, minmax(0, 1fr));');
     });
 
-    it('senza tiro per colpire ogni pulsante del testo è una cella della griglia (Esercito Empio: 16)', async () => {
+    it('senza tiro per colpire ogni pulsante del testo è una cella della griglia (Esercito Sacrilego: 16)', async () => {
         await open(character(19), 'Unholy Army');
         expect(container.querySelectorAll('.weapon-actions-grid > button.text-roll')).toHaveLength(16);
     });
@@ -197,7 +197,7 @@ describe('la nota delle cure alternative è della riga di Faro Vitale', () => {
     it.each([
         ['it', ['Danno 2d6 sanguinamento persistente', 'Danno 4d6 sanguinamento persistente']],
         ['en', ['Damage 2d6 persistent bleed', 'Damage 4d6 persistent bleed']],
-    ])('Esercito Empio (%s): i pulsanti dicono «sanguinamento persistente»', async (language, expected) => {
+    ])('Esercito Sacrilego (%s): i pulsanti dicono «sanguinamento persistente»', async (language, expected) => {
         const data = rollData(character(19), 'Unholy Army');
         await mount(null, language);
         await act(async () => { api.openDiceBoxWithSpell(data); });

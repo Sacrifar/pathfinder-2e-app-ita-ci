@@ -1,9 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { Character } from '../types';
 import { createEmptyCharacter, migrateCharacter } from '../types/character';
+import { emptyCustomClass } from '../utils/customClass';
+import { resetCustomGearCache, sanitizeCustomArmor, upsertCustomGear } from '../utils/customGear';
+import { resetCustomPackCache, upsertCustomClass } from '../utils/customPack';
 import { createCustomEquippedItem, emptyCustomItemForm } from '../utils/customItems';
 import { loadGMItemLibrary, saveGMItemLibrary } from '../utils/gmItemLibrary';
 import { createGMMonster } from '../data/gmMonsters';
+import { bindArchive } from '../utils/archiveSession';
 import { loadGMMonsters, saveGMMonsters } from '../utils/gmMonsterStorage';
 import { loadGMEncounters, saveGMEncounters } from '../utils/gmEncounterLibrary';
 import { hasCustomSaveError, safeSetItem, _resetSafeStorageForTests } from '../utils/safeStorage';
@@ -551,10 +555,15 @@ describe('firebaseSync tombstones and logout', () => {
                 vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
                 h.auth.currentUser = { uid: 'u1' };
                 const local = ch('a', '2026-05-01T10:00:00Z');
-                h.docs.set('users/u1/characters/a', { ...local }); // il cloud ha gia' la stessa copia: il passo 1 non carica
-                store.saveCharacters([local], { immediate: true });
-                store.addPendingSave('a');
-                h.setDocImpl = neverSettles;
+                // Una copia identica è già confermata al passo 1. Invece qui una
+                // nuova modifica entra in coda DOPO la fotografia iniziale.
+                const first = ch('b', local.updatedAt);
+                store.saveCharacters([first], { immediate: true });
+                h.setDocImpl = async ref => {
+                    if (ref.endsWith('/a')) return neverSettles();
+                    store.saveCharacters([first, local], { immediate: true });
+                    store.addPendingSave('a');
+                };
                 const running = sync.syncCharactersThrottled(user, { force: true })!;
                 void running.catch(() => undefined);
                 await vi.advanceTimersByTimeAsync(0);
@@ -719,6 +728,118 @@ describe('firebaseSync tombstones and logout', () => {
         });
     });
 
+    describe('confronto delle schede a pari data', () => {
+        const path = 'users/u1/characters/a';
+        const def = emptyCustomClass('custom:custode', 'Custode');
+
+        beforeEach(() => {
+            resetCustomPackCache();
+            resetCustomGearCache();
+            upsertCustomClass(def);
+            const local = { ...createEmptyCharacter(), id: 'a', classId: def.id };
+            store.saveCharacters([local], { immediate: true });
+            h.docs.set(path, { ...structuredClone(local), perception: 'expert', customPack: { classes: [def] } });
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+            resetCustomPackCache();
+            resetCustomGearCache();
+        });
+
+        it('separare una pila all’apertura non prevale sulla scheda cloud e non crea conflitti', async () => {
+            const { prepareStoredCharacter } = await import('../utils/prepareStoredCharacter');
+            const original = { ...createEmptyCharacter(), id: 'sacchi', equipment: [
+                { id: 'sacco', name: 'Sacco', bulk: 0.1, quantity: 3, isContainer: true },
+                { id: 'corda', name: 'Corda', bulk: 0.1, containerId: 'sacco' },
+            ] };
+            const remote = 'users/u1/characters/sacchi';
+            h.docs.set(remote, structuredClone(original));
+            store.upsertCharacter(original, { immediate: true, fromCloud: true });
+            store.upsertCharacter(prepareStoredCharacter(original), { immediate: true, silent: true });
+            const result = await sync.syncCharactersWithCloud(user);
+            expect(result.conflicts).toEqual([]);
+            expect(result.uploaded).toBe(0);
+            expect(store.getCharacter('sacchi')?.updatedAt).toBe(original.updatedAt);
+            expect(store.getCharacter('sacchi')?.equipment).toHaveLength(4);
+            expect(h.docs.get(remote)?.equipment).toHaveLength(2);
+        });
+
+        it('tre sincronizzazioni preparano ciascuna coppia una volta, ogni modifica la fa ricontrollare', async () => {
+            const prepare = vi.spyOn(await import('../utils/prepareStoredCharacter'), 'prepareStoredCharacter');
+            const second = { ...createEmptyCharacter(), id: 'b' };
+            store.upsertCharacter(second, { immediate: true });
+            h.docs.set('users/u1/characters/b', { ...second, perception: 'master' });
+            for (let i = 0; i < 3; i++) {
+                expect((await sync.syncCharactersWithCloud(user)).conflicts).toEqual([]);
+            }
+            expect.soft(prepare.mock.calls.map(([c]) => c.id)).toEqual(['a', 'a', 'b', 'b']);
+            prepare.mockClear();
+
+            const local = store.getCharacter('a')!;
+            store.upsertCharacter({ ...local, perception: 'master' }, { silent: true, immediate: true });
+            expect((await sync.syncCharactersWithCloud(user)).conflicts).toEqual([]);
+            expect.soft(prepare.mock.calls.map(([c]) => c.id)).toEqual(['a', 'a']);
+            prepare.mockClear();
+
+            upsertCustomClass({ ...def, hp: 10 });
+            expect((await sync.syncCharactersWithCloud(user)).conflicts).toEqual([]);
+            expect(prepare.mock.calls.filter(([c]) => c.id === 'a')).toHaveLength(2);
+            prepare.mockClear();
+
+            const remote = h.docs.get(path)!;
+            h.docs.set('users/u2/characters/a', remote);
+            expect((await sync.syncCharactersWithCloud({ uid: 'u2' } as never)).conflicts).toEqual([]);
+            expect(prepare).toHaveBeenCalledTimes(2);
+            prepare.mockClear();
+            await sync.syncCharactersWithCloud(user);
+            expect(prepare.mock.calls.filter(([c]) => c.id === 'a')).toHaveLength(2);
+
+            remote.heroPoints = 3;
+            for (let i = 0; i < 2; i++) {
+                prepare.mockClear();
+                expect((await sync.syncCharactersWithCloud(user)).conflicts).toEqual(['a']);
+                expect.soft(prepare.mock.calls.map(([c]) => c.id)).toEqual(['a', 'a']);
+                expect(store.getPendingSaves()).toEqual(['a']);
+                expect(store.getCharacter('a')?.heroPoints).toBe(1);
+                expect(h.docs.get(path)?.heroPoints).toBe(3);
+            }
+        });
+
+        it('rileggere la stessa armatura inclusa nel pacchetto non equivale a modificarla nella libreria', async () => {
+            const prepare = vi.spyOn(await import('../utils/prepareStoredCharacter'), 'prepareStoredCharacter');
+            const armor = sanitizeCustomArmor({ id: 'custom:plate', name: 'Plate', acBonus: 4 })!;
+            h.docs.get(path)!.customPack = { classes: [def], armors: [armor] };
+            await sync.syncCharactersWithCloud(user);
+            await sync.syncCharactersWithCloud(user);
+            expect(prepare).toHaveBeenCalledTimes(2);
+            upsertCustomGear('armors', { ...armor, acBonus: 5 });
+            await sync.syncCharactersWithCloud(user);
+            expect(prepare).toHaveBeenCalledTimes(4);
+        });
+
+        it('dimentica il confronto dopo cancellazione locale o remota anche se torna la stessa coppia', async () => {
+            const prepare = vi.spyOn(await import('../utils/prepareStoredCharacter'), 'prepareStoredCharacter');
+            const local = store.getCharacter('a')!;
+            const remote = h.docs.get(path)!;
+            await sync.syncCharactersWithCloud(user);
+            await sync.syncCharactersWithCloud(user);
+            expect.soft(prepare).toHaveBeenCalledTimes(2);
+            prepare.mockClear();
+            await sync.deleteCharacterFromCloud('a', user);
+            h.docs.set(path, remote);
+            await sync.syncCharactersWithCloud(user);
+            expect(prepare).toHaveBeenCalledTimes(2);
+            prepare.mockClear();
+            h.docs.set(path, { id: 'a', deleted: true, deletedAt: local.updatedAt });
+            expect((await sync.syncCharactersWithCloud(user)).removed).toBe(1);
+            store.saveCharacters([local], { immediate: true });
+            h.docs.set(path, remote);
+            await sync.syncCharactersWithCloud(user);
+            expect(prepare).toHaveBeenCalledTimes(2);
+        });
+    });
+
     it('sync waits for pending writes, then reads from the server (not the cache)', async () => {
         h.docs.set('users/u1/characters/a', { id: 'a', name: 'a', updatedAt: '2026-01-01T00:00:00Z' });
         const res = await sync.syncCharactersWithCloud(user);
@@ -742,6 +863,40 @@ describe('firebaseSync tombstones and logout', () => {
             expect(h.calls).not.toContain('getDocsFromServer');
         } finally {
             vi.useRealTimers();
+        }
+    });
+
+    it('uscita senza osservatore Auth conserva le raccolte illeggibili fino al rientro', async ({ onTestFinished }) => {
+        onTestFinished(() => bindArchive(undefined));
+        h.auth.currentUser = { uid: 'u1' };
+        expect(sync.switchArchive(null, 'u1')).toBe(true);
+        const key = 'pf2e-gm-monsters';
+        storage.data.set(key, '{');
+        await sync.logoutAndClearLocal();
+        expect(storage.data.has(key)).toBe(false);
+        expect(sync.switchArchive(null, 'u1')).toBe(true);
+        expect(storage.data.get(key)).toBe('{');
+        sync.switchArchive('u1', null);
+    });
+
+    it('se una raccolta diventa illeggibile durante il primo invio gli altri documenti restano intatti', async () => {
+        h.auth.currentUser = { uid: 'u1' };
+        const monsters = await import('./gmMonstersCloud');
+        const encounters = await import('./gmEncounterLibrary');
+        const ids = ['a', 'b'];
+        saveGMItemLibrary(ids.map(id => ({ id, item: createCustomEquippedItem({ ...emptyCustomItemForm(), name: id }), createdAt: 1, updatedAt: 1 })));
+        saveGMMonsters(ids.map(id => ({ ...createGMMonster(), id, name: id })));
+        saveGMEncounters(ids.map(id => ({ id, name: id, creatures: [], hazards: [], createdAt: 1, updatedAt: 1 })));
+        for (const [source, send] of [
+            [libraryCloud.itemRecovery, libraryCloud.syncGMItemLibraryWithCloud],
+            [monsters.monsterRecovery, monsters.syncGMMonstersWithCloud],
+            [encounters.encounterRecovery, encounters.syncGMEncountersWithCloud],
+        ] as const) {
+            h.docs.clear();
+            h.setDocImpl = async () => { storage.data.set(source.key, '{'); };
+            await send();
+            expect.soft(h.docs.size, source.key).toBe(1);
+            expect(storage.data.get(source.key)).toBe('{');
         }
     });
 

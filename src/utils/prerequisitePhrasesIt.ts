@@ -7,7 +7,7 @@ import { PREREQUISITES_FIXED_IT, normalizePrerequisiteKey } from './prerequisite
 
 /**
  * Regole di frase per i prerequisiti dei talenti (lotto L3): ogni regola compone la resa italiana solo con termini già tradotti altrove
- * (competenze, abilità, sottoclassi, nomi di talenti/azioni/incantesimi, Fonte Curativa/Dannosa, sacro/empio). Un testo con una parte
+ * (competenze, abilità, sottoclassi, nomi di talenti/azioni/incantesimi, Sorgente Curativa/Dannosa, sacro/empio). Un testo con una parte
  * senza resa NON viene tradotto a metà: la funzione dà `undefined` e il testo resta inglese (elenco in docs/report/lotto-l3-testi.md).
  */
 
@@ -27,7 +27,7 @@ const listWord = (text: string): 'o' | 'e' => (/\band\b/i.test(text) && !/\bor\b
 
 const skillIt = (name: string): string | undefined => skillDefs.find(s => s.name.toLowerCase() === name.trim().toLowerCase())?.nameIt;
 
-/** «Fortitude» → «Tempra», «Arcana» → «Arcano», «Warfare Lore» → «Conoscenza (Guerra)» (solo se il sottotipo ha già una resa) */
+/** «Fortitude» → «Tempra», «Arcana» → «Arcano», «Warfare Lore» → «Sapienza (Guerra)» (solo se il sottotipo ha già una resa) */
 function skillOrLoreIt(name: string): string | undefined {
     const skill = skillIt(name);
     if (skill) return skill;
@@ -100,21 +100,21 @@ function contentNameIt(name: string): string | undefined {
 
 /** Fisso «testo inglese in minuscolo senza punto finale» → resa. Solo frasi fatte di termini già tradotti. */
 const PHRASES: Record<string, string> = {
-    holy: 'sacro', unholy: 'empio',
-    'holy or unholy': 'sacro o empio', 'holy or unholy trait': 'tratto sacro o empio',
-    "you aren't holy": 'non sei sacro', 'you are not holy': 'non sei sacro', "you aren't unholy": 'non sei empio', 'you are unholy': 'sei empio',
+    holy: 'sacro', unholy: 'sacrilego',
+    'holy or unholy': 'sacro o sacrilego', 'holy or unholy trait': 'tratto sacro o sacrilego',
+    "you aren't holy": 'non sei sacro', 'you are not holy': 'non sei sacro', "you aren't unholy": 'non sei sacrilego', 'you are unholy': 'sei sacrilego',
     'you do not have the holy trait': 'non hai il tratto sacro',
-    'you are not sanctified with the holy or unholy trait': 'non sei santificato con il tratto sacro o empio',
-    'healing font': 'Fonte Curativa', 'harmful font': 'Fonte Dannosa', 'harmful font or healing font': 'Fonte Dannosa o Fonte Curativa',
+    'you are not sanctified with the holy or unholy trait': 'non sei santificato con il tratto sacro o sacrilego',
+    'healing font': 'Sorgente Curativa', 'harmful font': 'Sorgente Dannosa', 'harmful font or healing font': 'Sorgente Dannosa o Sorgente Curativa',
     'lay on hands': 'Imposizione delle Mani',
     'you follow a deity': 'segui una divinità', 'you follow a good-aligned deity': 'segui una divinità di allineamento buono',
     'you worship a good-aligned deity': 'adori una divinità di allineamento buono', 'you follow a good-aligned deity or patron': 'segui una divinità o un patrono di allineamento buono',
     "can't have a patron deity": 'non puoi avere una divinità patrona',
     'you have a swim speed': 'hai una Velocità di nuoto', "you don't have a swim speed": 'non hai una Velocità di nuoto',
     'you have a focus pool': 'hai una riserva di focalizzazione',
-    'you have a versatile heritage': 'hai un retaggio versatile',
+    'you have a versatile heritage': 'hai un lignaggio versatile',
     'darkvision': 'scurovisione',
-    'divine spells': 'incantesimi divini', 'arcane spells': 'incantesimi arcani', 'occult spells': 'incantesimi occulti', 'primal spells': 'incantesimi primordiali',
+    'divine spells': 'incantesimi divini', 'arcane spells': 'incantesimi arcani', 'occult spells': 'incantesimi occulti', 'primal spells': 'incantesimi primevi',
     'ability to cast spells from slots': 'capacità di lanciare incantesimi con slot incantesimo',
     'spellcasting class feature': 'privilegio di classe da incantatore',
     'spellbook': 'libro degli incantesimi',
@@ -134,7 +134,7 @@ const PHRASES: Record<string, string> = {
     "you have a hand free and aren't already wielding a spectral dagger": 'hai una mano libera e non stai già impugnando un pugnale spettrale',
     "you've been reduced to 0 hit points while engulfed by an ooze": 'sei stato ridotto a 0 Punti Ferita mentre eri inghiottito da una melma',
     'you speak muan': 'parli Muan',
-    "you're not a fey": 'non sei una fata',
+    "you're not a fey": 'non sei un fatato',
     'you have died at least once': 'sei morto almeno una volta',
     'you are cursed or have previously been cursed': 'sei maledetto o lo sei stato in passato',
     'you have multiple animal companions': 'hai più compagni animali',
@@ -142,7 +142,7 @@ const PHRASES: Record<string, string> = {
     'you are not immune to diseases or poisons': 'non sei immune alle malattie o ai veleni',
     "you aren't immune to diseases or poisons": 'non sei immune alle malattie o ai veleni',
     'your eidolon is a phantom': 'il tuo eidolon è un fantasma',
-    'your entity is a demon': 'la tua entità è un demone', 'your entity is a fey': 'la tua entità è una fata',
+    'your entity is a demon': 'la tua entità è un demone', 'your entity is a fey': 'la tua entità è un fatato',
     'your entity is an aberration or outer entity': 'la tua entità è un’aberrazione o un’entità esterna',
     'your animal shape has a fly speed': 'la tua forma animale ha una Velocità di volo', 'your animal shape has a swim speed': 'la tua forma animale ha una Velocità di nuoto',
     'your animal shape grants a claw unarmed attack': "la tua forma animale concede un attacco senz'armi con artigli",
@@ -198,7 +198,7 @@ const ELEMENT_IT: Record<string, string> = { air: "l'aria", earth: 'la terra', f
 
 const cap1 = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** «Guarigione e Danno»: due incantesimi con nome già tradotto */
+/** «Guarire e Ferire»: due incantesimi con nome già tradotto */
 function both(a: string, b: string): string | undefined {
     const x = contentNameIt(a), y = contentNameIt(b);
     return x && y ? `${x} e ${y}` : undefined;
@@ -213,8 +213,8 @@ function asSentence(it: string, original: string): string {
 // Regole per i prerequisiti che si compongono solo di nomi già tradotti (verificati con una scansione di sola lettura su talenti, incantesimi, azioni,
 // oggetti, retaggi, privilegi, tratti e glossario: docs/report/lotto-t1-proposte.md). Tutto o niente: una parte senza resa lascia il testo inglese.
 
-const TRADITION_PLURAL_IT: Record<string, string> = { arcane: 'arcani', divine: 'divini', occult: 'occulti', primal: 'primordiali' };
-const TRADITION_SINGULAR_IT: Record<string, string> = { arcane: 'arcano', divine: 'divino', occult: 'occulto', primal: 'primordiale' };
+const TRADITION_PLURAL_IT: Record<string, string> = { arcane: 'arcani', divine: 'divini', occult: 'occulti', primal: 'primevi' };
+const TRADITION_SINGULAR_IT: Record<string, string> = { arcane: 'arcano', divine: 'divino', occult: 'occulto', primal: 'primevo' };
 
 let heritageNames: Map<string, string> | null = null;
 /** Nome italiano di un retaggio, di un privilegio di ascendenza o di un'ascendenza (maiuscole indifferenti) */
@@ -263,24 +263,24 @@ const T1_FIXED: Record<string, string> = {
     'able to create or control undead': 'capacità di creare o controllare non morti',
     'ability to permanently create or control undead': 'capacità di creare o controllare non morti in modo permanente',
     'at least one summon spell in your spellbook or repertoire': 'almeno un incantesimo con il tratto convocazione nel tuo libro degli incantesimi o nel tuo repertorio',
-    'bloodline spell': 'incantesimo del lignaggio',
-    'deity who grants harm divine font': 'divinità che concede la Fonte Dannosa',
-    'deity who grants heal divine font': 'divinità che concede la Fonte Curativa',
-    'deity that allows clerics to have both fonts': 'divinità che permette ai chierici di avere entrambe le fonti',
-    'worship a deity with a divine font that grants heal': 'adori una divinità con una fonte divina che concede Guarigione',
+    'bloodline spell': 'incantesimo della linea di sangue',
+    'deity who grants harm divine font': 'divinità che concede la Sorgente Dannosa',
+    'deity who grants heal divine font': 'divinità che concede la Sorgente Curativa',
+    'deity that allows clerics to have both fonts': 'divinità che permette ai chierici di avere entrambe le sorgenti',
+    'worship a deity with a divine font that grants heal': 'adori una divinità con una sorgente divina che concede Guarire',
     'deity with a simple or unarmed attack favored weapon': "divinità la cui arma preferita è un'arma semplice o un attacco senz'armi",
     "trained with your deity's favored weapon": "addestrato con l'arma preferita della tua divinità",
     "expert in your deity's favoured weapon": "esperto nell'arma preferita della tua divinità",
     "expert in at least one of your order's favored weapons": "esperto in almeno una delle armi preferite del tuo ordine",
-    'you have a fiendish patron deity': 'hai una divinità patrona immonda',
-    'must worship a deity that lists "holy" or "unholy" in their sanctification': 'devi adorare una divinità che elenca «sacro» o «empio» nella sua santificazione',
+    'you have a fiendish patron deity': 'hai una divinità patrona nefanda',
+    'must worship a deity that lists "holy" or "unholy" in their sanctification': 'devi adorare una divinità che elenca «sacro» o «sacrilego» nella sua santificazione',
     'trained in at least one skill and expert in at least one skill': "addestrato in almeno un'abilità ed esperto in almeno un'abilità",
-    'master in crafting, performance, or a lore skill': "maestro in Artigianato, Intrattenere o un'abilità di Conoscenza",
+    'master in crafting, performance, or a lore skill': "maestro in Artigianato, Esibizione o un'abilità di Sapienza",
     'master in religion or your deity\'s divine skill': "maestro in Religione o nell'abilità divina della tua divinità",
     'spell repertoire or ability to prepare spells': 'repertorio di incantesimi o capacità di preparare incantesimi',
     'any oracle mystery': "qualsiasi mistero dell'oracolo",
-    'you have a spellcasting class feature with the divine or primal tradition': 'hai un privilegio di classe da incantatore con la tradizione divina o primordiale',
-    'assurance in that skill': "Assicurazione in quell'abilità",
+    'you have a spellcasting class feature with the divine or primal tradition': 'hai un privilegio di classe da incantatore con la tradizione divina o primeva',
+    'assurance in that skill': "Garanzia in quell'abilità",
 };
 
 /** Regole del lotto T1: `undefined` se non si applicano o se una parte non ha resa. */
@@ -322,7 +322,7 @@ function t1Phrase(t: string): string | undefined {
     const bloodline = /^bloodline (?:that|the) grants? ((?:arcane|divine|occult|primal)(?:(?:,| or| and)\s*(?:or |and )?(?:arcane|divine|occult|primal))*) spells$/i.exec(t);
     if (bloodline) {
         const names = [...bloodline[1].matchAll(/arcane|divine|occult|primal/gi)].map(m => TRADITION_PLURAL_IT[m[0].toLowerCase()]);
-        return `lignaggio che concede incantesimi ${joinIt(names, listWord(bloodline[1]))}`;
+        return `linea di sangue che concede incantesimi ${joinIt(names, listWord(bloodline[1]))}`;
     }
     const patron = /^(arcane or primal|divine or occult) patron$/i.exec(t);
     if (patron) return `patrono ${joinIt(patron[1].split(' or ').map(x => TRADITION_SINGULAR_IT[x.toLowerCase()]), 'o')}`;
@@ -340,7 +340,7 @@ function t1Phrase(t: string): string | undefined {
         const tradition = innate[1] ? joinIt(innate[1].split(' or ').map(x => TRADITION_SINGULAR_IT[x.toLowerCase()]), 'o') : undefined;
         const ancestry = innate[2] ? heritageNameIt(innate[2]) : undefined;
         if (!innate[2] || ancestry) {
-            const source = innate[2] ? (/heritage or/i.test(t) ? `retaggio o talento di stirpe ${ancestry!.toLowerCase()}` : `talento di stirpe ${ancestry!.toLowerCase()}`) : '';
+            const source = innate[2] ? (/heritage or/i.test(t) ? `lignaggio o talento di stirpe ${ancestry!.toLowerCase()}` : `talento di stirpe ${ancestry!.toLowerCase()}`) : '';
             return `almeno un incantesimo innato${tradition ? ` ${tradition}` : ''}${source ? ` ottenuto da un ${source}` : ''}`;
         }
     }
@@ -349,14 +349,14 @@ function t1Phrase(t: string): string | undefined {
     const kijimuna = /^(.+?) heritage or at least one primal innate spell from a gnome heritage or feat$/i.exec(t);
     if (kijimuna) {
         const name = heritageNameIt(kijimuna[1]);
-        if (name) return `retaggio ${name} o almeno un incantesimo innato primordiale da un retaggio o talento gnomo`;
+        if (name) return `lignaggio ${name} o almeno un incantesimo innato primevo da un lignaggio o talento gnomo`;
     }
 
     // Competenza in abilità con la scelta legata alla tradizione o al lignaggio: «legendary in Arcana or Religion, depending on your chosen tradition»
     const depending = /^(trained|expert|master|legendary) in (.+?),? depending on (your chosen tradition|bloodline)$/i.exec(t);
     if (depending) {
         const skills = namesList(depending[2], p => skillIt(p));
-        if (skills) return `${PROFICIENCY_IT[depending[1].toLowerCase()]} in ${skills}, a seconda ${/bloodline/i.test(depending[3]) ? 'del lignaggio' : 'della tradizione scelta'}`;
+        if (skills) return `${PROFICIENCY_IT[depending[1].toLowerCase()]} in ${skills}, a seconda ${/bloodline/i.test(depending[3]) ? 'della linea di sangue' : 'della tradizione scelta'}`;
     }
     // «legendary in the skill associated with your eidolon's tradition»
     const associated = /^(trained|expert|master|legendary) in the skill associated with your (eidolon|patron)'s tradition$/i.exec(t);
@@ -416,7 +416,7 @@ function t1Phrase(t: string): string | undefined {
     if (skillFeat) {
         const feat = contentNameIt(skillFeat[2]);
         const heritageName = skillFeat[1] ? heritageNameIt(skillFeat[1]) : undefined;
-        if (feat && (!skillFeat[1] || heritageName)) return `${heritageName ? `retaggio ${heritageName} o ` : ''}talento di abilità ${feat}`;
+        if (feat && (!skillFeat[1] || heritageName)) return `${heritageName ? `lignaggio ${heritageName} o ` : ''}talento di abilità ${feat}`;
     }
 
     // «dispel magic in your spell repertoire»
@@ -553,7 +553,7 @@ export function localizePrerequisitePhrase(text: string): string | undefined {
 
     // «can cast 3rd rank spells»
     const rank = /^can cast (\d+)(?:st|nd|rd|th) rank spells$/i.exec(t);
-    if (rank) return `puoi lanciare incantesimi di ${rank[1]}° rango`;
+    if (rank) return `puoi lanciare incantesimi di ${rank[1]}° grado`;
 
     // «animal companion with a claw, fist, pincer, or talon unarmed attack», «animal companion with wings»
     const companion = /^animal companion with (?:an? )?(.+?)( unarmed attack)?$/i.exec(t);

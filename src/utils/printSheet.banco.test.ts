@@ -9,6 +9,7 @@ import { recalculateCharacter } from './characterRecalculator';
 import { getSkillProficienciesBeforeIncrease } from './recalcAbilitiesSkills';
 import { getIncreasableSkills } from './skillActions';
 import { buildPrintPage1, makePrintTranslator } from './printSheet';
+import { layoutPage1 } from './printLayout';
 import { getPrintActions } from './printActions';
 import { grantedFlagLabel } from './grantedFlagLabel';
 import { buildLevelSections, isChoicePending } from '../components/desktop/levelSections';
@@ -19,9 +20,77 @@ const sheet = (feats: Character['feats']) => recalculateCharacter({
     ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 15, feats,
 });
 
+it('Guerriero Leggendario: gruppi e Colpi stampati seguono le soglie e il ritorno al Guerriero standard', () => {
+    const weapons = ['Spear', 'Halberd', 'Longsword', 'Battle Axe'].map(name => getWeapons().find(w => w.name === name)!);
+    for (const [main, second] of [['Fighter'], ['Wizard', 'Fighter'], ['Fighter', 'Wizard']]) {
+        const base = createEmptyCharacter();
+        let c: Character = {
+            ...base, classId: getClassIdByName(main)!, secondaryClassId: second ? getClassIdByName(second) : undefined,
+            variantRules: { ...base.variantRules, dualClass: !!second },
+            fighterWarriorOfLegend: 'bludgeoning', fighterWeaponGroup: 'sword', fighterWeaponLegendGroup: 'axe',
+        };
+        const attack = (i: number) => {
+            const { id, name } = weapons[i];
+            const armed = { ...c, equipment: [{ id, name, bulk: 1, wielded: { hands: 2 as const } }] };
+            const { melee, ranged } = buildPrintPage1(armed, 'en').strikes;
+            return [...melee, ...ranged].find(r => r.id === id)!.attackBonus;
+        };
+        for (const level of [13, 12, 4, 5, 13]) {
+            c = recalculateCharacter({ ...c, level });
+            expect(c).toMatchObject({ fighterWeaponGroup: 'sword', fighterWeaponLegendGroup: 'axe' });
+            expect(c.weaponProficiencies.filter(p => p.category.startsWith('group:'))).toHaveLength(level < 5 ? 0 : 4);
+            expect([attack(0), attack(1)]).toEqual([attack(2), attack(3)].map(n => n + (level < 5 ? 0 : 2)));
+            if (level < 5) continue;
+            for (const lang of ['it', 'en'] as const) {
+                const printed = layoutPage1(buildPrintPage1(c, lang)).weapons.items;
+                for (const group of lang === 'it' ? ['Lance', 'Armi in Asta'] : ['Spear', 'Polearm']) {
+                    expect(printed).toContainEqual({ category: group, rank: level < 13 ? 'master' : 'legendary' });
+                    expect(printed).toContainEqual({ category: group + (lang === 'it' ? ' (avanzate)' : ' (advanced)'), rank: level < 13 ? 'expert' : 'master' });
+                }
+            }
+        }
+        c = recalculateCharacter({ ...c, fighterWarriorOfLegend: undefined });
+        expect(attack(3)).toBe(attack(0) + 2);
+        c = recalculateCharacter({ ...c, level: 5 });
+        expect(attack(2)).toBe(attack(1) + 2);
+    }
+});
+
+it('stampa i nomi dei gruppi scelti quando si rimuove il Guerriero Leggendario', () => {
+    const legend = recalculateCharacter({
+        ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 13,
+        fighterWarriorOfLegend: 'piercing', fighterWeaponGroup: 'sword', fighterWeaponLegendGroup: 'axe',
+    });
+    const c = recalculateCharacter({ ...legend, fighterWarriorOfLegend: undefined });
+    for (const lang of ['it', 'en'] as const) {
+        const names = layoutPage1(buildPrintPage1(c, lang)).weapons.items.map(p => p.category);
+        expect(names).toEqual(expect.arrayContaining(lang === 'it'
+            ? ['Spade', 'Spade (avanzate)', 'Asce', 'Asce (avanzate)']
+            : ['Sword', 'Sword (advanced)', 'Axe', 'Axe (advanced)']));
+    }
+});
+
+it('stampa insieme i gruppi del Guerriero Leggendario e del Pistolero nelle due lingue', () => {
+    const base = createEmptyCharacter();
+    for (const [main, second] of [['Fighter', 'Gunslinger'], ['Gunslinger', 'Fighter']]) {
+        const c = recalculateCharacter({
+            ...base, level: 13, classId: getClassIdByName(main)!, secondaryClassId: getClassIdByName(second)!,
+            variantRules: { ...base.variantRules, dualClass: true }, fighterWarriorOfLegend: 'piercing',
+        });
+        for (const lang of ['it', 'en'] as const) {
+            const names = buildPrintPage1(c, lang).weaponProficiencies.map(p => p.category);
+            const groups = lang === 'it' ? ['Lance', 'Armi in Asta', 'Armi da Fuoco', 'Balestre'] : ['Spear', 'Polearm', 'Firearm', 'Crossbow'];
+            for (const group of groups) {
+                expect(names).toContain(group);
+                expect(names).toContain(group + (lang === 'it' ? ' (avanzate)' : ' (advanced)'));
+            }
+        }
+    }
+});
+
 it.each([
     ['azarketi-weapon-familiarity', '', 'Tridente', 'Trident'],
-    ['viking-shieldbearer', 'longsword', 'Spada Lunga', 'Longsword'],
+    ['viking-shieldbearer', 'longsword', 'Spada d\'Arme', 'Longsword'],
     ['BoqMvGy1jXpsaBbo', 'battle-axe', 'Ascia da Battaglia', 'Battle Axe'],
     ['alchemist-dedication', '', 'Bomba Alchemica', 'Alchemical Bomb'],
 ])('stampa la competenza di %s %s nelle due lingue', (featId, weapon, itName, enName) => {
@@ -38,7 +107,7 @@ it.each(['auditory', 'emotion', 'fear', 'linguistic', 'mental'])('tratto di abil
     }
 });
 
-it.each([['Familiar (Witch)', 'Famiglio (Strega)'], ['Oracular Curse', 'Maledizione Oracolare'], ['Tactics', 'Tattiche']])('privilegio concesso %s', (name, nameIt) => {
+it.each([['Familiar (Witch)', 'Famiglio (Fattucchiere)'], ['Oracular Curse', 'Maledizione Oracolare'], ['Tactics', 'Tattiche']])('privilegio concesso %s', (name, nameIt) => {
     const uuid = 'Compendium.pf2e.classfeatures.Item.' + name;
     expect(grantedFlagLabel(uuid, makePrintTranslator('it'), 'it')).toBe(nameIt);
     expect(grantedFlagLabel(uuid, makePrintTranslator('en'), 'en')).toBe(name);
@@ -109,6 +178,7 @@ it.each([
     for (const raw of [false, true]) {
         const id = (name: string) => raw ? getFeatById(name)!.rawId! : name;
         const feats: Character['feats'] = [{ featId: id(slug), level, source: 'class' }];
+        if (slug === 'physical-training') feats.push({ featId: id('swordmaster-dedication'), level: 4, source: 'class' });
         if (prerequisite) feats.push({ featId: id(prerequisite), level: prerequisiteLevel, source: 'skill' });
         const earlier: Character['skillIncreases'] = skill === 'Crafting' ? { 3: skill, 7: skill } : {};
         const c = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level,
@@ -125,7 +195,7 @@ it.each([
 });
 
 it('Physical Training non nasconde il grado precedente nello stesso livello', () => {
-    const c = sheet([{ featId: 'physical-training', source: 'class', level: 8 }]);
+    const c = sheet([{ featId: 'swordmaster-dedication', source: 'class', level: 4 }, { featId: 'physical-training', source: 'class', level: 8 }]);
     const rank = (level: number) => getSkillProficienciesBeforeIncrease(c, level).find(s => s.name === 'Athletics')?.proficiency;
     expect(rank(8)).toBe('untrained');
     expect(rank(9)).toBe('master');

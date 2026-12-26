@@ -45,7 +45,7 @@ describe('Oracle senza Mystery scelto', () => {
     });
 });
 
-describe('Abilità del mistero della Conoscenza', () => {
+describe('Abilità del mistero della Sapienza', () => {
     const skillsShown = (mysteryId: string, lore: string | undefined, language: 'en' | 'it' = 'en') => {
         ui.language = language;
         const character = { ...createEmptyCharacter(), classId: getClassIdByName('Oracle') ?? '', level: 1, classSpecializationId: mysteryId, oracleMysteryLore: lore };
@@ -56,9 +56,9 @@ describe('Abilità del mistero della Conoscenza', () => {
         return [...html.matchAll(/<span class="skill-badge">(.*?)<\/span>/g)].map(m => m[1].replace(/<!-- -->|, /g, ''));
     };
 
-    it('elenca la Conoscenza scelta, col nome della scheda', () => {
+    it('elenca la Sapienza scelta, col nome della scheda', () => {
         expect(skillsShown('mystery_lore', 'library')).toEqual(['Occultism', 'Library Lore']);
-        expect(skillsShown('mystery_lore', 'Warfare', 'it')).toEqual(['Occultism', 'Conoscenza (Guerra)']);
+        expect(skillsShown('mystery_lore', 'Warfare', 'it')).toEqual(['Occultism', 'Sapienza (Guerra)']);
     });
 
     it.each([undefined, '   ', 'Lore'])('senza un argomento («%s») non aggiunge nulla', lore => {

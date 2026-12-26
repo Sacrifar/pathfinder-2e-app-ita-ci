@@ -16,7 +16,7 @@
  * Privilegi di livello: Perception Expertise (5°), Resolute Faith (9°: Volontà maestra), Lightning Reflexes (11°: Riflessi esperti),
  * Divine Defense (13°: senza armatura esperto), Weapon Specialization (13°), Miraculous Spell (19°: slot di 10° rango).
  *
- * Divinità: Iomedae (Player Core, riga ~3290): Fonte divina "heal", santificazione "deve essere santa", abilità divina Intimidire.
+ * Divinità: Iomedae (Player Core, riga ~3290): Fonte divina "heal", santificazione "deve essere santa", abilità divina Intimidazione.
  * Il PG-tipo non ha background né talenti che cambino i numeri (limite dichiarato nel report f5-L5-3).
  * Fonte Divina: gli slot extra di Guarigione stanno in `spellcasting.restrictedSlots` (non in `spellSlots`): la tabella della spec li
  * porta in `divineFont` e il test li controlla a parte (4 al 1° livello, 5 al 5°, 6 al 15°, al rango più alto che si può lanciare).
@@ -68,7 +68,7 @@ const spec: ReferenceSpec = {
     // Weapon Specialization (13th) e nessuna versione maggiore per il Chierico
     specialization: { from: 13, greaterFrom: 99 },
     skills: {
-        // "Trained in Religion" + abilità della divinità (Iomedae: Intimidire) + "2 plus your Intelligence modifier" (Int +0: due)
+        // "Trained in Religion" + abilità della divinità (Iomedae: Intimidazione) + "2 plus your Intelligence modifier" (Int +0: due)
         trained: ['Religion', 'Intimidation', 'Diplomacy', 'Medicine'],
         manualTraining: ['Diplomacy', 'Medicine'],
         // "At 3rd level and every 2 levels thereafter, you gain a skill increase": esperto subito, maestro dal 7, leggendario dal 15

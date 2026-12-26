@@ -10,7 +10,7 @@
  * I dati danno quasi solo un testo (la `description` della ItemAlteration è una chiave di lingua di Foundry che qui non c'è): il testo mostrato è la descrizione del
  * talento. I NUMERI (lotto 3a) sono applicati: i dadi di Choking Smoke e Lingering Flames (numero di dadi dalla `DamageAlteration` `dice-number` dei dati, con
  * `@spell.rank` valutato sul rango del lancio; il persistente di Lingering Flames scritto a mano: sta solo nel testo), il tiro per colpire che Forceful Push e
- * Animate Net aggiungono (Toppling Tentacles no: Black Tentacles ha già il tratto `attack`) e il rango minimo al lancio. Il danno passa da un solo punto,
+ * Animate Net aggiungono (Toppling Tentacles solo su Slither, dato che Black Tentacles ha già il tratto `attack`) e il rango minimo al lancio. Il danno passa da un solo punto,
  * `resolveSpellDamage` (spellRollModifiers.ts): riga, finestra dei dadi e dettaglio.
  *
  * Le 4 voci Magia del Sangue dello Stregone NON stanno qui: non sono varianti di un incantesimo (sono effetti di Magia del Sangue dati da un talento).
@@ -19,7 +19,7 @@
 import type { Character } from '../types/character';
 import { getFeats, type LoadedFeat } from '../data/pf2e-loader';
 import { getEffectiveFeats } from './featSlotUsage';
-import { spellNameSlug } from './spellSlug';
+import { getSpellBySlug, spellNameSlug } from './spellSlug';
 import { evaluateFormula } from './formulaEvaluator';
 import { getChampionSanctificationTrait } from './sanctificationTrait';
 
@@ -37,7 +37,7 @@ export interface SpellModificationDef {
     minRank?: number;
     /**
      * La modifica AGGIUNGE un tiro per colpire d'incantesimo che l'incantesimo normale non ha (Forceful Push su Telekinetic Hand, Animate Net su Animate Rope: «Make a
-     * spell attack roll against the target's Fortitude / Reflex DC»). Toppling Tentacles non c'è: Black Tentacles ha già il tratto `attack`. Un test lo lega ai dati.
+     * spell attack roll against the target's Fortitude / Reflex DC»). Un test lo lega ai dati.
      */
     addsAttackRoll?: true;
     /** la modifica c'è solo con un tratto sacro/empio (predicato `self:trait:holy|unholy` dei dati): Divine Castigation. Il tratto è quello del personaggio. */
@@ -48,7 +48,10 @@ export interface SpellModificationDef {
  * Lo slug di alcuni predicati dei dati è pre-remaster: Disk Rider nomina `floating-disk`, ma il testo del talento rimanda all'incantesimo Carryall («Floating Disk»
  * prima del Remaster) e nei dati non esiste nessun incantesimo con quello slug. L'alias vive qui, non nei JSON (`src/data/pf2e` non si tocca).
  */
-export const SPELL_SLUG_ALIASES: Readonly<Record<string, string>> = { 'floating-disk': 'carryall' };
+export const SPELL_SLUG_ALIASES: Readonly<Record<string, string>> = {
+    'floating-disk': 'carryall',
+    'black-tentacles': 'slither', // https://2e.aonprd.com/Spells.aspx?ID=23 → ID=1676
+};
 
 /** I 24 talenti Spell Trickster legati a un incantesimo, più Agile Hand (la sua spunta di Furto resta com'è: situationalEffects.ts). Un test li lega ai dati in entrambe le direzioni. */
 export const SPELL_MODIFICATIONS: readonly SpellModificationDef[] = [
@@ -74,7 +77,7 @@ export const SPELL_MODIFICATIONS: readonly SpellModificationDef[] = [
     { feat: 'steal-vitality', spell: 'vampiric-feast' },
     { feat: 'summon-ensemble', spell: 'summon-instrument' },
     { feat: 'surrounding-flames', spell: 'wall-of-fire' },
-    { feat: 'toppling-tentacles', spell: 'black-tentacles' },
+    { feat: 'toppling-tentacles', spell: 'slither', addsAttackRoll: true },
     { feat: 'uneasy-rest', spell: 'sleep' },
     { feat: 'volatile-grease', spell: 'grease' },
 ];
@@ -157,7 +160,8 @@ function toModification(def: SpellModificationDef, f: LoadedFeat, trait: 'holy' 
  */
 export function getSpellModificationsFor(character: Character, spell: string | { name: string }): SpellModification[] {
     const key = spellModificationKey(spell);
-    const defs = [...SPELL_MODIFICATIONS, ...SANCTIFICATION_SPELL_MODIFICATIONS].filter(m => m.spell === key);
+    const target = SPELL_SLUG_ALIASES[key] ?? key;
+    const defs = [...SPELL_MODIFICATIONS, ...SANCTIFICATION_SPELL_MODIFICATIONS].filter(m => m.spell === target);
     if (defs.length === 0) return [];
     const owned = new Set(getEffectiveFeats(character).map(f => f.featId));
     // il tratto sacro/empio del personaggio (Chierico o Campione: divinità + scelta): serve solo alle modifiche che lo richiedono
@@ -166,7 +170,13 @@ export function getSpellModificationsFor(character: Character, spell: string | {
     for (const def of defs) {
         if (def.requiresSanctification && !trait) continue;
         const f = modificationFeats().get(def.feat);
-        if (f && (owned.has(f.id) || (!!f.rawId && owned.has(f.rawId)))) out.push(toModification(def, f, trait));
+        if (f && (owned.has(f.id) || (!!f.rawId && owned.has(f.rawId)))) {
+            // La versione Legacy ha già il tiro e conserva la propria chiave salvata.
+            const effective = key === target ? def : {
+                ...def, spell: key, addsAttackRoll: getSpellBySlug(key)?.traits.includes('attack') ? undefined : def.addsAttackRoll,
+            };
+            out.push(toModification(effective, f, trait));
+        }
     }
     return out.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -272,9 +282,11 @@ const EXTRA_PERSISTENT_DAMAGE: Readonly<Record<string, (castRank: number) => str
 
 /**
  * Applica la modifica al danno dell'incantesimo: sostituisce il NUMERO di dadi del primo danno diretto (il tipo e gli altri termini restano) e aggiunge il
- * persistente scritto a mano. Senza modifica, con una che non cambia i dadi, o senza un danno diretto a dadi, restituisce il danno com'è.
+ * persistente scritto a mano. Toppling Tentacles su Slither sostituisce invece l'intera formula del colpo.
  */
 export function applySpellModificationToDamage<T extends string | null | undefined>(damage: T, mod: SpellModification | undefined, castRank: number): T {
+    // «Replace the spell's standard effects»: anche il veleno intensificato sparisce. Black Tentacles ha già il danno giusto.
+    if (damage && mod?.feat === 'toppling-tentacles' && mod.spell === 'slither') return '3d6 bludgeoning' as T;
     if (!damage || !mod?.changesDice) return damage;
     const dice = getModificationDiceCount(mod, castRank);
     if (dice === undefined) return damage;
@@ -296,9 +308,17 @@ export function applyActiveSpellModificationToDamage<T extends string | null | u
 }
 
 /**
- * L'incantesimo ha un tiro per colpire d'incantesimo: il tratto `attack` oppure una modifica attiva che lo aggiunge (Forceful Push, Animate Net), al rango del
+ * L'incantesimo ha un tiro per colpire d'incantesimo: il tratto `attack` oppure una modifica attiva che lo aggiunge, al rango del
  * lancio. Gli altri lettori del tratto (Bloodrager, Spellstrike del Magus, Eldritch Shot) leggono ancora solo il tratto: non vedono l'attacco aggiunto.
  */
 export function spellHasAttackRoll(character: Character, spell: { name: string; traits?: string[] }, castRank?: number): boolean {
     return !!spell.traits?.includes('attack') || !!getActiveSpellModification(character, spell, castRank)?.addsAttackRoll;
+}
+
+/**
+ * Il tiro salvezza che l'incantesimo chiede al bersaglio, al rango del lancio. Una modifica che aggiunge il tiro per colpire «replaces the spell's standard
+ * effects»: si tira contro la CD del bersaglio, che non tira più (Toppling Tentacles su Slither, «spell attack rolls against the Reflex DCs»).
+ */
+export function getSpellSave(character: Character, spell: { name: string; save?: string | null }, castRank?: number): string | undefined {
+    return getActiveSpellModification(character, spell, castRank)?.addsAttackRoll ? undefined : spell.save || undefined;
 }

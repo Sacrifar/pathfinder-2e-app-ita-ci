@@ -2,6 +2,8 @@ import type { Character } from '../../types';
 import { getFeats, skills } from '../../data';
 import { languageSlug } from '../../data/languages';
 import { getCraftingFormulaItems } from '../../utils/alchemicalCraftingFormulas';
+import { getLanguageChoices } from '../../utils/recalcMovementSenses';
+import { getSkillTrainingPicks } from '../../utils/skillTrainingSlots';
 import { getSpellByStoredId } from '../../utils/spellSlug';
 import { nuoviIncantesimi } from '../strati/scelte';
 import { senzaVolatili } from '../strati/volatili';
@@ -31,7 +33,7 @@ type Gesto =
 export type ComandoBrowser = Gesto & { livello: number };
 
 function idAbilita(nome: string) {
-    // getIncreasableSkills usa il nome minuscolo come ID delle Conoscenze.
+    // getIncreasableSkills usa il nome minuscolo come ID delle Sapienze.
     return skills.find(s => s.name === nome)?.id ?? nome.toLowerCase();
 }
 
@@ -51,9 +53,14 @@ export function comandiBrowser(azione: Azione, prima: Character | undefined, pg:
     const { livello } = azione;
     const gesti: ComandoBrowser[] = [];
     const fai = (gesto: Gesto) => gesti.push({ ...gesto, livello });
-    const lingue = () => pg.chosenLanguages?.forEach((nome, indice) => {
-        if (nome && prima?.chosenLanguages?.[indice] !== nome) fai({ a: 'lingue', indice, id: languageSlug(nome) });
-    });
+    // L'indice è quello della casella nel piano, non il posto nella lista salvata (che tiene anche le lingue oggi automatiche)
+    const lingue = () => {
+        const caselleDi = (c: Character) => getLanguageChoices(c).languageSlots;
+        const vecchie = prima ? caselleDi(prima) : [];
+        caselleDi(pg).forEach((nome, indice) => {
+            if (nome && vecchie[indice] !== nome) fai({ a: 'lingue', indice, id: languageSlug(nome) });
+        });
+    };
     function impara() {
         const { selettore, piano } = nuoviIncantesimi(prima!, pg);
         if (selettore.length) fai({ a: 'repertorio' });
@@ -98,7 +105,8 @@ export function comandiBrowser(azione: Azione, prima: Character | undefined, pg:
             fai({ a: 'aumenti iniziali', fonti: { ancestry: azione.stirpe, background: azione.background, class: [azione.chiave], free: azione.liberi } });
             break;
         case 'addestramento':
-            fai({ a: 'addestramento', ids: (pg.manualSkillTraining ?? []).map(idAbilita) });
+            // Solo le scelte che la finestra mostra: quelle date gratis da un'altra fonte restano salvate ma lì sono fisse
+            fai({ a: 'addestramento', ids: getSkillTrainingPicks(pg).map(idAbilita) });
             break;
         case 'abilità': {
             const nome = pg.skillIncreases[livello];
@@ -140,6 +148,10 @@ export function comandiBrowser(azione: Azione, prima: Character | undefined, pg:
             }
             break;
         }
+        // Contratto K5: i copioni del piano non spendono nulla, il browser non ha un gesto corrispondente.
+        // Contratto K7: lo stesso vale per l'equipaggiamento.
+        case 'spendi':
+        case 'equipaggia': throw new Error('Azione senza gesto nel browser ' + azione.a);
         default: throw new Error('Azione sconosciuta ' + JSON.stringify(azione satisfies never));
     }
     return gesti;

@@ -49,7 +49,7 @@ export function getBespellTradition(c: Character): string | undefined {
     return undefined;
 }
 
-const TRADITION_IT: Record<string, string> = { arcane: 'arcano', divine: 'divino', occult: 'occulto', primal: 'primordiale' };
+const TRADITION_IT: Record<string, string> = { arcane: 'arcano', divine: 'divino', occult: 'occulto', primal: 'primevo' };
 
 /** Ticks of the Strike (any weapon or unarmed attack): Bespell Strikes' extra damage and, with Secrets of Steel, the extra critical die */
 export function getBespellStrikesModifiers(character: Character): OptionalRollModifier[] {

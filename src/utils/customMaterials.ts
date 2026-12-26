@@ -330,9 +330,11 @@ export function applyShieldItemMaterialStats<T extends { hardness: number; maxHp
  * stays full at the new maximum (it must not turn "damaged" only because the maximum went up); a damaged one keeps the
  * damage taken (never above the new maximum).
  */
-export function reconcileShieldCurrentHp(current: number | undefined, oldMax: number, newMax: number): number {
+export function reconcileShieldCurrentHp(current: number | undefined, oldMax: number, newMax: number, preserve: 'current' | 'damage' = 'current'): number {
     if (current === undefined || current >= oldMax) return newMax;
-    return Math.min(Math.max(0, current), newMax);
+    // A level-dependent blessing moves the current HP by the same amount as the maximum.
+    const hp = preserve === 'damage' ? current + newMax - oldMax : current;
+    return Math.min(Math.max(0, hp), newMax);
 }
 
 /** Spent uses of homebrew-material activations that a long rest gives back (all but the weekly ones, which wait for the week) */

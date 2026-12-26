@@ -108,12 +108,12 @@ describe('nessuna chiave Foundry grezza nelle scelte', () => {
 
     // In italiano, un'opzione nata da una chiave non resta uguale all'inglese, salvo l'elenco dei nomi ammessi.
     // I due giri stanno in un beforeAll: ogni caso li trova anche quando il file gira filtrato con -t
-    describe('riquadri veri di retaggi, background e talenti', () => {
+    describe('riquadri veri di lignaggi, background e talenti', () => {
         let origins: ReturnType<typeof newScreenReport>;
         let feats: ReturnType<typeof newScreenReport>;
         beforeAll(() => { origins = readOriginBoxes(); feats = readFeatBoxes(); }, 240000);
 
-        it('i riquadri delle scelte di retaggio e background: nessuna chiave, nessuna parola inglese', () => {
+        it('i riquadri delle scelte di lignaggio e background: nessuna chiave, nessuna parola inglese', () => {
             expect(origins.checked).toBeGreaterThan(100);
             expect(origins.raw.slice(0, 10).join('\n')).toBe('');
             expect(origins.english.join('\n')).toBe('');
@@ -125,7 +125,7 @@ describe('nessuna chiave Foundry grezza nelle scelte', () => {
             expect(feats.english.join('\n')).toBe('');
         });
 
-        it('l’elenco dei nomi ammessi non tiene voci che nessun riquadro dei talenti, dei retaggi o dei background mostra più', () => {
+        it('l’elenco dei nomi ammessi non tiene voci che nessun riquadro dei talenti, dei lignaggi o dei background mostra più', () => {
             const seen = new Set([...origins.same, ...feats.same]);
             expect([...SAME_IN_BOTH].filter(name => !seen.has(name))).toEqual([]);
         });
@@ -134,7 +134,7 @@ describe('nessuna chiave Foundry grezza nelle scelte', () => {
     // Il risultato che il giocatore legge: le voci segnalate dal QA e una per ogni famiglia di chiavi
     it.each([
         ['Elemental Heart Dwarf', ['Acido', 'Freddo', 'Elettricità', 'Fuoco'], ['Acid', 'Cold', 'Electricity', 'Fire']],
-        ['Born of Vegetation', ['Fungo', 'Pianta'], ['Fungus', 'Plant']],
+        ['Born of Vegetation', ['Fungo', 'Vegetale'], ['Fungus', 'Plant']],
         ['Tsukumogami Poppet', ['Stoffa', 'Ceramica'], ['Cloth', 'Ceramic']],
         ['Warden Human (BB)', ['Punti Ferita', 'Tempra', 'Armature medie'], ['Hit Points', 'Fortitude', 'Medium Armor']],
         ['Swimming Animal', ['Legato all\'acqua'], ['Water Dwelling']],
@@ -164,7 +164,7 @@ describe('nessuna chiave Foundry grezza nelle scelte', () => {
         expect(foundryChoiceLabel('PF2E.TraitSpirit', 'it', t, getName, 'PF2E.SpecificRule.Prompt.Trait')).toBe('Spirito');
         expect(foundryChoiceLabel('PF2E.TraitSpirit', 'it', t, getName)).toBe('Spirito');
         // un tratto che non è un tipo di danno resta il tratto anche con quella domanda
-        expect(foundryChoiceLabel('PF2E.TraitPlant', 'it', t, getName, 'PF2E.SpecificRule.Prompt.DamageType')).toBe('Pianta');
+        expect(foundryChoiceLabel('PF2E.TraitPlant', 'it', t, getName, 'PF2E.SpecificRule.Prompt.DamageType')).toBe('Vegetale');
     });
 
     it.each([
@@ -177,7 +177,7 @@ describe('nessuna chiave Foundry grezza nelle scelte', () => {
         ['PF2E.Dragon.Vorpal', 'Vorpal', 'Vorpal'],
         ['PF2E.PreciousMaterialColdIron', 'Ferro freddo', 'Cold Iron'],
         ['PF2E.SpecificRule.StarlitSentinel.Constellation.Archer', 'L\'Arciere', 'The Archer'],
-        ['PF2E.SpecificRule.MartialProficiency.HellknightBreastplate', 'Corazza dei Cavalieri Infernali', 'Hellknight Breastplate'],
+        ['PF2E.SpecificRule.MartialProficiency.HellknightBreastplate', 'Corsaletto dei Cavalieri Infernali', 'Hellknight Breastplate'],
         ['PF2E.UI.RuleElements.ChoiceSet.YesLabel', 'Sì', 'Yes'],
         ['PF2E.SpecificRule.ChelaxianScion.NobleHouse.Jeggare.Label', 'Jeggare', 'Jeggare'],
         ['PF2E.SpecificRule.UnknownThing.SomeNewChoice', 'Some New Choice', 'Some New Choice'],

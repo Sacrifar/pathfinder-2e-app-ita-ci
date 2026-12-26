@@ -3,7 +3,7 @@ import { Icon } from '../common/Icon';
 import { isRepeatableFeat, isArchetypeFeat } from '../../utils/featAvailability';
 import {
     additionalOfferFor, checkSlotFeatPrerequisites, featLevelFor, getPickedFeatSource, getPrerequisiteCharacter, getSlotFeats,
-    isSlotFeatSelectable, type FeatCategory,
+    classSlotVersion, isSlotFeatSelectable, type FeatCategory,
 } from '../../utils/featOffers';
 import { localizePrerequisiteLine, localizePrerequisiteList, localizeUnmetPrerequisites } from '../../utils/spellText';
 import { localizeTrait } from '../../utils/traitLabel';
@@ -168,34 +168,30 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
     // Memoized per feat for the open slot: search, level filter and sort reuse the results instead of re-parsing every
     // prerequisite on each keystroke (a class slot lists hundreds of feats; the sort alone compares them thousands of times).
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the inputs only invalidate the cache
-    const prereqResults = useMemo(() => new Map<LoadedFeat, PrereqResult>(), [character, archetypeOnly, prereqCharacter, ignoreFeatLevelPrerequisite]);
+    const prereqResults = useMemo(() => new Map<LoadedFeat, PrereqResult>(), [character, archetypeOnly, classId, prereqCharacter, ignoreFeatLevelPrerequisite]);
     const checkFeatPrereqs = useCallback((f: LoadedFeat): PrereqResult => {
         let result = prereqResults.get(f);
         if (!result) {
-            result = checkSlotFeatPrerequisites(f, character, prereqCharacter!, { archetypeOnly, ignoreFeatLevelPrerequisite });
+            result = checkSlotFeatPrerequisites(f, character, prereqCharacter!, { archetypeOnly, classId, ignoreFeatLevelPrerequisite });
             prereqResults.set(f, result);
         }
         return result;
-    }, [prereqResults, character, archetypeOnly, prereqCharacter, ignoreFeatLevelPrerequisite]);
+    }, [prereqResults, character, archetypeOnly, classId, prereqCharacter, ignoreFeatLevelPrerequisite]);
 
     // Auto-select the pre-selected feat when the browser opens
     useEffect(() => {
         if (preSelectedFeatId && allFeats.length > 0) {
             const feat = getFeatById(preSelectedFeatId);
-            if (feat) {
-                setSelectedFeat(feat);
-
-
-            }
+            if (feat) setSelectedFeat(archetypeOnly ? feat : classSlotVersion(feat, character, classId));
         }
-    }, [preSelectedFeatId, allFeats, character]);
+    }, [preSelectedFeatId, allFeats, character, classId, archetypeOnly]);
 
     // Get IDs of feats already owned by the character
     // Contains both stored featIds and the slug ids of feats stored by Foundry rawId
     const ownedFeatIds = useMemo(() => {
         if (!character?.feats) return new Set<string>();
-        return getOwnedFeatIds(character.feats, replacingFeatId);
-    }, [character?.feats, replacingFeatId]);
+        return getOwnedFeatIds(character, replacingFeatId);
+    }, [character, replacingFeatId]);
 
     // Parse granted items for selected feat
     const grantedItems = useMemo(() => {
@@ -254,14 +250,14 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
             if (isArchetypeDedication(f)) {
                 kind = classArchetypeArchetypes.some(c => c.dedicationName === f.name.toLowerCase()) ? 'classArchetype' : 'dedication';
             } else if (isArchetypeFeat(f) || (archetypeOnly && !!additionalOfferFor(character, f))) {
-                kind = classArchetypeArchetypes.some(c => isFeatOfArchetype(f, c.archetypeName)) ? 'classArchetype' : 'archetype';
+                kind = classArchetypeArchetypes.some(c => isFeatOfArchetype(f, c.archetypeName, { character: prereqCharacter })) ? 'classArchetype' : 'archetype';
             } else {
                 kind = 'base';
             }
             cache.set(f, kind);
             return kind;
         };
-    }, [classArchetypeArchetypes, archetypeOnly, character]);
+    }, [classArchetypeArchetypes, archetypeOnly, character, prereqCharacter]);
     const kindsPresent = useMemo(() => {
         if (allowedFeatIds || !filterCategory || filterCategory === 'ancestry' || filterCategory === 'general') return [] as FeatKind[];
         const seen = new Set<FeatKind>();
@@ -336,7 +332,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
 
                     // Always allow other feats from the constrained archetype
                     // (even if they don't meet prerequisites yet - user wants to see what's available)
-                    if (isFeatOfArchetype(f, activeDedicationConstraint.archetypeName)) {
+                    if (isFeatOfArchetype(f, activeDedicationConstraint.archetypeName, { character: prereqCharacter })) {
                         return true;
                     }
                 }
@@ -360,7 +356,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
                     }
 
                     // Always allow other feats from the constrained archetype
-                    if (isFeatOfArchetype(f, activeDedicationConstraint.archetypeName)) {
+                    if (isFeatOfArchetype(f, activeDedicationConstraint.archetypeName, { character: prereqCharacter })) {
                         return true;
                     }
                 }
@@ -910,6 +906,8 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
                                 const message = buildClearSlotConfirmMessage(summary, {
                                     one: t('feats.clearConfirmOne'),
                                     many: t('feats.clearConfirm'),
+                                    sharedOne: t('feats.clearConfirmSharedOne'),
+                                    sharedMany: t('feats.clearConfirmSharedMany'),
                                     dedication: t('feats.clearConfirmDedication'),
                                     ask: t('feats.clearConfirmAsk'),
                                 }, featId => { const f = getFeatById(featId); return f ? ln(f) : featId; });

@@ -52,7 +52,8 @@ describe('Defense tab', () => {
             featId: feat.id, level: 4, source: 'class', slotType: 'class',
             choices: ['hellknight-breastplate'], choiceMap: { [parseFeatChoices(feat)[0].flag]: 'hellknight-breastplate' },
         };
-        const c = recalculateCharacter({ ...createEmptyCharacter(), classId: classes.find(x => x.name === 'Wizard')!.id, level: 4, feats: [entry] } as Character);
+        const dedication: CharacterFeat = { featId: featByName('Hellknight Dedication').id, level: 2, source: 'class', slotType: 'class' };
+        const c = recalculateCharacter({ ...createEmptyCharacter(), classId: classes.find(x => x.name === 'Wizard')!.id, level: 4, feats: [dedication, entry] } as Character);
         const row = render(c).proficiencies.find(text => text.includes(breastplate.nameIt!));
         expect(row, 'row of the armor').toBeDefined();
         // trained at level 4: +6

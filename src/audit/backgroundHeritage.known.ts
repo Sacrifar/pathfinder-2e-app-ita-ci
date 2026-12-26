@@ -38,7 +38,7 @@ export const EXCEPTIONS: KnownException[] = [
             .map(s => `background:${s}:italiano:voce-inglese:background-persona:Leader`),
     },
     {
-        reason: 'Once Possessed: «You are trained in the Intimidation skill and a special Lore skill focused on all fiends […] This Fiend Lore skill…», una sola Conoscenza fissa senza alternativa; la scheda dà Fiend Lore (backgroundTextLores.test.ts). La frase «a special Lore skill» non lascia scelta al giocatore (lotto 2S)',
+        reason: 'Once Possessed: «You are trained in the Intimidation skill and a special Lore skill focused on all fiends […] This Fiend Lore skill…», una sola Sapienza fissa senza alternativa; la scheda dà Fiend Lore (backgroundTextLores.test.ts). La frase «a special Lore skill» non lascia scelta al giocatore (lotto 2S)',
         keys: ['background:once-possessed:concesso:conoscenza-a-scelta-senza-casella'],
     },
     {
@@ -85,6 +85,10 @@ export const EXCEPTIONS: KnownException[] = [
         reason: 'Nome proprio o parola di Golarion uguale nelle due lingue',
         keys: ['aiuvarin', 'ardande', 'athamasi', 'dhampir', 'dromaar', 'fadrim', 'lethoci', 'naari', 'oread', 'suli', 'talos', 'trogloshi', 'xyloshi']
             .map(s => `heritage:${s}:italiano:nome-uguale-all-inglese`),
+    },
+    {
+        reason: 'Nome ufficiale italiano uguale all’inglese (tabella della wiki del Remaster, lotto 3a dei nomi, decisione dell’utente)',
+        keys: ['heritage:changeling:italiano:nome-uguale-all-inglese', 'heritage:nephilim:italiano:nome-uguale-all-inglese'],
     },
     {
         reason: 'Parola italiana identica all’inglese (Detective, Curandero)',

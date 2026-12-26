@@ -158,13 +158,19 @@ function resolveConditionSlug(id: string): string | null {
 
 /**
  * Conditions after a full night's rest: Drained and Doomed decrease by 1, Fatigued ends.
- * Everything else is kept (it has its own duration rules).
+ * A night's turns exhaust Frightened and the actions lost to valued Stunned (Player Core pp. 444–446).
+ * An explicit duration is in rounds. Conditions still granted by a source are derived separately.
  */
-export function applyLongRestToConditions<T extends { id: string; value?: number }>(conditions: T[], drainedReduction = 1): T[] {
+export function applyLongRestToConditions<T extends { id: string; value?: number; duration?: number }>(conditions: T[], drainedReduction = 1): T[] {
     const result: T[] = [];
-    for (const c of conditions || []) {
+    const rounds = 8 * 60 * 10;
+    for (const condition of conditions || []) {
+        if (condition.duration !== undefined && condition.duration <= rounds) continue;
+        const c = condition.duration === undefined ? condition : { ...condition, duration: condition.duration - rounds };
         const slug = getConditionSlug(c.id);
         if (slug === 'fatigued') continue;
+        // Persistent damage normally runs its course in a minute (Player Core p. 445).
+        if (c.duration === undefined && (slug === 'persistent-damage' || slug === 'frightened' || (slug === 'stunned' && c.value !== undefined))) continue;
         if (slug === 'drained' || slug === 'doomed') {
             const v = (c.value ?? 1) - (slug === 'drained' ? drainedReduction : 1); // Fast Recovery: drained -2
             if (v <= 0) continue;
@@ -174,6 +180,11 @@ export function applyLongRestToConditions<T extends { id: string; value?: number
         result.push(c);
     }
     return result;
+}
+
+/** Wounded ends when the character is back to full HP, by any means, and then rests 10 minutes: true for a night that ends at full HP. */
+export function endWoundedAtFullHP<T extends { id: string }>(conditions: T[], hp: { current: number; max: number }): T[] {
+    return hp.max > 0 && hp.current >= hp.max ? conditions.filter(c => getConditionSlug(c.id) !== 'wounded') : conditions;
 }
 
 /**
@@ -807,14 +818,6 @@ export function getDrainedMaxHpReduction(
 }
 
 /**
- * Maximum HP before Drained: the sheet's max plus what Drained cuts, counting the Drained an item or a feat imposes (derived conditions, lotto F3), not only the stored one.
- * The «base max HP» field of the mobile sheet shows and edits this number: the override is the max before Drained, which recalculateHP then reduces once.
- */
-export function getMaxHpBeforeDrained(character: Pick<Character, 'hitPoints' | 'conditions' | 'level'> & Partial<Character>): number {
-    return character.hitPoints.max + getDrainedMaxHpReduction(withDerivedConditions(character as Character, character.conditions || []), character.level);
-}
-
-/**
  * Net bonus from the character's buffs for one selector. Bonuses of the same type don't stack (highest wins);
  * penalties follow typed stacking. `condition` (the `get*PenaltyParts` of the same statistic) puts the penalty of
  * the character's conditions in the same pool: a condition's status penalty and a status buff penalty never add up
@@ -824,9 +827,10 @@ export function getMaxHpBeforeDrained(character: Pick<Character, 'hitPoints' | '
  * The buffs that count on the damage of a weapon/unarmed Strike: the `damage` ones plus the Strike-only `strike-damage` ones (United
  * Assault) folded into `damage`. Spell and impulse damage keep reading `damage` alone, so they never get the Strike-only buffs.
  */
-export function withStrikeDamageBuffs<T extends { selector: BonusSelector }>(buffs: T[] | undefined, melee = false): T[] {
+export function withStrikeDamageBuffs<T extends { selector: BonusSelector }>(buffs: T[] | undefined, melee = false, kind?: 'strength' | 'dexterity' | 'propulsive' | 'none'): T[] {
     // `melee-damage` (Enlarge: +2 status to melee damage): only on a melee Strike, never on a ranged one (lotto H4 L14; before it had no reader, MAPPA D4)
-    return (buffs || []).map(b => (b.selector === 'strike-damage' || (melee && (b.selector as string) === 'melee-damage') ? { ...b, selector: 'damage' as BonusSelector } : b));
+    const specific = kind === 'dexterity' ? 'dex-damage' : kind === 'strength' || kind === 'propulsive' ? 'str-damage' : undefined;
+    return (buffs || []).map(b => (b.selector === 'strike-damage' || b.selector === specific || (melee && (b.selector as string) === 'melee-damage') ? { ...b, selector: 'damage' as BonusSelector } : b));
 }
 
 export function getBuffBonus(

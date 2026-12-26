@@ -131,13 +131,18 @@ describe('Lotto A2: effetti dell\'armatura con la forma', () => {
     });
 
     // Costruisce un PG (classe, livello, talenti per nome) con un'armatura per nome già indossata (e investita)
+    // Un talento d'archetipo porta con sé la Dedizione che richiede (al 2°): senza non ha effetto
+    const DEDICATION_OF: Record<string, string> = {
+        'Armor Specialist': 'Sentinel Dedication', 'Unshaken in Iron': 'Stalwart Defender Dedication', 'Hellknight Preferment': 'Hellknight Dedication',
+    };
     const mk = (className: string, level: number, featNames: string[], armorName: string, runes: Record<string, unknown> = {}): Character => {
         const armor = armorOf(armorName);
         const entry = { id: armor.id, instanceId: 'bp', name: armor.name, bulk: 2, runes, invested: true } as unknown as Character['equipment'][number];
-        const feats = featNames.map(n => {
+        const taken = featNames.flatMap((n): [string, number][] => [...(DEDICATION_OF[n] ? [[DEDICATION_OF[n], 2] as [string, number]] : []), [n, level]]);
+        const feats = taken.map(([n, featLevel]) => {
             const f = getFeats().find(x => x.name === n);
             if (!f) throw new Error(`feat ${n} missing`);
-            return { featId: f.rawId ?? f.id, level, source: 'class', intBonusSkills: {} } as unknown as Character['feats'][number];
+            return { featId: f.rawId ?? f.id, level: featLevel, source: 'class', intBonusSkills: {} } as unknown as Character['feats'][number];
         });
         return recalculateCharacter(equipArmorFromInventory(recalculateCharacter({
             ...createEmptyCharacter(), classId: getClassIdByName(className)!, ancestryId: human, level, equipment: [entry], feats,
@@ -179,7 +184,7 @@ describe('Lotto A2: effetti dell\'armatura con la forma', () => {
     it.each([
         ['Hellknight Breastplate', 3], // 2 + potenza +1
         ['Hellknight Plate', 4],       // 3 + potenza +1 (predicato {or: [plate, half-plate]})
-    ])('1. Hellknight Preferment (%s +1): resistenza al taglio %i spenta e nessuna con la forma; il +1 Intimidire («while wearing») resta', (armorName, expected) => {
+    ])('1. Hellknight Preferment (%s +1): resistenza al taglio %i spenta e nessuna con la forma; il +1 Intimidazione («while wearing») resta', (armorName, expected) => {
         const fromFeat = (c: Character) => c.resistances.filter(r => r.type === 'slashing' && r.source?.name === 'Hellknight Preferment').map(r => Number(r.value));
         const intimidation = (c: Character) => (c.buffs ?? []).filter(b => b.selector === 'skill-intimidation' && b.bonus === 1).length;
         const hk = mk('Fighter', 8, ['Hellknight Preferment'], armorName, { potencyRune: 1 });

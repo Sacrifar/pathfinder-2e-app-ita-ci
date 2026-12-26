@@ -1,7 +1,8 @@
 /** Esecuzione del copione sulla scheda. Solo le trasformazioni della UI scrivono le scelte. */
 import { confirmFormulaBookChoice, getFormulaBookPage } from '../../utils/craftingFormulaBook';
 import { CROSSOVER_FLAGS, crossoverPicks } from '../../utils/kreightonCrossover';
-import { ancestries, backgrounds, classes, createAnimalCompanion, getAnimalCompanionTemplates, getFeatById, getFeats, getHeritagesForAncestry, getSpells, getVersatileHeritages, skills } from '../../data';
+import { ancestries, backgrounds, classes, createAnimalCompanion, getAnimalCompanionTemplates, getFeatById, getFeats, getHeritageById, getHeritagesForAncestry, getSpells, getVersatileHeritages, skills } from '../../data';
+import { getBackgrounds } from '../../data/pf2e-loader';
 import { getDeities } from '../../data/deities';
 import { en } from '../../i18n/en';
 import type { AbilityName, Character, CharacterFeat } from '../../types';
@@ -45,7 +46,7 @@ import { getGhostSummary } from '../../utils/ghostArchetype';
 import { backgroundLoreIsTerrain, getTerrainLoreOptions } from '../../utils/loreSuggestions';
 import { getWidespreadFeatSlots } from '../../utils/necromancerThralls';
 import { getSacredBenefitChoice, SACRED_PICK_KEYS } from '../../utils/sacredSpells';
-import { getSkillTrainingSlotPicks } from '../../utils/skillTrainingSlots';
+import { getSkillTrainingSlotPicks, getValidClassSkillChoice, saveSkillTrainingPicks } from '../../utils/skillTrainingSlots';
 import { getSecondaryExemplar } from '../../utils/sorcererCrossblood';
 import { getEvolutionPick } from '../../utils/sorcererEvolutions';
 import { getCharacterArcaneSchool } from '../../utils/wizardArcaneSchool';
@@ -58,7 +59,7 @@ import { getKnownLoreNames } from '../../utils/knownLore';
 import { getCharacterSkillIncreaseLevels, hasAbilityBoostAtLevel } from '../../utils/levelingSchedule';
 import type { PlanChoice, PlanChoiceLabels } from '../../utils/planChoiceTypes';
 import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
-import { characterWithoutEntry, getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
+import { characterWithoutEntry, getIntBonusSkillSlots, getKeptIntBonusSlots } from '../../utils/recalcAbilitiesSkills';
 import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { chooseEldritchArchetype, chooseMastermindSkill, getEldritchArchetypeOptions, getMastermindSkillOptions } from '../../utils/rogueChoices';
 import { ELDRITCH_TRICKSTER_GRANT, getEldritchDedicationSlug } from '../../utils/rogueEldritchTrickster';
@@ -80,6 +81,8 @@ import { getClassTrainedSkills, findBackgroundClassSkillOverlap } from '../../ut
 import { CLASS_FEATURE_FEAT_GRANT_PREFIX, getClassFeatureFeatGrants } from '../../utils/classFeatureGrantedFeats';
 import { fixedGrantedLore } from '../../utils/grantedLore';
 import { BACKGROUND_GRANT_PREFIX, HERITAGE_GRANT_PREFIX, getBackgroundGrantedFeatIds, getHeritageGrantedFeatIds, getOriginChoices, resolveGrantedFeat } from '../../utils/originGrants';
+import { equipaggia } from '../contratti/equipaggia';
+import { spendi } from '../contratti/spendi';
 import type { Azione, Copione } from './azioni';
 import type { SceltaPiano, TipoPosto } from './piano';
 
@@ -110,6 +113,8 @@ interface Passo {
     caselle?: RispostaPiano[];
     atteso: Character;
     applica: (pg: Character) => Character;
+    /** Le voci dell'atteso che danno i talenti concessi (`nipotiDi`): il comando può lasciarle al ricalcolo. */
+    nipoti?: CharacterFeat[];
     libroNecromante?: readonly string[];
     compagno?: Compagno;
 }
@@ -122,11 +127,12 @@ function sequenza(prima: Character, passi: Passo[]): Passo {
     return {
         caselle: passi.flatMap(p => p.caselle ?? []),
         atteso: passi[passi.length - 1]?.atteso ?? prima,
+        nipoti: passi[passi.length - 1]?.nipoti,
         applica: pg => passi.reduce((c, passo, i) => {
             const nuovo = passo.applica(c);
             if (i === passi.length - 1) return nuovo;
             const attesi = campiSalvati(passo.atteso);
-            confronta(nuovo, attesi);
+            confronta(nuovo, attesi, inArrivo(passo));
             const intermedio = prepareCharacterUpdate(nuovo);
             confronta(intermedio, attesi);
             return intermedio;
@@ -173,6 +179,18 @@ function figli(c: Character, padre: CharacterFeat): CharacterFeat[] {
     return figli;
 }
 
+/** Ciò che danno a loro volta i talenti concessi: Multitalented dà l'Alchemist Dedication, e lei Alchemical Crafting. */
+function nipotiDi(c: Character, concessi: CharacterFeat[]): CharacterFeat[] {
+    const nipoti: CharacterFeat[] = [];
+    const padri = [...concessi];
+    for (const padre of padri) {
+        const nuovi = figli({ ...c, feats: [...c.feats, ...nipoti] }, padre);
+        nipoti.push(...nuovi);
+        padri.push(...nuovi);
+    }
+    return nipoti;
+}
+
 function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string): Passo {
     const level = c.level;
     const slotCategory = posto === 'retaggio' ? undefined : posto;
@@ -199,7 +217,7 @@ function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string): Pas
     const aperto = slotCategory && findOpenSlotFeatIndex(c, slotCategory, level, 0);
     const prereq = checkSlotFeatPrerequisites(feat, c, getPrerequisiteCharacter(c, level, allowedFeatIds, aperto)!);
     richiedi(c, posto, nome, isSlotFeatSelectable(feat, {
-        ownedFeatIds: getOwnedFeatIds(c.feats), aboveSlotLevel: featLevelFor(c, feat) > level, prerequisitesMet: prereq.met,
+        ownedFeatIds: getOwnedFeatIds(c), aboveSlotLevel: featLevelFor(c, feat) > level, prerequisitesMet: prereq.met,
     }), JSON.stringify(prereq));
     const grantedItems = parseGrantedItems(feat);
     const retaggio = posto === 'retaggio';
@@ -208,17 +226,35 @@ function talento(c: Character, posto: TipoPosto | 'retaggio', nome: string): Pas
         slotType: retaggio ? 'ancestry' : posto, grantedBy: retaggio ? c.heritageId : undefined };
     const base = retaggio ? senzaCopie(c.feats, isHeritagePickFeat) : c.feats;
     const atteso = { ...c, feats: [...base, voce], ...(retaggio ? { heritageChoice: feat.id } : {}) };
-    atteso.feats.push(...figli(atteso, voce));
-    return { atteso, applica: pg => richiedi(pg, posto, nome, retaggio ? pickHeritageFeat(pg, feat.id, { feat, grantedItems })
+    const concessi = figli(atteso, voce);
+    const nipoti = nipotiDi({ ...atteso, feats: [...atteso.feats, ...concessi] }, concessi);
+    atteso.feats.push(...concessi, ...nipoti);
+    return { atteso, nipoti, applica: pg => richiedi(pg, posto, nome, retaggio ? pickHeritageFeat(pg, feat.id, { feat, grantedItems })
         : pickFeat(pg, { selectionType: posto + 'Feat', selectionLevel: level, selectionSlotIndex: 0, entryIndex: null },
             { feat, source, grantedItems })) };
 }
 
+/**
+ * Le abilità di Intelligenza dopo una conferma di aumenti. Aumenti iniziali (senza livello): sulla scheda con le regole facoltative
+ * della conferma, e restano quelle pagate con l'una o l'altra regola degli aumenti graduali (getKeptIntBonusSlots, rilievi L2-1, L2-10,
+ * R2 della #824). Aumenti di un livello: solo quel livello, e solo se questa conferma ne riduce i posti (applyLevelUpBoosts: una
+ * scelta che il livello non pagava già prima resta salvata, correttivo 2 della #824, B3).
+ */
 function bonusInt(c: Character, abilityBoosts: Character['abilityBoosts'], livello?: number) {
     const intBonusSkills = { ...c.intBonusSkills };
+    if (livello !== undefined) {
+        const valori = intBonusSkills[livello];
+        const prima = getIntBonusSkillSlots(c, livello);
+        const n = getIntBonusSkillSlots({ ...c, abilityBoosts }, livello);
+        if (valori && n < prima) {
+            if (n) intBonusSkills[livello] = valori.slice(0, n);
+            else delete intBonusSkills[livello];
+        }
+        return intBonusSkills;
+    }
+    const dopo: Character = { ...c, abilityBoosts, alternateAncestryBoosts: undefined, voluntaryFlaws: undefined };
     for (const [k, valori] of Object.entries(intBonusSkills)) {
-        if (livello !== undefined && Number(k) !== livello) continue;
-        const n = getIntBonusSkillSlots({ ...c, abilityBoosts }, Number(k));
+        const n = getKeptIntBonusSlots(dopo, Number(k));
         if (n) intBonusSkills[Number(k)] = valori.slice(0, n);
         else delete intBonusSkills[Number(k)];
     }
@@ -264,15 +300,26 @@ function addestramento(c: Character, azione: Extract<Azione, { a: 'addestramento
     };
     azione.nomi.forEach(aggiungi);
     if (azione.completa) {
+        // Una casella vuota prima di un'altra scelta ('') è un posto libero, non una scelta
+        const fatte = () => scelte.filter(Boolean).length;
         for (const s of libere) {
-            if (scelte.length >= offerta.totalSlots) break;
+            if (fatte() >= offerta.totalSlots) break;
             if (!azione.riservate.includes(s.name.toLowerCase())) aggiungi(s.name.toLowerCase());
         }
-        richiedi(c, 'addestramento', 'posti liberi', scelte.length === offerta.totalSlots);
+        richiedi(c, 'addestramento', 'posti liberi', fatte() === offerta.totalSlots);
     }
+    // Una scelta che oggi un'altra fonte dà gratis non si vede nella finestra ma resta salvata, per quando la fonte se ne va: si
+    // salvano le scelte della finestra e le nascoste, nient'altro. Il posto delle nascoste lo decide l'app, il resto è controllato qui.
+    const nascoste = (c.manualSkillTraining ?? []).filter(n => n && !offerta.initialPicks.some(s => s.toLowerCase() === n.toLowerCase()));
+    const salvate = nascoste.length ? saveSkillTrainingPicks(c, scelte) : scelte;
+    const elenco = (nomi: string[]) => nomi.filter(Boolean).map(n => n.toLowerCase()).sort().join();
+    richiedi(c, 'addestramento', 'scelte nascoste conservate', elenco(salvate) === elenco([...scelte, ...nascoste]));
+    richiedi(c, 'addestramento', 'caselle come nella finestra',
+        elenco(getSkillTrainingSlotPicks({ ...c, manualSkillTraining: salvate })) === elenco(scelte));
     const dati = buildSkillTraining(offerta, scelte);
     return {
-        atteso: { ...c, manualSkillTraining: scelte, classSkillChoice: offerta.classChoiceOptions.length ? offerta.classSkillChoice || undefined : undefined },
+        // la finestra non cambia la scelta di abilità della classe: quella salvata resta, anche con una classe senza opzioni (rilievo L2-13)
+        atteso: { ...c, manualSkillTraining: salvate, classSkillChoice: offerta.classSkillChoice || undefined },
         applica: pg => applySkillTraining(pg, dati.skills, dati.manualSkillTraining, dati.classSkillChoice),
     };
 }
@@ -289,6 +336,7 @@ function lingue(c: Character, variante = 0): Passo {
     }
     const valori = posti.map(p => p.value);
     if (valori.every(Boolean)) return invariato(c);
+    const nuove = posti.flatMap((p, i) => p.value ? [] : [i]);
     for (const [i, p] of posti.entries()) {
         if (p.value) continue;
         const offerte = narrowChoiceOptions(c, 'languages', undefined, valori, i, p.options);
@@ -296,7 +344,8 @@ function lingue(c: Character, variante = 0): Passo {
     }
     richiedi(c, 'lingue', 'scelte distinte', new Set(valori).size === posti.length);
     return {
-        atteso: { ...c, chosenLanguages: valori.concat(c.chosenLanguages?.slice(valori.length) ?? []) },
+        // Il banco non svuota caselle: quelle da riempire vengono dopo tutte le lingue salvate, comprese quelle oggi automatiche, che restano
+        atteso: { ...c, chosenLanguages: [...c.chosenLanguages ?? [], ...nuove.map(i => valori[i])] },
         applica: pg => applyCharacterChoice(pg, 'languages', undefined, valori),
     };
 }
@@ -362,8 +411,9 @@ function risposta(c: Character, i: number, box: PlanChoice, selezione: string): 
     const secondo = secondi[feat.id as keyof typeof secondi];
     if (secondo && flag === secondo[0]) Object.assign(atteso, { [secondo[1]]: { ...c[secondo[1]], [secondo[2]]: valore } });
 
-    // Alla prima risposta anche le copie preesistenti ricevono il legame col proprio genitore.
-    if (parseGrantedItems(feat).length) {
+    // Alla prima risposta anche le copie preesistenti ricevono il legame col proprio genitore. Il legame serve ai talenti concessi: chi
+    // concede solo altro (l'eidolon dell'Evocatore, il famiglio del Fattucchiere) non ha figli da legare e resta senza.
+    if (parseGrantedItems(feat).some(g => g.type === 'feat')) {
         const assegnati = new Set<number>();
         c.feats.forEach((f, j) => {
             if (slug(f.featId) !== feat.id || f.level !== voce.level) return;
@@ -380,6 +430,7 @@ function risposta(c: Character, i: number, box: PlanChoice, selezione: string): 
     }
     const padre = { ...atteso.feats[i], choices, choiceMap };
     atteso.feats[i] = padre;
+    const nipoti: CharacterFeat[] = [];
     if (padre.planChoiceId) {
         const vecchi = atteso.feats.filter(f => f.choiceParentId === padre.planChoiceId);
         const nuovi = figli(atteso, padre).map(f => {
@@ -387,9 +438,12 @@ function risposta(c: Character, i: number, box: PlanChoice, selezione: string): 
             return j < 0 ? f : vecchi.splice(j, 1)[0];
         });
         atteso.feats = senzaCopie(atteso.feats, f => vecchi.includes(f));
-        atteso.feats.push(...nuovi.filter(f => !atteso.feats.includes(f)));
+        const aggiunti = nuovi.filter(f => !atteso.feats.includes(f));
+        atteso.feats.push(...aggiunti);
+        nipoti.push(...nipotiDi(atteso, aggiunti));
+        atteso.feats.push(...nipoti);
     }
-    return { atteso, caselle: [{ id: box.id, valore: selezione }], applica: pg => box.select(pg, selezione) };
+    return { atteso, nipoti, caselle: [{ id: box.id, valore: selezione }], applica: pg => box.select(pg, selezione) };
 }
 
 function opzione(c: Character, casella: PlanChoice, s: SceltaPiano, risposte: Risposte, riservati: string[], copia: number): Passo {
@@ -518,10 +572,12 @@ function scelta(c: Character, azione: Extract<Azione, { a: 'scelta' }>, risposte
             : perNome(c, posto, valore, disponibili);
         const chiave = chiaviTalenti(c)[indice] + '.companionType';
         const precedente = risposte.get(chiave);
+        // Il nome proprio resta identico nelle due lingue, anche nella spunta di supporto.
+        const nomeCompagno = tipo.nameIt;
         return {
-            atteso: c, compagno: { chiave, precedente, tipo: tipo.id, nome: tipo.name },
+            atteso: c, compagno: { chiave, precedente, tipo: tipo.id, nome: nomeCompagno },
             applica: pg => {
-                const animale = createAnimalCompanion(tipo.name, tipo.id, pg.level);
+                const animale = createAnimalCompanion(nomeCompagno, tipo.id, pg.level);
                 const pets = pg.pets ?? [];
                 return { ...markCompanionsSeparate(pg), pets: precedente
                     ? pets.map(p => p.id === precedente ? { ...animale, id: precedente } : p)
@@ -763,7 +819,7 @@ export function campiSalvati(pg: Character): Campi {
     for (const f of pg.feats) verificaMappa(pg, f);
     const c = migrateFeatIds(migrateCharacter(pg));
     const dati: Campi = {};
-    for (const k of ['id', 'name', 'level', 'ancestryId', 'backgroundId', 'backgroundChoices', 'backgroundLoreChoice',
+    for (const k of ['id', 'name', 'level', 'ancestryId', 'backgroundId', 'backgroundChoice', 'backgroundChoices', 'backgroundLoreChoice',
         'backgroundSkillChoice', 'classId', 'heritageId', 'heritageChoice', 'heritageChoices', 'heritageGrantPicks',
         'heritageSkillChoice', 'classSpecializationId', 'mastermindSkill', 'eldritchTricksterArchetype', 'deityId',
         'abilityBoosts', 'alternateAncestryBoosts', 'voluntaryFlaws', 'manualSkillTraining', 'classSkillChoice',
@@ -823,7 +879,8 @@ function leggiPrivilegio(c: Character, box: PlanChoice, addestramenti: string[])
         case 'second-wizard-element': return c.wizardElement;
         case 'second-psychic-subconscious': return getPsychicSubconsciousMind(c)?.id;
         case 'second-class-skill': return c.secondaryClassSkillChoice;
-        case 'class-skill': return c.classSkillChoice;
+        // La scelta di un'altra classe resta salvata ma la casella è vuota (correttivo R9 della #824)
+        case 'class-skill': return getValidClassSkillChoice(classes.find(x => x.id === c.classId), c.classSkillChoice);
         case 'deity-skill': return c.deitySkillChoice;
         case 'witch-hex': return c.witchHexSpell || 'patrons-puppet';
         case 'barbarian-animal': return getAnimalChoice(c);
@@ -852,7 +909,12 @@ function leggiPrivilegio(c: Character, box: PlanChoice, addestramenti: string[])
         case 'exemplar-epithet-root': return c.exemplarEpithets?.root;
         case 'exemplar-epithet-dominion': return c.exemplarEpithets?.dominion;
         case 'exemplar-epithet-sovereignty': return c.exemplarEpithets?.sovereignty;
+        case 'background-sign':
+        case 'background-suit':
         case 'background-zodiac': return c.backgroundChoice;
+        case 'background-alignedSuit': return c.backgroundChoices?.alignedSuit;
+        case 'background-misalignedSuit': return c.backgroundChoices?.misalignedSuit;
+        case 'background-spell': return c.backgroundChoices?.spell;
         case 'background-overlap': return c.skillIncreases?.[0];
         case 'background-lore': {
             const lore = getBackgroundLorePick(c, 0);
@@ -970,10 +1032,17 @@ function verificaPiano(c: Character) {
     }
 }
 
-function confronta(c: Character, attesi: Campi) {
+/** I campi delle voci date dai talenti concessi: le scrive il ricalcolo, e fino a lì possono mancare. Se ci sono, sono già quelle attese. */
+function inArrivo({ atteso, nipoti }: Passo): Set<string> {
+    if (!nipoti?.length) return new Set();
+    const senza = campiSalvati({ ...atteso, feats: atteso.feats.filter(f => !nipoti.includes(f)) });
+    return new Set(Object.keys(campiSalvati(atteso)).filter(k => !(k in senza)));
+}
+
+function confronta(c: Character, attesi: Campi, dopo?: Set<string>) {
     const salvati = campiSalvati(c);
     for (const k of new Set([...Object.keys(attesi), ...Object.keys(salvati)])) {
-        if (salvati[k] === attesi[k]) continue;
+        if (salvati[k] === attesi[k] || (!(k in salvati) && dopo?.has(k))) continue;
         const posto = k.startsWith('talento|') ? 'concessione o talento' : 'decisione persa';
         const nome = k.endsWith('.draconicExemplar') ? 'exemplar ' + k : k;
         throw new NonOfferta(c, posto, nome + '=' + (attesi[k] ?? 'assente'), 'salvato: ' + (salvati[k] ?? 'assente'));
@@ -1053,8 +1122,31 @@ function cambiaClasse(c: Character, classId: string, classSpecializationId?: str
     return diClasse(nuova);
 }
 
+// La scelta che background o retaggio fissano sul talento concesso («you gain the Assurance skill feat in Athletics»), letta dai
+// GrantItem dei dati. Quando il valore (Scholar) o il talento concesso (Conservator) dipende da un'altra scelta («{item|…}»)
+// l'atteso non si sa calcolare: il comando si rifiuta, invece di passare senza aver controllato nulla.
+type RegolaConcessione = { key: string; uuid?: string; preselectChoices?: Record<string, string> };
+function rifiutaSceltaDipendente(nome: string, regole: unknown) {
+    const dipendente = ((regole ?? []) as RegolaConcessione[]).some(r => r.key === 'GrantItem' && r.preselectChoices
+        && [r.uuid ?? '', ...Object.values(r.preselectChoices)].some(v => v.includes('{')));
+    if (dipendente) throw new Error(nome + ': la scelta fissata dipende da un\'altra scelta, caso non coperto dal banco');
+}
+
+function sceltaFissata(regole: unknown, featId: string): Pick<CharacterFeat, 'choices' | 'choiceMap'> | undefined {
+    const feat = getFeatById(featId);
+    if (!feat) return undefined;
+    for (const r of (regole ?? []) as RegolaConcessione[]) {
+        if (r.key !== 'GrantItem' || !r.uuid || !r.preselectChoices || resolveGrantedFeat(r.uuid)?.id !== feat.id) continue;
+        const flags = parseFeatChoices(feat).map(x => x.flag);
+        const choiceMap = Object.fromEntries(Object.entries(r.preselectChoices).filter(([flag, v]) => flags.includes(flag) && !v.includes('{')));
+        if (Object.keys(choiceMap).length) return { choiceMap, choices: flags.map(flag => choiceMap[flag] ?? '') };
+    }
+    return undefined;
+}
+
 function origine(c: Character, prima: Character) {
     const bg = backgrounds.find(b => b.id === c.backgroundId);
+    const retaggio = c.heritageId ? getHeritageById(c.heritageId) : undefined;
     const feats = senzaCopie(c.feats, f =>
         (prima.backgroundId !== c.backgroundId && (isBackgroundOwnEntry(prima.backgroundId, f) || f.grantedBy === BACKGROUND_GRANT_PREFIX + prima.backgroundId))
         || (prima.heritageId !== c.heritageId && (isHeritagePickFeat(f) || f.grantedBy === HERITAGE_GRANT_PREFIX + prima.heritageId)));
@@ -1064,15 +1156,18 @@ function origine(c: Character, prima: Character) {
         if (!copie.some(g => g.grantedBy === f.grantedBy) && copie.length < (feat ? limiteCopie(feat) : 1)) feats.push(f);
     };
     if (c.heritageId) for (const featId of getHeritageGrantedFeatIds(c)) {
-        aggiungi({ featId, level: 1, source: 'heritage', slotType: 'ancestry', grantedBy: HERITAGE_GRANT_PREFIX + c.heritageId });
+        aggiungi({ featId, level: 1, source: 'heritage', slotType: 'ancestry', grantedBy: HERITAGE_GRANT_PREFIX + c.heritageId,
+            ...sceltaFissata(retaggio?.rules, featId) });
     }
     if (bg) {
+        const regole = getBackgrounds().find(b => b.id === bg.id)?.rules;
         for (const featId of getBackgroundGrantedFeatIds(c)) {
-            aggiungi({ featId, level: 1, source: 'bonus', slotType: 'skill', grantedBy: BACKGROUND_GRANT_PREFIX + bg.id });
+            aggiungi({ featId, level: 1, source: 'bonus', slotType: 'skill', grantedBy: BACKGROUND_GRANT_PREFIX + bg.id,
+                ...sceltaFissata(regole, featId) });
         }
         for (const featId of backgroundItemFeatIds(bg)) {
             const lore = slug(featId) === 'additional-lore' && bg.loreOptions?.[0];
-            aggiungi({ featId, level: 1, source: 'bonus', choices: lore ? [lore] : undefined });
+            aggiungi({ featId, level: 1, source: 'bonus', choices: lore ? [lore] : undefined, ...sceltaFissata(regole, featId) });
         }
     }
     return { ...c, feats };
@@ -1096,6 +1191,10 @@ function impronta(c: Character, a: Azione, risposte: Risposte): Passo {
             richiedi(c, 'livello', String(lv), Number.isInteger(lv) && lv >= 1 && lv <= 20);
             return { atteso: diClasse({ ...c, level: lv }), applica: pg => ({ ...pg, level: lv }) };
         case 'salva': return invariato(c);
+        // Spendere risorse non cambia nessuna decisione.
+        case 'spendi': return { atteso: c, applica: pg => spendi(pg, a.seme) };
+        // Nemmeno un oggetto indossato o impugnato.
+        case 'equipaggia': return { atteso: c, applica: pg => equipaggia(pg, a.tipo, a.nome) };
         case 'stirpe': {
             const stirpe = perNome(c, a.a, a.nome, ancestries);
             const atteso = { ...c, ancestryId: stirpe.id, heritageId: '', heritageSkillChoice: undefined,
@@ -1109,8 +1208,10 @@ function impronta(c: Character, a: Azione, risposte: Risposte): Passo {
         }
         case 'background': {
             const bg = perNome(c, a.a, a.nome, backgrounds);
+            rifiutaSceltaDipendente(bg.name, getBackgrounds().find(b => b.id === bg.id)?.rules);
             const fisso = getForcedBackgroundBoost(bg);
             const atteso = origine({ ...c, backgroundId: bg.id, backgroundChoices: bg.id === c.backgroundId ? c.backgroundChoices : undefined,
+                backgroundChoice: bg.id === c.backgroundId ? c.backgroundChoice : undefined,
                 backgroundSkillChoice: undefined, backgroundLoreChoice: undefined, skillIncreases: { ...c.skillIncreases },
                 abilityBoosts: { ...c.abilityBoosts, background: fisso ? [fisso] : [] } }, c);
             const addestrate = getClassTrainedSkills(classes.find(x => x.id === c.classId), c);
@@ -1119,9 +1220,12 @@ function impronta(c: Character, a: Azione, risposte: Risposte): Passo {
         }
         case 'classe': {
             const classe = perNome(c, a.a, a.nome, classes);
-            const chiave = sanitizeClassBoost(c.abilityBoosts.class, getClassKeyAbilityOptions(classe.id, classe.keyAbility));
+            // Lo Psichico riceve la chiave dalla mente, anche se la classe precedente usava già Int o Car.
+            const chiave = classe.name === 'Psychic'
+                ? (getPsychicSubconsciousMind(c)?.keyAbility ?? '')
+                : sanitizeClassBoost(c.abilityBoosts.class, getClassKeyAbilityOptions(classe.id, classe.keyAbility));
             const atteso = { ...(classe.id === c.classId ? c : cambiaClasse(c, classe.id)),
-                abilityBoosts: { ...c.abilityBoosts, class: chiave }, skillIncreases: { ...c.skillIncreases } };
+                abilityBoosts: { ...c.abilityBoosts, class: chiave as Character['abilityBoosts']['class'] }, skillIncreases: { ...c.skillIncreases } };
             const bonus = c.skillIncreases[0];
             if (bonus && !getClassTrainedSkills(classe, atteso).some(x => x.toLowerCase() === bonus.toLowerCase())) delete atteso.skillIncreases[0];
             return { atteso, applica: pg => applyClassSelection(pg, classe.id) };
@@ -1173,7 +1277,7 @@ function impronta(c: Character, a: Azione, risposte: Risposte): Passo {
             if (!n) return invariato(c);
             const vietate = getIntBonusUnavailableSkills(c, lv);
             const nomi = getKnownLoreNames().filter(nome => !vietate.has(nome.toLowerCase())).slice(0, n);
-            richiedi(c, a.a, 'Conoscenze', nomi.length === n);
+            richiedi(c, a.a, 'Sapienze', nomi.length === n);
             return { atteso: { ...c, intBonusSkills: { ...c.intBonusSkills, [lv]: nomi.map(normalizeIntBonusPick) } },
                 applica: pg => applyIntBonusSkills(pg, { ...pg.intBonusSkills, [lv]: nomi }) };
         }
@@ -1214,7 +1318,7 @@ export class Sessione {
         const aggiornato = passo.applica(c);
         if (passo.compagno) legaCompagno(c, aggiornato, passo.compagno, attesi, risposte);
         // Il cambio di livello è una scrittura diretta. Le concessioni scattano al primo ricalcolo, nel commit.
-        if (azione.a !== 'livello') confronta(aggiornato, attesi);
+        if (azione.a !== 'livello') confronta(aggiornato, attesi, inArrivo(passo));
         if (aggiornato === c && azione.a !== 'salva') {
             verificaPiano(c);
             verificaSalvataggio(c);

@@ -68,7 +68,7 @@ export function dcByLevel(level: number): number {
 }
 
 export function spellRankDc(rank: number): number {
-  assertInteger('rango incantesimo', rank, 1, 10);
+  assertInteger('grado incantesimo', rank, 1, 10);
   return SPELL_RANK_DC[rank - 1];
 }
 
@@ -83,7 +83,7 @@ export const SIMPLE_DC: Readonly<Record<ProficiencyRank, number>> = Object.freez
 
 export function simpleDc(rank: ProficiencyRank): number {
   const dc = ownValue(SIMPLE_DC, rank);
-  if (dc === undefined) throw new RangeError(`rango di competenza sconosciuto: ${String(rank)}`);
+  if (dc === undefined) throw new RangeError(`grado di competenza sconosciuto: ${String(rank)}`);
   return dc;
 }
 
@@ -437,7 +437,7 @@ export interface EarnIncomeResult {
 export function earnIncome({ taskLevel, rank }: EarnIncomeInput): EarnIncomeResult {
   assertInteger('livello del compito', taskLevel, 0, 20);
   if (rank !== 'trained' && rank !== 'expert' && rank !== 'master' && rank !== 'legendary') {
-    throw new RangeError(`rango non valido per Guadagnare reddito: ${String(rank)}`);
+    throw new RangeError(`grado non valido per Guadagnare reddito: ${String(rank)}`);
   }
   const row = INCOME_ROWS[taskLevel];
   const critical = taskLevel === 20 ? INCOME_ROW_LEVEL_20_CRITICAL[rank] : INCOME_ROWS[taskLevel + 1][rank];
@@ -573,7 +573,7 @@ export interface CheatSectionMeta {
   titleKey: string;
   /** Chiavi i18n dei testi che la ricerca guarda (titolo compreso). */
   searchKeys: readonly string[];
-  /** Testi grezzi cercati in ogni lingua (nomi inglesi, parole chiave): «grapple» trova Afferrare anche con l'interfaccia italiana. */
+  /** Testi grezzi cercati in ogni lingua (nomi inglesi, parole chiave): «grapple» trova Lottare anche con l'interfaccia italiana. */
   searchTerms?: readonly string[];
 }
 

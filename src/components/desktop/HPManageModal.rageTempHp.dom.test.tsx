@@ -120,7 +120,7 @@ describe('HPManageModal: «PF temporanei» scritti a mano durante la Furia', () 
         expect(afterRage()).toBe(0);
     });
 
-    // Telefono: il campo dei PF massimi nella stessa finestra. Con 4 PF su 50, il «4» di «45» faceva risultare la scheda a PF pieni (e poi curata a 45)
+    // Telefono: il campo dei PF massimi nella stessa finestra. Con 4 PF su 50, il «4» di «45» non deve far risultare la scheda a PF pieni (e poi curata a 45)
     it('PF massimi sul telefono: «45» un tasto alla volta non cura', async () => {
         const hurt = recalculateCharacter({ ...raging(), hitPoints: { current: 4, max: 50, temporary: 0, maxOverride: 50 } });
         function Max() {
@@ -141,9 +141,10 @@ describe('HPManageModal: «PF temporanei» scritti a mano durante la Furia', () 
         await act(async () => { input.blur(); });
         expect(sheet.hitPoints.max).toBe(45);
         expect(sheet.hitPoints.current).toBe(4);
-        // Salvando a ogni tasto, come prima: prima «4», poi «45»
+        // Anche salvando a ogni tasto, prima «4» e poi «45»: i PF restano quelli dell'ultimo gesto, il massimo che scende e risale non cura
         const eachKey = [4, 45].reduce<Character>((c, maxOverride) => recalculateCharacter({ ...c, hitPoints: { ...c.hitPoints, maxOverride } }), hurt);
-        expect(eachKey.hitPoints.current).toBe(45);
+        expect(eachKey.hitPoints.max).toBe(45);
+        expect(eachKey.hitPoints.current).toBe(4);
     });
 
     it('finestra chiusa col campo ancora aperto (Esc, tasto indietro): il valore scritto non si perde', async () => {

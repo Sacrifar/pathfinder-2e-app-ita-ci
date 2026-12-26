@@ -57,7 +57,7 @@ describe('nome della capacità ripetuto in coda al testo', () => {
         expect(stripTrailingAbilityName('Marciume della Palude, Rottura [35] Inghiottire Intero', ['Inghiottire Intero'])).toBe('Marciume della Palude, Rottura [35]');
         expect(stripTrailingAbilityName('nessun tiro salvezza su Tempra indicato Stritolare', ['Stritolare'])).toBe('nessun tiro salvezza su Tempra indicato');
         expect(stripTrailingAbilityName('cadono anche Prone Calpestare', ['Calpestare'])).toBe('cadono anche Prone');
-        expect(stripTrailingAbilityName('80 (2 segmenti) Difese della Truppa', ['Blocco con lo Scudo'])).toBe('80 (2 segmenti)');
+        expect(stripTrailingAbilityName('80 (2 segmenti) Difese della Truppa', ['Parare con lo Scudo'])).toBe('80 (2 segmenti)');
         expect(stripTrailingAbilityName('solo se è Attorcigliato. Colpo Reattivo', ['Colpo Attorcigliato (speciale)'])).toBe('solo se è Attorcigliato.');
         expect(stripTrailingAbilityName('usare solo per un Attacco di Opportunità', ['Attacco di Opportunità (speciale)'])).toBe('usare solo per un Attacco di Opportunità');
     });

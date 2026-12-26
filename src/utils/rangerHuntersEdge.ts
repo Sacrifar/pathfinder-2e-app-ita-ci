@@ -31,7 +31,7 @@ export const HUNTERS_EDGES: Record<HuntersEdgeType, HuntersEdgeData> = {
     'flurry': {
         id: 'edge_flurry',
         name: 'Flurry',
-        nameIt: 'Fitta',
+        nameIt: 'Raffica',
         description: 'You have trained to unleash a devastating flurry of attacks upon your prey.',
         descriptionIt: 'Ti sei addestrato a scatenare una devastante raffica di attacchi sulla tua preda.',
         benefits: [
@@ -48,7 +48,7 @@ export const HUNTERS_EDGES: Record<HuntersEdgeType, HuntersEdgeData> = {
     'outwit': {
         id: 'edge_outwit',
         name: 'Outwit',
-        nameIt: 'Superare in Astuzia',
+        nameIt: 'Astuzia Superiore',
         description: 'You are talented at outwitting your prey.',
         descriptionIt: 'Sei bravo a superare in astuzia la tua preda.',
         benefits: [
@@ -57,7 +57,7 @@ export const HUNTERS_EDGES: Record<HuntersEdgeType, HuntersEdgeData> = {
         ],
         benefitsIt: [
             'Bonus di circostanza +1 alla CA contro gli attacchi della tua preda',
-            'Bonus di circostanza +2 alle prove di Inganno, Intimidire e Furtività e alle prove per Ricordare Conoscenza sulla preda',
+            'Bonus di circostanza +2 alle prove di Inganno, Intimidazione e Furtività e alle prove per Ricordare Conoscenze sulla preda',
         ],
         masterful: 'Master proficiency in one of those skills: its bonus becomes +4. Master proficiency with your armor: the AC bonus becomes +2.',
         masterfulIt: 'Competenza maestra in una di quelle abilità: il suo bonus diventa +4. Competenza maestra nell\'armatura: il bonus alla CA diventa +2.',
@@ -92,13 +92,13 @@ export const HUNTERS_EDGES: Record<HuntersEdgeType, HuntersEdgeData> = {
             "Warden spells are divine spells (Wisdom) and you gain the Vindicator's Mark warden spell",
         ],
         benefitsIt: [
-            'Bonus di stato +1 ai tiri per colpire con incantesimo contro la tua preda cacciata (modificatore opzionale con Cacciare la Preda attivo)',
-            "La tua preda subisce penalità di stato -1 ai tiri salvezza contro i tuoi incantesimi divini (promemoria: l'app non traccia i bersagli)",
+            'Bonus di status +1 ai tiri per colpire con incantesimo contro la tua preda cacciata (modificatore opzionale con Cacciare la Preda attivo)',
+            "La tua preda subisce penalità di status -1 ai tiri salvezza contro i tuoi incantesimi divini (promemoria: l'app non traccia i bersagli)",
             "Segui una divinità e ottieni la sua santificazione; addestrato in Religione invece che in Natura; addestrato nell'arma preferita della divinità",
             "Gli incantesimi del custode sono incantesimi divini (Saggezza) e ottieni l'incantesimo del custode Marchio del Giustiziere",
         ],
         masterful: 'The status bonus to divine spell attack rolls against your prey becomes +2, and their status penalty to saves against your divine spells -2.',
-        masterfulIt: 'Il bonus di stato ai tiri per colpire con incantesimi divini contro la preda diventa +2 e la sua penalità di stato ai tiri salvezza contro i tuoi incantesimi divini -2.',
+        masterfulIt: 'Il bonus di status ai tiri per colpire con incantesimi divini contro la preda diventa +2 e la sua penalità di status ai tiri salvezza contro i tuoi incantesimi divini -2.',
     },
 };
 

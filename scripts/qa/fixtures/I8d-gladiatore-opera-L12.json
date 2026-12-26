@@ -134,7 +134,7 @@
     {
       "name": "Gladiatorial Lore",
       "ability": "int",
-      "proficiency": "trained"
+      "proficiency": "master"
     }
   ],
   "saves": {
@@ -195,6 +195,19 @@
       "slotType": "class"
     },
     {
+      "featId": "additional-lore",
+      "level": 4,
+      "source": "bonus",
+      "slotType": "class",
+      "grantedBy": "gladiator-dedication",
+      "choices": [
+        "Gladiatorial"
+      ],
+      "choiceMap": {
+        "lore": "Gladiatorial"
+      }
+    },
+    {
       "featId": "operatic-adventurer",
       "level": 12,
       "source": "skill",
@@ -250,7 +263,7 @@
   "archetypeDedications": {
     "gladiator": {
       "dedicationLevel": 4,
-      "featsCount": 1
+      "featsCount": 2
     }
   },
   "classDCProficiency": "expert",

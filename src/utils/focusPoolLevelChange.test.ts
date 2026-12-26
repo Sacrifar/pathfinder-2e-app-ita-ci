@@ -5,7 +5,7 @@ import { classes } from '../data';
 import { getFeats } from '../data/pf2e-loader';
 import { migrateCharacter } from '../types/character';
 import { recalculateCharacter } from './characterRecalculator';
-import { restFocusPool, withFocusCurrent } from './recalcSpells';
+import { withFocusPoints } from './focusRecovery';
 
 const feat = (name: string) => getFeats().find(f => f.name === name)!;
 const cf = (name: string, level: number, choiceMap?: Record<string, string>) => ({
@@ -21,7 +21,7 @@ const withCurrent = (c: Character, current: number): Character => ({
 
 describe('la riserva focus e` stato di gioco: il ricalcolo la conserva', () => {
     // Blessing of the Sun Gods (talento di livello 4): riserva 1 dal livello 4, nessuna prima
-    const feats = [cf('Blessing of the Sun Gods', 4, { sunGodsDomain: 'moon' })];
+    const feats = [cf('Bright Lion Dedication', 2), cf('Blessing of the Sun Gods', 4, { sunGodsDomain: 'moon' })];
 
     it('stesso livello: un punto speso resta speso', () => {
         const full = recalculateCharacter(mk(4, feats));
@@ -65,20 +65,29 @@ describe('la riserva focus e` stato di gioco: il ricalcolo la conserva', () => {
         expect(pool(up)).toEqual({ current: 0, max: 1 });
     });
 
-    it('riposo a livello basso poi risalita: 1/1 (restFocusPool toglie il ricordo)', () => {
+    it('riposo a livello basso poi risalita: 1/1 (withFocusPoints toglie il ricordo)', () => {
         const spent = recalculateCharacter(withCurrent(recalculateCharacter(mk(4, feats)), 0));
         const down = recalculateCharacter({ ...spent, level: 3 });
         const rested: Character = {
-            ...down, spellcasting: { ...down.spellcasting!, focusPool: restFocusPool(down.spellcasting!.focusPool!) },
+            ...down, spellcasting: withFocusPoints(down.spellcasting!, down.spellcasting!.focusPool!.max),
         };
         expect(pool(rested)?.dormantCurrent).toBeUndefined();
         const up = recalculateCharacter({ ...rested, level: 4 });
         expect(pool(up)).toEqual({ current: 1, max: 1 });
     });
 
-    it('withFocusCurrent (Refocus) imposta current e toglie dormantCurrent', () => {
-        expect(withFocusCurrent({ current: 0, max: 0, dormantCurrent: 0 }, 0)).toEqual({ current: 0, max: 0 });
-        expect(withFocusCurrent({ current: 1, max: 2 }, 2)).toEqual({ current: 2, max: 2 });
+    it('withFocusPoints (ogni recupero) imposta current fra 0 e il massimo, toglie i ricordi e le fonti della spesa, tiene il resto', () => {
+        const blocco = { ...createEmptyCharacter().spellcasting!, focusSpells: ['x'], focusSpentSources: { feats: [], other: 1 } };
+        const dopo = (focusPool: NonNullable<typeof blocco.focusPool>, current: number) => withFocusPoints({ ...blocco, focusPool }, current);
+        const { focusSpentSources: _fonti, ...resto } = blocco;
+        expect(dopo({ current: 0, max: 0, dormantCurrent: 0 }, 0)).toEqual({ ...resto, focusPool: { current: 0, max: 0 } });
+        expect(dopo({ current: 1, max: 3, dormantCurrent: 0, dormantMax: 2, dormantNew: 1, spentBeyondMax: 1 }, 2)).toEqual({ ...resto, focusPool: { current: 2, max: 3 } });
+        expect(dopo({ current: 1, max: 2 }, 5).focusPool).toEqual({ current: 2, max: 2 });
+        expect(dopo({ current: 1, max: 2 }, -1).focusPool).toEqual({ current: 0, max: 2 });
+        // Recupero parziale senza altri ricordi: è la spesa di prima che continua. Pieno, o con un altro massimo, no
+        expect(dopo({ current: 0, max: 3 }, 1)).toEqual({ ...blocco, focusPool: { current: 1, max: 3 } });
+        expect(dopo({ current: 0, max: 3 }, 3)).toEqual({ ...resto, focusPool: { current: 3, max: 3 } });
+        expect(withFocusPoints({ ...blocco, focusPool: { current: 0, max: 2 } }, 1, 3)).toEqual({ ...resto, focusPool: { current: 1, max: 3 } });
     });
 
     it('una riserva appena nata parte piena', () => {
@@ -87,7 +96,7 @@ describe('la riserva focus e` stato di gioco: il ricalcolo la conserva', () => {
 });
 
 describe('fonte tolta: nessun residuo nella riserva', () => {
-    const feats = [cf('Blessing of the Sun Gods', 4, { sunGodsDomain: 'moon' })];
+    const feats = [cf('Bright Lion Dedication', 2), cf('Blessing of the Sun Gods', 4, { sunGodsDomain: 'moon' })];
 
     it('talento tolto dopo la spesa: focusPool uguale a quello del PG base', () => {
         const spent = recalculateCharacter(withCurrent(recalculateCharacter(mk(4, feats)), 0));
@@ -114,7 +123,7 @@ describe('fonte tolta: nessun residuo nella riserva', () => {
     });
 
     it('stesse sequenze con featId = Foundry _id (rawId) invece dello slug', () => {
-        const rawFeats = [{ ...cf('Blessing of the Sun Gods', 4, { sunGodsDomain: 'moon' }), featId: feat('Blessing of the Sun Gods').rawId }];
+        const rawFeats = feats.map(f => ({ ...f, featId: getFeats().find(d => d.id === f.featId)!.rawId }));
         const spent = recalculateCharacter(withCurrent(recalculateCharacter(mk(4, rawFeats)), 0));
         expect(pool(spent)).toEqual({ current: 0, max: 1 });
         const down = recalculateCharacter({ ...spent, level: 3 });
@@ -144,6 +153,7 @@ describe('fonte tolta: nessun residuo nella riserva', () => {
 
 describe('massimo che cambia con riserva > 0 (Listener\'s Boon due volte: massimo 2)', () => {
     const feats = [
+        cf('Campfire Chronicler Dedication', 2),
         cf("Listener's Boon", 4, { listenersBoonDomain: 'travel' }),
         cf("Listener's Boon", 6, { listenersBoonDomain: 'fire' }),
     ];
@@ -153,8 +163,8 @@ describe('massimo che cambia con riserva > 0 (Listener\'s Boon due volte: massim
         const spent = withCurrent(base, 0);
         expect(pool(recalculateCharacter(spent))?.current).toBe(0);
         const down = recalculateCharacter({ ...spent, level: 5 });
-        // F-10: il punto speso che non entra più nel massimo è ricordato (spentBeyondMax), così risalendo resta speso
-        expect(pool(down)).toEqual({ current: 0, max: 1, spentBeyondMax: 1 });
+        // F-10: il punto speso che non entra più nel massimo è ricordato insieme al massimo, così risalendo resta speso
+        expect(pool(down)).toEqual({ current: 0, max: 1, dormantCurrent: 0, dormantMax: 2 });
         const up = recalculateCharacter({ ...down, level: 8 });
         expect(pool(up)).toEqual({ current: 0, max: 2 });
     });
@@ -170,7 +180,7 @@ describe('massimo che cambia con riserva > 0 (Listener\'s Boon due volte: massim
     it('B1 revisione #662: 1/2, giu` a max 1, giu` a 0, su a 2 (1/2) e una terza fonte: 2/3, non 1/3', () => {
         const half = withCurrent(recalculateCharacter(mk(8, feats)), 1);
         const d1 = recalculateCharacter({ ...half, level: 5 });
-        expect(pool(d1)).toEqual({ current: 1, max: 1, spentBeyondMax: 1 });
+        expect(pool(d1)).toEqual({ current: 1, max: 1, dormantCurrent: 1, dormantMax: 2 });
         const d0 = recalculateCharacter({ ...d1, level: 3 });
         expect(pool(d0)?.max).toBe(0);
         const up = recalculateCharacter({ ...d0, level: 8 });
@@ -178,17 +188,17 @@ describe('massimo che cambia con riserva > 0 (Listener\'s Boon due volte: massim
         expect(pool(up)).toEqual({ current: 1, max: 2 });
         const third = [...feats, cf("Listener's Boon", 8, { listenersBoonDomain: 'water' })] as unknown as Character['feats'];
         const grown = recalculateCharacter({ ...up, feats: third });
-        expect(pool(grown)).toEqual({ current: 2, max: 3 });
+        expect(pool(grown)).toEqual({ current: 2, max: 3, dormantCurrent: 1, dormantMax: 2 });
     });
     it('B1-bis revisione #662: 1/2, livelli 8 → 5 → 3 → 5 → 8: il punto speso non torna mai', () => {
         const half = withCurrent(recalculateCharacter(mk(8, feats)), 1);
         const l5 = recalculateCharacter({ ...half, level: 5 });
-        expect(pool(l5)).toEqual({ current: 1, max: 1, spentBeyondMax: 1 });
+        expect(pool(l5)).toEqual({ current: 1, max: 1, dormantCurrent: 1, dormantMax: 2 });
         const l3 = recalculateCharacter({ ...l5, level: 3 });
         expect(pool(l3)?.max).toBe(0);
         // torno a un massimo piu` basso (1): il punto speso non entra ancora, resta ricordato
         const back5 = recalculateCharacter({ ...l3, level: 5 });
-        expect(pool(back5)).toEqual({ current: 1, max: 1, spentBeyondMax: 1 });
+        expect(pool(back5)).toEqual({ current: 1, max: 1, dormantCurrent: 1, dormantMax: 2 });
         const back8 = recalculateCharacter({ ...back5, level: 8 });
         expect(pool(back8)).toEqual({ current: 1, max: 2 });
     });
@@ -208,7 +218,7 @@ describe('massimo che cambia con riserva > 0 (Listener\'s Boon due volte: massim
         const back = recalculateCharacter({ ...l3, level: 8 });
         expect(pool(back)).toEqual({ current: 1, max: 2 });
         const third = [...feats, cf("Listener's Boon", 8, { listenersBoonDomain: 'water' })] as unknown as Character['feats'];
-        expect(pool(recalculateCharacter({ ...l3, level: 8, feats: third }))).toEqual({ current: 2, max: 3 });
+        expect(pool(recalculateCharacter({ ...l3, level: 8, feats: third }))).toEqual({ current: 2, max: 3, dormantCurrent: 1, dormantMax: 2 });
     });
 
     // Tabella: ogni percorso di 3-4 livelli tra le soglie 3 (massimo 0), 5 (massimo 1) e 8 (massimo 2), partendo da 5 o da 8,
@@ -243,7 +253,7 @@ describe('massimo che cambia con riserva > 0 (Listener\'s Boon due volte: massim
         const base = recalculateCharacter(mk(8, feats));
         const half = withCurrent(base, 1);
         const down = recalculateCharacter({ ...half, level: 5 });
-        expect(pool(down)).toEqual({ current: 1, max: 1, spentBeyondMax: 1 });
+        expect(pool(down)).toEqual({ current: 1, max: 1, dormantCurrent: 1, dormantMax: 2 });
         const up = recalculateCharacter({ ...down, level: 8 });
         expect(pool(up)).toEqual({ current: 1, max: 2 });
     });

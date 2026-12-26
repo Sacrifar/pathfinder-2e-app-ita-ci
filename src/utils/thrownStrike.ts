@@ -13,6 +13,7 @@ import { FIRST_INCREMENT_ATOM } from './rangeToggles';
 export function pickStrikeView(w: WeaponRollData): StrikeView {
     return {
         attackBonus: w.attackBonus, damage: w.damage, diceGroupTypes: w.diceGroupTypes, extraTypedDice: w.extraTypedDice, extraTypedDamage: w.extraTypedDamage, labelTypedDamage: w.labelTypedDamage,
+        damageBeforeMinimum: w.damageBeforeMinimum, onHitOnly: w.onHitOnly,
         isRanged: w.isRanged, optionalModifiers: w.optionalModifiers, existingBonuses: w.existingBonuses, critOnNatural: w.critOnNatural,
         criticalDice: w.criticalDice, fatalDie: w.fatalDie, degreeStatics: w.degreeStatics, outcomeNotes: w.outcomeNotes,
     };

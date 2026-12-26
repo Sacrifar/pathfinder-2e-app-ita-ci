@@ -9,7 +9,7 @@
 import type { Character } from '../types/character';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { getAncestryById, getFeatById } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getConditionSlug } from './conditionModifiers';
 
 interface DefaultOnAura {
@@ -54,7 +54,7 @@ export function isAuraDefaultOnAtom(atom: string): boolean {
 
 function aurasOnSheet(character: Character): DefaultOnAura[] {
     const level = character.level || 1;
-    const feats = getActiveFeats(character).filter(f => (f.level ?? 0) <= level).map(f => getFeatById(f.featId));
+    const feats = getEffectiveFeats(character).filter(f => (f.level ?? 0) <= level).map(f => getFeatById(f.featId));
     const unconscious = (character.conditions ?? []).some(c => getConditionSlug(c.id) === 'unconscious');
     return AURAS.filter(aura => {
         if ((aura.endsUnconscious && unconscious) || aura.lost?.(character)) return false;

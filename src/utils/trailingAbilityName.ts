@@ -56,7 +56,7 @@ const flat = (value: string) => value.toLowerCase().replace(/-/g, ' ').trim();
  */
 const GLOSSARY_TAIL = new RegExp(`(?<=(?:[.!?)\\]…;]|\\d(?:\\s*(?:m|km))?))\\s+(?:${[
     'Percezione Tellurica', 'Rigenerazione', 'Calpestare', 'Presenza Spaventosa', 'Attacco di Opportunità', 'Guarigione Rapida',
-    'Afferrare', 'Spingere', 'Cambiare Forma', 'Telepatia', 'Ferocia', 'Alzare uno Scudo', 'Difese della Truppa', 'Fiuto',
+    'Afferrare', 'Spingere', 'Cambiare Forma', 'Telepatia', 'Ferocia', 'Alzare lo Scudo', 'Difese della Truppa', 'Fiuto',
     'Stritolare', 'Inghiottire Intero', 'Lancio di Roccia', 'Colpo Reattivo',
 ].join('|')})$`);
 

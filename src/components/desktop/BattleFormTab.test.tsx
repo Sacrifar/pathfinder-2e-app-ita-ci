@@ -62,7 +62,7 @@ beforeAll(async () => {
 afterEach(() => { context.language = 'en'; vi.unstubAllGlobals(); });
 afterAll(() => { diceSpy?.mockRestore(); });
 
-describe('BattleFormTab: Mago con Forma Animale (Orso) rango 2 attiva', () => {
+describe('BattleFormTab: Mago con Forma di Animale (Orso) rango 2 attiva', () => {
     it('inglese: nome, CA 16 + livello, 5 PF temporanei, Fauci +9 2d8+1 con i pulsanti attacco e danno, Termina forma', () => {
         const html = render(<m.BattleFormTab character={m.wizard(true)} onCharacterUpdate={() => undefined} />);
         expect(html).toContain('Animal Form (Bear)');
@@ -80,7 +80,7 @@ describe('BattleFormTab: Mago con Forma Animale (Orso) rango 2 attiva', () => {
     it('italiano: nomi, CA, PF temporanei, Fauci, Velocità in metri, Termina forma', () => {
         context.language = 'it';
         const html = render(<m.BattleFormTab character={m.wizard(true)} onCharacterUpdate={() => undefined} />);
-        expect(html).toContain('Forma Animale (Orso)');
+        expect(html).toContain('Forma di Animale (Orso)');
         expect(html).toContain('>CA<');
         expect(html).toContain('PF temporanei');
         expect(html).toContain('Fauci');

@@ -173,7 +173,7 @@ const spec: ReferenceSpec = {
     },
     known: [],
     skillAnchors: {
-        // Nessuna armatura: nessuna penalità. Angelo: Diplomazia e Religione; Inganno, Intimidire e Occultismo dalle tre abilità libere.
+        // Nessuna armatura: nessuna penalità. Angelo: Diplomazia e Religione; Inganno, Intimidazione e Occultismo dalle tre abilità libere.
         1: { diplomacy: 3 + (1 + 2), religion: 1 + (1 + 2), deception: 3 + (1 + 2), intimidation: 3 + (1 + 2), occultism: 0 + (1 + 2), arcana: 0, medicine: 1, stealth: 2 },
         5: { diplomacy: 4 + (5 + 4), religion: 2 + (5 + 4), deception: 4 + (5 + 2), intimidation: 4 + (5 + 2), occultism: 0 + (5 + 2), arcana: 0, medicine: 2, stealth: 3 },
         10: { diplomacy: 4 + (10 + 6), religion: 3 + (10 + 4), deception: 4 + (10 + 4), intimidation: 4 + (10 + 2), occultism: 0 + (10 + 2), arcana: 0, medicine: 3, stealth: 4 },

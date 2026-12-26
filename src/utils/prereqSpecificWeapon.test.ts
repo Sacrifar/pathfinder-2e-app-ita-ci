@@ -49,7 +49,7 @@ describe('"trained in <specific weapon>" prerequisites', () => {
     beforeAll(async () => { await loadContentTranslations(); });
 
     it('translates the prerequisite to Italian with the weapon name', () => {
-        expect(localizePrerequisite('trained in sawtooth sabres', 'it')).toBe('addestrato in sciabola a denti di sega');
+        expect(localizePrerequisite('trained in sawtooth sabres', 'it')).toBe('addestrato in sciabola dentata');
         expect(localizePrerequisite('trained in butterfly swords', 'it')).toBe('addestrato in spada farfalla');
         expect(localizePrerequisite('trained in sawtooth sabres', 'en')).toBe('trained in sawtooth sabres');
     });
@@ -77,7 +77,7 @@ describe('class-archetype Dedications (Avenger / Vindicator)', () => {
         expect(res(avenger).warnings).toContain('Avenger');
         expect(res(vindicator).warnings).toContain('Vindicator');
         expect(res(avenger).reasons.join(' ')).not.toMatch(/Unknown prerequisite/);
-        expect(localizePrerequisite('Avenger', 'it')).toBe('Vendicatore (Ladro)');
+        expect(localizePrerequisite('Avenger', 'it')).toBe('Vendicatore (Canaglia)');
         expect(localizePrerequisite('Vindicator', 'it')).toBe('Giustiziere (Cacciatore)');
     });
 });

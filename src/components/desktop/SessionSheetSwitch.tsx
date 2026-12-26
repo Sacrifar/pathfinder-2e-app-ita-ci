@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useSessionCharacterRole } from '../../hooks/useSessionCharacterRole';
@@ -46,7 +47,7 @@ export const SessionSheetSwitch: React.FC<{ character: Character }> = ({ charact
 
     return (
         <div role="status" style={{ padding: '8px 10px', marginTop: '10px', fontSize: '12px', background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.4)', borderRadius: '6px' }}>
-            <div>{t('menu.sessionOtherSheet').replace('{name}', stored?.characterName || t('character.unnamed'))}</div>
+            <div>{formatMessage(t('menu.sessionOtherSheet'), { name: stored?.characterName || t('character.unnamed') })}</div>
             <button type="button" className="btn btn-primary" disabled={busy} onClick={useThisSheet} style={{ marginTop: '6px', padding: '6px 10px', fontSize: '12px' }}>
                 {t('menu.sessionUseThisSheet')}
             </button>

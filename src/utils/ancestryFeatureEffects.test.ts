@@ -137,15 +137,15 @@ describe('le spunte in italiano', () => {
         await loadContentTranslations();
         // Decisione del 2026-12-13: in un «o»/«e» l'etichetta comune si scrive una volta, non a ogni voce
         expect(row('Android', 'Constructed')).toBe('Costruito | Effetto con tratto: Malattia, Veleno o Radiazioni');
-        expect(row('Halfling', 'Keen Eyes')).toContain('Occhi Acuti | Azione: Cercare, Bersaglio entro 9 m');
-        expect(row('Kashrishi', 'Empathic Sense')).toContain('Bersaglio entro 4,5 m e non: Tratto bersaglio: Privo di mente');
-        expect(row('Poppet', 'Constructed (Poppet)')).toContain('Effetto con tratto: Morte, Malattia, Prosciugato, Paralizzato, Veleno o Nauseato');
+        expect(row('Halfling', 'Keen Eyes')).toContain('Occhi Acuti | Azione: Individuare, Bersaglio entro 9 m');
+        expect(row('Kashrishi', 'Empathic Sense')).toContain('Bersaglio entro 4,5 m e non: Tratto bersaglio: Privo di intelletto');
+        expect(row('Poppet', 'Constructed (Poppet)')).toContain('Effetto con tratto: Morte, Malattia, Risucchiato, Paralizzato, Veleno o Nauseato');
         expect(row('Shoony', 'Blunt Snout')).toBe('Muso Tozzo | Effetto con tratto: Olfattivo o Inalato');
     }, 60000);
 });
 
 describe('bonus e penalità sempre attivi', () => {
-    it('Android: -1 di circostanza a Diplomazia e Intrattenere, già nel totale', () => {
+    it('Android: -1 di circostanza a Diplomazia ed Esibizione, già nel totale', () => {
         const android = build('Android');
         const without = { ...android, buffs: (android.buffs ?? []).filter(b => b.name !== 'Emotionally Unaware') };
         for (const name of ['diplomacy', 'performance']) expect(skill(android, name)).toBe(skill(without, name) - 1);

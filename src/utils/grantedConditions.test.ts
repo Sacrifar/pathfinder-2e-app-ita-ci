@@ -3,7 +3,8 @@ import { createEmptyCharacter } from '../types';
 import type { Character } from '../types';
 import { ancestries, classes } from '../data';
 import { getGear, getWeapons, getArmor, getShields, getFeats } from '../data/pf2e-loader';
-import { getEffectiveConditions, calculateConditionPenalties, getDCPenaltyParts, getMaxHpBeforeDrained } from './conditionModifiers';
+import { getEffectiveConditions, calculateConditionPenalties, getDCPenaltyParts } from './conditionModifiers';
+import { getMaxHpBeforeDrained } from './recalcDefenses';
 import { getSourcedConditionLines } from './sourcedConditionLines';
 import { getItemGrantedConditions } from './grantedConditions';
 import { getDeities } from '../data/deities';
@@ -47,21 +48,21 @@ describe('condizioni concesse da GrantItem (lotto F3)', () => {
         expect(getDCPenaltyParts('int', calculateConditionPenalties(getEffectiveConditions(base())))).toEqual({ status: 0, other: 0 });
     });
 
-    it('«PF massimi base» del foglio mobile: conta anche il Prosciugato derivato (Chalice di un Campione unholy), una volta sola', () => {
+    it('«PF massimi base» del foglio mobile: conta anche il Risucchiato derivato (Chalice di un Campione unholy), una volta sola', () => {
         const unholy = getDeities().find(d => d.sanctification?.modal === 'must' && d.sanctification.what.length === 1 && d.sanctification.what[0] === 'unholy')!;
         const champ = (equipment: Character['equipment']) => recalculateCharacter(base({ classId: getClassIdByName('Champion'), deityId: unholy.id, level: 6, equipment }));
         const without = champ([]);
         const drained = champ(eq('Chalice of Justice'));
         expect(drained.hitPoints.max).toBe(without.hitPoints.max - 12);
-        // il campo mostra il massimo prima del Prosciugato (come senza l'oggetto), non il valore gia' ridotto
+        // il campo mostra il massimo prima del Risucchiato (come senza l'oggetto), non il valore gia' ridotto
         expect(getMaxHpBeforeDrained(drained)).toBe(without.hitPoints.max);
         expect(getMaxHpBeforeDrained(without)).toBe(without.hitPoints.max);
-        // salvato come override e ricalcolato: il Prosciugato si toglie una sola volta
+        // salvato come override e ricalcolato: il Risucchiato si toglie una sola volta
         const edited = recalculateCharacter({ ...drained, hitPoints: { ...drained.hitPoints, maxOverride: getMaxHpBeforeDrained(drained) } } as Character);
         expect(edited.hitPoints.max).toBe(drained.hitPoints.max);
     });
 
-    it('le righe «da fonte» non ripetono una condizione salvata con la sua fonte (Prosciugato del Furiasangue)', () => {
+    it('le righe «da fonte» non ripetono una condizione salvata con la sua fonte (Risucchiato del Furiasangue)', () => {
         const stored = base({ conditions: [{ id: 'drained', value: 1, source: 'bloodrager' }] as unknown as Character['conditions'] });
         expect(getSourcedConditionLines(stored, (k: string) => k === 'condition.grantedBy' ? '{name} ({source})' : k, 'en')).toEqual([]);
         const withAxe = base({ equipment: eq('Axe of the Dwarven Lords') });
@@ -151,7 +152,7 @@ describe('condizioni concesse da GrantItem (lotto F3)', () => {
         expect(getItemGrantedConditions(base({ ancestryId: dwarf.id, equipment: eq('Axe of the Dwarven Lords') }))).toEqual([]);
     });
 
-    it('i PF massimi scendono di 2 × livello con Chalice of Justice da unholy (Prosciugato 2 dalla fonte), non da holy', () => {
+    it('i PF massimi scendono di 2 × livello con Chalice of Justice da unholy (Risucchiato 2 dalla fonte), non da holy', () => {
         const deityWith = (what: 'holy' | 'unholy') => getDeities().find(d => d.sanctification?.modal === 'must' && d.sanctification.what.length === 1 && d.sanctification.what[0] === what)!;
         const champ = (what: 'holy' | 'unholy', equipment: Character['equipment']) => recalculateCharacter(base({ classId: getClassIdByName('Champion'), deityId: deityWith(what).id, level: 6, equipment }));
         const without = champ('unholy', []);

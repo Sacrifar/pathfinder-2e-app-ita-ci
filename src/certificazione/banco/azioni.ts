@@ -14,7 +14,11 @@ type Comando =
     | { a: 'scelta'; scelta: SceltaPiano; copia: number; riservati: string[] }
     | { a: 'intelligenza' | 'lingue' | 'repertorio' | 'livello' | 'salva' }
     | { a: 'firma'; variante: number }
-    | { a: 'incantesimo'; nome: string; rango: number };
+    | { a: 'incantesimo'; nome: string; rango: number }
+    // Contratto K5 (contratti/stato.ts). I copioni del piano non la usano.
+    | { a: 'spendi'; seme: number }
+    // Contratto K7 (contratti/oggetti.ts). I copioni del piano non la usano.
+    | { a: 'equipaggia'; tipo: 'armatura' | 'arma'; nome: string };
 
 export type Azione = Comando & { livello: number };
 export type Copione = Azione[];

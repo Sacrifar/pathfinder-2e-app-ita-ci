@@ -22,13 +22,13 @@ import { runeOutcomeNotes } from './runePersistent';
 const notes = (rune: string, wielder?: 'construct') =>
     runeOutcomeNotes([rune], wielder).map(n => `${n.outcomes.join('+')}: ${n.textIt} | ${n.text}`);
 
-describe('Sacro ed Empio: il testo del catalogo', () => {
+describe('Sacro e Sacrilego: il testo del catalogo', () => {
     it.each([
-        ['holy', 'Se sei empio, sei Infiacchito 2 mentre porti o impugni l\'arma.', 'Attivazione—Guarigione Sacra (reazione', 'recuperi Punti Ferita pari al doppio del suo livello',
+        ['holy', 'Se sei sacrilego, sei Indebolito 2 mentre porti o impugni l\'arma.', 'Attivazione—Guarigione Sacra (reazione', 'recuperi Punti Ferita pari al doppio del suo livello',
             'If you are unholy, you are Enfeebled 2 while carrying or wielding it.', 'Activate—Holy Healing (reaction', 'double that creature\'s level'],
-        ['unholy', 'Se sei sacro, sei Infiacchito 2 mentre porti o impugni l\'arma.', 'Attivazione—Spargimento di Sangue Empio (reazione', '1d8 danni persistenti da sanguinamento per ogni dado di danno',
+        ['unholy', 'Se sei sacro, sei Indebolito 2 mentre porti o impugni l\'arma.', 'Attivazione—Spargimento di Sangue Sacrilego (reazione', '1d8 danni persistenti da sanguinamento per ogni dado di danno',
             'If you are holy, you are Enfeebled 2 while carrying or wielding it.', 'Activate—Unholy Bloodshed (reaction', '1d8 persistent bleed damage per weapon damage die'],
-    ])('%s: Infiacchito 2 e attivazione, in italiano e in inglese', (rune, penaltyIt, activationIt, effectIt, penalty, activation, effect) => {
+    ])('%s: Indebolito 2 e attivazione, in italiano e in inglese', (rune, penaltyIt, activationIt, effectIt, penalty, activation, effect) => {
         const { description, descriptionIt } = PROPERTY_RUNES[rune];
         for (const text of [penaltyIt, activationIt, effectIt, '2d4']) expect(descriptionIt).toContain(text);
         for (const text of [penalty, activation, effect, '2d4']) expect(description).toContain(text);
@@ -47,12 +47,12 @@ const sheet = (className: string, what: 'holy' | 'unholy', equipment: unknown[],
 const enfeebled = (c: Character) => getEffectiveConditions(c).filter(x => getConditionSlug(x.id) === 'enfeebled') as Array<{ value?: number; source?: string; sourceIt?: string }>;
 const attack = (c: Character) => getStrikeRows(c, { language: 'it' }).find(r => r.key === 'arma')!.attackBonus;
 
-describe('Sacro ed Empio: Infiacchito 2 a chi ha la santificazione opposta', () => {
+describe('Sacro e Sacrilego: Indebolito 2 a chi ha la santificazione opposta', () => {
     it.each([
-        ['Champion', 'unholy', 'holy', 'Holy (Longsword)', 'Sacro (Spada Lunga)'],
-        ['Champion', 'holy', 'unholy', 'Unholy (Longsword)', 'Empio (Spada Lunga)'],
-        ['Cleric', 'unholy', 'holy', 'Holy (Longsword)', 'Sacro (Spada Lunga)'],
-    ] as const)('%s %s con la runa %s: Infiacchito 2 con la fonte, e il Colpo di Forza perde 2', (className, what, rune, source, sourceIt) => {
+        ['Champion', 'unholy', 'holy', 'Holy (Longsword)', 'Sacra (Spada d\'Arme)'],
+        ['Champion', 'holy', 'unholy', 'Unholy (Longsword)', 'Sacrilega (Spada d\'Arme)'],
+        ['Cleric', 'unholy', 'holy', 'Holy (Longsword)', 'Sacra (Spada d\'Arme)'],
+    ] as const)('%s %s con la runa %s: Indebolito 2 con la fonte, e il Colpo di Forza perde 2', (className, what, rune, source, sourceIt) => {
         const without = sheet(className, what, [sword([])]);
         const c = sheet(className, what, [sword([rune])]);
         expect(enfeebled(c)).toEqual([expect.objectContaining({ value: 2, source, sourceIt })]);
@@ -66,12 +66,12 @@ describe('Sacro ed Empio: Infiacchito 2 a chi ha la santificazione opposta', () 
         expect(enfeebled(c)).toHaveLength(1);
     });
 
-    it('un Guerriero con la Dedizione del Chierico di una divinità empia ha il tratto: Infiacchito 2', () => {
+    it('un Guerriero con la Dedizione del Chierico di una divinità sacrilega ha il tratto: Indebolito 2', () => {
         const cleric = { featId: getFeats().find(f => f.id === 'cleric-dedication')!.id, level: 2, slotType: 'class', source: 'class' };
         expect(enfeebled(sheet('Fighter', 'unholy', [sword(['holy'])], { feats: [cleric] }))).toEqual([expect.objectContaining({ value: 2 })]);
     });
 
-    it('stessa santificazione, o un Guerriero devoto a una divinità empia (non ha il tratto): niente', () => {
+    it('stessa santificazione, o un Guerriero devoto a una divinità sacrilega (non ha il tratto): niente', () => {
         expect(enfeebled(sheet('Champion', 'holy', [sword(['holy'])]))).toEqual([]);
         expect(enfeebled(sheet('Fighter', 'unholy', [sword(['holy'])]))).toEqual([]);
     });
@@ -101,15 +101,15 @@ describe('Guarigione Sacra con l\'arma mentale (non è una voce d\'inventario)',
     });
 });
 
-describe('Infiacchito 2 con la Dedizione del Campione', () => {
-    it('un Guerriero con la Dedizione del Campione di una divinità empia ha il tratto: Infiacchito 2', () => {
+describe('Indebolito 2 con la Dedizione del Campione', () => {
+    it('un Guerriero con la Dedizione del Campione di una divinità sacrilega ha il tratto: Indebolito 2', () => {
         const c = sheet('Fighter', 'unholy', [sword(['holy'])], { feats: [{ featId: 'champion-dedication', level: 2, slotType: 'class', source: 'class' }] });
         expect(enfeebled(c)).toHaveLength(1);
     });
 });
 
 // The Mind Smith's mind weapon is not an inventory entry: its rune of the day counts as carried, like its Strikes (review of #756, B1)
-describe('Infiacchito 2 dalla runa dell\'arma mentale', () => {
+describe('Indebolito 2 dalla runa dell\'arma mentale', () => {
     const slug = (id: string) => getFeats().find(f => f.id === id)!.id;
     const feat = (id: string, level: number, extra: Record<string, unknown> = {}) => ({ featId: slug(id), level, slotType: 'class', source: 'class', ...extra });
     const smith = (level: number, rune: string): Character => {
@@ -119,8 +119,8 @@ describe('Infiacchito 2 dalla runa dell\'arma mentale', () => {
         return setFeatDailyPick(c, slug('runic-mind-smithing'), MIND_RUNE_FLAG, rune);
     };
 
-    it('runa sacra su un personaggio empio: Infiacchito 2 con la fonte', () => {
-        expect(enfeebled(smith(16, 'holy'))).toEqual([expect.objectContaining({ value: 2, source: 'Holy (Mind Weapon)', sourceIt: 'Sacro (Arma mentale)' })]);
+    it('runa sacra su un personaggio sacrilego: Indebolito 2 con la fonte', () => {
+        expect(enfeebled(smith(16, 'holy'))).toEqual([expect.objectContaining({ value: 2, source: 'Holy (Mind Weapon)', sourceIt: 'Sacra (Arma mentale)' })]);
     });
 
     it('runa della propria santificazione, o sotto il livello che la offre: niente', () => {
@@ -153,7 +153,7 @@ describe('Con la sola Dedizione del Campione il personaggio ha il tratto della s
         expect(traits({ ...sheet('Fighter', 'holy', [], dedication), level: 1 }).has('holy')).toBe(false);
     });
 
-    it('Holy Chain addosso a un Guerriero empio con la Dedizione: Prosciugato 2', () => {
+    it('Holy Chain addosso a un Guerriero sacrilego con la Dedizione: Risucchiato 2', () => {
         const chain = getArmor().find(a => a.name === 'Holy Chain')!;
         const worn = { id: chain.id, instanceId: 'catena', name: 'Holy Chain', bulk: 1, quantity: 1, worn: true, invested: true };
         const drained = (c: Character) => getEffectiveConditions(c).filter(x => getConditionSlug(x.id) === 'drained') as Array<{ value?: number }>;

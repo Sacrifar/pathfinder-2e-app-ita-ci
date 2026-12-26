@@ -47,7 +47,7 @@ export function localizeSourceByKind(kind: string, name: string, language: strin
     return own || localizeSourceName(name, language);
 }
 
-/** Italian name of a library effect (Courageous Anthem -> Inno Coraggioso): the same table the effect browser uses. */
+/** Italian name of a library effect (Courageous Anthem -> Inno di Coraggio): the same table the effect browser uses. */
 function libraryEffectNameIt(name: string): string | undefined {
     // Effects accepted from allies with hand-written rules (Share Hunter's Edge...) are not in the library but have a name override
     return effectNameIt(getEffectByName(name) ?? { name, category: 'other' });

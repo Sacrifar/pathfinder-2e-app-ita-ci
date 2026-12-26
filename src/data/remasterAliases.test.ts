@@ -20,7 +20,7 @@ describe('alias di ricerca Pre-Remaster', () => {
         expect(searchSpells('endure elements').map(s => s.name)).toContain('Environmental Endurance');
     });
 
-    // Il Rapier in IT e' «Stocco» (nome mostrato); «fioretto», il nome di prima, resta cercabile
+    // Il Rapier in IT e' «Spada da Lato» (nome mostrato, lotto 5); «stocco» e «fioretto», i nomi di prima, restano cercabili
     it('«stocco» trova il Rapier e le sue varianti, senza cambiare il nome mostrato', () => {
         expect(getRemasterOldNames('equipment', 'Rapier')).toContain('stocco');
         expect(matchesRemasterAlias('equipment', 'Rapier', 'stocco')).toBe(true);

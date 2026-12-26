@@ -37,7 +37,7 @@ describe('prezzo dei materiali preziosi (GM Core)', () => {
         expect(getMaterialUpgradeCost('coldIron', 'coldIron', { oldGrade: 'low', newGrade: 'standard', bulk: 1, basePrice: 1 })).toBe(924);
     });
 
-    it('vendita: Spada Lunga di ferro freddo di grado basso vale 44 mo, di grado alto +2 Colpo Potente 10900', () => {
+    it('vendita: Spada d\'Arme di ferro freddo di grado basso vale 44 mo, di grado alto +2 Poderosa 10900', () => {
         const sword = getWeapons().find(w => w.name === 'Longsword')!;
         const item = (grade: string, runes?: object) => ({ id: sword.id, name: sword.name, bulk: sword.bulk, runes, customization: { material: 'coldIron', materialGrade: grade } }) as unknown as EquippedItem;
         expect(getItemUnitPriceGp(item('low'))).toBe(44);

@@ -11,7 +11,7 @@ describe('nomi italiani con la Focalizzazione (T18)', () => {
 
     it.each([
         ['Link Focus', 'Collegare la Focalizzazione'],
-        ['Linked Focus', 'Focalizzazione Collegata'],
+        ['Linked Focus', 'Focalizzazione Connessa'],
         ['Warden\'s Focus', 'Focalizzazione del Guardiano'],
         ['Devoted Focus', 'Focalizzazione Devota'],
         ['Retributive Focus', 'Focalizzazione Retributiva'],
@@ -29,7 +29,7 @@ describe('nomi italiani con la Focalizzazione (T18)', () => {
 
     it('i talenti con la resa nelle tabelle scritte a mano, e la descrizione che cita Shared Focus', () => {
         expect(featTranslations['Shared Focus']?.nameIt ?? druidFeatTranslations['Shared Focus']?.nameIt).toBe('Focalizzazione Condivisa');
-        expect(druidFeatTranslations['Primal Focus']?.nameIt ?? featTranslations['Primal Focus']?.nameIt).toBe('Focalizzazione Primordiale');
+        expect(druidFeatTranslations['Primal Focus']?.nameIt ?? featTranslations['Primal Focus']?.nameIt).toBe('Focalizzazione Primeva');
         const descrizione = (featsIt.descriptions as Record<string, string>).fCHB8wNlr5q0THRG;
         expect(descrizione).toContain('Focalizzazione Condivisa');
         expect(descrizione).not.toContain('Focus Condiviso');
@@ -41,7 +41,7 @@ describe('nomi italiani con la Focalizzazione (T18)', () => {
     });
 
     it('le frasi dell\'interfaccia che li citano non dicono più «Focus»', () => {
-        expect(itDict['wizard.drainBondedItem.curriculum']).toContain('Focalizzazione Collegata {current}/{max}');
+        expect(itDict['wizard.drainBondedItem.curriculum']).toContain('Focalizzazione Connessa {current}/{max}');
         expect(itDict['rest.psychicRefocusOnly']).toContain('Amplificare la Focalizzazione');
         expect(itDict['wizard.drainBondedItem.curriculum'] + itDict['rest.psychicRefocusOnly']).not.toMatch(/\bFocus\b/);
     });

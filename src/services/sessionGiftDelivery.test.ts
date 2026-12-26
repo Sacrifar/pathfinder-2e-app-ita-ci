@@ -7,7 +7,7 @@ import {
     _resetCharacterStorageForTests, getCharacter, setCloudSynchronizer, upsertCharacter, waitForCloudOps,
 } from '../utils/characterStorage';
 
-vi.mock('../utils/characterRecalculator', () => ({ recalculateCharacter: (c: Character) => c }));
+vi.mock('../utils/prepareStoredCharacter', () => ({ prepareStoredCharacter: (c: Character) => c }));
 import { receiveSessionGift, SESSION_GIFT_APPLIED } from './sessionGiftDelivery';
 
 describe('session gift delivery persistence', () => {

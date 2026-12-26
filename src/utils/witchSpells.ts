@@ -13,7 +13,7 @@ import { getClassIdByName } from '../data/classMetadata';
 import { getClassFeatureFiles, topLevelFiles } from '../data/classFeatureFiles';
 import { getFeats, getSpells } from '../data/pf2e-loader';
 import { getWitchPatron, WITCH_PATRONS } from './witchPatron';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /** Partial shape of a Foundry class-feature JSON (only the fields read here) */
 interface RawClassFeature {
@@ -117,7 +117,7 @@ function isCackleFeat(featId: string): boolean {
 function lessonsFromFeats(character: Character): Array<{ featId: string; lesson: WitchLessonData }> {
     const all = getWitchLessons();
     const found: Array<{ featId: string; lesson: WitchLessonData }> = [];
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getEffectiveFeats(character)) {
         if ((feat.level ?? 1) > (character.level || 1) || !isLessonFeat(feat.featId)) continue;
         const values = [...(feat.choices || []), ...Object.values(feat.choiceMap || {})];
         for (const v of values) {
@@ -151,7 +151,7 @@ export interface WitchFeatHex {
 export function getWitchFeatHexes(character: Character): WitchFeatHex[] {
     const out: WitchFeatHex[] = [];
     const level = character.level || 1;
-    const cackle = getActiveFeats(character).some(f => (f.level ?? 1) <= level && isCackleFeat(f.featId));
+    const cackle = getEffectiveFeats(character).some(f => (f.level ?? 1) <= level && isCackleFeat(f.featId));
     const cackleId = cackle ? spellId('Cackle') : undefined;
     if (cackleId) out.push({ feat: 'Cackle', spellId: cackleId });
     for (const { featId, lesson } of lessonsFromFeats(character)) {
@@ -209,7 +209,7 @@ export function getWitchSpells(character: Character): WitchSpellSet {
         if (typeof patron.lesson.familiarSpell === 'string') add(out.familiar, patron.lesson.familiarSpell.replace(/-/g, ' '));
     }
     // Cackle (feat di livello 1): concede l'hex Cackle (focus spell)
-    if (getActiveFeats(character).some(f => (f.level ?? 1) <= (character.level || 1) && isCackleFeat(f.featId))) add(out.focus, 'Cackle');
+    if (getEffectiveFeats(character).some(f => (f.level ?? 1) <= (character.level || 1) && isCackleFeat(f.featId))) add(out.focus, 'Cackle');
     for (const lesson of getCharacterWitchLessons(character)) {
         add(out.focus, lesson.hex);
         add(out.familiar, lesson.familiarSpell);

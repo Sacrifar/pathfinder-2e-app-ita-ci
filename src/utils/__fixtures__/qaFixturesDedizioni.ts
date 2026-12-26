@@ -10,7 +10,7 @@ import { getFeaturePlanChoices } from '../featurePlanChoices';
 
 const trained = (c: Character) => c.skills.filter(s => s.proficiency !== 'untrained').map(s => s.name);
 const LABELS = { t: (k: string) => k, getName: (e: { name: string }) => e.name, language: 'en' as const };
-/** Caselle di abilità del piano sotto i talenti (le altre scelte non propongono Arcano né Intrattenere) */
+/** Caselle di abilità del piano sotto i talenti (le altre scelte non propongono Arcano né Esibizione) */
 const skillBoxes = (c: Character) => getFeatPlanChoices(c, LABELS)
     .filter(r => r.options.some(o => ['arcana', 'performance'].includes(o.value.toLowerCase()))).length;
 
@@ -18,7 +18,7 @@ export const QA_SPECS_DEDIZIONI: QaSpec[] = [
     {
         file: 'DD1-guerriero-dedizione-chierico-L2', no: 970, name: 'Guerriero Dedizione Chierico QA L2', cls: 'Fighter', level: 2, background: 'Farmhand',
         boosts: ['str', 'wis', 'con', 'dex'], // Wisdom +2: the dedication's prerequisite
-        note: 'Dedizione del Chierico con Iomedae: Religione e Intimidire addestrate, nessuna abilità a scelta',
+        note: 'Dedizione del Chierico con Iomedae: Religione e Intimidazione addestrate, nessuna abilità a scelta',
         patch: { deityId: 'deity-iomedae' },
         feats: [{ feat: 'Cleric Dedication' }],
         effective: ['Cleric Dedication'],
@@ -30,7 +30,7 @@ export const QA_SPECS_DEDIZIONI: QaSpec[] = [
     {
         file: 'DD2-campione-dedizione-chierico-L2', no: 971, name: 'Campione Dedizione Chierico QA L2', cls: 'Champion', level: 2, background: 'Farmhand', classKey: 'str',
         boosts: ['str', 'wis', 'con', 'dex'],
-        note: 'Campione (Religione e Intimidire già della classe) con Dedizione del Chierico: due abilità a scelta nel piano',
+        note: 'Campione (Religione e Intimidazione già della classe) con Dedizione del Chierico: due abilità a scelta nel piano',
         patch: { deityId: 'deity-iomedae' },
         feats: [{ feat: 'Cleric Dedication' }],
         effective: ['Cleric Dedication'],
@@ -42,7 +42,7 @@ export const QA_SPECS_DEDIZIONI: QaSpec[] = [
     {
         file: 'DD3-guerriero-dedizione-campione-shelyn-L2', no: 972, name: 'Guerriero Dedizione Campione Shelyn QA L2', cls: 'Fighter', level: 2, background: 'Farmhand',
         boosts: ['str', 'cha', 'con', 'wis'],
-        note: 'Dedizione del Campione con Shelyn: Religione addestrata, una scelta tra Artigianato e Intrattenere',
+        note: 'Dedizione del Campione con Shelyn: Religione addestrata, una scelta tra Artigianato ed Esibizione',
         patch: { deityId: 'deity-shelyn' },
         feats: [{ feat: 'Champion Dedication' }],
         effective: ['Champion Dedication'],
@@ -67,7 +67,7 @@ export const QA_SPECS_DEDIZIONI: QaSpec[] = [
     {
         file: 'DD5-guerriero-dedizione-evocatore-L2', no: 974, name: 'Guerriero Dedizione Evocatore QA L2', cls: 'Fighter', level: 2, background: 'Farmhand',
         boosts: ['str', 'cha', 'con', 'wis'], // Charisma +2: the dedication's prerequisite
-        note: 'Dedizione dell\'Evocatore (Bestia) con Intimidire e Natura già addestrate: due abilità a scelta nel piano',
+        note: 'Dedizione dell\'Evocatore (Bestia) con Intimidazione e Natura già addestrate: due abilità a scelta nel piano',
         patch: { manualSkillTraining: ['Intimidation', 'Nature'] },
         feats: [{ feat: 'Summoner Dedication', choiceMap: { eidolonType: 'beast' }, choices: ['beast'] }],
         effective: ['Summoner Dedication'],

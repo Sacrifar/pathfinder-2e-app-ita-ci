@@ -71,7 +71,7 @@ export const PAGE_USABLE_MM = 280;
 export type LevelLine =
     | { kind: 'slot'; slot: PrintLevelSlot; items: 1 }
     /** Aumenti del livello: incremento di caratteristica e/o aumento di abilita' ('' = ancora da scegliere) */
-    | { kind: 'marker'; boost: boolean; skillIncrease?: string; items: 1 }
+    | { kind: 'marker'; boost: boolean; skillIncrease?: string; /** aumento di abilita' aggiunto a mano (Custom) */ custom?: true; items: 1 }
     /** Talenti gratuiti e privilegi, uniti in righe «a, b, c» */
     | { kind: 'features'; names: string[]; /** nomi (tra `names`) di talenti gratuiti salvati sopra il livello del PG: in corsivo */ planned?: string[]; /** talento di una variante spenta, da solo sulla riga: barrato, col motivo */ inactive?: string; items: number }
     | { kind: 'more'; hidden: number; items: 0 };
@@ -114,6 +114,7 @@ function naturalLevelLines(row: PrintLevelRow): { left: LevelLine[]; right: Leve
     if (row.abilityBoost || row.skillIncrease !== undefined) {
         left.push({ kind: 'marker', boost: row.abilityBoost, ...(row.skillIncrease !== undefined ? { skillIncrease: row.skillIncrease } : {}), items: 1 });
     }
+    for (const skillIncrease of row.extraSkillIncreases ?? []) left.push({ kind: 'marker', boost: false, skillIncrease, custom: true, items: 1 });
     const right: LevelLine[] = row.slots.filter(isRightSlot).map(slot => ({ kind: 'slot', slot, items: 1 }));
     // An inactive feat takes a line of its own, after the others, so its reason is not cut off
     const inactive = [...(row.inactiveFreeFeats ?? [])];

@@ -161,10 +161,10 @@ describe('S18: la scelta figlia dice cosa si sceglie, non «Addestramento abilit
         expect(prompt(ch, labelsIt)).not.toBe(italian['builder.skillTraining']);
     });
 
-    it('General Training chiede un talento generale, in inglese e in italiano', () => {
+    it('General Training chiede un talento generico, in inglese e in italiano', () => {
         const ch = character({ level: 3, feats: [taken('general-training', undefined, 1)] });
         expect(prompt(ch)).toBe('General Feat');
-        expect(prompt(ch, labelsIt)).toBe('Talento generale');
+        expect(prompt(ch, labelsIt)).toBe('Talento generico');
     });
 
     it('Natural Ambition chiede un talento di classe, non un generico «Feat»', () => {
@@ -332,8 +332,9 @@ describe('migration and feature-specific slots', () => {
             expect(slot.options.some(o => o.value === skill)).toBe(true);
             ch = slot.select(ch, skill);
         }
-        expect(ch.manualSkillTraining).toEqual(['Athletics', 'Medicine', 'Stealth']);
-        expect(getSkillTrainingPicks(ch)).toHaveLength(3);
+        // Nature is a pick made before the class trained it: it stays saved after the three boxes and comes back with another class
+        expect(ch.manualSkillTraining).toEqual(['Athletics', 'Medicine', 'Stealth', 'nature']);
+        expect(getSkillTrainingPicks(ch)).toEqual(['Athletics', 'Medicine', 'Stealth']);
         expect(getSkillTrainingSlots(ch).totalSlots).toBe(3);
         const row = sections(ch)[0].choices.find(c => c.id === 'skillTraining')!;
         expect(row.currentCount).toBe(3);
@@ -341,8 +342,10 @@ describe('migration and feature-specific slots', () => {
         expect(ch.skills.find(s => s.name === 'Nature')?.proficiency).toBe('trained');
         expect(original.manualSkillTraining).toEqual(['nature']);
         // Any empty slot can be filled first, without sparse entries crashing recalculation.
-        // The pick stays in the box it was put in; the empty boxes before it are '' (no sparse array)
-        expect(training(original)[2].select(original, 'Society').manualSkillTraining).toEqual(['', '', 'Society']);
+        // The pick stays in the box it was put in; the empty box before it is '' (no sparse array) and the hidden Nature keeps its own
+        const third = training(original)[2].select(original, 'Society');
+        expect(third.manualSkillTraining).toEqual(['nature', '', 'Society']);
+        expect(training(third).map(s => s.value)).toEqual(['', '', 'Society']);
     });
 
     it('shows Common automatically and gives ancestry and Intelligence their full separate language choices', () => {
@@ -414,6 +417,19 @@ describe('migration and feature-specific slots', () => {
         const slot = getFeaturePlanChoices(ch, labels).find(s => s.id === 'background-zodiac')!;
         expect(slot.value).toBe('ox');
         expect(slot.select(ch, 'dog').backgroundChoice).toBe('dog');
+    });
+
+    it('Zodiac Bound: il segno completa e riapre il contatore del piano anche con lo slug salvato', () => {
+        const ch = character({ backgroundId: 'zodiac-bound', backgroundChoice: 'ox',
+            abilityBoosts: { ancestry: ['dex', 'int'], background: ['dex', 'int'], class: 'str',
+                free: ['str', 'dex', 'wis', 'int'], levelUp: {} } });
+        const row = (c: Character) => sections(c).flatMap(s => s.choices).find(r => r.id === 'boosts')!;
+        const change = (c: Character, sign: string) => recalculateCharacter(
+            getFeaturePlanChoices(c, labels).find(s => s.id === 'background-zodiac')!.select(c, sign));
+        expect(row(ch)).toMatchObject({ currentCount: 8, maxValue: 9 });
+        const completed = change(ch, 'sky-dragon');
+        expect(row(completed)).toMatchObject({ currentCount: 9, maxValue: 9 });
+        expect(row(change(completed, 'ox'))).toMatchObject({ currentCount: 8, maxValue: 9 });
     });
 
     it('companion type and Incredible Companion advancement are separate feat slots', () => {

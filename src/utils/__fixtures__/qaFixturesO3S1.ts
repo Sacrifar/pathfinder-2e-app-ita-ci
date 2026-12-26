@@ -181,10 +181,10 @@ function defaultBattleFormView(c: Character) {
     return { def, source, rank, view };
 }
 
-/** Druido da Q16: la linguetta «Forma» mostra in anteprima Forma Animale (Scimmia), con il Pugno della scimmia */
+/** Druido da Q16: la linguetta «Forma» mostra in anteprima Forma di Animale (Scimmia), con il Pugno della scimmia */
 const DRUID_FORM: QaSpec = {
     file: 'O3S1-druido-forma-L12', no: 405, name: 'QA3 Druido forma L12', cls: 'Druid', level: 12, base: 'Q16-druido-forme-ordini-L12.json',
-    note: 'O3S1 MC4: Druido L12 da Q16 con Forma Animale e Forma Insetto preparati: linguetta «Forma», anteprima di Forma Animale (Scimmia), attacco del Pugno +20; mazzo spento',
+    note: 'O3S1 MC4: Druido L12 da Q16 con Forma di Animale e Forma Insetto preparati: linguetta «Forma», anteprima di Forma di Animale (Scimmia), attacco del Pugno +20; mazzo spento',
     check: c => {
         expect(c.variantRules?.criticalDeck, 'opzione spenta di partenza').toBeFalsy();
         expect(hasBattleFormTab(c)).toBe(true);
@@ -226,7 +226,7 @@ function strikeCritView(c: Character, weaponName: string) {
  */
 const FIGHTER_KEEN: QaSpec = {
     file: 'O3S1-guerriero-affilata-L13', no: 407, name: 'QA3 Guerriero Affilata L13', cls: 'Fighter', level: 13, classKey: 'str', boosts: ['str', 'dex', 'con', 'wis'],
-    note: 'Mazzo sul dado naturale: Spada lunga +2 colpo potente superiore Affilata e Mazza +2 colpo potente superiore (senza Affilata) impugnate; mazzo dei critici spento; mazzi pieni',
+    note: 'Mazzo sul dado naturale: Spada lunga +2 poderosa superiore Affilata e Mazza +2 poderosa superiore (senza Affilata) impugnate; mazzo dei critici spento; mazzi pieni',
     items: [
         { name: 'Longsword', kind: 'weapon', hands: 1, runes: { potencyRune: 2, strikingRune: 'greaterStriking', propertyRunes: ['keen'] } },
         { name: 'Mace', kind: 'weapon', hands: 1, runes: { potencyRune: 2, strikingRune: 'greaterStriking' } },

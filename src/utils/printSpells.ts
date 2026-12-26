@@ -17,7 +17,9 @@ import { getFocusStatsGroups, getInnateOwnStripRows, getInnateStripRows, getItem
 import { innateStatsMatchHeader } from './innateSpellStats';
 import { getStaffViews } from './staves';
 import { getContentNameIt } from '../data/translations';
-import { getSpontaneousHeightenedSpells, isSignatureSpell } from './spellHeightening';
+import { isSignatureSpell } from './spellHeightening';
+import { hasUltimatePolymath } from './ultimatePolymath';
+import { mainSpellRepertoire } from './mainSpellRepertoire';
 import { isReanimatorArchetypeSignature } from './reanimatorFeats';
 import { getSecondSpellMode } from './wizardBond';
 import { getVisiblePreparedSlots, isPreparedCaster } from './preparedSlots';
@@ -26,7 +28,7 @@ import type { SpellTradition } from './spellSources';
 import { secondaryClassView } from './secondaryClassView';
 import { getClassNameById } from '../data/classMetadata';
 import {
-    buildSpellSlugIndex, resolveSpellSlug, getValidKnownSpellIds, getSpellsKnownLimits, getCantripsKnownLimit, groupSpellsByRank,
+    buildSpellSlugIndex, resolveSpellSlug, getValidKnownSpellIds, getSpellsKnownLimits, getCantripsKnownLimit,
     getFocusSpellList, splitFocusSpells, getRitualList, getInnateSpellList, getInnateUsesDisplay, getItemSpellList, getItemUsesDisplay,
     getArchetypeEntries, getArchetypeEntryView, type InnateSpellRow, type ItemSpellRow,
 } from './spellListData';
@@ -84,6 +86,8 @@ export interface PrintCastingEntry {
     keyAbility: AbilityName;
     proficiency: Proficiency;
     stats: SpellcastingStats;
+    /** La fonte rende distintivo l'intero repertorio, a prescindere dalle singole scelte. */
+    allSignature?: boolean;
     cantrips: { limit: number; spells: PrintSpellRef[]; book?: { limit: number; spells: PrintSpellRef[] } };
     ranks: PrintRankBlock[];
     /** Slot ristretti (Fonte Divina...), solo per la voce di classe. */
@@ -199,9 +203,9 @@ function classEntry(character: Character, allSpells: readonly LoadedSpell[], res
     if (!sc) return undefined;
     const stats = getSpellcastingStats(character);
     const validKnown = getValidKnownSpellIds(character, allSpells);
-    const byRank = groupSpellsByRank(validKnown, resolve);
     const knownLimits = getSpellsKnownLimits(character, allSpells);
     const repertoire = repertoireView(character, validKnown, knownLimits);
+    const { byRank, extraAtRank, placesAt } = mainSpellRepertoire(repertoire, validKnown, resolve);
     const prepared = isPreparedCaster(character);
     const dirge = dirgeCantrips(character);
     // Stessa regola della riga del pannello (SpellRow): firma di base, Faceless Trickster, Arcane Evolution, Esoteric Polymath.
@@ -234,15 +238,10 @@ function classEntry(character: Character, allSpells: readonly LoadedSpell[], res
         } else {
             block.knownLimit = knownLimits[rank] || slot?.max || 0;
             const knownHere = (byRank[rank] || []).map(s => ref(s, rank, { signature: signature(s.id) }));
-            const heightenedHere = getSpontaneousHeightenedSpells(
-                repertoire,
-                validKnown.map(id => resolve(id)).filter((s): s is LoadedSpell => !!s),
-                rank,
-            ).map(s => ref(s, rank, { signature: signature(s.id) }));
+            const heightenedHere = extraAtRank(rank).map(s => ref(s, rank, { signature: signature(s.id) }));
             block.spells = [...knownHere, ...heightenedHere];
             // come il pannello (SpellsPanel, renderSpellLevelGroup): un potenziato occupa un posto solo se imparato a quel rango
-            block.knownCount = knownHere.length
-                + heightenedHere.filter(r => repertoire.spellcasting?.heightenedSpells?.some(h => h.spellId === r.spell.id && h.heightenedLevel === rank)).length;
+            block.knownCount = placesAt(rank);
         }
         return block;
     });
@@ -250,6 +249,7 @@ function classEntry(character: Character, allSpells: readonly LoadedSpell[], res
     return {
         id: 'class',
         kind: 'class',
+        allSignature: sc.spellcastingType === 'spontaneous' && hasUltimatePolymath(character),
         archetype: sc.archetypeCasting,
         tradition: sc.tradition,
         spellcastingType: sc.spellcastingType,
@@ -271,6 +271,7 @@ function archetypeEntryData(character: Character, entry: ArchetypeSpellcastingEn
     return {
         id: entry.archetypeSlug,
         kind: isApparition ? 'apparition' : 'archetype',
+        allSignature: entry.signature,
         archetype: entry.archetype,
         tradition: entry.tradition,
         spellcastingType: entry.spellcastingType,
@@ -286,7 +287,8 @@ function archetypeEntryData(character: Character, entry: ArchetypeSpellcastingEn
                 slotsMax: slot.max,
                 slotsUsed: slot.used,
                 slotsAvailable: slot.max - slot.used,
-                spells: view.spellsAtRank(rank).map(s => ref(s, rank)),
+                spells: view.spellsAtRank(rank).map(s => ref(s, rank,
+                    view.bardSignature(s.id) ? { signature: true } : {})),
             };
         }),
         restrictedSlots: [],

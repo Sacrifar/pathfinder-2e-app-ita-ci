@@ -116,7 +116,8 @@ describe('effect suggestions', () => {
         const applause = getFeats().find(f => f.name === 'Living for the Applause')!;
         expect(applause.rarity).not.toBe('common');
         const entry = { featId: applause.rawId ?? applause.id, level: 2, source: 'class', intBonusSkills: {} } as unknown as Character['feats'][number];
-        expect(names(base(5, { feats: [entry] }))).toEqual(['Living for the Applause']);
+        expect(names(base(5, { feats: [{ ...entry, featId: 'gladiator-dedication' }, entry] }))).toEqual(['Living for the Applause']);
+        expect(names(base(5, { feats: [entry] }))).not.toContain('Living for the Applause');
         expect(names(base(5))).not.toContain('Living for the Applause');
     });
 

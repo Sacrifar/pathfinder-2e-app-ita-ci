@@ -32,13 +32,13 @@ const view = (c: Character, instanceId: string) => {
 /** The notes the roll window shows under the outcome, as «outcome: text - source» */
 const notesOf = (c: Character, instanceId = 'arma') => (view(c, instanceId).outcomeNotes ?? []).flatMap(n => n.outcomes.map(o => `${o}: ${n.textIt} - ${n.sourceIt}`));
 
-describe('Empia: il persistente dell\'attivazione è un tiro del solo critico', () => {
+describe('Sacrilega: il persistente dell\'attivazione è un tiro del solo critico', () => {
     const sword = (striking: string, runes: string[], active: string[] = []) =>
         build([entry('Longsword', 'arma', runes, { runes: { potencyRune: 2, strikingRune: striking, propertyRunes: runes } } as Partial<EquippedItem>)], { activeConditionalDamage: active });
     const buttons = (c: Character) => persistentStrikeButtons(view(c, 'arma').optionalModifiers ?? [])
         .map(b => ({ kind: b.kind, formula: b.formula, type: b.damageType, only: b.requirement?.it }));
     const bloodshed = (formula: string) => ({
-        kind: 'criticalOnly', formula, type: 'bleed', only: 'il bersaglio è sacro; reazione, una volta al giorno (Spargimento di Sangue Empio)',
+        kind: 'criticalOnly', formula, type: 'bleed', only: 'il bersaglio è sacro; reazione, una volta al giorno (Spargimento di Sangue Sacrilego)',
     });
 
     it.each([['', '1d8'], ['striking', '2d8'], ['greaterStriking', '3d8']])('runa di colpo «%s»: %s sanguinamento, un dado per dado dell\'arma', (striking, formula) => {
@@ -51,7 +51,7 @@ describe('Empia: il persistente dell\'attivazione è un tiro del solo critico', 
 
     it('sulla stampa è scritto tra i persistenti', () => {
         const row = getStrikeRows(sword('striking', ['unholy']), { language: 'it' }).find(r => r.key === 'arma')!;
-        expect(row.persistentNotes).toEqual(['Danno persistente (solo su colpo critico): 2d8 sanguinamento - Empio (solo se: il bersaglio è sacro; reazione, una volta al giorno (Spargimento di Sangue Empio))']);
+        expect(row.persistentNotes).toEqual(['Danno persistente (solo su colpo critico): 2d8 sanguinamento - Sacrilega (solo se: il bersaglio è sacro; reazione, una volta al giorno (Spargimento di Sangue Sacrilego))']);
     });
 
     it('senza la runa, o con la Misericordiosa, niente', () => {
@@ -63,12 +63,12 @@ describe('Empia: il persistente dell\'attivazione è un tiro del solo critico', 
 describe('condizioni sul bersaglio: sotto l\'esito del tiro per colpire', () => {
     const notes = (rune: string) => notesOf(build([entry('Longsword', 'arma', [rune])]));
 
-    it('Vitalizzante: Infiacchito 1 sul critico', () => {
-        expect(notes('vitalizing')).toEqual(['criticalSuccess: Se è un non morto, è Infiacchito 1 fino alla fine del tuo prossimo turno - Vitalizzante']);
+    it('Vitalizzante: Indebolito 1 sul critico', () => {
+        expect(notes('vitalizing')).toEqual(['criticalSuccess: Se è un non morto, è Indebolito 1 fino alla fine del tuo prossimo turno - Vitalizzante']);
     });
 
-    it('Vitalizzante (Superiore): Infiacchito 1 e Stupefatto 1 sul critico', () => {
-        expect(notes('vitalizingGreater')).toEqual(['criticalSuccess: Se è un non morto, è Infiacchito 1 e Stupefatto 1 finché ha il danno persistente della runa - Vitalizzante (Superiore)']);
+    it('Vitalizzante (Superiore): Indebolito 1 e Sbigottito 1 sul critico', () => {
+        expect(notes('vitalizingGreater')).toEqual(['criticalSuccess: Se è un non morto, è Indebolito 1 e Sbigottito 1 finché ha il danno persistente della runa - Vitalizzante (Superiore)']);
     });
 
     // «A creature hit by an attack from an ashen weapon»: every hit, not only a critical one
@@ -81,7 +81,7 @@ describe('condizioni sul bersaglio: sotto l\'esito del tiro per colpire', () => 
 });
 
 describe('Straziante data dall\'Armamento Benedetto (runa non incisa)', () => {
-    it('con il Paragone dell\'Armamento la specializzazione critica ha i numeri della Straziante', () => {
+    it('con il Modello di Armamento la specializzazione critica ha i numeri della Straziante', () => {
         const c = build([entry('Longsword', 'arma', [])], {
             classId: getClassIdByName('Champion'), level: 20,
             feats: ['radiant-armament', 'armament-paragon'].map(featId => ({ featId, level: 20, slotType: 'class', source: 'class' })),
@@ -119,11 +119,11 @@ describe('Straziante: la specializzazione critica cambia i numeri', () => {
         ['firearm', '-4 circumstance penalty', 'penalità di circostanza -4'],
         ['flail', 'move the target 5 feet', 'sposti il bersaglio di 1,5 m'],
         ['hammer', '5 feet away from you', 'di 1,5 m da te'],
-        ['knife', '-5-foot status penalty', 'penalità di stato di -1,5 m'],
+        ['knife', '-5-foot status penalty', 'penalità di status di -1,5 m'],
         ['pick', '4 additional damage per weapon damage die', '4 danni aggiuntivi per ogni dado'],
         ['polearm', '10 feet', '3 m'],
         ['shield', '10 feet', '3 m'],
-        ['sling', '-10-foot status penalty', 'penalità di stato di -3 m'],
+        ['sling', '-10-foot status penalty', 'penalità di status di -3 m'],
         ['spear', 'for 2 rounds', 'per 2 round'],
         ['sword', 'until the end of your next turn', 'fino alla fine del tuo prossimo turno'],
     ];
@@ -178,7 +178,7 @@ describe('Misericordiosa: nome al femminile, testo e critico', () => {
 });
 
 describe('Tremolante: testo e critico', () => {
-    it('la descrizione ha il critico (Abbagliato) e l\'attivazione (Offuscamento, una volta al giorno), in IT ed EN', () => {
+    it('la descrizione ha il critico (Abbagliato) e l\'attivazione (Sfocatura, una volta al giorno), in IT ed EN', () => {
         const { description, descriptionIt } = PROPERTY_RUNES.flickering;
         expect(description).toContain('On a critical hit');
         expect(description).toContain('Dazzling the creature for 1 round (this effect has the visual trait)');
@@ -186,7 +186,7 @@ describe('Tremolante: testo e critico', () => {
         expect(description).toContain('casts Blur');
         expect(descriptionIt).toContain('Abbagliata per 1 round');
         expect(descriptionIt).toContain('una volta al giorno');
-        expect(descriptionIt).toContain('lancia Offuscamento');
+        expect(descriptionIt).toContain('lancia Sfocatura');
     });
 
     it('sul critico il tiro dice «Abbagliato 1 round»; senza la runa niente', () => {

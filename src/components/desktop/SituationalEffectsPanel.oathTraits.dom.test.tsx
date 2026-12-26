@@ -51,7 +51,7 @@ afterEach(async () => {
 describe('Giuramento del Difensore: etichette dei tratti', () => {
     it('pannello situazionale in italiano: tratti tradotti', async () => {
         await mount('it');
-        expect(optionTexts()).toEqual(expect.arrayContaining(['Aberrazione', 'Drago', 'Immondo', 'Non morto']));
+        expect(optionTexts()).toEqual(expect.arrayContaining(['Aberrazione', 'Drago', 'Nefando', 'Non morto']));
         expect(optionTexts()).not.toContain('Aberration');
         expect(optionTexts()).not.toContain('Undead');
     });
@@ -63,7 +63,7 @@ describe('Giuramento del Difensore: etichette dei tratti', () => {
     it('scelte dell\'offerta alleata: italiano e inglese', () => {
         const c = getAllyBuffEntry('aura:champion:oath-of-the-defender')!.choices![0];
         const labels = (l: 'en' | 'it') => effectChoiceOptions(c, dict(l), l).map(o => o.label);
-        expect(labels('it')).toEqual(['Aberrazione', 'Celestiale', 'Drago', 'Immondo', 'Non morto']);
+        expect(labels('it')).toEqual(['Aberrazione', 'Celestiale', 'Drago', 'Nefando', 'Non morto']);
         expect(labels('en')).toEqual(['Aberration', 'Celestial', 'Dragon', 'Fiend', 'Undead']);
     });
 });

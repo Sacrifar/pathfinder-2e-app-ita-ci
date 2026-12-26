@@ -33,7 +33,7 @@ export function sameData(a: unknown, b: unknown): boolean {
 const DERIVED_KEYS: ReadonlySet<string> = new Set([
     'hitPoints', 'skills', 'saves', 'abilityScores', 'speed', 'perception', 'weaponProficiencies',
 ]);
-const HP_INPUT_KEYS = ['maxOverride', 'temporary', 'customTempHpGrant'] as const;
+const HP_INPUT_KEYS = ['maxOverride', 'temporary', 'customTempHpGrant', 'customTempHp'] as const;
 
 function sameHitPoints(a: Character, b: Character): boolean {
     const x = (a.hitPoints ?? {}) as unknown as Record<string, unknown>;
@@ -43,6 +43,19 @@ function sameHitPoints(a: Character, b: Character): boolean {
 
 const MEMO_LIMIT = 24;
 const memo: Array<{ input: Character; output: Character; revision: string }> = [];
+// A branch has already resolved its grants. Replaying a source here would
+// bring the excluded copy back. Keep these builds out of the ordinary memo.
+const branchMemo: typeof memo = [];
+// A read asks for about two builds per entry with a branch of its own: with room for fewer, each one is dropped
+// before it is asked again. The ceiling bounds what a sheet full of copies keeps.
+const BRANCH_CEILING = 96;
+let branchLimit = MEMO_LIMIT;
+
+/** `branched`: the entries of the sheet being read which get a branch. A lighter sheet shrinks the memo at once. */
+export function sizeBranchMemo(branched: number): void {
+    branchLimit = Math.min(BRANCH_CEILING, Math.max(MEMO_LIMIT, 2 * branched));
+    branchMemo.length = Math.min(branchMemo.length, branchLimit);
+}
 
 /** Homebrew libraries the recalculation reads outside the character: an edit of any of them invalidates every entry. */
 const libraryRevision = () => `${getCustomPackRevision()}:${getCustomGearRevision()}`;
@@ -63,29 +76,35 @@ function sameSource(a: Character, b: Character): boolean {
  * the levels asked about, returns the previous result instead of rebuilding the character. Results are shared: do not mutate them.
  * `skillBaselines`: shared by the builds taken from ONE character (see recalcAbilitiesSkills); it saves work, not results.
  */
-export function recalculateForPlan(input: Character, skillBaselines?: SkillBaselines): Character {
+export function recalculateForPlan(input: Character, skillBaselines?: SkillBaselines, grantsResolved = false): Character {
+    const builds = grantsResolved ? branchMemo : memo;
     const revision = libraryRevision();
-    const index = memo.findIndex(entry => entry.revision === revision && sameSource(entry.input, input));
+    const index = builds.findIndex(entry => entry.revision === revision && sameSource(entry.input, input));
     if (index >= 0) {
-        const [hit] = memo.splice(index, 1);
-        memo.unshift(hit);
+        const [hit] = builds.splice(index, 1);
+        builds.unshift(hit);
+        // characterWithoutEntry and the plan address the current row by identity,
+        // even after a JSON round trip returned equal but distinct entries.
+        if (grantsResolved && hit.input.feats !== input.feats) return { ...hit.output, feats: input.feats };
         return hit.output;
     }
-    const output = recalculateCharacter(input, { skillBaselines });
-    memo.unshift({ input, output, revision });
-    memo.length = Math.min(memo.length, MEMO_LIMIT);
+    const output = recalculateCharacter(input, { skillBaselines, grantsResolved });
+    builds.unshift({ input, output, revision });
+    builds.length = Math.min(builds.length, grantsResolved ? branchLimit : MEMO_LIMIT);
     return output;
 }
 
 /** The character as it was at `level` (feats of later levels left out), through the plan memo. Same rule as `characterAtLevel`. */
-export function planCharacterAtLevel(character: Character, level: number): Character {
+export function planCharacterAtLevel(character: Character, level: number, recalculate: (input: Character) => Character = recalculateForPlan): Character {
     const isLater = (feat: { level?: number }) => typeof feat.level === 'number' && Number.isFinite(feat.level) && feat.level > level;
     const hasLaterFeats = character.feats?.some(isLater) ?? false;
     if (level === character.level && !hasLaterFeats) return character;
-    return recalculateForPlan({ ...character, level, feats: hasLaterFeats ? character.feats.filter(f => !isLater(f)) : character.feats });
+    return recalculate({ ...character, level, feats: hasLaterFeats ? character.feats.filter(f => !isLater(f)) : character.feats });
 }
 
 /** Forgets every memoized result (tests: `isolate: false` shares module state between files). */
 export function resetPlanRecalcMemo(): void {
     memo.length = 0;
+    branchMemo.length = 0;
+    branchLimit = MEMO_LIMIT;
 }

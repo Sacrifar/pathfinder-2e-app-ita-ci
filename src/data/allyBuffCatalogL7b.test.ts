@@ -98,7 +98,7 @@ describe('catalogo L7b: forma delle voci', () => {
     });
 });
 
-describe('Inno di Raccolta: +1 stato a CA e TS, resistenza fisica pari a meta\' del grado', () => {
+describe('Inno di Raduno: +1 stato a CA e TS, resistenza fisica pari a meta\' del grado', () => {
     const key = 'composition:rallying-anthem';
 
     it('grado 2: +1 stato a CA e ai tre TS, resistenza fisica 1; sorgente effect:Rallying Anthem; round 1 + margine', () => {
@@ -130,7 +130,7 @@ describe('Inno di Raccolta: +1 stato a CA e TS, resistenza fisica pari a meta\' 
     });
 });
 
-describe('Canto della Forza: +1 stato alle prove di Atletica', () => {
+describe('Canto di Forza: +1 stato alle prove di Atletica', () => {
     const key = 'composition:song-of-strength';
 
     it('+1 stato ad Atletica, round 1 + margine, nessun grado salvato', () => {
@@ -192,7 +192,7 @@ describe('Tempo Triplo e Inno Valoroso: +10 piedi di stato a tutte le Velocita\'
     });
 });
 
-describe('Benedizione: +1 stato alla CA (10 round)', () => {
+describe('Benedizione Protettiva: +1 stato alla CA (10 round)', () => {
     it('+1 stato alla CA e niente ai tiri salvezza; round 10 + margine', () => {
         const start = base();
         const c = receive(offer('spell:benediction'));
@@ -313,7 +313,7 @@ describe('accettazione delle voci `rules`: rifiuti e idempotenza', () => {
 });
 
 describe('offerta manuale -> accettazione di una voce `rules` (grado limitato dal livello del concedente)', () => {
-    it('un concedente di 8° livello offre Inno di Raccolta al grado 10: viaggia al grado 4, chi riceve ha resistenza 2', () => {
+    it('un concedente di 8° livello offre Inno di Raduno al grado 10: viaggia al grado 4, chi riceve ha resistenza 2', () => {
         let giver = base();
         giver = addManualAllyOffer(giver, { key: 'composition:rallying-anthem', rank: 10 });
         const published = getAllyOffers(giver).find(p => p.key === 'composition:rallying-anthem')!;
@@ -338,7 +338,7 @@ describe('offerta manuale -> accettazione di una voce `rules` (grado limitato da
         expect(resistance(receive({ ...high, fromUid: 'u-anna', fromName: 'Anna' }), 'piercing')).toEqual([15]);
     });
 
-    it('Inno di Raccolta e\' un trucchetto che si potenzia da solo: il grado e\' sempre ceil(livello/2), anche se ne chiedi uno piu\' basso o nessuno', () => {
+    it('Inno di Raduno e\' un trucchetto che si potenzia da solo: il grado e\' sempre ceil(livello/2), anche se ne chiedi uno piu\' basso o nessuno', () => {
         const rankAt = (level: number, rank?: number) =>
             getAllyOffers(addManualAllyOffer({ ...base(), level }, { key: 'composition:rallying-anthem', ...(rank !== undefined ? { rank } : {}) })).find(p => p.key === 'composition:rallying-anthem')?.rank;
         expect([rankAt(4), rankAt(8, 2), rankAt(9, 2), rankAt(20, 2), rankAt(20)]).toEqual([2, 4, 5, 10, 10]);
@@ -346,7 +346,7 @@ describe('offerta manuale -> accettazione di una voce `rules` (grado limitato da
         expect(resistance(receive({ ...bard20, fromUid: 'u-anna', fromName: 'Anna' }), 'physical')).toEqual([5]);
     });
 
-    it('Inno di Raccolta sotto il 3° livello (grado massimo 1 < minimo 2): non si offre', () => {
+    it('Inno di Raduno sotto il 3° livello (grado massimo 1 < minimo 2): non si offre', () => {
         const giver = { ...base(), level: 2 };
         expect(addManualAllyOffer(giver, { key: 'composition:rallying-anthem' })).toBe(giver);
     });
@@ -355,7 +355,7 @@ describe('offerta manuale -> accettazione di una voce `rules` (grado limitato da
 describe('una sola composizione attiva per volta', () => {
     const keys = (c: Character) => (c.manualAllyOffers ?? []).map(o => o.key);
 
-    it('offrire Inno di Raccolta dopo Inno Coraggioso toglie il primo', () => {
+    it('offrire Inno di Raduno dopo Inno di Coraggio toglie il primo', () => {
         let c = addManualAllyOffer(base(), { key: 'composition:courageous-anthem' });
         expect(keys(c)).toEqual(['composition:courageous-anthem']);
         c = addManualAllyOffer(c, { key: 'composition:rallying-anthem' });

@@ -26,7 +26,7 @@ export const QA_SPECS_A: QaSpec[] = [
             { feat: 'Vicious Swing' }, { feat: 'United Assault' }, { feat: 'Agile Shield Grip' }, { feat: 'Everstand Stance' },
             { feat: 'Shield Warfare' }, { feat: 'Brutal Finish' }, { feat: 'Shield Block', slot: 'general' },
         ],
-        // F-12: le mani sono 2, lo Scudo d'acciaio equipaggiato ne prende una: impugnata solo la Spada lunga (+1 striking, 1 mano). Lancia, Spada bastarda (+1 striking) e le altre armi sono in Pronto: per le righe sulla Lancia o sulla Spada bastarda impugnarle dall'Equipaggiamento (le mani contano lo scudo); Balestra, Umbone dello Scudo e Brocchiere nell'inventario; rune striking sulle armi
+        // F-12: le mani sono 2, lo Scudo d'acciaio equipaggiato ne prende una: impugnata solo la Spada d'arme (+1 striking, 1 mano). Lancia, Spada bastarda (+1 striking) e le altre armi sono in Pronto: per le righe sulla Lancia o sulla Spada bastarda impugnarle dall'Equipaggiamento (le mani contano lo scudo); Balestra, Umbone dello Scudo e Brocchiere nell'inventario; rune striking sulle armi
         items: [
             // niente Spadone, Arco corto e Pugnale: con la Full Plate (4) la scheda sarebbe ingombrata per peso (limite 5 + For = 10)
             { name: 'Lance', kind: 'weapon' }, { name: 'Bastard Sword', kind: 'weapon', runes: { potencyRune: 1, strikingRune: 'striking' } },
@@ -57,7 +57,7 @@ export const QA_SPECS_A: QaSpec[] = [
     },
     {
         file: 'Q02-guerriero-cavaliere-apocalisse-L14', no: 2, name: 'Cavaliere QA L14', cls: 'Fighter', level: 14, freeArchetype: true,
-        note: 'PG-02: Cavalcatura da Giostra (Cavaliere dell\'Apocalisse): spunta nel pannello situazionale; spadone (impugnato a 2 mani), spada lunga, Lancia, Balestra (niente Spada bastarda: ingombro)',
+        note: 'PG-02: Cavalcatura da Giostra (Cavaliere dell\'Apocalisse): spunta nel pannello situazionale; spadone (impugnato a 2 mani), spada d\'arme, Lancia, Balestra (niente Spada bastarda: Volume)',
         feats: [{ feat: 'Apocalypse Rider Dedication', level: 12 }, { feat: 'Jousting Mount', level: 14 }],
         // senza Spada bastarda (quella e' in Q01): con la Full Plate (4) il limite di ingombro (5 + For = 10) sarebbe superato
         items: [{ name: 'Greatsword', kind: 'weapon', hands: 2 }, { name: 'Longsword', kind: 'weapon' }, { name: 'Lance', kind: 'weapon' }, { name: 'Crossbow', kind: 'weapon' }, { name: 'Full Plate', kind: 'armor', equip: true }],
@@ -109,7 +109,7 @@ export const QA_SPECS_A: QaSpec[] = [
     {
         file: 'Q06-ladro-presa-L16', no: 6, name: 'Ladro QA L16', cls: 'Rogue', level: 16, classKey: 'dex', boosts: ['dex', 'str', 'con', 'int'], freeArchetype: true,
         note: 'PG-06: Ladro con Katana, Lancia, Spada corta, Arco corto; Minor Magic, Dread Striker, Magical Trickster, Precise Debilitations; Lotta alla Gola',
-        feats: [{ feat: 'Minor Magic' }, { feat: 'Dread Striker' }, { feat: 'Magical Trickster' }, { feat: 'Precise Debilitations' }, { feat: 'Execution' },
+        feats: [{ feat: 'Minor Magic' }, { feat: 'Dread Striker' }, { feat: 'Magical Trickster' }, { feat: 'Precise Debilitations' }, { feat: 'Execution', customSlot: true },
             { feat: 'Sawtooth Grapple' }, { feat: 'Cutthroat Grapple' }, // F-03: Presa a Sega (L8) e Lotta alla Gola (L16, prerequisito la prima)
         ],
         items: [{ name: 'Katana', kind: 'weapon', hands: 1 }, { name: 'Spear', kind: 'weapon' }, { name: 'Shortsword', kind: 'weapon' }, { name: 'Shortbow', kind: 'weapon' }, { name: 'Leather Armor', kind: 'armor', equip: true }],
@@ -131,7 +131,7 @@ export const QA_SPECS_A: QaSpec[] = [
 const Q02 = QA_SPECS_A.find(s => s.file.startsWith('Q02-'))!;
 QA_SPECS_A.push({
     ...Q02, file: 'Q02b-guerriero-cavaliere-bastarda-L14', no: 151, name: 'Cavaliere Bastarda QA L14',
-    note: 'PG-02 (variante, 01-04): Cavalcatura da Giostra con Spada bastarda (2 mani) e Balestra; niente Spadone e Lancia (ingombro)',
+    note: 'PG-02 (variante, 01-04): Cavalcatura da Giostra con Spada bastarda (2 mani) e Balestra; niente Spadone e Lancia (Volume)',
     items: [{ name: 'Bastard Sword', kind: 'weapon', hands: 2 }, { name: 'Crossbow', kind: 'weapon' }, { name: 'Full Plate', kind: 'armor', equip: true }],
     check: c => { expect(c.level).toBe(14); expect(item(c, 'Bastard Sword')?.wielded).toEqual({ hands: 2 }); expect(item(c, 'Crossbow')).toBeDefined(); expect(c.encumberedByBulk).toBeFalsy(); },
 });

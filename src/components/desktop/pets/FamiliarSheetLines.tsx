@@ -1,4 +1,5 @@
 /** Le righe della carta del famiglio che vengono dalle sue abilità: Velocità, sensi, abilità, resistenze, immunità */
+import { formatMessage } from '../../../utils/formatMessage';
 import React from 'react';
 import { useLanguage } from '../../../hooks/useLanguage';
 import type { Character, FamiliarData } from '../../../types/character';
@@ -61,7 +62,7 @@ export const FamiliarUnrecognized: React.FC<{ data: FamiliarData; onRemove: () =
     const names = unrecognized.map(a => (language === 'it' ? a.nameIt || a.name : a.name)).join(', ');
     return (
         <p className="familiar-unrecognized" role="alert">
-            {t('pets.familiar.unrecognized').replace('{names}', names)}
+            {formatMessage(t('pets.familiar.unrecognized'), { names })}
             <button type="button" className="btn-icon" onClick={onRemove}>{t('pets.familiar.unrecognized.remove')}</button>
         </p>
     );

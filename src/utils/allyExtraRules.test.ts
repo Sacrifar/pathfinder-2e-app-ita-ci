@@ -70,7 +70,7 @@ describe('non regressione: gli effetti di libreria danno gli stessi numeri di pr
             const instance = instantiateEffect({ id: `i-${d.id}`, effectId: d.id, rank: d.level });
             expect(instance, d.name).toBeDefined();
             // Le eccezioni per nome (LIBRARY_EXTRA_RULE_KEYS, effectInstances.ts): i dadi di Kishin Rage (lotto I1: «your horns deal an additional 1d4 electricity
-            // damage»), il Colpo e le rune di Invoke Offense; di One with the Spirits la runa Tocco Spettrale, l'interruttore e il tipo di danno; i dadi
+            // damage»), il Colpo e le rune di Invoke Offense; di One with the Spirits la runa Tocco Fantasma, l'interruttore e il tipo di danno; i dadi
             // del Mutageno Energetico dal Moderato in su («add 1d4 damage of the attuned energy type»)
             const keepsStrikeDice = /Kishin Rage$|^Energy Mutagen \((Moderate|Greater|Major)\)$/.test(d.name);
             const keepsOwn = (r: EffectRule) => (d.name === 'Invoke Offense' && (r.key === 'Strike' || r.key === 'ItemAlteration')) || (d.name === 'One with the Spirits' && ['AdjustStrike', 'RollOption', 'ItemAlteration'].includes(String(r.key)));

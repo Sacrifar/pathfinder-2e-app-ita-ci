@@ -132,7 +132,7 @@ describe('descrizioni inglesi con nome già tradotto (lotti D1/D2)', () => {
     });
 
     // I retaggi hanno per chiave il nome inglese, non `*It`: le due scansioni sopra non li leggono
-    it('nessun nome inglese con resa italiana nelle descrizioni dei retaggi, nemmeno tra parentesi («Tenace (Diehard)»)', () => {
+    it('nessun nome inglese con resa italiana nelle descrizioni dei retaggi, nemmeno tra parentesi («Duro a Morire (Diehard)»)', () => {
         const tabelle = [featsIt, spellsIt, actionsIt].map(f => (f as { names: Record<string, string> }).names);
         const privilegi = [...loadClassFeatures().values()].map(f => [f.name, getClassFeatureNameIt(f.name) ?? ''] as const);
         const rese = [...tabelle.flatMap(t => Object.entries(t)), ...Object.entries(actionNameTranslations), ...privilegi];
@@ -145,14 +145,14 @@ describe('descrizioni inglesi con nome già tradotto (lotti D1/D2)', () => {
             ...[...testo.matchAll(/\(([^()]+)\)/g)].map(m => m[1]).filter(dentro => nomi.has(dentro)),
         ])];
         expect(nomi.size).toBeGreaterThan(5000);
-        expect(inglesi('Ottieni il talento Tenace (Diehard) e il trucchetto Volo (Fly).')).toEqual(['Diehard', 'Fly']);
-        expect(inglesi('Ottieni il talento Tenace e puoi usare il Volo (una volta al giorno).')).toEqual([]);
+        expect(inglesi('Ottieni il talento Duro a Morire (Diehard) e il trucchetto Volo (Fly).')).toEqual(['Diehard', 'Fly']);
+        expect(inglesi('Ottieni il talento Duro a Morire e puoi usare il Volo (una volta al giorno).')).toEqual([]);
         const trovati = Object.entries(heritageDescriptionsIt).flatMap(([retaggio, testo]) => inglesi(testo).map(en => `${retaggio}: ${en}`));
         // unita in una stringa: il rosso le stampa tutte
         expect(trovati.join('\n')).toBe('');
     });
 
-    it('QA: nei moduli le descrizioni dei famigli dei patroni dicono «maleficio» (mai «hex») e la Cicatrice del Sopravvissuto «Tenace» (mai «Diehard»)', () => {
+    it('QA: nei moduli le descrizioni dei famigli dei patroni dicono «fattura» (mai «hex») e la Cicatrice del Sopravvissuto «Duro a Morire» (mai «Diehard»)', () => {
         const abilita = getAllWitchPatrons().map(p => p.familiarAbility);
         const famigli = abilita.map(a => a.descriptionIt ?? '');
         expect(famigli.length).toBeGreaterThan(10);
@@ -160,17 +160,17 @@ describe('descrizioni inglesi con nome già tradotto (lotti D1/D2)', () => {
         // termini vietati nei testi del WitchModal: «familiare» (famiglio), «burst» (esplosione), «scoperto» (impreparato), «distracenti», «stordit*» per stupefied
         expect(abilita.filter(a => /\bfamiliar[ei]\b|\bburst\b|\bscopert[oiae]\b|distracent/i.test(a.descriptionIt ?? '')).map(a => a.name)).toEqual([]);
         expect(abilita.filter(a => /stupefied/i.test(a.description ?? '') && /stordit/i.test(a.descriptionIt ?? '')).map(a => a.name)).toEqual([]);
-        expect(abilita.filter(a => /stupefied/i.test(a.description ?? '') && !/stupefatt/i.test(a.descriptionIt ?? '')).map(a => a.name)).toEqual([]);
+        expect(abilita.filter(a => /stupefied/i.test(a.description ?? '') && !/sbigottit/i.test(a.descriptionIt ?? '')).map(a => a.name)).toEqual([]);
         expect(abilita.filter(a => /off-guard/i.test(a.description ?? '') && !/impreparat/i.test(a.descriptionIt ?? '')).map(a => a.name)).toEqual([]);
         expect(abilita.filter(a => /tremorsense|wavesense/i.test(a.description ?? '') && !/percezione tellurica/i.test(a.descriptionIt ?? '')).map(a => a.name)).toEqual([]);
         expect(abilita.filter(a => /\bAC\b/.test(a.description ?? '') && /\bal suo CA\b|\bil suo CA\b/.test(a.descriptionIt ?? '')).map(a => a.name)).toEqual([]);
-        expect(famigli.filter(d => d.includes('Lanci o Mantieni un maleficio')).length).toBeGreaterThan(10);
+        expect(famigli.filter(d => d.includes('Lanci o Mantieni una fattura')).length).toBeGreaterThan(10);
         // stessi termini vietati nelle Lezioni della Strega (modale e piano): «famiglio», mai «familiare»; mai «hex»
         const lezioni = getAllWitchLessons();
         expect(lezioni.length).toBeGreaterThan(15);
         expect(lezioni.filter(l => /\bfamiliar[ei]\b|\bhex\b/i.test(l.descriptionIt ?? '')).map(l => l.name)).toEqual([]);
         const cicatrice = getIkonById('9mYcuun58wYNL1Ci');
-        expect(cicatrice?.immanenceIt).toContain('talento Tenace');
+        expect(cicatrice?.immanenceIt).toContain('talento Duro a Morire');
         expect(cicatrice?.immanenceIt).not.toContain('Diehard');
     });
 

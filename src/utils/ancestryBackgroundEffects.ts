@@ -8,10 +8,13 @@
 import type { Character, Proficiency, SkillProficiency } from '../types';
 import { evaluateFormula } from './formulaEvaluator';
 import { canonicalLanguageName, languageSlug } from '../data/languages';
-import { englishLoreSubject } from '../data/translations';
+import { readLanguageSlots } from './chosenLanguages';
 import { fixedGrantedLore } from './grantedLore';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { foundrySlug } from './foundrySlug';
+import { normalizeLoreName } from './loreNames';
+
+export { normalizeLoreName, savedSkillName } from './loreNames';
 
 export const PROFICIENCY_ORDER: Proficiency[] = ['untrained', 'trained', 'expert', 'master', 'legendary'];
 
@@ -198,7 +201,12 @@ export interface LanguageInput {
  * Compute known languages and how many free slots remain unassigned.
  * No placeholder languages are invented: free slots must be chosen by the player.
  */
-export function computeLanguages(input: LanguageInput): { languages: string[]; fixedLanguages: string[]; chosenLanguages: string[]; unassignedSlots: number; totalSlots: number } {
+export function computeLanguages(input: LanguageInput): {
+    languages: string[]; fixedLanguages: string[];
+    /** The languages chosen in the open slots; `languageSlots` has them slot by slot, '' where one is still to choose */
+    chosenLanguages: string[]; languageSlots: string[];
+    unassignedSlots: number; totalSlots: number;
+} {
     const fixed = dedupeLanguages([
         ...input.ancestryLanguages,
         ...input.heritageGranted,
@@ -213,44 +221,15 @@ export function computeLanguages(input: LanguageInput): { languages: string[]; f
         slots += multi * 2 + societyBonus;
     }
 
-    const chosen = dedupeLanguages(input.chosenLanguages || []).filter(
-        l => !fixed.some(f => languageSlug(f) === languageSlug(l))
-    ).slice(0, slots);
+    const languageSlots = readLanguageSlots(input.chosenLanguages, fixed, slots);
+    const chosen = languageSlots.filter(Boolean);
     const languages = dedupeLanguages([...fixed, ...chosen]);
-    return { languages, fixedLanguages: fixed, chosenLanguages: chosen, unassignedSlots: Math.max(0, slots - chosen.length), totalSlots: slots };
+    return { languages, fixedLanguages: fixed, chosenLanguages: chosen, languageSlots, unassignedSlots: Math.max(0, slots - chosen.length), totalSlots: slots };
 }
 
 // ---------------------------------------------------------------------------
 // Lore skills
 // ---------------------------------------------------------------------------
-
-export function normalizeLoreName(name: string): string {
-    // «Conoscenza» in front says the subject is Italian, also for a word that is English too («Fate»)
-    const italian = /^\s*conoscenza\b/i.test(name);
-    // «Conoscenza (Guerra)», the label the sheet shows: the subject is what the brackets hold, not a note to drop
-    const written = name.replace(/\*+/g, '').replace(/^\s*conoscenza\s*\(([^()]*)\)(\s*lore)?\s*$/i, '$1');
-    const clean = written.replace(/\(.*?\)/g, '').replace(/^\s*or\s+/i, '').trim().replace(/\s+/g, ' ');
-    if (!clean) return '';
-    // A name the app knows as a whole («Conoscenza Esoterica»), else without the skill's own name in front of the subject
-    // ("Lore of the Sea" / "Lore del Gelato" / "Conoscenza dell'Inferno")
-    const bare = englishLoreSubject(clean, italian) ? clean
-        : clean.replace(/^(?:lore|conoscenza)\s+(?:(?:of|della|dello|delle|degli|del|dei|di)\s+|d(?:ell)?['’]\s*)?(?:the\s+)?(?=\S)/i, '').trim() || clean;
-    // Written in Italian («Spionaggio»): the same skill as its English name
-    const subject = englishLoreSubject(bare, italian) ?? bare;
-    const titled = subject.replace(/\b\w/g, c => c.toUpperCase());
-    return /\blore$/i.test(titled) ? titled.replace(/\blore$/i, 'Lore') : `${titled} Lore`;
-}
-
-/**
- * A skill name as a sheet may have saved it: a Lore written in Italian («Spionaggio Lore») is the skill of its English name.
- * Other names (base skills, the Kineticist's «Lore: X») stay as they are.
- */
-export function savedSkillName(name: string): string {
-    if (!/\slore$/i.test(name)) return name;
-    const lore = normalizeLoreName(name);
-    // Only the capitals differ («Plane of Earth Lore»): an English name, shown as it was saved
-    return lore.toLowerCase() === name.toLowerCase() ? name : lore;
-}
 
 export const ADDITIONAL_LORE_FEAT_IDS = ['additional-lore', 'BocFD2KV0qgUC76x'];
 
@@ -337,7 +316,7 @@ export function resolveLoreSkills(character: Character, ctx: LoreContext = {}): 
     }
     if (ctx.backgroundExtraLore) add(ctx.backgroundExtraLore, 'trained');
 
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getEffectiveFeats(character)) {
         if (!ADDITIONAL_LORE_FEAT_IDS.includes(feat.featId)) continue;
         if (feat.level > character.level) continue; // builder invariant: kept, but inactive above current level
         const raw = (feat.choices && feat.choices[0]) || (feat.source === 'bonus' && fixedGrantedLore(feat.grantedBy)) || (ctx.backgroundGrantsAdditionalLore && options[0]) || '';

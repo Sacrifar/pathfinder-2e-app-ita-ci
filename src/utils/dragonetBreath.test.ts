@@ -2,7 +2,7 @@
  * Soffio del Draghetto (Dragonet Breath, talento 1) e Inspira, Espira! (Inhale, Exhale, talento 5).
  * Regole: Lost Omens 21 Draconic Codex, «Dragonet Breath»: «the DC is your class DC or spell DC, whichever is higher. After you use
  * Dragonet Breath, you can't use it again for 1d4 rounds»; «At 3rd level and every 2 levels thereafter, the damage increases by 1d4»
- * (= ceil(livello/2)d4). Fey: cono 15 ft, Fortitude, Stupefatto 1; Homing: linea 30 ft acido, Riflessi base; House: cono 15 ft mentale,
+ * (= ceil(livello/2)d4). Fey: cono 15 ft, Fortitude, Sbigottito 1; Homing: linea 30 ft acido, Riflessi base; House: cono 15 ft mentale,
  * Volontà base; Pearl: cono 15 ft, nessun danno; Tidepool: linea 15 ft fuoco, Riflessi base (sott'acqua: tratto acqua, cono 20 ft).
  * Inhale, Exhale: «add 5 feet to the length of the cone or line. If your breath deals damage, you also deal one additional die».
  */

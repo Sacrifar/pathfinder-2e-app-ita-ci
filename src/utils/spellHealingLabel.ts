@@ -1,19 +1,17 @@
-import { renderRollLabel, type RollLabelPart, type TranslateKey } from './rollLabel';
+import type { RollLabelPart } from './rollLabel';
 
 /**
- * Etichetta del tiro di guarigione di un incantesimo nel registro dei tiri: «Healing: nome» / «Guarigione: nome».
- * Heal in italiano si chiama proprio «Guarigione»: la parola non si ripete, anche quando dopo il nome ci sono il rango o le
- * altre parentesi del lancio («Guarigione (Rango 8)»). «Guarigione Animale» è un altro nome e tiene il prefisso.
+ * Etichetta del tiro di guarigione di un incantesimo nel registro dei tiri: «Healing: nome» / «Guarigione: nome»
+ * (Heal si chiama «Guarire»: «Guarigione: Guarire»).
  */
-export function spellHealingRollParts(name: readonly RollLabelPart[], suffix: string, t: TranslateKey): RollLabelPart[] {
-    const doubled = /^Guarigione(?: \(|$)/.test(renderRollLabel(name, t, 'it'));
-    return [{ en: 'Healing: ', it: doubled ? '' : 'Guarigione: ' }, ...name, { s: suffix }];
+export function spellHealingRollParts(name: readonly RollLabelPart[], suffix: string): RollLabelPart[] {
+    return [{ en: 'Healing: ', it: 'Guarigione: ' }, ...name, { s: suffix }];
 }
 
 /**
  * Incantesimo che tira soltanto una cura (`healingOnly`, deciso dal loader): ogni parziale del dato è cura (Soothe, Cornucopia),
  * oppure il dato non ha danni e la formula viene dal testo, tutta di cura (Vital Beacon, Divinity Leech; `spellTextHealing.ts`).
- * La finestra dei dadi, il registro e le etichette dicono «Guarigione» e nessun bonus ai danni vi entra. Guarigione (Heal) e
+ * La finestra dei dadi, il registro e le etichette dicono «Guarigione» e nessun bonus ai danni vi entra. Guarire (Heal) e
  * simili hanno anche un ramo di danno vero: non sono «solo cura».
  */
 export function isHealingOnlySpell(spell: { healingOnly?: boolean }): boolean {
@@ -39,7 +37,7 @@ export function isHealingSpell(spell: { traits?: string[]; damage?: string | nul
 
 /**
  * Intestazione della cella danno sulla carta dell'incantesimo sul telefono (`data-label`): la stessa parola del suggerimento
- * (`spellDamageCellTitle`), che lì non si vede: «Guarigione» per un incantesimo di cura (`isHealingSpell`: Lenire, Guarigione),
+ * (`spellDamageCellTitle`), che lì non si vede: «Guarigione» per un incantesimo di cura (`isHealingSpell`: Lenire, Guarire),
  * «Danni» per gli altri. Una cella che comincia già con «Guarigione: …» (Imposizione delle Mani) porta le sue etichette:
  * resta l'intestazione della colonna, senza ripetere la parola.
  */

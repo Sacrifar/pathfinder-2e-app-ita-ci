@@ -41,9 +41,9 @@ describe('F2: descrizioni nelle scelte del piano (LOW QA v7)', () => {
         const slots = getFeaturePlanChoices(ch, labels('it')).filter(s => s.id.startsWith('deep-lore-'));
         expect(slots).toHaveLength(10);
         slots.forEach((slot, i) => {
-            expect(slot.description).toContain(`rango ${i + 1}`);
+            expect(slot.description).toContain(`grado ${i + 1}`);
             expect(slot.options.length).toBeGreaterThan(0);
-            expect(slot.options.every(o => o.description?.includes(`rango ${i + 1}`))).toBe(true);
+            expect(slot.options.every(o => o.description?.includes(`grado ${i + 1}`))).toBe(true);
         });
         expect(en['deepLore.rankDescription']).toContain('{rank}');
         expect(italian['deepLore.rankDescription']).toContain('{rank}');

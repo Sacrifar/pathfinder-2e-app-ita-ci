@@ -80,9 +80,9 @@ export function buildSpellRollData(ctx: SpellRollContext): { spellData: SpellRol
     // A focus spell rolls with the numbers of the source that grants it (devotion, focus feat, class), the same function as its strip.
     const focusStats = !innateEntry && castSource === 'slot' && focusSpellIdSet.has(spell.id) ? getFocusSpellStats(character, spell.id) : undefined;
     const ownStats = innateStats ?? focusStats;
-    const rollKeyMod = ctx.statsOverride?.keyMod ?? (ownStats ? ownStats.keyMod : keyMod);
-    // An item row (`item:<itemId>`, or `item:<itemId>:<useKey>`) whose item prints its own numbers rolls with those, the ones written on its row
+    // An item row (`item:<itemId>`, or `item:<itemId>:<useKey>`) whose item prints its own numbers, or calls the spell innate, rolls with those: the ones written on its row
     const itemStats = variantSourceKey?.startsWith('item:') ? getItemRowStats(character, variantSourceKey.split(':')[1], spell.id) : undefined;
+    const rollKeyMod = ctx.statsOverride?.keyMod ?? itemStats?.keyMod ?? (ownStats ? ownStats.keyMod : keyMod);
     const rollSpellAttack = ctx.statsOverride?.spellAttack ?? itemStats?.attack ?? (ownStats ? ownStats.spellAttack : spellAttack);
     const rollSpellDC = ctx.statsOverride?.spellDC ?? itemStats?.dc ?? (ownStats ? ownStats.spellDC : spellDC);
 
@@ -184,7 +184,7 @@ export function buildSpellRollData(ctx: SpellRollContext): { spellData: SpellRol
 
     const damageMaterial = getSpellDamageMaterial(character, damageFormula);
 
-    // Inno Coraggioso del Bardo: spunte legate a questa finestra e al bonus di stato già nel tiro (pool di stato unico, niente somma con spunte armate altrove)
+    // Inno di Coraggio del Bardo: spunte legate a questa finestra e al bonus di stato già nel tiro (pool di stato unico, niente somma con spunte armate altrove)
     const anthem = getCourageousAnthemScopedRollModifiers(character, 'spell', `spell:${spell.id}`, alwaysOnStatusDamage);
     const spellData: SpellRollData = {
         scopeKey: anthem.scopeKey,
@@ -218,7 +218,7 @@ export function buildSpellRollData(ctx: SpellRollContext): { spellData: SpellRol
         ...(hasAttackRoll ? { degreeStatics: staticDegreeRulesFor(character, 'spell-attack').filter(r => r.rollTwice) } : {}),
         optionalModifiers: [
             ...filterOptionalModifiers(listOptionalRollModifiers(character), ['spell-attack']),
-            // Inno Coraggioso del Bardo: +1 di stato opzionale all'attacco e ai danni dell'incantesimo (stesso pool di stato dei buff attivi)
+            // Inno di Coraggio del Bardo: +1 di stato opzionale all'attacco e ai danni dell'incantesimo (stesso pool di stato dei buff attivi)
             ...anthem.modifiers.filter(m => (m.selectors[0] === 'spell-attack'
                 ? hasAttackRoll
                 : !!damageFormula && !spell.healingOnly)),

@@ -55,7 +55,7 @@ describe('AllyOffersSection: sezione «Dagli alleati»', () => {
         context.language = 'it';
         const html = render(<m.AllyOffersSection character={m.createEmptyCharacter()} offers={[anthem]} onAccept={none} />);
         expect(html).toContain('Dagli alleati');
-        expect(html).toContain('Inno Coraggioso — da Mario (emanazione di 18 m)');
+        expect(html).toContain('Inno di Coraggio — da Mario (emanazione di 18 m)');
         expect(html).not.toContain('situational.');
     });
 

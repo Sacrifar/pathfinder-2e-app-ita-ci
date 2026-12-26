@@ -14,6 +14,7 @@
 import type { Character, CharacterFeat } from '../types/character';
 import { getFeatById } from '../data/pf2e-loader';
 import { getGrantedFeatsForSpecialization } from '../data/classGrantedFeats';
+import { getOwnedFeatEntries } from './featSlotUsage';
 
 /** Source tag of the feats a specialization grants (shared with the selection path). */
 export const specializationGrantTag = (specializationId: string): string => `specialization:${specializationId}`;
@@ -40,7 +41,8 @@ export function ensureSpecializationGrantedFeats(character: Character): Characte
 
     const feats = character.feats || [];
     const tag = specializationGrantTag(spec);
-    const missing = granted.filter(g => !hasCoveringGrantedFeat(feats, g.featId, Math.max(1, g.grantedAtLevel), tag));
+    const owned = getOwnedFeatEntries(character);
+    const missing = granted.filter(g => !hasCoveringGrantedFeat(owned, g.featId, Math.max(1, g.grantedAtLevel), tag));
     if (missing.length === 0) return character;
     return {
         ...character,

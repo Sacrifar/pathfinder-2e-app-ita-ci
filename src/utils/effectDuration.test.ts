@@ -28,7 +28,7 @@ describe('formatEffectDuration (B534)', () => {
         expect(formatEffectDuration('0 turn-start', tIt)).toBe("Fino all'inizio del prossimo turno");
         expect(formatEffectDuration('0 turn-start', tEn)).toBe('Until the start of your next turn');
         expect(formatEffectDuration('-1 rounds', tEn)).toBe('Until the end of the encounter');
-        expect(formatEffectDuration('1 sustained', tIt)).toBe('Sostenuta');
+        expect(formatEffectDuration('1 sustained', tIt)).toBe('Mantenuta');
         expect(formatEffectDuration('1 sustained', tEn)).toBe('Sustained');
         expect(formatEffectDuration('5 rounds', tIt)).toBe('5 round');
         expect(formatEffectDuration('5 rounds', tEn)).toBe('5 rounds');

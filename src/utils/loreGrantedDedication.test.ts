@@ -28,6 +28,7 @@ const take = (ch: Character, name: string): Character => {
 };
 const DEDICATIONS: Array<[string, string]> = [
     ['Eagle Knight Dedication', 'Politics'],
+    ['Gladiator Dedication', 'Gladiatorial'],
     ['Draconic Acolyte Dedication', 'Dragon'],
     ['Golden Legionnaire Dedication', 'Warfare'],
     ['Twilight Talon Dedication', 'Espionage'],
@@ -67,7 +68,7 @@ describe('dedications that grant Additional Lore for a fixed Lore', () => {
         expect(slots.length).toBeGreaterThan(0);
     });
 
-    it.each(['Commander Dedication', 'Gladiator Dedication'])('%s (Lore without Additional Lore): no pick unless already trained', name => {
+    it.each(['Commander Dedication'])('%s (Lore without Additional Lore): no pick unless already trained', name => {
         const ch = take(fighter(), name);
         expect(ch.feats.some(f => f.featId === 'additional-lore')).toBe(false);
         const open = getFeatPlanChoices(ch, labels('it')).filter(s => s.id.startsWith('feat-0-') && !s.value);

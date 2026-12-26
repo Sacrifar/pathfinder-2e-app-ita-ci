@@ -14,6 +14,7 @@ import { getInventorInnovation } from './inventorInnovation';
 import { characterHasEffectiveFeatId } from './featIdMatch';
 import { getActiveInventorModifications } from './inventorModificationSlots';
 import { itemKey } from './equipmentInstance';
+import { findItemBySavedName } from './formerItalianItemNames';
 
 /** The character has the feat (by slug or Foundry `_id`) among its effective feats (named `hasEffectiveFeat` so the audit scanners recognise it). */
 const hasEffectiveFeat = characterHasEffectiveFeatId;
@@ -104,7 +105,7 @@ function meleeWeaponOf(entry: EquippedItem): LoadedWeapon | undefined {
 
 /**
  * The entry a NAME saved by an older sheet points at: a melee weapon whose stored (or hand-given) name is that one, or whose catalog name
- * is (English or Italian: the old sheet matched the catalog name of the Strike). With several: a wielded one first (it is the one the
+ * is (English or Italian, also the Italian name of that day: the old sheet matched the catalog name of the Strike). With several: a wielded one first (it is the one the
  * old sheet could boost), then the exact stored name, then the order in the inventory.
  */
 function findArmorBoostEntryByName(entries: EquippedItem[], name: string): EquippedItem | undefined {
@@ -112,7 +113,7 @@ function findArmorBoostEntryByName(entries: EquippedItem[], name: string): Equip
         const weapon = meleeWeaponOf(entry);
         if (!weapon) return [];
         const exact = entry.name === name || (entry.customization as { customName?: string } | undefined)?.customName === name;
-        return exact || weapon.name === name || weapon.nameIt === name ? [{ entry, rank: (entry.wielded ? 0 : 2) + (exact ? 0 : 1) }] : [];
+        return exact || findItemBySavedName([weapon], name) ? [{ entry, rank: (entry.wielded ? 0 : 2) + (exact ? 0 : 1) }] : [];
     });
     return found.sort((a, b) => a.rank - b.rank)[0]?.entry;
 }

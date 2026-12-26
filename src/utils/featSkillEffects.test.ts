@@ -204,7 +204,7 @@ describe('B2: Lore speciali definiti dalla regola (system.skills.<x>-lore con og
         expect(rankOf(wm, 'Wild Mimic Lore')).toBe('trained');
     });
     it('sotto il livello del talento il Lore non c\'e\' (Gossip Lore, livello 4)', () => {
-        const feats = [feat('Gossip Lore', 4)];
+        const feats = [feat('Dandy Dedication'), feat('Gossip Lore', 4)];
         expect(rankOf(recalculateCharacter(make(2, feats, 'Fighter')), 'Gossip Lore')).toBe('untrained');
         expect(rankOf(recalculateCharacter(make(4, feats, 'Fighter')), 'Gossip Lore')).toBe('trained');
     });

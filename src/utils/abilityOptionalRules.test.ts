@@ -7,7 +7,7 @@ import { getEffectiveAncestryBoosts, isAlternateBoostsRedundant, sanitizeVolunta
 import { recalculateAbilityScores } from './recalcAbilitiesSkills';
 import { getAppliedLevelUpBoosts } from './levelUpBoosts';
 import { getLevelOneBoostProgress } from './levelOneBoosts';
-import { getPsychicSuggestedClassBoost, withPsychicMindBoost } from './psychicKeyBoost';
+import { psychicClassBoost, withPsychicMindBoost } from './psychicKeyBoost';
 
 const classId = (name: string): string => rawClassId(name)!;
 const JOTUNBORN = 'gayvFCiQcGNCA7aM'; // boosts: str, wis, free; flaw cha
@@ -134,17 +134,17 @@ describe('E3: Voluntary flaws', () => {
 describe('Psychic: key attribute follows the subconscious mind', () => {
     const psychic = () => make({ classId: classId('Psychic'), abilityBoosts: { ancestry: [], background: [], class: '' as never, free: [], levelUp: {} } });
     it('maps minds to Int / Cha', () => {
-        expect(getPsychicSuggestedClassBoost({ classId: classId('Psychic'), psychicSubconsciousMind: 'gathered-lore' })).toBe('int');
-        expect(getPsychicSuggestedClassBoost({ classId: classId('Psychic'), psychicSubconsciousMind: 'emotional-acceptance' })).toBe('cha');
-        expect(getPsychicSuggestedClassBoost({ classId: classId('Psychic'), psychicSubconsciousMind: 'precise-discipline' })).toBe('int');
-        expect(getPsychicSuggestedClassBoost({ classId: classId('Psychic'), psychicSubconsciousMind: 'wandering-reverie' })).toBe('cha');
+        expect(psychicClassBoost({ classId: classId('Psychic'), psychicSubconsciousMind: 'gathered-lore' })).toBe('int');
+        expect(psychicClassBoost({ classId: classId('Psychic'), psychicSubconsciousMind: 'emotional-acceptance' })).toBe('cha');
+        expect(psychicClassBoost({ classId: classId('Psychic'), psychicSubconsciousMind: 'precise-discipline' })).toBe('int');
+        expect(psychicClassBoost({ classId: classId('Psychic'), psychicSubconsciousMind: 'wandering-reverie' })).toBe('cha');
     });
     it('choosing a mind sets the class boost; another class is untouched', () => {
         expect(withPsychicMindBoost(psychic(), 'emotional-acceptance').class).toBe('cha');
         expect(withPsychicMindBoost(psychic(), 'gathered-lore').class).toBe('int');
         const fighter = make();
         expect(withPsychicMindBoost(fighter, 'gathered-lore')).toBe(fighter.abilityBoosts);
-        expect(getPsychicSuggestedClassBoost({ classId: classId('Fighter'), psychicSubconsciousMind: 'gathered-lore' })).toBeUndefined();
+        expect(psychicClassBoost({ classId: classId('Fighter'), psychicSubconsciousMind: 'gathered-lore' })).toBeUndefined();
     });
     it('changing the mind moves the boost to the new key attribute', () => {
         const first = { ...psychic(), abilityBoosts: withPsychicMindBoost(psychic(), 'gathered-lore') } as Character;

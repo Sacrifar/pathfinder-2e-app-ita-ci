@@ -34,7 +34,7 @@ function LevelCell({ lines, t }: { lines: LevelLine[]; t: Translate }) {
                 if (line.kind === 'marker') {
                     const parts = [
                         ...(line.boost ? [t('builder.abilityBoost')] : []),
-                        ...(line.skillIncrease !== undefined ? [`${t('builder.skillIncrease')}: ${line.skillIncrease || '________'}`] : []),
+                        ...(line.skillIncrease !== undefined ? [`${t(line.custom ? 'builder.skillIncreaseCustom' : 'builder.skillIncrease')}: ${line.skillIncrease || '________'}`] : []),
                     ];
                     return <div key={i} className="ps-cell-line ps-marker">{parts.join(' · ')}</div>;
                 }

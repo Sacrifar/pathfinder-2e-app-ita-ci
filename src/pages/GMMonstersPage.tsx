@@ -1,3 +1,4 @@
+import { formatMessage } from '../utils/formatMessage';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -8,9 +9,11 @@ import { useDiceRoller } from '../hooks/useDiceRoller';
 import { createGMMonster } from '../data/gmMonsters';
 import type { GMMonster } from '../data/gmMonsters';
 import { GM_MONSTERS_KEY, loadGMMonsters, saveGMMonsters } from '../utils/gmMonsterStorage';
+import { listenGMArchive, mergeGMFields } from '../utils/gmArchiveEditor';
 import { getCustomSaveError, subscribeCustomSaveError } from '../utils/safeStorage';
 import { GM_MONSTER_TOMBSTONES_KEY, GM_MONSTERS_SYNCED_EVENT } from '../utils/gmMonsterSync';
-import { notifyGMMonstersChanged, syncGMMonstersThrottled } from '../services/gmMonstersCloud';
+import { monsterRecovery, notifyGMMonstersChanged, syncGMMonstersThrottled } from '../services/gmMonstersCloud';
+import { GMArchiveWarning } from '../components/desktop/GMArchiveWarning';
 import type { StatsOp } from '../services/gmCombatantStats';
 import { activeSession, watchSession, watchMembers, rollSessionMonster, updateSessionMonsterConditions, updateSessionMonsterStats, updateSessionPlayerConditions, type InitiativeEntry, type Member } from '../services/gmSession';
 import { buildStrikeApplyTargets } from '../utils/strikeEffectApply';
@@ -90,7 +93,16 @@ export function GMMonstersPage() {
     const phoneViews = isPhone && mode === 'combat';
     const shownView = shownMobileView(mobileView, !!activeSess?.code);
 
-    const selected = monsters.find(monster => monster.id === selectedId);
+    // The editor autosaves each change. Keep the form the GM actually saw
+    // separate from the live list, even if its row disappears in another tab.
+    const [draft, setDraft] = useState<GMMonster>();
+    const live = monsters.find(monster => monster.id === selectedId);
+    const editing = mode === 'editor' && draft?.id === selectedId;
+    const selected = editing ? draft : live;
+    const deleted = !!selected && !live;
+    useEffect(() => {
+        if (!editing) setDraft(undefined);
+    }, [editing]);
     // Resa a schermo (le copie dell'archivio in italiano). Ciò che si salva, il tracciato e il registro usano `selected`
     const selectedShown = selected && localizeSavedMonster(selected, language);
     const listName = (m: GMMonster) => shownMonsterName(m, language) || t('gm.unnamed');
@@ -159,46 +171,44 @@ export function GMMonstersPage() {
     useEffect(() => {
         const reload = () => {
             const loaded = loadGMMonsters();
-            if (!loaded.ok) return;
+            setStorageReadable(loaded.ok);
+            if (!loaded.ok) { setStatus('error'); return; }
+            setStatus('');
             setMonsters(loaded.monsters);
-            setSelectedId(current => loaded.monsters.some(m => m.id === current) ? current : loaded.monsters[0]?.id ?? '');
+            if (!editing) setSelectedId(current => loaded.monsters.some(m => m.id === current) ? current : loaded.monsters[0]?.id ?? '');
         };
-        window.addEventListener(GM_MONSTERS_SYNCED_EVENT, reload);
+        return listenGMArchive(GM_MONSTERS_KEY, GM_MONSTERS_SYNCED_EVENT, reload);
+    }, [editing]);
+    useEffect(() => {
         if (user) void syncGMMonstersThrottled({ force: true });
-        return () => window.removeEventListener(GM_MONSTERS_SYNCED_EVENT, reload);
     }, [user]);
 
-    /** Local save plus cloud notification; `previous` lets the cloud sync record deletions. */
-    const persist = (previous: GMMonster[], next: GMMonster[]) => {
-        saveGMMonsters(next);
-        notifyGMMonstersChanged(previous, next);
-    };
-
-    const save = () => {
-        if (!storageReadable) { setStatus('error'); return; }
-        const ok = saveGMMonsters(monsters);
-        if (ok) notifyGMMonstersChanged(monsters, monsters);
-        // a failure registers the key in the save-error store, which derives 'error' above and clears with a successful retry
-        setStatus(ok ? 'saved' : '');
+    // A quota failure leaves the newest edit pending. A read failure must never replace the archive.
+    const persist = (next: GMMonster[]) => {
+        if (storageReadable && saveGMMonsters(next)) return true;
+        if (storageReadable && getCustomSaveError()?.keys.includes(GM_MONSTERS_KEY) && loadGMMonsters().ok) return true;
+        setStorageReadable(false);
+        setStatus('error');
+        return false;
     };
 
     // B24: the write (and its save-error notification) must NOT run inside a setState updater: React runs updaters during render, and a
     // notification to StorageErrorNotice from there warns «Cannot update a component while rendering a different component».
-    // The latest list lives in a ref, updated at once, so several changes in the same event stay consistent.
-    const monstersRef = useRef(monsters);
-    monstersRef.current = monsters;
-    const commitMonsters = (change: (current: GMMonster[]) => GMMonster[]): GMMonster[] => {
-        const current = monstersRef.current;
+    // Include pending edits and writes by other tabs even before their storage events arrive.
+    const commitMonsters = (change: (current: GMMonster[]) => GMMonster[] | undefined) => {
+        const { monsters: current, ok } = loadGMMonsters();
+        if (!ok) { setStorageReadable(false); setStatus('error'); return; }
         const next = change(current);
-        monstersRef.current = next;
-        persist(current, next);
+        if (!next) { setMonsters(current); setStatus(''); return; }
+        if (!persist(next)) return;
+        notifyGMMonstersChanged(current, next);
         setMonsters(next);
         return next;
     };
 
     const handleCreateMonster = () => {
         const monster = { ...createGMMonster(), updatedAt: Date.now() };
-        commitMonsters(current => [...current, monster]);
+        if (!commitMonsters(current => [...current, monster])) return;
         setSelectedId(monster.id);
         setStatus('saved');
         setMode('editor');
@@ -208,9 +218,10 @@ export function GMMonstersPage() {
     const addMonsterCopy = (source: GMMonster, selectCopy: boolean) => {
         const id = crypto.randomUUID();
         const now = Date.now();
-        commitMonsters(current => appendMonsterCopy(current, source, id, now).monsters);
+        if (!commitMonsters(current => appendMonsterCopy(current, source, id, now).monsters)) return false;
         // From the archive the copy becomes the selected monster (an empty bestiary would otherwise leave the Combat tab on «no monster»)
         if (selectCopy) setSelectedId(id);
+        return true;
     };
     const handleCopyFromArchive = (source: GMMonster) => addMonsterCopy(source, true);
 
@@ -219,23 +230,39 @@ export function GMMonstersPage() {
      * `GMCreatureBrowser.handleCopy`); the monster on screen is never changed and the selection stays where it is.
      */
     const handleSaveAdjusted = (adjusted: GMMonster) => {
-        addMonsterCopy(adjusted, false);
+        if (!addMonsterCopy(adjusted, false)) return;
         setAdjustedName(shownMonsterName(adjusted, language));
     };
 
     const handleDeleteMonster = () => {
         if (!selected) return;
         // Like every other delete in the app: the bestiary (and its cloud copy) loses the monster for good
-        if (!window.confirm(t('gm.enclib.deleteConfirm').replace('{name}', listName(selected)))) return;
+        if (!window.confirm(formatMessage(t('gm.enclib.deleteConfirm'), { name: listName(selected) }))) return;
         const idToDelete = selected.id;
         const next = commitMonsters(current => current.filter(m => m.id !== idToDelete));
+        if (!next) return;
         if (selectedId === idToDelete) setSelectedId(next[0]?.id ?? '');
         // The «saved» line of the removed monster must not stay under the next one
         setStatus('');
     };
 
     const handleMonsterChange = (updated: GMMonster) => {
-        commitMonsters(current => current.map(m => m.id === updated.id ? { ...updated, updatedAt: Date.now() } : m));
+        if (!selected) return;
+        // Only a field change starts a draft. Explicit Save returns to the merged live row.
+        const explicitSave = updated === selected;
+        if (!explicitSave) setDraft(updated);
+        if (!commitMonsters(current => {
+            const latest = current.find(m => m.id === updated.id);
+            if (!latest) {
+                if (!editing && explicitSave) setSelectedId(current[0]?.id ?? '');
+                return;
+            }
+            if (explicitSave) return current;
+            const merged = mergeGMFields(selected, updated, latest);
+            merged.updatedAt = Math.max(Date.now(), (latest.updatedAt ?? 0) + 1);
+            return current.map(m => m.id === updated.id ? merged : m);
+        })) return;
+        if (explicitSave) setDraft(undefined);
         setStatus('saved');
     };
 
@@ -256,7 +283,7 @@ export function GMMonstersPage() {
     const isInInitiative = !!combatant;
     const currentInit = combatant?.total ?? 0;
     // Confirmation of an Elite/Weak copy: shown in both tabs, gone after a few seconds or as soon as another monster is selected
-    const adjustedNotice = adjustedName !== null && <p className="gm-creatures-copied" role="status">{t('gm.archive.copied').replace('{name}', adjustedName)}</p>;
+    const adjustedNotice = adjustedName !== null && <p className="gm-creatures-copied" role="status">{formatMessage(t('gm.archive.copied'), { name: adjustedName })}</p>;
     // F6 L16-7. Explicit toggle (remembered in the browser); a manual choice of another monster or table row turns it off for this visit only
     const setFollow = (value: boolean) => {
         lastFollowedTurn.current = '';
@@ -268,6 +295,8 @@ export function GMMonstersPage() {
     };
     const chooseMonster = (id: string) => {
         dropFollowIfChanged({ selectedId: id });
+        setDraft(undefined);
+        setStatus('');
         setSelectedId(id);
     };
     const chooseCombatant = (id: string) => {
@@ -361,6 +390,8 @@ export function GMMonstersPage() {
                     <div className="gm-header-session-slot" ref={setSessionSlot} />
                 </div>
             </header>
+            {!storageReadable && <GMArchiveWarning source={monsterRecovery} signedIn={!!user} message={t('gm.bestiaryReadError')}
+                retry={() => window.dispatchEvent(new CustomEvent(GM_MONSTERS_SYNCED_EVENT))} />}
 
             {/* Mode 3: Creature archive (Foundry packs): search and filters */}
             {mode === 'archive' && (
@@ -454,8 +485,8 @@ export function GMMonstersPage() {
                             </div>
                         ) : (
                             <div className="gm-panel gm-mobile-monster">
-                                <p>{t('gm.empty')}</p>
-                                <button type="button" className="btn btn-primary" onClick={handleCreateMonster}>
+                                {storageReadable && <p>{t('gm.empty')}</p>}
+                                <button type="button" className="btn btn-primary" disabled={!storageReadable} onClick={handleCreateMonster}>
                                     <Icon name="plus" /> {t('gm.new')}
                                 </button>
                             </div>
@@ -470,33 +501,26 @@ export function GMMonstersPage() {
             {mode === 'editor' && (
                 <>
                     <div className="gm-toolbar" style={{ marginBottom: '16px' }}>
-                        <button className="btn btn-primary" onClick={handleCreateMonster}>
+                        <button className="btn btn-primary" disabled={!storageReadable} onClick={handleCreateMonster}>
                             <Icon name="plus" /> {t('gm.new')}
                         </button>
-                        <button className="btn btn-secondary" disabled={!selected || !storageReadable} onClick={save}>
-                            <Icon name="save" /> {t('gm.save')}
+                        <button className="btn btn-secondary" disabled={!selected || !storageReadable} onClick={() => {
+                            if (!selected) return;
+                            if (!deleted) handleMonsterChange(selected);
+                            else if (addMonsterCopy(selected, true)) setStatus('saved');
+                        }}>
+                            <Icon name="save" /> {t(deleted ? 'gm.saveAsNew' : 'gm.save')}
                         </button>
-                        <button className="btn btn-secondary" disabled={!selected} onClick={handleDeleteMonster}>
+                        <button className="btn btn-secondary" disabled={!live || !storageReadable} onClick={handleDeleteMonster}>
                             <Icon name="trash" /> {t('gm.delete')}
                         </button>
-                        {!storageReadable && (
-                            <button className="btn btn-secondary" onClick={() => {
-                                const loaded = loadGMMonsters();
-                                if (loaded.ok) {
-                                    setMonsters(current => [...loaded.monsters, ...current.filter(m => !loaded.monsters.some(saved => saved.id === m.id))]);
-                                    setSelectedId(current => current || loaded.monsters[0]?.id || '');
-                                    setStorageReadable(true); setStatus('');
-                                } else setStatus('error');
-                            }}>
-                                <Icon name="sync" /> {t('gm.retry')}
-                            </button>
-                        )}
                     </div>
-                    <p role="status">{status && t(`gm.${status}`)}</p>
+                    {deleted && storageReadable ? <p role="alert">{t('gm.deletedElsewhere')}</p>
+                        : <p role="status">{storageReadable && status && t(`gm.${status}`)}</p>}
                     <div className="gm-workspace">
                         <aside className="gm-panel">
                             <h2>{t('gm.monstersTitle')} ({monsters.length})</h2>
-                            {monsters.length === 0 && <p>{t('gm.empty')}</p>}
+                            {storageReadable && monsters.length === 0 && <p>{t('gm.empty')}</p>}
                             <ul className="gm-list">
                                 {monsters.map(monster => (
                                     <li key={monster.id}>
@@ -513,7 +537,7 @@ export function GMMonstersPage() {
                         </aside>
                         {selected && selectedShown && (
                             <>
-                                <GMMonsterEditor monster={selected} onChange={handleMonsterChange} />
+                                {storageReadable && <GMMonsterEditor key={selected.id} monster={selected} onChange={handleMonsterChange} />}
                                 {adjustedNotice}
                                 <GMMonsterStatBlock
                                     monster={selectedShown}

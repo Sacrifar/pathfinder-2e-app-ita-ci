@@ -128,7 +128,7 @@ describe('cuori incantati: il beneficio di arma', () => {
         expect((view.outcomeNotes ?? []).map(n => n.text)).toHaveLength(1);
     });
 
-    it('Sigillo del Domatore: sull\'arma da mischia il bonus a Sbilanciare; su quella a distanza niente di automatico', () => {
+    it('Sigillo del Signore delle Bestie: sull\'arma da mischia il bonus a Sbilanciare; su quella a distanza niente di automatico', () => {
         expect(rollOptions(inWeapon('Beastmaster\'s Sigil (Major)'), 'Beastmaster\'s Sigil (Major)')).toEqual([{ bonus: 2, selectors: ['skill-athletics'], conditions: ['action:trip'] }]);
         // Treasure Vault p. 124: un'arma da mischia da lancio prende il beneficio da mischia
         expect(rollOptions(inWeapon('Beastmaster\'s Sigil (Major)', 'Dagger'), 'Beastmaster\'s Sigil (Major)')).toEqual([{ bonus: 2, selectors: ['skill-athletics'], conditions: ['action:trip'] }]);

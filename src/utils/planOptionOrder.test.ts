@@ -15,7 +15,7 @@ describe('ordine dei menu delle scelte', () => {
         expect(menu([['Athletics', 'Atletica'], ['Crafting', 'Artigianato'], ['Medicine', 'Medicina'], [none, 'Nessuna']]))
             .toEqual(['Artigianato', 'Atletica', 'Medicina', 'Nessuna']);
         // Due nomi soli: l'elenco resta com'è
-        expect(menu([['Holy', 'Sacro'], ['Unholy', 'Empio'], [none, 'Nessuna']])).toEqual(['Sacro', 'Empio', 'Nessuna']);
+        expect(menu([['Holy', 'Sacro'], ['Unholy', 'Sacrilego'], [none, 'Nessuna']])).toEqual(['Sacro', 'Sacrilego', 'Nessuna']);
     });
 
     it('con `dataOrder` le caselle restano nell\'ordine dei dati', () => {

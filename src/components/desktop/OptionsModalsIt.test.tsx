@@ -103,8 +103,8 @@ describe('QA n260: riquadro delle statistiche dello scudo', () => {
     });
 });
 
-describe('QA n260: Ingombro nelle opzioni dell’armatura', () => {
-    const bulkShown = (r: FakeRoot) => textOf(r.find('dd')[r.find('dt').findIndex(dt => textOf(dt) === 'Ingombro')]);
+describe('QA n260: Volume nelle opzioni dell’armatura', () => {
+    const bulkShown = (r: FakeRoot) => textOf(r.find('dd')[r.find('dt').findIndex(dt => textOf(dt) === 'Volume')]);
 
     it('è quello della voce (come zaino, dettaglio e stampa), non quello di catalogo', () => {
         const armor = getArmor().find(a => a.name === 'Chain Mail')!;
@@ -139,7 +139,7 @@ describe('nome composto dell’armatura con la runa resiliente', () => {
         }
     });
 
-    it('in italiano: «Catena Lunare (Resiliente Superiore)»', () => {
-        expect(getEnhancedArmorName('Catena Lunare', { resilientRune: 2 }, undefined, { language: 'it' })).toBe('Catena Lunare (Resiliente Superiore)');
+    it('in italiano: «Cotta di Maglia Lunare (Resiliente Superiore)»', () => {
+        expect(getEnhancedArmorName('Cotta di Maglia Lunare', { resilientRune: 2 }, undefined, { language: 'it' })).toBe('Cotta di Maglia Lunare (Resiliente Superiore)');
     });
 });

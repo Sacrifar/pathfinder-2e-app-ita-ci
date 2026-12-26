@@ -33,7 +33,7 @@ async function rankSelects(character: Character, onUpdate: (c: Character) => voi
     const root = createRoot(document.body.appendChild(document.createElement('div')));
     await act(async () => { root.render(<LanguageProvider><SummonerModal isOpen onClose={() => {}} character={character} onCharacterUpdate={onUpdate} /></LanguageProvider>); });
     return [...document.querySelectorAll<HTMLSelectElement>('select')]
-        .filter(s => s.closest('label')?.textContent?.startsWith('Evocatore Maestro: rango dello slot sacrificato'));
+        .filter(s => s.closest('label')?.textContent?.startsWith('Convocatore Maestro: grado dello slot sacrificato'));
 }
 
 describe('finestra dell\'Evocatore: slot sacrificato di Evocatore Maestro', () => {
@@ -63,7 +63,7 @@ describe('finestra dell\'Evocatore: slot sacrificato di Evocatore Maestro', () =
     /** Come il cambio di livello della scheda: slot ricostruiti e ricalcolo */
     const atLevel = (c: Character, level: number) => recalculateCharacter(updateSpellSlotsForLevel({ ...c, level }));
 
-    it('offre solo i ranghi con slot a questo livello, compreso quello sacrificato', async () => {
+    it('offre solo i gradi con slot a questo livello, compreso quello sacrificato', async () => {
         const c = summoner({ patch: { masterSummonerRank: 4 } });
         expect(c.spellcasting!.spellSlots[4].max).toBe(0);
         const [select] = await rankSelects(c);
@@ -71,7 +71,7 @@ describe('finestra dell\'Evocatore: slot sacrificato di Evocatore Maestro', () =
         expect(select.value).toBe('4');
     });
 
-    it('sceso di livello, il rango salvato resta (non disponibile) e non produce slot; risalendo torna', async () => {
+    it('sceso di livello, il grado salvato resta (non disponibile) e non produce slot; risalendo torna', async () => {
         const high = atLevel(summoner({ level: 20, patch: { masterSummonerRank: 9 } }), 20);
         const low = atLevel(high, 14);
         expect(low.masterSummonerRank).toBe(9);
@@ -84,7 +84,7 @@ describe('finestra dell\'Evocatore: slot sacrificato di Evocatore Maestro', () =
         expect(atLevel(low, 20).spellcasting!.restrictedSlots).toMatchObject([{ source: 'master-summoner', rank: 9, max: 2 }]);
     });
 
-    it('Evocatore come seconda classe: i ranghi sono quelli dell\'Evocatore, non della prima classe', async () => {
+    it('Evocatore come seconda classe: i gradi sono quelli dell\'Evocatore, non della prima classe', async () => {
         const c = summoner({
             cls: 'Fighter', spells: undefined,
             patch: { secondaryClassId: getClassIdByName('Summoner')!, variantRules: { dualClass: true } as Character['variantRules'] },

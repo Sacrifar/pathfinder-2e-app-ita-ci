@@ -484,7 +484,7 @@ describe('tick di Finalizzatore in Ritirata sul tiro d\'attacco: la nota arriva 
         expect(list()).toBe('');
     });
 
-    it('fase 2: la nota di una spunta di DANNO armata (Finale Brutale) e le note sempre accese del Colpo (Colpo Disperato) arrivano sotto l\'esito del tiro per colpire', async () => {
+    it('fase 2: la nota di una spunta di DANNO armata (Assalto Brutale) e le note sempre accese del Colpo (Colpo Disperato) arrivano sotto l\'esito del tiro per colpire', async () => {
         await mount('en');
         const brutal: OptionalRollModifier = {
             id: scopedModifierId('k', 'brutal'), name: 'Brutal Finish', bonus: 0, dice: '1d8', bonusType: 'untyped', selectors: ['damage'], conditions: [], source: 'Brutal Finish',
@@ -504,7 +504,7 @@ describe('tick di Finalizzatore in Ritirata sul tiro d\'attacco: la nota arriva 
         expect(last().formula).toBe('1d20+10');
     });
 
-    it('fase 2: in italiano la fonte senza nome italiano esplicito si traduce (Finale Brutale), con quello esplicito si usa', async () => {
+    it('fase 2: in italiano la fonte senza nome italiano esplicito si traduce (Assalto Brutale), con quello esplicito si usa', async () => {
         await mount('it');
         const brutal: OptionalRollModifier = {
             id: scopedModifierId('k', 'brutal'), name: 'Brutal Finish', bonus: 0, dice: '1d8', bonusType: 'untyped', selectors: ['damage'], conditions: [], source: 'Brutal Finish',
@@ -516,7 +516,7 @@ describe('tick di Finalizzatore in Ritirata sul tiro d\'attacco: la nota arriva 
         await act(async () => { setArmedModifier(brutal, true); });
         await act(async () => { attackButton().click(); });
         const list = container.querySelector('.save-outcome-notes')?.textContent ?? '';
-        expect(list).toContain('Infliggi 1d8 danni (Finale Brutale)');
+        expect(list).toContain('Infliggi 1d8 danni (Assalto Brutale)');
         expect(list).toContain('Lasci cadere l\'arma (Colpo Disperato)');
     });
 
@@ -531,8 +531,8 @@ describe('tick di Finalizzatore in Ritirata sul tiro d\'attacco: la nota arriva 
         expect(last().degreeRoll?.notes?.some(n => n.source === 'Twirling Throw') ?? false).toBe(false);
     });
 
-    // D15 (QA giro 2): Finale Brutale del Guerriero (Q01, spada bastarda a due mani) con la CA digitata
-    describe('Finale Brutale: esito noto sul Danno', () => {
+    // D15 (QA giro 2): Assalto Brutale del Guerriero (Q01, spada bastarda a due mani) con la CA digitata
+    describe('Assalto Brutale: esito noto sul Danno', () => {
         const brutal = (): OptionalRollModifier => {
             const sword = { damage: '1d12', traits: ['two-hand-d12'], range: null };
             const tickOf = getFighterStrikeModifiers(buildQaFixture(QA_SPECS.find(s => s.no === 1)!), sword as never).find(m => m.id === 'fighter:brutal-finish')!;
@@ -561,10 +561,10 @@ describe('tick di Finalizzatore in Ritirata sul tiro d\'attacco: la nota arriva 
             return t;
         };
 
-        it('fallimento (20 contro CA 25): solo il dado del fallimento, etichetta «Finale Brutale» e «solo il danno del fallimento»', async () => {
+        it('fallimento (20 contro CA 25): solo il dado del fallimento, etichetta «Assalto Brutale» e «solo il danno del fallimento»', async () => {
             const t = await run('25', 'it');
             expect(last().formula).toBe('1d12');
-            expect(last().label).toContain('Finale Brutale');
+            expect(last().label).toContain('Assalto Brutale');
             expect(last().label).toContain('solo il danno del fallimento, senza il danno dell\'arma');
             expect(getArmedModifiers().some(m => m.id === t.id)).toBe(false);
         });

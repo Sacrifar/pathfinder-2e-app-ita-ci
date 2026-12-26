@@ -16,7 +16,7 @@ const signed = (n: number): string => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 const fill = (text: string, values: Record<string, string | number>): string =>
     Object.entries(values).reduce((out, [k, v]) => out.split(`{${k}}`).join(String(v)), text);
 
-/** La riga sotto un attacco: PAM di Fitta (con la variante agile se l'attacco e' agile) o dado di Precisione; undefined se il vantaggio non tocca gli attacchi */
+/** La riga sotto un attacco: PAM di Raffica (con la variante agile se l'attacco e' agile) o dado di Precisione; undefined se il vantaggio non tocca gli attacchi */
 export function petPreyAttackNote(view: PetPreyView | undefined, attack: Pick<PetAttack, 'traits'>, t: Translate): string | undefined {
     if (!view) return undefined;
     if (view.flurry) {
@@ -40,7 +40,7 @@ interface PetPreyBlockProps {
     skillName: (id: string) => string;
 }
 
-/** Il blocco «Contro la preda cacciata»: Cercare / Seguire Tracce, gittata, e per Superare in Astuzia le abilita' e la CA */
+/** Il blocco «Contro la preda cacciata»: Individuare / Seguire Tracce, gittata, e per Astuzia Superiore le abilita' e la CA */
 export const PetPreyBlock: React.FC<PetPreyBlockProps> = ({ view, stats, t, skillName }) => {
     const survival = stats.skills?.find(s => s.id === 'survival');
     const lines: string[] = [

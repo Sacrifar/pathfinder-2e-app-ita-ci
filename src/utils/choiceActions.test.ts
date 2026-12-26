@@ -6,6 +6,7 @@ import {
     applyCharacterChoice, canConfirmChoice, getChoiceSlots, getVisibleChoiceFlags, narrowChoiceOptions, originChoicesOf,
 } from './choiceActions';
 import { computeAbpSkillPotency } from './characterChoices';
+import { recalculateCharacter } from './characterRecalculator';
 import { calculateConditionPenalties } from './conditionModifiers';
 import { getArmorPenalties } from './armorPenalties';
 import { calculateSkills } from './sheetStats';
@@ -27,6 +28,23 @@ function frozen<T>(value: T): T {
 }
 
 describe('scelte in finestra', () => {
+    it('Guerriero Leggendario: i gruppi non hanno caselle e una conferma tardiva non sovrascrive le scelte', () => {
+        const saved = { fighterWeaponGroup: 'sword', fighterWeaponLegendGroup: 'axe' };
+        const base = { ...sheet(), level: 13, ...saved };
+        for (const plain of [base, { ...base, classId: base.secondaryClassId!, secondaryClassId: base.classId }]) {
+            const legend = applyCharacterChoice(plain, 'fighterWarriorOfLegend', 1, ['slashing']);
+            for (const kind of ['fighterWeaponGroup', 'fighterWeaponLegend'] as const) {
+                expect(getChoiceSlots(legend, kind)).toEqual([]);
+                expect(applyCharacterChoice(legend, kind, undefined, ['bow'])).toMatchObject(saved);
+                expect(applyCharacterChoice(legend, kind, undefined, [])).toMatchObject(saved);
+            }
+            const back = applyCharacterChoice(legend, 'fighterWarriorOfLegend', 1, ['none']);
+            expect(getChoiceSlots(back, 'fighterWeaponGroup')[0].value).toBe('sword');
+            expect(getChoiceSlots(back, 'fighterWeaponLegend')[0].value).toBe('axe');
+            expect(getChoiceSlots({ ...back, fighterWeaponLegendGroup: undefined }, 'fighterWeaponLegend')[0].value).toBe('sword');
+        }
+    });
+
     it('lingue: ogni casella esclude quelle delle altre', () => {
         const character = fixture('Q19b-investigatore-L9');
         const slots = getChoiceSlots(character, 'languages');
@@ -42,6 +60,71 @@ describe('scelte in finestra', () => {
         expect(narrowChoiceOptions(character, 'abpSkill', 9, [''], 0, slot.options)).toEqual(['acrobatics', 'athletics']);
         const result = applyCharacterChoice(frozen(character), 'abpSkill', 9, ['athletics']);
         expect(result.abpSkillChoices?.[9]).toEqual(['athletics']);
+    });
+
+    it('ABP: una Sapienza salvata riceve il bonus sulla scheda e può tornare valida dopo un cambio al 3°', () => {
+        const base = fixture('FL8-monaco-perfezione-L5');
+        const original = frozen({ ...base, level: 9, variantRules: { ...base.variantRules, automaticBonusProgression: true },
+            abpSkillChoices: { 3: ['Warfare Lore'], 6: ['athletics'], 9: ['Warfare Lore'] } });
+        const bonuses = (c: Character) => Object.fromEntries(
+            calculateSkills(c, calculateConditionPenalties([]), getArmorPenalties(0, null))
+                .filter(s => s.breakdown?.item).map(s => [s.id, s.breakdown!.item]));
+        expect(bonuses(original)).toEqual({ 'warfare lore': 2, athletics: 1 });
+        expect(bonuses({ ...original, level: 8 })).toEqual({ 'warfare lore': 1, athletics: 1 });
+        expect(getChoiceSlots(original, 'abpSkill', 6)[0].options).not.toContain('warfare lore');
+        const changed = applyCharacterChoice(original, 'abpSkill', 3, ['nature']);
+        expect(getChoiceSlots(changed, 'abpSkill', 9)[0].value).toBe('');
+        expect(changed.abpSkillChoices?.[9]).toEqual(['Warfare Lore']);
+        const back = applyCharacterChoice(changed, 'abpSkill', 3, ['warfare lore']);
+        expect(bonuses(back)).toEqual({ 'warfare lore': 2, athletics: 1 });
+        expect(getChoiceSlots(back, 'abpSkill', 9)[0].value).toBe('warfare lore');
+    });
+
+    it('ABP: solo le Sapienze presenti sulla scheda contano per le promozioni automatiche e le caselle successive', () => {
+        const base = sheet();
+        const c = { ...base, level: 17, variantRules: { ...base.variantRules, automaticBonusProgression: true },
+            abpSkillChoices: { 3: ['Scribing Lore'], 6: ['Missing Lore'], 13: ['athletics'], 17: ['SCRIBING LORE', 'scribing lore'] } };
+        expect(getChoiceSlots(c, 'abpSkill', 17).map(s => s.value)).toEqual(['scribing lore', '']);
+        expect(getChoiceSlots(c, 'abpSkill', 6)[0].value).toBe('');
+        const skills = calculateSkills(c, calculateConditionPenalties([]), getArmorPenalties(0, null));
+        expect(skills.find(s => s.id === 'scribing lore')?.breakdown?.item).toBe(3);
+        expect(skills.find(s => s.id === 'athletics')?.breakdown?.item).toBe(2);
+    });
+
+    it('ABP: la scelta del 9° torna attiva ripristinando quella del 3°, anche dopo un cambio di livello', () => {
+        const base = sheet();
+        const original = { ...base, level: 9, variantRules: { ...base.variantRules, automaticBonusProgression: true },
+            abpSkillChoices: { 3: ['acrobatics'], 6: ['athletics'], 9: ['acrobatics'] } };
+        const changed = applyCharacterChoice(frozen(original), 'abpSkill', 3, ['nature']);
+        expect(computeAbpSkillPotency(9, changed.abpSkillChoices)).toEqual({ nature: 1, athletics: 1 });
+        expect(narrowChoiceOptions(changed, 'abpSkill', 9, ['acrobatics'], 0, [])).toEqual(['nature', 'athletics']);
+        expect(getChoiceSlots(changed, 'abpSkill', 9)[0].value).toBe('');
+        expect(changed.abpSkillChoices?.[9]).toEqual(['acrobatics']);
+        const back = applyCharacterChoice({ ...changed, level: 3 }, 'abpSkill', 3, ['acrobatics']);
+        expect(getChoiceSlots(back, 'abpSkill', 9)[0].value).toBe('acrobatics');
+        expect(computeAbpSkillPotency(3, back.abpSkillChoices)).toEqual({ acrobatics: 1 });
+        expect(computeAbpSkillPotency(9, back.abpSkillChoices)).toEqual({ acrobatics: 2, athletics: 1 });
+    });
+
+    it('ABP: ogni casella rifiuta i valori non applicabili senza sovrascrivere le scelte salvate', () => {
+        const picks = { 3: ['Acrobatics'], 6: ['athletics'], 9: ['acrobatics'], 13: ['arcana'], 15: ['nature'],
+            17: ['acrobatics', 'society'], 20: ['athletics', 'nature', 'stealth'] };
+        const character = frozen({ ...sheet(), level: 20, abpSkillChoices: picks });
+        const invalid = { 3: ['lore'], 6: ['acrobatics'], 9: ['arcana'], 13: ['athletics'], 15: ['arcana'],
+            17: ['nature', 'acrobatics'], 20: ['acrobatics', 'athletics', 'nature'] };
+        for (const [key, values] of Object.entries(invalid)) {
+            const level = Number(key);
+            const saved = getChoiceSlots(character, 'abpSkill', level).map(s => s.value);
+            expect(saved).toEqual(picks[level as keyof typeof picks].map(s => s.toLowerCase()));
+            values.forEach((value, i) => {
+                const draft = [...saved];
+                draft[i] = value;
+                const stale = { ...character, abpSkillChoices: { ...picks, [level]: draft } };
+                expect(getChoiceSlots(stale, 'abpSkill', level)[i].value).toBe('');
+                expect(narrowChoiceOptions(stale, 'abpSkill', level, draft, i, [])).not.toContain(value);
+                expect(applyCharacterChoice(character, 'abpSkill', level, draft).abpSkillChoices).toEqual(picks);
+            });
+        }
     });
 
     it('cammino del monaco: al 15° solo le due salvezze già scelte', () => {
@@ -119,6 +202,37 @@ describe('scelte in finestra', () => {
         expect(result.backgroundChoices).toEqual({ magicalExperiment: 'enhanced-senses', magicalExperimentSense: 'scent' });
         const skin = applyCharacterChoice(character, 'backgroundChoices', undefined, ['resistant-skin', 'fire', 'scent', 'cold']);
         expect(skin.backgroundChoices).toEqual({ magicalExperiment: 'resistant-skin', energy1: 'fire', energy2: 'cold' });
+    });
+
+    it.each([
+        ['Student of Archery', { weapon: 'longbow' }],
+        ['Amateur Director', { persona: 'persona-leader' }],
+        ['Concordance Researcher', { lore2: 'Plane Of Earth Lore', lore3: 'Plane Of Fire Lore', lore4: 'Plane Of Metal Lore' }],
+    ])('rilievo L2 22, %s: la conferma del background conserva le scelte che la finestra non mostra', (name, saved) => {
+        const background = backgrounds.find(b => b.name === name)!;
+        const character = frozen(recalculateCharacter({ ...sheet(), backgroundId: background.id, backgroundLoreChoice: undefined, backgroundChoices: saved } as Character));
+        const slots = getChoiceSlots(character, 'backgroundChoices');
+        const result = applyCharacterChoice(character, 'backgroundChoices', undefined, slots.map(s => s.value));
+        expect(result.backgroundChoices).toEqual(saved);
+        expect(result.skills).toEqual(character.skills);
+        // le caselle svuotate dal piano («») non tengono vivo il campo
+        const cleared = Object.fromEntries(Object.keys(saved).map(k => [k, '']));
+        expect(applyCharacterChoice({ ...character, backgroundChoices: cleared }, 'backgroundChoices', undefined, slots.map(() => '')).backgroundChoices).toBeUndefined();
+    });
+
+    it.each(['heritageChoices', 'backgroundChoices'] as const)('rilievo L2 22, %s: accanto alle caselle della finestra le altre chiavi restano, quelle nascoste no', kind => {
+        const experiment = backgrounds.find(b => b.name === 'Magical Experiment')!;
+        const base = kind === 'heritageChoices' ? fixture('I4e-sangue-di-drago-forma-L18') : { ...sheet(), backgroundId: experiment.id } as Character;
+        const slots = getChoiceSlots(base, kind);
+        const values = slots.map((s, i) => i ? '' : s.options[0]);
+        const result = applyCharacterChoice({ ...base, [kind]: { altra: 'x' } }, kind, undefined, values);
+        expect(result[kind]).toEqual({ altra: 'x', [slots[0].key]: values[0] });
+        expect(applyCharacterChoice(result, kind, undefined, slots.map(() => ''))[kind]).toEqual({ altra: 'x' });
+        if (kind === 'heritageChoices') return;
+        // il piano lascia salvata la resistenza di prima; la conferma della finestra la toglie, perché il beneficio la nasconde
+        const stale = { ...base, backgroundChoices: { altra: 'x', magicalExperiment: 'enhanced-senses', energy1: 'fire' } };
+        const confirmed = applyCharacterChoice(stale, kind, undefined, getChoiceSlots(stale, kind).map(s => s.value));
+        expect(confirmed.backgroundChoices).toEqual({ altra: 'x', magicalExperiment: 'enhanced-senses' });
     });
 
     it('le caselle restituite sono copie: modificarle non cambia le chiamate successive', () => {

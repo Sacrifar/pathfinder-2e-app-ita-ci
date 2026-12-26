@@ -14,7 +14,9 @@ import { getAC } from './sheetStats';
 const withFeat = (name: string, activeToggles: string[] = []): Character => {
     const feat = getFeats().find(f => f.name === name)!;
     expect(feat, name).toBeDefined();
-    return { ...createEmptyCharacter(), level: 8, activeToggles, feats: [{ featId: feat.rawId || feat.id, level: 1, source: 'class', slotType: 'class' }] } as unknown as Character;
+    // Guard's Fury senza la Dedizione che richiede non ha effetto
+    const dedication = name === "Guard's Fury" ? [{ featId: 'ulfen-guard-dedication', level: 2, source: 'class', slotType: 'class' }] : [];
+    return { ...createEmptyCharacter(), level: 8, activeToggles, feats: [...dedication, { featId: feat.rawId || feat.id, level: 1, source: 'class', slotType: 'class' }] } as unknown as Character;
 };
 const featBuffs = (c: Character) => processFeatFlatModifiers(c).buffs.filter(b => b.source?.startsWith('feat:'));
 

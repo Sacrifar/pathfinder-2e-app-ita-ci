@@ -5,7 +5,7 @@
  * `01_PF2R - Player Core 2.txt` righe ~5420-5710. Nessun valore viene da classProgressions / classAbilityProgressions / JSON Foundry.
  * Armatura e arma: Player Core, cap. 6 "Equipment" (Half plate riga ~21020, Full plate ~21021, Longsword ~21405).
  * Divinità: Iomedae (Player Core, riga ~3290): Fonte divina "heal", santificazione "deve essere santa", arma preferita spada lunga,
- * abilità divina Intimidire, quindi Mani Salvifiche (Lay on Hands) come incantesimo di devozione.
+ * abilità divina Intimidazione, quindi Mani Salvifiche (Lay on Hands) come incantesimo di devozione.
  *
  * Scelte di progetto:
  * - Causa: Giustizia (Justice). Non cambia nessun numero (la reazione del Campione non è nei numeri di scheda).
@@ -70,7 +70,7 @@ const spec: ReferenceSpec = {
     // Weapon Specialization (7th), Greater Weapon Specialization (15th)
     specialization: { from: 7, greaterFrom: 15 },
     skills: {
-        // Religione fissa + abilità divina di Iomedae (Intimidire) + "2 plus your Intelligence modifier" (Int +0)
+        // Religione fissa + abilità divina di Iomedae (Intimidazione) + "2 plus your Intelligence modifier" (Int +0)
         trained: ['Religion', 'Intimidation', 'Athletics', 'Diplomacy'],
         manualTraining: ['Athletics', 'Diplomacy'],
         // "At 3rd level and every 2 levels thereafter, you gain a skill increase"; maestro dal 7, leggendario dal 15

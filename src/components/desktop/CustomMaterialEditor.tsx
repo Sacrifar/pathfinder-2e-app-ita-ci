@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useMemo, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useReportEditing } from '../../hooks/useReportEditing';
@@ -201,7 +202,7 @@ export const CustomMaterialEditor: React.FC<{ onChanged?: () => void; onEditingC
         changed();
     };
     const remove = (m: CustomMaterial) => {
-        if (!window.confirm(t('customPackUi.deleteConfirm').replace('{name}', m.name))) return;
+        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: m.name }))) return;
         removeCustomMaterial(m.id);
         changed();
     };

@@ -1,5 +1,5 @@
 /**
- * QA n265: trucchetti dell'Ammaliatore (FL-1), «(Diavolo)» nei Talenti (KO-1), Conoscenza in inglese nella riga dell'aumento (FL-2).
+ * QA n265: trucchetti dell'Ammaliatore (FL-1), «(Diavolo)» nei Talenti (KO-1), Sapienza in inglese nella riga dell'aumento (FL-2).
  * Spec e casi limite: docs/report/fix-qa265-f.md, «Regole e casi limite».
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -59,12 +59,12 @@ describe('FL-1: i trucchetti dell\'Ammaliatore sono solo trucchetti', () => {
         expect(JSON.stringify(rules).match(/item:trait:cantrip/g)).toHaveLength(2);
     });
 
-    // Il vincolo «trucchetto» non si estende a Lancio Base (che oggi elenca anche i trucchetti: fuori da questo lotto)
+    // Il vincolo «trucchetto» non si estende a Lancio Base, che non ne elenca (`incantesimiPrimoRango.test.ts`)
     it('Lancio Base: la scelta del 1° rango offre ancora gli incantesimi di 1° rango occulti di illusione o mentali', () => {
         const [first] = parseFeatChoices(feat('Basic Captivator Spellcasting')).filter(c => c.type === 'spell');
         const options = getChoiceOptions(first, sheet([])).map(id => getSpellById(id)!);
         expect(options.map(s => s.name)).toEqual(expect.arrayContaining(['Fear', 'Command', 'Charm']));
-        expect(options.filter(s => (s.rank !== 1 && !s.traits.includes('cantrip'))
+        expect(options.filter(s => s.rank !== 1
             || !s.traditions.includes('occult')
             || !s.traits.some(t => t === 'illusion' || t === 'mental'))).toEqual([]);
     });
@@ -98,7 +98,8 @@ describe('FL-1: i trucchetti dell\'Ammaliatore sono solo trucchetti', () => {
         const box = getFeatPlanChoices(c, labelsOf('en')).find(r => r.id.endsWith('-cantrip1'))!;
         expect([box.value, box.stalePick?.label, box.stalePick?.reason]).toEqual(['', 'Fear', 'unavailable']);
         const offered = box.options.map(o => getSpellById(o.value)!);
-        expect(offered.map(s => s.name)).toEqual(expect.arrayContaining(['Daze', 'Figment']));
+        expect(offered.map(s => s.name)).toContain('Figment');
+        expect(offered.map(s => s.name)).not.toContain('Daze'); // già scelto nella seconda casella
         expect(offered.filter(s => !s.traits.includes('cantrip'))).toEqual([]);
         expect(getFeatPlanChoices(c, labelsOf('it')).find(r => r.id.endsWith('-cantrip1'))!.stalePick?.label).toBe('Paura');
         const fixed = recalculateCharacter(box.select(c, spell('Figment').id));
@@ -114,7 +115,7 @@ describe('FL-1: i trucchetti dell\'Ammaliatore sono solo trucchetti', () => {
     });
 });
 
-describe('KO-1: il soggetto di una Conoscenza non prende il nome del tratto', () => {
+describe('KO-1: il soggetto di una Sapienza non prende il nome del tratto', () => {
     const additional = (subject: string) => sheet([entry('Additional Lore', 2, [subject])]);
 
     it.each([
@@ -123,12 +124,12 @@ describe('KO-1: il soggetto di una Conoscenza non prende il nome del tratto', ()
         ['Dragon', 'Draghi'],
         ['Demon', 'Demoni'],
         ['devil', 'Diavoli'],
-        ['Warfare Lore', 'Conoscenza (Guerra)'],
+        ['Warfare Lore', 'Sapienza (Guerra)'],
         ['Spirit', 'Spiriti'],
         ['absalom', 'Absalom'],
         ['pirates', 'Pirates'],
-        ['absalom lore', 'Conoscenza (Absalom)'],
-    ])('Conoscenza Aggiuntiva «%s» → «%s»', (subject, expected) => {
+        ['absalom lore', 'Sapienza (Absalom)'],
+    ])('Sapienza Aggiuntiva «%s» → «%s»', (subject, expected) => {
         expect(getFeatChoiceDisplayLabels(additional(subject), labelsOf('it')).get(0)).toEqual([expected]);
     });
 
@@ -136,7 +137,7 @@ describe('KO-1: il soggetto di una Conoscenza non prende il nome del tratto', ()
         expect(getFeatChoiceDisplayLabels(additional('Devil'), labelsOf('en')).get(0)).toEqual(['Devil']);
     });
 
-    it('Dedizione dello Spezzainferno: le due Conoscenze Aggiuntive date dal talento', () => {
+    it('Dedizione dello Spezzainferno: le due Sapienze Aggiuntive date dal talento', () => {
         const ded = feat('Hellbreaker Dedication');
         const c = applyFeatSelection(sheet([], { level: ded.level }), { feat: ded, source: 'class', slotType: 'class', level: ded.level, grantedItems: parseGrantedItems(ded) }, 0)!;
         const shown = [...getFeatChoiceDisplayLabels(c, labelsOf('it')).values()].flat();
@@ -144,7 +145,7 @@ describe('KO-1: il soggetto di una Conoscenza non prende il nome del tratto', ()
         expect(shown).not.toContain('Diavolo');
     });
 
-    it('Lore scelta nella casella di una concessione («Conoscenza a tua scelta»)', () => {
+    it('Lore scelta nella casella di una concessione («Sapienza a tua scelta»)', () => {
         const taken = sheet([entry('Additional Lore', 2, ['Espionage Lore']), entry('Lion Blade Dedication')]);
         const box = getFeatPlanChoices(taken, labelsOf('it')).find(r => r.id.endsWith('grantPick_0'))!;
         const chosen = recalculateCharacter(box.select(taken, 'Dragon'));
@@ -168,12 +169,12 @@ describe('KO-1: il soggetto di una Conoscenza non prende il nome del tratto', ()
         expect(shown).not.toContain('Diavolo');
     });
 
-    it('fuori dalle Conoscenze «devil» resta il tratto', () => {
+    it('fuori dalle Sapienze «devil» resta il tratto', () => {
         expect(fallbackFeatChoiceLabel('devil', labelsOf('it'))).toBe('Diavolo');
     });
 });
 
-describe('FL-2: nel piano la Conoscenza di un aumento è in italiano', () => {
+describe('FL-2: nel piano la Sapienza di un aumento è in italiano', () => {
     const rows = (language: 'en' | 'it', over: Partial<Character>) => {
         const character = sheet([], { level: 12, ...over });
         return buildLevelSections({
@@ -184,7 +185,7 @@ describe('FL-2: nel piano la Conoscenza di un aumento è in italiano', () => {
     };
     const manualSkillTraining = ['Warfare Lore'];
 
-    it.each([['it', 'Conoscenza (Guerra)'], ['en', 'Warfare Lore']] as const)('aumento di livello (%s)', (language, expected) => {
+    it.each([['it', 'Sapienza (Guerra)'], ['en', 'Warfare Lore']] as const)('aumento di livello (%s)', (language, expected) => {
         const row = rows(language, { manualSkillTraining, skillIncreases: { 11: 'Warfare Lore' } }).find(r => r.id === 'skillIncrease11')!;
         expect(row.value).toBe(expected);
     });
@@ -192,14 +193,14 @@ describe('FL-2: nel piano la Conoscenza di un aumento è in italiano', () => {
     it('aumento personalizzato', () => {
         const row = rows('it', { manualSkillTraining, extraSkillIncreases: { 12: 1 }, extraSkillIncreaseChoices: { 12: ['Warfare Lore'] } })
             .find(r => r.id === 'extraSkillIncrease12-0')!;
-        expect(row.value).toBe('Conoscenza (Guerra)');
+        expect(row.value).toBe('Sapienza (Guerra)');
     });
 
     it.each(['Plane of Earth Lore', 'Creation\'s Forge Lore'])('in inglese il nome salvato non cambia («%s»)', name => {
         expect(rows('en', { manualSkillTraining: [name], skillIncreases: { 3: name } }).find(r => r.id === 'skillIncrease3')!.value).toBe(name);
     });
 
-    it.each([['it', 'Conoscenza (Guerra)'], ['en', 'Warfare']] as const)('abilità da Intelligenza salvata senza «Lore» (%s)', (language, expected) => {
+    it.each([['it', 'Sapienza (Guerra)'], ['en', 'Warfare']] as const)('abilità da Intelligenza salvata senza «Lore» (%s)', (language, expected) => {
         const row = rows(language, { abilityBoosts: { ...createEmptyCharacter().abilityBoosts, levelUp: { 5: ['int', 'str', 'dex', 'con'] } }, intBonusSkills: { 5: ['Warfare'] } })
             .find(r => r.id === 'intBonusSkills5');
         expect(row?.value).toBe(expected);
@@ -208,6 +209,6 @@ describe('FL-2: nel piano la Conoscenza di un aumento è in italiano', () => {
     it('abilità da Intelligenza', () => {
         const row = rows('it', { abilityBoosts: { ...createEmptyCharacter().abilityBoosts, levelUp: { 5: ['int', 'str', 'dex', 'con'] } }, intBonusSkills: { 5: ['Warfare Lore'] } })
             .find(r => r.id === 'intBonusSkills5');
-        expect(row?.value).toBe('Conoscenza (Guerra)');
+        expect(row?.value).toBe('Sapienza (Guerra)');
     });
 });

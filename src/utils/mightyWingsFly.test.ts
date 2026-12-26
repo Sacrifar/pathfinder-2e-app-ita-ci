@@ -21,8 +21,10 @@ const dragonWings = (): ActiveEffect => {
     const def = getEffectByName('Dragon Wings')!;
     return createActiveEffect(def, `inst-${def.id}`, { rank: defaultEffectRank(def), choices: defaultEffectChoices(def) });
 };
-const build = (feats: CharacterFeat[], activeEffects: ActiveEffect[] = [], level = 18): Character =>
-    recalculateCharacter({ ...createEmptyCharacter(), classId: sorcerer.id, level, ancestryId: human, feats, activeEffects } as Character);
+/** La Dedizione che Mighty Wings richiede c'è sempre: la differenza la fa solo il talento */
+const build = (feats: CharacterFeat[], activeEffects: ActiveEffect[] = [], level = 18): Character => recalculateCharacter({
+    ...createEmptyCharacter(), classId: sorcerer.id, level, ancestryId: human, feats: [feat('Dragon Disciple Dedication', 2), ...feats], activeEffects,
+} as Character);
 const speed = (c: Character, type: 'land' | 'fly') => (c.speed as unknown as Record<string, number | undefined>)[type];
 const mighty = [feat('Mighty Wings', 18)];
 

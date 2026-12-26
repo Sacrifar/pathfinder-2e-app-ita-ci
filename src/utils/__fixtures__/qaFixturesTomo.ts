@@ -10,13 +10,13 @@ export const QA_SPECS_TOMO: QaSpec[] = [
     {
         file: 'TOM1-taumaturgo-tomo-L5', no: 790, name: 'QA Taumaturgo Tomo', cls: 'Thaumaturge', level: 5, classKey: 'cha',
         boosts: ['cha', 'str', 'con', 'wis'],
-        // False Medium: Conoscenza «Fortune-Telling», col trattino
+        // False Medium: Sapienza «Fortune-Telling», col trattino
         background: 'False Medium',
         specialization: 'MyN1cQgE0HsLF20e', // Tome
         check: c => {
             expect(getThaumaturgeImplements(c)).toEqual(['tome']);
             expect(c.skills.map(s => s.name)).toEqual(expect.arrayContaining(['Athletics', 'Esoteric Lore', 'Fortune-Telling Lore']));
         },
-        note: 'Tomo: Riposo → Riposo lungo, due abilità temporanee con nomi italiani (anche Conoscenze)',
+        note: 'Tomo: Riposo → Riposo lungo, due abilità temporanee con nomi italiani (anche Sapienze)',
     },
 ];

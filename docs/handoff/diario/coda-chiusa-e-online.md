@@ -62,3 +62,40 @@ Righe spostate da docs/HANDOFF.md, dalla più vecchia alla più recente.
 - 2026-12-06 — Deploy a3e7e1ba3 (solo hosting): fuori lista n249 (#562) e campo PNG del GM, verde nell'iniziativa (#563, #564). QA n250-n251 6/6, giro completo verde.
 - 2026-12-07 — Deploy e4de468d2 (solo hosting): #565-#572 (note incantesimi, residui creature e UI, filtro di livello, unità metriche, PNG unici non ostili). QA n252 11/11 dopo i fix (riga PNG in attesa del login), giro completo verde.
 - 2026-12-07 — Deploy cead6a986 (solo hosting): note di CA/TS senza parentesi esterne e CA/TS inglesi tradotte (#573). Giro completo verde dopo 2 attese aggiornate e K10 rilanciato da solo; ricontrollo QA 6/7 (Skarja nel lotto 4).
+- 2026-12-17 06:20 — #808 (L9 scheda) unita: il giro mirato sui 23 PG mancanti (CERT_PARTI=55, parti 32-54) è verde, la CI pubblica è verde, i test mirati sono 417/417. Eccezioni 53. Nuova regola dell'utente: ogni giro lungo parte con una guardia (LEZIONI-AGENTI).
+- 2026-12-14 — Deploy becd2811d (solo hosting): #744-#785, fix dei QA n264-n265 e degli audit. Giro completo, audit intero 66/66, CI integrata, LL 304, flussi 16 verdi; QA pre-deploy 7/8 (1 KO basso arrivato dopo il deploy, lotto css-1). Gemini senza quota: seconda revisione Codex.
+- 2026-12-17 08:10 — #809 unita: avanzamento del giro intero con `CERT_PROGRESSO` e `node scripts/progresso-banco.mjs`, 7 strati. È la prima PR con le revisioni nuove (JSON, impronta, registro). Trovate e tolte due catene doppie su coda-c: tutte le code ora sono sulla catena 3, con il lucchetto.
+- 2026-12-18 05:40 — #810 unita: 21 cause di app da L7-L9, eccezioni 53→10, 15 correttivi (R35 sbagliava il banco: PC p. 29, ordine libero). Giro intero 57 PG verde, CI verde. Rifiuti R27, R23, N1 e note nei seguiti. Il clear delle 00:33 aveva ucciso catene e giro: ora lanciati staccati.
+- 2026-12-18 08:00 — #811 unita: giro intero del banco a matrice in CI (20 pacchetti, ~35 min). Equivalenza col PC, ripetibilità e difetto reintrodotto (rosso su rogue-07/08/33 come sul PC) superate; 3 correttivi + ritocco, Codex verifica4 e Claude a 0. Il giro intero non va più sul PC.
+- 2026-12-18 09:35 — #812 unita: CI normale e nightly a lavori paralleli con lavoro finale di controllo. Stessa punta: 2093 file e 34.707 test superati (43 saltati) in entrambe; CI da ~26 a ~7 minuti. 2 correttivi, Codex verifica2 e Claude a 0.
+- 2026-12-18 12:15 — #813 unita: nightly verde (2 run, seme del rosso e casuale). Hook B6 su Linux; timeout `fetch` = import dinamici pendenti a fine file (attesa in testSetup e prima di smontare). 3 correttivi, Codex e Claude a 0.
+- 2026-12-18 17:10 — #814 unita (L10): strato salvataggio, copione e confronto col browser. 4 correttivi, Codex verifica3 e Claude a 0; CI verde, giro banco 8 strati 57/57 verde.
+- 2026-12-19 00:10 — #815 unita (L11): job del browser a 10 parti nel giro, regola delle fughe, documenti. 3 correttivi (il 3° sul copione: attesa dei pulsanti degli aumenti alla riapertura), Codex verifica3 e Claude a 0; CI verde, giro banco 9 strati 57/57 verde.
+- 2026-12-19 01:10 — L12 congelato (4e6d4088f, `claude/cert-prova`): passata del registro rivista, A 58 tutti + N 141 a campione di 40 (seme 20261219, costo ~45 min di banco per patch); ruoli in prova-metodo.md §1. Prossimo: banco verde sulla punta, patch a lotti.
+- 2026-12-19 22:20 — #816 unita (B828, anticipato dall'utente durante L12): abilità divina già addestrata → posto sostitutivo. 2 correttivi, revisioni a 0, CI verde ([fix-b828.md](../../report/fix-b828.md)).
+- 2026-12-20 06:35 — #817 unita (richiesta utente): nuova scheda da telefono predefinita (classica nel menu), inventario richiudibile, Impulsi del Cinetista in Colpi con memoria delle Esplosioni. 4 correttivi, revisioni a 0, CI verde ([telefono-nuova.md](../../report/telefono-nuova.md)).
+- 2026-12-20 12:40 — #820 unita: 14 termini inglesi nei testi IT trovati dal controllo nuovo del banco (#818), 0 falsi positivi. 2 correttivi, Codex verifica2 APPROVATO, CI verde ([testi-it-banco.md](../../report/testi-it-banco.md)). In corso: #818 (banco-buchi, giro banco), #819 (oracolo).
+- 2026-12-20 12:50 — #819 unita (idea utente): oracolo indipendente delle regole (`src/certificazione/oracolo/`), confronto con l'app spento nel giro. 3 correttivi, Claude a 0, residui Codex nei seguiti; 1 differenza da decidere ([atteso-calcolato.md](../../report/atteso-calcolato.md)).
+
+- 2026-12-20 14:05 — #818 unita: chiusi i due buchi del banco (situazioni sui tiri, testi IT della scheda). 4 correttivi, rilievi residui nei seguiti. Banco su #818+#819+#820 verde (run 50624385940). Dopo: tre-regole (Codex), oracolo nel giro, contratti.
+- 2026-12-21 00:20 — #821 unita: Maldestro sui danni con Des, Infiacchito con l'accurata, cerbottana e danni fissi; extra sulle bombe = danno del Colpo (PC). 5 correttivi, Codex APPROVED, Claude a 1 cosmetica, CI e banco verdi; residui nei seguiti ([tre-regole.md](../../report/tre-regole.md)).
+- 2026-12-21 01:00 — Memoria del coordinatore pulita (124 → 29 file): nomi nel glossario, design in [DECISIONI-UTENTE.md](../../DECISIONI-UTENTE.md), processo in COORDINATORE.md §9.
+- 2026-12-21 02:55 — #822 unita (richiesta utente): testata del telefono che si compatta scorrendo (589 → 689 px per leggere), inventario con Valuta e Riordina in una riga; mappa CSS aggiornata. 1 correttivo, Claude a 0, CI verde, misure ricontrollate nel browser.
+- 2026-12-21 18:00 — Dato a parte L12 sul banco di oggi: 4 rossi pertinenti su 24 (tutti da #818), A stimata 36%; contratti progettati con punto di controllo, QA browser nel metodo, poi Chierico e Guerriero ([contratti.md](../../certificazione/contratti.md)).
+
+## Righe di «Al lavoro» già unite (spostate da HANDOFF il 2026-12-23, testo invariato)
+
+| Lotto | Riserva | PR | Revisione | CI | Unita |
+|---|---|---|---|---|---|
+| Unite dopo il deploy: #786-#799 (#789: regole Firestore prima del deploy, ok utente) | varie | — | ok | verde | sì |
+| Ripasso 794+795 | Codex A | #801 | ok (verifica 6; D1 ai seguiti) | verde | sì |
+| Ripasso 796 | Codex C | #800 | ok (verifica 5) | verde | sì |
+| L6 sessione | Codex C | #802 | ok (verifica finale 3/3; eccezioni da 40 a 16) | verde | sì |
+| Bug del banco 2 | Codex D | #804 | ok (verifica 2) | verde | sì |
+| Bug del banco 3 (Secret Speech, Pet, Quah Bond) | Codex D | #805 | ok (verifica 3: 10/10; fuori ambito nei seguiti) | verde | sì |
+| L7 numeri | Codex A | #806 | ok (2 correttivi + ritocco; giro intero 55 verde; residui nei seguiti; 5 difetti app per causa → bug-banco-4) | verde | sì |
+| L8 scelte e proprietà | Codex B | #807 | ok (correttivo 2 per causa, 64→17; ritocco; giro intero verde; residui nei seguiti) | verde | sì |
+| L9 scheda | Codex C | #808 | ok (eccezioni 53; R6, R12 nei seguiti); 23 PG mancanti verdi. **Buco:** «apre e richiude» mai verde sui PG 0-31 (crash l9b prima dell'expect, ritocco2 dopo): lo copre il giro intero di bug-banco-4 | verde | sì |
+| Avanzamento del giro intero (% leggibile, richiesta utente) | Codex C | #809 | ok (2 correttivi; verifica2 APPROVED, impronta valida) | verde | sì |
+| Idee da Council negli script delle code (ok utente 2026-12-16) | coordinatore | — | fatte: codex-revisione.sh + esito.cjs (JSON validato, impronta, registro con ID stabili, revisioni senza app/plugin/hook/MCP, esiti fuori dallo SP), catena 3 su coda-c; prima prova reale ok sulla #809 | — | sì |
+| Bug del banco 4 (21 cause di app da L7-L9) | Codex C | #810 | ok (15 correttivi; verifica10 Codex e 11 Claude a 0; impronta valida); giro intero 57 PG verde su 85e0ba015 (copre il buco di L9); rifiuti nei seguiti | verde | sì |

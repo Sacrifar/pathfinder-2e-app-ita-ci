@@ -1,6 +1,8 @@
 import { initialGMMonsters, monsterNumberFields, monsterTextFields, monsterSizes, monsterRarities, monsterActionCosts, monsterSpellcastingKinds } from '../data/gmMonsters';
 import type { GMMonster, MonsterSpellcasting } from '../data/gmMonsters';
 import { getPendingCustomValue, safeSetItem, setItemNoRetry } from './safeStorage';
+import { archiveIsCurrent, invalidateGMReceipt } from './archiveSession';
+import { mergeGMFields } from './gmArchiveEditor';
 export type { GMMonster };
 
 export const GM_MONSTERS_KEY = 'pf2e-gm-monsters';
@@ -100,11 +102,13 @@ export function monsterByteSize(monster: GMMonster): number {
  */
 export function loadGMMonsters(): { monsters: GMMonster[]; ok: boolean } {
     try {
-        const raw = getPendingCustomValue(STORAGE_KEY) ?? localStorage.getItem(STORAGE_KEY);
-        if (raw === null) return { monsters: [...initialGMMonsters], ok: true };
-        const data: unknown = JSON.parse(raw);
+        // Even a pending edit must not mask corrupt bytes on disk during a retry or import.
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const data: unknown = raw === null ? [...initialGMMonsters] : JSON.parse(raw);
         if (!Array.isArray(data) || !data.every(isGMMonster) || new Set(data.map(m => m.id)).size !== data.length) throw new Error('Invalid monster data');
-        return { monsters: data.map(normalizeGMMonster), ok: true };
+        const pending = getPendingCustomValue(STORAGE_KEY);
+        const latest: GMMonster[] = pending === null ? data : JSON.parse(pending);
+        return { monsters: latest.map(normalizeGMMonster), ok: true };
     } catch { return { monsters: [], ok: false }; }
 }
 
@@ -114,8 +118,38 @@ export function loadGMMonsters(): { monsters: GMMonster[]; ok: boolean } {
  * writes the last value again; the boolean is kept for callers that show a local error too. `retry: false` is for callers that do
  * NOT adopt the value when the write fails (import rolled back, sync merge): plain write, no notice, nothing to retry.
  */
+const canSave = () => archiveIsCurrent() && loadGMMonsters().ok;
+
+// A quota retry may run after another tab has edited the same monster.
+// Only reapply this tab's changes since the last durable snapshot. Keep
+// additions on either side, but never recreate a deleted row.
+function pendingBestiary(before: GMMonster[], edited: GMMonster[], disk: GMMonster[]): GMMonster[] {
+    const original = new Map(before.map(m => [m.id, m]));
+    const local = new Map(edited.map(m => [m.id, m]));
+    const result: GMMonster[] = [];
+    for (const latest of disk) {
+        const old = original.get(latest.id);
+        const change = local.get(latest.id);
+        if (!old) result.push(change ?? latest);
+        else if (change) result.push(mergeGMFields(old, change, latest));
+        local.delete(latest.id);
+    }
+    for (const added of local.values()) if (!original.has(added.id)) result.push(added);
+    return result;
+}
+
 export function saveGMMonsters(monsters: GMMonster[], retry = true): boolean {
+    if (!canSave()) return false;
+    invalidateGMReceipt(GM_MONSTERS_KEY);
     const json = JSON.stringify(monsters);
-    return retry ? safeSetItem(STORAGE_KEY, json) : setItemNoRetry(STORAGE_KEY, json);
+    if (!retry) return setItemNoRetry(STORAGE_KEY, json);
+    try {
+        const before = localStorage.getItem(STORAGE_KEY);
+        return safeSetItem(STORAGE_KEY, json, () => {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw === before) return json;
+            return JSON.stringify(pendingBestiary(JSON.parse(before ?? '[]'), monsters, JSON.parse(raw ?? '[]')));
+        }, canSave);
+    } catch { return false; }
 }
 

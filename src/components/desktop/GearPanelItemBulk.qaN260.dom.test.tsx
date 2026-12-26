@@ -47,8 +47,8 @@ const openLargeLongsword = (language: 'it' | 'en') => {
     return { character, rowBulk, detail: document.body.querySelector<HTMLElement>('.item-detail-content .item-bulk')!.textContent };
 };
 
-describe('QA n260: Ingombro dell\'arma Grande nel dettaglio', () => {
-    it.each([['it', 'Ingombro: 2'], ['en', 'Bulk: 2']] as const)('%s: dettaglio, zaino e stampa dicono 2', (language, expected) => {
+describe('QA n260: Volume dell\'arma Grande nel dettaglio', () => {
+    it.each([['it', 'Volume: 2'], ['en', 'Bulk: 2']] as const)('%s: dettaglio, zaino e stampa dicono 2', (language, expected) => {
         const { character, rowBulk, detail } = openLargeLongsword(language);
         expect(rowBulk).toBe('2');
         const printed = getInventoryGroups(character, language).groups.flatMap(g => g.items);

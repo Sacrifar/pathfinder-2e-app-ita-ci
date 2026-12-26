@@ -119,7 +119,7 @@ export const UNREAD_FIELDS: Readonly<Record<string, string>> = {
     'GrantItem.onDeleteActions': `eccezione: ${partly('GrantItem.onDeleteActions')}; negli effetti si legge solo \`grantee: 'detach'\` (Zerk, stadio 2: la condizione resta, reminderConditions.ts); per talenti e privilegi il caso non esiste, l’app ricalcola da zero`,
     'GrantItem.priority': 'eccezione: ordine di applicazione (99): una sola regola (Gildedsoul), l’app usa il suo ordine',
     // La scheda differisce in un caso: Shadowpiercer portato ma non segnato in uso (artefatto mitico, la description dice «carrying or wielding») non dà le condizioni
-    'GrantItem.requiresEquipped': bassa('Shadowpiercer in uso dà già prosciugato e indebolito; residuo: chi lo porta senza segnarlo in uso (la description dice «carrying or wielding») non li vede'),
+    'GrantItem.requiresEquipped': bassa('Shadowpiercer in uso dà già Risucchiato e Indebolito; residuo: chi lo porta senza segnarlo in uso (la description dice «carrying or wielding») non li vede'),
     'Immunity.definition': 'eccezione: immunità personalizzata (Angelic Opera Cloak, danni da caduta): l’etichetta «FallDamage» basta a dare il testo (`customLabelText` / `definitionText`; il ramo delle immunità non passa `definition` a `ruleTypes`); la riga non è provata a schermo',
     'ItemAlteration.definition': 'eccezione: quali armi altera (Agile Shield Grip: umbone o punte): codice dedicato in `agileShieldGrip.ts`',
     'ItemAlteration.label': 'eccezione: titolo della riga di descrizione aggiunta (Blood Magic, Mindshift, Unstable): solo presentazione',
@@ -182,7 +182,7 @@ export const DEFAULT_ON_KNOWN: Readonly<Record<string, string>> = {
     'auraEffects/Effect: Glorious Banner|glorious-banner': 'eccezione: il -2 a Volontà tocca chi subisce lo stendardo altrui (i nemici): non tocca la scheda del giocatore, e l’effetto non è nella libreria',
     'battleForms/Spell Effect: Monstrosity Form|shrouded': 'eccezione: accende un’aura senza effetti (solo raggio e tratti) della forma fenice',
     'classfeature/Dragon Instinct|draconic-rage': OWN_RAGE,
-    'classfeature/Spirit Instinct|spirit-rage': `${OWN_RAGE}; con la casella vale anche Tocco Spettrale`,
+    'classfeature/Spirit Instinct|spirit-rage': `${OWN_RAGE}; con la casella vale anche Tocco Fantasma`,
     'effects/Spell Effect: Bit of Luck|bit-of-luck': 'eccezione: l’errata toglie la condizione: l’effetto acceso basta (spunta «tira due volte» sul tiro salvezza)',
     'equipment/Ghost Scarf|ghost-scarf-light': `${TOKEN_LIGHT}; il +1 alla Percezione contro le infestazioni è un’altra regola, offerta sul tiro`,
     'equipment/Golden Blade of Mzali|lit-golden-blade': `${TOKEN_LIGHT}; la riga «used-elemental-form» è un’altra spunta`,

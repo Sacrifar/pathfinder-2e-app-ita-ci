@@ -79,7 +79,7 @@ describe('AnimistModal: abbassare il livello non cancella le apparizioni', () =>
 
     it('livello giù, «Salva», livello su: apparizioni, primaria e famiglio tornano', async () => {
         const giu = alLivello(animista(), 2);
-        // al 2° contano solo le prime due: Conoscenze e repertorio delle altre aspettano
+        // al 2° contano solo le prime due: Sapienze e repertorio delle altre aspettano
         expect(lore(giu, soloDi(C, [A, B]))).toBeUndefined();
         expect(getApparitionRepertoire(giu)).toEqual(getApparitionRepertoire({ ...giu, animistApparitions: { boundApparitions: [A.id, B.id] } }));
 

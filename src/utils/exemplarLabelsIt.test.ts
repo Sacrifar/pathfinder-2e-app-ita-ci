@@ -8,6 +8,7 @@ import { EXEMPLAR_IKONS } from './exemplarIkons';
 import { IKON, IKON_BUFF_SOURCE, getExemplarImmanenceResistances } from './exemplarImmanence';
 import { recalculateCharacter } from './characterRecalculator';
 import { getBuffDisplayName } from './buffDisplayName';
+import { getEffectiveConditions } from './conditionModifiers';
 import { setImbue } from './exemplarSpark';
 
 describe('Esemplare: etichette leggibili (B410)', () => {
@@ -60,8 +61,8 @@ describe('Esemplare: nome italiano dell\'immanenza in resistenze e buff (B410)',
         c.feats = [{ featId: 'warped-by-rage', level: 12, source: 'class' as const }];
         c.exemplarIkons = { selectedIkons: [IKON.scar, IKON.sandals, IKON.blade], activeIkon: IKON.scar };
         c = recalculateCharacter(setImbue(c, 'warped-by-rage', IKON.scar));
-        const penalty = (c.buffs ?? []).find(b => b.source === IKON_BUFF_SOURCE && b.selector === 'ac' && b.bonus === -1)!;
-        expect(penalty.name).toBe('Warped by Rage (Enlarge: Clumsy 1)');
+        expect(getEffectiveConditions(c)).toContainEqual({ id: 'clumsy', value: 1, source: 'Warped by Rage (Enlarge)', sourceIt: 'Distorto dalla Furia (Ingrandire)' });
+        const penalty = { id: IKON_BUFF_SOURCE + ':warped-by-rage:ac', source: IKON_BUFF_SOURCE, name: 'Warped by Rage (Enlarge: Clumsy 1)' };
         expect(getBuffDisplayName(penalty, 'en')).toBe('Warped by Rage (Enlarge: Clumsy 1)');
         expect(getBuffDisplayName(penalty, 'it')).toBe('Distorto dalla Furia (Ingrandire: Maldestro 1)');
     });
@@ -70,11 +71,11 @@ describe('Esemplare: nome italiano dell\'immanenza in resistenze e buff (B410)',
     });
 });
 
-describe('Schizzo Esteso (B409): un solo termine italiano per splash', () => {
-    it('toggle, tratto e nome del talento usano «Schizzo»', () => {
+describe('Spargimento Esteso (B409): un solo termine italiano per splash', () => {
+    it('toggle, tratto e nome del talento usano «Spargimento»', () => {
         const d = itDict as Record<string, string>;
-        expect(d['alchemist.expandedSplashToggle']).toContain('Schizzo Esteso');
-        expect(d['traits.splash']).toBe('Schizzo');
-        expect(JSON.stringify(d)).not.toMatch(/Spruzzo Esteso|Spargimento/);
+        expect(d['alchemist.expandedSplashToggle']).toContain('Spargimento Esteso');
+        expect(d['traits.splash']).toBe('Spargimento');
+        expect(JSON.stringify(d)).not.toMatch(/Spruzzo Esteso|Schizzo(?! del personaggio)/);
     });
 });

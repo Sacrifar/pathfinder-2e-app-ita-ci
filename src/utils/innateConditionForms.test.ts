@@ -19,7 +19,7 @@ describe('forme limitate dagli innati', () => {
         expect(variants(withFeat(featId), 'Animal Form')).toEqual([variant]);
     });
 
-    it('Trickster Tengu: Forma Aerea solo da uccello', () => {
+    it('Trickster Tengu: Forma Volante solo da uccello', () => {
         expect(variants(withFeat('oItG5dqlPEi8wNnR'), 'Aerial Form')).toEqual(['Bird']);
     });
 

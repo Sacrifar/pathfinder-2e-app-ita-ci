@@ -39,7 +39,7 @@ export function namedMaterialGrade(material: string | undefined, grade: Material
 
 /**
  * The one Italian order for weapons, armor and shields: base name, «+N», then runes and material in a single parenthesis
- * («Spada Corta +2 (Colpo Potente, Infuocata, Gelida Superiore)»). A grade loses its own parenthesis inside it.
+ * («Spada Corta +2 (Poderosa, Infuocata, Gelida Superiore)»). A grade loses its own parenthesis inside it.
  */
 export function italianItemName(baseName: string, potency: number | undefined, qualifiers: string[]): string {
     const head = potency && potency > 0 ? `${baseName} +${potency}` : baseName;
@@ -57,7 +57,7 @@ function getStrikingRuneName(strikingRune: string | undefined, language: string 
     if (!strikingData) return '';
 
     // Drop the "Rune"/"Runa" noun: item names read "+1 Striking Longsword", not "+1 Striking Rune Longsword".
-    // The table already has the grade as the name needs it ("Greater Striking" / "Colpo Potente (Superiore)")
+    // The table already has the grade as the name needs it ("Greater Striking" / "Poderosa (Superiore)")
     return (language === 'it' ? strikingData.nameIt : strikingData.name)
         .replace(/\s+Rune$/i, '')
         .replace(/^Runa\s+/i, '');

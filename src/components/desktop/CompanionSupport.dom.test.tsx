@@ -12,7 +12,9 @@ import { createEmptyCharacter } from '../../types';
 import type { Character, EquippedItem, Pet } from '../../types';
 import { classes, getWeapons } from '../../data';
 import { createAnimalCompanion } from '../../data/pets';
+import { COMPANION_FEAT_IDS } from '../../utils/animalCompanion';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
+import { resetCustomPetsCache, sanitizeCustomAnimalCompanion, upsertCustomPet } from '../../utils/customPets';
 import { WeaponsPanel } from './WeaponsPanel';
 
 vi.mock('../../services/gmSession', () => ({ shareSessionRoll: vi.fn() }));
@@ -24,6 +26,7 @@ let root: Root;
 let saved: Character;
 beforeEach(() => {
     localStorage.clear();
+    resetCustomPetsCache();
     localStorage.setItem('pf2e-language', 'it');
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -33,11 +36,12 @@ afterEach(() => {
     act(() => root.unmount());
     document.body.innerHTML = '';
     localStorage.clear();
+    resetCustomPetsCache();
 });
 
 const sword = () => getWeapons().find(w => w.name === 'Longsword')!;
-const fighter = (pets: Pet[]): Character => ({
-    ...recalculateCharacter({ ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level: 5 } as Character),
+const swordsman = (pets: Pet[], className = 'Fighter'): Character => ({
+    ...recalculateCharacter({ ...createEmptyCharacter(), classId: classes.find(c => c.name === className)!.id, level: 5 } as Character),
     pets,
     equipment: [{ id: sword().id, instanceId: 'a', name: 'Longsword', bulk: 1, invested: false, worn: false, wielded: { hands: 1 } } as unknown as EquippedItem],
 });
@@ -48,18 +52,41 @@ const Harness = ({ start }: { start: Character }) => {
     return <WeaponsPanel character={character} onCharacterUpdate={setCharacter} />;
 };
 const mount = (character: Character) => act(() => { root.render(<LanguageProvider><DiceRollerProvider><Harness start={character} /></DiceRollerProvider></LanguageProvider>); });
-const card = () => Array.from(document.querySelectorAll<HTMLElement>('.weapon-card')).find(n => (n.textContent ?? '').includes(sword().nameIt!))!;
-const toggles = () => Array.from(card().querySelectorAll<HTMLElement>('[data-testid="companion-support-toggle"]'));
+const card = (lang: 'it' | 'en' = 'it') => Array.from(document.querySelectorAll<HTMLElement>('.weapon-card'))
+    .find(n => (n.textContent ?? '').includes(lang === 'it' ? sword().nameIt! : sword().name))!;
+const toggles = (lang: 'it' | 'en' = 'it') => Array.from(card(lang).querySelectorAll<HTMLElement>('[data-testid="companion-support-toggle"]'));
 const pet = (type: string, name: string): Pet => ({ ...createAnimalCompanion(name, type, 5), id: `pet-${type}` });
 
 describe('carta dell\'arma: il compagno ti Supporta', () => {
     it('senza compagni animali non c\'è nessuna spunta', () => {
-        mount(fighter([]));
+        mount(swordsman([]));
         expect(toggles()).toHaveLength(0);
     });
 
+    for (const [lang, name, expected] of [
+        ['it', undefined, 'Supporto: Gufo Lunare'],
+        ['en', undefined, 'Support: Moon Owl'],
+        ['it', 'Moon Owl', 'Supporto: Moon Owl'],
+        ['en', 'Ulula', 'Support: Ulula'],
+    ] as const) {
+        it(`Ranger con Moon Owl personalizzato (${lang}, ${name ?? 'senza nome'}): ${expected}`, () => {
+            localStorage.setItem('pf2e-language', lang);
+            const owl = sanitizeCustomAnimalCompanion({
+                id: 'custom:gufo-lunare', name: 'Moon Owl', nameIt: 'Gufo Lunare',
+                support: { name: 'Distract', nameIt: 'Distrai', description: 'Distract the target.', actionType: 'action' },
+            })!;
+            upsertCustomPet('animalCompanions', owl);
+            mount({
+                ...swordsman([], 'Ranger'),
+                feats: [{ featId: COMPANION_FEAT_IDS.ranger.companion, level: 1, source: 'class', slotType: 'class' }],
+                rangerCompanion: { companionTypeId: owl.id, name, hitPoints: { current: 0, max: 0 } },
+            });
+            expect(toggles(lang).map(label => label.textContent)).toEqual([expected]);
+        });
+    }
+
     it('cinghiale: la spunta accende il sanguinamento sulla carta e si salva sul personaggio', () => {
-        mount(fighter([pet('boar', 'Grufolo')]));
+        mount(swordsman([pet('boar', 'Grufolo')]));
         const [toggle] = toggles();
         expect(toggle.textContent).toContain('Supporto: Zanne Squarcianti (Grufolo)');
         expect(card().querySelector('[data-testid="strike-persistent-button"]')).toBeNull();
@@ -75,7 +102,7 @@ describe('carta dell\'arma: il compagno ti Supporta', () => {
     });
 
     it('orso e lupo: due spunte; l\'orso aggiunge «Danni del compagno», senza «persistente»', () => {
-        mount(fighter([pet('bear', 'Bruno'), pet('wolf', 'Zanna')]));
+        mount(swordsman([pet('bear', 'Bruno'), pet('wolf', 'Zanna')]));
         expect(toggles()).toHaveLength(2);
         act(() => { toggles()[0].querySelector('input')!.click(); });
         const button = card().querySelector('[data-testid="strike-support-button"]')!;

@@ -248,7 +248,7 @@ async function compareDom(character: Character, subject: string, variant: string
             // il nome della carta ha in coda le leghe dell'innovazione (« (ferro freddo)»), che la stampa tiene nelle note
             collector.same(`${name} | ${attackTexts.join('/')} | ${cardDamageText}`, `${[row?.name, ...(row?.notes.length ? [`(${row.notes.join(', ')})`] : [])].join(' ')} | ${row?.attackWithMAP} | ${row?.damage}`, { ...id, pair: 'colpi:carta↔stampa' });
             collector.same(firstSigned(attackTexts[0]), firstSigned(/[+-]\d+$/.exec(rollButton?.getAttribute('aria-label') ?? '')?.[0]), { ...id, pair: 'colpi:attacco carta↔etichetta del pulsante' });
-            if ((!full || plan.onlyWeapons) && (/^(Pugno|Colpo di Scudo)$/.test(name))) continue;
+            if ((!full || plan.onlyWeapons) && (/^(Pugno|Attacco con lo Scudo)$/.test(name))) continue;
 
             await view.click(rollButton);
             // solo la griglia dei tre attacchi e dei danni: i pulsanti del danno persistente stanno prima, nella stessa sezione

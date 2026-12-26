@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { act } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { mountFake, type FakeNode, type FakeRoot } from '../../hooks/fakeReactRoot';
@@ -6,9 +7,10 @@ import type { Character, CharacterFeat } from '../../types';
 import { ancestries, classes } from '../../data';
 import { getFeats } from '../../data/pf2e-loader';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
+import { _resetCharacterStorageForTests } from '../../utils/characterStorage';
 import { GearSellSection } from './GearSellSection';
 
-/* Vendita di una voce concessa da un talento: chiede conferma («non ti verrà ridata»); annullando non si vende nulla. */
+/* Vendita di una voce concessa da un talento: chiede conferma («non ti verrà ridata»); annullando non si vende nulla. Serve una pagina vera (happy-dom): «Vendi» rilegge il personaggio salvato. */
 vi.mock('../../hooks/useLanguage', () => ({
     useLanguage: () => ({ t: (key: string) => (key === 'grantedItem.confirmSell' ? 'SELL {items}' : key), language: 'en' }),
     useLocalizedName: () => (entity: { name: string }) => entity.name,
@@ -26,7 +28,7 @@ beforeAll(() => {
         ...createEmptyCharacter(), classId: classes.find(c => c.name === 'Fighter')!.id, level: 1, ancestryId: ancestries.find(a => a.name === 'Dwarf')!.id, feats: [cf],
     } as Character);
 }, 60_000);
-afterEach(() => { root?.unmount(); vi.unstubAllGlobals(); });
+afterEach(() => { root?.unmount(); vi.unstubAllGlobals(); _resetCharacterStorageForTests(); });
 
 const click = (node: FakeNode) => act(() => { (root.props(node).onClick as () => void)(); });
 const byClass = (tag: string, cls: string) => root.find(tag).find(node => String(root.props(node).className ?? '').split(' ').includes(cls))!;

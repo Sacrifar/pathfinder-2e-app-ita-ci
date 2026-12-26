@@ -8,12 +8,12 @@ import { ALLY_BUFF_CATALOG } from '../data/allyBuffCatalog';
 import { getAllyOfferChoices } from './allyOfferChoices';
 import { classCompanionPets } from './classCompanionPets';
 import { hasBlessing } from './championBlessingSystem';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { hasConstructCompanion } from './inventorConstruct';
 
 /** The feat that grants an aura is owned at the current level (builder mode: one above the level stays in `character.feats` and gives nothing) */
 export function ownsAuraFeat(character: Character, grant: AllyAuraGrant): boolean {
-    return getActiveFeats(character).some(f => (f.featId === grant.featSlug || f.featId === grant.featRawId) && f.level <= character.level);
+    return getEffectiveFeats(character).some(f => (f.featId === grant.featSlug || f.featId === grant.featRawId) && f.level <= character.level);
 }
 
 /**

@@ -33,33 +33,33 @@ export const STANDARD_AMPS: StandardAmp[] = [
     {
         slug: 'telekinetic-hand', kind: 'standard', mindId: 'the-distant-grasp',
         textEn: 'Target a Medium or smaller creature and Shove it with a spell attack vs Fortitude DC; -10 ft circumstance penalty to its Speeds. At rank 4+ you can Disarm instead.',
-        textIt: 'Bersaglia una creatura Media o più piccola e Spingila con un tiro per colpire con incantesimo contro la CD su Tempra; penalità di circostanza di -3 m alle sue Velocità. Dal rango 4 puoi Disarmare invece.',
+        textIt: 'Bersaglia una creatura Media o più piccola e Spingila con un tiro per colpire con incantesimo contro la CD su Tempra; penalità di circostanza di -3 m alle sue Velocità. Dal grado 4 puoi Disarmare invece.',
     },
     {
         slug: 'telekinetic-projectile', kind: 'standard', mindId: 'the-distant-grasp',
         textEn: 'On a success push the target 5 ft, on a critical success 10 ft and the damage is doubled. Damage increases by 2d6 per rank instead of 1d6.',
-        textIt: 'Con un successo spingi il bersaglio di 1,5 m, con un successo critico di 3 m e il danno è doppio. Il danno aumenta di 2d6 per rango invece di 1d6.',
+        textIt: 'Con un successo spingi il bersaglio di 1,5 m, con un successo critico di 3 m e il danno è doppio. Il danno aumenta di 2d6 per grado invece di 1d6.',
         numeric: [{ kind: 'damage', labelEn: 'Extra damage vs unamped', labelIt: 'Danno extra rispetto al non potenziato', value: r => dice(r - 1, 6) }],
     },
     {
         slug: 'telekinetic-rend', kind: 'unique', mindId: 'the-distant-grasp',
         textEn: 'The bursts deal 1d6 bludgeoning and 1d6 slashing instead of the usual damage; a critical failure also leaves the creature Stunned 1. Every +2 ranks both damage types grow by 1d6 and a third burst is added.',
-        textIt: 'Le esplosioni infliggono 1d6 contundente e 1d6 tagliente invece del danno normale; un fallimento critico lascia anche la creatura Stordita 1. Ogni +2 ranghi entrambi i tipi di danno crescono di 1d6 e si aggiunge una terza esplosione.',
+        textIt: 'Le esplosioni infliggono 1d6 contundente e 1d6 tagliente invece del danno normale; un fallimento critico lascia anche la creatura Stordita 1. Ogni +2 gradi entrambi i tipi di danno crescono di 1d6 e si aggiunge una terza esplosione.',
         numeric: [{ kind: 'damage', labelEn: 'Damage per type', labelIt: 'Danno per tipo', value: r => dice(1 + half(r), 6) }],
     },
     // The Distant Grasp, deepest psi cantrip (level 10): Parallel Breakthrough carries the same amp rule (DamageDice `override` d10 on spell-damage for dancing-blade)
     {
         slug: 'dancing-blade', kind: 'unique', mindId: 'the-distant-grasp',
         textEn: 'The weapon\'s Strike dice change from d6s to d10s. When you Cast or Sustain the spell you can also choose Guard (instead of attacking, the weapon gives the creature it follows +2 circumstance to AC against melee attacks until the start of your next turn or until it changes target) or Push (attack: the weapon tries to Push its target, using your spell attack roll).',
-        textIt: 'I dadi del Colpo dell\'arma passano da d6 a d10. Quando lanci o Mantieni l\'incantesimo puoi scegliere anche Guardia (invece di attaccare, l\'arma dà alla creatura che segue +2 di circostanza alla CA contro gli attacchi in mischia fino all\'inizio del tuo prossimo turno o finché cambia bersaglio) o Spinta (attacco: l\'arma tenta di Spingere il suo bersaglio, usando il tuo tiro per colpire con incantesimo).',
+        textIt: 'I dadi del Colpo dell\'arma passano da d6 a d10. Quando lanci o Mantieni l\'incantesimo puoi scegliere anche Guardia (invece di attaccare, l\'arma dà alla creatura che segue +2 di circostanza alla CA contro gli attacchi in mischia fino all\'inizio del tuo prossimo turno o finché cambia bersaglio) o Spingere (attacco: l\'arma tenta di Spingere il suo bersaglio, usando il tuo tiro per colpire con incantesimo).',
         numeric: [{ kind: 'damage', labelEn: 'Weapon damage (amped, d10)', labelIt: 'Danno dell\'arma (potenziato, d10)', value: r => dice(3 + Math.floor((r - 5) / 2), 10) }],
     },
     // The Infinite Eye
     {
         slug: 'detect-magic', kind: 'standard', mindId: 'the-infinite-eye',
         textEn: 'Enemies and hazards with magic you detect give you a status bonus to saves against magic from them for 3 rounds.',
-        textIt: 'Verso nemici e pericoli con magia rilevata ottieni un bonus di stato ai tiri salvezza contro la loro magia per 3 round.',
-        numeric: [{ kind: 'status-save', labelEn: 'Status bonus to saves', labelIt: 'Bonus di stato ai TS', value: r => (r >= 7 ? '+2' : '+1') }],
+        textIt: 'Verso nemici e pericoli con magia rilevata ottieni un bonus di status ai tiri salvezza contro la loro magia per 3 round.',
+        numeric: [{ kind: 'status-save', labelEn: 'Status bonus to saves', labelIt: 'Bonus di status ai TS', value: r => (r >= 7 ? '+2' : '+1') }],
     },
     {
         slug: 'guidance', kind: 'standard', mindId: 'the-infinite-eye',
@@ -70,24 +70,24 @@ export const STANDARD_AMPS: StandardAmp[] = [
     {
         slug: 'glimpse-weakness', kind: 'unique', mindId: 'the-infinite-eye',
         textEn: 'The additional precision damage is 1d4+1, growing by 1d4+1 every +2 ranks.',
-        textIt: 'Il danno di precisione aggiuntivo è 1d4+1 e cresce di 1d4+1 ogni +2 ranghi.',
+        textIt: 'Il danno di precisione aggiuntivo è 1d4+1 e cresce di 1d4+1 ogni +2 gradi.',
         numeric: [{ kind: 'damage', labelEn: 'Precision damage', labelIt: 'Danno di precisione', value: r => `${1 + half(r)}d4+${1 + half(r)}` }],
     },
     // The Oscillating Wave
     {
         slug: 'frostbite', kind: 'standard', mindId: 'the-oscillating-wave',
         textEn: 'The orb deals 3d4 cold damage (+2d4 per rank); you gain temporary HP equal to half the damage dealt for 1 minute.',
-        textIt: 'L\'orbe infligge 3d4 danni da freddo (+2d4 per rango); ottieni PF temporanei pari a metà del danno inflitto per 1 minuto.',
+        textIt: 'L\'orbe infligge 3d4 danni da freddo (+2d4 per grado); ottieni PF temporanei pari a metà del danno inflitto per 1 minuto.',
         numeric: [{ kind: 'damage', labelEn: 'Cold damage', labelIt: 'Danno da freddo', value: r => dice(3 + 2 * (r - 1), 4) }],
     },
     {
         slug: 'ignition', kind: 'standard', mindId: 'the-oscillating-wave',
         textEn: 'Initial damage 1d10 fire (1d12 melee) plus 1 fire splash, +1d10 (1d12) and +1 splash per rank; you are not hurt by the splash.',
-        textIt: 'Danno iniziale 1d10 fuoco (1d12 in mischia) più 1 danno da schizzo, +1d10 (1d12) e +1 schizzo per rango; non subisci lo schizzo.',
+        textIt: 'Danno iniziale 1d10 fuoco (1d12 in mischia) più 1 danno da spargimento, +1d10 (1d12) e +1 da spargimento per grado; non subisci lo spargimento.',
         numeric: [
             { kind: 'damage', labelEn: 'Fire damage (ranged)', labelIt: 'Danno da fuoco (a distanza)', value: r => dice(r, 10) },
             { kind: 'damage', labelEn: 'Fire damage (melee)', labelIt: 'Danno da fuoco (mischia)', value: r => dice(r, 12) },
-            { kind: 'splash', labelEn: 'Splash', labelIt: 'Schizzo', value: r => String(r) },
+            { kind: 'splash', labelEn: 'Splash', labelIt: 'Spargimento', value: r => String(r) },
         ],
     },
     {
@@ -99,13 +99,13 @@ export const STANDARD_AMPS: StandardAmp[] = [
     {
         slug: 'daze', kind: 'standard', mindId: 'the-silent-whisper',
         textEn: 'Damage becomes 1d10 (+2d10 every +2 ranks); on a failed Will save the target gains weakness to mental damage (1, 3 on a critical failure, +1 every +2 ranks) and -1 status to Will.',
-        textIt: 'Il danno diventa 1d10 (+2d10 ogni +2 ranghi); con un TS su Volontà fallito il bersaglio ottiene debolezza ai danni mentali (1, 3 con fallimento critico, +1 ogni +2 ranghi) e -1 di stato ai TS su Volontà.',
+        textIt: 'Il danno diventa 1d10 (+2d10 ogni +2 gradi); con un TS su Volontà fallito il bersaglio ottiene debolezza ai danni mentali (1, 3 con fallimento critico, +1 ogni +2 gradi) e -1 di status ai TS su Volontà.',
         numeric: [{ kind: 'damage', labelEn: 'Mental damage', labelIt: 'Danno mentale', value: r => dice(1 + 2 * half(r), 10) }],
     },
     {
         slug: 'message', kind: 'standard', mindId: 'the-silent-whisper',
         textEn: 'The target can immediately use its reaction to Step or Stride (at rank 4+ also Shove, Strike or Trip).',
-        textIt: 'Il bersaglio può usare subito la reazione per Fare un Passo o Muoversi (dal rango 4 anche Spingere, Colpire o Sgambettare).',
+        textIt: 'Il bersaglio può usare subito la reazione per Fare un Passo o Avanzare (dal grado 4 anche Spingere, Colpire o Sbilanciare).',
     },
     {
         slug: 'forbidden-thought', kind: 'unique', mindId: 'the-silent-whisper',
@@ -121,26 +121,26 @@ export const STANDARD_AMPS: StandardAmp[] = [
     {
         slug: 'shield', kind: 'standard', mindId: 'the-tangible-dream',
         textEn: 'Three layered shields: sustained up to 1 minute; each Shield Block breaks a layer (break 2 layers: Hardness x1.5, all 3: x2); once the last layer breaks you cannot cast it for 10 minutes.',
-        textIt: 'Tre scudi sovrapposti: sostenuto fino a 1 minuto; ogni Blocco con lo Scudo rompe uno strato (2 strati: Durezza x1,5, 3 strati: x2); quando l\'ultimo strato si rompe non puoi lanciarlo per 10 minuti.',
+        textIt: 'Tre scudi sovrapposti: mantenuto fino a 1 minuto; ogni Parare con lo Scudo rompe uno strato (2 strati: Durezza x1,5, 3 strati: x2); quando l\'ultimo strato si rompe non puoi lanciarlo per 10 minuti.',
         numeric: [{ kind: 'resistance', labelEn: 'Hardness (1 layer)', labelIt: 'Durezza (1 strato)', value: r => String(5 * (1 + Math.floor((r - 1) / 2))) }],
     },
     {
         slug: 'imaginary-weapon', kind: 'unique', mindId: 'the-tangible-dream',
         textEn: 'You can target two creatures (an attack against each, MAP applied after both rolls). Damage grows by 2d6 per rank instead of 1d6.',
-        textIt: 'Puoi bersagliare due creature (un attacco contro ciascuna, la penalità agli attacchi multipli si applica dopo entrambi i tiri). Il danno cresce di 2d6 per rango invece di 1d6.',
+        textIt: 'Puoi bersagliare due creature (un attacco contro ciascuna, la penalità agli attacchi multipli si applica dopo entrambi i tiri). Il danno cresce di 2d6 per grado invece di 1d6.',
         numeric: [{ kind: 'damage', labelEn: 'Extra damage vs unamped', labelIt: 'Danno extra rispetto al non potenziato', value: r => dice(r - 1, 6) }],
     },
     // The Unbound Step
     {
         slug: 'phase-bolt', kind: 'standard', mindId: 'the-unbound-step',
         textEn: 'The bolt becomes invisible and intangible: the target is off-guard to the attack and the bolt ignores Hardness/resistance to piercing equal to half the rank. Damage grows by 2d4 per rank instead of 1d4.',
-        textIt: 'Il dardo diventa invisibile e incorporeo: il bersaglio è sprovvisto contro l\'attacco e il dardo ignora Durezza/resistenza al perforante pari a metà del rango. Il danno cresce di 2d4 per rango invece di 1d4.',
+        textIt: 'Il dardo diventa invisibile e incorporeo: il bersaglio è sprovvisto contro l\'attacco e il dardo ignora Durezza/resistenza al perforante pari a metà del grado. Il danno cresce di 2d4 per grado invece di 1d4.',
         numeric: [{ kind: 'damage', labelEn: 'Extra damage vs unamped', labelIt: 'Danno extra rispetto al non potenziato', value: r => dice(r - 1, 4) }],
     },
     {
         slug: 'warp-step', kind: 'standard', mindId: 'the-unbound-step',
         textEn: 'You cast it as a single action. At rank 4+ you can instead teleport within line of sight up to double your Speed.',
-        textIt: 'Lo lanci come azione singola. Dal rango 4 puoi invece teletrasportarti entro la linea di vista fino al doppio della tua Velocità.',
+        textIt: 'Lo lanci come azione singola. Dal grado 4 puoi invece teletrasportarti entro la linea di vista fino al doppio della tua Velocità.',
     },
     {
         slug: 'distortion-lens', kind: 'unique', mindId: 'the-unbound-step',
@@ -190,10 +190,10 @@ export const ALTERNATE_AMPS: AlternateAmp[] = [
     {
         id: 'mental-balm', featSlug: 'mental-balm', featName: 'Mental Balm',
         textEn: 'You or one ally within 30 ft gains a +2 status bonus to Will saves against emotion for 1 minute; the cantrip can counteract a frightened effect or a stupefied effect of 1 hour or less.',
-        textIt: 'Tu o un alleato entro 9 m ottieni un bonus di stato +2 ai TS su Volontà contro le emozioni per 1 minuto; il trucchetto può controbilanciare un effetto Spaventato o un effetto Stupefatto di durata pari o inferiore a 1 ora.',
+        textIt: 'Tu o un alleato entro 9 m ottieni un bonus di status +2 ai TS su Volontà contro le emozioni per 1 minuto; il trucchetto può contrastare un effetto Spaventato o un effetto Sbigottito di durata pari o inferiore a 1 ora.',
         reminderEn: 'Only for a psi cantrip that affects you or allies and no enemies.',
         reminderIt: 'Solo per un trucchetto psi che riguarda te o alleati e nessun nemico.',
-        numeric: [{ kind: 'status-save', labelEn: 'Status bonus to Will vs emotion', labelIt: 'Bonus di stato Volontà vs emozioni', value: () => '+2' }],
+        numeric: [{ kind: 'status-save', labelEn: 'Status bonus to Will vs emotion', labelIt: 'Bonus di status Volontà vs emozioni', value: () => '+2' }],
     },
     {
         id: 'warp-space', featSlug: 'warp-space', featName: 'Warp Space', needsRange: true,
@@ -210,7 +210,7 @@ export const ALTERNATE_AMPS: AlternateAmp[] = [
     {
         id: 'inertial-barrier', featSlug: 'inertial-barrier', featName: 'Inertial Barrier',
         textEn: 'You or one target of the spell gains resistance to physical damage equal to 2 + the spell rank until the start of your next turn.',
-        textIt: 'Tu o un bersaglio dell\'incantesimo ottieni resistenza ai danni fisici pari a 2 + il rango dell\'incantesimo fino all\'inizio del tuo prossimo turno.',
+        textIt: 'Tu o un bersaglio dell\'incantesimo ottieni resistenza ai danni fisici pari a 2 + il grado dell\'incantesimo fino all\'inizio del tuo prossimo turno.',
         numeric: [{ kind: 'resistance', labelEn: 'Physical resistance', labelIt: 'Resistenza al fisico', value: r => String(2 + r) }],
     },
     {
@@ -223,7 +223,7 @@ export const ALTERNATE_AMPS: AlternateAmp[] = [
     {
         id: 'whispering-steps', featSlug: 'whispering-steps', featName: 'Whispering Steps', minActions: 2,
         textEn: 'One enemy hit (or failing its save) is forced to Stride up to half its Speed in a direction you choose; then it is immune to this amp for 24 hours.',
-        textIt: 'Un nemico colpito (o che fallisce il TS) è costretto a Muoversi fino a metà della sua Velocità in una direzione a tua scelta; poi è immune a questo potenziamento per 24 ore.',
+        textIt: 'Un nemico colpito (o che fallisce il TS) è costretto ad Avanzare fino a metà della sua Velocità in una direzione a tua scelta; poi è immune a questo potenziamento per 24 ore.',
         reminderEn: 'Needs a creature target and an attack roll or a save.',
         reminderIt: 'Richiede una creatura bersaglio e un tiro per colpire o un tiro salvezza.',
     },

@@ -113,7 +113,7 @@ describe('Defensive Armaments: l\'immunita\' agli schizzi (`self:effect:parry`) 
 
     const group = (c: Character) => collectSituationalEffects(c).groups.filter(g => g.toggle === 'self:effect:parry');
 
-    it('con l\'effetto Parata acceso: immune agli schizzi e nessuna seconda spunta; spento: la spunta resta nel pannello (come Distogliere lo Sguardo) e senza immunita\'', () => {
+    it('con l\'effetto Parata acceso: immune agli schizzi e nessuna seconda spunta; spento: la spunta resta nel pannello (come Evitare lo Sguardo) e senza immunita\'', () => {
         const withEffect = gunslinger([parryId()]);
         expect(immune(withEffect)).toBe(true);
         expect(group(withEffect)).toHaveLength(0);
@@ -377,7 +377,7 @@ describe('parry-bonus a mani libere: dalle armi impugnate e dallo scudo', () => 
     });
 
     it('ramo Aldori: Parata Aldori + Parata da Duello, spada da duello Aldori + scudo → +1 (il tratto parry della spada); senza Parata Aldori → 0', () => {
-        const feats = [...dueling(), featEntry('Aldori Parry', 4)];
+        const feats = [...dueling(), featEntry('Aldori Duelist Dedication', 2), featEntry('Aldori Parry', 4)];
         const aldori = () => [weapon('Aldori Dueling Sword', 1)];
         expect(parryBonus(feats, aldori(), true)).toBe(1);
         // senza Parata Aldori la spada non ha il tratto parry: scudo → 0
@@ -385,7 +385,7 @@ describe('parry-bonus a mani libere: dalle armi impugnate e dallo scudo', () => 
     });
 
     it('Palmo Scorrevole: +2 se la scheda non dice «nessuna mano libera», +1 a due mani occupate', () => {
-        const palm = [featEntry('Flowing Palm Deflection', 6)];
+        const palm = [featEntry('Spirit Warrior Dedication', 2), featEntry('Flowing Palm Deflection', 6)];
         expect(parryBonus(palm, [])).toBe(2);
         expect(parryBonus(palm, sword())).toBe(2);
         expect(parryBonus(palm, [weapon('Greatsword', 2)])).toBe(1);
@@ -393,7 +393,7 @@ describe('parry-bonus a mani libere: dalle armi impugnate e dallo scudo', () => 
     });
 
     it('Parata Aldori: resta +1 (la sua spada, `aldori-dueling-sword`, non e\' un fatto della scheda)', () => {
-        const aldori = [featEntry('Aldori Parry', 4)];
+        const aldori = [featEntry('Aldori Duelist Dedication', 2), featEntry('Aldori Parry', 4)];
         expect(parryBonus(aldori, sword())).toBe(1);
         expect(parryBonus(aldori, [])).toBe(1);
     });

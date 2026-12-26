@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { showActionNotice } from '../../utils/actionNotice';
 import { getKineticistPlanChoices } from '../../utils/kineticistPlanChoices';
 import { dedicationFolioGrowsAt, getFolioTacticIds, getTacticsFolioSize } from '../../utils/commanderTactics';
@@ -37,17 +38,21 @@ import { filterSharedClassParagraphs } from '../../utils/sharedFeatureClassFilte
 import { savedSkillName } from '../../utils/ancestryBackgroundEffects';
 import { loreDisplayName } from '../../utils/loreSuggestions';
 import { savedLoreLabel } from '../../utils/knownLore';
-import { ABP_SKILL_SLOTS, LANGUAGE_NAMES_IT } from '../../utils/characterChoices';
-import { getLanguageChoices } from '../../utils/recalcMovementSenses';
+import { LANGUAGE_NAMES_IT } from '../../utils/characterChoices';
+import { getCountedSkillIncrease } from '../../utils/skillActions';
+import { getAbpSkillSlots } from '../../utils/choiceActions';
+import { getAbpSkills } from '../../utils/sheetSkillDefinitions';
+import { getLanguageChoices, getPlannedLanguageChoices } from '../../utils/recalcMovementSenses';
 import { tallyLanguages } from '../../utils/languagePicker';
 import { getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
+import { getIntBonusPickCollisions } from '../../utils/intBonusSkills';
 import { getUnmetDedicationFeats } from '../../utils/unmetFeatPrereqs';
 import { getHeritagePickFeat, isHeritagePickFeat, isInnateFeatSource } from '../../utils/heritageFeatChoices';
 import { isPlayerCopy } from '../../utils/redundantFeatCopies';
 import { getAutomaticFeatGrants, type AutomaticFeatGrant } from '../../utils/automaticFeatGrants';
 import { isRepeatableFeat } from '../../utils/featAvailability';
 import { isBackgroundOwnEntry } from '../../utils/backgroundItemFeats';
-import { getOwnedClassFeatures } from '../../utils/fighterWarriorOfLegend';
+import { getFighterWeaponGroups, getOwnedClassFeatures, getWarriorOfLegendType } from '../../utils/fighterWarriorOfLegend';
 import { isSpecializationGrantTag } from '../../utils/grantTags';
 import { getFeatsInPlay, getRedundantFeats, inactiveFeatNoteKey, isInactiveArchetypeFeat } from '../../utils/featSlotUsage';
 import type { CharacterChoiceKind, useChoiceSummary } from './CharacterChoiceModal';
@@ -212,8 +217,8 @@ function alreadyGrantedNote(
     const feat = getFeatById(featId);
     if (!feat || isRepeatableFeat(feat)) return undefined;
     const from = new Set(grants().filter(g => g.featId === feat.id && g.level <= level).map(g => g.from));
-    if (from.has('heritage')) return ctx.t('featChoice.alreadyFromOrigin').replace('{origin}', ctx.heritageName);
-    if (from.has('background')) return ctx.t('featChoice.alreadyFromOrigin').replace('{origin}', ctx.backgroundName);
+    if (from.has('heritage')) return formatMessage(ctx.t('featChoice.alreadyFromOrigin'), { origin: ctx.heritageName });
+    if (from.has('background')) return formatMessage(ctx.t('featChoice.alreadyFromOrigin'), { origin: ctx.backgroundName });
     return from.has('class') ? ctx.t('featChoice.alreadyFromClass') : undefined;
 }
 
@@ -263,6 +268,18 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
         return spec ? [{ name: `${spec.name} Methodology`, level: 1 }] : [];
     })();
     const classFeatures = getOwnedClassFeatures(character, selectedClass?.features || []);
+    const fighterGroups = hasClassFeatureOf(character, 'Fighter') ? getFighterWeaponGroups(character) : undefined;
+    const abpSkills = variantRules.automaticBonusProgression ? getAbpSkills(character) : undefined;
+    const fighterDescription = (name: string) => {
+        if (!fighterGroups?.fixed) return undefined;
+        if (name === 'Fighter Weapon Mastery') return t('fighter.warriorOfLegend.mastery');
+        if (name === 'Weapon Legend') return t('fighter.warriorOfLegend.legend');
+        // One text for every class that has it: here the feature is the first class's, a Champion keeps heavy armor
+        if (name === 'Armor Expertise' && getWarriorOfLegendType(character)) return t('fighter.warriorOfLegend.armorExpertise');
+    };
+    // Armor Mastery has one paragraph per class: only the Fighter's changes, also when the Fighter is the second class
+    const withLegendArmor = (name: string, html: string | undefined) => fighterGroups?.fixed && name === 'Armor Mastery'
+        ? html?.replace(/(<strong>(?:Fighter|Guerriero)<\/strong>)[^<]*/, (_, label: string) => `${label} ${t('fighter.warriorOfLegend.armorMastery')}`) : html;
     const grantedActionRows = getGrantedActionRows(character, [
         ...classFeatures.map(f => ({ name: f.name, level: f.level })),
         ...methodologyFeatures,
@@ -280,12 +297,6 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
     const getSkillLabel = (skillName: string) => {
         const skillDef = skillsData.find(s => s.name.toLowerCase() === skillName.toLowerCase());
         return skillDef ? getName(skillDef) : savedLoreLabel(savedSkillName(skillName), language);
-    };
-
-    // Helper to get skill increase display name
-    const getSkillIncreaseName = (level: number) => {
-        const skillName = character.skillIncreases?.[level];
-        return skillName ? getSkillLabel(skillName) : '';
     };
 
     // Calculate INT-based skill bonuses (Remastered rule)
@@ -329,6 +340,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
     const featSlotsByLevel = getFeatSlotsByLevel(character);
 
     // Build sections for each level 1-20
+    let languageSlotsBefore = 0;
     for (let level = 1; level <= 20; level++) {
         const choices: BuildChoice[] = [];
 
@@ -443,6 +455,8 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
             const skillNames = selectedSkillsAtLevel.map(getSkillLabel).join(', ');
 
             const intBoostsAtLevel = intSlotsAtLevel;
+            // The same skill kept at another level (also a dormant one): saved, but the slot waits for another skill
+            const duplicate = getIntBonusPickCollisions(character, level).length > 0;
 
             choices.push({
                 id: `intBonusSkills${level}`,
@@ -451,20 +465,21 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
                 value: skillNames,
                 currentCount: selectedSkillsAtLevel.length,
                 maxValue: intBoostsAtLevel,
-                required: selectedSkillsAtLevel.length < intBoostsAtLevel,
+                required: duplicate || selectedSkillsAtLevel.length < intBoostsAtLevel,
+                ...(duplicate ? { invalidDuplicate: true, valueFlags: ['warning' as const] } : {}),
                 onClick: () => onOpenSelection('intBonusSkills', level),
             });
         }
 
         // Add skill increases if this level has them
         if (getCharacterSkillIncreaseLevels(character).includes(level)) {
-            const hasSkillIncrease = !!character.skillIncreases?.[level];
+            const name = getCountedSkillIncrease(character, level);
             choices.push({
                 id: `skillIncrease${level}`,
                 type: 'skill',
                 label: 'builder.skillIncrease',
-                value: getSkillIncreaseName(level),
-                currentCount: hasSkillIncrease ? 1 : 0,
+                value: name ? getSkillLabel(name) : '',
+                currentCount: name ? 1 : 0,
                 maxValue: 1,
                 required: true,
                 onClick: () => onOpenSelection('skillIncrease', level),
@@ -474,7 +489,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
         // Custom skill increases (Pathbuilder "Custom Skill Increases"): one row per level, one pick per extra increase
         const extraSkillCount = character.extraSkillIncreases?.[level] ?? 0;
         for (let i = 0; i < extraSkillCount; i++) {
-            const name = character.extraSkillIncreaseChoices?.[level]?.[i] ?? '';
+            const name = getCountedSkillIncrease(character, level, i);
             choices.push({
                 id: `extraSkillIncrease${level}-${i}`,
                 type: 'skill',
@@ -518,7 +533,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
                 case 'secondClass':
                     // Dual Class: the second class's class feat, named after it («Class Feat (Cleric)»); the renderers pass the
                     // label through t(), which hands back a text that is not a key
-                    labelKey = t('builder.secondClassFeat').replace('{class}', secondaryClassName || '');
+                    labelKey = formatMessage(t('builder.secondClassFeat'), { class: secondaryClassName || '' });
                     break;
                 case 'general':
                     labelKey = 'builder.generalFeat';
@@ -556,7 +571,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
                 const grantorName = grantor
                     ? (language === 'it' ? getClassFeatureNameIt(grantor.featureName) ?? grantor.featureName : grantor.featureName)
                     : t('builder.dedicationLockedGeneric');
-                lockedNote = t('builder.dedicationLockedBy').replace('{feature}', grantorName);
+                lockedNote = formatMessage(t('builder.dedicationLockedBy'), { feature: grantorName });
             }
 
             choices.push({
@@ -625,10 +640,10 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
             });
         };
         const picked = (kind: CharacterChoiceKind, cardLevel?: number) => choiceSummary(kind, character, cardLevel);
-        if (hasClassFeatureOf(character, 'Fighter')) { // first or (Dual Class) second class
+        if (fighterGroups) {
             if (level === 1) addChoiceCard('fighterWarriorOfLegend', 'choice.fighterWarriorOfLegend', picked('fighterWarriorOfLegend'));
-            if (level === 5) addChoiceCard('fighterWeaponGroup', 'choice.fighterWeaponGroup', picked('fighterWeaponGroup'));
-            if (level === 13) addChoiceCard('fighterWeaponLegend', 'choice.fighterWeaponLegend', picked('fighterWeaponLegend'));
+            if (!fighterGroups.fixed && level === 5) addChoiceCard('fighterWeaponGroup', 'choice.fighterWeaponGroup', picked('fighterWeaponGroup'));
+            if (!fighterGroups.fixed && level === 13) addChoiceCard('fighterWeaponLegend', 'choice.fighterWeaponLegend', picked('fighterWeaponLegend'));
         }
         if (hasClassFeatureOf(character, 'Monk') && (level === 7 || level === 11 || level === 15)) {
             addChoiceCard('monkPath', 'choice.monkPath', picked('monkPath', level), level);
@@ -648,10 +663,9 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
             });
             // Heritage / background ChoiceSets (Elementheart Kobold element, Corpse Stitcher feat, Brevic Noble lineage...)
         }
-        if (variantRules.automaticBonusProgression && ABP_SKILL_SLOTS[level]) {
-            ABP_SKILL_SLOTS[level].forEach((_, i) => {
-                const value = character.abpSkillChoices?.[level]?.[i] || '';
-                const skill = skillsData.find(s => s.id === value);
+        if (abpSkills) {
+            getAbpSkillSlots(character, level).forEach(({ value }, i) => {
+                const skill = abpSkills.find(s => s.id === value);
                 addChoiceCard('abpSkill', `${t('choice.abpSkill')} ${i + 1}`, skill ? getName(skill) : value, level, i);
             });
         }
@@ -741,8 +755,8 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
                 choiceRequired: !(feats[entryIndex] && (redundant.has(feats[entryIndex]) || isInactiveArchetypeFeat(character, feats[entryIndex])))
                     && isPlanChoiceRequired(slot, character.level || 1),
                 featAction: slot.value ? featActionOf(slot.value) : undefined,
-                ...(slot.staleLabel ? { staleNote: t('featChoice.staleSpell').replace('{name}', slot.staleLabel) }
-                    : slot.stalePick ? { staleNote: t(STALE_PICK_NOTES[slot.stalePick.reason]).replace('{name}', slot.stalePick.label) }
+                ...(slot.staleLabel ? { staleNote: formatMessage(t('featChoice.staleSpell'), { name: slot.staleLabel }) }
+                    : slot.stalePick ? { staleNote: formatMessage(t(STALE_PICK_NOTES[slot.stalePick.reason]), { name: slot.stalePick.label }) }
                     : slot.duplicate ? { staleNote: [duplicateLabel, t('featChoice.alreadyChosen')].filter(Boolean).join(' — ') }
                     : grantedPick ? { staleNote: grantedPick } : {}),
                 ...(isInlinePlanChoice(slot) ? { inlineChoice: slot } : {}),
@@ -782,12 +796,15 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
         }
 
         // Language slots unlock with Intelligence and Multilingual: each card sits at the level where its slot appears
-        const languageSlotsBefore = level === 1 ? 0 : getLanguageChoices(character, level - 1).totalSlots;
-        const languageSlotsNow = getLanguageChoices(character, level);
-        for (let i = languageSlotsBefore; i < languageSlotsNow.totalSlots; i++) {
-            const value = languageSlotsNow.chosenLanguages[i] || '';
-            addChoiceCard('languages', `${t('choice.languages')} ${i + 1}`, language === 'it' ? LANGUAGE_NAMES_IT[value] ?? value : value, level, i);
+        const languageSlotsNow = getLanguageChoices(character, level).totalSlots;
+        if (languageSlotsNow > languageSlotsBefore) {
+            const { languageSlots } = getPlannedLanguageChoices(character, level);
+            for (let i = languageSlotsBefore; i < languageSlotsNow; i++) {
+                const value = languageSlots[i] || '';
+                addChoiceCard('languages', `${t('choice.languages')} ${i + 1}`, language === 'it' ? LANGUAGE_NAMES_IT[value] ?? value : value, level, i);
+            }
         }
+        languageSlotsBefore = languageSlotsNow;
 
         // Class features gained at this level (read-only)
         classFeatures.filter(feature => feature.level === level).forEach(feature => {
@@ -800,8 +817,8 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
                 required: false,
                 readOnly: true,
                 // A container feature (Methodology, Instinct, Muse...) shows the chosen option's text, not the generic "choose one" one
-                description: getChosenSpecializationDescription(character, selectedClass?.name, feature.name, language)
-                    ?? forOwnClasses((language === 'it' ? getClassFeatureDescriptionIt(feature.name) : undefined) ?? (getClassFeatureByName(feature.sourceName ?? feature.name)?.description || undefined)),
+                description: fighterDescription(feature.name) ?? getChosenSpecializationDescription(character, selectedClass?.name, feature.name, language)
+                    ?? forOwnClasses(withLegendArmor(feature.name, (language === 'it' ? getClassFeatureDescriptionIt(feature.name) : undefined) ?? (getClassFeatureByName(feature.sourceName ?? feature.name)?.description || undefined))),
                 featAction: getClassFeatureAction(feature.name, selectedClass?.name),
                 onClick: () => { },
             });

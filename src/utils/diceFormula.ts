@@ -28,12 +28,30 @@ export function planMultipliedRoll(body: string, factor: DamageFactor = 2, ...ex
     return { formula: cleanFormula(body) + text, factor, undoubledDice: dice, undoubledFlat: flat, undoubledText: text };
 }
 
+/** Player Core p. 406: apply after modifiers and before multiplying the damage. */
+export function minimumDamage(total: number): number {
+    return Math.max(1, total);
+}
+
+/** Leave dice for the actual roll, and a missing damage formula empty. */
+export function minimumFlatDamage(formula: string): string {
+    if (!formula || formula.includes('d')) return formula;
+    const total = Number(sumFlatTerms(formula));
+    return total < 1 ? String(minimumDamage(total)) : formula;
+}
+
+/** Damage buttons and final formula use the same floor after the optional modifiers. */
+export function withStrikeMinimum<T extends { formula: string }>(armed: T): T {
+    const formula = minimumFlatDamage(armed.formula);
+    return formula === armed.formula ? armed : { ...armed, formula };
+}
+
 /**
  * Total of a multiplied roll: `max(1, total - undoubled) × factor + undoubled`. The minimum of 1 applies to the damage roll BEFORE it is
  * multiplied (Player Core: a damage roll of 0 or less deals 1; then the critical hit doubles it).
  */
 export function multipliedTotal(total: number, undoubled: number, factor: DamageFactor = 2): number {
-    return Math.max(1, total - undoubled) * factor + undoubled;
+    return minimumDamage(total - undoubled) * factor + undoubled;
 }
 
 /** «(2d8+4) ×2 + 1d10 = 37»: the detail of a multiplied roll (empty for any other roll). The multiplied body is the formula without its undoubled tail. */

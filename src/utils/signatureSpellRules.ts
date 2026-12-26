@@ -6,12 +6,13 @@
  * Niente viene mai tolto dalle scelte salvate: quelle sopra il livello o fuori dal repertorio restano e non contano.
  */
 import type { Character } from '../types/character';
-import { getEffectiveRepertoire } from './esotericPolymath';
 import { getExtraSignatureSpells, getSignatureDedicationEntry, getSignatureSpellBreakdown, getSummoningSlotRanks } from './spellHeightening';
 import { getCountedSignatureSpells } from './reanimatorFeats';
 import { isSacredSignature } from './sacredSpells';
 import { getSpellByStoredId } from './spellSlug';
 import { hasUltimatePolymath } from './ultimatePolymath';
+import { learnedSpellRank } from './spellRanks';
+import { getEffectiveRepertoire } from './esotericPolymath';
 
 interface Candidate { id: string; baseRank: number; ranks: number[] }
 /** `rank` assente: posto senza rango (extra dell'espansione, posti di una dedica) */
@@ -48,12 +49,15 @@ const spellIdOf = (stored: string): string => getSpellByStoredId(stored)?.id ?? 
 
 /** Le scelte `ids` che possono occupare un posto: in repertorio, non trucchetti, con almeno uno dei `ranks` */
 function candidatesOf(character: Character, ids: string[], ranks: number[]): Candidate[] {
-    const repertoire = new Set([...(character.spellcasting?.knownSpells ?? []), ...getEffectiveRepertoire(character)].map(spellIdOf));
-    const heightened = (character.spellcasting?.heightenedSpells ?? []).map(h => ({ id: spellIdOf(h.spellId), rank: h.heightenedLevel }));
+    const repertoire = new Set(getEffectiveRepertoire(character).map(spellIdOf));
+    const heightened = (character.spellcasting?.heightenedSpells ?? []).filter(h => !h._esotericPolymath)
+        .map(h => ({ id: spellIdOf(h.spellId), rank: h.heightenedLevel }));
     return ids.flatMap(id => {
-        const spell = repertoire.has(spellIdOf(id)) ? getSpellByStoredId(id) : undefined;
+        const spell = getSpellByStoredId(id);
         if (!spell || spell.rank < 1) return [];
-        const usable = [spell.rank, ...heightened.filter(h => h.id === spell.id).map(h => h.rank)].filter(r => ranks.includes(r));
+        const learned = heightened.filter(h => h.id === spell.id && h.rank > spell.rank).map(h => h.rank);
+        if (repertoire.has(spell.id)) learned.push(learnedSpellRank(character.spellcasting!, spell));
+        const usable = learned.filter(r => ranks.includes(r));
         return usable.length ? [{ id, baseRank: spell.rank, ranks: usable }] : [];
     });
 }

@@ -14,7 +14,10 @@ import type { Character, CharacterFeat } from '../types';
 import { getBackgrounds, getFeats, getHeritages, type LoadedFeat } from '../data/pf2e-loader';
 import { _resetCharacterStorageForTests, getCharacter, upsertCharacter } from '../utils/characterStorage';
 import { prepareCharacterUpdate } from '../utils/characterUpdate';
+import type { CustomFeat } from '../types/customPack';
+import { getCustomPack, setCustomPack } from '../utils/customPack';
 import { openedFeatTarget } from '../utils/featSelection';
+import { getFeatSlotRows } from '../utils/featSlotRows';
 import { getPickedFeatSource } from '../utils/featOffers';
 import { parseFeatChoices, parseGrantedItems } from '../utils/featChoiceParsing';
 import { getHeritageFeatChoices, getHeritageFeatOptions } from '../utils/heritageFeatChoices';
@@ -184,7 +187,7 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
         expect(actEnvironment()).toBe(originalAct);
     });
 
-    it.each([false, true])('D4: Caduta del Gatto dal selettore reale di un altro posto (occupato %s) e dal suo', async occupied => {
+    it.each([false, true])('D4: Caduta Felina dal selettore reale di un altro posto (occupato %s) e dal suo', async occupied => {
         seen.realPicker = true;
         const feats: CharacterFeat[] = [{ featId: feat('cat-fall').rawId!, level: 2, source: 'skill', slotType: 'skill' }];
         if (occupied) feats.push({ featId: 'battle-medicine', level: 4, source: 'skill', slotType: 'skill' });
@@ -214,6 +217,56 @@ describe('CharacterSheetPage e le funzioni estratte: stessa scheda', () => {
         await act(async () => { removeButton()!.click(); });
         expect(ids()).not.toContain('cat-fall');
         expect(container.querySelector('.browser-item')).toBeNull();
+    });
+
+    it.each([undefined, 'archetype', 'class'] as const)('talento d’archetipo personale (tipo %s) dal selettore reale: riempie il posto, si sostituisce, «Rimuovi»', async category => {
+        const previous = getCustomPack();
+        const def = (name: string, level: number, traits: string[], requirements: CustomFeat['requirements']): CustomFeat => ({
+            id: 'custom:' + name.toLowerCase().replace(' ', '-'), name, level, traits, requirements, category,
+            actionType: 'passive', timesTakable: 1, effects: [], description: '',
+        });
+        try {
+            setCustomPack({ ...previous, feats: [
+                def('Cool Dedication', 2, ['Archetype', 'Dedication'], []),
+                def('Cool Move', 4, ['Archetype'], [{ type: 'feat', featName: 'Cool Dedication' }]),
+            ] });
+            seen.realPicker = true;
+            await open({ ...fixture('DD1-guerriero-dedizione-chierico-L2'), level: 4, feats: [] });
+            const click = async (label: string) => {
+                const button = Array.from(container.querySelectorAll('button')).find(b => b.textContent === label);
+                expect(button, label).toBeDefined();
+                await act(async () => { button!.click(); });
+            };
+            const show = async (level: number, name: string) => {
+                await act(async () => { commands.openSlot('classFeat', level); });
+                const search = container.querySelector<HTMLInputElement>('[data-testid="feat-search"]')!;
+                await act(async () => {
+                    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(search, name);
+                    search.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+                const row = Array.from(container.querySelectorAll<HTMLElement>('.browser-item')).find(r => r.textContent?.includes(name));
+                expect(row, name).toBeDefined();
+                await act(async () => { row!.click(); });
+            };
+            const occupant = (level: number) => getFeatSlotRows(page(), level).find(r => r.slot.type === 'class')?.feat?.featId;
+            for (const [level, name] of [[2, 'Cool Dedication'], [4, 'Cool Move']] as const) {
+                await show(level, name);
+                await click('actions.select');
+            }
+            expect([occupant(2), occupant(4)]).toEqual(['custom:cool-dedication', 'custom:cool-move']);
+            await show(4, 'Double Slice');
+            await click('actions.select');
+            expect(occupant(4)).toBe(feat('double-slice').rawId);
+            expect(ids()).not.toContain('custom:cool-move');
+            await show(4, 'Cool Move');
+            await click('actions.select');
+            await show(4, 'Cool Move');
+            await click('actions.remove');
+            expect(occupant(4)).toBeUndefined();
+            expect(ids()).not.toContain('custom:cool-move');
+        } finally {
+            setCustomPack(previous);
+        }
     });
 
     it('talento scelto in un posto: sostituisce quello che c\'è', async () => {

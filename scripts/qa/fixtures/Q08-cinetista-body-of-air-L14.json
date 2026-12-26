@@ -655,7 +655,7 @@
     {
       "id": "zBYEU9E7034ENCmh",
       "invested": false,
-      "worn": true,
+      "worn": false,
       "quantity": 1,
       "name": "Padded Armor",
       "customization": {},

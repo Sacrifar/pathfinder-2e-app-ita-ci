@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { preparaCampione, progresso } from './progresso';
+import { preparaCampione, progresso, registroVoci } from './progresso';
 
 let dir: string;
 beforeEach(() => {
@@ -83,6 +83,30 @@ it('senza CERT_PROGRESSO non crea cartelle né scrive file', () => {
     expect(scrivi).not.toHaveBeenCalled();
 });
 
+it('raccoglie i rilievi per PG e per classe, anche nessuno, in un file che l’elenco degli avanzamenti non legge', () => {
+    vi.stubEnv('CERT_PARTI', '6');
+    vi.stubEnv('CERT_PARTE', '2');
+    const { registra, viste } = registroVoci('offerta');
+    registra('rogue-01', 'rogue', ['a', 'b']);
+    registra('rogue-02', 'rogue', []);
+    registra('bard-08', 'bard', ['a', 'a']);
+    registra('catalogo', 'rogue', ['b', 'c']);
+    expect(viste('rogue')).toEqual(['a', 'b', 'c']);
+    expect(viste('bard')).toEqual(['a']);
+    expect(leggi('voci-offerta-2-di-6.json')).toEqual({ strato: 'offerta', parte: 2, parti: 6, elenchi: [
+        { da: 'rogue-01', classe: 'rogue', voci: ['a', 'b'] },
+        { da: 'rogue-02', classe: 'rogue', voci: [] },
+        { da: 'bard-08', classe: 'bard', voci: ['a'] },
+        { da: 'catalogo', classe: 'rogue', voci: ['b', 'c'] },
+    ] });
+    expect(execFileSync(process.execPath, ['scripts/progresso-banco.mjs'], { encoding: 'utf8' })).toContain('Nessuno strato avviato.');
+    vi.stubEnv('CERT_PROGRESSO', undefined);
+    const senzaCartella = registroVoci('stato');
+    senzaCartella.registra('bard-01', 'bard', ['x']);
+    expect(senzaCartella.viste('bard')).toEqual(['x']);
+    expect(fs.readdirSync(dir)).toEqual(['voci-offerta-2-di-6.json']);
+});
+
 it('registra ogni PG concluso con gli scarti propri, anche se ripetuto', () => {
     const finito = progresso('comandi', 3);
     finito('rogue-01', 2);
@@ -92,6 +116,23 @@ it('registra ogni PG concluso con gli scarti propri, anche se ripetuto', () => {
         { id: 'rogue-01', scarti: 2 },
         { id: 'bard-08', scarti: 0 },
         { id: 'rogue-01', scarti: 1 },
+    ]);
+});
+
+it('tiene separati i comandi provati e i rilievi incontrati, anche nessuno', () => {
+    const finito = progresso('rimozione', 2);
+    const { registra } = registroVoci('rimozione');
+    registra('rogue-01', 'rogue', []);
+    finito('rogue-01', 0);
+    registra('bard-08', 'bard', ['k1-prova']);
+    finito('bard-08', 0, ['firma']);
+    expect(leggi('rimozione.json').eseguiti).toEqual([
+        { id: 'rogue-01', scarti: 0 },
+        { id: 'bard-08', scarti: 0, gesti: ['firma'] },
+    ]);
+    expect(leggi('voci-rimozione.json').elenchi).toEqual([
+        { da: 'rogue-01', classe: 'rogue', voci: [] },
+        { da: 'bard-08', classe: 'bard', voci: ['k1-prova'] },
     ]);
 });
 

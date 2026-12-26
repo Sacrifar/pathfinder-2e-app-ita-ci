@@ -227,6 +227,7 @@ describe('offerte delle tattiche', () => {
         const improvised = (at: number) => recalculateCharacter({ ...receiver, level: at, feats: [feat('Untrained Improvisation', 3)] });
         expect(level(improvised(7))).toEqual([]); // Improvvisazione dà già il livello
         expect(level(improvised(5))).toEqual([1]); // al 5° dà livello - 1: la spunta aggiunge il resto
+        expect(level(recalculateCharacter({ ...receiver, feats: [feat('Pathfinder Agent Dedication', 2)] }))).toEqual([]);
         expect(level({ ...receiver, variantRules: { ...receiver.variantRules, proficiencyWithoutLevel: true } } as Character)).toEqual([]);
     });
 

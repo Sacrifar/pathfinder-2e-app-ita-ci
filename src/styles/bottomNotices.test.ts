@@ -55,6 +55,10 @@ describe('avvisi in basso', () => {
         const spacer = (css: string, condition: string) => rules(css).find(r => r.selector.startsWith(condition) && r.selector.endsWith('::after'))?.selector ?? '';
         const storage = spacer(read('styles/storage-error-notice.css'), STORAGE);
         const pwa = spacer(read('styles/bottom-notices.css'), PWA);
+        for (const selector of [storage, pwa]) {
+            expect(selector).toContain('.phone-sheet > .mobile-tab-spells');
+            expect(selector).toContain('.spells-tab-content:where(:not(.phone-sheet *))');
+        }
         for (const panel of ['.skills-list-box > .skills-list', '.level-sections-container', '.impulse-panel', '.spells-tab-content', ':is(.main-content-area, .mobile-sheet-content):not(:has(.impulse-panel, .spells-tab-content))']) {
             expect(storage).toContain(panel);
             expect(pwa).toContain(panel);

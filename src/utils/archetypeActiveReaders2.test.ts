@@ -10,6 +10,9 @@ import { getFeats } from '../data/pf2e-loader';
 import { getClassIdByName } from '../data/classMetadata';
 import { DEVOTION_SPELL_SOURCES, getDevotionSpellsForCharacter, hasArchetypeSpellcasting } from '../data/devotionSpellSources';
 import { getBardMuseSpell } from '../data/classGrantedSpells';
+import { getRepertoireBaseIds } from './deepLore';
+import { getSpellsKnownLimits } from './spellListData';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
 import { getAllInnateSpellsForCharacter } from '../data/innateSpellSources';
 import { hasMiraculousPossibility } from './preparedSlots';
 import { hasMagicHands } from './treatWounds';
@@ -44,10 +47,25 @@ describe('lettori del lotto 2 residuo: slot archetype con Archetipo Gratuito spe
         expect(hasArchetypeSpellcasting(hero(classSlot, false, 10))).toBe(true);
     });
 
-    it('Musa del Bardo da talento (Bamboozling Performance): incantesimo della Musa solo da acceso', () => {
-        const feats = [inArchetypeSlot('bamboozling-performance', 1)];
-        expect(getBardMuseSpell(hero(feats, false))).toBeUndefined();
-        expect(getBardMuseSpell(hero(feats, true))).toBeTruthy();
+    it('il talento nel posto spento o acceso non dà né la magia né il posto della musa', () => {
+        const bard = { classId: getClassIdByName('Bard')! };
+        const without = prepareStoredCharacter(hero([], false, 1, bard));
+        const limit = (c: Character) => getSpellsKnownLimits(c, [])[1];
+        for (const [name, muse] of [['Bamboozling Performance', 'muse_trickster'], ['Zoophonic Communication', 'muse_zoophonia']]) {
+            const selected = prepareStoredCharacter({ ...without, classSpecializationId: muse });
+            const spell = getBardMuseSpell(selected)!;
+            expect(getRepertoireBaseIds(selected)).toContain(spell);
+            expect(limit(selected)).toBe(limit(without) + 1);
+            for (const id of [feat(name).rawId!, feat(name).id]) for (const enabled of [false, true]) {
+                const c = { ...without, feats: [inArchetypeSlot(id, 1)], variantRules: { ...without.variantRules, freeArchetype: enabled } };
+                for (const sheet of [c, prepareStoredCharacter(c)]) {
+                    expect.soft(getBardMuseSpell(sheet)).toBeUndefined();
+                    expect.soft(getRepertoireBaseIds(sheet)).not.toContain(spell);
+                    expect.soft(limit(sheet)).toBe(limit(without));
+                }
+            }
+        }
+        expect(getBardMuseSpell(hero([inArchetypeSlot('bard-dedication', 2, { choices: ['muse_maestro'] })], true))).toBeUndefined();
     });
 
     it('incantesimi innati da talento (registro innati): nessun incantesimo da spento', () => {

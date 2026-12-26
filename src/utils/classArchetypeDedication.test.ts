@@ -216,7 +216,8 @@ describe.each(SELECTABLE)('%s: Dedication granted at level 2 and locked', (name)
     it('replaces a different feat already picked in the 2nd-level class slot and never duplicates', () => {
         const c2 = build(name, 2);
         const picked = recalculateCharacter({ ...c2, feats: [{ featId: 'zzz-other-class-feat', level: 2, source: 'class', slotType: 'class' }] } as Character);
-        expect(picked.feats.filter(f => f.level === 2 && f.slotType === 'class').map(f => f.featId)).toEqual([entry().dedicationId]);
+        expect(picked.feats.filter(f => f.level === 2 && f.slotType === 'class').map(f => f.featId))
+            .toEqual(name === 'Battle Creed' ? [entry().dedicationId, 'toughness'] : [entry().dedicationId]);
         expect(granted(recalculateCharacter(picked))).toEqual(granted(c2));
         expect(ensureClassArchetypeDedication(c2)).toBe(c2);
     });
@@ -232,10 +233,13 @@ describe.each(SELECTABLE)('%s: Dedication granted at level 2 and locked', (name)
         const { dedicationId: featId, grantId } = entry();
         const manual = { featId, level: 4, source: 'class', slotType: 'class' } as const;
         let c = build(name, 2, { feats: [manual] });
+        const saved = c.feats.find(f => f.featId === featId && !f.grantedBy)!;
+        expect(saved).toEqual(name === 'Battle Creed' || name === 'Seneschal'
+            ? { ...manual, planChoiceId: expect.any(String) } : manual);
         for (const level of [2, 3, 4]) {
             if (level !== 2) c = recalculateCharacter({ ...c, level });
             expect(granted(c)).toHaveLength(2);
-            expect(granted(c)).toContainEqual(manual);
+            expect(granted(c)).toContainEqual(saved);
             expect(getEffectiveFeats(c).filter(f => f.featId === featId)).toEqual([
                 expect.objectContaining({ level: 2, slotType: 'class', grantedBy: grantId }),
             ]);
@@ -244,7 +248,7 @@ describe.each(SELECTABLE)('%s: Dedication granted at level 2 and locked', (name)
             const duplicates = rows.filter(r => r.invalidDuplicate);
             expect(duplicates).toHaveLength(level === 4 ? 1 : 0);
             if (level === 4) {
-                expect(c.feats[duplicates[0].featEntryIndex!]).toEqual(manual);
+                expect(c.feats[duplicates[0].featEntryIndex!]).toEqual(saved);
                 expect(duplicates[0].valueFlags).toContain('warning');
                 expect(duplicates[0].staleNote).toBe('Feat already taken. Choose another feat.');
                 expect(isChoicePending(duplicates[0])).toBe(true);
@@ -355,7 +359,7 @@ describe('feats granted by a class archetype Dedication go away with it (QA-A2 H
 
         const back = recalculateCharacter({ ...other, ...archetypeFields('Battle Creed') } as Character);
         expect(count(back, 'battle-harbinger-dedication')).toBe(1);
-        expect(count(back, 'toughness')).toBe(0);
+        expect(count(back, 'toughness')).toBe(1);
         // The planner row is the locked Dedication, not an orphan Toughness in the class slot
         const classSlotL2 = back.feats.filter(f => f.level === 2 && f.slotType === 'class');
         expect(classSlotL2[0].featId).toBe('battle-harbinger-dedication');
@@ -387,17 +391,17 @@ describe('feats granted by a class archetype Dedication go away with it (QA-A2 H
     });
 
     describe.each(SELECTABLE.filter(n => OTHER_SPEC[n]))('%s: a feat granted by its Dedication is dropped with it', (name) => {
-        it('is removed when the class archetype is dropped and does not come back with it', () => {
+        it('is removed with the archetype and only returns if the Dedication grants it', () => {
             const e = getClassArchetypeDedications().find(x => x.featureName === name)!;
             const base = build(name, 4);
-            const withChild = { ...base, feats: [...base.feats, { featId: 'toughness', level: 2, source: 'bonus', slotType: 'class', grantedBy: e.dedicationId }] } as Character;
+            const withChild = name === 'Battle Creed' ? base : { ...base, feats: [...base.feats, { featId: 'toughness', level: 2, source: 'bonus', slotType: 'class', grantedBy: e.dedicationId }] } as Character;
             expect(count(recalculateCharacter(withChild), 'toughness')).toBe(1);
             const gone = recalculateCharacter({ ...withChild, ...OTHER_SPEC[name] } as Character);
             expect(count(gone, e.dedicationId)).toBe(0);
             expect(count(gone, 'toughness')).toBe(0);
             const back = recalculateCharacter({ ...gone, ...archetypeFields(name) } as Character);
             expect(count(back, e.dedicationId)).toBe(1);
-            expect(count(back, 'toughness')).toBe(0);
+            expect(count(back, 'toughness')).toBe(name === 'Battle Creed' ? 1 : 0);
         });
     });
 });
@@ -434,7 +438,10 @@ describe('Dedication warnings name the archetype in the UI language and Palatine
     });
     it('localizeArchetypeName: Italian name from the Dedication feat, capitalised English otherwise', () => {
         expect(localizeArchetypeName('fighter', getName as never, 'it')).toBe('Guerriero');
-        expect(localizeArchetypeName('rogue', getName as never, 'it')).toBe('Ladro');
+        // «della» e «dello» interi: prima restava «la Canaglia», «lo Stregone»
+        expect(localizeArchetypeName('rogue', getName as never, 'it')).toBe('Canaglia');
+        expect(localizeArchetypeName('sorcerer', getName as never, 'it')).toBe('Stregone');
+        expect(localizeArchetypeName('alchemist', getName as never, 'it')).toBe('Alchimista');
         expect(localizeArchetypeName('fighter', getName as never, 'en')).toBe('Fighter');
         expect(localizeArchetypeName('palatine detective', getName as never, 'en')).toBe('Palatine Detective');
         expect(localizeArchetypeName('not an archetype', getName as never, 'it')).toBe('Not An Archetype');

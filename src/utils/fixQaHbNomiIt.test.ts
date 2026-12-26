@@ -13,8 +13,8 @@ const itCtx = { t: (k: string) => (itDict as Record<string, string>)[k] ?? k, la
 const enCtx = { t: (k: string) => (enDict as Record<string, string>)[k] ?? k, language: 'en' };
 
 describe('nomi nelle condizioni del pannello situazionale (QA giro H)', () => {
-    it('Guanti a Pistone: la condizione «piston-gauntlet» usa il nome dell\'oggetto', () => {
-        expect(formatRollAtom('piston-gauntlet', itCtx)).toBe('Guanti a Pistone');
+    it('Guanti d\'Arme a Pistone: la condizione «piston-gauntlet» usa il nome dell\'oggetto', () => {
+        expect(formatRollAtom('piston-gauntlet', itCtx)).toBe('Guanti d\'Arme a Pistone');
         expect(formatRollAtom('piston-gauntlet', enCtx)).toBe('Piston Gauntlets');
     });
 

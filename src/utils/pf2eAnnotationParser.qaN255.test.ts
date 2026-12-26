@@ -18,7 +18,7 @@ describe('collegamento a un effetto come ultima frase del paragrafo', () => {
     });
 
     it('anche con etichetta, punto finale e voce di elenco', () => {
-        expect(dropEffectOnlyParagraphs(`<ul><li>Freddo. ${EFFETTO}{Presa Acida}.</li></ul>`)).toBe('<ul><li>Freddo.</li></ul>');
+        expect(dropEffectOnlyParagraphs(`<ul><li>Freddo. ${EFFETTO}{Stretta Acida}.</li></ul>`)).toBe('<ul><li>Freddo.</li></ul>');
     });
 
     it('dentro una frase resta', () => {
@@ -29,7 +29,7 @@ describe('collegamento a un effetto come ultima frase del paragrafo', () => {
 
     it('in italiano sparisce dal testo reso, in inglese la creatura resta com\'era', () => {
         const html = `<p>Bonus alle Velocità. ${EFFETTO}</p>`;
-        expect(parsePF2EAnnotations(html, 'it')).not.toContain('Presa Acida');
+        expect(parsePF2EAnnotations(html, 'it')).not.toContain('Stretta Acida');
         expect(cleanAndParseDescription(html, 'en')).toContain('Acid Grip');
     });
 });

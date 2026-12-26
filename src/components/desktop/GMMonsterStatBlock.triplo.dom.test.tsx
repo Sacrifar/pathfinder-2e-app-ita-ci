@@ -64,6 +64,14 @@ const buttons = (cls: string) => Array.from(container.querySelectorAll<HTMLButto
 const lastRoll = () => published[published.length - 1];
 
 describe('GMMonsterStatBlock: Triplo (×3) accanto al Critico', () => {
+    it('Colpo italiano, sanguinamento e spargimento si tirano separatamente e Afferrare ha la spiegazione', async () => {
+        const damage = '1d8+4 tagliente più 1d6 Sanguinamento più 1d4 fuoco a spargimento più Afferrare';
+        const custom = { ...monster, attacks: [{ ...monster.attacks[0], damage }] };
+        await act(async () => root.render(<GMMonsterStatBlock monster={custom} />));
+        expect(container.querySelector('.gm-glossary-strike')).not.toBeNull();
+        for (const button of buttons('gm-damage-button')) await act(async () => button.click());
+        expect(published.map(roll => roll.formula)).toEqual(['1d8+4', '1d6', '1d4']);
+    });
     it('i tasti ci sono: uno sul Colpo e uno sul persistente, come il Critico', () => {
         expect(buttons('gm-triple-button')).toHaveLength(2);
         expect(buttons('gm-crit-button:not(.gm-triple-button)')).toHaveLength(2);

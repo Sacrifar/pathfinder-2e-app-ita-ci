@@ -15,7 +15,7 @@ import { getFeatById } from '../data/pf2e-loader';
  */
 
 import type { Character, CharacterFeat } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats, getFeatsInPlay } from './featSlotUsage';
 import { filesNamed, getClassFeatureFiles } from '../data/classFeatureFiles';
 import { getSorcererBloodline } from './sorcererBloodline';
 import { getClassExemplarTradition } from './bloodlineSkills';
@@ -110,7 +110,7 @@ export interface DragonDiscipleData {
  * Check if character has Dragon Disciple Dedication feat
  */
 export function hasDragonDiscipleDedication(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'dragon-disciple-dedication' || getFeatById(feat.featId)?.id === 'dragon-disciple-dedication') &&
         feat.level <= character.level
     );
@@ -120,7 +120,7 @@ export function hasDragonDiscipleDedication(character: Character): boolean {
  * Get the Dragon Disciple dedication feat
  */
 export function getDragonDiscipleDedication(character: Character): CharacterFeat | undefined {
-    return getActiveFeats(character).find(feat =>
+    return getEffectiveFeats(character).find(feat =>
         (feat.featId === 'dragon-disciple-dedication' || getFeatById(feat.featId)?.id === 'dragon-disciple-dedication') &&
         feat.level <= character.level
     );
@@ -152,7 +152,7 @@ export function getBloodlineDragonTypes(character: Character): Set<string> | und
  */
 export function getSavedDragonType(character: Character): string | undefined {
     // Duplicate dedication entries (raw id + slug) may exist: use the first one that carries the pick.
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getFeatsInPlay(character)) {
         if (feat.level > character.level) continue;
         if (feat.featId !== 'dragon-disciple-dedication' && getFeatById(feat.featId)?.id !== 'dragon-disciple-dedication') continue;
         const dragonTypeChoice = feat.choices?.find(c => c.startsWith('dragonType:'));
@@ -210,7 +210,7 @@ const isBreathSlug = (id?: string) => id === 'breath-of-the-dragon-dragon-discip
  * Check if character has Breath of the Dragon feat
  */
 export function hasBreathOfTheDragon(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (isBreathSlug(feat.featId) || isBreathSlug(getFeatById(feat.featId)?.id)) &&
         feat.level <= character.level
     );
@@ -220,7 +220,7 @@ export function hasBreathOfTheDragon(character: Character): boolean {
  * Check if character has Claws of the Dragon feat
  */
 export function hasClawsOfTheDragon(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'claws-of-the-dragon' || getFeatById(feat.featId)?.id === 'claws-of-the-dragon') &&
         feat.level <= character.level
     );
@@ -230,7 +230,7 @@ export function hasClawsOfTheDragon(character: Character): boolean {
  * Check if character has Shape of the Dragon feat
  */
 export function hasShapeOfTheDragon(character: Character): boolean {
-    return getActiveFeats(character).some(feat =>
+    return getEffectiveFeats(character).some(feat =>
         (feat.featId === 'shape-of-the-dragon' || getFeatById(feat.featId)?.id === 'shape-of-the-dragon') &&
         feat.level <= character.level
     );
@@ -252,7 +252,7 @@ export function getDragonFormRank(character: Character): number {
  * Get all Dragon Disciple feats for a character
  */
 export function getDragonDiscipleFeats(character: Character): CharacterFeat[] {
-    return getActiveFeats(character).filter(feat =>
+    return getEffectiveFeats(character).filter(feat =>
         feat.featId.includes('dragon') &&
         feat.level <= character.level
     );

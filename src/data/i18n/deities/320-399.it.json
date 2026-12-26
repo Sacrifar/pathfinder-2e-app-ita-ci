@@ -67,7 +67,7 @@
     "title": "Signora del Massacro",
     "areasOfConcern": "fuoco, guarigione, vendetta, guerra",
     "edicts": "massacrare i nemici, bere il sangue dei nemici sconfitti, curare le ferite di battaglia",
-    "anathema": "risparmiare un immondo malvagio, non placare Sekhmet con rituali quotidiani",
+    "anathema": "risparmiare un nefando malvagio, non placare Sekhmet con rituali quotidiani",
     "symbol": "sette frecce",
     "sacredAnimal": "leone",
     "sacredColors": "verde, rosso"
@@ -93,7 +93,7 @@
   "deity-set": {
     "title": "Signore del Deserto Oscuro",
     "areasOfConcern": "oscurità, deserti, omicidio, tempeste",
-    "edicts": "portare il caos nella società, uccidere chi ostacola il proprio cammino, sconfiggere i nemici con forza personale e astuzia, uccidere gli immondi",
+    "edicts": "portare il caos nella società, uccidere chi ostacola il proprio cammino, sconfiggere i nemici con forza personale e astuzia, uccidere i nefandi",
     "anathema": "permettere al deserto di espandersi sulle terre fertili, rifiutare di combattere le proprie battaglie, aiutare Apep o altri dèi omnicidi",
     "symbol": "testa di Sha",
     "sacredAnimal": "Sha",
@@ -160,7 +160,7 @@
     "title": "Sovrano del Cielo",
     "areasOfConcern": "antenati, ordine, sole, crescita",
     "edicts": "esercitare ogni giorno la propria abilità scelta, onorare i propri antenati, proteggere la natura e la società da corruzione e distruzione",
-    "anathema": "abbandonare un compagno in difficoltà, nuocere agli innocenti, mancare di rispetto agli antenati, trattare con chi infrange le tregue, separare gli amanti, lanciare un incantesimo empio",
+    "anathema": "abbandonare un compagno in difficoltà, nuocere agli innocenti, mancare di rispetto agli antenati, trattare con chi infrange le tregue, separare gli amanti, lanciare un incantesimo sacrilego",
     "symbol": "katana che attraversa un sole",
     "sacredAnimal": "carpa",
     "sacredColors": "rosso, oro"
@@ -390,7 +390,7 @@
     "sacredColors": "bianco"
   },
   "deity-the-pandemonia": {
-    "areasOfConcern": "caos, confusione, polimorfismo, burloni",
+    "areasOfConcern": "caos, confusione, metamorfosi, burloni",
     "edicts": "sconvolgere lo status quo, non dare mai spiegazioni delle proprie azioni, architettare scherzi elaborati ai danni degli ignari",
     "anathema": "cadere in una routine fissa, riparare ciò che si è rotto",
     "symbol": "confuso vortice di colori"

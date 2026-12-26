@@ -32,9 +32,9 @@ describe('caratteri sospetti (funzione)', () => {
     });
 
     it('«?» dopo una cifra (ordinale perso)', () => {
-        expect(rules('incantesimi di 3? rango o inferiore')).toEqual(['ordinale-perso']);
+        expect(rules('incantesimi di 3? grado o inferiore')).toEqual(['ordinale-perso']);
         expect(rules('Intensificato (5?)')).toEqual(['ordinale-perso']);
-        expect(rules('incantesimi di 3° rango')).toEqual([]);
+        expect(rules('incantesimi di 3° grado')).toEqual([]);
     });
 
     it("apostrofo al posto dell'accento", () => {

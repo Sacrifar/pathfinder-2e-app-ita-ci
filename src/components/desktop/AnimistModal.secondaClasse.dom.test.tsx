@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * Animista come seconda classe (Classe Doppia): la finestra si apriva ma «Salva» non scriveva nulla, perché i setter guardavano solo `classId`.
- * Ora scrivono come per la classe principale, e la scheda ottiene le Conoscenze delle apparizioni (esperto dall'8°, come per la principale).
+ * Ora scrivono come per la classe principale, e la scheda ottiene le Sapienze delle apparizioni (esperto dall'8°, come per la principale).
  * Restano fuori repertorio delle apparizioni, incantesimo del vaso, punti e slot: l'app non calcola la magia della seconda classe per nessuna classe.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -70,7 +70,7 @@ describe('AnimistModal: Animista come seconda classe', () => {
         localStorage.removeItem('pf2e-language');
     });
 
-    it('«Salva» scrive apparizioni e primaria, e la scheda ottiene le Conoscenze delle apparizioni', async () => {
+    it('«Salva» scrive apparizioni e primaria, e la scheda ottiene le Sapienze delle apparizioni', async () => {
         expect(getAvailableClassModals(guerrieroAnimista()).map(e => e.key)).toContain('animist');
         const salvato = await legaDueESalva(guerrieroAnimista());
         expect(salvato.animistApparitions?.boundApparitions).toEqual([A.id, B.id]);
@@ -80,13 +80,13 @@ describe('AnimistModal: Animista come seconda classe', () => {
         for (const name of [...A.loreSkills, ...B.loreSkills]) expect(lore(scheda, name), name).toBe('expert');
     });
 
-    it('Classe Doppia spenta (la seconda classe resta salvata e la finestra si apre): «Salva» scrive, le Conoscenze non contano', async () => {
+    it('Classe Doppia spenta (la seconda classe resta salvata e la finestra si apre): «Salva» scrive, le Sapienze non contano', async () => {
         const salvato = await legaDueESalva(guerrieroAnimista(false));
         expect(salvato.animistApparitions?.boundApparitions).toEqual([A.id, B.id]);
         const scheda = recalculateCharacter(salvato);
         for (const name of A.loreSkills) expect(lore(scheda, name), name).toBeUndefined();
 
-        // accesa e poi di nuovo spenta: le Conoscenze compaiono e se ne vanno, le scelte restano
+        // accesa e poi di nuovo spenta: le Sapienze compaiono e se ne vanno, le scelte restano
         const accesa = recalculateCharacter({ ...scheda, variantRules: { ...scheda.variantRules!, dualClass: true } });
         expect(lore(accesa, A.loreSkills[0])).toBe('expert');
         const spenta = recalculateCharacter({ ...accesa, variantRules: { ...accesa.variantRules!, dualClass: false } });

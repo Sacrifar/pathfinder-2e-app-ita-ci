@@ -90,9 +90,9 @@ describe(`audit K10: modificatori × tipi di tiro (${mode})`, () => {
     }
 
     // La riga della cura non si muove con nessuna colonna (nessuna fonte della tabella la deve toccare, e il modulo dei buff non ha un selettore
-    // della cura): qui si prova che il suo lettore legge davvero dadi e numeri, con due ranghi e due versioni di Guarigione.
+    // della cura): qui si prova che il suo lettore legge davvero dadi e numeri, con due ranghi e due versioni di Guarire.
     // Testo dell'incantesimo: 1d8 punti ferita; a 2 azioni +8; per ogni rango in piu' +1d8 e +8 alla versione a 2 azioni.
-    it('il lettore della cura legge le formule di Guarigione al rango 1 e 3, a 1 e 2 azioni', async () => {
+    it('il lettore della cura legge le formule di Guarire al rango 1 e 3, a 1 e 2 azioni', async () => {
         const got: Record<string, { value: number; dice?: string }> = {};
         for (const rank of [1, 3] as const) {
             const stage = await mountStage('chierico', buildHealer(rank));

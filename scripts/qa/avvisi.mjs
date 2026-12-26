@@ -4,7 +4,8 @@
 // Criterio: con una finestra aperta nessun avviso sta sopra un comando; sulla scheda e sulle pagine si può sempre scorrere via ogni
 // comando da un avviso fisso; l'avviso di 3 secondi lascia passare il tocco.
 import path from 'node:path';
-import { launch, openFixture, ready, done, BASE } from './lib.mjs';
+import { launch, openFixture, ready, done, BASE, altroTelefono, pagineTelefono } from './lib.mjs';
+import { preparaTelefono } from './layout-schermate.mjs';
 import { inParallelo } from './parallelo.mjs';
 import { blocchiAvvisi } from './avvisi-matrice.mjs';
 
@@ -75,28 +76,33 @@ const PERSISTENT = {
 };
 
 const sheetTab = (page, re) => page.locator('.mobile-sheet-tabs [role=tab]').filter({ hasText: re }).first().click();
-const buildTab = async (page, mobile) => {
-    if (mobile) await sheetTab(page, /Creazione|Build/i);
+const buildTab = async (page, mobile, nuova) => {
+    if (nuova) {
+        await altroTelefono(page);
+        await page.locator('.phone-links').getByRole('button', { name: /Creazione e livelli|Creation and levels/i }).click();
+    } else if (mobile) await sheetTab(page, /Creazione|Build/i);
 };
 const choice = (page, mobile, re) => page.locator(mobile ? 'button.mobile-build-choice' : '.choice-content', { hasText: re }).first().click();
 const DIALOGS = {
     // posto vuoto: Annulla, Svuota, Seleziona
-    'selettore talenti': async (page, mobile) => { await buildTab(page, mobile); await choice(page, mobile, /Talento di abilità|Skill Feat/i); },
+    'selettore talenti': async (page, mobile, nuova) => { await buildTab(page, mobile, nuova); await choice(page, mobile, /Talento di abilità|Skill Feat/i); },
     // posto pieno: si aggiunge «Rimuovi»
-    'selettore con Rimuovi': async (page, mobile) => {
-        await buildTab(page, mobile);
+    'selettore con Rimuovi': async (page, mobile, nuova) => {
+        await buildTab(page, mobile, nuova);
         await choice(page, mobile, /Talento generale|General Feat/i);
         await page.waitForTimeout(500);
         const edit = page.locator('.modal-overlay button', { hasText: /^(Modifica|Change|Edit)$/ }).first();
         if (await edit.count()) await edit.click();
     },
-    // sul telefono i due pulsanti stanno nella linguetta Difesa
-    'riposo': async (page, mobile) => {
-        if (mobile) await sheetTab(page, /Difesa|Defense/i);
-        await page.getByRole('button', { name: mobile ? /Riposo e recupero|Rest and recover/ : /^(Riposo|Rest)$/ }).first().click();
+    // Nella classica entrambi i pulsanti stanno in Difesa. Nella nuova sono in Altro e Stato.
+    'riposo': async (page, mobile, nuova) => {
+        if (nuova) await altroTelefono(page);
+        else if (mobile) await sheetTab(page, /Difesa|Defense/i);
+        await page.getByRole('button', { name: mobile && !nuova ? /Riposo e recupero|Rest and recover/ : /^(Riposo|Rest)$/ }).first().click();
     },
-    'condizioni': async (page, mobile) => {
-        if (mobile) await sheetTab(page, /Difesa|Defense/i);
+    'condizioni': async (page, mobile, nuova) => {
+        if (nuova) await page.locator('.phone-dock').getByRole('button', { name: /^(Stato|Status)$/ }).click();
+        else if (mobile) await sheetTab(page, /Difesa|Defense/i);
         await page.getByRole('button', { name: mobile ? /Aggiungi Condizione|Add Condition/i : /\+ ?Cond/ }).first().click();
     },
 };
@@ -127,7 +133,7 @@ export async function provaAvvisi({ larghezze, paralleli, opzioni, alContesto, c
     const motivi = {};
     let casi = 0;
 
-    await inParallelo(blocchiAvvisi(larghezze), paralleli, async ({ lang, w, h, mobile: telefono, nome }, log) => {
+    await inParallelo(blocchiAvvisi(larghezze), paralleli, async ({ lang, w, h, mobile: telefono, nome, nuova }, log) => {
         const mobile = !!telefono;
         const voci = new Map();
         trovate.set(nome, voci);
@@ -139,11 +145,13 @@ export async function provaAvvisi({ larghezze, paralleli, opzioni, alContesto, c
         };
         const primaDi = Date.now();
         try {
-            const { page, ctx, logs, id } = await openFixture('Q19b-investigatore-L9', { mobile, lang, width: w, height: h, relevel: false, mutate, profile: `avvisi-${lang}-${w}x${h}`, fresh: true, opzioni });
+            const { page, ctx, logs, id } = await openFixture('Q19b-investigatore-L9', { mobile, lang, width: w, height: h, relevel: false, mutate, profile: nome, fresh: true, opzioni });
             alContesto?.(ctx);
             await page.setViewportSize({ width: w, height: h });
+            if (mobile) await preparaTelefono(page, nuova);
+            const pronta = nuova ? '.phone-dock' : mobile ? '.mobile-sheet-tabs' : '.choice-content';
             // un secondo tentativo: in una corsa lunga capita che un caricamento della scheda resti appeso
-            const load = async () => { await page.goto(`${BASE}/sheet/${id}`); await page.locator('.mobile-sheet-tabs, .choice-content').first().waitFor({ timeout: 60000 }); };
+            const load = async () => { await page.goto(`${BASE}/sheet/${id}`); await page.locator(pronta).first().waitFor({ timeout: 60000 }); };
             const reload = async () => { await load().catch(() => load()); await page.waitForTimeout(600); };
 
             for (const [dialog, open] of Object.entries(DIALOGS)) {
@@ -152,7 +160,7 @@ export async function provaAvvisi({ larghezze, paralleli, opzioni, alContesto, c
                     await reload();
                     try {
                         if (up) await up(page);
-                        await open(page, mobile);
+                        await open(page, mobile, nuova);
                         await page.locator('.modal-overlay, .hp-modal-overlay').last().waitFor({ timeout: 5000 });
                     } catch (error) {
                         nonAperte.push(`${nome} ${dove}`);
@@ -174,19 +182,61 @@ export async function provaAvvisi({ larghezze, paralleli, opzioni, alContesto, c
             for (const [notice, up] of Object.entries(PERSISTENT)) {
                 await reload();
                 await up(page);
-                const tabs = page.locator(mobile ? '.mobile-sheet-tabs [role=tab]' : '.main-content-area ~ *, [role=tablist] [role=tab]');
+                const misura = async () => {
+                    await page.waitForTimeout(250);
+                    await scrollToEnd(page);
+                    await page.waitForTimeout(150);
+                    return covered(page);
+                };
+                if (nuova) {
+                    for await (const label of pagineTelefono(page)) {
+                        await page.locator('.mobile-sheet-content > [role=status]').waitFor({ state: 'hidden' });
+                        await report(page, `${label} in fondo + ${notice}`, await misura());
+                    }
+                    continue;
+                }
+                const tabs = page.locator('.mobile-sheet-tabs [role=tab]');
                 const count = mobile ? await tabs.count() : 1;
                 const problemi = [];
                 for (let i = 0; i < count; i++) {
                     if (mobile) await tabs.nth(i).click();
-                    await page.waitForTimeout(250);
-                    await scrollToEnd(page);
-                    await page.waitForTimeout(150);
-                    problemi.push(...await covered(page));
+                    problemi.push(...await misura());
                 }
                 await report(page, `scheda in fondo + ${notice}`, [...new Set(problemi)]);
             }
             await done(ctx, logs, nome);
+            if (nuova) {
+                // Q22 has a long spell list. Restore Slots is outside it and must stay tappable after scrolling.
+                const wizard = await openFixture('Q22-stregone-bastone-del-fuoco-L5', {
+                    mobile, lang, width: w, height: h, relevel: false, profile: nome + '-slot', fresh: true, opzioni,
+                });
+                alContesto?.(wizard.ctx);
+                const magic = wizard.page;
+                await magic.setViewportSize({ width: w, height: h });
+                await preparaTelefono(magic, true);
+                for (const [notice, up] of Object.entries(PERSISTENT)) {
+                    await magic.goto(`${BASE}/sheet/${wizard.id}`);
+                    await magic.locator('.phone-dock').getByRole('button', { name: /^(Magia|Magic)$/ }).click();
+                    const restore = magic.locator('.mobile-tab-spells > button.mobile-wide-button');
+                    await restore.waitFor();
+                    await up(magic);
+                    await magic.waitForTimeout(500);
+                    await scrollToEnd(magic);
+                    await magic.waitForTimeout(200);
+                    const problems = await covered(magic);
+                    if (!await restore.evaluate(button => {
+                        const r = button.getBoundingClientRect();
+                        return button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+                    })) problems.push('ripristino slot non raggiungibile');
+                    const viewport = magic.viewportSize();
+                    if (viewport?.width !== w || viewport.height !== h) {
+                        throw new Error(`Q22, viewport atteso ${w}×${h}, trovato ${viewport?.width}×${viewport?.height}`);
+                    }
+                    await report(magic, `ripristino slot + ${notice}`, problems);
+                }
+                await done(wizard.ctx, wizard.logs, nome + '-slot');
+                return;
+            }
 
             // le altre pagine, in fondo allo scorrimento (con la barra in basso sul telefono)
             const other = await launch({ mobile, lang, width: w, height: h, profile: `avvisi-pagine-${lang}-${w}x${h}`, fresh: true, opzioni });

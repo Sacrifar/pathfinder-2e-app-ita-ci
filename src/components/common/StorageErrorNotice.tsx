@@ -16,8 +16,8 @@ import '../../styles/storage-error-notice.css';
 export const EXPORT_STAGGER_MS = 300;
 
 /** Downloads every character in memory as JSON. Staggered: browsers block several downloads fired in the same tick. */
-export function exportAllCharactersStaggered(): void {
-    loadCharacters().forEach((character, index) => {
+export function exportAllCharactersStaggered(characters = loadCharacters()): void {
+    characters.forEach((character, index) => {
         setTimeout(() => exportCharacterAsJSON(character), index * EXPORT_STAGGER_MS);
     });
 }
@@ -184,7 +184,7 @@ export function StorageErrorNotice() {
             collapsed={customOnly ? isCustomNoticeCollapsed(collapsedState, shown) : isNoticeCollapsed(collapsedState, shown, getSuccessfulSaveCount())}
             onCollapse={() => setCollapsedNotice({ reason: shown.reason, savesAtCollapse: customOnly ? 0 : getSuccessfulSaveCount(), custom: customOnly, episode: customOnly ? shown.episode : undefined })}
             onExpand={() => setCollapsedNotice(null)}
-            onExport={exportAllCharactersStaggered}
+            onExport={() => exportAllCharactersStaggered()}
             // Explicit "Retry" only: the custom keys are written again with their CURRENT value, never on page hide / tab switch
             onRetry={() => { flushCharacterStorage(); retryCustomSaves(); }}
         />

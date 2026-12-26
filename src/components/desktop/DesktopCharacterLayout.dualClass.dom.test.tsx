@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import { unmountSheet } from './sheetPanelTestUtils';
+import { settleSheetPanels, signedOutSheet, unmountSheet } from './sheetPanelTestUtils';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { createEmptyCharacter, type Character } from '../../types/character';
@@ -21,6 +21,7 @@ import { DesktopCharacterLayout, characterHasImpulses } from './DesktopCharacter
 let container: HTMLDivElement;
 let root: Root;
 
+beforeEach(signedOutSheet);
 beforeEach(() => {
     localStorage.clear();
     localStorage.setItem('pf2e-language', 'it');
@@ -54,6 +55,7 @@ async function mountOnActions(character: Character, mobile: boolean) {
             <DesktopCharacterLayout character={character} onCharacterUpdate={vi.fn()} onOpenSelection={vi.fn()} mobile={mobile} />
         </DiceRollerProvider></LanguageProvider></MemoryRouter>);
     });
+    if (mobile) await settleSheetPanels();
     const tab = Array.from(container.querySelectorAll('button, [role="tab"]')).find(b => (b.textContent ?? '').trim() === 'Azioni') as HTMLElement | undefined;
     expect(tab).toBeDefined();
     await act(async () => { tab!.click(); });
@@ -69,14 +71,17 @@ async function waitForPanels(): Promise<boolean> {
 }
 
 describe('tasto dell\'Ira del Barbaro seconda classe', () => {
-    for (const mobile of [false, true]) {
-        it(`Guerriero + Barbaro — ${mobile ? 'telefono' : 'desktop'}: «Entra in Furia» nella linguetta Azioni`, async () => {
-            await mountOnActions(fighterBarbarian(true), mobile);
+    for (const vista of ['desktop', 'classica', 'nuova']) {
+        it(`Guerriero + Barbaro — ${vista}: «Entra in Furia» nella linguetta Azioni`, async () => {
+            // Conserva il percorso con le linguette oltre a quello con la barra in basso.
+            if (vista === 'classica') localStorage.setItem('pf2e-mobile-ui', 'attuale');
+            await mountOnActions(fighterBarbarian(true), vista !== 'desktop');
             expect(await waitForPanels()).toBe(true);
             expect(hasRageButton()).toBe(true);
         });
     }
-    it('Mago + Comandante — telefono: il pannello delle Tattiche nella linguetta Azioni', async () => {
+    it.each(['classica', 'nuova'])('Mago + Comandante — telefono %s: il pannello delle Tattiche nella linguetta Azioni', async vista => {
+        if (vista === 'classica') localStorage.setItem('pf2e-mobile-ui', 'attuale');
         const c = createEmptyCharacter();
         const commander = recalculateCharacter({
             ...c, id: 'wizard-commander', name: 'Doppia', level: 1, classId: getClassIdByName('Wizard')!,

@@ -33,8 +33,8 @@ describe('wizard arcane schools and theses: Italian text', () => {
 
     it('keeps the already translated school names unchanged', () => {
         const byName = Object.fromEntries(getAllArcaneSchools().map(s => [s.name, s.nameIt]));
-        expect(byName['School of Battle Magic']).toBe('Scuola di Magia di Battaglia');
-        expect(byName['School of Civic Wizardry']).toBe('Scuola di Magia Civica');
+        expect(byName['School of Battle Magic']).toBe('Scuola della Magia Bellica');
+        expect(byName['School of Civic Wizardry']).toBe('Scuola della Magia Civile');
         expect(byName['Elemental School']).toBe('Scuola Elementale');
     });
 

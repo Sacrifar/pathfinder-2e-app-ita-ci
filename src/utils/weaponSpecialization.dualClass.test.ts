@@ -1,6 +1,6 @@
 /**
- * Dual Class (Gamemastery Guide p. 192): «add everything from each class [...] class features». La Specializzazione nelle Armi
- * (Player Core: +2/+3/+4 da esperto/maestro/leggendario, raddoppiata dalla Specializzazione nelle Armi Superiore) arriva con
+ * Dual Class (Gamemastery Guide p. 192): «add everything from each class [...] class features». La Specializzazione con le Armi
+ * (Player Core: +2/+3/+4 da esperto/maestro/leggendario, raddoppiata dalla Specializzazione con le Armi Superiore) arriva con
  * la classe che la dà prima, prima o seconda che sia. È lo stesso privilegio: le due classi non si sommano, vale il grado migliore.
  */
 import { describe, it, expect } from 'vitest';
@@ -47,7 +47,7 @@ function single(name: string, level: number): Character {
 const RANKS = [4, 6, 8];
 const LEVELS = [1, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 20];
 
-describe('Specializzazione nelle Armi della seconda classe', () => {
+describe('Specializzazione con le Armi della seconda classe', () => {
     it('Mago + Pistolero e Pistolero + Mago al 9°, maestro: +3 in entrambi gli ordini (QA KO 2)', () => {
         expect(getWeaponSpecializationDamage(pair('Wizard', 'Gunslinger', 9), 6)).toBe(3);
         expect(getWeaponSpecializationDamage(pair('Gunslinger', 'Wizard', 9), 6)).toBe(3);

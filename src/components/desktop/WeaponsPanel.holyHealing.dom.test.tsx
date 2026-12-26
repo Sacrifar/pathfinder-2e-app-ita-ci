@@ -71,7 +71,7 @@ describe('Guarigione Sacra sulla carta dell\'arma sacra', () => {
     it('senza il livello il tasto è spento; con il livello 7 cura 14 PF, una volta sola al giorno', async () => {
         await open(['holy']);
         expect(box()!.textContent).toContain('Guarigione Sacra');
-        expect(box()!.textContent).toContain('successo critico con un Colpo contro una creatura empia');
+        expect(box()!.textContent).toContain('successo critico con un Colpo contro una creatura sacrilega');
         expect(button().disabled).toBe(true);
         await typeLevel('7');
         expect(button().textContent).toBe('Recupera 14 PF');

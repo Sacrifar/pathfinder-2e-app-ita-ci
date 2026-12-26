@@ -9,7 +9,7 @@
 import type { Character } from '../types/character';
 import { getFeatById } from '../data/pf2e-loader';
 import { isExemplar } from './exemplarIkons';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 /**
  * Talenti dell'Esemplare posseduti e attivi al livello corrente, con il nome nella lingua richiesta.
@@ -26,7 +26,7 @@ export function getExemplarFeats(character: Character, language: string = 'en'):
     const level = character.level || 1;
     const seen = new Set<string>();
     const names: string[] = [];
-    for (const entry of getActiveFeats(character)) {
+    for (const entry of getEffectiveFeats(character)) {
         const feat = getFeatById(entry.featId);
         if (!feat || !feat.traits?.includes('exemplar')) continue;
         const entryLevel = entry.level ?? feat.level ?? 1;

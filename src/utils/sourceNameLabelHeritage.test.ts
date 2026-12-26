@@ -19,8 +19,8 @@ describe('localizeSourceName: retaggi (RK-32)', () => {
 
     it('Condividi Cacciatore: gli effetti accettati da un alleato hanno il nome italiano (18-11, 18-12)', () => {
         expect(localizeSourceName("Share Hunter's Edge (Precision)", 'it')).toBe('Vantaggio del Cacciatore condiviso (Precisione)');
-        expect(localizeSourceName("Share Hunter's Edge (Flurry)", 'it')).toBe('Vantaggio del Cacciatore condiviso (Fitta)');
-        expect(localizeSourceName("Share Hunter's Edge (Outwit)", 'it')).toBe('Vantaggio del Cacciatore condiviso (Superare in Astuzia)');
+        expect(localizeSourceName("Share Hunter's Edge (Flurry)", 'it')).toBe('Vantaggio del Cacciatore condiviso (Raffica)');
+        expect(localizeSourceName("Share Hunter's Edge (Outwit)", 'it')).toBe('Vantaggio del Cacciatore condiviso (Astuzia Superiore)');
         expect(localizeSourceName("Share Hunter's Edge (Vindication)", 'it')).toBe('Vantaggio del Cacciatore condiviso (Giustiziere)');
     });
 

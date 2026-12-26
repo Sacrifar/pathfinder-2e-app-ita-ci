@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 const FILES = ['actions', 'backgrounds', 'conditions', 'equipment', 'equipment-combat', 'criticaldeck'].map(name => `${name}.it.json`);
 
 /** Condizioni con pochi usi comuni: ogni minuscola è controllata. */
-const CONDITION = /(?<![\p{L}_\-.])(?:(?:condannat|prosciugat|infiacchit|affaticat|nauseat|maldestr|paralizzat|spaventat|stordit|rallentat|immobilizzat|occultat|assordat|affascinat|abbagliat|stupefatt|impreparat|trattenut|pietrificat|accecat|velocizzat|afferrat|pron)[oaie]|priv[oaie] di sensi|in fuga|non individuat[oaie]|inosservat[oaie])(?![\p{L}_-])/gu;
+const CONDITION = /(?<![\p{L}_\-.])(?:(?:condannat|risucchiat|indebolit|sbigottit|accelerat|ingombrat|prosciugat|infiacchit|affaticat|nauseat|maldestr|paralizzat|spaventat|stordit|rallentat|immobilizzat|occultat|assordat|affascinat|abbagliat|stupefatt|impreparat|trattenut|pietrificat|accecat|velocizzat|afferrat|pron)[oaie]|priv[oaie] di sensi|in fuga|non individuat[oaie]|inosservat[oaie])(?![\p{L}_-])/gu;
 
 /** Parole con troppi usi comuni: solo i contesti sicuri («diventa», «condizione», «valore di», oppure il valore dopo). */
 const AMBIGUOUS = '(?:confus[oaie]|nascost[oaie]|invisibil[ei]|morent[ei]|ferit[oaie]|controllat[oaie]|rott[oaie]|osservat[oaie])';
@@ -35,8 +35,12 @@ const COMMON_USES: Readonly<Record<string, number>> = {
     'orso in fuga': 1, 'Ora sei solo in fuga': 1, 'Ora sei in fuga': 1, 'perennemente in fuga': 1, 'sei in fuga dalla legge': 1,
     'essere in fuga da conseguenze': 1, 'vissuto in fuga': 1, 'messi in fuga': 1, 'elfi in fuga': 1,
     // afferrare un oggetto o in senso figurato, e altro
-    'ha afferrato un costrutt': 1, 'essere afferrata al volo': 14, 'facilmente afferrata': 1, 'trasversale afferrata': 1,
-    'afferrato da una paur': 1, 'passare inosservata': 1, 'stendardo velocizzato': 1,
+    'ha afferrato un costrutt': 1, 'essere afferrata al volo': 14, 'facilmente afferrato': 1, 'trasversale afferrata': 1,
+    'afferrato da una paur': 1, 'passare inosservata': 1,
+    // indebolire, risucchiare, accelerare nel senso comune; lo stendardo accelerato è l'oggetto (Quickened Standard)
+    'Sei fisicamente indebolito': 1, 'la vittima indebolita': 1, 'vede indebolita la': 1, 'intruso indebolito': 1, 'ti lascia indebolito': 1,
+    'significativamente indebolito': 1, 'viene risucchiato nel fucile': 1, 'vengono risucchiati nella': 1, 'effetti accelerati': 1,
+    'a un ritmo accelerato': 1, 'stendardo accelerato': 1,
 };
 
 /**
@@ -44,11 +48,11 @@ const COMMON_USES: Readonly<Record<string, number>> = {
  * («creature ostili», «azione ostile»). «disponibile» non è qui: di solito vuol dire «che c'è».
  * Parola che precede + atteggiamento → occorrenze minuscole.
  */
-const ATTITUDE = /(?<!\p{L})(?:ostil[ei]|amichevol[ei]|indifferent[ei]|scortes[ei])(?!\p{L})/gu;
+const ATTITUDE = /(?<!\p{L})(?:ostil[ei]|amichevol[ei]|indifferent[ei]|scortes[ei]|maldispost[oaie])(?!\p{L})/gu;
 const DESCRIPTIVE: Readonly<Record<string, number>> = {
     'creatura ostile': 9, "un'azione ostile": 27, 'effetto ostile': 1, 'viaggio indifferenti': 1, 'rivale amichevole': 1, 'e ostili': 1,
     'azioni ostili': 29, "dell'azione ostile": 3, 'creature ostili': 8, 'è ostile': 2, 'creature indifferenti': 1, 'spiriti ostili': 1,
-    'potere ostile': 2, 'astanti amichevoli': 3, 'fate amichevoli': 3, 'apertamente ostile': 3, 'sentimenti amichevoli': 1, 'atto ostile': 13,
+    'potere ostile': 2, 'astanti amichevoli': 3, 'fatati amichevoli': 3, 'apertamente ostile': 3, 'sentimenti amichevoli': 1, 'atto ostile': 13,
     'invariabilmente ostili': 1, 'meteorologiche ostili': 1, 'modo ostile': 6, 'essere scortesi': 1, "l'azione ostile": 1, 'effetti ostili': 2,
     'incantesimo ostile': 1, 'incantesimi ostili': 1, 'fa ostile': 1, 'azione ostile': 1,
 };
@@ -56,6 +60,8 @@ const DESCRIPTIVE: Readonly<Record<string, number>> = {
 /** Testi italiani scritti a mano nei .ts: file → minuscole ammesse (usi comuni; in gmCheatSheet un messaggio interno).
  *  rollAtomWordsItSlugs: «criminale condannato» (il «convicted criminal» di Ex-Con Token Guard), non la condizione. */
 const TS_COMMON_USES: Readonly<Record<string, number>> = {
+    // «metabolismo accelerato», «la tua forza vitale viene risucchiata»: senso comune
+    'data/classFeatureDescriptionsIt/_concesse.ts': 1, 'data/classFeatureDescriptionsIt/kineticist.ts': 1,
     'data/ancestryDescriptionsIt.ts': 2, 'data/classFeatureDescriptionsIt/animist.ts': 1, 'data/classFeatureDescriptionsIt/druid.ts': 1,
     'data/classFeatureDescriptionsIt/swashbuckler.ts': 1, 'data/classFeatureDescriptionsIt/witch.ts': 1,
     'data/classSpecializationDescriptionsIt.ts': 1, 'data/gmCheatSheet.ts': 1, 'data/heritageDescriptionsItParts/part4.ts': 1,
@@ -89,7 +95,7 @@ describe('condizioni nei testi scritti a mano in src/data e src/utils', () => {
 });
 
 describe('atteggiamenti nei testi di azioni, background, condizioni e oggetti', () => {
-    it('minuscoli solo negli usi descrittivi della lista; unfriendly è sempre «Scortese»', () => {
+    it('minuscoli solo negli usi descrittivi della lista; unfriendly è sempre «Maldisposto»', () => {
         const counts: Record<string, number> = {};
         for (const file of FILES) {
             const text = readFileSync(resolve(__dirname, file), 'utf8');
@@ -104,7 +110,7 @@ describe('atteggiamenti nei testi di azioni, background, condizioni e oggetti', 
 
     it('i cambi di stato restano maiuscoli', () => {
         const all = FILES.map(file => readFileSync(resolve(__dirname, file), 'utf8')).join('\n');
-        for (const phrase of ['diventa Amichevole', 'diventa Ostile', 'diventa Scortese', 'PNG inizia Indifferente', 'è Ostile all', 'fino a Disponibile']) {
+        for (const phrase of ['diventa Amichevole', 'diventa Ostile', 'diventa Maldisposto', 'PNG inizia Indifferente', 'è Ostile all', 'fino a Collaborativo']) {
             expect(all, phrase).toContain(phrase);
         }
     });
@@ -113,7 +119,7 @@ describe('atteggiamenti nei testi di azioni, background, condizioni e oggetti', 
 describe('condizioni nei testi di azioni, background, condizioni e oggetti', () => {
     it('le etichette dei collegamenti usano i nomi del glossario', () => {
         for (const file of FILES) {
-            expect(readFileSync(resolve(__dirname, file), 'utf8'), file).not.toMatch(/\{(?:Sbigottit[oa]|Inferm[oa]|Privo di sensi)(?: \d)?\}/);
+            expect(readFileSync(resolve(__dirname, file), 'utf8'), file).not.toMatch(/\{(?:Stupefatt[oa]|Prosciugat[oa]|Infiacchit[oa]|Velocizzat[oa]|Inferm[oa]|Privo di sensi)(?: \d)?\}/);
         }
     });
 

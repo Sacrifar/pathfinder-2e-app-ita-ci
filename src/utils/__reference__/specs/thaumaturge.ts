@@ -75,7 +75,7 @@ const spec: ReferenceSpec = {
     // Weapon Specialization (7th), Greater Weapon Specialization (15th)
     specialization: { from: 7, greaterFrom: 15 },
     skills: {
-        // "Trained in Arcana, Nature, Occultism, and Religion" + "3 plus your Intelligence modifier" (Int +1: quattro). Scelte del PG-tipo: Inganno, Diplomazia, Intimidire, Medicina
+        // "Trained in Arcana, Nature, Occultism, and Religion" + "3 plus your Intelligence modifier" (Int +1: quattro). Scelte del PG-tipo: Inganno, Diplomazia, Intimidazione, Medicina
         trained: ['Arcana', 'Nature', 'Occultism', 'Religion', 'Deception', 'Diplomacy', 'Intimidation', 'Medicine'],
         manualTraining: ['Deception', 'Diplomacy', 'Intimidation', 'Medicine'],
         // "At 3rd level and every 2 levels thereafter, you gain a skill increase": maestro dal 7, leggendario dal 15

@@ -12,8 +12,8 @@
  * Tiri salvezza: la forma giusta è «tiro salvezza su Tempra / Riflessi / Volontà» (anche «base su» e davanti a @Check), mai «di»
  * (glossario, decisione utente 2026-12-04). Nei testi la regola `tiro-salvezza-di` di glossario-vietati.json; qui si guarda in più
  * il codice che compone le frasi (loader, famiglie del bestiario, evocazioni, prerequisiti).
- * Nomi di incantesimo in corsivo: sempre nella forma di spells.it.json, con le maiuscole («<em>Guarigione</em>», mai
- * «<em>guarigione</em>» né «<em>Forma selvaggia</em>»), anche subito dopo il link (decisione utente 2026-12-04; prima del
+ * Nomi di incantesimo in corsivo: sempre nella forma di spells.it.json, con le maiuscole («<em>Guarire</em>», mai
+ * «<em>guarire</em>» né «<em>Forma selvaggia</em>»), anche subito dopo il link (decisione utente 2026-12-04; prima del
  * passaggio erano 914 corsivi minuscoli e 19 con le maiuscole a metà, report docs/report/uniformazioni-testi.md).
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -41,20 +41,15 @@ const VIETATI: { nome: string; re: RegExp }[] = [
     { nome: 'salvezza senza «su»', re: /\bsalvezza\s+(?:base\s+)?(?:Tempra|Riflessi|Volont[àa])(?![\p{L}])/giu },
     // anche l'abbreviazione (decisione del coordinatore, revisione #479): «TS su Volontà», «TS base su Riflessi»
     { nome: 'TS senza «su»', re: /\bTS\s+(?:base\s+)?(?:Tempra|Riflessi|Volont[àa])(?![\p{L}])/gu },
-    // runa Striking nella prosa: «spada lunga +2 colpo potente», senza «con/di/a/del» (decisione utente 2026-12-04)
-    // anche con «runa di» e con un aggettivo di runa tra la cifra e la preposizione («+2 infuocate con runa di colpo potente», revisione #483)
-    { nome: 'colpo potente con preposizione', re: /\+\d (?:\p{L}+ )?(?:con|di|a|del|della|dei|delle|da) (?:la |una )?(?:runa (?:di |del )?)?colpo potente\b/giu },
-    // anche con la preposizione davanti e la cifra dopo, dentro il nome dell'arma («pugnale a colpo potente +1», «Spada Lunga del
-    // Colpo Potente +1», «arma di colpo potente superiore +2» → «pugnale +1 colpo potente», «Spada Lunga +1 Colpo Potente», «arma +2
-    // colpo potente superiore»; lotto uniformazioni C). Restano liberi i discorsi sulla runa («una runa di colpo potente», «le rune
-    // di colpo potente») e le Fasciature dei Colpi Potenti, che sono un oggetto e non la runa
-    { nome: 'preposizione davanti a colpo potente', re: /(?<!\brun[ae] )\b(?:con|col|di|a|del|della|dei|delle|da) (?:la |una )?colpo potente\b/giu },
-    // la cifra va prima di «colpo potente», subito dopo l'arma: «klar +1 colpo potente ferente», mai «klar ferente colpo potente +1»
-    // (revisione #526)
-    { nome: 'cifra dopo colpo potente', re: /colpo potente(?: superiore| maggiore)?(?:<\/em>)?\s*\+\d/giu },
-    // Ghost Touch = «Tocco Spettrale» come la runa, «tocco spettrale» in prosa (glossario, ritocchi 2026-11-16; revisione #526).
-    // «Tocco Fantasma» con le due maiuscole resta libero: è la capacità Phantom Touch di una creatura
-    { nome: 'tocco fantasma', re: /\b(?!Tocco Fantasma\b)[Tt]occo [Ff]antasm\p{L}*/gu },
+    // runa Striking = «Poderosa» (lotto 5, wiki del Remaster; prima «Colpo Potente»). Nella prosa è un aggettivo accordato con l'arma, subito
+    // dopo la cifra («pugnale +1 poderoso», «armi +2 poderose superiori»), senza «con/di/a/del» (ordine deciso dall'utente il 2026-12-04)
+    { nome: 'poderoso con preposizione', re: /\+\d (?:\p{L}+ )?(?:con|di|a|del|della|dei|delle|da) (?:la |una )?(?:runa )?poderos[oaie]\b/giu },
+    // la cifra va prima, subito dopo l'arma: «klar +1 poderoso di ferimento», mai «klar di ferimento poderoso +1» (revisione #526)
+    { nome: 'cifra dopo poderoso', re: /poderos[oaie](?: superior[ei]| maggior[ei])?(?:<\/em>)?\s*\+\d/giu },
+    // il nome di prima, dove parla della runa: dopo la cifra o dopo «runa»; «sferrare un colpo potente» resta libero
+    { nome: 'colpo potente', re: /(?:\+\d (?:\p{L}+ )?(?:(?:con|di|a|del) )?|\brun[ae] (?:di |del )?)colpo potente\b/giu },
+    // Ghost Touch = «Tocco Fantasma» come la runa, «tocco fantasma» in prosa (lotto 5; prima «Tocco Spettrale»)
+    { nome: 'tocco spettrale', re: /\btocc(?:o|hi) (?:spettral\p{L}*|fantasmatic\p{L}*)/giu },
     // Retributive Strike = «Colpo Punitivo» ovunque, anche la versione Esaltata (decisione utente 2026-12-04, PR #483)
     { nome: 'Colpo Retributivo', re: /\bColp[oi] Retributiv[oi]\b/gi },
     // danni persistenti con il tipo: «danni persistenti da fuoco», mai «danni da fuoco persistenti», anche senza numero davanti
@@ -87,7 +82,8 @@ const moduli = (): string[] => {
     const cammina = (cartella: string): string[] => readdirSync(cartella, { withFileTypes: true }).flatMap((e) => {
         const p = join(cartella, e.name);
         if (e.isDirectory()) return SALTA.has(e.name) ? [] : cammina(p);
-        return /\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) ? [p] : [];
+        // l'elenco dei nomi di prima (non si mostrano: servono a ritrovare gli oggetti salvati)
+        return /\.tsx?$/.test(e.name) && !/\.test\.tsx?$|^formerItalianItemNames/.test(e.name) ? [p] : [];
     });
     return ['data', 'utils', 'components', 'pages'].flatMap((c) => cammina(join(SRC, c)));
 };
@@ -98,24 +94,22 @@ describe('forme dei testi italiani (QA creature T5-T15, fuori lista)', () => {
             + '10 minuti (comando, immaginazione, Interagire); Gestione Fabbro di Rune; CD di classe del fabbro di rune; Gestione Runefabbro; '
             + 'Cheat sheet del GM; un tiro salvezza Tempra; tiro salvezza Riflessi base; nei Tiri Salvezza su Volontà; un Tiro Salvezza su Tempra; '
             + 'un bonus di oggetto di +1alla CA; una penalità di –2ai tiri; un TS Volontà CD 20; TS Riflessi base; TS base Riflessi; '
-            + 'una spada lunga +2 con colpo potente; un\'arma +1 a colpo potente; una Mazza +1 del Colpo Potente; '
+            + 'una spada d\'arme +2 con poderosa; un\'arma +1 a poderosa; una Mazza +1 della Poderosa; '
             + 'la reazione Colpo Retributivo; Colpo Retributivo Esaltato; '
             + 'i danni da fuoco persistenti; 1 danno da veleno persistente; {Danni da Fuoco Persistenti}; '
-            + 'un pugnale +1 con runa di colpo potente; guisarme +2 infuocate con runa di colpo potente superiore; '
-            + 'un pugnale a colpo potente +1; Spada Lunga del Colpo Potente +1; un\'arma di colpo potente superiore +2; '
-            + '{Infuocato Superiore} con colpo potente superiore; '
-            + 'un <em>klar ferente colpo potente +1</em>; L\'arma diventa <em>colpo potente superiore</em> +2; '
-            + 'la runa di proprietà tocco fantasma; un\'arma <em>tocco fantasmatico</em>; Tocco fantasma; '
+            + 'un pugnale +1 con runa poderosa; giusarme +2 infuocate con runa poderosa superiore; '
+            + 'un <em>klar di ferimento poderoso +1</em>; L\'arma diventa <em>poderosa superiore</em> +2; '
+            + 'un pugnale +1 colpo potente; una runa di colpo potente; la Runa Colpo Potente; giusarme +2 infuocate con colpo potente; '
+            + 'la runa di proprietà tocco spettrale; un\'arma <em>tocco fantasmatico</em>; Tocco Spettrale; '
             + '\'Red Mantis Magic School\': \'Scuola di Magia della Mantis Rossa\'';
         expect(trova(sbagliato, [...VIETATI, ...VIETATI_TESTI], 'x').map((r) => r.replace(/^x \[([^\]]+)\].*$/, '$1')).sort()).toEqual([
             'Colpo Retributivo', 'Colpo Retributivo', 'Fabbro di Rune', 'Fabbro di Rune', 'Mantis Rossa', 'Runefabbro', 'TS senza «su»', 'TS senza «su»', 'TS senza «su»',
             'Tiro Salvezza maiuscolo', 'Tiro Salvezza maiuscolo', 'Tiro Salvezza maiuscolo', 'bonus +N tipo', 'bonus senza spazio', 'bonus senza spazio',
-            'cheat sheet', ...Array<string>(5).fill('cifra dopo colpo potente'), 'colpo potente con preposizione', 'colpo potente con preposizione', 'colpo potente con preposizione',
-            'colpo potente con preposizione', 'colpo potente con preposizione',
+            'cheat sheet', ...Array<string>(2).fill('cifra dopo poderoso'), ...Array<string>(4).fill('colpo potente'),
             'danni da <tipo> persistenti', 'danni da <tipo> persistenti', 'danni da <tipo> persistenti',
             'envision', 'envision',
-            ...Array<string>(7).fill('preposizione davanti a colpo potente'),
-            'salvezza senza «su»', 'salvezza senza «su»', 'tocco fantasma', 'tocco fantasma', 'tocco fantasma',
+            ...Array<string>(5).fill('poderoso con preposizione'),
+            'salvezza senza «su»', 'salvezza senza «su»', 'tocco spettrale', 'tocco spettrale', 'tocco spettrale',
         ]);
         expect(contaSalvezzaDi('un tiro salvezza di Tempra; tiro salvezza base di Riflessi; tiro salvezza di @Check[will]; tiro salvezza @Check[reflex|basic] di Riflessi; '
             + 'tiri salvezza su Volontà; tiro salvezza @Check[reflex] su Riflessi; CD del tiro salvezza di 19')).toBe(4);
@@ -124,14 +118,14 @@ describe('forme dei testi italiani (QA creature T5-T15, fuori lista)', () => {
             + 'tiro salvezza base su Riflessi CD 19; Tiro salvezza su Tempra; la CD del tiro salvezza di 19; Tiri Salvezza su Riflessi; Bonus di Stato ai Tiri Salvezza; '
             + 'Tiro Salvezza Potenziato; Difesa del Tiro Salvezza; (immaginare un luogo lontano); un bonus di oggetto di +1 alla CA; '
             + 'bonus di stato di +1d6 ai danni; TS su Volontà CD 20; TS base su Riflessi; tiro salvezza sui Riflessi; sulla Volontà; '
-            + 'una spada lunga +2 colpo potente superiore; la runa di colpo potente; Bastone +1 Colpo Potente; '
+            + 'una spada d\'arme +2 poderosa superiore; la runa poderosa; Bastone +1 Poderoso; sferra un colpo potente; '
             + 'la reazione Colpo Punitivo; Colpo Punitivo Esaltato; Percossa Punitiva; Proiezione Punitiva; Runa Punitiva; '
             + 'i danni persistenti da fuoco; 1 danno persistente da veleno; danni mentali persistenti; i danni da schizzo o persistenti; '
-            + 'guisarme +2 colpo potente superiore e infuocate; il bonus sale a +3 se l\'arma ha una runa di colpo potente superiore; '
-            + 'le rune di colpo potente; gli effetti di una Runa di Colpo Potente; una runa del colpo potente maggiore; '
-            + 'un pugnale +1 colpo potente; Spada Lunga +1 Colpo Potente; un\'arma +2 colpo potente superiore; Dardo +1 Colpo Potente del Ritorno; '
-            + 'fasciature dei colpi potenti +1 colpo potente; le Fasciature dei Colpi Potenti; Rune delle fasciature dei colpi potenti; '
-            + 'la runa di proprietà tocco spettrale; Runa Tocco Spettrale; la capacità Tocco Fantasma (Phantom Touch); '
+            + 'giusarme +2 poderose superiori e infuocate; il bonus sale a +3 se l\'arma ha una runa poderosa superiore; '
+            + 'le rune poderose; gli effetti di una Runa Poderosa; una runa poderosa maggiore; '
+            + 'un pugnale +1 poderoso; Spada d\'Arme +1 Poderosa; un\'arma +2 poderosa superiore; Dardo +1 Poderoso Ritornante; Spada d\'Arme +2 (Poderosa Superiore); '
+            + 'fasciature dei colpi possenti +1 poderose; le Fasciature dei Colpi Possenti; '
+            + 'la runa di proprietà tocco fantasma; Runa Tocco Fantasma; la capacità Tocco Fantasma (Phantom Touch); il tocco della non morte; '
             + '\'Red Mantis Magic School\': \'Scuola di Magia della Mantide Rossa\'; Dio Mantide Achaekek';
         expect(trova(giusto, [...VIETATI, ...VIETATI_TESTI], 'x')).toEqual([]);
     });
@@ -172,7 +166,7 @@ describe('forme dei testi italiani (QA creature T5-T15, fuori lista)', () => {
     });
 
     it('nomi di incantesimo in corsivo sempre con le maiuscole di spells.it.json (testi, it.ts e moduli)', () => {
-        // Decisione utente 2026-12-04: «<em>Guarigione</em>», mai «<em>guarigione</em>». Prima del passaggio: 914 minuscoli
+        // Decisione utente 2026-12-04: «<em>Guarire</em>», mai «<em>guarire</em>». Prima del passaggio: 914 minuscoli
         // (uniformazioni testi); il lotto uniformazioni C ha aggiunto <i>, gli spazi interni e le etichette @UUID (2 casi).
         const nomi = (readJsonFile('src/data/i18n/spells.it.json') as { names: Record<string, string> }).names;
         const canonico = new Map<string, string>();
@@ -186,12 +180,12 @@ describe('forme dei testi italiani (QA creature T5-T15, fuori lista)', () => {
             const giusto = canonico.get(nome.trim().toLowerCase());
             return giusto && nome !== giusto ? [`${dove}: ${forma} → ${giusto}`] : [];
         });
-        expect(corsivi('<em>guarigione</em>, <em>Forma selvaggia</em>, <em>Guarigione</em>, <em>Forma Selvaggia</em>, <em>bonus</em>, '
-            + '<i>guarigione</i>, <em>Guarigione </em>, <i>Guarigione</i>, @UUID[Compendium.pf2e.spells-srd.Item.Heal]{ guarigione}, '
-            + '@UUID[Compendium.pf2e.spells-srd.Item.Heal]{Guarigione}, @UUID[Compendium.pf2e.equipment-srd.Item.X]{guarigione}', 'x'))
+        expect(corsivi('<em>guarire</em>, <em>Forma selvaggia</em>, <em>Guarire</em>, <em>Forma Selvaggia</em>, <em>bonus</em>, '
+            + '<i>guarire</i>, <em>Guarire </em>, <i>Guarire</i>, @UUID[Compendium.pf2e.spells-srd.Item.Heal]{ guarire}, '
+            + '@UUID[Compendium.pf2e.spells-srd.Item.Heal]{Guarire}, @UUID[Compendium.pf2e.equipment-srd.Item.X]{guarire}', 'x'))
             .toEqual([
-                'x: <em>guarigione</em> → Guarigione', 'x: <em>Forma selvaggia</em> → Forma Selvaggia', 'x: <i>guarigione</i> → Guarigione',
-                'x: <em>Guarigione </em> → Guarigione', 'x: @UUID[Compendium.pf2e.spells-srd.Item.Heal]{ guarigione} → Guarigione',
+                'x: <em>guarire</em> → Guarire', 'x: <em>Forma selvaggia</em> → Forma Selvaggia', 'x: <i>guarire</i> → Guarire',
+                'x: <em>Guarire </em> → Guarire', 'x: @UUID[Compendium.pf2e.spells-srd.Item.Heal]{ guarire} → Guarire',
             ]);
         const trovati = [
             ...listItalianJsonFiles().flatMap((f) => corsivi(readFileSync(join(REPO, f), 'utf8'), f)),

@@ -45,6 +45,7 @@ export interface FeatChoice {
         traits?: string[]; // Any of (OR): spells, and the legacy reading of every trait atom
         allTraits?: string[]; // Top-level `item:trait:*` atoms: ALL must be present (Foundry ANDs the filter atoms; Multitalented = dedication AND multiclass)
         orTraits?: string[]; // `item:trait:*` atoms inside an `or` group: at least one must be present
+        orNotTraits?: string[]; // Negative alternatives in that group (Through the Gate)
         itemType?: string; // 'feat', 'spell', etc.
         slugs?: string[]; // For spell slugs
         traditions?: string[]; // For spell tradition filtering (e.g., ['occult'])
@@ -54,7 +55,8 @@ export interface FeatChoice {
         excludeTraits?: string[]; // `{ not: 'item:trait:x' }` atoms: feats with any of these traits are not offered (Animist's Power: wandering)
         maxAtSlotLevel?: boolean; // `lte item:level slot-level`: feat level up to the level at which this feat was taken (Magical Knowledge)
         skillPrereq?: string[]; // custom `item:skillprereq:a|b` atom: only feats whose prerequisites mention one of these skills
-        archetype?: string; // `item:archetype:<name>` atom (lowercase archetype name): only feats of that archetype, Dedication excluded (Advanced Death Dealing)
+        ownImpulses?: boolean; // custom `item:own-impulse` atom: of the impulses, only those of the Kineticist Dedication's element (all of a composite's)
+        archetype?: string; // `item:archetype:<name>` atom (lowercase archetype name): only feats of that archetype, Dedication excluded
     };
     optionsSource?: 'deityDomains' | 'deityAlternateDomains' | 'ownedClericDomains' | 'oracleDomains' | 'archetypeDomains' | 'exemplarIkons' | 'ownedWeapons' | 'designatedWeapon' | 'surkiEvolutions' | 'automatonEnhancements' | 'syncretismDeities' | 'syncretismBenefit'; // Options computed from the character (the deity's domains)
     /** Aristocratic Arms (designatedWeapon): which of the two selected weapons this pick is (0 = first, 1 = second); the second pairs with the first (aristocraticArms.ts) */
@@ -64,10 +66,13 @@ export interface FeatChoice {
     rollOption?: string; // If set, this choice sets a roll option flag (e.g., "champion-dedication")
     minLevel?: number; // Minimum character level for this choice to be available (e.g., for spell scaling feats)
     requireTrained?: boolean; // Skill choice restricted to skills the character is trained in (e.g., Assurance)
+    raisesRank?: boolean; // Trained skill whose rank the feat raises: the Lores only their own feat raises are not offered (fixedRankLores)
     requireUntrained?: boolean; // Skill choice restricted to skills the character is untrained in (e.g., Natural Skill)
     distinctOwnerFeatId?: string; // Repeatable feat: options already picked by the other copies of this feat (slug) are not offered (Consult the Spirits)
     predicate?: unknown; // Visibility of the ChoiceSet itself, distinct from its options' predicates.
     optional?: boolean; // "up to N": may stay empty without blocking the feat or leaving a grant unresolved (Spell Trickster Dedication)
+    featLevelOffset?: number; // Fixed list of feat UUIDs capped at slot level + offset
+    ignoreFeatLevel?: boolean; // The grant explicitly waives the chosen feat's level prerequisite
     distinctFromFlags?: string[]; // Options never repeat the value picked in these other choices of the same feat
     baselineRank?: number; // Skill options: only skills at exactly this rank (1 trained .. 4) on the build WITHOUT this feat ("from expert to master")
     associatedSkillFlag?: string; // Feat options: only skill feats whose prerequisites name the skill picked in this other choice (Magical Knowledge)
@@ -94,6 +99,7 @@ interface ChoiceSetConfig {
 
 interface ChoiceRule {
     key?: string;
+    path?: unknown;
     uuid?: string;
     predicate?: unknown;
     preselectChoices?: Record<string, string>;
@@ -106,6 +112,8 @@ interface ChoiceRule {
     distinctAcrossCopies?: boolean;
     /** Supplement-only: the pick may stay empty ("up to two") */
     optional?: boolean;
+    featLevelOffset?: number;
+    ignoreFeatLevel?: boolean;
     /** Supplement-only: the options exclude the values picked in these other ChoiceSets of the same feat */
     distinctFromFlags?: string[];
     /** Supplement-only: see FeatChoice.baselineRank */
@@ -150,6 +158,9 @@ export { defaultChoiceFlag };
 export function choiceSlug(name: string): string {
     return name.toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
+
+/** A `choiceMap` key of this flag: bare, or with any old prefix, indexed or not. */
+export const isAnswerKey = (key: string, flag: string) => key === flag || key.replace(/_\d+$/, '').endsWith(`_${flag}`);
 
 /**
  * Value picked for a ChoiceSet flag of a character feat: choiceMap keys are "{featId}_{flag}_{index}"
@@ -425,6 +436,8 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
                 ...(rule.predicate ? { predicate: rule.predicate } : {}),
                 ...(rule.distinctAcrossCopies ? { distinctOwnerFeatId: feat.id } : {}),
                 ...(rule.optional ? { optional: true } : {}),
+                ...(rule.featLevelOffset !== undefined ? { featLevelOffset: rule.featLevelOffset } : {}),
+                ...(rule.ignoreFeatLevel ? { ignoreFeatLevel: true } : {}),
                 ...(rule.distinctFromFlags?.length ? { distinctFromFlags: rule.distinctFromFlags } : {}),
                 ...(rule.baselineRank ? { baselineRank: rule.baselineRank } : {}),
                 ...(rule.associatedSkillFlag ? { associatedSkillFlag: rule.associatedSkillFlag } : {}),
@@ -451,6 +464,8 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
                     choice.requireUntrained = true;
                 } else if (/rank/.test(pred)) {
                     choice.requireTrained = true;
+                    // The pick feeds a rank rule of the same feat (Skill Mastery), unlike Assurance
+                    if (featRules.some(r => r.key === 'ActiveEffectLike' && String(r.path).endsWith(`rulesSelections.${choice.flag}}.rank`))) choice.raisesRank = true;
                 }
             }
 
@@ -579,6 +594,19 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
         }
     }
 
+    // Same progression as Basic Captivator Spellcasting. Some sources only encode the
+    // first ChoiceSet. Inherit its actual tradition and trait filters for each missing rank.
+    const first = choices.find(c => c.type === 'spell' && c.flag === 'spell1' && c.filter?.level === 1);
+    if (first && /6th level.*2nd-rank.*8th level.*3rd-rank/s.test(feat.description)) {
+        for (const [rank, ordinal, minLevel] of [[2, '2nd', 6], [3, '3rd', 8]] as const) {
+            const flag = 'spell' + rank;
+            if (!choices.some(c => c.flag === flag)) choices.push({
+                ...first, flag, minLevel, prompt: first.prompt.replace('1st-rank', ordinal + '-rank'),
+                filter: { ...first.filter, level: rank },
+            });
+        }
+    }
+
     // Aristocratic Arms: «familiarity with... the selected weapons» has no ChoiceSet rule in the data: two designated weapons (aristocraticArms.ts)
     if (feat.id === 'aristocratic-arms') {
         choices.push(
@@ -600,6 +628,9 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
     // Cathartic Mage / Eldritch Archer / Beast Gunner / Eldritch Researcher Dedication: "a spell list / tradition of your choice" (or
     // «a single arcane or occult cantrip») has no ChoiceSet rule (dedicationSpellcasting.ts reads the picked tradition from the choice value)
     const dedicationTraditions: Record<string, string[]> = {
+        // Append after the spells: existing saves keep spell1 at index zero.
+        'esoteric-spellcasting': ['occult', 'divine'],
+        'greater-esoteric-spellcasting': ['occult', 'divine'],
         'cathartic-mage-dedication': ['arcane', 'divine', 'occult', 'primal'],
         'eldritch-archer-dedication': ['arcane', 'divine', 'occult', 'primal'],
         'beast-gunner-dedication': ['arcane', 'primal'],
@@ -612,6 +643,18 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
             type: 'string',
             options: dedicationTraditions[feat.id].map(t => ({ label: t.charAt(0).toUpperCase() + t.slice(1), value: t })),
         });
+    }
+
+    // Append after tradition: old Greater Esoteric saves have [spell4, tradition].
+    const fourth = choices.find(c => c.type === 'spell' && c.flag === 'spell4' && c.filter?.level === 4);
+    if (fourth && /12th level.*5th-rank.*14th level.*6th-rank/s.test(feat.description)) {
+        for (const [rank, minLevel] of [[5, 12], [6, 14]]) {
+            const flag = 'spell' + rank;
+            if (!choices.some(c => c.flag === flag)) choices.push({
+                ...fourth, flag, minLevel, prompt: fourth.prompt.replace('4th-rank', rank + 'th-rank'),
+                filter: { ...fourth.filter, level: rank },
+            });
+        }
     }
 
     // Spellshot Dedication: "trained in Arcana; if already trained, a skill of your choice" has no ChoiceSet rule, and the
@@ -869,6 +912,8 @@ function parseFilterArray(filterArray: unknown[], choice: FeatChoice) {
                     choice.filter!.slugs.push(parts[2]);
                 } else if (parts[1] === 'archetype') {
                     choice.filter!.archetype = parts.slice(2).join(':');
+                } else if (parts[1] === 'own-impulse') {
+                    choice.filter!.ownImpulses = true;
                 } else if (parts[1] === 'skillprereq') {
                     // custom atom: feats whose prerequisites name one of these skills (`a|b|c`), i.e. skill feats "associated with" them
                     choice.filter!.skillPrereq = parts.slice(2).join(':').split('|').filter(Boolean);
@@ -894,12 +939,17 @@ function parseFilterArray(filterArray: unknown[], choice: FeatChoice) {
         } else if (typeof filterItem === 'object' && filterItem !== null && filterItem.or) {
             // Handle OR filters (like in Arcane Tattoos and Captivator Dedication)
             for (const orItem of filterItem.or) {
+                if (typeof orItem === 'object' && orItem && 'not' in orItem && typeof orItem.not === 'string' && orItem.not.startsWith('item:trait:')) {
+                    (choice.filter!.orNotTraits ??= []).push(orItem.not.slice('item:trait:'.length));
+                }
                 if (typeof orItem === 'string') {
                     const parts = orItem.split(':');
                     if (parts[0] === 'item') {
                         if (parts[1] === 'slug') {
                             choice.filter!.slugs = choice.filter!.slugs || [];
                             choice.filter!.slugs.push(parts[2]);
+                        } else if (parts[1] === 'tradition') {
+                            (choice.filter!.traditions ??= []).push(parts[2]);
                         } else if (parts[1] === 'trait') {
                             choice.filter!.traits = choice.filter!.traits || [];
                             choice.filter!.traits.push(parts[2]);
@@ -914,12 +964,17 @@ function parseFilterArray(filterArray: unknown[], choice: FeatChoice) {
 }
 
 /**
- * A spell that answers a choice asking for cantrips (`item:trait:cantrip`). The other trait atoms of a spell choice are alternatives
- * («illusion or mental»), so this one is checked apart: a saved pick that fails it grants nothing and is asked again.
+ * A choice asking for cantrips (`item:trait:cantrip`) takes only those; one with a rank takes none («a 1st-rank spell» is `item:level:1`,
+ * the level cantrips have in the data too). The other trait atoms of a spell choice are alternatives («illusion or mental»), so this one is
+ * checked apart: a saved pick that fails it grants nothing and is asked again.
  */
 export function fitsCantripChoice(choice: Pick<FeatChoice, 'filter'>, traits: readonly string[]): boolean {
-    return !choice.filter?.allTraits?.includes('cantrip') || traits.includes('cantrip');
+    const cantrip = traits.includes('cantrip');
+    return choice.filter?.allTraits?.includes('cantrip') ? cantrip : !cantrip || !choice.filter?.level;
 }
+
+/** A question the character's level has reached (`minLevel`): below it the saved answer stays in the plan and gives nothing. */
+export const isChoiceOpen = (choice: Pick<FeatChoice, 'minLevel'>, level: number): boolean => (choice.minLevel ?? 0) <= level;
 
 /**
  * Infer the type of choice based on the rule configuration

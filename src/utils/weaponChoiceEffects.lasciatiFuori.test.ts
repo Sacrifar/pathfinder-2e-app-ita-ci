@@ -117,7 +117,7 @@ describe('Conductive Weapon', () => {
         const on = switchOn(sheet(), 'Conductive Weapon', { weapon: 'w1' });
         const notes = view(on, 'w1').view.outcomeNotes ?? [];
         expect(notes.map(n => n.outcomes)).toEqual([['criticalSuccess']]);
-        expect(notes[0].textIt).toContain('Runa Scossa');
+        expect(notes[0].textIt).toContain('Runa Folgorante');
     });
 });
 
@@ -312,7 +312,7 @@ describe('Phantasmal Doorknob, Emblazon Antimagic, Shining Arms: the critical hi
         const on = switchOn(sheet(13), 'Emblazon Antimagic', { [weaponFlag('Emblazon Antimagic')]: 'w1' });
         const notes = notesOf(on, 'w1');
         expect(notes).toHaveLength(1);
-        expect(notes[0].textIt).toContain('rango di controbilanciamento 7');
+        expect(notes[0].textIt).toContain('grado di contrasto 7');
         expect(notes[0].text).toContain('counteract rank 7');
         expect(notesOf(on, 'w2')).toEqual([]);
         // Picked on a weapon: nothing on the saving throws (the shield half is in emblazonShield.test.ts)

@@ -16,6 +16,10 @@ const published = (roll: Partial<DiceRoll>, id = identity) => sessionRollPayload
 const keysOk = (payload: object) => Object.keys(payload).filter(k => !allowed.has(k));
 
 describe('sessionRollPayload (D7): solo i campi letti', () => {
+    it('ottavo giro, conserva i due svuotamenti anche quando uno vale zero', () => {
+        const seen = { initiativeClearedAt: 0, rollsClearedAt: 42 };
+        expect(published({ ...seen })).toMatchObject(seen);
+    });
     const heavy: Partial<DiceRoll> = {
         weaponData, spellData: { spellId: 's' } as never, impulseData: { x: 1 } as never, saveRoll: { dc: 1 } as never, degreeRoll: { a: 1 } as never,
         rollTwice: 'higher' as never, rollTwiceCancelled: true, halved: true, undoubledDice: 1, undoubledFlat: 2, critOnNatural: 19, manual: true, landed: true, element: 'fire',

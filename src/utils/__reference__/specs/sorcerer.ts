@@ -8,7 +8,7 @@
  * Arma: Staff (arma semplice, Player Core cap. 6 "Weapons", riga ~21330).
  *
  * Scelte di progetto:
- * - Lignaggio: Aberrante (occulto; abilità Intimidire e Occultismo; Doni: trucchetto daze, 1° phantom pain, 2° stupefy, ... 9° unfathomable song).
+ * - Lignaggio: Aberrante (occulto; abilità Intimidazione e Occultismo; Doni: trucchetto daze, 1° phantom pain, 2° stupefy, ... 9° unfathomable song).
  *   Le abilità del lignaggio sono addestrate dal lignaggio stesso (non dai "2 + Int" liberi).
  * - Repertorio: "Each time you get a spell slot ... you add a spell to your spell repertoire of the same rank. When you gain a new rank of
  *   spells, your first new spell is always the sorcerous gift spell": un incantesimo per slot (i Doni sono dentro il numero). A livello 1:
@@ -161,7 +161,7 @@ const spec: ReferenceSpec = {
         },
     },
     skillAnchors: {
-        // Nessuna armatura: nessuna penalità. Il lignaggio addestra Intimidire e Occultismo; abilità non elencate = non addestrate.
+        // Nessuna armatura: nessuna penalità. Il lignaggio addestra Intimidazione e Occultismo; abilità non elencate = non addestrate.
         1: { occultism: 0 + (1 + 2), intimidation: 3 + (1 + 2), deception: 3 + (1 + 2), diplomacy: 3 + (1 + 2), arcana: 0, medicine: 1, stealth: 2 },
         5: { occultism: 0 + (5 + 4), intimidation: 4 + (5 + 4), deception: 4 + (5 + 2), diplomacy: 4 + (5 + 2), arcana: 0, medicine: 2, stealth: 3 },
         10: { occultism: 0 + (10 + 6), intimidation: 4 + (10 + 4), deception: 4 + (10 + 4), diplomacy: 4 + (10 + 2), arcana: 0, medicine: 3, stealth: 4 },

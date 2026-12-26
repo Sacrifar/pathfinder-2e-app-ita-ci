@@ -6,10 +6,11 @@
 import { lookupBySpecialization } from './specializationKeys';
 import { getConditions, getFeatById } from '../data/pf2e-loader';
 import type { Character } from '../types/character';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { hasClassFeatureOf, viewForClass } from './classFeatureOf';
 import { deactivateBattleForm, isRageBattleForm } from './battleFormEnd';
 import { formTempHpReplaced, reconcileRageTempHp } from './rageTempHp';
+import { getAbilityModifier } from './abilityModifier';
 
 // ============================================
 // RAGE STATES AND DURATION
@@ -55,7 +56,7 @@ export function hasBestialRage(character: Pick<Character, 'classId' | 'classSpec
     // Dual Class: the Barbarian may be the second class
     if (hasClassFeatureOf(character as Character, 'Barbarian')) return getRageInstinct(character as Character) === 'animal';
     if (getDedicationInstinct(character) !== 'animal') return false;
-    return getActiveFeats(character).some(f => getFeatById(f.featId)?.id === 'instinct-ability' && (f.level ?? 1) <= (character.level || 1));
+    return getEffectiveFeats(character).some(f => getFeatById(f.featId)?.id === 'instinct-ability' && (f.level ?? 1) <= (character.level || 1));
 }
 
 /** Instinct of the barbarian (builder ids `instinct_fury` or Foundry ids, resolved by name) */
@@ -123,7 +124,7 @@ const GUARDS_FURY_IDS = new Set(["guard's-fury", 'guards-fury', 'AAhRUP6Uvy8gE1j
 
 export function hasGuardsFury(character: Character): boolean {
     // builder-mode invariant: a feat above the current level stays in the sheet but has no effect
-    return getActiveFeats(character).some(f => f.level <= character.level && GUARDS_FURY_IDS.has(f.featId));
+    return getEffectiveFeats(character).some(f => f.level <= character.level && GUARDS_FURY_IDS.has(f.featId));
 }
 
 /** Guard's Fury applies: the feat, rage on and the player's "adjacent to the designated ally" toggle (`activeToggles`, switched off with the rage) */
@@ -188,7 +189,7 @@ const ELEMENTAL_EVOLUTION_TYPES: Record<string, string[]> = {
 };
 
 export function hasElementalEvolution(character: Character): boolean {
-    return getActiveFeats(character).some(f => f.level <= character.level && (f.featId === 'elemental-evolution' || getFeatById(f.featId)?.id === 'elemental-evolution'));
+    return getEffectiveFeats(character).some(f => f.level <= character.level && (f.featId === 'elemental-evolution' || getFeatById(f.featId)?.id === 'elemental-evolution'));
 }
 
 /** Damage types the Elemental Evolution feat offers for the chosen element and primary type (empty without the element). */
@@ -241,7 +242,7 @@ export function getRageStrikeOtherTypeFlat(
 }
 
 /** What the Strike's name carries then, in the two languages (the rune's names, weaponRunes.ts) */
-export const GHOST_TOUCH_NAME_SUFFIX = { en: ' (Ghost Touch)', it: ' (Tocco Spettrale)' };
+export const GHOST_TOUCH_NAME_SUFFIX = { en: ' (Ghost Touch)', it: ' (Tocco Fantasma)' };
 
 /** Spirit rage gives the weapon the effects of a ghost touch rune (only while spirit rage is chosen) */
 export function hasSpiritRageGhostTouch(character: Character): boolean {
@@ -258,7 +259,7 @@ export function setInstinctEmpowered(character: Character, on: boolean): Charact
  * Temporary Hit Points gained when you Rage: your level plus your Constitution modifier.
  */
 export function getRageTempHP(character: Character): number {
-    const conMod = Math.floor((character.abilityScores.con - 10) / 2);
+    const conMod = getAbilityModifier(character.abilityScores.con);
     return Math.max(0, character.level + conMod);
 }
 
@@ -387,6 +388,8 @@ export function stopRaging(character: Character): Character {
     const conditions = (tracked.conditions || []).filter(c => c.id !== 'rage');
     return {
         ...rest,
+        // Giant's Stature (including its Huge option) lasts only for this Rage.
+        activeToggles: tracked.activeToggles?.filter(t => t !== 'self:effect:giants-stature' && t !== 'self:effect:titans-stature'),
         activeRage: undefined,
         // «…and can't gain temporary Hit Points from using the Rage action again for 1 minute»
         rageTempHpLock: { roundsRemaining: hasRevitalizingRage(tracked) ? REVITALIZING_LOCK_ROUNDS : RAGE_TEMP_HP_LOCK_ROUNDS },

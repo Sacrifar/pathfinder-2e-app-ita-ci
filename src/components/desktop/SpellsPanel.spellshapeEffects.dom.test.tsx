@@ -30,7 +30,8 @@ const Probe = () => { api = useDiceRoller(); return null; };
 
 const spellId = (name: string) => getSpells().find(s => s.name === name)!.id;
 const feat = (slug: string, level: number) => { const f = getFeats().find(x => x.id === slug)!; return { featId: f.rawId || f.id, level, source: 'class' as const, slotType: 'class' as const }; };
-const SHAPES = ['widen-spell', 'spiritual-expansion-spell', 'growth-spell', 'dousing-spell', 'conceal-spell', 'spiritual-secret', 'burning-spell', 'reverberating-spell', 'quickened-casting'];
+/** I plasmaggi, dopo le due Dedizioni che quelli d'archetipo richiedono (Elementalista e Strega Siniscalco): senza, non hanno effetto */
+const SHAPES = ['elementalist-dedication', 'seneschal-witch-dedication', 'widen-spell', 'spiritual-expansion-spell', 'growth-spell', 'dousing-spell', 'conceal-spell', 'spiritual-secret', 'burning-spell', 'reverberating-spell', 'quickened-casting'];
 
 /** Stregone spontaneo di livello 16 con Palla di Fuoco e Fulmine (rango 3) e i plasmaggi dei tratti/aree */
 const sorcerer = (over: Partial<Character> = {}): Character => {
@@ -133,7 +134,7 @@ describe('l\'area sulla riga', () => {
         await castWith('Spiritual Expansion Spell', 'Fireball');
         expect(areaOf('Fireball')).toContain('25-foot burst');
     });
-    it('Quench (sostenuto, 20 piedi): Widen Spell non lo allarga (ha una durata); Growth Spell sì', async () => {
+    it('Quench (mantenuto, 20 piedi): Widen Spell non lo allarga (ha una durata); Growth Spell sì', async () => {
         await mount(sorcerer());
         expect(areaOf('Quench')).toContain('20-foot burst');
         await castWith('Widen Spell', 'Quench');
@@ -183,12 +184,12 @@ describe('il dettaglio dell\'incantesimo lanciato col plasmaggio', () => {
         expect(container.querySelector('.spell-detail-modal [data-testid="spellshape-area"]'), 'senza lancio nessun cambio').toBeNull();
         expect(container.querySelector('.spell-detail-modal [data-testid="spellshape-added-trait"]')).toBeNull();
     });
-    it('in italiano il tratto aggiunto di Conceal Spell è «Celato»', async () => {
+    it('in italiano il tratto aggiunto di Conceal Spell è «Inavvertibile»', async () => {
         localStorage.setItem('pf2e-language', 'it');
         await mount(sorcerer());
         await castWith(getFeats().find(x => x.id === 'conceal-spell')!.nameIt!, 'Fireball');
         await openDetail('Fireball');
-        expect(container.querySelector('.spell-detail-modal [data-testid="spellshape-added-trait"]')!.textContent).toBe('+Celato');
+        expect(container.querySelector('.spell-detail-modal [data-testid="spellshape-added-trait"]')!.textContent).toBe('+Inavvertibile');
     });
 });
 
@@ -219,7 +220,7 @@ describe('la finestra dei dadi', () => {
 
 describe('il numero scritto nel testo (Burning Spell, Reverberating Spell)', () => {
     const openDetail = async (spell: string) => { await act(async () => { (rowOf(spell).querySelector('.spell-row-name.clickable') as HTMLElement).click(); }); };
-    it('Burning Spell armato su Agitate (rango 1, un solo bersaglio): il titolo della finestra dice «+1 persistent fire»; su Fireball (ad area) niente numero', async () => {
+    it('Burning Spell armato su Agitate (grado 1, un solo bersaglio): il titolo della finestra dice «+1 persistent fire»; su Fireball (ad area) niente numero', async () => {
         await mount(armBarSpellshape(sorcerer(), 'burning-spell'));
         expect((await openWindow('Agitate')).spellName).toContain('Burning Spell, Fire, +1 persistent fire');
         expect((await openWindow('Fireball')).spellName, 'ad area: nessun numero').not.toContain('persistent fire');

@@ -5,15 +5,23 @@ import { getAncestryById, getFeatById, getSpells, skills } from '../../data';
 import { en } from '../../i18n/en';
 import { getReachedClassFeatures } from '../../utils/activeRules';
 import { readSheet, type SheetReading } from '../../utils/__reference__/readSheet';
+import { reconcileDedicationTracking } from '../../utils/archetypeDedication';
+import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { prepareCharacterUpdate } from '../../utils/characterUpdate';
+import { updateSpellSlotsForLevel } from '../../utils/spellcastingInitializer';
 import { applyClassSpecializationSelection } from '../../utils/characterSelections';
 import { isClassArchetypeDedicationGrant } from '../../utils/classArchetypeDedication';
 import { getDeityById } from '../../data/deities';
 import type { Inventario } from '../banco/inventario';
 import { impronta } from '../banco/seme';
+import { differenze } from '../misura/costruzione';
 import { avengerFavoredWeaponRank } from '../../utils/weaponFamiliarity';
-import { withoutFeatEntries } from '../../utils/featSelection';
+import { parseGrantedItems } from '../../utils/featChoiceParsing';
+import { collectGrantedFeats } from '../../utils/featSelection';
 import { removeFeat } from '../../utils/featActions';
+import { grantsOf } from '../../utils/grantOwnership';
+import { entryHasChoices } from '../../utils/originGrants';
+import { isRepeatableFeat } from '../../utils/repeatableFeat';
 import { chooseEldritchArchetype } from '../../utils/rogueChoices';
 import { ELDRITCH_TRICKSTER_GRANT } from '../../utils/rogueEldritchTrickster';
 import { getSneakAttackFaces } from '../../utils/rogueRacket';
@@ -24,8 +32,9 @@ import { getSignatureSpellState } from '../../utils/signatureSpellRules';
 import { getSpellBaseProficiency, getSpellSources } from '../../utils/spellSources';
 import { getLanguageChoices } from '../../utils/recalcMovementSenses';
 import { buildPrintPage1, getSheetContext } from '../../utils/printSheet';
-import { buildPrintPage4 } from '../../utils/printSpellPage';
+import { buildPrintPage4, type SpellPageLine } from '../../utils/printSpellPage';
 import { getSpellPrintData } from '../../utils/printSpells';
+import { getSpellByStoredId } from '../../utils/spellSlug';
 import { getStrikeRows } from '../../utils/printStrikes';
 import { getBulkStatus } from '../../utils/encumbrance';
 import { calculateSkills, getInitiativeMod } from '../../utils/sheetStats';
@@ -33,6 +42,8 @@ import { getSkillTrainingSlots } from '../../utils/skillTrainingSlots';
 import { DEFENSE_DC_KEYS, defenseDCValue, statContext } from '../../utils/defenseDCs';
 import { ABILITA, CARATTERISTICHE, COMPETENZE, type Atteso, type TabellaClasse, type TabellaComune, type VoceTalento } from '../atteso.schema';
 import type { Copione } from '../banco/azioni';
+import { catena } from '../contratti/rimozione';
+import { repertorioDistintivo, repertorioStampato, righeMagie, type RigaRepertorio } from './paginaMagie';
 
 export function parte<T>(tutti: T[], indice = Number(process.env.CERT_PARTE ?? 0), totale = Number(process.env.CERT_PARTI ?? 1)) {
     if (!Number.isSafeInteger(indice) || !Number.isSafeInteger(totale) || indice < 0 || indice >= totale || indice >= tutti.length) {
@@ -46,6 +57,8 @@ export class Risultato {
     rossi: string[] = [];
     mancanti: string[] = [];
     talenti: string[] = [];
+    /** Copie ridate da una fonte di cui non si sa costruire la scheda attesa: sui PG del piano non ce ne devono essere */
+    nonGiudicate: string[] = [];
     situazioni = 0;
 
     private richiesti = new Map<string, number>();
@@ -142,10 +155,9 @@ function competenze(c: Character, l: SheetReading): Valori {
 }
 
 /** Stessa proiezione sui due lati di ogni rimozione e attivazione. I ranghi non si compensano fra loro. */
-export function misura(c: Character): Valori {
+export function misura(c: Character, magie = getSpellPrintData(c)): Valori {
     const l = readSheet(c);
     const { conditionPenalties, armorPenaltyInfo } = getSheetContext(c);
-    const magie = getSpellPrintData(c);
     const colpi = getStrikeRows(c, { language: 'en' });
     const v: Valori = {
         maxHP: l.hp, temporaryHP: c.hitPoints.temporary ?? 0, ac: l.ac, speed: c.speed.land,
@@ -172,7 +184,14 @@ export function misura(c: Character): Valori {
     for (const r of c.resistances) v['resistance:' + r.type] = Math.max(v['resistance:' + r.type] ?? 0, r.value);
     for (const colpo of colpi) {
         v['attack:' + colpo.key] = colpo.attackBonus;
-        Object.assign(v, danni(colpo.key, colpo.damage));
+        Object.assign(v, danni(colpo.key, colpo.damage, colpo.hiddenPrecision));
+        if (colpo.onHitOnly) v['soloExtra:' + colpo.key] = 1;
+        if (colpo.damage && !/\d+d\d+/.test(colpo.damage)) {
+            // La stampa distingue la precisione dal primo termine, il minimo si applica alla somma.
+            const precisione = colpo.hiddenPrecision ?? Number(/([+-]\d+) precision\b/.exec(colpo.damage)?.[1] ?? 0);
+            if (precisione) v['precisione:' + colpo.key] = precisione;
+            v['primaDelMinimo:' + colpo.key] = colpo.beforeMinimum ?? (v['damage:' + colpo.key] + precisione);
+        }
         const attacchi = colpo.attackWithMAP.split('/').map(Number);
         for (const [i, attacco] of attacchi.entries()) v['map:' + colpo.key + ':' + i] = attacco - colpo.attackBonus;
     }
@@ -180,17 +199,22 @@ export function misura(c: Character): Valori {
 }
 
 // I termini dopo il danno base hanno una propria identità (ordine, tipo, dadi).
-export function danni(id: string, testo: string): Valori {
+export function danni(id: string, testo: string, precisioneNascosta?: number): Valori {
+    if (!testo.trim()) return { ['damage:' + id]: 0, ['senzaDanno:' + id]: 1 };
     const parti = testo.replace(/\s/g, '').replace(/−/g, '-').split(/(?=[+-])/);
     const v: Valori = {};
-    const base = /^(\d+)d(\d+)(.*)$/.exec(parti.shift()!);
+    const base = /^([+-]?\d+)(?:d(\d+))?([a-z-]*)$/i.exec(parti.shift()!);
     if (!base) return { ['danno non letto:' + id + ':' + testo]: 1 };
-    v['dice:' + id] = Number(base[1]);
-    v['faces:' + id] = Number(base[2]);
+    if (base[2]) {
+        v['dice:' + id] = Number(base[1]);
+        v['faces:' + id] = Number(base[2]);
+    }
     const fisso = !base[3] && parti.length ? /^([+-]\d+)(?!\d|d)(.*)$/.exec(parti[0]) : null;
-    v['damage:' + id] = Number(fisso?.[1] ?? 0);
+    v['damage:' + id] = (base[2] ? 0 : Number(base[1])) + Number(fisso?.[1] ?? 0);
     v['tipo:' + id + ':' + (fisso?.[2] ?? base[3])] = 1;
     if (fisso) parti.shift();
+    // Il minimo nasconde il termine sulla riga, ma un bonus può renderlo di nuovo visibile.
+    if (precisioneNascosta) parti.unshift((precisioneNascosta > 0 ? '+' : '') + precisioneNascosta + 'precision');
     parti.forEach((p, i) => { v['componente:' + id + ':' + i + ':' + p] = 1; });
     return v;
 }
@@ -307,6 +331,25 @@ export function verificaDistintivi(tutto: boolean, stato: { all: boolean; active
     }
 }
 
+/** Con tutto il repertorio distintivo la carta deve contenerlo tutto. Senza, la nota della forma compatta sarebbe falsa. */
+export function verificaRepertorioStampato(tutto: boolean, repertorio: { nome: string; rango: number }[], gradi: number[],
+    righe: SpellPageLine[], r: Risultato, voce: string) {
+    const { compatta, incantesimi } = repertorioStampato(righe);
+    if (!tutto) {
+        r.verifica(voce + '/nota tutto distintivo', false, compatta);
+        return;
+    }
+    const testo = (x: RigaRepertorio) => x.rango + '° ' + x.nome + (x.distintivo ? ' ★' : '');
+    const troppi = incantesimi.map(testo);
+    const persi = repertorioDistintivo(repertorio, gradi, compatta).map(testo).filter(x => {
+        const i = troppi.indexOf(x);
+        if (i >= 0) troppi.splice(i, 1);
+        return i < 0;
+    });
+    r.verifica(voce + '/persi', '', persi.join(', '));
+    r.verifica(voce + '/di troppo', '', troppi.join(', '));
+}
+
 export function riservaAbilita(fisse: string[], divine: string[], posti: number, scelti: string[], r: Risultato) {
     const sovrapposte = divine.filter(x => fisse.includes(x));
     if (divine.length && sovrapposte.length === divine.length) {
@@ -382,6 +425,66 @@ function totale(base: number, delta: Delta[], stat: string, rango?: number) {
         Math.min(d.cap ?? Infinity, n + Number(d.value)), base);
 }
 
+// Nella copia di confronto escludiamo le voci e i loro discendenti. Il comando
+// di rimozione della scheda ripristinerebbe le voci con una fonte ancora presente.
+function senzaVoci(c: Character, voci: CharacterFeat[]): Character {
+    const escluse = new Set([...voci, ...collectGrantedFeats(c.feats, voci)]);
+    return { ...c, feats: c.feats.filter(f => !escluse.has(f)) };
+}
+
+const nomeDi = (f: CharacterFeat) => getFeatById(f.featId)?.id ?? f.featId;
+
+/**
+ * La scheda ricalcolata senza la voce concessa `f` e i suoi discendenti. Il ricalcolo la ridà se anche chi la concede è concesso, o se
+ * la concede accanto a una copia a mano (grantOwnership.ts, completeFeatGrants): solo allora i valori si ricontano sulle voci rimaste,
+ * senza ripercorrere chi concede.
+ */
+function isola(c: Character, f: CharacterFeat): Character {
+    const senza = senzaVoci(c, [f]);
+    const ricalcolata = prepareCharacterUpdate(senza);
+    const conta = (pg: Character) => pg.feats.filter(x => x.grantedBy === f.grantedBy && x.level === f.level && nomeDi(x) === nomeDi(f)).length;
+    return conta(ricalcolata) === conta(senza) ? ricalcolata
+        : updateSpellSlotsForLevel(recalculateCharacter(reconcileDedicationTracking(senza), { grantsResolved: true }));
+}
+
+/**
+ * La voce che una fonte rimasta ridà al posto della copia a mano `f`, solo se la scheda dopo Rimuovi è per intero quella attesa: la scheda
+ * di prima, dove `f` e i suoi discendenti passano al livello e nel posto che la fonte dà. Manca solo la figlia diretta ripetibile a cui
+ * nessuno ha risposto, che resta della copia tolta (grantOwnership.ts, restoreSharedGrants). 'incerta' se altre copie sulla scheda
+ * possono essere la madre o coprire una figlia: lì l'attesa dipenderebbe dalle regole dell'app.
+ */
+function ridataDallaFonte(prima: Character, dopo: Character, f: CharacterFeat): CharacterFeat | 'incerta' | undefined {
+    if (f.grantedBy || f.source === 'bonus' || f.source === 'heritage') return undefined;
+    // Ogni discendente con la sua madre, dal solo `grantedBy`: la mappa cresce mentre la si scorre, di grado in grado.
+    const madri = new Map([[f, f]]);
+    for (const m of madri.keys()) for (const x of prima.feats) {
+        if (x.grantedBy && !madri.has(x) && nomeDi({ ...x, featId: x.grantedBy }) === nomeDi(m)) madri.set(x, m);
+    }
+    const resto = prima.feats.filter(x => !madri.has(x));
+    const ripetibile = (x: CharacterFeat) => isRepeatableFeat(getFeatById(x.featId)!);
+    const lasciata = (x: CharacterFeat) => x !== f && madri.get(x) === f && ripetibile(x) && !entryHasChoices(f) && !entryHasChoices(x);
+    const incerta = [...madri].some(([x, m]) => x !== f && (lasciata(m) || prima.feats.some(y => y !== m && nomeDi(y) === nomeDi(m))
+        || !ripetibile(x) && resto.some(y => nomeDi(y) === nomeDi(x))));
+    for (const fonte of resto) {
+        const regole = getFeatById(fonte.featId);
+        const date = regole ? grantsOf(prima, resto, fonte, regole, parseGrantedItems(regole).filter(g => g.type === 'feat')) : [];
+        for (const data of date.filter(x => nomeDi(x) === nomeDi(f))) {
+            if (incerta) return 'incerta';
+            // Un ripetibile non passa di mano: la fonte scrive la copia sua, senza le risposte di quella tolta.
+            const attese = new Map([[f, ripetibile(f) ? data
+                : { ...f, customSlot: undefined, choiceParentId: undefined, dedicationSlotConflict: undefined, ...data }]]);
+            for (const [x, m] of madri) if (x !== f && !lasciata(x)) {
+                const { planChoiceId, choiceParentId } = attese.get(m)!;
+                attese.set(x, { ...x, level: data.level, slotType: data.slotType, grantedBy: nomeDi(m), choiceParentId: planChoiceId ?? choiceParentId });
+            }
+            const feats = prima.feats.flatMap(x => attese.get(x) ?? (madri.has(x) ? [] : x));
+            if (!differenze(dopo, prepareCharacterUpdate({ ...prima, feats })).length) return dopo.feats.find(x => nomeDi(x) === nomeDi(f)
+                && x.grantedBy === data.grantedBy && x.level === data.level && x.slotType === data.slotType);
+        }
+    }
+    return undefined;
+}
+
 export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse, atteso: Atteso, r: Risultato, inv: Inventario,
     libroNecromante: readonly string[] = []) {
     const lv = c.level;
@@ -400,11 +503,11 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     const letti = competenze(c, l);
     const completi = { ...previsto };
     // Conservare anche i genitori delle voci in tabella (es. Multitalented).
-    // Senza il genitore la rimozione dell'app elimina pure la Dedizione.
+    // Senza il genitore si escluderebbe anche la Dedizione.
     const genitori = new Set(attivi.filter(f => voceDi(f, atteso)).map(f => f.grantedBy).filter(Boolean));
     const extra = attivi.filter(f => !voceDi(f, atteso) && !genitori.has(f.featId)
         && !genitori.has(getFeatById(f.featId)?.id) && !genitori.has(getFeatById(f.featId)?.rawId));
-    const isolato = prepareCharacterUpdate(withoutFeatEntries(c, extra));
+    const isolato = prepareCharacterUpdate(senzaVoci(c, extra));
     const letturaIsolata = readSheet(isolato);
     const senzaExtra = competenze(isolato, letturaIsolata);
     const diClasse = { ...senzaExtra };
@@ -570,7 +673,7 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
     const magia = getSpellPrintData(c);
     const pagina = buildPrintPage4(c, 'en');
     prova('stampa/magia', magia.hasContent, pagina !== null);
-    const righe = pagina?.columns.columns.flat() ?? [];
+    const righe = righeMagie(pagina);
     const principale = magia.entries.find(e => e.id === 'class');
     const dediche = dedicheMagiche(t, voci);
     // Impossible Magic p. 89. Il copione sceglie quattro trucchetti, senza prepararli.
@@ -699,6 +802,12 @@ export function confrontaLivello(c: Character, azioni: Copione, t: TabellaClasse
         for (const suffisso of tutto ? ['/presente', '/righe'] : ['']) r.richiedi(prefisso + 'incantesimi distintivi' + suffisso);
         verificaDistintivi(tutto, getSignatureSpellState(c),
             stato.signatureSpells, e?.ranks.flatMap(b => b.spells) ?? [], r, prefisso + 'incantesimi distintivi');
+        // Le scelte salvate dal copione più l'incantesimo della musa, dalla tabella. Quelli dati da un oggetto non sono nel repertorio.
+        const scelti = (c.spellcasting?.knownSpells ?? []).filter(id => !c.spellcasting?.itemGrantedSpells?.includes(id)).map(id => getSpellByStoredId(id)!);
+        verificaRepertorioStampato(tutto, [
+            ...scelti.filter(s => s.rank > 0).map(s => ({ nome: s.name, rango: s.rank })),
+            ...sub.grants.filter(g => g.type === 'repertoireSpell' && g.level <= lv).map(g => ({ nome: g.name, rango: g.rank! })),
+        ], stato.slots.flatMap((base, i) => totale(base, delta, 'spellSlots', i + 1) ? [i + 1] : []), righe, r, prefisso + 'pagina4/repertorio');
         stato.slots.forEach((base, i) => {
             const rango = i + 1;
             const blocco = e?.ranks.find(b => b.rank === rango);
@@ -799,6 +908,16 @@ function effettoChiave(c: Character, senza: Character, azioni: Copione, t: Tabel
     }
 }
 
+/** Il minimo riguarda il risultato del tiro, mai il solo modificatore di un Colpo con dadi. */
+export function deltaDanno(base: Valori, chiave: string, delta: number) {
+    if (!chiave.startsWith('damage:')) return delta;
+    const grezzo = base['primaDelMinimo:' + chiave.slice(7)];
+    if (grezzo === undefined) return delta;
+    // Sotto il minimo la riga si riduce a 1. Altrimenti la precisione resta un termine separato.
+    if (grezzo + delta < 1) return 1 - base[chiave];
+    return grezzo + delta - (base['precisione:' + chiave.slice(7)] ?? 0) - base[chiave];
+}
+
 export function applicaDelta(voce: string, senza: Valori, delta: Delta[], r: Risultato) {
     const previsto = { ...senza };
     const mancanti = new Set<string>();
@@ -811,6 +930,14 @@ export function applicaDelta(voce: string, senza: Valori, delta: Delta[], r: Ris
             continue;
         }
         for (const k of chiavi) {
+            if (d.stat === 'damage' && senza['senzaDanno:' + k.slice(7)]) continue;
+            const grezzo = 'primaDelMinimo:' + k.slice(7);
+            if (d.stat === 'damage' && grezzo in previsto) {
+                const nuovo = Math.min(d.cap ?? Infinity, previsto[grezzo] + Number(d.value));
+                previsto[k] += deltaDanno(previsto, k, nuovo - previsto[grezzo]);
+                previsto[grezzo] = nuovo;
+                continue;
+            }
             const base = previsto[k] ?? 0;
             previsto[k] = d.stat.startsWith('proficiency:') ? Math.max(base, Number(d.value))
                 : Math.min(d.cap ?? Infinity, base + Number(d.value));
@@ -859,14 +986,32 @@ export function confrontaTalenti(c: Character, azioni: Copione, t: TabellaClasse
         const racket = f.grantedBy === ELDRITCH_TRICKSTER_GRANT;
         const dallaSpecializzazione = f.grantedBy?.startsWith('specialization:');
         const imposta = isClassArchetypeDedicationGrant(f.grantedBy);
+        const daTalento = f.grantedBy && !racket && !dallaSpecializzazione && !imposta;
         const tolto = racket ? chooseEldritchArchetype(c, '')
             : dallaSpecializzazione || imposta ? applyClassSpecializationSelection(c, '')
-                : f.grantedBy ? withoutFeatEntries(c, [f])
+                : daTalento ? null
                     : removeFeat(c, { entryIndex, selectionLevel: f.level, selectionSlotIndex: 0, selectionType: null }, f.featId);
-        const senza = tolto && prepareCharacterUpdate(tolto);
         const conta = (pg: Character) => pg.feats.filter(x => voceDi(x, atteso) === v).length;
-        r.verifica(id + '/copie', conta(c) - 1, senza ? conta(senza) : null);
-        if (!senza || conta(senza) !== conta(c) - 1) continue;
+        const iniziali = conta(c);
+        let senza = daTalento ? isola(c, f) : tolto && prepareCharacterUpdate(tolto);
+        // Con la copia concessa accanto, Rimuovi toglie quella a mano coi suoi discendenti e nient'altro. I discendenti li dicono i legami
+        // salvati (catena): Rimuovi e senzaVoci li chiedono alla stessa funzione dell'app, che qui è sotto esame.
+        if (senza && !f.grantedBy && c.feats.some(x => x.grantedBy && voceDi(x, atteso) === v)) {
+            const resto = { ...c, feats: c.feats.filter(x => !catena(c, x).includes(f)) };
+            r.verifica(id + '/altra copia intatta', true, !differenze(senza, prepareCharacterUpdate(resto)).length);
+        }
+        // Una copia a mano può coprire una concessione. Se Rimuovi libera il posto
+        // ma la fonte ridà il talento, isoliamo la voce ridata come per le voci concesse.
+        // Si parte dal risultato del comando: ogni suo altro effetto resta nella misura.
+        const ridata = senza && conta(senza) === iniziali ? ridataDallaFonte(c, senza, f) : undefined;
+        if (ridata === 'incerta') {
+            r.nonGiudicate.push(id + '/copia ridata non giudicata');
+            continue;
+        }
+        if (senza && ridata) senza = isola(senza, ridata);
+        const rimaste = senza ? conta(senza) : null;
+        r.verifica(id + '/copie', iniziali - 1, rimaste);
+        if (!senza || rimaste !== iniziali - 1) continue;
         r.talenti.push(v.slug);
         // La Dedizione imposta dal racket si rigenera a ogni ricalcolo. La UI
         // la toglie cambiando racket. Per isolare il solo delta, sulla stessa
@@ -874,7 +1019,7 @@ export function confrontaTalenti(c: Character, azioni: Copione, t: TabellaClasse
         const isolata = imposta ? prepareCharacterUpdate({
             ...senza, feats: [...senza.feats, { ...f, grantedBy: undefined }],
         }) : undefined;
-        if (isolata) r.verifica(id + '/reinserita', conta(c), conta(isolata));
+        if (isolata) r.verifica(id + '/reinserita', iniziali, conta(isolata));
         const prima = misura(senza);
         const perse = concessioniPerse(c.feats, senza.feats, v);
         const fonti = [f, ...perse];

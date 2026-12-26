@@ -4,6 +4,7 @@
  * di Intelligenza, fra 1 e 9, come le sotto-opzioni dei dati (RollOption `cry-havoc`). La scelta salvata non si tocca se il massimo scende.
  */
 import type { Character } from '../types/character';
+import { getAbilityModifier } from './abilityModifier';
 
 export interface CryHavocDamage {
     squadmates: number;
@@ -13,7 +14,7 @@ export interface CryHavocDamage {
 }
 
 export function getCryHavoc(character: Pick<Character, 'abilityScores' | 'cryHavocSquadmates'>): CryHavocDamage {
-    const intMod = Math.floor(((character.abilityScores?.int ?? 10) - 10) / 2);
+    const intMod = getAbilityModifier(character.abilityScores?.int ?? 10);
     const max = Math.min(9, Math.max(1, intMod + 2));
     const squadmates = Math.min(max, Math.max(1, character.cryHavocSquadmates ?? 1));
     return { squadmates, max, dice: `${2 + 2 * squadmates}d6` };

@@ -8,7 +8,7 @@ import { OptionalModifierTicks } from '../common/OptionalModifierTicks';
 import { HPManageModal } from './HPManageModal';
 import type { SaveRollDegree } from '../../utils/saveRollDegree';
 import type { SaveType } from '../../utils/saveDegreeUpgrades';
-import { localizeSourceName } from '../../utils/sourceNameLabel';
+import { saveModifierLabel } from '../../utils/activeFeatBonuses';
 
 interface SurvivalHeaderProps {
     ac: number;
@@ -171,7 +171,7 @@ export const SurvivalHeader: React.FC<SurvivalHeaderProps> = React.memo(({
                     {fortitudeModifiers.length > 0 && (
                         <div className="save-modifier-badges">
                             {fortitudeModifiers.map((mod, i) => (
-                                <span key={i} className="save-modifier-badge" title={localizeSourceName(mod.source, language)}>
+                                <span key={i} className="save-modifier-badge" title={saveModifierLabel(mod.source, language, t)}>
                                     {mod.value > 0 ? '+' : ''}{mod.value}
                                 </span>
                             ))}
@@ -193,7 +193,7 @@ export const SurvivalHeader: React.FC<SurvivalHeaderProps> = React.memo(({
                     {reflexModifiers.length > 0 && (
                         <div className="save-modifier-badges">
                             {reflexModifiers.map((mod, i) => (
-                                <span key={i} className="save-modifier-badge" title={localizeSourceName(mod.source, language)}>
+                                <span key={i} className="save-modifier-badge" title={saveModifierLabel(mod.source, language, t)}>
                                     {mod.value > 0 ? '+' : ''}{mod.value}
                                 </span>
                             ))}
@@ -215,7 +215,7 @@ export const SurvivalHeader: React.FC<SurvivalHeaderProps> = React.memo(({
                     {willModifiers.length > 0 && (
                         <div className="save-modifier-badges">
                             {willModifiers.map((mod, i) => (
-                                <span key={i} className="save-modifier-badge" title={localizeSourceName(mod.source, language)}>
+                                <span key={i} className="save-modifier-badge" title={saveModifierLabel(mod.source, language, t)}>
                                     {mod.value > 0 ? '+' : ''}{mod.value}
                                 </span>
                             ))}

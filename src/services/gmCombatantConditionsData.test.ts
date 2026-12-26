@@ -9,7 +9,7 @@ describe('condizioni con valore dei nostri dati (F6 L4)', () => {
         const fromData = getConditions().filter(c => c.isValued).map(c => getConditionSlug(c.id)).sort();
         expect([...VALUED_CONDITIONS].sort()).toEqual(fromData);
     });
-    it('il valore di una condizione concessa si legge dal testo: Sovraccarico → Maldestro 1', () => {
+    it('il valore di una condizione concessa si legge dal testo: Ingombrato → Maldestro 1', () => {
         const bySlug = new Map(getConditions().map(c => [getConditionSlug(c.id), c]));
         expect(bySlug.get('encumbered')?.grants).toEqual(['clumsy']);
         expect(bySlug.get('encumbered')?.grantValues).toEqual({ clumsy: 1 });

@@ -6,6 +6,7 @@
 import { lookupBySpecialization } from './specializationKeys';
 import { Character } from '@/types/character';
 import { getEffectiveFeats } from './featSlotUsage';
+import { getAbilityModifier } from './abilityModifier';
 
 // ============================================
 // METHODOLOGY DATA
@@ -29,7 +30,7 @@ export const INVESTIGATOR_METHODOLOGIES: Record<string, InvestigatorMethodology>
         name: 'Alchemical Sciences',
         nameIt: 'Scienze Alchemiche',
         description: 'Your methodology emphasizes chemical and alchemical analysis. You are trained in Crafting and gain Alchemical Crafting. You can create versatile vials during daily preparations equal to your Intelligence modifier.',
-        descriptionIt: "Il tuo metodo privilegia l'analisi chimica e alchemica. Sei addestrato in Artigianato e ottieni Artigianato Alchemico. Durante i preparativi giornalieri puoi creare fiale versatili pari al tuo modificatore di Intelligenza.",
+        descriptionIt: "Il tuo metodo privilegia l'analisi chimica e alchemica. Sei addestrato in Artigianato e ottieni Fabbricare Oggetti Alchemici. Durante i preparativi giornalieri puoi creare fiale versatili pari al tuo modificatore di Intelligenza.",
         trainedSkill: 'crafting',
         grantedFeats: ['alchemical-crafting'],
         grantedActions: ['quick-tincture'],
@@ -51,7 +52,7 @@ export const INVESTIGATOR_METHODOLOGIES: Record<string, InvestigatorMethodology>
         name: 'Forensic Medicine',
         nameIt: 'Medicina Forense',
         description: 'Criminals leave evidence on the body. You are trained in Medicine and gain Forensic Acumen and Battle Medicine skill feats. Your Battle Medicine grants additional HP equal to your level.',
-        descriptionIt: "I criminali lasciano prove sul corpo. Sei addestrato in Medicina e ottieni i talenti di abilità Acume Forense e Medicina da Battaglia. La tua Medicina da Battaglia concede PF aggiuntivi pari al tuo livello.",
+        descriptionIt: "I criminali lasciano prove sul corpo. Sei addestrato in Medicina e ottieni i talenti di abilità Acume Forense e Medicina di Combattimento. La tua Medicina di Combattimento concede PF aggiuntivi pari al tuo livello.",
         trainedSkill: 'medicine',
         grantedFeats: ['forensic-acumen', 'battle-medicine'],
         grantedActions: [],
@@ -62,7 +63,7 @@ export const INVESTIGATOR_METHODOLOGIES: Record<string, InvestigatorMethodology>
         name: 'Interrogation',
         nameIt: 'Interrogatorio',
         description: 'People trust you and talk. You are trained in Diplomacy and gain No Cause for Alarm feat. You can Pursue a Lead while Making an Impression, and you gain the Pointed Question action.',
-        descriptionIt: "Le persone si fidano di te e parlano. Sei addestrato in Diplomazia e ottieni il talento Nessun Motivo di Allarme. Puoi Seguire una Pista mentre Fai Colpo e ottieni l'azione Domanda Mirata.",
+        descriptionIt: "Le persone si fidano di te e parlano. Sei addestrato in Diplomazia e ottieni il talento Non C'È Motivo di Allarmarsi. Puoi Seguire una Pista mentre Impressioni e ottieni l'azione Domanda Mirata.",
         trainedSkill: 'diplomacy',
         grantedFeats: ['no-cause-for-alarm'],
         grantedActions: ['pointed-question'],
@@ -74,7 +75,7 @@ export const INVESTIGATOR_METHODOLOGIES: Record<string, InvestigatorMethodology>
         name: 'Esoterica',
         nameIt: 'Esoterica',
         description: 'Palatine Detective only. You become trained in Occultism or Religion and gain the Quick Identification skill feat. Choose one common cantrip from the divine list and one from the occult list: you cast them at will as innate spells, with Intelligence as your spellcasting attribute.',
-        descriptionIt: 'Solo per il Detective Palatino. Diventi addestrato in Occultismo o Religione e ottieni il talento di abilità Identificazione Rapida. Scegli un trucchetto comune dalla lista divina e uno dalla lista occulta: puoi lanciarli a volontà come incantesimi innati, usando Intelligenza come caratteristica da incantatore.',
+        descriptionIt: 'Solo per il Detective Palatino. Diventi addestrato in Occultismo o Religione e ottieni il talento di abilità Identificazione Rapida. Scegli un trucchetto comune dalla lista divina e uno dalla lista occulta: puoi lanciarli a volontà come incantesimi innati, usando Intelligenza come attributo da incantatore.',
         trainedSkill: 'choice',
         grantedFeats: ['quick-identification'],
         grantedActions: [],
@@ -166,8 +167,7 @@ export function hasInterrogation(character: Character): boolean {
 export function getVersatileVialsCount(character: Character): number {
     if (!hasAlchemicalSciences(character)) return 0;
 
-    const int = character.abilityScores?.int || 10;
-    const intMod = Math.floor((int - 10) / 2);
+    const intMod = getAbilityModifier(character.abilityScores?.int || 10);
 
     let bonus = 0;
     if (getEffectiveFeats(character).some(f => f.featId === 'alchemical-discoveries' || f.featId === '0FNLI8APwj9NsBDa')) {

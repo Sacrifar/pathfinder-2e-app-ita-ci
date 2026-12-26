@@ -21,12 +21,13 @@ import { getFeats, getFeatById } from '../data/pf2e-loader';
 import { getClassIdByName } from '../data/classMetadata';
 import { parseFeatChoices, parseGrantedItems } from './featChoiceParsing';
 import { resolveGrantedFeat } from './originGrants';
-import { featAliases, grantsLeavingWith, withGrantParent } from './grantOwnership';
+import { grantsLeavingWith, planGrantedFeatRemoval } from './grantOwnership';
 import { getSpecializationsForClass } from '../data/classSpecializations';
 import { isAvenger, AVENGER_DEDICATION_GRANT } from './rogueAvenger';
 import { isVindicator } from './rangerHuntersEdge';
 import { getWarriorOfLegendType, WARRIOR_OF_LEGEND_DEDICATION_GRANT } from './fighterWarriorOfLegend';
 import { classViews } from './classFeatureOf';
+import { isInactiveSecondClassGrant } from './featSlotUsage';
 
 export interface ClassArchetypeDedication {
     /** Class feature _id and name (e.g. "Avenger"). */
@@ -79,12 +80,13 @@ function selectedSpecIds(character: Character): string[] {
 
 let cache: ClassArchetypeDedication[] | null = null;
 let cacheSource: unknown = null;
+let cacheFeats: ReturnType<typeof getFeats> | undefined;
 
 /** The class archetypes of the data with the Dedication each one grants. */
 export function getClassArchetypeDedications(): ClassArchetypeDedication[] {
     const features = loadClassFeatures();
-    if (cache && cacheSource === features) return cache;
     const feats = getFeats();
+    if (cache && cacheSource === features && cacheFeats === feats) return cache;
     const list: ClassArchetypeDedication[] = [];
     const seen = new Set<string>();
     for (const feature of features.values()) {
@@ -115,6 +117,7 @@ export function getClassArchetypeDedications(): ClassArchetypeDedication[] {
     }
     cache = list.sort((a, b) => a.featureName.localeCompare(b.featureName));
     cacheSource = features;
+    cacheFeats = feats;
     return cache;
 }
 
@@ -138,8 +141,19 @@ export function ensureClassArchetypeDedication(character: Character): Character 
     const slotOf = (e: ClassArchetypeDedication): 'class' | 'secondClass' => e.hasClassArchetype(character) ? 'class' : 'secondClass';
     const wantedGrants = new Set(wanted.map(e => e.grantId));
     let next = feats;
+    // Older saves overwrote the slot but retained the displaced Dedication's
+    // bonus rows. Only a locked slot and a missing, known parent identify them.
+    const previousLocks = feats.filter(f => isClassArchetypeDedicationGrant(f.grantedBy));
+    if (previousLocks.length) {
+        const orphans = feats.filter(f => {
+            if (f.source !== 'bonus' || !f.grantedBy || !previousLocks.some(g => g.level === f.level && g.slotType === f.slotType)) return false;
+            const parent = getFeatById(f.grantedBy);
+            return parent?.traits.includes('dedication') && !feats.some(p => p.featId === parent.id || p.featId === parent.rawId);
+        });
+        if (orphans.length) next = planGrantedFeatRemoval(character, orphans).feats;
+    }
     for (const grant of feats.filter(f => isClassArchetypeDedicationGrant(f.grantedBy) && !wantedGrants.has(f.grantedBy!))) {
-        next = alignDedicationGrants(next, grant, false).filter(f => f !== grant);
+        next = planGrantedFeatRemoval({ ...character, feats: next }, [grant]).feats;
     }
     for (const e of wanted) {
         if ((character.level || 1) < e.grantedAtLevel) continue;
@@ -160,7 +174,7 @@ export function ensureClassArchetypeDedication(character: Character): Character 
             continue;
         }
         // The same Dedication already taken by hand (slug or Foundry id) is left as it is: no duplicate
-        if (next.some(f => f.level <= e.grantedAtLevel && same(f.featId))) continue;
+        if (next.some(f => f.level <= e.grantedAtLevel && same(f.featId) && !isInactiveSecondClassGrant(character, f))) continue;
         const slotType = slotOf(e);
         const later = next.filter(f => !f.grantedBy && same(f.featId) && f.level > e.grantedAtLevel)
             .sort((a, b) => a.level - b.level)[0];
@@ -189,15 +203,16 @@ export function ensureClassArchetypeDedication(character: Character): Character 
                 if (dedicationChildren.includes(f) && f.level === later.level) return { ...f, level: entry.level };
                 return children.includes(f) && f.level === old.level ? { ...f, level: later.level } : f;
             });
+        } else if (taken >= 0) {
+            // Resolve the old slot's children while their parent is still identifiable.
+            const remaining = planGrantedFeatRemoval({ ...character, feats: next }, [next[taken]]).feats;
+            remaining.splice(taken, 0, entry);
+            next = remaining;
         } else {
-            next = taken >= 0 ? next.map((f, i) => i === taken ? entry : f) : [...next, entry];
+            next = [...next, entry];
         }
     }
-    // Both picks can remain in the plan, including on saves already migrated by an older version.
-    for (const grant of next.filter(f => isClassArchetypeDedicationGrant(f.grantedBy))) {
-        next = alignDedicationGrants(next, grant, true);
-    }
-    next = dropOrphanDedicationGrants(addUnconditionalDedicationGrants(next, wanted, character.level || 1));
+    next = dropOrphanDedicationGrants(character, addUnconditionalDedicationGrants(character, next, wanted));
     // Also repair saves already holding both entries. Release the pick and its own
     // grants automatically when the archetype goes away or the slot changes.
     const locked = next.filter(f => isClassArchetypeDedicationGrant(f.grantedBy));
@@ -217,26 +232,6 @@ export function ensureClassArchetypeDedication(character: Character): Character 
     return same ? character : { ...character, feats: next };
 }
 
-/** Keep the manual pick intact. Its grants follow the earlier locked copy until the doctrine changes. */
-function alignDedicationGrants(feats: CharacterFeat[], grant: CharacterFeat, keepGrant: boolean): CharacterFeat[] {
-    const ids = featAliases(grant.featId);
-    const manual = feats.filter(f => !f.grantedBy && ids.includes(f.featId) && f.level > grant.level)
-        .sort((a, b) => a.level - b.level)[0];
-    if (!manual) return feats;
-    const [from, to] = keepGrant ? [manual, grant] : [grant, manual];
-    const direct = (f: CharacterFeat) => !!f.grantedBy && ids.includes(f.grantedBy);
-    if (!feats.some(f => direct(f) && f.level === from.level)) return feats;
-    const children = grantsLeavingWith(feats, [from]).filter(f => f.level === from.level);
-    if (!children.length) return feats;
-    const key = to.planChoiceId ?? to.grantedBy ?? `${to.featId}:${to.source}:${to.level}:${feats.indexOf(to)}`;
-    return feats.map(f => {
-        if (f === to && !to.planChoiceId) return { ...to, planChoiceId: key };
-        if (!children.includes(f)) return f;
-        if (!direct(f)) return { ...f, level: to.level, slotType: to.slotType };
-        return withGrantParent(f, { grantedBy: grant.featId, level: to.level, slotType: to.slotType, choiceParentId: key });
-    });
-}
-
 /**
  * A granted Dedication whose feat GrantItem needs no answer (Seneschal Witch Dedication -> Witch's Charge) gives that feat
  * as soon as the Dedication is there: the planner only applies a Dedication's grants when one of its choices is answered,
@@ -244,7 +239,8 @@ function alignDedicationGrants(feats: CharacterFeat[], grant: CharacterFeat, kee
  * free row (source 'bonus', no slot), tagged grantedBy = the Dedication slug so `dropOrphanDedicationGrants` removes it
  * with the Dedication. Only a copy already owned at the grant level can cover it.
  */
-function addUnconditionalDedicationGrants(feats: CharacterFeat[], wanted: ClassArchetypeDedication[], level: number): CharacterFeat[] {
+function addUnconditionalDedicationGrants(character: Character, feats: CharacterFeat[], wanted: ClassArchetypeDedication[]): CharacterFeat[] {
+    const level = character.level || 1;
     let next = feats;
     for (const e of wanted) {
         if (level < e.grantedAtLevel) continue;
@@ -254,7 +250,8 @@ function addUnconditionalDedicationGrants(feats: CharacterFeat[], wanted: ClassA
         for (const grant of parseGrantedItems(dedication)) {
             if (grant.type !== 'feat' || grant.predicate !== undefined) continue;
             const granted = resolveGrantedFeat(grant.uuid);
-            if (!granted || next.some(f => f.level <= entry.level && (f.featId === granted.id || f.featId === granted.rawId))) continue;
+            if (!granted || next.some(f => f.level <= entry.level && !isInactiveSecondClassGrant(character, f)
+                && (f.featId === granted.id || f.featId === granted.rawId))) continue;
             next = [...next, { featId: granted.id, level: entry.level, source: 'bonus' as const, grantedBy: dedication.id }];
         }
     }
@@ -267,22 +264,14 @@ function addUnconditionalDedicationGrants(feats: CharacterFeat[], wanted: ClassA
  * and so must the feats those feats granted in turn; sheets saved with such an orphan are cleaned too. A Dedication
  * the player took by hand (any copy still in `feats`) keeps its grants.
  */
-function dropOrphanDedicationGrants(feats: CharacterFeat[]): CharacterFeat[] {
+function dropOrphanDedicationGrants(character: Character, feats: CharacterFeat[]): CharacterFeat[] {
     let next = feats;
     for (const e of getClassArchetypeDedications()) {
         const loaded = getFeatById(e.dedicationId);
         const ids = [e.dedicationId, loaded?.rawId].filter((x): x is string => !!x);
-        if (next.some(f => ids.includes(f.featId))) continue;
-        let removed = ids;
-        while (removed.length) {
-            const orphans = next.filter(f => f.source === 'bonus' && !!f.grantedBy && removed.includes(f.grantedBy));
-            if (!orphans.length) break;
-            next = next.filter(f => !orphans.includes(f));
-            removed = orphans.flatMap(f => {
-                const l = getFeatById(f.featId);
-                return [f.featId, l?.id, l?.rawId].filter((x): x is string => !!x);
-            });
-        }
+        if (next.some(f => ids.includes(f.featId) && !isInactiveSecondClassGrant(character, f))) continue;
+        const orphans = next.filter(f => f.source === 'bonus' && !!f.grantedBy && ids.includes(f.grantedBy));
+        if (orphans.length) next = planGrantedFeatRemoval({ ...character, feats: next }, orphans).feats;
     }
     return next;
 }

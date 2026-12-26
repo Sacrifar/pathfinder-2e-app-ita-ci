@@ -248,7 +248,7 @@ describe('Trick Magic Item (Player Core): lista e rango del bastone fuori dalla 
     });
     it('un successo vale per tutto l\'OGGETTO per il resto del turno («activate the item as if you could normally use it»): il secondo lancio, anche un trucchetto, non chiede un\'altra prova', () => {
         const rowsOf = (c: Character) => getStaffViews(c)[0].rows;
-        // Animal Staff (Greater) (incantesimi primordiali, più un trucchetto divino/occulto/primordiale) in mano a un Mago arcano con Ingannare un Oggetto Magico e Natura addestrata:
+        // Animal Staff (Greater) (incantesimi primordiali, più un trucchetto divino/occulto/primordiale) in mano a un Mago arcano con Ingannare Oggetti Magici e Natura addestrata:
         // oltre alla riga di un incantesimo arcano (che si lancia subito) più righe fuori lista chiedono la prova, il trucchetto compreso
         const w = wiz();
         const healing = {

@@ -2,6 +2,13 @@
   "_commento": "Violazioni note dei controlli di glossario-vietati.json: o falsi positivi motivati, o bug candidati NON ancora corretti (stato 'bug-candidato'). Ogni voce: regola, file, chiavi (percorso con '/'), stato, motivo. Una voce che non corrisponde più a nessuna violazione fa fallire il test: quando il testo viene corretto va tolta da qui. Vedi docs/GLOSSARIO-IT.md.",
   "entries": [
     {
+      "rule": "oggetti-nomi-precedenti",
+      "file": "src/data/i18n/equipment.it.json",
+      "keys": ["descriptions/LJdbVTOZog39EEbi"],
+      "stato": "falso-positivo",
+      "motivo": "«Le spade d'arme, note anche come spade lunghe»: l'originale dà apposta l'altro nome dell'arma («Longswords, also known as arming swords»)."
+    },
+    {
       "rule": "glossa-inglese-tra-parentesi",
       "file": "src/i18n/it.ts",
       "keys": ["situational.selector.lore-skill-check", "customPackUi.lore"],
@@ -20,7 +27,7 @@
       "file": "src/data/i18n/deities/240-319.it.json",
       "keys": ["deity-ragdya/anathema"],
       "stato": "falso-positivo",
-      "motivo": "«status sociale» è italiano corretto: è la posizione nella società, non il bonus di stato (decisione del coordinatore)."
+      "motivo": "«status sociale» è italiano corretto: è la posizione nella società, non il bonus di status (decisione del coordinatore)."
     },
     {
       "rule": "status",
@@ -34,21 +41,77 @@
       "file": "src/data/i18n/equipment-combat.it.json",
       "keys": ["descriptions/fhhM7nTxxXm09Zz9"],
       "stato": "falso-positivo",
-      "motivo": "«ricchezza e status» è italiano corretto: è il rango sociale, non il bonus di stato (decisione del coordinatore)."
+      "motivo": "«ricchezza e status» è italiano corretto: è il rango sociale, non il bonus di status (decisione del coordinatore)."
     },
     {
       "rule": "status",
       "file": "src/data/i18n/equipment.it.json",
       "keys": ["descriptions/Sj53huiAVkrYpaVQ"],
       "stato": "falso-positivo",
-      "motivo": "«status sociale» è italiano corretto: è la posizione nella società, non il bonus di stato (decisione del coordinatore)."
+      "motivo": "«status sociale» è italiano corretto: è la posizione nella società, non il bonus di status (decisione del coordinatore)."
+    },
+    {
+      "rule": "status",
+      "file": "src/i18n/it.ts",
+      "keys": ["monk.acType.status", "buff.type.status", "customPackUi.bt.status"],
+      "stato": "falso-positivo",
+      "motivo": "Etichetta del tipo di bonus da sola, senza «bonus di» davanti («Tipo: Status / Circostanza / Oggetto»): «status» è il termine italiano (lotto 3b)."
+    },
+    {
+      "rule": "status",
+      "file": "src/data/i18n/spells.it.json",
+      "keys": ["names/Status"],
+      "stato": "falso-positivo",
+      "motivo": "Nome dell'incantesimo Status, che nella wiki del Remaster resta «Status» (lotto 4 dei nomi ufficiali)."
+    },
+    {
+      "rule": "status",
+      "file": "src/data/i18n/feats.it.json",
+      "keys": ["descriptions/ttWl0hOh9cdk7Zko"],
+      "stato": "falso-positivo",
+      "motivo": "«il tuo incantesimo Status»: è l'incantesimo (lotto 4), non il bonus di status."
+    },
+    {
+      "rule": "status",
+      "file": "src/data/i18n/creatures-tranche-texts/l18.it.json",
+      "keys": ["entries/83/it"],
+      "stato": "falso-positivo",
+      "motivo": "«come con Status»: è l'incantesimo (lotto 4), non il bonus di status."
+    },
+    {
+      "rule": "status",
+      "file": "src/data/i18n/creatures-tranche-texts/l04.it.json",
+      "keys": ["entries/64/it"],
+      "stato": "falso-positivo",
+      "motivo": "«gli effetti di un incantesimo Status»: è l'incantesimo (lotto 4), non il bonus di status."
+    },
+    {
+      "rule": "status",
+      "file": "src/data/i18n/creatures-tranche-texts/l21.it.json",
+      "keys": ["entries/86/it"],
+      "stato": "falso-positivo",
+      "motivo": "«gli effetti di un incantesimo Status costante»: è l'incantesimo (lotto 4), non il bonus di status."
+    },
+    {
+      "rule": "incantesimi-nomi-precedenti",
+      "file": "src/data/i18n/feats.it.json",
+      "keys": ["descriptions/SoocjFrWNOpchTVb"],
+      "stato": "falso-positivo",
+      "motivo": "«Legame Planare» è il potere dell'essenza Planar Bond del Forgiatore di Anime, non l'incantesimo Planar Tether."
+    },
+    {
+      "rule": "termini-forme-precedenti",
+      "file": "src/data/i18n/spells.it.json",
+      "keys": ["descriptions/YfJTXyVGzLhM6V8U"],
+      "stato": "falso-positivo",
+      "motivo": "«La tua fonte divina» traduce «your divine source» (chi concede la magia), non il privilegio Divine Font del Chierico, che è «Sorgente Divina»."
     },
     {
       "rule": "conoscenza-forma-estesa",
       "file": "src/data/classFeatureDescriptionsIt/",
       "keys": ["Warfare Expertise"],
       "stato": "falso-positivo",
-      "motivo": "«La tua conoscenza della guerra e della strategia cresce» è il nome comune (Your knowledge of warfare), non l'abilità di Conoscenza; l'abilità nella stessa frase è già «Conoscenza (Guerra)». Con il flag i la regola vede anche la minuscola."
+      "motivo": "«La tua conoscenza della guerra e della strategia cresce» è il nome comune (Your knowledge of warfare), non l'abilità Lore; l'abilità nella stessa frase è già «Sapienza (Guerra)». Con il flag i la regola vede anche la minuscola."
     },
     {
       "rule": "creature-heaven-cielo",

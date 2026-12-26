@@ -141,13 +141,13 @@ describe('tradizione degli incantesimi qi: la scelta nel piano di Creazione', ()
 });
 
 /** Un non Monaco con Monk Dedication e Kata di Base -> Incantesimi del Qi, concessi come li concede la scelta del talento. */
-function archetype(cls: string, extra: Partial<Character> = {}, dedication = 'Monk Dedication'): Character {
+function archetype(cls: string, extra: Partial<Character> = {}): Character {
     const base = createEmptyCharacter();
     const c = { ...base, id: `qi-arch-${cls}`, level: 6, classId: getClassIdByName(cls)!, variantRules: { ...base.variantRules, freeArchetype: true }, ...extra } as Character;
     const inSlot = (name: string, level: number, choiceMap?: Record<string, string>): CharacterFeat =>
         ({ ...feat(name, level, 'class', choiceMap), slotType: 'archetype' });
     const kata = getFeats().find(f => f.name === 'Basic Kata')!;
-    const picked = [inSlot(dedication, 2), inSlot('Basic Kata', 4, { basicKata: 'qi-spells' })];
+    const picked = [inSlot('Monk Dedication', 2), inSlot('Basic Kata', 4, { basicKata: 'qi-spells' })];
     const granted = applyGrantedFeats({ ...c, feats: picked }, picked, kata, parseGrantedItems(kata), { basicKata: 'qi-spells' }, 4, 'archetype', undefined)
         .map(f => (f.grantedBy === 'basic-kata' ? { ...f, choiceMap: { qiSpell: 'Inner Upheaval' }, choices: ['Inner Upheaval'] } : f));
     return build({ ...c, feats: granted });
@@ -198,7 +198,17 @@ describe('incantesimi qi presi con l\'archetipo (non Monaco)', () => {
     });
 
     it('Student of Perfection: occulti per regola, nessuna scelta', () => {
-        const c = archetype('Fighter', wise, 'Student of Perfection Dedication');
+        // Gli Incantesimi del Qi sono quelli che concede la Dedizione stessa: Kata di Base richiede la Dedizione da Monaco
+        const dedication = getFeats().find(f => f.name === 'Student of Perfection Dedication')!;
+        const fighter = { ...createEmptyCharacter(), id: 'qi-student', level: 6, classId: getClassIdByName('Fighter')!, ...wise } as unknown as Character;
+        const picked = applyFeatSelection(fighter, {
+            feat: dedication, source: 'class', slotType: 'class', level: 2,
+            choices: { houseOfPerfectionElement: 'fire' }, grantedItems: parseGrantedItems(dedication),
+        }, 0)!;
+        const c = build({
+            ...picked,
+            feats: picked.feats.map(f => (f.grantedBy === dedication.id ? { ...f, choiceMap: { qiSpell: 'Inner Upheaval' }, choices: ['Inner Upheaval'] } : f)),
+        });
         expect(stats(c)).toEqual(['occult', 'wis', 'trained']);
         expect(slot(c)).toEqual([]);
     });

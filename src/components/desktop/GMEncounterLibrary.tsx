@@ -1,14 +1,17 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { formatMessage } from '../../utils/formatMessage';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import type { GMMonster } from '../../utils/gmMonsterStorage';
 import {
-    addEncounter, creatureLine, duplicateEncounter, loadGMEncounters, MAX_ENCOUNTER_COUNT, MAX_ENCOUNTER_CREATURES, MAX_ENCOUNTER_HAZARDS,
+    addEncounter, creatureLine, duplicateEncounter, readGMEncounters, MAX_ENCOUNTER_COUNT, MAX_ENCOUNTER_CREATURES, MAX_ENCOUNTER_HAZARDS,
     MAX_ENCOUNTER_NAME, MAX_ENCOUNTERS, planEncounterStart, removeEncounter, renameEncounter, saveGMEncounters, updateEncounter,
-    type EncounterDraft, type GMEncounter,
+    GM_ENCOUNTER_LIBRARY_KEY, type EncounterDraft, type GMEncounter,
 } from '../../utils/gmEncounterLibrary';
 import { GM_ENCOUNTERS_SYNCED_EVENT } from '../../utils/gmEncounterLibrarySync';
+import { listenGMArchive, mergeGMFields } from '../../utils/gmArchiveEditor';
 import { MAX_HAZARD_LEVEL, MIN_HAZARD_LEVEL, validateBoundedInteger } from '../../utils/encounterBudget';
-import { notifyGMEncountersChanged, syncGMEncountersThrottled } from '../../services/gmEncounterLibrary';
+import { encounterRecovery, notifyGMEncountersChanged, syncGMEncountersThrottled } from '../../services/gmEncounterLibrary';
+import { GMArchiveWarning } from './GMArchiveWarning';
 import { subscribeToAuth } from '../../services/firebaseSync';
 import { addSessionMonsterBatch } from '../../services/gmSession';
 import { SESSION_MISSING } from '../../services/gmSessionBatch';
@@ -41,13 +44,20 @@ interface StartReport {
 }
 
 const emptyDraft = (): EncounterDraft => ({ name: '', creatures: [], hazards: [], notes: '' });
+const encounterDraft = ({ name, notes, creatures, hazards }: GMEncounter): EncounterDraft => ({ name, notes, creatures, hazards });
 
 export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncounterLibraryProps) {
     const { t, language } = useLanguage();
-    const [encounters, setEncounters] = useState(loadGMEncounters);
-    const [editor, setEditor] = useState<{ id?: string; draft: EncounterDraft } | null>(null);
-    const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+    const [{ encounters, ok }, setLibrary] = useState(readGMEncounters);
+    const [editor, setEditor] = useState<{ id?: string; draft: EncounterDraft; deleted?: boolean; edited?: boolean } | null>(null);
+    const [renaming, setRenaming] = useState<(GMEncounter & { edited?: boolean }) | null>(null);
+    const deletedRename = ok && renaming && !encounters.some(e => e.id === renaming.id) ? renaming : null;
     const [deleting, setDeleting] = useState<string | null>(null);
+    const [dirty, setDirty] = useState(false);
+    const markDirty = useCallback((changed: boolean) => {
+        setDirty(changed);
+        if (changed) setEditor(open => open && { ...open, edited: true });
+    }, []);
     const [storageError, setStorageError] = useState(false);
     const [limitReached, setLimitReached] = useState(false);
     const [signedIn, setSignedIn] = useState(false);
@@ -61,15 +71,28 @@ export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncou
             setSignedIn(!!user);
             if (user) void syncGMEncountersThrottled({ force: true });
         });
-        const reload = () => setEncounters(loadGMEncounters());
+        const reload = () => {
+            const latest = readGMEncounters();
+            setLibrary(latest);
+            if (!latest.ok) return;
+            setRenaming(open => !open || open.edited ? open : latest.encounters.find(e => e.id === open.id) ?? null);
+            setEditor(open => {
+                if (!open?.id || open.edited || open.deleted) return open;
+                const row = latest.encounters.find(e => e.id === open.id);
+                if (!row) return null;
+                const draft = encounterDraft(row);
+                if (JSON.stringify(draft) === JSON.stringify(open.draft)) return open;
+                return { id: row.id, draft };
+            });
+        };
         const resync = () => { void syncGMEncountersThrottled(); };
         const onVisibility = () => { if (document.visibilityState === 'visible') resync(); };
-        window.addEventListener(GM_ENCOUNTERS_SYNCED_EVENT, reload);
+        const stop = listenGMArchive(GM_ENCOUNTER_LIBRARY_KEY, GM_ENCOUNTERS_SYNCED_EVENT, reload);
         window.addEventListener('online', resync);
         document.addEventListener('visibilitychange', onVisibility);
         return () => {
             unsubscribe();
-            window.removeEventListener(GM_ENCOUNTERS_SYNCED_EVENT, reload);
+            stop();
             window.removeEventListener('online', resync);
             document.removeEventListener('visibilitychange', onVisibility);
         };
@@ -83,15 +106,30 @@ export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncou
     const lineName = (line: { name: string; monsterId: string }) => shownEntryName({ name: line.name, isMonster: true, monsterId: line.monsterId }, language, handMadeIds);
     const knownIds = new Set(monsters.map(m => m.id));
 
-    /** Salva in locale e avvisa il cloud; `false` (e avviso) se l'archivio del browser non lo permette: lo stato di prima resta. */
-    const persist = (next: GMEncounter[] | undefined): boolean => {
-        if (!next) return false;
-        // on failure the panel keeps the previous list: no notice whose retry would write `next`
-        if (!saveGMEncounters(next, false)) { setStorageError(true); return false; }
+    const published = (previous: GMEncounter[], next: GMEncounter[]) => {
         setStorageError(false);
-        notifyGMEncountersChanged(encounters, next);
-        setEncounters(next);
-        return true;
+        notifyGMEncountersChanged(previous, next);
+        setLibrary({ encounters: next, ok: true });
+    };
+
+    const persist = (change: (current: GMEncounter[]) => GMEncounter[] | undefined) => {
+        if (!ok) return;
+        const latest = readGMEncounters();
+        if (!latest.ok) { setLibrary(latest); return; }
+        const next = change(latest.encounters);
+        if (!next) {
+            setLibrary(latest);
+            setLimitReached(latest.encounters.length >= MAX_ENCOUNTERS);
+            return;
+        }
+        // on failure the panel keeps the previous list: no notice whose retry would write `next`
+        if (!saveGMEncounters(next, false)) {
+            if (!readGMEncounters().ok) setLibrary({ encounters, ok: false });
+            else setStorageError(true);
+            return;
+        }
+        published(latest.encounters, next);
+        return next;
     };
 
     /** Un nuovo incontro o una copia oltre il tetto non si salvano: lo si dice invece di non fare nulla. */
@@ -104,8 +142,20 @@ export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncou
     const saveEditor = (draft: EncounterDraft) => {
         if (!editor) return;
         if (!editor.id && atLimit()) return;
-        const next = editor.id ? updateEncounter(encounters, editor.id, draft) : addEncounter(encounters, draft);
-        if (persist(next)) { setEditor(null); setLimitReached(false); }
+        if (persist(current => {
+            if (!editor.id || editor.deleted) return addEncounter(current, draft);
+            const latest = current.find(e => e.id === editor.id);
+            if (!latest) {
+                setEditor({ ...editor, deleted: true });
+                setStorageError(false);
+                return;
+            }
+            const opened = { ...editor.draft, notes: editor.draft.notes ?? '' };
+            return updateEncounter(current, editor.id, mergeGMFields<EncounterDraft>(opened, draft, latest));
+        })) {
+            setEditor(null);
+            setLimitReached(false);
+        }
     };
 
     const start = async (encounter: GMEncounter) => {
@@ -154,19 +204,25 @@ export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncou
         <section className="gm-session-card gm-enclib" aria-label={t('gm.enclib.title')}>
             <div className="gm-enclib-heading">
                 <h2>{t('gm.enclib.title')}</h2>
-                <button type="button" className="btn btn-primary" disabled={!!editor} onClick={() => { setStorageError(false); if (!atLimit()) setEditor({ draft: emptyDraft() }); }}>
+                <button type="button" className="btn btn-primary" disabled={!!editor || !ok} onClick={() => { setStorageError(false); if (!atLimit()) setEditor({ draft: emptyDraft() }); }}>
                     {t('gm.enclib.new')}
                 </button>
             </div>
             <p>{t('gm.enclib.description')}</p>
             <p className="gm-enclib-details">{signedIn ? t('gm.enclib.cloudOn') : t('gm.enclib.cloudOff')}</p>
             {!sessionCode && <p className="gm-enclib-details">{t('gm.enclib.noSession')}</p>}
+            {!ok && <GMArchiveWarning source={encounterRecovery} signedIn={signedIn} message={t('gm.enclib.readError')}
+                retry={() => setLibrary(readGMEncounters())} />}
             {storageError && <p className="gm-encounter-warning" role="alert">{t('gm.enclib.saveError')}</p>}
             {limitReached && <p className="gm-encounter-warning" role="alert">{t('gm.enclib.limit').replace('{max}', String(MAX_ENCOUNTERS))}</p>}
             {startError && <p className="gm-encounter-warning" role="alert">{t(startError === 'missing' ? 'gm.enclib.startMissing' : 'gm.enclib.startError')}</p>}
             {report && (
                 <div className="gm-enclib-report" role="status">
-                    <p>{t('gm.enclib.started').replace('{name}', report.name).replace('{creatures}', countLabel(t, 'gm.enclib.n.addedCreatures', report.added)).replace('{hazards}', countLabel(t, 'gm.enclib.n.loadedHazards', report.hazards))}</p>
+                    <p>{formatMessage(t('gm.enclib.started'), {
+                        name: report.name,
+                        creatures: countLabel(t, 'gm.enclib.n.addedCreatures', report.added),
+                        hazards: countLabel(t, 'gm.enclib.n.loadedHazards', report.hazards),
+                    })}</p>
                     {report.missing.length > 0 && (
                         <p className="gm-encounter-warning">{t('gm.enclib.missingCreatures')} {report.missing.join(', ')}</p>
                     )}
@@ -177,21 +233,34 @@ export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncou
                 </div>
             )}
 
+            {deletedRename && (
+                <div className="gm-enclib-rename">
+                    <p role="alert">{t('gm.deletedElsewhere')}</p>
+                    <input aria-label={t('gm.enclib.rename')} maxLength={MAX_ENCOUNTER_NAME} value={deletedRename.name}
+                        onChange={event => setRenaming({ ...deletedRename, name: event.target.value })} />
+                    <button type="button" className="btn btn-primary" disabled={!deletedRename.name.trim()} onClick={() => {
+                        if (persist(current => addEncounter(current, deletedRename))) setRenaming(null);
+                    }}>{t('gm.saveAsNew')}</button>
+                    <button type="button" className="btn btn-secondary" onClick={() => setRenaming(null)}>{t('actions.cancel')}</button>
+                </div>
+            )}
             {editor && (
                 <EncounterEditor
                     key={editor.id ?? 'new'}
                     initial={editor.draft}
+                    onDirty={markDirty}
                     monsters={monsters}
                     monsterName={monsterName}
                     monsterShown={monsterShown}
                     lineName={lineName}
                     isNew={!editor.id}
+                    deleted={editor.deleted}
                     onSave={saveEditor}
                     onCancel={() => { setEditor(null); setStorageError(false); }}
                 />
             )}
 
-            {encounters.length === 0 && !editor && <p>{t('gm.enclib.empty')}</p>}
+            {ok && encounters.length === 0 && !editor && <p>{t('gm.enclib.empty')}</p>}
             <ul className="gm-enclib-list">
                 {encounters.map(encounter => {
                     const { id } = encounter;
@@ -200,13 +269,18 @@ export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncou
                             {renaming?.id === id ? (
                                 <form className="gm-enclib-rename" onSubmit={event => {
                                     event.preventDefault();
-                                    if (persist(renameEncounter(encounters, id, renaming.name))) setRenaming(null);
+                                    const next = persist(current => renameEncounter(current, id, renaming.name));
+                                    if (next) {
+                                        const name = next.find(e => e.id === id)!.name;
+                                        if (editor?.id === id) setEditor({ ...editor, draft: { ...editor.draft, name } });
+                                        setRenaming(null);
+                                    }
                                 }}>
                                     <label className="gm-encounter-field">
                                         {t('gm.enclib.rename')}
                                         <input type="text" maxLength={MAX_ENCOUNTER_NAME} value={renaming.name} autoFocus
                                             aria-invalid={!renaming.name.trim() || undefined}
-                                            onChange={event => setRenaming({ id, name: event.target.value })} />
+                                            onChange={event => setRenaming({ ...renaming, name: event.target.value, edited: true })} />
                                     </label>
                                     <button type="submit" className="btn btn-primary" disabled={!renaming.name.trim()}>{t('actions.save')}</button>
                                     <button type="button" className="btn btn-secondary" onClick={() => setRenaming(null)}>{t('actions.cancel')}</button>
@@ -237,7 +311,13 @@ export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncou
                             {encounter.notes && <p className="gm-enclib-notes">{encounter.notes}</p>}
                             {deleting === id ? (
                                 <GMDeleteConfirm className="gm-enclib-actions" label={t('gm.enclib.delete')} name={encounter.name}
-                                    onConfirm={() => { if (persist(removeEncounter(encounters, id))) setDeleting(null); }}
+                                    warning={editor?.id === id && dirty ? t('gm.enclib.discardChanges') : undefined}
+                                    onConfirm={() => {
+                                        if (!persist(current => removeEncounter(current, id))) return;
+                                        if (editor?.id === id) setEditor(null);
+                                        if (renaming?.id === id) setRenaming(null);
+                                        setDeleting(null);
+                                    }}
                                     onCancel={() => setDeleting(null)} />
                             ) : (
                                 <div className="gm-enclib-actions">
@@ -246,13 +326,12 @@ export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncou
                                         {starting ? t('gm.enclib.starting') : t('gm.enclib.start')}
                                     </button>
                                     <button type="button" className="btn btn-secondary" disabled={!!editor} onClick={() => {
-                                        const { id: _id, createdAt: _created, updatedAt: _updated, ...draft } = encounter;
                                         setStorageError(false);
-                                        setEditor({ id, draft });
+                                        setEditor({ id, draft: encounterDraft(encounter) });
                                     }}>{t('actions.edit')}</button>
-                                    <button type="button" className="btn btn-secondary" onClick={() => { setRenaming({ id, name: encounter.name }); }}>{t('gm.enclib.rename')}</button>
+                                    <button type="button" className="btn btn-secondary" onClick={() => setRenaming(encounter)}>{t('gm.enclib.rename')}</button>
                                     <button type="button" className="btn btn-secondary"
-                                        onClick={() => { if (!atLimit()) persist(duplicateEncounter(encounters, id, t('gm.enclib.copyName').replace('{name}', encounter.name))); }}>{t('gm.itemLibraryDuplicate')}</button>
+                                        onClick={() => { if (!atLimit()) persist(current => duplicateEncounter(current, id, formatMessage(t('gm.enclib.copyName'), { name: encounter.name }))); }}>{t('gm.itemLibraryDuplicate')}</button>
                                     <button type="button" className="btn btn-secondary" onClick={() => setDeleting(id)}>{t('actions.delete')}</button>
                                 </div>
                             )}
@@ -261,13 +340,15 @@ export function GMEncounterLibrary({ sessionCode, monsters, onStarted }: GMEncou
                 })}
             </ul>
 
-            <GMEncounterLibraryBackup encounters={encounters} onEncountersChanged={persist} />
+            {ok && <GMEncounterLibraryBackup encounters={encounters} signedIn={signedIn} onEncountersChanged={published}
+                onReadError={() => setLibrary(readGMEncounters())} />}
         </section>
     );
 }
 
 interface EncounterEditorProps {
     initial: EncounterDraft;
+    onDirty: (dirty: boolean) => void;
     monsters: readonly GMMonster[];
     /** The name SAVED in a line (and written in the session). */
     monsterName: (monster: GMMonster) => string;
@@ -275,18 +356,21 @@ interface EncounterEditorProps {
     monsterShown: (monster: GMMonster) => string;
     lineName: (line: { name: string; monsterId: string }) => string;
     isNew: boolean;
+    deleted?: boolean;
     onSave: (draft: EncounterDraft) => void;
     onCancel: () => void;
 }
 
 /** Modulo di un incontro: nome, creature del bestiario con numero e nota, pericoli, appunti. Non salva finche' il GM non preme Salva. */
-function EncounterEditor({ initial, monsters, monsterName, monsterShown, lineName, isNew, onSave, onCancel }: EncounterEditorProps) {
+function EncounterEditor({ initial, onDirty, monsters, monsterName, monsterShown, lineName, isNew, deleted, onSave, onCancel }: EncounterEditorProps) {
     const { t } = useLanguage();
     const id = useId();
-    const [name, setName] = useState(initial.name);
-    const [notes, setNotes] = useState(initial.notes ?? '');
-    const [creatures, setCreatures] = useState(initial.creatures);
-    const [hazards, setHazards] = useState(initial.hazards);
+    // Keep only local edits in state. Until the first edit the parent refreshes
+    // initial in place, so the focused input survives a library update.
+    const [name = initial.name, setName] = useState<string>();
+    const [notes = initial.notes ?? '', setNotes] = useState<string>();
+    const [creatures = initial.creatures, setCreatures] = useState<EncounterDraft['creatures']>();
+    const [hazards = initial.hazards, setHazards] = useState<EncounterDraft['hazards']>();
     const [pickId, setPickId] = useState('');
     const [pickCount, setPickCount] = useState('1');
     const [pickNote, setPickNote] = useState('');
@@ -295,6 +379,12 @@ function EncounterEditor({ initial, monsters, monsterName, monsterShown, lineNam
     const [hazardName, setHazardName] = useState('');
     const [hazardInvalid, setHazardInvalid] = useState(false);
     const [triedSave, setTriedSave] = useState(false);
+    // A rename in the list replaces only the draft name. Keep the rest of the open form.
+    useEffect(() => setName(undefined), [initial]);
+    const dirty = name !== initial.name || notes !== (initial.notes ?? '')
+        || JSON.stringify([creatures, hazards]) !== JSON.stringify([initial.creatures, initial.hazards])
+        || !!pickId || !!pickNote || pickCount !== '1' || !!hazardLevel || !!hazardName || hazardComplex;
+    useEffect(() => onDirty(dirty), [dirty, onDirty]);
 
     const sorted = [...monsters].sort((a, b) => monsterShown(a).localeCompare(monsterShown(b)));
     const picked = monsters.find(m => m.id === pickId);
@@ -304,6 +394,7 @@ function EncounterEditor({ initial, monsters, monsterName, monsterShown, lineNam
     const addCreature = () => {
         if (!picked || countInput.kind !== 'valid' || creatures.length >= MAX_ENCOUNTER_CREATURES) return;
         setCreatures([...creatures, creatureLine(picked, monsterName(picked), countInput.value, pickNote)]);
+        setPickId('');
         setPickCount('1');
         setPickNote('');
     };
@@ -316,6 +407,7 @@ function EncounterEditor({ initial, monsters, monsterName, monsterShown, lineNam
         setHazards([...hazards, { level: level.value, complex: hazardComplex, ...(trimmed ? { name: trimmed } : {}) }]);
         setHazardLevel('');
         setHazardName('');
+        setHazardComplex(false);
         setHazardInvalid(false);
     };
 
@@ -323,6 +415,10 @@ function EncounterEditor({ initial, monsters, monsterName, monsterShown, lineNam
     const save = () => {
         setTriedSave(true);
         if (nameMissing) return;
+        if (picked && !window.confirm(formatMessage(t('gm.enclib.skipCreature'), { name: monsterShown(picked) }))) return;
+        if ((hazardName.trim() || hazardLevel || hazardComplex) && !window.confirm(formatMessage(t('gm.enclib.skipHazard'), {
+            name: hazardName.trim() || t('gm.encounter.hazardDefaultName'),
+        }))) return;
         onSave({ name, creatures, hazards, notes });
     };
 
@@ -416,7 +512,8 @@ function EncounterEditor({ initial, monsters, monsterName, monsterShown, lineNam
             </label>
 
             <div className="gm-enclib-actions">
-                <button type="button" className="btn btn-primary" onClick={save}>{t('actions.save')}</button>
+                {deleted && <p role="alert">{t('gm.deletedElsewhere')}</p>}
+                <button type="button" className="btn btn-primary" onClick={save}>{t(deleted ? 'gm.saveAsNew' : 'actions.save')}</button>
                 <button type="button" className="btn btn-secondary" onClick={onCancel}>{t('actions.cancel')}</button>
             </div>
         </div>

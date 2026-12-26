@@ -23,8 +23,8 @@ describe('loreDisplayName', () => {
     it('never repeats the Lore suffix and never shows a raw lowercase name', () => {
         expect(loreDisplayName('Lore del Gelato QA', 'en')).toBe('Gelato QA Lore');
         expect(loreDisplayName('warfare', 'en')).toBe('Warfare Lore');
-        expect(loreDisplayName('Lore del Gelato QA', 'it')).toBe('Conoscenza (Gelato QA)');
-        expect(loreDisplayName('warfare', 'it')).toBe('Conoscenza (Guerra)');
+        expect(loreDisplayName('Lore del Gelato QA', 'it')).toBe('Sapienza (Gelato QA)');
+        expect(loreDisplayName('warfare', 'it')).toBe('Sapienza (Guerra)');
     });
 });
 

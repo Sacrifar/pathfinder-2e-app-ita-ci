@@ -19,7 +19,7 @@ import {
     type PetCombat,
 } from '../data/pets';
 import { getAC } from './sheetStats';
-import { calculateSavingThrow } from './pf2e-math';
+import { calculateSavingThrow, getAbilityModifier } from './pf2e-math';
 import { calculateConditionPenalties } from './conditionModifiers';
 import { getSpellSources } from './spellSources';
 import { hasAlchemicalFamiliar } from './alchemicalFamiliar';
@@ -163,6 +163,7 @@ export function calculateEidolonStats(
 
     const boosts = eidolonData.abilityBoosts ?? {};
     const options = {
+        proficiencyWithoutLevel: master.variantRules?.proficiencyWithoutLevel,
         keyAttribute: eidolonData.keyAttribute,
         transcendenceBoost: eidolonData.transcendenceBoost,
         primaryDamageType: eidolonData.primaryDamageType,
@@ -199,7 +200,7 @@ export function calculateEidolonStats(
  * (Player Core 2), otherwise the owner's spellcasting attribute (the class first, then a dedication; focus spells count too, innate spells don't).
  */
 function getFamiliarAttributeModifier(master: Character): number {
-    const modifier = (ability: AbilityName) => Math.floor(((master.abilityScores?.[ability] ?? 10) - 10) / 2);
+    const modifier = (ability: AbilityName) => getAbilityModifier(master.abilityScores?.[ability] ?? 10);
     if (hasAlchemicalFamiliar(master)) return modifier('int');
     const source = getSpellSources(master).find(s => s.kind !== 'innate');
     return source ? modifier(source.keyAbility) : 0;

@@ -74,9 +74,11 @@ export const ARCHETYPE_INNATE_SPELL_SOURCES_E2: Record<string, InnateSpellSource
     src('BFgrPAK2v3GSKQ5e', 'Lore Seeker', LORE_SEEKER_SPELLS.map(id => g(id, 'once-per-day', 'arcane')), { traditionChoice: ALL_TRADITIONS }), // lore-seeker: Translate, Sound Body, See the Unseen
 
     // ---- the player picks the spell
-    // words-of-unraveling: one curse per day among Daydreamer's / Outcast's / Sage's Curse, chosen at each casting
+    // words-of-unraveling: one curse per day among Daydreamer's / Outcast's / Sage's Curse, chosen at each casting.
+    // «If you couldn't already cast occult spells, these spells use Intelligence as your spellcasting ability»
     src('JgidFws6bOoGQcti', 'Words of Unraveling', ['dARE6VfJ3Uoq5M53', 'KSAEhNfZyXMO7Z7V', 'APDrC83QljsyHenB']
-        .map(spellId => ({ spellId, frequency: 'once-per-day' as const, tradition: 'occult' as const })), { sharedUse: true }),
+        .map(spellId => ({ spellId, frequency: 'once-per-day' as const, tradition: 'occult' as const })),
+    { sharedUse: true, keyAbilityIfNotCasting: { tradition: 'occult', keyAbility: 'int' } }),
     src('OyOpHPOXC08bffVR', 'Determined Lore Seeker', [], { // determined-lore-seeker: the chosen Lore Seeker spell three times per day
         spellSelection: { frequency: 'three-per-day', tradition: 'arcane', filter: { spellIds: LORE_SEEKER_SPELLS } },
         traditionChoice: ALL_TRADITIONS,

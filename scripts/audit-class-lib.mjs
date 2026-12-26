@@ -11,6 +11,8 @@ const CLASS_WORDS = [
   'pistolero', 'inventore', 'investigatore', 'cinetista', 'cineta', 'magus', 'monaco', 'oracolo', 'psichico', 'ranger',
   'guardian', 'necromancer', 'runesmith', 'guardiano', 'combattente', 'necromante', 'runesmith', 'ladro', 'stregone', 'evocatore', 'spadaccino', 'taumaturgo', 'strega', 'mago',
   'cineticista',
+  // nomi ufficiali (utente 2026-12-22 e 2026-12-23)
+  'canaglia', 'fattucchiere', 'tiratore', 'convocatore',
 ];
 const CLASS_RE = new RegExp(`\\b(${CLASS_WORDS.join('|')})\\b`, 'g');
 

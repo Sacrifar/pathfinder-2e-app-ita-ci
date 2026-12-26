@@ -17,7 +17,7 @@ import { isHeritageKeyed, luminousSpark } from './featChoiceParsing';
 import { isSpriteCharacter } from './originGrants';
 import { hasThrowingShieldFitted } from './throwingShield';
 import { getUnarmedStrikes as getWerecreatureUnarmedStrikes } from './werecreatureArchetype';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getAnimalInstinctStrikes } from './barbarianAnimalInstinct';
 import { getAnimalFeatureStrikes } from './rangerFeatEffects';
 import { getBestialPhysiqueStrikes } from './alchemistPhysicalMutagens';
@@ -63,7 +63,7 @@ export const STANCE_STRIKES: StanceStrikeDef[] = [
         strike: { id: 'stance-frenzied-claw', name: 'Frenzied Claw', nameIt: 'Artiglio Frenetico', damage: '1d6', damageType: 'slashing', group: 'brawling', traits: ['agile', 'finesse', 'grapple', 'unarmed', 'versatile-p'] },
     },
     {
-        toggle: 'stance:talon-stance', name: 'Talon Stance', nameIt: 'Posizione dello Sperone', grantedBy: 'Clawdancer Dedication',
+        toggle: 'stance:talon-stance', name: 'Talon Stance', nameIt: 'Posizione del Rapace', grantedBy: 'Clawdancer Dedication',
         strike: { id: 'stance-spinning-talon', name: 'Spinning Talon', nameIt: 'Sperone Rotante', damage: '1d8', damageType: 'slashing', group: 'brawling', traits: ['finesse', 'sweep', 'unarmed'] },
     },
     // Stone Brawler (Dedication): the stance the dedication grants (action Stonestrike Stance; the effect «Stance: Stonestrike Stance» has the Strike rule `slug: stonestrike`):
@@ -71,7 +71,7 @@ export const STANCE_STRIKES: StanceStrikeDef[] = [
     // and unarmed traits.» (Requirements: you are standing on the ground). The Strike's slug is its name's (`stonestrike`): Stonebane's `stonestrike-damage` and the `item:slug:stonestrike`
     // of Ore Fists / Adamantine Fists read it.
     {
-        toggle: 'stance:stonestrike-stance', name: 'Stonestrike Stance', nameIt: 'Postura del Colpo di Pietra', grantedBy: 'Stone Brawler Dedication', exclusive: false,
+        toggle: 'stance:stonestrike-stance', name: 'Stonestrike Stance', nameIt: 'Posizione del Colpo di Pietra', grantedBy: 'Stone Brawler Dedication', exclusive: false,
         strike: { id: 'stance-stonestrike', name: 'Stonestrike', nameIt: 'Colpo di Pietra', damage: '1d8', damageType: 'bludgeoning', group: 'brawling', traits: ['forceful', 'magical', 'unarmed'] },
     },
     // Monk stances (Monk class feats, and the 4th-level Additional Feats of the Martial Artist archetype); rules text from the pf2e data
@@ -195,7 +195,7 @@ function titleCase(slug: string): string {
 
 export function hasFeatNamed(character: Pick<Character, 'feats' | 'level' | 'variantRules'>, name: string): boolean {
     const wanted = foundrySlug(name);
-    return getActiveFeats(character).some(f => {
+    return getEffectiveFeats(character).some(f => {
         if (f.level > character.level) return false;
         const feat = getFeatById(f.featId);
         return !!feat && foundrySlug(feat.name) === wanted;

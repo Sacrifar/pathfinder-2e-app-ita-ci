@@ -95,6 +95,7 @@ describe('Druido: Primal Aegis e plasmaggi', () => {
         const opt = (armed.buffs || []).filter(b => b.source === 'druid:spellshape');
         expect(opt.length).toBe(2);
         expect(opt.every(b => !!b.condition)).toBe(true);
+        expect(opt.map(b => b.initialDuration)).toEqual([1, 1]);
         const off = armDruidSpellshape(armed, 'current-spell');
         expect(off.druidArmedSpellshape).toBeUndefined();
         expect((off.buffs || []).some(b => b.source === 'druid:spellshape')).toBe(false);

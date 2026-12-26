@@ -132,11 +132,14 @@ const barrowsEdge = (): string => {
 
 const armorInnovation = (): string => getClassFeatureByName('Armor Innovation')!.id;
 
+/** Il talento con la Dedizione che richiede (senza, non ha effetto); la casata della Dedizione resta da scegliere */
+const aristocraticFeats = () => [featEntry('Chelaxian Scion Dedication', 2), featEntry('Aristocratic Arms', 4)];
+
 /**
  * Armi Aristocratiche, la parte comune dei due soggetti. Il testo da' il TIPO («familiarity with either one martial weapon of your choice»; «If you're at
  * least an expert in one of the selected weapons»; le liste delle casate sono per tratti e gruppi). D8 del coordinatore (2026-11-22,
  * docs/report/lotto-d8-designata.md) l'aveva modellata per voce: superata il 2026-11-28, vale il manuale.
- * Senza casata c'e' solo la prima scelta: un'arma marziale (Spade Lunghe e Arco Corto; il Pugnale e' semplice).
+ * Senza casata c'e' solo la prima scelta: un'arma marziale (Spade d'Arme e Arco Corto; il Pugnale e' semplice).
  */
 const ARISTOCRATIC = {
     saves: 'voce' as const,
@@ -168,12 +171,12 @@ export const DESIGNATIONS: Designation[] = [
     {
         // il Guerriero e' gia' addestrato alla pari in armi semplici e marziali: qui si vede la specializzazione critica (esperto)
         id: 'armi-aristocratiche', label: 'Armi Aristocratiche, prima arma: critico (Guerriero)', ...ARISTOCRATIC,
-        base: () => sheet('Fighter', 4, { feats: [featEntry('Aristocratic Arms', 4)] }),
+        base: () => sheet('Fighter', 4, { feats: aristocraticFeats() }),
     },
     {
         // il Mago e' addestrato nelle armi semplici e non nelle marziali: qui si vede la familiarita' (l'attacco sale); non e' esperto, niente critico
         id: 'armi-aristocratiche-familiarita', label: 'Armi Aristocratiche, prima arma: familiarita\' (Mago)', ...ARISTOCRATIC,
-        base: () => sheet('Wizard', 5, { feats: [featEntry('Aristocratic Arms', 4)] }),
+        base: () => sheet('Wizard', 5, { feats: aristocraticFeats() }),
     },
     {
         id: 'spada-dei-tengu', label: 'Familiarita\' con le armi dei Tengu: la spada esercitata', saves: 'voce',

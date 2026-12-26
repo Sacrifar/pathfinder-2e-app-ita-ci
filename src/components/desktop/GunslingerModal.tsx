@@ -55,7 +55,7 @@ export const GunslingerModal: React.FC<GunslingerModalProps> = ({
         <DetailModal
             isOpen={isOpen}
             onClose={onClose}
-            title={language === 'it' ? 'Gestione Pistolero' : 'Gunslinger Management'}
+            title={language === 'it' ? 'Gestione Tiratore' : 'Gunslinger Management'}
             subtitle={
                 activeTab === 'overview'
                     ? (way
@@ -63,7 +63,7 @@ export const GunslingerModal: React.FC<GunslingerModalProps> = ({
                         : language === 'it' ? 'Seleziona Via' : 'Select Way')
                     : activeTab === 'way'
                         ? language === 'it' ? 'Via & Imprese' : 'Way & Deeds'
-                        : `${language === 'it' ? 'Talenti Pistolero' : 'Gunslinger Feats'} (${featCount})`
+                        : `${language === 'it' ? 'Talenti Tiratore' : 'Gunslinger Feats'} (${featCount})`
             }
             actions={
                 <div className="modal-actions">
@@ -102,7 +102,7 @@ export const GunslingerModal: React.FC<GunslingerModalProps> = ({
                 {activeTab === 'overview' && (
                     <div className="class-info">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Pistolero' : 'Gunslinger'}
+                            {language === 'it' ? 'Tiratore' : 'Gunslinger'}
                         </h2>
                         <p className="class-description">
                             {language === 'it'
@@ -128,11 +128,11 @@ export const GunslingerModal: React.FC<GunslingerModalProps> = ({
 
                         <div className="precision-damage-display">
                             <h3 className="subsection-title">
-                                {language === 'it' ? 'Precisione del Pistolero' : 'Slinger\'s Precision'}
+                                {language === 'it' ? 'Precisione del Tiratore' : 'Slinger\'s Precision'}
                             </h3>
                             <p className="precision-note">
                                 {language === 'it'
-                                    ? 'Con balestre non a ripetizione: +2 danni di precisione (+3 con Leggenda del Pistolero). Con armi da fuoco non a ripetizione: +1d4 danni di precisione (1d6 con Leggenda del Pistolero). Applicato automaticamente ai danni dell\'arma.'
+                                    ? 'Con balestre non a ripetizione: +2 danni di precisione (+3 con Leggenda del Tiratore). Con armi da fuoco non a ripetizione: +1d4 danni di precisione (1d6 con Leggenda del Tiratore). Applicato automaticamente ai danni dell\'arma.'
                                     : 'Non-repeating crossbows: +2 precision damage (+3 with Gunslinging Legend). Non-repeating firearms: +1d4 precision damage (1d6 with Gunslinging Legend). Applied automatically to weapon damage.'
                                 }
                             </p>
@@ -163,7 +163,7 @@ export const GunslingerModal: React.FC<GunslingerModalProps> = ({
                                             >
                                                 <option value="">{t('gunslinger.pistoleroSkillNone')}</option>
                                                 <option value="deception">{language === 'it' ? 'Inganno' : 'Deception'}</option>
-                                                <option value="intimidation">{language === 'it' ? 'Intimidire' : 'Intimidation'}</option>
+                                                <option value="intimidation">{language === 'it' ? 'Intimidazione' : 'Intimidation'}</option>
                                             </select>
                                         ) : (
                                             <span className="way-skill-name">{way.skillIt || way.skill}</span>
@@ -174,7 +174,7 @@ export const GunslingerModal: React.FC<GunslingerModalProps> = ({
                                         <h5>{language === 'it' ? 'Imprese' : 'Deeds'}:</h5>
                                         <ul>
                                             {[
-                                                { label: language === 'it' ? 'Ricarica del pistoliere' : "Slinger's Reload", name: way.slingersReload, level: 1 },
+                                                { label: language === 'it' ? 'Ricarica del Tiratore' : "Slinger's Reload", name: way.slingersReload, level: 1 },
                                                 { label: language === 'it' ? 'Impresa iniziale' : 'Initial Deed', name: way.initialDeed, level: 1 },
                                                 { label: language === 'it' ? 'Impresa avanzata' : 'Advanced Deed', name: way.advancedDeed, level: 9 },
                                                 { label: language === 'it' ? 'Impresa maggiore' : 'Greater Deed', name: way.greaterDeed, level: 15 },
@@ -227,7 +227,7 @@ export const GunslingerModal: React.FC<GunslingerModalProps> = ({
                 {activeTab === 'feats' && (
                     <div className="feats-tab">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Talenti Pistolero' : 'Gunslinger Feats'}
+                            {language === 'it' ? 'Talenti Tiratore' : 'Gunslinger Feats'}
                             <span className="feat-count">({featCount})</span>
                         </h2>
 
@@ -242,7 +242,7 @@ export const GunslingerModal: React.FC<GunslingerModalProps> = ({
                         ) : (
                             <p className="no-feats">
                                 {language === 'it'
-                                    ? 'Nessun talento Pistolero selezionato.'
+                                    ? 'Nessun talento Tiratore selezionato.'
                                     : 'No Gunslinger feats selected.'
                                 }
                             </p>

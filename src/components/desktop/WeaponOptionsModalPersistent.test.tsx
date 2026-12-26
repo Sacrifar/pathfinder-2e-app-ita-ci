@@ -14,7 +14,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 const noop = () => {};
 
 describe('Opzioni arma: le rune col solo danno persistente lo dicono accanto al livello e al prezzo', () => {
-    it('Ferente: 1d6 sanguinamento, danno persistente', () => {
+    it('Ferimento: 1d6 sanguinamento, danno persistente', () => {
         const weapon = getWeapons().find(w => w.name === 'Longsword')!;
         const html = renderToStaticMarkup(<LanguageProvider><WeaponOptionsModal character={createEmptyCharacter() as Character} weapon={weapon}
             equippedWeapon={{ id: weapon.id, name: weapon.name, bulk: 1, runes: { potencyRune: 1, propertyRunes: ['wounding'] } }} onClose={noop} onSave={noop} /></LanguageProvider>);

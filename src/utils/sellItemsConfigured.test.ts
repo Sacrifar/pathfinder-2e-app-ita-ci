@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getArmor, getShields, getWeapons } from '../data/pf2e-loader';
+import { getArmor, getGear, getShields, getWeapons } from '../data/pf2e-loader';
 import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
 import { PROPERTY_RUNES } from '../data/weaponRunes';
 import type { Character, EquippedItem } from '../types';
 import { applySale, cpToCoins, getItemUnitPriceGp, isItemInUse, quoteSale, splitProceeds } from './sellItems';
+import { addDefenseItemToCharacter, buyGearForCharacter, buyWeaponForCharacter } from './sheetCharacterActions';
 
 const entry = (id: string, name: string, extra: Partial<EquippedItem> = {}): EquippedItem => ({ id, instanceId: `i-${name}-${Math.random()}`, name, bulk: 0, ...extra });
 
@@ -15,6 +16,54 @@ const makeCharacter = (equipment: EquippedItem[], extra: Partial<Character> = {}
 }) as unknown as Character;
 
 const purseCp = (c: Character['currency']) => c.pp * 1000 + c.gp * 100 + c.sp * 10 + c.cp;
+
+describe('compra e rivendi sul listino completo', () => {
+    function verifica(nome: string, prezzo: number, compra: (pg: Character) => Character | null) {
+        const rame = Math.round(prezzo * 100);
+        const pg = compra(makeCharacter([], { currency: cpToCoins(rame) }))!;
+        expect(purseCp(pg.currency), nome).toBe(0);
+        const key = pg.equipment[0].instanceId!;
+        for (const mode of ['half', 'full'] as const) {
+            const venduto = applySale(pg, [{ key, quantity: 1, mode }]);
+            expect.soft(purseCp(venduto.currency), nome + ' ' + mode).toBe(mode === 'half' ? Math.floor(rame / 2) : rame);
+            expect.soft(venduto.equipment, nome).toHaveLength(rame ? 0 : 1);
+        }
+    }
+
+    it(`armi (${getWeapons().length}) e voci con rune acquistabili da Equipaggiamento`, () => {
+        for (const w of getWeapons()) verifica(w.name, w.priceGp, pg => buyWeaponForCharacter(pg, w));
+        for (const g of getGear().filter(g => g.baseRunes)) verifica(g.name, g.priceGp, pg => buyGearForCharacter(pg, g));
+    });
+
+    it(`armature (${getArmor().length}) e scudi (${getShields().length})`, () => {
+        for (const d of [...getArmor(), ...getShields()]) verifica(d.name, d.priceGp, pg => addDefenseItemToCharacter(pg, d, true));
+    });
+
+    it('Fasciature dei Colpi Possenti, combinazioni di GM Core p. 290 e runa di proprietà aggiunta', () => {
+        const wraps = getGear().find(g => g.name === 'Handwraps of Mighty Blows')!;
+        const item = buyGearForCharacter(makeCharacter([], { currency: cpToCoins(3500) }), wraps)!.equipment[0];
+        for (const [potencyRune, strikingRune, price] of [
+            [1, undefined, 35], [1, 'striking', 100], [2, 'striking', 1000],
+            [2, 'greaterStriking', 2000], [3, 'greaterStriking', 10000], [3, 'majorStriking', 40000],
+        ] as const) {
+            const runes = { potencyRune, strikingRune };
+            expect.soft(getItemUnitPriceGp({ ...item, runes })).toBe(price);
+            expect.soft(getItemUnitPriceGp({ ...item, runes: { ...runes, propertyRunes: ['flaming'] } })).toBe(price + PROPERTY_RUNES.flaming.price);
+        }
+    });
+
+    it('il potenziamento delle rune fondamentali incorporate vale solo la differenza di prezzo', () => {
+        const weapon = getWeapons().find(w => w.name === 'Blood Red Bludgeon')!;
+        const armor = getArmor().find(a => a.name === 'Tulgey Wood Breastplate (Greater)')!;
+        const shield = getShields().find(s => s.name === 'Dragon Shield')!;
+        expect.soft(getItemUnitPriceGp(entry(weapon.id, weapon.name, { runes: { potencyRune: 2, strikingRune: 'greaterStriking' } })))
+            .toBe(weapon.priceGp + (935 - 35) + (1065 - 65));
+        expect.soft(getItemUnitPriceGp(entry(armor.id, armor.name, { runes: { potencyRune: 3, resilientRune: 2 } })))
+            .toBe(armor.priceGp + (20560 - 1060) + (3440 - 340));
+        expect.soft(getItemUnitPriceGp(entry(shield.id, shield.name, { runes: { reinforcingRune: 4 } })))
+            .toBe(shield.priceGp + (2500 - 900));
+    });
+});
 
 describe('configured weapons, armor and shields sell for half their total Price', () => {
     const armorData = () => getArmor().find(a => a.priceGp > 0 && a.category !== 'unarmored')!;

@@ -36,10 +36,16 @@ afterEach(() => {
 
 describe('progetto di artigianato salvato col nome di prima', () => {
     it.each([
-        ['Colpo Potente Mitico', 'Colpo Potente (Mitico)', 'Mythic Striking'],
+        ['Colpo Potente Mitico', 'Poderosa (Mitica)', 'Mythic Striking'],
         ['Resiliente Mitico', 'Resiliente (Mitico)', 'Mythic Resilient'],
         ["Potenziamento dell'Arma Mitico", "Potenziamento dell'Arma (+4)", 'Mythic Weapon Potency'],
         ["Potenziamento dell'Armatura Mitico", "Potenziamento dell'Armatura (+4)", 'Mythic Armor Potency'],
+        // Lotto 3b dei nomi ufficiali: «rango» → «grado», «primordiale» → «primevo»
+        ['Bacchetta Arborea (Rango 2)', 'Bacchetta Arborea (Grado 2)', 'Arboreal Wand (Rank 2)'],
+        ['Polline Primordiale', 'Polline Primevo', 'Primal Pollen'],
+        // Lotto 5: il nome di prima, anche col grado (i nomi passati a un altro oggetto sono armi e scudi: formerItalianItemNames.test.ts)
+        ['Colpo Potente (Superiore)', 'Poderosa (Superiore)', 'Striking (Greater)'],
+        ['Pozione Curativa (Minore)', 'Pozione Guaritrice (Minore)', 'Healing Potion (Minor)'],
     ])('«%s» si legge «%s» e si completa', async (saved, shown, english) => {
         const updates: Character[] = [];
         const character = {

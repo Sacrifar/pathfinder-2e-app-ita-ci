@@ -3,7 +3,8 @@
 // schermo non possono divergere. Dove la scheda ufficiale ha una scomposizione («Car · Prof · Obj») la parte
 // «oggetto/altro» e' il resto (totale - caratteristica - competenza), cosi' la somma torna sempre al totale mostrato.
 import type { Character, Proficiency } from '../types';
-import { ancestries, backgrounds, classes, heritages } from '../data';
+import { ancestries, classes, heritages } from '../data';
+import { getBoostBackground } from './backgroundBoosts';
 import { getArmor, getShields, getWeapons } from '../data/pf2e-loader';
 import { foundrySlug } from './foundrySlug';
 import { getContentNameIt } from '../data/translations';
@@ -16,9 +17,8 @@ import { calculateConditionPenalties, getACPenalty, getEffectiveConditions, getP
 import { localizedClassDcName } from './classDcName';
 import { getConditionNameIt, getSkillNameEn } from '../data/translations';
 import type { ConditionPenalties } from './conditionModifiers';
-import { getArmorPenalties } from './armorPenalties';
 import type { ArmorPenaltyResult } from './armorPenalties';
-import { getEffectiveArmorPenalties } from './inventorArmor';
+import { getEquippedArmorPenalties } from './inventorArmor';
 import { getEquippedArmorEntry, getEquippedShieldEntry } from './equippedDefense';
 import { getShieldDisplayStats } from './shieldStats';
 import { getShieldBlockNotes } from './emblazonShield';
@@ -31,7 +31,7 @@ import { getStrikeRows } from './printStrikes';
 import type { PrintStrikeRow } from './printStrikes';
 import { getConditions } from '../data';
 import { getConditionSlug } from './conditionModifiers';
-import { LANGUAGE_NAMES_IT } from './characterChoices';
+import { LANGUAGE_NAMES_IT, weaponGroupLabel } from './characterChoices';
 import { isMythicCharacter } from './mythic';
 
 export type PrintLanguage = 'en' | 'it';
@@ -51,17 +51,7 @@ export function localizedName(entity: { name: string; nameIt?: string } | undefi
 
 /** Penalita' delle condizioni e dell'armatura: gli stessi input che la scheda viva calcola nel layout. */
 export function getSheetContext(character: Character): { conditionPenalties: ConditionPenalties; armorPenaltyInfo: ArmorPenaltyResult } {
-    const conditionPenalties = calculateConditionPenalties(getEffectiveConditions(character));
-    let armorPenaltyInfo: ArmorPenaltyResult;
-    try {
-        const armorData = character.equippedArmor ? getArmor().find(a => a.id === character.equippedArmor) : null;
-        const armorItem = getEquippedArmorEntry(character);
-        const custom = armorItem?.customization as { checkPenaltyOverride?: number; speedPenaltyOverride?: number } | undefined;
-        armorPenaltyInfo = getEffectiveArmorPenalties(character, armorData ?? undefined, custom);
-    } catch {
-        armorPenaltyInfo = getArmorPenalties(0, null);
-    }
-    return { conditionPenalties, armorPenaltyInfo };
+    return { conditionPenalties: calculateConditionPenalties(getEffectiveConditions(character)), armorPenaltyInfo: getEquippedArmorPenalties(character) };
 }
 
 const RANKS: Record<string, ProficiencyRank> = {
@@ -177,7 +167,7 @@ export function buildPrintPage1(character: Character, language: PrintLanguage): 
 
     const ancestry = ancestries.find(a => a.id === character.ancestryId);
     const heritage = heritages.find(h => h.id === character.heritageId);
-    const background = backgrounds.find(b => b.id === character.backgroundId);
+    const background = getBoostBackground(character.backgroundId);
     const selectedClass = classes.find(c => c.id === character.classId);
     const secondaryClass = character.secondaryClassId ? classes.find(c => c.id === character.secondaryClassId) : undefined;
     const className = localizedName(selectedClass, language);
@@ -336,6 +326,12 @@ export function buildPrintPage1(character: Character, language: PrintLanguage): 
         senses: senseSource,
         speed: { land: formatDistance(character.speed?.land ?? 0, language), special: specialSpeeds },
         weaponProficiencies: (character.weaponProficiencies ?? []).map(p => {
+            const group = /^group:([^:]+)(:advanced)?$/.exec(p.category);
+            if (group) {
+                const label = weaponGroupLabel(group[1], language);
+                const category = group[2] ? t('print.advancedWeaponGroup').replace('{group}', label) : label;
+                return { category, rank: p.proficiency };
+            }
             const slug = p.category.startsWith('weapon:') ? p.category.slice(7) : '';
             const weapon = slug && getWeapons().find(w => foundrySlug(w.name) === slug);
             const name = weapon && language === 'it' ? getContentNameIt('equipment', weapon.name) ?? weapon.nameIt : undefined;

@@ -1,7 +1,7 @@
 /**
  * Voci preimpostate di «+Bonus» (BuffBrowser). La durata e' quella dell'incantesimo (`spell`), in round (1 minuto = 10);
  * `expiry: 'daily'` = fino alle prossime preparazioni giornaliere (cade col riposo). Il test le confronta con i dati.
- * Inno Coraggioso (tiri per colpire, danni, TS contro la paura) e' un effetto della libreria («Effetti»), non una voce qui.
+ * Inno di Coraggio (tiri per colpire, danni, TS contro la paura) e' un effetto della libreria («Effetti»), non una voce qui.
  */
 import type { Buff } from '../types/character';
 

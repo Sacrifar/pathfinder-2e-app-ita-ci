@@ -751,7 +751,7 @@
       "id": "feat:pathfinder-agent-dedication:skill-*",
       "name": "Pathfinder Agent Dedication",
       "bonus": 9,
-      "type": "circumstance",
+      "type": "penalty",
       "selector": "skill-*",
       "source": "feat:Pathfinder Agent Dedication",
       "slug": "pathfinder-agent-dedication"

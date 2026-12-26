@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentTranslations } from './i18n';
 import { getContentNameIt } from './translations';
 import { iconCatalog } from '../icons/names';
+import { MERGED_LEGACY_SPELLS, REPLACED_LEGACY_SPELLS } from '../utils/monsterSpellNames';
 
 interface RawSpell { _id: string; name: string; system: { description: { value: string } } }
 
@@ -54,6 +55,7 @@ const OWN_NAME_AS_PROSE: Record<string, string> = {
     'Call to Arms': 'il grido che lanci',
     'Crashing Wave': 'l\'onda che evochi',
     'Deep Breath': 'il respiro che prendi',
+    'Falling Stars': 'le stelle cadenti che richiami',
     'Field of Life': 'il campo di energia vitale',
     'Hedge Prison': 'la prigione di siepi che evochi',
     'Horrific Visage': 'l\'aspetto di una strega',
@@ -86,17 +88,31 @@ const PLAIN_REFERENCES: Array<[string, string]> = [
 
 /** Etichette volute diverse dalla mappa: `file|incantesimo|etichetta` → motivo. */
 const LABEL_AS_WRITTEN: Record<string, string> = {
-    'src/data/i18n/equipment.it.json|Phantasmal Minion|Servitori Fantasmatici':
+    'src/data/i18n/equipment.it.json|Phantasmal Minion|Servitori Fantasma':
         'plurale voluto dalla frase («uno stuolo di…»), plurale anche nell\'originale',
     'src/data/i18n/feats.it.json|Flurry of Claws|Artigli di Drago':
-        'Mighty Wings: l\'originale dice «Dragon Claws», l\'incantesimo Legacy che dava gli artigli; Raffica di Artigli non li dà',
+        'Mighty Wings: l\'originale dice «Dragon Claws», l\'incantesimo Legacy che dava gli artigli; Raffica di Artigli non li dà (decisione dell\'utente 2026-12-08)',
 };
 
 /**
- * Incantesimi Legacy che il Remaster ha rinominato: nei testi il link prende il nome del successore (glossario, «Incantesimi legacy», PR #525),
- * la voce a sé tiene il proprio. Un link senza etichetta mostrerebbe quello, quindi l'etichetta serve sempre.
+ * Il nome che l'app mostra per l'incantesimo collegato: il suo, anche se è Legacy (Ray of Frost = «Raggio di Gelo»). Nelle creature la
+ * scheda del mostro mostra al suo posto il sostituto Remaster (Frostbite = «Congelamento», `monsterSpellNames.ts`), e il testo con lei.
  */
-const LEGACY_LABEL: Record<string, string> = { 'Ray of Frost': 'Frostbite' };
+const shownName = (file: string, spell: string): string | undefined => {
+    const replacement = file.includes('/creatures-') ? { ...MERGED_LEGACY_SPELLS, ...REPLACED_LEGACY_SPELLS }[spell.toLowerCase()] : undefined;
+    if (!replacement) return nameIt(spell);
+    return nameIt([...byName.keys()].find(name => name.toLowerCase() === replacement.remaster) ?? spell);
+};
+
+/** I link a incantesimi del testo che non si leggono come nell'app. Un link senza etichetta mostra il nome dell'incantesimo collegato. */
+const labelProblems = (file: string, text: string): Array<{ key: string; message: string }> =>
+    [...text.matchAll(/@(?:UUID|Compendium)\[(?:Compendium\.)?pf2e\.spells-srd\.(?:Item\.)?([^\]]+)\](?:\{([^}]*)\})?/g)].flatMap(([, target, raw]) => {
+        const cited = byId.get(target) ?? byName.get(target);
+        if (!cited) return [{ key: `${file}|${target}|?`, message: `${file}: il link a «${target}» non porta a un incantesimo dei dati` }];
+        const name = shownName(file, cited.name);
+        const label = raw === undefined ? nameIt(cited.name) : raw.replace(/\\'/g, '\'');
+        return !name || label === name ? [] : [{ key: `${file}|${cited.name}|${label}`, message: `${file}: «${label}» invece di «${name}»` }];
+    });
 
 /** I file di testi italiani che possono contenere link a incantesimi. */
 const italianSources = (): string[] => {
@@ -113,15 +129,37 @@ const italianSources = (): string[] => {
     return out;
 };
 
+const readSource = (file: string): string => readFileSync(join(process.cwd(), file), 'utf8');
+
+/** Tutte le etichette dei testi italiani: quante guardate, quelle sbagliate e le eccezioni usate un numero di volte diverso da uno. */
+const scanLabels = (read: (file: string) => string = readSource): { checked: number; wrong: string[]; exceptions: string[] } => {
+    const wrong: string[] = [];
+    const uses = new Map(Object.keys(LABEL_AS_WRITTEN).map(key => [key, 0]));
+    let checked = 0;
+    for (const file of italianSources()) {
+        const text = read(file);
+        checked += [...text.matchAll(/pf2e\.spells-srd\.[^\]]+\]\{/g)].length;
+        for (const { key, message } of labelProblems(file, text)) {
+            const count = uses.get(key);
+            if (count === undefined) wrong.push(message);
+            else uses.set(key, count + 1);
+        }
+    }
+    return { checked, wrong, exceptions: [...uses].filter(([, count]) => count !== 1).map(([key, count]) => `${key}: ${count} usi invece di 1`) };
+};
+
 describe('nomi degli incantesimi nelle descrizioni italiane', () => {
     beforeAll(async () => { await loadContentTranslations(); });
 
-    it('Benedire, Flagello e Inaridire chiamano se stessi col proprio nome, non con quello di un altro', () => {
-        expect(italianOf('Bless')).toContain('Benedire può controbilanciare');
-        expect(italianOf('Bless')).not.toContain('Benedizione');
-        expect(italianOf('Bane')).toContain('Flagello può controbilanciare');
-        expect(italianOf('Parch')).not.toMatch(word('disseccare'));
-        expect(italianOf('Earth and Sky')).not.toMatch(word('atterraggio morbido'));
+    it('Benedizione, Anatema e Riarsura chiamano se stessi col proprio nome, non con quello di un altro', () => {
+        expect(italianOf('Bless')).toContain('Benedizione può contrastare');
+        expect(italianOf('Bless')).not.toMatch(/Benedire|Benedizione Protettiva/);
+        expect(italianOf('Bane')).toContain('Anatema può contrastare');
+        expect(italianOf('Parch')).toContain('immuni a Riarsura');
+        expect(italianOf('Parch')).not.toMatch(/disseccare|inaridire/i);
+        // Gentle Landing è «Atterraggio Morbido», Soft Landing «Atterraggio Soffice»
+        expect(italianOf('Earth and Sky')).toContain('Atterraggio Morbido');
+        expect(italianOf('Earth and Sky')).not.toMatch(/atterraggio (soffice|dolce)/i);
     });
 
     it('nei testi Wholeness of Body si legge col nome Remaster; talento e incantesimo sono «Armonizzare Sé Stessi», con l\'accento', () => {
@@ -147,39 +185,46 @@ describe('nomi degli incantesimi nelle descrizioni italiane', () => {
     });
 
     it('in tutti i testi italiani l\'etichetta di un link a un incantesimo è il suo nome, maiuscole comprese', () => {
-        const wrong: string[] = [];
-        const kept = new Set<string>();
-        let checked = 0;
-        for (const file of italianSources()) {
-            const text = readFileSync(join(process.cwd(), file), 'utf8');
-            for (const [, target, raw] of text.matchAll(/@(?:UUID|Compendium)\[(?:Compendium\.)?pf2e\.spells-srd\.(?:Item\.)?([^\]]+)\]\{([^}]*)\}/g)) {
-                const cited = byId.get(target) ?? byName.get(target);
-                const name = cited && nameIt(LEGACY_LABEL[cited.name] ?? cited.name);
-                if (!name) continue;
-                checked++;
-                const label = raw.replace(/\\'/g, '\'');
-                if (name === label) continue;
-                const key = `${file}|${cited.name}|${label}`;
-                if (key in LABEL_AS_WRITTEN) kept.add(key);
-                else wrong.push(`${file}: «${label}» invece di «${name}»`);
-            }
-        }
+        const { checked, wrong, exceptions } = scanLabels();
         expect(checked).toBeGreaterThan(500);
         expect(wrong).toEqual([]);
-        expect(Object.keys(LABEL_AS_WRITTEN).filter(key => !kept.has(key)), 'eccezioni che non servono più').toEqual([]);
+        // zero usi: l'eccezione non serve più; due o più: copre anche un testo per cui non è stata scritta
+        expect(exceptions).toEqual([]);
     });
 
-    it('un link a un incantesimo Legacy rinominato porta il nome del successore Remaster, anche dove l\'originale non ha etichetta', () => {
-        for (const [legacy, successor] of Object.entries(LEGACY_LABEL)) {
-            // se i due nomi coincidessero la voce dell'elenco non servirebbe più
-            expect(nameIt(legacy), legacy).not.toBe(nameIt(successor));
-            const labels = italianSources().flatMap(file => [...readFileSync(join(process.cwd(), file), 'utf8')
-                .matchAll(/pf2e\.spells-srd\.(?:Item\.)?([^\]]+)\](?:\{([^}]*)\})?/g)]
-                .filter(([, target]) => (byId.get(target) ?? byName.get(target))?.name === legacy)
-                .map(([, , label]) => ({ file, label })));
-            expect(labels.length, legacy).toBeGreaterThan(0);
-            expect(labels.filter(({ label }) => label !== nameIt(successor)), legacy).toEqual([]);
+    it('un\'eccezione di LABEL_AS_WRITTEN vale per un solo link, non per tutto il file', () => {
+        const [phantasmal, claws] = Object.keys(LABEL_AS_WRITTEN);
+        const altered = (target: string, change: (text: string) => string) => scanLabels(file => {
+            if (file !== target) return readSource(file);
+            const text = change(readSource(file));
+            expect(text, `${file}: la prova non ha cambiato nulla`).not.toBe(readSource(file));
+            return text;
+        }).exceptions;
+        // l'altro talento che collega Flurry of Claws prende il nome dell'eccezione
+        expect(altered('src/data/i18n/feats.it.json', text => text.replace('Flurry of Claws]{Raffica di Artigli}', 'Flurry of Claws]{Artigli di Drago}')))
+            .toEqual([`${claws}: 2 usi invece di 1`]);
+        // un'altra voce degli oggetti chiama Phantasmal Minion al plurale
+        expect(altered('src/data/i18n/equipment.it.json', text => `${text} @UUID[Compendium.pf2e.spells-srd.Item.Phantasmal Minion]{Servitori Fantasma}`))
+            .toEqual([`${phantasmal}: 2 usi invece di 1`]);
+        // e un'eccezione che nessuno usa più va tolta
+        expect(altered('src/data/i18n/feats.it.json', text => text.replace('Flurry of Claws]{Artigli di Drago}', 'Flurry of Claws]{Raffica di Artigli}')))
+            .toEqual([`${claws}: 0 usi invece di 1`]);
+    });
+
+    it('Ray of Frost si legge «Raggio di Gelo» dove il link dà quell\'incantesimo, «Congelamento» nelle creature; un nome vecchio nell\'etichetta è un errore', () => {
+        const link = (spell: string, label?: string) => `@UUID[Compendium.pf2e.spells-srd.Item.${spell}]${label === undefined ? '' : `{${label}}`}`;
+        const messages = (file: string, text: string) => labelProblems(file, text).map(({ message }) => message);
+        const feats = 'src/data/i18n/feats.it.json';
+        const creature = 'src/data/i18n/creatures-tranche-texts/l01.it.json';
+        expect(messages(feats, link('Ray of Frost', 'Raggio di Gelo') + link('Ray of Frost') + link('Frostbite', 'Congelamento'))).toEqual([]);
+        expect(messages(feats, link('Ray of Frost', 'Congelamento'))).toEqual([`${feats}: «Congelamento» invece di «Raggio di Gelo»`]);
+        expect(messages(creature, link('Ray of Frost', 'Congelamento') + link('Cone of Cold', 'Tormenta Urlante'))).toEqual([]);
+        for (const label of ['Raggio di Gelo', undefined]) {
+            expect(messages(creature, link('Ray of Frost', label))).toEqual([`${creature}: «Raggio di Gelo» invece di «Congelamento»`]);
         }
+        // un nome vecchio è rosso anche dove è voluto: passa solo perché la voce sta in LABEL_AS_WRITTEN
+        expect(messages(feats, link('Flurry of Claws', 'Artigli di Drago'))).toEqual([`${feats}: «Artigli di Drago» invece di «Raffica di Artigli»`]);
+        expect(messages(feats, link('Un Incantesimo Che Non Esiste', 'Prova'))).toHaveLength(1);
     });
 
     it('QA insieme F-9: un nome di incantesimo in corsivo (<em>) o tra «» (it.ts, translations.ts) sta in maiuscolo (come lo mostra la mappa), mai «muro cromatico» o «velo della realtà infranta»', () => {

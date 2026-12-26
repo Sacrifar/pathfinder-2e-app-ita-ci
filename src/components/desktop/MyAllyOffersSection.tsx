@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Character } from '../../types';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -15,7 +16,8 @@ import { keepsPreviousCompositions } from '../../utils/compositionLimit';
 import { normalizeEffectChoices, visibleEffectChoices } from '../../utils/effectInstances';
 import { allyDurationLabel } from '../../utils/allyDurationLabel';
 import { effectChoiceOptions, effectChoiceTitle } from '../../utils/effectChoiceLabels';
-import { getActiveFeats } from '../../utils/featSlotUsage';
+import { getEffectiveFeats } from '../../utils/featSlotUsage';
+import { getAutoHeightenRank } from '../../utils/spellRanks';
 
 /** Voce di catalogo (non aura) che il personaggio puo' davvero offrire, con la fonte che possiede */
 export interface OfferableAllyBuff {
@@ -59,7 +61,7 @@ export function getOfferableAllyBuffs(character: Character): OfferableAllyBuff[]
         }
         // Piu' talenti possono dare la stessa voce (Condividi Cacciatore: Shared Prey, Warden's Boon, Triple Threat): basta averne uno
         const grants: readonly AllyAuraGrant[] = 'featSlug' in from ? [from] : from;
-        const held = grants.filter(g => getActiveFeats(character).some(f => (f.featId === g.featSlug || f.featId === g.featRawId) && f.level <= character.level));
+        const held = grants.filter(g => getEffectiveFeats(character).some(f => (f.featId === g.featSlug || f.featId === g.featRawId) && f.level <= character.level));
         if (held.length > 0) out.push({ entry, def, sourceType: 'feat', sourceNames: held.map(g => (getFeatById(g.featRawId) ?? getFeatById(g.featSlug))?.name ?? entry.name) });
     }
     return out;
@@ -99,7 +101,7 @@ export function allyOfferRanks(entry: AllyBuffEntry, level: number): number[] {
     // Composizioni, voci a livello (`rankIsLevel`) e col bonus dello scudo: il numero e' imposto (grado del trucchetto, livello del concedente, scudo in mano), non si sceglie
     if (entry.maxRank === undefined || entry.category === 'composition' || entry.rankIsLevel || entry.rankFrom === 'shield-bonus') return [];
     const lowest = entry.minRank ?? 1;
-    const highest = Math.min(entry.maxRank, Math.ceil(level / 2));
+    const highest = Math.min(entry.maxRank, getAutoHeightenRank(level));
     if (highest < lowest) return [];
     return Array.from({ length: highest - lowest + 1 }, (_, i) => lowest + i);
 }
@@ -151,7 +153,7 @@ export const MyAllyOffersSection: React.FC<Props> = ({ character, view, onCharac
         // Nome della fonte in italiano come in `sourceName` del pannello (talento, privilegio, oggetto)
         const itName = (n: string) => (o.sourceType === 'spell' ? getContentNameIt('spell', n) : o.sourceType === 'tactic' ? getContentNameIt('action', n) : getContentNameIt('feat', n) || getContentNameIt('equipment', n) || getClassFeatureNameIt(n));
         const names = o.sourceNames.map(n => (language === 'it' ? itName(n) : undefined) || n).join(', ');
-        return t('situational.offerSource').replace('{source}', names).replace('{kind}', t(`situational.offerSourceKind.${o.sourceType}`));
+        return formatMessage(t('situational.offerSource'), { source: names, kind: t(`situational.offerSourceKind.${o.sourceType}`) });
     };
 
     const start = () => {
@@ -192,7 +194,7 @@ export const MyAllyOffersSection: React.FC<Props> = ({ character, view, onCharac
             <strong>{t('situational.myOffers')}</strong>
             <div className="situational-hint">{t('situational.myOffersHint')}</div>
             {view.auras.map(({ entry, suspended, choices: published }) => (
-                <label key={entry.key} className="situational-toggle" title={t('situational.suspendAuraHint').replace('{name}', nameOf(entry))}>
+                <label key={entry.key} className="situational-toggle" title={formatMessage(t('situational.suspendAuraHint'), { name: nameOf(entry) })}>
                     <input type="checkbox" checked={suspended} onChange={() => onCharacterUpdate(toggleSuspendedAura(character, entry.key))} />
                     <span>{nameOf(entry)}{published?.trait && <> ({t('allyOffer.publishedTrait').replace('{trait}', t(`allyOffer.trait.${published.trait}`))})</>} — {t('situational.suspendAura')}</span>
                 </label>
@@ -204,7 +206,7 @@ export const MyAllyOffersSection: React.FC<Props> = ({ character, view, onCharac
                         {offer.rank !== undefined && <> · {t(entry.rankFrom === 'shield-bonus' ? 'effects.shieldBonusOption' : entry.rankIsLevel ? 'effects.levelOption' : 'effects.rankOption').replace('{rank}', String(offer.rank))}</>}
                         {offer.rounds !== undefined && <> · {allyDurationLabel(t, 'situational.offerRoundsLeft', offer.rounds, language)}</>}
                     </span>
-                    <button type="button" className="situational-offer-btn" aria-label={t('situational.withdrawOfferHint').replace('{name}', nameOf(entry))} title={t('situational.withdrawOfferHint').replace('{name}', nameOf(entry))} onClick={() => onCharacterUpdate(removeManualAllyOffer(character, entry.key))}>
+                    <button type="button" className="situational-offer-btn" aria-label={formatMessage(t('situational.withdrawOfferHint'), { name: nameOf(entry) })} title={formatMessage(t('situational.withdrawOfferHint'), { name: nameOf(entry) })} onClick={() => onCharacterUpdate(removeManualAllyOffer(character, entry.key))}>
                         {t('situational.withdrawOffer')}
                     </button>
                 </div>
@@ -240,7 +242,7 @@ export const MyAllyOffersSection: React.FC<Props> = ({ character, view, onCharac
                     {fixedRank !== undefined && <div className="situational-hint">{t('situational.offerFixedRank').replace('{rank}', String(fixedRank))}</div>}
                     {fixedLevel !== undefined && <div className="situational-hint">{t('situational.offerFixedLevel').replace('{level}', String(fixedLevel))}</div>}
                     {fixedShieldBonus !== undefined && <div className="situational-hint">{t('effects.shieldBonusOption').replace('{rank}', String(fixedShieldBonus))}</div>}
-                    {replaced && <div className="situational-hint">{t('situational.offerReplaces').replace('{name}', nameOf(replaced))}</div>}
+                    {replaced && <div className="situational-hint">{formatMessage(t('situational.offerReplaces'), { name: nameOf(replaced) })}</div>}
                     {asked.map(c => (
                         <label className="situational-offer-field" key={c.flag}>
                             <span>{effectChoiceTitle(c, t)}</span>

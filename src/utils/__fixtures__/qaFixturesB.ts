@@ -19,7 +19,7 @@ const learned = (names: Array<[string, number]>) => ({
 export const QA_SPECS_B: QaSpec[] = [
     {
         file: 'Q10-mago-maestria-evocazioni-L20', no: 10, name: 'Mago QA L20', cls: 'Wizard', level: 20, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
-        note: 'PG-10: Maestria negli Incantesimi (4 ranghi), libro con piu\' ranghi, Evoca Animale/Fata/Non Morto preparati in piu\' slot, Cleric Dedication',
+        note: 'PG-10: Maestria negli Incantesimi (4 gradi), libro con piu\' gradi, Evoca Animale/Fatato/Non Morto preparati in piu\' slot, Cleric Dedication',
         feats: [
             { feat: 'Spell Mastery', choices: ['spell:Fireball', 'spell:Dimensional Steps', 'spell:Wall of Force', 'spell:Chain Lightning'] },
             { feat: 'Cleric Dedication' },
@@ -38,7 +38,7 @@ export const QA_SPECS_B: QaSpec[] = [
             expect(c.level).toBe(20);
             // «Evoca…»: ogni rango deve avere preparati al massimo tanti incantesimi quanti slot (le voci in piu' rompono i ranghi offerti: qa-sf2-3 P5)
             for (const [rank, list] of Object.entries(c.spellcasting?.preparedSlots ?? {})) {
-                expect(list.length, `rango ${rank}`).toBeLessThanOrEqual(c.spellcasting?.spellSlots?.[Number(rank)]?.max ?? 0);
+                expect(list.length, `grado ${rank}`).toBeLessThanOrEqual(c.spellcasting?.spellSlots?.[Number(rank)]?.max ?? 0);
             }
         },
     },
@@ -111,7 +111,7 @@ export const QA_SPECS_B: QaSpec[] = [
     },
     {
         file: 'Q23b-guerriero-innati-focus-L14', no: 24, name: 'Innati QA L14', cls: 'Fighter', level: 14, freeArchetype: true,
-        note: 'PG-23: Dedizioni regolari (2 talenti dell\'archetipo prima della successiva, slot di classe + slot d\'archetipo): Cultivator Dedication (2) + Immortal Lightness + Lotus Above the Wind; Knight Reclaimant Dedication (8, livello 6) + Invoke the Crimson Oath + Hilt Hammer + Crimson Oath Devotion (14); Blessed One Dedication (12) + Blessed Sacrifice; Efreeti Magic (stirpe 9) con il retaggio versatile Naari',
+        note: 'PG-23: Dedizioni regolari (2 talenti dell\'archetipo prima della successiva, slot di classe + slot d\'archetipo): Cultivator Dedication (2) + Immortal Lightness + Lotus Above the Wind; Knight Reclaimant Dedication (8, livello 6) + Invoke the Crimson Oath + Hilt Hammer + Crimson Oath Devotion (14); Blessed One Dedication (12) + Blessed Sacrifice; Efreeti Magic (stirpe 9) con il lignaggio versatile Naari',
         feats: [
             { feat: 'Efreeti Magic', slot: 'ancestry', level: 9 },
             { feat: 'Cultivator Dedication', level: 2 }, { feat: 'Immortal Lightness', level: 4 }, { feat: 'Lotus Above the Wind', level: 6 },

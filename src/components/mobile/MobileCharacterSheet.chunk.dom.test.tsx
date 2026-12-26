@@ -10,6 +10,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import type { Character } from '../../types';
 import * as diceRollerModule from '../../hooks/useDiceRoller';
+import { settleSheetPanels, signedOutSheet } from '../desktop/sheetPanelTestUtils';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -49,6 +50,8 @@ beforeEach(() => {
     vi.spyOn(diceRollerModule, 'useDiceRoller').mockImplementation((() => ({ rollDice: vi.fn() })) as never);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try { localStorage.clear(); localStorage.setItem('pf2e-language', 'en'); } catch { /* nessun localStorage */ }
+    // Il recupero del pannello avviene fra le linguette della classica.
+    localStorage.setItem('pf2e-mobile-ui', 'attuale');
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -69,6 +72,49 @@ const missingPanel = () => {
 const tabButton = (key: string) => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(b => b.textContent === m.en[`mobileSheet.tab.${key}`])!;
 
 describe('Layout mobile: chunk di una tab mancante', () => {
+    it('Armi non disponibile lascia accessibili gli Impulsi anche tornando da Azioni', async () => {
+        const { PhoneSheet } = await import('../mobile-nuova/PhoneSheet');
+        const Weapons = lazy(() => Promise.reject(new Error('Failed to fetch dynamically imported module: https://x/assets/js/WeaponsPanel-abc.js')));
+        await act(async () => {
+            root.render(<MemoryRouter><m.LanguageProvider><PhoneSheet
+                character={hero()} onCharacterUpdate={vi.fn()} onOpenSelection={vi.fn()} onMenuClick={vi.fn()} onClassClick={vi.fn()}
+                onRest={vi.fn()} onAddCondition={vi.fn()} onAddBuff={vi.fn()} onSkillClick={vi.fn()}
+                sections={[]} skills={[]} ac={10} perception={0} classDC={15} onHPChange={vi.fn()} acModifiers={[]}
+                saveNotes={{ fortitude: [], reflex: [], will: [] }} activeConditions={null}
+                impulses={<p data-testid="impulses">Impulses</p>} panels={{ offense: <Weapons />, actions: <p>Actions</p> }}
+            /></m.LanguageProvider></MemoryRouter>);
+        });
+        const click = async (selector: string) => {
+            await act(async () => { container.querySelector<HTMLButtonElement>(selector)!.click(); });
+        };
+        expect(container.querySelector('[data-testid="impulses"]')).toBeTruthy();
+        await click('#strike-tab-weapons');
+        expect(container.querySelector('#strike-panel-weapons [data-testid="chunk-fallback"]')).toBeTruthy();
+        await click('.phone-dock button:nth-child(2)');
+        await click('.phone-dock button:first-child');
+        expect(container.querySelector('#strike-panel-weapons [data-testid="chunk-fallback"]')).toBeTruthy();
+        await click('#strike-tab-impulses');
+        expect(container.querySelector('[data-testid="impulses"]')).toBeTruthy();
+        expect(container.querySelector('[data-testid="chunk-fallback"]')).toBeNull();
+    });
+
+    it('se manca MobileSheet il controller resta montato e il ripiego della rotta non compare', async () => {
+        signedOutSheet();
+        const mobile = await import('./MobileCharacterSheet');
+        const Missing = lazy(() => Promise.reject(new Error('Failed to fetch dynamically imported module: https://x/assets/js/MobileSheet-abc.js')));
+        const sheet = vi.spyOn(mobile, 'MobileCharacterSheet').mockImplementation(() => <Missing />);
+        const { DesktopCharacterLayout } = await import('../desktop/DesktopCharacterLayout');
+        await act(async () => {
+            root.render(<MemoryRouter><m.LanguageProvider><m.ChunkBoundary>
+                <DesktopCharacterLayout mobile character={hero()} onCharacterUpdate={vi.fn()} onOpenSelection={vi.fn()} />
+            </m.ChunkBoundary></m.LanguageProvider></MemoryRouter>);
+        });
+        await settleSheetPanels();
+        expect(sheet).toHaveBeenCalled();
+        expect(container.querySelector('.mobile-sheet-host')).toBeTruthy();
+        expect(container.querySelector('[data-testid="chunk-fallback"]')).toBeNull();
+    });
+
     it('tab Azioni senza chunk: riquadro locale nel pannello, intestazione e barra delle tab restano, le altre tab si aprono', async () => {
         localStorage.setItem('pf2e-mobile-sheet-tabs',JSON.stringify([['h9c', 'actions']]));
         await act(async () => {

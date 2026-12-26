@@ -66,8 +66,8 @@ export function getVersatilePerformanceSkills(): string[] {
 }
 
 /**
- * Le azioni che Versatile Performance permette con Intrattenere (nome Foundry dell'azione → abilità sostituita), dal testo del
- * talento: Fare Buona Impressione al posto di Diplomazia, Demoralizzare al posto di Intimidire, Impersonare (recitazione) al posto
+ * Le azioni che Versatile Performance permette con Esibizione (nome Foundry dell'azione → abilità sostituita), dal testo del
+ * talento: Impressionare al posto di Diplomazia, Demoralizzare al posto di Intimidazione, Impersonare (recitazione) al posto
  * di Inganno.
  */
 export const VERSATILE_PERFORMANCE_ACTIONS: Readonly<Record<string, string>> = {
@@ -77,8 +77,8 @@ export const VERSATILE_PERFORMANCE_ACTIONS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Le varianti «tramite Intrattenere» da mostrare tra le azioni di un'abilità: aprendo Diplomazia, Intimidire o Inganno l'azione di
- * quell'abilità; aprendo Intrattenere tutte e tre. Le azioni base restano: la variante è una scelta in più (QA n242 FL1).
+ * Le varianti «tramite Esibizione» da mostrare tra le azioni di un'abilità: aprendo Diplomazia, Intimidazione o Inganno l'azione di
+ * quell'abilità; aprendo Esibizione tutte e tre. Le azioni base restano: la variante è una scelta in più (QA n242 FL1).
  */
 export function versatilePerformanceActionsFor(viewedSkill: string): { action: string; originalSkill: string }[] {
     const key = viewedSkill.toLowerCase();

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import spells from './spells.it.json';
 
-const CONDITION = /(?<!\p{L})(?:(?:accecat|maldestr|occultat|confus|controllat|abbagliat|assordat|condannat|prosciugat|infiacchit|affascinat|affaticat|spaventat|afferrat|nascost|immobilizzat|impreparat|paralizzat|pietrificat|pron|velocizzat|trattenut|nauseat|rallentat|stordit|stupefatt|ferit|osservat|inosservat)[oaie]|invisibil[ei]|morent[ei]|sovraccaric[oa]|sovraccarich[ie]|priv[oaie] di sensi|in fuga|non individuat[oaie])(?!\p{L})/gu;
+const CONDITION = /(?<!\p{L})(?:(?:accecat|maldestr|occultat|confus|controllat|abbagliat|assordat|condannat|risucchiat|indebolit|sbigottit|accelerat|ingombrat|prosciugat|infiacchit|affascinat|affaticat|spaventat|afferrat|nascost|immobilizzat|impreparat|paralizzat|pietrificat|pron|velocizzat|trattenut|nauseat|rallentat|stordit|stupefatt|ferit|osservat|inosservat)[oaie]|invisibil[ei]|morent[ei]|sovraccaric[oa]|sovraccarich[ie]|priv[oaie] di sensi|in fuga|non individuat[oaie])(?!\p{L})/gu;
 
 /** «<_id> <parola>» → occorrenze minuscole ammesse. */
 const EXCEPTIONS: Record<string, number> = {
@@ -17,7 +17,7 @@ const EXCEPTIONS: Record<string, number> = {
     'VXUrO8TwRqBpNzdU ferita': 1, 'BWvGBx51RevizICD ferite': 1, 'vF52ktg0wUIAlf57 ferite': 1, 'TvZiwZRianfTSbEg ferite': 1,
     'eidmNlfl2DUVIclc ferite': 1, 'eidmNlfl2DUVIclc ferita': 1, 'MavAJJo6jhQfdBXW ferita': 1, '5XUn9NADr05IyiVw ferite': 1,
     'ksJFGSGlNpUhwcsp ferite': 1, 'KAWQ5x2j4tUJ91ry ferite': 1, '11P3KgDTMIeQIJD7 ferite': 1, 'rnFAHvKpcsU4BJD4 ferite': 1,
-    'CGB3a9gJU5S8gjKk ferite': 1, 'ZMY58Yk5hnyfeE3q ferita': 1,
+    'CGB3a9gJU5S8gjKk ferite': 1,
     // ferire, osservare, nascondere, trattenere, afferrare, condannare, prosciugare, sovraccaricare come verbi; senso comune
     '4DaHIgtMBTyxebY3 ferito': 1, '6dDtGIUerazSHIOu ferito': 1, 'PtX16vbWzDehj8qc ferito': 1, '3wmX7htzOXiHLdAn ferito': 1,
     'opXqASAY37ltENB8 ferito': 1, '0zU8CPejjQFnhZFI osservata': 1, '115Xp9E38CJENhNS osservate': 1, 'LQzlKbYjZSMFQawP osservato': 1,
@@ -29,6 +29,9 @@ const EXCEPTIONS: Record<string, number> = {
     'Ywe64VHwcBOAWBtq nascoste': 1, 'Azoh0BSoCASrA1lr trattenuto': 1, 'ok26J262gEnrWKOO afferrato': 1, '0aoRcxRyIPHfbifk occultato': 1,
     'oCdcZ8EqoC1K0Drq condannato': 1, 'xh6hPMDx2n4OaBU7 prosciugata': 1, 'A7NXFVgENRVtYoe3 prosciugata': 1, 'KkimKrhDxEJVm6TH prosciugata': 1,
     'vNc9vsGyb27POoES sovraccarica': 1, 'TvZiwZRianfTSbEg paralizzati': 1,
+    // indebolire e risucchiare nel senso comune («struttura indebolita», «l'aria risucchiata dai polmoni»)
+    'IkGYwHRLhkuoGReG indebolito': 1, 'nxnGKgcVii5KTwtM indebolito': 1, '0chL1b4OFIZxpN3v indebolita': 1, '92JNBuY5pfFmywOd indebolita': 1,
+    'kk7JKox6MdGAWmCH risucchiata': 1, 'sFwoKj0TsacsmoWj risucchiata': 1,
     // «invisibile» di rune, pareti, sensori, armi e altri oggetti
     '4LSf04FFvDgMyDk6 invisibile': 1, '7Iela4GgVeO3LfAo invisibile': 1, 'AUctDF2fqPZN2w4W invisibile': 1, 'Azoh0BSoCASrA1lr invisibili': 1,
     'nX85Brzax9f650aK invisibile': 2, 'pwzdSlJgYqN7bs2w invisibile': 1, 'WPXzPl7YbMEIGWfi invisibile': 1, 'ViqzVEprQVzCXZ9f invisibile': 1,
@@ -48,7 +51,7 @@ const EXCEPTIONS: Record<string, number> = {
 /** «rotto» è anche il verbo/aggettivo comune: si controlla solo dove è di sicuro la condizione. */
 const BROKEN = /(?<!\p{L})(?:condizione(?: di)?|diventa(?: immediatamente)?|è|già|danneggiata o) rott[oaie](?!\p{L})/gu;
 
-const ATTITUDE =/(?<!\p{L})(?:amichevol[ei]|ostil[ei]|indifferent[ei]|disponibil[ei]|scortes[ei])(?!\p{L})/gu;
+const ATTITUDE =/(?<!\p{L})(?:amichevol[ei]|ostil[ei]|indifferent[ei]|disponibil[ei]|scortes[ei]|maldispost[oaie])(?!\p{L})/gu;
 
 /**
  * Atteggiamenti rimasti minuscoli per voce: usi descrittivi («azioni ostili», «creature ostili», «un modo amichevole», «spazio

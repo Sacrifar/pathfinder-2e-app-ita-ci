@@ -34,20 +34,20 @@ export const QA_SPECS_O3S6: QaSpec[] = [
     {
         file: 'O3S6-mago-evocazioni-riti-L20', no: 650, name: 'QA3 Mago evocazioni e riti L20', cls: 'Wizard', level: 20,
         base: 'Q10-mago-maestria-evocazioni-L20.json',
-        note: 'O3S6 (CN1, CD1, CB2, ST1): Mago L20 con Evoca Animale ai ranghi 1/2/3/5 (selettore: Volpe Evanescente, Cammello, Bisonte, Cane da Guardia) e i riti Consacrare, Patto Demoniaco, Costruire Paesaggio Mentale già imparati',
+        note: 'O3S6 (CN1, CD1, CB2, ST1): Mago L20 con Evoca Animale ai gradi 1/2/3/5 (selettore: Volpe Evanescente, Cammello, Bisonte, Cane da Guardia) e i riti Consacrare, Patto Demoniaco, Costruire Paesaggio Mentale già imparati',
         patch: c => ({ spellcasting: { ...c.spellcasting!, rituals: RITI.map(qaSpellId) } }),
         check: async c => {
             // ---- riti: id imparati e testo italiano di riga e riquadri (stesse funzioni di RitualsTab / RitualFacts)
             expect(c.spellcasting?.rituals).toEqual(RITI.map(qaSpellId));
             const rito = (nome: string) => getSpells().find(s => s.name === nome)!;
             const fatti = (nome: string) => ritualFacts(rito(nome), 'it', t).map(f => `${f.label}: ${f.value}`);
-            // Consacrare: Player Core, rito di rango 2, 3 giorni; prova primaria Religione, secondaria Artigianato e Intrattenere con 2 incantatori
+            // Consacrare: Player Core, rito di rango 2, 3 giorni; prova primaria Religione, secondaria Artigianato ed Esibizione con 2 incantatori
             expect(rito('Consecrate').rank).toBe(2);
             expect(localizeCastTime(rito('Consecrate').castTime, 'it')).toBe('3 giorni');
             expect(fatti('Consecrate')).toEqual([
                 'Primario: Religione',
-                'Secondario: Artigianato, Intrattenere ×2',
-                'Costo: incenso raro e offerte per un valore totale di 20 mo × il rango dell\'incantesimo',
+                'Secondario: Artigianato, Esibizione ×2',
+                'Costo: incenso raro e offerte per un valore totale di 20 mo × il grado dell\'incantesimo',
             ]);
             // Patto Demoniaco: rango 1, 1 giorno; nessun incantatore secondario e nessun costo nei dati: solo il riquadro «Primario»
             expect(rito('Demonic Pact').rank).toBe(1);
@@ -59,7 +59,7 @@ export const QA_SPECS_O3S6: QaSpec[] = [
             expect(fatti('Construct Mindscape')).toEqual([
                 'Primario: Arcano o Occultismo (maestro)',
                 'Secondario: Arcano o Occultismo, Artigianato ×2',
-                'Costo: argilla, legno o altri materiali da modellazione preziosi per un valore di rango dell\'incantesimo × 20 mo',
+                'Costo: argilla, legno o altri materiali da modellazione preziosi per un valore di grado dell\'incantesimo × 20 mo',
             ]);
 
             // ---- selettore delle evocazioni: ranghi offerti = ranghi in cui Evoca Animale è preparato (1, 2, 3, 5)
@@ -89,10 +89,10 @@ export const QA_SPECS_O3S6: QaSpec[] = [
             // un nome che non è in nessuna tabella resta com'è (nome inventato: non cambia quando si uniscono i lotti dei nomi)
             expect([creatureNameIt('Adept'), creatureNameIt('Abberton Ruffian'), creatureNameIt('Abyssal Drool'), creatureNameIt('Electric Eel'), creatureNameIt('Seugathi Servant'), creatureNameIt('Qazzle Fixture Beast')])
                 .toEqual(['Adepto', 'Furfante di Abberton', 'Bava Abissale', 'Anguilla Elettrica', 'Servitore Seugathi', 'Qazzle Fixture Beast']);
-            // riga «Abilità» dello statblock: dati Foundry dell'Abberton Ruffian (Atletica 5, Inganno 3, Intimidire 3, Furto 3, Gambling Lore +1); «Gambling» = «Gioco d'Azzardo» (D1, approvato 2026-12-02)
+            // riga «Abilità» dello statblock: dati Foundry dell'Abberton Ruffian (Atletica 5, Inganno 3, Intimidazione 3, Furto 3, Gambling Lore +1); «Gambling» = «Gioco d'Azzardo» (D1, approvato 2026-12-02)
             expect(monsterSkillsTextIt('Athletics +5, Deception +3, Intimidation +3, Thievery +3, Gambling Lore +1'))
-                .toBe('Atletica +5, Inganno +3, Intimidire +3, Furto +3, Conoscenza (Gioco d\'Azzardo) +1');
-            expect(monsterSkillsTextIt('Arcana +5, Diplomacy +3, Occultism +5, Society +5, Scribing Lore +5')).toBe('Arcano +5, Diplomazia +3, Occultismo +5, Società +5, Conoscenza (Scrittura) +5');
+                .toBe('Atletica +5, Inganno +3, Intimidazione +3, Furto +3, Sapienza (Gioco d\'Azzardo) +1');
+            expect(monsterSkillsTextIt('Arcana +5, Diplomacy +3, Occultism +5, Society +5, Scribing Lore +5')).toBe('Arcano +5, Diplomazia +3, Occultismo +5, Società +5, Sapienza (Scrittura) +5');
             // ---- ST3: prerequisiti «Regione - …» dei background (Sfoglia → Background legge `description` / `descriptionIt` del background): 10 regioni, 72 background
             const regioni: Array<[regioneEn: string, regioneIt: string, backgroundEn: string, backgroundIt: string]> = [
                 ['Impossible Lands', 'Terre Impossibili', 'Alkenstar Tinker', 'Ramaio di Alkenstar'],

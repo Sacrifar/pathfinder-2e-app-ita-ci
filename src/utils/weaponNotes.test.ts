@@ -19,12 +19,12 @@ const ticks = (character: Character, name: string) => getOptionalRollModifiers(c
 
 afterEach(() => clearArmedModifiers());
 
-describe('Guanti Scottanti: la nota compare sul tiro di Atletica per Afferrare', () => {
+describe('Guanti d\'Arme Scottanti: la nota compare sul tiro di Atletica per Afferrare', () => {
     it.each([
-        ['Scalding Gauntlets', 'Guanti Scottanti', 26, '2d6'],
-        ['Scalding Gauntlets (Greater)', 'Guanti Scottanti (Superiori)', 28, '2d6'],
-        ['Scalding Gauntlets (Major)', 'Guanti Scottanti (Maggiori)', 32, '3d6'],
-        ['Scalding Gauntlets (True)', 'Guanti Scottanti (Supremi)', 36, '4d6'],
+        ['Scalding Gauntlets', 'Guanti d\'Arme Scottanti', 26, '2d6'],
+        ['Scalding Gauntlets (Greater)', 'Guanti d\'Arme Scottanti (Superiori)', 28, '2d6'],
+        ['Scalding Gauntlets (Major)', 'Guanti d\'Arme Scottanti (Maggiori)', 32, '3d6'],
+        ['Scalding Gauntlets (True)', 'Guanti d\'Arme Scottanti (Supremi)', 36, '4d6'],
     ])('%s («%s»): spunta senza bonus con CD %i e %s, impugnati o indossati', (name, italian, dc, dice) => {
         for (const carry of [{ wielded: { hands: 1 as const } }, { worn: true }]) {
             const character = sheet(name, { invested: true, ...carry });

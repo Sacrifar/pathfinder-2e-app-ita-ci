@@ -3,8 +3,7 @@
  * One source of truth for recalcSpells (the single spellcasting block) and spellSources (the derived source registry), read
  * through `getFocusOnlyClassCasting`; this file imports no value (types only), so both can import it without a cycle.
  *
- * Known limit: a Ranger Vindicator is divine (recalcSpells overrides it on the block); the registry, when a caster dedication
- * holds the block, still reads the primal value from here.
+ * spellSources.focusOnlyCasting resolves the owning class, the qi choice and the Vindicator's divine tradition.
  */
 
 import type { Character } from '../types/character';

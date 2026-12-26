@@ -20,6 +20,7 @@ import { DamageFormula } from '../common/DamageFormula';
 import {
     getAvailableHeightenedLevels,
     getMaxCastRank,
+    hasRepertoireSlot,
     getAutoHeightenedSpellData,
     getAutoHeightenRank,
     canSpellBeHeightened,
@@ -28,8 +29,9 @@ import {
 import { isFacelessTricksterSpell } from '../../utils/facelessTrickster';
 import { getSignatureRefusal, type SignatureRefusal } from '../../utils/signatureSpellRules';
 import { hasUltimatePolymath } from '../../utils/ultimatePolymath';
-import { isSacredPick, isSacredSignature } from '../../utils/sacredSpells';
+import { isSacredPick } from '../../utils/sacredSpells';
 import { getDeepLoreSpellsForRepertoire } from '../../utils/deepLore';
+import { polymathPreparation } from '../../utils/esotericPolymath';
 import { isReanimatorSignature } from '../../utils/reanimatorFeats';
 import { clearPreparedSlot, castPreparedSlot, restorePreparedSlot } from '../../utils/preparedSlots';
 import { applySpellshapesOnCast } from '../../utils/spellshapeBar';
@@ -41,6 +43,7 @@ import { getSummonRuleForSpell } from '../../utils/summonRules';
 import { getSummonSourceSlugs, getSummonSpellSources } from '../../utils/summonSources';
 import { SummonPickerModal } from './SummonPickerModal';
 import { SpellModificationSelect } from './SpellModificationSelect';
+import { getAbilityModifier } from '../../utils/abilityModifier';
 
 
 /** SpellsPanel callbacks used by a row (made stable by useLatestHandlers, so rows can be memoized). */
@@ -70,6 +73,7 @@ const SIGNATURE_REFUSAL_KEY: Record<SignatureRefusal, string> = {
 };
 
 interface SpellRowProps {
+    repertoireEntry?: { placed?: number; learned: ReadonlySet<number> };
     fullRanks?: ReadonlySet<number>;
     spell: LoadedSpell | null;
     isPlaceholder?: boolean;
@@ -92,6 +96,7 @@ interface SpellRowProps {
 // Render a spell row in Pathbuilder style
 export const SpellRow = React.memo(function SpellRow({
     fullRanks,
+    repertoireEntry,
     spell,
     isPlaceholder = false,
     heightenedLevel,
@@ -146,15 +151,17 @@ export const SpellRow = React.memo(function SpellRow({
     const museSpellId = getBardMuseSpell(character);
     const isMuseSpell = spell.id === museSpellId;
     // Faceless Trickster: granted spells that sit outside the repertoire choices can't be removed or un-signed (a copy the player learned normally stays removable)
-    const isFacelessGrant = isFacelessTricksterSpell(character, spell.id) && !spellcasting.knownSpells.includes(spell.id);
+    const facelessSpell = isFacelessTricksterSpell(character, spell.id);
+    const isFacelessGrant = facelessSpell && !spellcasting.knownSpells.includes(spell.id);
     // Sacred Spells: come sopra, il sacro scelto nel talento si cambia dal planner e non da qui
-    const isSacredGrant = isSacredPick(character, spell.id) && !spellcasting.knownSpells.includes(spell.id);
-    const isLockedSpell = isMuseSpell || isFacelessGrant || isSacredGrant;
+    const sacredPick = isSacredPick(character, spell.id);
+    const isSacredGrant = sacredPick && !spellcasting.knownSpells.includes(spell.id);
+    const preparation = polymathPreparation(character, spell.id);
+    const borrowed = preparation?.isInRepertoire === false;
+    const isLockedSpell = isMuseSpell || isFacelessGrant || isSacredGrant || borrowed;
     // Deep Lore owns the base, not its signature choice or separately learned heightened versions.
     const deepLoreBase = !!character.spellbook?.deepLore && getDeepLoreSpellsForRepertoire(character).includes(spell.id);
-    // Un sacro di firma imparato anche a mano non ha la casella (la firma viene dal talento), salvo che il giocatore l'avesse già spuntata
-    const isFixedSignature = isSacredSignature(character, spell.id) && !spellcasting.signatureSpells?.includes(spell.id);
-    const lockLabel = isMuseSpell ? t('ui.grantedByMuse') : isSacredGrant ? t('ui.grantedBySacredSpells') : t('ui.grantedByFacelessTrickster');
+    const lockLabel = borrowed ? t('esotericPolymath.title') : isMuseSpell ? t('ui.grantedByMuse') : isSacredGrant ? t('ui.grantedBySacredSpells') : t('ui.grantedByFacelessTrickster');
     const isCantrip = spell.rank === 0;
     // Summon spells that pick a creature from the archive get a "Summon…" button next to Cast
     // ... but only when the character can really cast it (prepared, in the repertoire, focus, from an item): a spell only in the spellbook can't summon
@@ -170,11 +177,21 @@ export const SpellRow = React.memo(function SpellRow({
     const isSignature = isSignatureSpell(character, spell.id);
     // La firma del Rianimatore viene dal talento: la casella resta spuntata e non si tocca
     const isReanimatorGrant = isReanimatorSignature(character, spell.id);
+    // La stella include i preparativi di oggi. La casella mostra solo concessioni permanenti e scelte salvate.
+    const savedSignature = !!spellcasting.signatureSpells?.includes(spell.id);
+    // Se la scelta precede la concessione si può ancora liberare il posto, poi resta la firma del talento.
+    const fixedSignature = isReanimatorGrant || (!savedSignature && (facelessSpell || sacredPick));
+    const signatureChecked = fixedSignature || savedSignature;
+    // Un prestito dal libro è lanciabile oggi, ma non fa parte del repertorio.
+    const signatureRow = !borrowed && !restricted && !isCantrip && spellcasting.spellcastingType === 'spontaneous' && !hasUltimatePolymath(character);
+    const canChoose = signatureRow && !signatureChecked && canMakeSignature(spell.id);
+    // Le scelte libere mantengono il suggerimento sul limite anche a posti esauriti.
+    const granted = isLockedSpell || deepLoreBase || spellcasting.grantedSpells?.includes(spell.id);
     const knownHeightenedLevels = getKnownHeightenedLevels(spell.id);
     const canBeHeightened = canSpellBeHeightened(spell);
     const availableHeightenedLevels = canBeHeightened
         ? getAvailableHeightenedLevels(spell, character.level || 1, knownHeightenedLevels, getMaxCastRank(character, spell))
-            .filter(rank => !fullRanks?.has(rank))
+            .filter(rank => !fullRanks?.has(rank) && hasRepertoireSlot(character, spell, rank))
         : [];
 
     // Shield cantrip has no damage: show its Hardness (5, +5 per two ranks)
@@ -218,7 +235,7 @@ export const SpellRow = React.memo(function SpellRow({
         damageText = showDamage(variant.damage, variant.extraHealing ? ` (+${variant.extraHealing} ${t('spell.healing')})` : '');
     } else {
         // Stessa regola del tiro (getDisplayedSpellDamage): trucchetti e incantesimi con tratto «focus» si alzano da soli a metà livello,
-        // anche se la riga non è nell'elenco dei focus (es. Guarigione Animale messa in uno slot); uno già alzato a un rango esplicito no.
+        // anche se la riga non è nell'elenco dei focus (es. Guarire Animale messa in uno slot); uno già alzato a un rango esplicito no.
         const baseDamage = isCantrip || isFocusSpell ? getAutoHeightenedSpellData(spell, character.level || 1).damage : getDisplayedSpellDamage(spell, character.level || 1, heightenedLevel);
         if (qiType) {
             damageText = baseDamage ? showDamage(applyQiDamageType(baseDamage, qiType)) : '';
@@ -227,11 +244,12 @@ export const SpellRow = React.memo(function SpellRow({
             // A focus spell reads the attribute of its source (Lay on Hands: Charisma), the other rows the block's
             const keyMod = isFocusSpell
                 ? getFocusSpellStats(character, spell.id).keyMod
-                : Math.floor((character.abilityScores[spellcasting.keyAbility] - 10) / 2);
+                : getAbilityModifier(character.abilityScores[spellcasting.keyAbility]);
             damageText = showDamage(applySpellcastingModifier(baseDamage, keyMod)) || shieldHardness || '—';
         }
     }
     // Name of the spell cell for the title and the accessible name (same string: one announcement), with the labels of the icons it carries
+    const freeRank = repertoireEntry && !repertoireEntry.learned.has(spell.rank);
     const protectedByDeepLore = deepLoreBase && (!heightenedLevel || isSignature);
     const nameLabel = [`${getName(spell)} — ${t('actions.viewSpellDetails') || 'View spell details'}`,
         isLockedSpell ? lockLabel : '',
@@ -364,12 +382,12 @@ export const SpellRow = React.memo(function SpellRow({
                 )}
 
                 {/* Remove button */}
-                {!isLockedSpell && !restricted && !protectedByDeepLore && (
+                {!isLockedSpell && !restricted && !protectedByDeepLore && !freeRank && (
                     <button
                         className="spell-remove-btn"
                         onClick={(e) => {
                             if (prep) { e.stopPropagation(); onCharacterUpdate(clearPreparedSlot(character, prep.rank, prep.index)); return; }
-                            if (heightenedLevel && (spellcasting.spellcastingType === 'prepared' || !isSignature)) handleRemoveHeightenedVersion(spell.id, heightenedLevel, e);
+                            if (heightenedLevel && repertoireEntry?.placed !== heightenedLevel) handleRemoveHeightenedVersion(spell.id, heightenedLevel, e);
                             else handleRemoveSpell(spell.id, e);
                         }}
                         title={t('actions.removeSpell') || 'Remove Spell'}
@@ -380,22 +398,22 @@ export const SpellRow = React.memo(function SpellRow({
                 )}
 
                 {/* Signature spell checkbox */}
-                {!isLockedSpell && !isFixedSignature && !restricted && !isCantrip && spellcasting.spellcastingType === 'spontaneous' && !hasUltimatePolymath(character) && (
+                {signatureRow && (!granted || isSignature || canChoose) && (
                     // <label>: tutta l'area del contenitore (24 px su desktop, 44 su mobile) attiva la casella, non solo i 16 px del quadratino
                     <label className="spell-row-signature">
                         <input
                             type="checkbox"
                             aria-label={`${t('spell.signatureSpell')}: ${getName(spell)}`}
-                            checked={isSignature}
+                            checked={signatureChecked}
                             data-testid={`signature-${spell.id}`}
                             onChange={(e) => handleToggleSignatureSpell(spell.id, e)}
-                            disabled={isReanimatorGrant || (!isSignature && !canMakeSignature(spell.id))}
+                            disabled={fixedSignature || (!signatureChecked && !canChoose)}
                             title={isReanimatorGrant
                                 ? t('reanimator.signature')
-                                : isSignature
-                                ?(t('spell.removeSignature') || 'Remove as signature spell')
-                                : canMakeSignature(spell.id)
-                                    ? (t('spell.makeSignature') || 'Make signature spell')
+                                : fixedSignature ? t('spell.signatureGranted')
+                                : signatureChecked ? t('spell.removeSignature')
+                                : canChoose
+                                    ? t('spell.makeSignature')
                                     : t(SIGNATURE_REFUSAL_KEY[getSignatureRefusal(character, spell.id) ?? 'total'])
                             }
                         />
@@ -403,7 +421,7 @@ export const SpellRow = React.memo(function SpellRow({
                 )}
 
                 {/* Heightened versions display/add */}
-                {canBeHeightened && !restricted && !isCantrip && !heightenedLevel && spellcasting.spellcastingType === 'spontaneous' && !isSignature && (
+                {canBeHeightened && !borrowed && !restricted && !isCantrip && !heightenedLevel && spellcasting.spellcastingType === 'spontaneous' && !isSignature && (
                     <span className="spell-row-heightened">
                         <div className="heightened-versions">
                             {knownHeightenedLevels.map(level => (

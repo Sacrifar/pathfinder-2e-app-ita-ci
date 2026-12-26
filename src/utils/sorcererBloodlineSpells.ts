@@ -13,8 +13,9 @@ import { getClassIdByName } from '../data/classMetadata';
 import { getClassFeatureFiles, topLevelFiles } from '../data/classFeatureFiles';
 import { getSpellsKnown } from '../data/spellSlotProgression';
 import { getFeats, getSpells } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getClassExemplar } from './bloodlineSkills';
+import { getAutoHeightenRank } from './spellRanks';
 
 /** Partial shape of a Foundry class-feature JSON (only the fields read here) */
 interface RawClassFeature {
@@ -137,7 +138,7 @@ export function getSorcererGiftSpells(character: Character): Array<{ spellId: st
     const key = featureKey(character);
     const parsed = key ? getParsed(key.kind, key.slug) : null;
     if (!parsed) return [];
-    const maxRank = Math.max(1, Math.ceil((character.level || 1) / 2));
+    const maxRank = getAutoHeightenRank(character.level);
     const out: Array<{ spellId: string; rank: number }> = [];
     // The exemplar / genie type only matters for those two bloodlines; a stale value is ignored for the others
     const usesExemplar = key!.kind === 'sorcerer' && (key!.slug === 'draconic' || key!.slug === 'genie' || key!.slug === 'elemental');
@@ -173,7 +174,7 @@ export function getBaseRepertoireLimits(character: Character): Record<number, nu
 export function getGiftSpellsForBloodline(slug: string, exemplar: string | undefined, level: number): Array<{ spellId: string; rank: number }> {
     const parsed = getParsed('sorcerer', slug);
     if (!parsed) return [];
-    const maxRank = Math.max(1, Math.ceil((level || 1) / 2));
+    const maxRank = getAutoHeightenRank(level);
     const usesExemplar = slug === 'draconic' || slug === 'genie' || slug === 'elemental';
     const variant = usesExemplar && exemplar ? parsed.variants[exemplar.toLowerCase()] : undefined;
     const out: Array<{ spellId: string; rank: number }> = [];
@@ -195,7 +196,7 @@ function characterHasFeatNamed(character: Character, name: string): boolean {
             if (f.rawId) featNameById.set(f.rawId, f.name);
         }
     }
-    return getActiveFeats(character).some(f => (f.level ?? 1) <= (character.level || 1) && featNameById!.get(f.featId) === name);
+    return getEffectiveFeats(character).some(f => (f.level ?? 1) <= (character.level || 1) && featNameById!.get(f.featId) === name);
 }
 
 /** All bloodline / mystery focus spell ids (used to rebuild the focus list from scratch). */

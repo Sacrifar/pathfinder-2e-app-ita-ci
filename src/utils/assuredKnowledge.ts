@@ -5,6 +5,7 @@
 
 import { Character, Proficiency } from '@/types/character';
 import { getEffectiveFeats } from './featSlotUsage';
+import { getProficiencyBonusForRank } from './proficiencyBonus';
 
 /**
  * Check if a character has the Assured Knowledge feat
@@ -45,31 +46,8 @@ export function getAssuredKnowledgeResult(character: Character, skillName: strin
         return null;
     }
 
-    // Calculate proficiency bonus
-    const proficiencyBonus = getProficiencyBonus(skill.proficiency, character.level);
-
     // Result is 10 + proficiency bonus (no other modifiers)
-    return 10 + proficiencyBonus;
-}
-
-/**
- * Get the proficiency bonus for a given proficiency level and character level
- */
-function getProficiencyBonus(proficiency: Proficiency, level: number): number {
-    switch (proficiency) {
-        case 'untrained':
-            return 0;
-        case 'trained':
-            return level + 2; // In PF2e Remaster, trained = level + 2
-        case 'expert':
-            return level + 4;
-        case 'master':
-            return level + 6;
-        case 'legendary':
-            return level + 8;
-        default:
-            return 0;
-    }
+    return 10 + getProficiencyBonusForRank(skill.proficiency, character.level, character.variantRules?.proficiencyWithoutLevel);
 }
 
 /**

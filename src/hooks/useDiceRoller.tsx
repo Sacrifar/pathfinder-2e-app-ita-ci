@@ -8,13 +8,14 @@ import { DiceRoll, DiceConfig, WeaponRollData, ImpulseRollData, SpellRollData } 
 
 import { activeSessionLazy, hasStoredSession, shareSessionRollLazy as shareSessionRoll } from '../services/sessionLazy';
 import { pendingRollsSlot, readActiveSessionOwner } from '../utils/sessionMemberStorage';
+import { rollClears } from '../services/gmRollTime';
 import { awaitsPhysicalDice, createPendingRollTracker } from '../utils/rollPublishing';
 import { markRollLanded, withoutLanded } from '../utils/inlineRollResult';
 import { beginWeaponWindow, endAllStrikes, finishCastModifiers } from '../utils/optionalRollStore';
 import { startingStrikeTicks } from '../utils/thrownStrike';
 import { applyThrowResult, floorSingleD20, halvedTotal, parseDiceFormula } from '../utils/rollFrom3DResults';
 import { applyRollTwice, rollTwiceCancelNote, rollTwiceNote, twiceD20Formula, type RollTwiceKeep } from '../utils/rollTwice';
-import { multipliedTotal, type MultipliedRollPlan } from '../utils/diceFormula';
+import { minimumDamage, multipliedTotal, type MultipliedRollPlan } from '../utils/diceFormula';
 import { getStoredLanguage, localizeSourceName } from '../utils/sourceNameLabel';
 import type { DegreeIndex } from '../utils/degreeOfSuccess';
 import { flagsForOutcome, type CritFlags } from '../utils/rollBanner';
@@ -35,7 +36,7 @@ interface DiceRollOptions {
     multiply?: Pick<MultipliedRollPlan, 'factor' | 'undoubledDice' | 'undoubledFlat' | 'undoubledText'>;
     /** Flat damage of another type, kept out of the total (DiceRoll.typedExtras) */
     typedExtras?: DiceRoll['typedExtras'];
-    /** A damage roll with no weapon / spell / impulse data (companions' Strikes): the label's damage type shows as an icon (DiceRoll.damage) */
+    /** A damage roll (including weapon Strikes): apply the Strike minimum and show the damage type icon. */
     damage?: boolean;
     element?: string;
     weaponData?: WeaponRollData;
@@ -127,7 +128,8 @@ export const DiceRollerProvider: React.FC<DiceRollerProviderProps> = ({ children
             // Every path that publishes the final value (fallback, library failed, a newer roll replaced it) marks the roll
             // `landed` for the inline results; the 3D result already carries it. Not inside a setRolls updater (complete()).
             if (!roll.landed && awaitsPhysicalDice(roll)) setRolls(prev => markRollLanded(prev, roll));
-            try { shareSessionRoll(withoutLanded(roll)); } catch (e) { console.error('Session roll queue failed', e); window.dispatchEvent(new Event('pf2e-session-error')); }
+            // A restored throw from an older app has no markers. Keep its original clock.
+            try { shareSessionRoll(withoutLanded(roll), undefined, 'tracked'); } catch (e) { console.error('Session roll queue failed', e); window.dispatchEvent(new Event('pf2e-session-error')); }
         }, undefined, undefined, { store: pendingRollsSlot(), owner: readActiveSessionOwner });
         // A page reload before the 3D dice landed: the rolls saved while they waited (younger than a few minutes) are taken back and sent once the session is connected (below)
         trackerRef.current.restore();
@@ -149,7 +151,8 @@ export const DiceRollerProvider: React.FC<DiceRollerProviderProps> = ({ children
     }, []);
 
     const addRoll = useCallback((roll: DiceRoll) => {
-        const identifiedRoll = { ...roll, id: roll.id || crypto.randomUUID() };
+        const owner = readActiveSessionOwner();
+        const identifiedRoll = { ...roll, ...(owner && rollClears(owner.code)), id: roll.id || crypto.randomUUID() };
         trackerRef.current!.add(identifiedRoll);
         setRolls(prev => [...prev, identifiedRoll]);
     }, []);
@@ -322,7 +325,7 @@ export const DiceRollerProvider: React.FC<DiceRollerProviderProps> = ({ children
         if (mult) {
             const tail = mult.undoubledDice > 0 ? rollResults.slice(-mult.undoubledDice).reduce((sum, die) => sum + die.total, 0) : 0;
             total = multipliedTotal(total, tail + mult.undoubledFlat, mult.factor);
-        }
+        } else if (options?.weaponData && options.damage) total = minimumDamage(total);
 
         // Check for natural crit success/failure on d20 rolls
         let isCritSuccess = options?.isCrit || false;
@@ -442,7 +445,7 @@ export const DiceRollerProvider: React.FC<DiceRollerProviderProps> = ({ children
         setRolls(prev => prev.map(r => (r.id === id ? updated : r)));
         // A roll still waiting for its dice has not been published: it will be, in its final form, when they land
         if (!trackerRef.current!.isPending(id)) {
-            try { shareSessionRoll(withoutLanded(updated)); } catch (e) { console.error('Session roll queue failed', e); window.dispatchEvent(new Event('pf2e-session-error')); }
+            try { shareSessionRoll(withoutLanded(updated), undefined, 'tracked'); } catch (e) { console.error('Session roll queue failed', e); window.dispatchEvent(new Event('pf2e-session-error')); }
         }
     }, []);
 

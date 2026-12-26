@@ -10,7 +10,9 @@ import { convertFeetInItalianText } from './formatDistance';
 import { applyClassSpecializationSelection } from './characterSelections';
 import type { KineticistJunctionSelection } from './kineticistJunctionSelection';
 import { migrateKineticistPlanChoices } from './kineticistPlanMigration';
-import { getKineticistElements } from './kineticistElements';
+import { getKineticistElements, hasImpulseElements } from './kineticistElements';
+import { getEffectiveFeats, getOwnedFeatEntries } from './featSlotUsage';
+import { savedLorePick } from './loreSuggestions';
 import { classFeatSlotOf } from './classFeatureOf';
 import { applySecondaryClassModalUpdate, secondaryClassModalView } from './secondaryClassView';
 import { checkPrerequisites } from './prereqValidator';
@@ -18,8 +20,6 @@ import { recalculateCharacter } from './characterRecalculator';
 import { getKineticistJunctionSkillTraining } from './recalcAbilitiesSkills';
 import type { PlanChoice, PlanChoiceLabels } from './planChoiceTypes';
 import { recordEnglishNames } from './planOptionOrder';
-
-const ELEMENTS = ['air', 'earth', 'fire', 'metal', 'water', 'wood'];
 
 /** Keep the complete rules text for each preview, rather than the registry's short summaries. */
 function gateModeDescription(mode: string, language: 'en' | 'it' = 'en'): string {
@@ -167,9 +167,10 @@ ${dual}`
     }
     const impulseOptions = (level: number, elements: string[], composite: boolean) => getFeats().filter(f => elements.length > 0 && f.level <= level && f.category === 'class' && f.traits.includes('kineticist') && f.traits.includes('impulse')
         && f.traits.some(trait => elements.includes(trait))
-        && (composite || !f.traits.includes('composite')) && f.traits.filter(trait => ELEMENTS.includes(trait)).every(trait => elements.includes(trait)))
+        && (composite || !f.traits.includes('composite')) && hasImpulseElements(f.traits, elements))
         .map(f => ({ value: f.id, label: getName(f), description: labels.language === 'it' ? f.rawDescriptionIt || f.descriptionIt || f.rawDescription || f.description : f.rawDescription || f.description }));
-    const gateImpulses = character.feats.filter(f => f.level === 1 && f.source === 'class' && f.slotType === 'impulse');
+    const owned = getOwnedFeatEntries(character);
+    const gateImpulses = owned.filter(f => f.level === 1 && f.source === 'class' && f.slotType === 'impulse');
     for (let index = 0; mode && index < 2; index++) {
         const element = getKineticistElementFromGateId(picked[mode === 'dual' ? index : 0] || '');
         // Each element unlocks its own impulse slots; an unanswered element has none yet.
@@ -177,7 +178,7 @@ ${dual}`
         const owner = `kinetic-gate-impulse-${index}`;
         const entry = gateImpulses.find(f => f.planChoiceId === owner);
         const value = entry ? getFeatById(entry.featId)?.id || entry.featId : '';
-        const occupied = character.feats.filter(f => f !== entry && f.level === 1).map(f => getFeatById(f.featId)?.id || f.featId);
+        const occupied = owned.filter(f => f !== entry && f.level === 1).map(f => getFeatById(f.featId)?.id || f.featId);
         slots.push({ id: `kinetic-gate-impulse-${index}`, parentId: 'kinetic-gate-mode', level: 1, label: t('kineticist.kineticGate'), prompt: `${t('kineticist.impulse')} ${index + 1}${element ? ` (${t(`traits.${element}`)})` : ''}`,
             description: gateDescription, value, options: impulseOptions(1, element ? [element] : [], false).filter(o => !occupied.includes(o.value)),
             select: (c, value) => {
@@ -232,7 +233,7 @@ ${dual}`
                 });
                 if (stored.skillChoice === 'Lore' || stored.skillChoice?.startsWith('Lore: ')) {
                     slots.push({ ...common, id: `${parentId}-lore`, parentId: `${parentId}-skill`, prompt: t('kineticist.junctionLore'),
-                        value: stored.skillChoice.slice(6), text: true, options: [],
+                        ...savedLorePick(whole ?? character, stored.skillChoice.slice(6), labels.language, Math.max(character.level, level)), text: true, options: [],
                         select: (c, value) => selectSkill(c, `Lore: ${value.trim()}`),
                     });
                 }
@@ -242,13 +243,17 @@ ${dual}`
         const value = getFeatById(stored.newElementImpulseId || legacy?.featId || '')?.id || '';
         const impulseElements = stored.choice === 'fork_the_path' ? [getKineticistElementFromGateId(stored.newElementGateId || '')].filter((s): s is string => !!s) : elements;
         if (stored.choice === 'fork_the_path' && !impulseElements.length) continue;
-        const occupied = character.feats.filter(f => f !== legacy && f.level <= level).map(f => getFeatById(f.featId)?.id || f.featId);
+        const occupied = owned.filter(f => f !== legacy && f.level <= level).map(f => getFeatById(f.featId)?.id || f.featId);
         let options = impulseOptions(level, impulseElements, stored.choice === 'expand_the_portal' && elements.length > 1).filter(o => !occupied.includes(o.value));
         if (stored.choice === 'expand_the_portal' && impulseElements.length > 0 && !options.length) {
+            const atSlot = { ...character, level };
+            const base = { ...atSlot, feats: getEffectiveFeats(atSlot).filter(f => f !== legacy) };
             options = getFeats().filter(f => f.traits.includes('kineticist') && f.category === 'class' && !occupied.includes(f.id)
-                && checkPrerequisites(f, { ...character, level }).met).map(f => ({ value: f.id, label: getName(f), description: labels.language === 'it' ? f.rawDescriptionIt || f.descriptionIt || f.rawDescription || f.description : f.rawDescription || f.description }));
+                && checkPrerequisites(f, base).met).map(f => ({ value: f.id, label: getName(f), description: labels.language === 'it' ? f.rawDescriptionIt || f.descriptionIt || f.rawDescription || f.description : f.rawDescription || f.description }));
         }
-        slots.push({ ...common, id: `${parentId}-impulse`, prompt: t('kineticist.impulse'), value,
+        const stale = value && !options.some(o => o.value === value) && getFeatById(value);
+        slots.push({ ...common, id: `${parentId}-impulse`, prompt: t('kineticist.impulse'), value: stale ? '' : value,
+            ...(stale ? { stalePick: { label: getName(stale), reason: 'unavailable' as const } } : {}),
             options,
             select: (c, value) => setThreshold(c, level, { ...migrateKineticistPlanChoices(c).kineticistJunctions![level], newElementImpulseId: value }),
         });

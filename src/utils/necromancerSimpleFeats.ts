@@ -5,11 +5,11 @@
 
 import type { Character } from '../types/character';
 import { NECROMANCER_FEAT_IDS as IDS } from '../data/necromancerData';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 const has = (c: Pick<Character, 'feats' | 'level' | 'variantRules'>, rawId: string, slug: string): boolean => {
     const level = c.level || 1;
-    return getActiveFeats(c).some(f => (f.featId === rawId || f.featId === slug) && (f.level ?? 1) <= level);
+    return getEffectiveFeats(c).some(f => (f.featId === rawId || f.featId === slug) && (f.level ?? 1) <= level);
 };
 export const hasReachOfTheDead = (c: Character) => has(c, IDS.REACH_OF_THE_DEAD, 'reach-of-the-dead');
 export const hasTheHallowedDead = (c: Character) => has(c, IDS.HALLOWED_DEAD, 'the-hallowed-dead');

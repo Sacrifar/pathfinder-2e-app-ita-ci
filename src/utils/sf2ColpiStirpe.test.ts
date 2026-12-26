@@ -135,7 +135,7 @@ describe('Goring Charge (Minotauro 9): sanguinamento persistente a pulsante sul 
         expect(m.dice).toBeUndefined();
         expect(m.persistentRoll).toMatchObject({ base: '1d6', damageType: 'bleed', multiplies: true, criticalOnly: false });
         expect(m.source).toBe('Goring Charge (moved 20+ feet)');
-        expect(m.sourceIt).toBe('Carica Cornuta (mosso di almeno 6 m)');
+        expect(m.sourceIt).toBe('Incornata in Carica (mosso di almeno 6 m)');
     });
     it('non su altri Colpi: pugno, ne\' sulle corna di un\'altra fonte (Fauno cornuto)', () => {
         const faun = build('Faun', 'Horned Faun', 9, ['Goring Charge']);

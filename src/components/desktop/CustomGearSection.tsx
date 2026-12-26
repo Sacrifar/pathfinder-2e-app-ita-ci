@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import type { CustomGearDef, CustomGearKind } from '../../types/customGear';
@@ -28,7 +29,7 @@ export const CustomGearSection: React.FC<{ onChanged?: () => void }> = ({ onChan
         changed();
     };
     const remove = (kind: CustomGearKind, def: CustomGearDef) => {
-        if (!window.confirm(t('customPackUi.deleteConfirm').replace('{name}', def.name))) return;
+        if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: def.name }))) return;
         removeCustomGear(kind, def.id);
         changed();
     };

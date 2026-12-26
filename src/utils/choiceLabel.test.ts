@@ -42,7 +42,7 @@ describe('voci del select delle modalità degli oggetti', () => {
         // Un solo nome per atomo (fix QA giro I-2): quello della riga del pannello situazionale
         expect(atomIt('chimera-flail:pouncing-whirl')).toBe('Turbine Balzante');
         expect(atomIt('not:chimera-flail:pouncing-whirl-used')).toBe('non: Turbine Balzante usato');
-        expect(atomIt('chimera-flail:stride-half')).toBe('Mezza Falcata');
+        expect(atomIt('chimera-flail:stride-half')).toBe('Avanzare a Metà');
         expect(atomIt('chimera-flail:charging-horns')).toBe('Corna all\'Assalto');
         expect(atomIt('not:chimera-flail:charging-horns-used')).toBe('non: Corna all\'Assalto usate');
         expect(atomIt('chimera-flail:bursting-breath-used')).not.toMatch(/Bursting|Pouncing|Charging|Stride|Used/);
@@ -58,7 +58,7 @@ describe('voci del select delle modalità degli oggetti', () => {
         // un flag senza etichetta propria resta "Scelta"
         expect(itemChoiceFlagLabel('unknownFlag', tIt)).toBe('Scelta');
     });
-    it('azione con qualificatore (Esecutore Virtuoso): "Azione: Esibirsi: Recitazione"', () => {
+    it('azione con qualificatore (Intrattenitore Virtuoso): "Azione: Esibirsi: Recitazione"', () => {
         expect(atomIt('action:perform:acting')).toBe('Azione: Esibirsi: Recitazione');
         expect(atomIt('action:perform:acting')).not.toMatch(/Perform|acting/);
         // in inglese la specialità sta tra parentesi (lotto 2G): «Perform: Acting» è il predicato grezzo che l'audit EN segnala
@@ -67,7 +67,7 @@ describe('voci del select delle modalità degli oggetti', () => {
         expect(['acting', 'comedy', 'dance', 'keyboards', 'oratory', 'percussion', 'singing', 'strings', 'winds'].map(s => atomIt(`action:perform:${s}`).replace('Azione: Esibirsi: ', '')))
             .toEqual(['Recitazione', 'Commedia', 'Danza', 'Tastiere', 'Oratoria', 'Percussioni', 'Canto', 'Archi', 'Fiati']);
         // un'azione senza qualificatore resta com'era
-        expect(atomIt('action:make-an-impression')).toBe('Azione: Fare Buona Impressione');
+        expect(atomIt('action:make-an-impression')).toBe('Azione: Impressionare');
     });
     it('Ballerino Virtuoso: esibizioni "opera" e "act"', () => {
         expect(atomIt('action:perform:opera')).toBe('Azione: Esibirsi: Opera');
@@ -75,7 +75,7 @@ describe('voci del select delle modalità degli oggetti', () => {
         expect(atomEn('action:perform:opera')).toBe('Action: Perform (Opera)');
     });
     it('"action:trait:<tratto>" è un tratto dell\'azione, non un\'azione "Trait"', () => {
-        expect(atomIt('action:trait:downtime')).toBe("Tratto dell'azione: Intermezzo");
+        expect(atomIt('action:trait:downtime')).toBe("Tratto dell'azione: Pausa");
         expect(atomIt('action:trait:bravado')).toBe("Tratto dell'azione: Spavalderia");
         expect(atomIt('action:trait:downtime')).not.toMatch(/Trait\b/);
         expect(atomEn('action:trait:downtime')).toMatch(/^Action trait: /);
@@ -112,7 +112,7 @@ describe('pannello situazionale: predicati e bersagli', () => {
         expect(atomEn('shawl-of-seasons:current-season')).toBe('Current Season');
     });
     it('il prefisso "Azione" non si somma a "solo se"', () => {
-        expect(atomIt('action:make-an-impression')).toBe('Azione: Fare Buona Impressione');
+        expect(atomIt('action:make-an-impression')).toBe('Azione: Impressionare');
         expect(tIt('situational.atom.action')).not.toMatch(/^Solo/);
         expect(tEn('situational.atom.action')).not.toMatch(/^Only/);
     });

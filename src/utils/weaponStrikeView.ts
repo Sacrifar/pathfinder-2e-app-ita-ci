@@ -15,6 +15,7 @@ import { resolveUnarmedRunes } from './fistStrike';
 import { isRangedWeapon, withoutBombRunes } from './pf2e-math';
 import { getStrikePrecisionFlat, mergeTypedDamage } from './classFeatureStrikes';
 import { getStrikeDamageSources } from './strikeDamageSources';
+import { hasNoDirectDamage } from './strikeRuleDice';
 import { criticalNaturalOf, getWeaponDegreeStatics, getWeaponOptionalModifiers } from './weaponOptionalModifiers';
 import { getStrikeOutcomeNotes } from './strikeOutcomeTicks';
 import { runeOutcomeNotes } from './runePersistent';
@@ -22,7 +23,7 @@ import { getSupportStrikeNotes } from './companionSupport';
 import { staticCheckDegreeRules } from './checkRollDegree';
 import { getExemplarCritThreshold } from './exemplarImmanence';
 import { getStrikeAttackBonus, getStrikeExistingBonuses } from './strikeData';
-import { deadlyCriticalDice, fatalDieOf } from './diceFormula';
+import { deadlyCriticalDice, fatalDieOf, minimumFlatDamage } from './diceFormula';
 import { itemKey } from './equipmentInstance';
 import { asThrownWeapon, buildWeaponRangeRoll, getBaseRangeIncrement, type WeaponRangeRoll } from './weaponRange';
 import { activeElementalParts } from './conditionalDamage';
@@ -60,7 +61,8 @@ export function buildWeaponStrikeView(
     const sources = getStrikeDamageSources(character, weapon, isTwoHanded, { ...(equippedItem.instanceId ? { instanceId: equippedItem.instanceId } : {}), runes: weaponRunes, customization: weaponCustomization, ruleExtraDamage: equippedItem.ruleExtraDamage });
     const baseDamage = sources.baseDamage;
     const damageParts = sources.parts;
-    const elemental = elementalDamage(weaponRunes);
+    const noDirect = hasNoDirectDamage(weapon.damage);
+    const elemental = noDirect ? '' : elementalDamage(weaponRunes);
     // The damage type of each of those dice, so that the window names them like the card does (title and roll label). Only when they are the dice the caller added
     const runeParts = activeElementalParts(weaponRunes, character.activeConditionalDamage, itemKey(equippedItem));
     const typedRuneDice = runeParts.map(p => p.dice).join('+') === elemental ? runeParts : [];
@@ -76,7 +78,8 @@ export function buildWeaponStrikeView(
         ...customExtra.dice.map(d => `+${d.dice}`),
         ...extraFlat.same.map(f => (f.value > 0 ? `+${f.value}` : `${f.value}`)),
     ].join('');
-    const fullDamage = `${withRules}${customExtraText}`;
+    const fullDamage = baseDamage ? `${withRules}${customExtraText}` : '';
+    const damage = minimumFlatDamage(fullDamage);
 
     const ranged = isRangedWeapon(weapon);
     const weaponDegreeStatics = getWeaponDegreeStatics(character, baseWeapon, weaponCustomization, ranged, equippedItem.instanceId);
@@ -91,9 +94,11 @@ export function buildWeaponStrikeView(
 
     const view: StrikeView = {
         attackBonus: getStrikeAttackBonus(character, weapon, 0, weaponRunes, equippedItem),
-        damage: fullDamage, // the FULL damage including the elemental runes
+        damage,
+        damageBeforeMinimum: damage === fullDamage ? undefined : fullDamage,
+        onHitOnly: sources.onHitOnly,
         diceGroupTypes: [
-            ...Array(countDiceTerms(typedRuneDice.length ? baseDamage : withElemental)).fill(undefined),
+            ...Array(countDiceTerms(typedRuneDice.length ? baseDamage : withElemental)).fill(sources.onHitOnly ? sources.effectiveType : undefined),
             ...typedRuneDice.map(d => d.damageType),
             ...appliedRuleDice.map(d => d.damageType),
             ...classStrike.dice.map(d => d.damageType),
@@ -112,7 +117,7 @@ export function buildWeaponStrikeView(
         ]),
         // Flat damage inside `damage` that the label of the roll names («+2 precision», a custom «+3 slashing» on a slashing weapon)
         labelTypedDamage: [
-            ...getStrikePrecisionFlat(character, strikeWeapon),
+            ...(damageParts ? getStrikePrecisionFlat(character, strikeWeapon) : []),
             ...extraFlat.same.map(f => ({ damageType: f.damageType, value: f.value })),
         ],
         isRanged: ranged,
@@ -129,7 +134,8 @@ export function buildWeaponStrikeView(
         // Notes every Strike of this weapon carries under the outcome, with no tick (strikeOutcomeTicks.ts)
         ...(strikeNotes.length ? { outcomeNotes: strikeNotes } : {}),
     };
-    return { weapon, weaponRunes, baseDamage, view };
+    const rollWeapon = sources.onHitOnly ? { ...weapon, damageType: sources.effectiveType, damageTypeFromEffect: true } : weapon;
+    return { weapon: rollWeapon, weaponRunes, baseDamage: minimumFlatDamage(baseDamage), view };
 }
 
 export interface WeaponStrikeViews extends StrikeViewBuild {

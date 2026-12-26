@@ -51,9 +51,9 @@ describe('condizioni sulla riga del tracker (F6 L4)', () => {
             { id: 'persistent-damage', formula: '1d6', damageType: 'fire' },
             { id: 'persistent-damage', formula: '1d4', damageType: 'bleed' },
         ] })], true);
-        expect(html).toContain('Danni Persistenti 1d6 fuoco');
-        expect(html).toContain('Danni Persistenti 1d4 sanguinamento');
-        expect(html).toContain('Rimuovi condizione: Danni Persistenti 1d6 fuoco');
+        expect(html).toContain('Danno Persistente 1d6 fuoco');
+        expect(html).toContain('Danno Persistente 1d4 sanguinamento');
+        expect(html).toContain('Rimuovi condizione: Danno Persistente 1d6 fuoco');
     });
     it('una condizione senza valore non mostra numeri', () => {
         const html = render([goblin({ conditions: [{ id: 'prone' }] })], false);
@@ -69,7 +69,7 @@ describe('condizioni sulla riga del tracker (F6 L4)', () => {
         expect(player).toContain('Implica anche: Impreparato.');
         expect(player).not.toContain('Non aggiunta in automatico.');
     });
-    it('Sovraccarico dice che implica Maldestro 1 (con il valore)', () => {
+    it('Ingombrato dice che implica Maldestro 1 (con il valore)', () => {
         const html = render([goblin({ conditions: [{ id: 'encumbered' }] })], false);
         expect(html).toContain('Implica anche: Maldestro 1.');
     });

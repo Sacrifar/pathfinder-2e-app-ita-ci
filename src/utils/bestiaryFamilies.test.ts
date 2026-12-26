@@ -48,9 +48,9 @@ describe('famiglie di capacità del bestiario (lotto C2b): testi', () => {
         expect(textIt('Surprise Attack', "On the first round of combat, creatures that haven't acted yet are Off-Guard to the rebel.")).toBe('Nel primo round di combattimento, le creature che non hanno ancora agito sono Impreparate nei confronti della creatura.');
         expect(textIt('Troop Defenses', 'HP 135 (4 segments); Thresholds 90 (3 segments), 45 (2 segments) Troop Defenses')).toMatch(/^PF 135 \(4 segmenti\); Soglie 90 \(3 segmenti\), 45 \(2 segmenti\) /);
         expect(textIt('Pounce', "The chupacabra Strides and makes a Strike at the end of that movement. If the chupacabra began this action Hidden, it remains hidden until after this ability's Strike."))
-            .toBe('La creatura si Muove ed effettua un Colpo al termine di quel movimento. Se la creatura ha iniziato questa azione Nascosta, rimane Nascosta fino a dopo il Colpo di questa capacità.');
+            .toBe('La creatura Avanza ed effettua un Colpo al termine di quel movimento. Se la creatura ha iniziato questa azione Nascosta, rimane Nascosta fino a dopo il Colpo di questa capacità.');
         expect(textIt('Consume Flesh', '(Manipulate) Requirements The ghoul is adjacent to the corpse of a creature that died within the last hour. Effect The ghoul devours a chunk of the corpse and regains 3d6 healing Hit Points. It can regain Hit Points from any given corpse only once.'))
-            .toBe("(Manipolare) Requisiti La creatura è adiacente al cadavere di una creatura morta nell'ultima ora. Effetto La creatura divora un pezzo del cadavere e recupera 3d6 Punti Ferita. Può recuperare Punti Ferita da uno stesso cadavere una sola volta.");
+            .toBe("(Maneggiare) Requisiti La creatura è adiacente al cadavere di una creatura morta nell'ultima ora. Effetto La creatura divora un pezzo del cadavere e recupera 3d6 Punti Ferita. Può recuperare Punti Ferita da uno stesso cadavere una sola volta.");
         const fever = '(Disease) Saving Throw fortitude save DC 22 Stage 1 carrier with no ill effect (1 day) Stage 2 2d6 void damage and regains half as many Hit Points from all healing (1 day) Stage 3 as stage 2 (1 day) Stage 4 2d6 void damage and gains no benefit from healing (1 day) Stage 5 as stage 4 (1 day) Stage 6 dead, and rises as a Ghoul the next midnight.';
         expect(textIt('Ghoul Fever', fever)).toContain('Stadio 6 morto, e si rialza come ghoul la mezzanotte successiva.');
         expect(textIt('Ghoul Fever', fever.replace('2d6 void damage and gains', '3d6 void damage and gains'))).toBeUndefined();
@@ -75,15 +75,15 @@ describe('famiglie di capacità del bestiario (lotto C2b): nomi', () => {
 
     it('bonus alle abilità e ai tiri salvezza, Telepatia, Anatomia Proteiforme, Mitico', () => {
         expect(abilityNameIt('+26 to Initiative')).toBe("+26 all'Iniziativa");
-        expect(abilityNameIt('+4 to Sense Motive')).toBe('+4 a Intuire le Intenzioni');
-        expect(abilityNameIt('+4 Status to Will Saves vs. Mental')).toBe('+4 di stato ai tiri salvezza su Volontà contro gli effetti mentali');
-        expect(abilityNameIt('-1 Status to All Saves vs. Death Effects')).toBe('-1 di stato a tutti i tiri salvezza contro gli effetti di morte');
+        expect(abilityNameIt('+4 to Sense Motive')).toBe('+4 a Intuire');
+        expect(abilityNameIt('+4 Status to Will Saves vs. Mental')).toBe('+4 di status ai tiri salvezza su Volontà contro gli effetti mentali');
+        expect(abilityNameIt('-1 Status to All Saves vs. Death Effects')).toBe('-1 di status a tutti i tiri salvezza contro gli effetti di morte');
         expect(abilityNameIt('Telepathy 100 Feet')).toBe('Telepatia 30 m');
         expect(abilityNameIt('Protean Anatomy 25')).toBe('Anatomia Proteiforme 25');
         expect(abilityNameIt('Mythic Resilience (Fortitude)')).toBe('Resilienza Mitica (Tempra)');
         expect(abilityNameIt('Mythic Skill (Athletics)')).toBe('Abilità Mitica (Atletica)');
         expect(abilityNameIt('Mythic Skill (Athletics, Stealth and Thievery)')).toBe('Abilità Mitica (Atletica, Furtività e Furto)');
-        expect(abilityNameIt('+2 Status to All Saves vs. Emotion')).toBe('+2 di stato a tutti i tiri salvezza contro gli effetti di emozione');
+        expect(abilityNameIt('+2 Status to All Saves vs. Emotion')).toBe('+2 di status a tutti i tiri salvezza contro gli effetti di emozione');
         expect(abilityNameIt('Zzz Unknown Ability 3')).toBe('Zzz Unknown Ability 3');
     });
 });
@@ -114,7 +114,7 @@ describe('famiglie di capacità del bestiario (lotto D6): testi', () => {
         expect(textIt('Paralysis', en)).toBe("(Incapacitazione, Occulto) Qualsiasi creatura vivente non elfica colpita dall'attacco di un ghoul deve riuscire in un tiro salvezza su Tempra CD 26 o diventare Paralizzata. Può effettuare un nuovo tiro salvezza alla fine di ciascuno dei propri turni, e la CD diminuisce cumulativamente di 1 a ogni tiro di questo tipo.");
     });
 
-    it('Attacco Furtivo possessivo, Lancio Stabile, Schivata Agile', () => {
+    it('Attacco Furtivo possessivo, Incantesimi Stabili, Schivata Agile', () => {
         expect(textIt('Sneak Attack', "An imentesh's Strikes deal an additional 1d6 precision damage to Off-Guard targets.")).toBe('I Colpi della creatura infliggono 1d6 danni extra di precisione ai bersagli Impreparati.');
         expect(textIt('Sneak Attack', "The clockwork assassin's Strikes deal an additional 2d6 precision damage to Off-Guard creatures.")).toBe('I Colpi della creatura infliggono 2d6 danni extra di precisione alle creature Impreparate.');
         expect(textIt('Steady Spellcasting', "If a reaction would disrupt Luxia's spellcasting action, she attempts a Flat DC 15. On a success, the action isn't disrupted."))

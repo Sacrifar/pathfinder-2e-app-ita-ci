@@ -11,6 +11,7 @@ export interface TreasureCatalogEntry {
     kind: 'weapon' | 'armor' | 'shield' | 'gear';
     level: number;
     priceGp: number;
+    qty?: number;
     bulk: number;
     isContainer?: boolean;
     capacity?: number;
@@ -30,7 +31,7 @@ export function treasureCatalog(): TreasureCatalogEntry[] {
     const all: TreasureCatalogEntry[] = [
         ...getGear().map(g => ({
             id: g.id, name: g.name, nameIt: g.nameIt, kind: 'gear' as const, level: g.level, priceGp: g.priceGp, bulk: g.bulk,
-            isContainer: g.isContainer, capacity: g.capacity, bulkReduction: g.bulkReduction,
+            qty: g.qty, isContainer: g.isContainer, capacity: g.capacity, bulkReduction: g.bulkReduction,
             ...(g.baseRunes ? { gearRunes: { ...g.baseRunes } } : {}),
         })),
         ...getWeapons().map(w => ({ id: w.id, name: w.name, nameIt: w.nameIt, kind: 'weapon' as const, level: w.level, priceGp: w.priceGp, bulk: w.bulk })),
@@ -64,7 +65,7 @@ export function catalogEntryToEquipped(entry: TreasureCatalogEntry, quantity: nu
         instanceId: generateInstanceId(),
         name: entry.name,
         bulk: entry.bulk,
-        quantity: Math.max(1, Math.floor(Number.isFinite(quantity) ? quantity : 1)),
+        quantity: Math.max(1, Math.floor(Number.isFinite(quantity) ? quantity : 1)) * (entry.qty ?? 1),
         worn: false,
         invested: false,
         ...(entry.isContainer ? { isContainer: true, capacity: entry.capacity, bulkReduction: entry.bulkReduction } : {}),

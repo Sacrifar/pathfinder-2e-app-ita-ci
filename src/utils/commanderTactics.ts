@@ -11,7 +11,7 @@
 
 import type { Character } from '../types/character';
 import { hasClassFeatureOf } from './classFeatureOf';
-import { getActiveFeats } from './featSlotUsage';
+import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
 import { getTactics } from '../data/tactics';
 
 // ============================================
@@ -94,7 +94,7 @@ const DEDICATION_IDS = ['commander-dedication', 'e9iVLfL7KIfUG3NV'];
 const TACTICAL_EXCELLENCE_IDS = ['tactical-excellence', 'a7sCZ2ehfsLQutvO'];
 
 function countFeat(character: Character, ids: string[], maxLevel?: number): number {
-    return getActiveFeats(character).filter(
+    return getEffectiveFeats({ ...character, level: maxLevel ?? character.level }).filter(
         f => ids.includes(f.featId) && (maxLevel === undefined || f.level <= maxLevel)
     ).length;
 }

@@ -212,7 +212,8 @@
       "featId": "execution",
       "level": 14,
       "source": "class",
-      "slotType": "class"
+      "slotType": "class",
+      "customSlot": true
     },
     {
       "featId": "sawtooth-grapple",

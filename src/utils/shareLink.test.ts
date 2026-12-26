@@ -36,6 +36,15 @@ const legacyEncode = (c: unknown) => btoa(encodeURIComponent(JSON.stringify(c)))
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 describe('share link round trip', () => {
+    it('la vendita in sospeso resta privata anche importando un vecchio link', async () => {
+        const original = { ...loadFixture(thandrin), pendingSale: {
+            saleId: 'vendita-1', code: 'TAVOLO01', fromUid: 'io', fromName: 'Thandrin',
+            lines: [{ key: 'corda', label: 'Corda', quantity: 1 }],
+            shares: [{ uid: 'kyra', name: 'Kyra', copper: 12 }], sellerCp: 13, totalCp: 25,
+        } };
+        expect.soft(await decodeSharePayload(legacyEncode(original))).not.toHaveProperty('pendingSale');
+        expect(toShareableCharacter(original).pendingSale).toBeUndefined();
+    });
     it.each(FIXTURES)('%s: the fixture character is equivalent after recalculation', async (_name, fx) => {
         const original = recalculateCharacter(initializeSpellcastingForClass(loadFixture(fx)));
         const payload = await encodeSharePayload(original);

@@ -20,7 +20,7 @@ import { CLASS_FEATURE_DESCRIPTIONS_IT } from '../data/classFeatureDescriptionsI
 const RESIDUAL_MARKUP = /[{}]|@(?:Damage|Check|Template|UUID|Localize|Compendium|Actor|Item|Embed)\[|\[\[\/?|\]\]|@(?:Check|Template)\b/;
 
 const SAVE_WORDS = '(?:tiro salvezza|salvezza|tempra|riflessi|volont[àa]|saving throw|save|fortitude|reflex|will)';
-const SKILL_WORDS = '(?:perception|percezione|flat|acrobatics|acrobazia|athletics|atletica|crafting|artigianato|deception|inganno|diplomacy|diplomazia|intimidation|intimidire|medicine|medicina|nature|natura|occultism|occultismo|performance|intrattenere|religion|religione|society|societ[àa]|stealth|furtivit[àa]|survival|sopravvivenza|thievery|furto)';
+const SKILL_WORDS = '(?:perception|percezione|flat|acrobatics|acrobazia|athletics|atletica|crafting|artigianato|deception|inganno|diplomacy|diplomazia|intimidation|intimidire|intimidazione|medicine|medicina|nature|natura|occultism|occultismo|performance|intrattenere|esibizione|religion|religione|society|societ[àa]|stealth|furtivit[àa]|survival|sopravvivenza|thievery|furto)';
 const REPEATED_SAVE_WORDS = new RegExp(
     `(?<!\\p{L})(${SAVE_WORDS})(?:\\s+(?:save|saving throw|salvezza))?\\s+\\1(?!\\p{L})`
     + `|(?<!\\p{L})${SKILL_WORDS}\\s+save(?!\\p{L})`

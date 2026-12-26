@@ -70,7 +70,7 @@ const BUILT: Array<{ name: string; build: () => Character }> = [
     // incantesimi con tiro per colpire da fonte innata sopra un incantatore di classe (Intelligenza e Carisma diversi)
     { name: 'memoria:Mago con innato occulto', build: () => withInnate(fixture('Q10-mago-maestria-evocazioni-L20'), 'Telekinetic Projectile', 'occult') },
     { name: 'memoria:Chierico con innato arcano', build: () => withInnate(fixture('Q13-chierico-fonte-divina-L12'), 'Ignition', 'arcane') },
-    // il Bardo ha la spunta vera dell'Inno Coraggioso sul tiro per colpire
+    // il Bardo ha la spunta vera dell'Inno di Coraggio sul tiro per colpire
     { name: 'memoria:Bardo con innato da attacco', build: () => withInnate(fixture('Q12-bardo-composizioni-L20'), 'Telekinetic Projectile', 'occult') },
     // B061: Psiche scatenata (+2 x rango al danno) su un incantesimo del repertorio e su un innato (la fixture dello Psichico non ha incantesimi)
     { name: 'memoria:Psichico con Psiche scatenata', build: () => unleashedPsychic() },
@@ -214,7 +214,7 @@ async function compareTab(view: Mounted, subject: string, variant: string, tabNa
     }
 }
 
-/** Le spunte VERE della finestra (Inno Coraggioso, bersaglio impreparato, Burn It!...): armate tutte, i titoli dei pulsanti devono dire quello che si tira */
+/** Le spunte VERE della finestra (Inno di Coraggio, bersaglio impreparato, Burn It!...): armate tutte, i titoli dei pulsanti devono dire quello che si tira */
 async function compareTicked(view: Mounted, id: { subject: string; variant: string; item: string }, rowsNow: () => HTMLElement[], index: number, innateRow: boolean | null): Promise<void> {
     if (innateRow === null) return; // riga da oggetto: riaprirla consumerebbe un altro uso
     const row = rowsNow()[index];

@@ -211,7 +211,7 @@ describe('Bloodrager: Drained dei lanci al cambio istinto (F3)', () => {
         const c = changeDrained(bloodrager(4, ids()), 3);
         expect(getDrainedValue(recalculateCharacter(c))).toBe(3);
     });
-    it('un Prosciugato messo a mano (senza marcatura) resta anche dopo il cambio istinto', () => {
+    it('un Risucchiato messo a mano (senza marcatura) resta anche dopo il cambio istinto', () => {
         const base = bloodrager(4, ids());
         const drainedId = changeDrained(base, 1).conditions.find(x => getConditionSlug(x.id) === 'drained')!.id;
         const manual = { ...base, conditions: [...base.conditions, { id: drainedId, value: 2 }] } as Character;

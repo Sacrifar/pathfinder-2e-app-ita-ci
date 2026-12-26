@@ -42,7 +42,7 @@ describe('distintivi dati da un talento: in più, non occupano posti', () => {
         const sacred = named('Infuse Vitality');
         const other = named('Fear');
         const withPick = { ...feat('Sacred Spells', 4), choiceMap: { sacredSpell0: sacred } } as CharacterFeat;
-        const c = sorcerer([withPick], [sacred], [sacred, other]);
+        const c = sorcerer([feat('Hallowed Necromancer Dedication', 2), withPick], [sacred], [sacred, other]);
         expect(isSignatureSpell(c, sacred)).toBe(true);
         expect(getSignatureSpellState(c)).toMatchObject({ active: [], conflicts: [] });
         expect(getSignatureRefusal(c, other)).toBeNull();
@@ -54,7 +54,7 @@ describe('distintivi dati da un talento: in più, non occupano posti', () => {
         const other = named('Fear');
         const withPick = { ...feat('Sacred Spells', 6), choiceMap: { sacredSpell0: sacred } } as CharacterFeat;
         for (const [talent, granted] of [[withPick, sacred], [feat('Reanimator Dedication', 4), undead]] as const) {
-            const c = sorcerer([talent], [granted, other], [granted, other], 3);
+            const c = sorcerer(talent === withPick ? [feat('Hallowed Necromancer Dedication', 2), talent] : [talent], [granted, other], [granted, other], 3);
             expect(getSignatureSpellState(c).conflicts).toEqual([]);
         }
     });

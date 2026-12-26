@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatTraitLabel, localizeTrait, TRAIT_IT } from './traitLabel';
+import { FORMER_TRAIT_IT, formatTraitLabel, localizeTrait, TRAIT_IT } from './traitLabel';
 import { it as itDict } from '../i18n/it';
 import { getArmor, getGear, getShields, getWeapons } from '../data/pf2e-loader';
 
@@ -29,7 +29,7 @@ describe('tratti d\'arma dei dati: lista chiusa (fix QA L)', () => {
 
     it('i dieci tratti di QA L hanno il nome italiano', () => {
         const labels = ['fatal-aim', 'ranged-trip', 'relic', 'inhaled', 'cobbled', 'recovery', 'double-barrel', 'clockwork', 'injection', 'resonant'].map(s => localizeTrait(s, 'it'));
-        expect(labels).toEqual(['Mira fatale', 'Sgambetto a distanza', 'Reliquia', 'Inalato', 'Raffazzonata', 'Recupero', 'Doppia canna', 'A orologeria', 'Iniezione', 'Risonante']);
+        expect(labels).toEqual(['Mira fatale', 'Sbilanciare a distanza', 'Reliquia', 'Inalato', 'Raffazzonata', 'Ripresa', 'Doppia canna', 'A orologeria', 'Iniezione', 'Risonante']);
         expect(localizeTrait('fatal-aim-d12', 'it')).toBe('Mira fatale d12');
         // gli altri nove della seconda tornata
         expect(['shadow', 'extradimensional', 'tech', 'vehicular', 'climbing', 'training', 'infused', 'versatile-spirit', 'versatile-vitality'].map(s => localizeTrait(s, 'it')))
@@ -82,6 +82,35 @@ describe('tratto concussive (un solo nome: «Concussivo», non «Contundente» c
     });
 });
 
+describe('nomi dei tratti dopo il lotto 3b', () => {
+    const slugsByName = () => {
+        const byName = new Map<string, Set<string>>();
+        const add = (slug: string, name: string) => byName.set(name.toLowerCase(), (byName.get(name.toLowerCase()) ?? new Set()).add(slug));
+        for (const [slug, name] of Object.entries(TRAIT_IT)) add(slug, name);
+        for (const [key, name] of Object.entries(itDict)) if (key.startsWith('traits.')) add(key.slice('traits.'.length), name);
+        return byName;
+    };
+
+    it('due tratti diversi non hanno lo stesso nome italiano', () => {
+        const shared = [...slugsByName()].filter(([, slugs]) => slugs.size > 1).map(([name, slugs]) => `${name}: ${[...slugs].sort().join(', ')}`);
+        // «evocation» è la scuola di magia di prima del Remaster (resta su pochi talenti vecchi), «invocation» il tratto del Fabbro delle Rune
+        expect(shared).toEqual(['invocazione: evocation, invocation']);
+    });
+
+    it('un nome vecchio porta a un tratto che esiste e non è il nome di oggi di un altro', () => {
+        const byName = slugsByName();
+        for (const [old, slug] of Object.entries(FORMER_TRAIT_IT)) {
+            expect(TRAIT_IT[slug], old).toBeTruthy();
+            expect(old, old).toBe(old.toLowerCase());
+            expect([...(byName.get(old) ?? [])], old).toEqual([]);
+        }
+    });
+
+    it('recupero e ripresa, focalizzato e focalizzante sono tratti distinti', () => {
+        expect(['backswing', 'recovery', 'focus', 'focused'].map(slug => localizeTrait(slug, 'it'))).toEqual(['Recupero', 'Ripresa', 'Focalizzato', 'Focalizzante']);
+    });
+});
+
 describe('formatTraitLabel', () => {
     it('formats plain and parametrized traits', () => {
         expect(formatTraitLabel('agile')).toBe('Agile');
@@ -91,7 +120,7 @@ describe('formatTraitLabel', () => {
         expect(formatTraitLabel('thrown-20')).toBe('Thrown 20');
     });
     it('uses translation for base', () => {
-        expect(formatTraitLabel('deadly-d10', b => (b === 'deadly' ? 'Letale' : undefined))).toBe('Letale d10');
+        expect(formatTraitLabel('deadly-d10', b => (b === 'deadly' ? 'Micidiale' : undefined))).toBe('Micidiale d10');
     });
 });
 
@@ -103,9 +132,9 @@ describe('localizeTrait', () => {
         expect(localizeTrait('deadly-d10', 'en', undefined, false)).toBe('deadly-d10');
     });
     it('translates Italian slugs and keeps parameters', () => {
-        expect(localizeTrait('manipulate', 'it')).toBe('Manipolare');
-        expect(localizeTrait('downtime', 'it')).toBe('Intermezzo');
-        expect(localizeTrait('deadly-d10', 'it')).toBe('Letale d10');
+        expect(localizeTrait('manipulate', 'it')).toBe('Maneggiare');
+        expect(localizeTrait('downtime', 'it')).toBe('Pausa');
+        expect(localizeTrait('deadly-d10', 'it')).toBe('Micidiale d10');
         expect(localizeTrait('unknown-trait', 'it')).toBe('Unknown-Trait');
     });
     it('lets t() keys override the dictionary', () => {
@@ -127,8 +156,8 @@ describe('Swashbuckler trait names', () => {
 });
 
 describe('subtle trait', () => {
-    it('is «Celato» in Italian (user decision 2026-11-15) and «Subtle» in English', () => {
-        expect(localizeTrait('subtle', 'it')).toBe('Celato');
+    it('is «Inavvertibile» in Italian (official wiki name, lotto 3b) and «Subtle» in English', () => {
+        expect(localizeTrait('subtle', 'it')).toBe('Inavvertibile');
         expect(localizeTrait('subtle', 'en')).toBe('Subtle');
     });
 });
@@ -139,7 +168,7 @@ describe('traits of the 8.7.0 ancestries', () => {
         expect(localizeTrait('nymph', 'it')).toBe('Ninfa');
         expect(localizeTrait('gremlin', 'it')).toBe('Gremlin');
         expect(localizeTrait('fadrim', 'it')).toBe('Fadrim');
-        expect(localizeTrait('lineage', 'it')).toBe('Lignaggio');
+        expect(localizeTrait('lineage', 'it')).toBe('Retaggio');
         expect(localizeTrait('uncommon', 'it')).toBe('Non comune');
         expect(localizeTrait('faun', 'en')).toBe('Faun');
     });

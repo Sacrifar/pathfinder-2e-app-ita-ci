@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createEmptyCharacter, type Character } from '../types';
 import { getClassIdByName } from '../data/classMetadata';
-import { getArmor, getFeatById, getWeapons, getSpells } from '../data/pf2e-loader';
+import { getArmor, getFeatById, getHeritages, getWeapons, getSpells } from '../data/pf2e-loader';
 import { getEquippedStrikeItems, getStrikeLine } from './strikeData';
 import { FOURBERIE_STANCE, setStrikeStance } from './grantedUnarmedStrikes';
 import { activateStance } from './monkStances';
@@ -12,8 +12,10 @@ import { getAC } from './sheetStats';
 import { calculateConditionPenalties } from './conditionModifiers';
 import { getAlchemicalCraftingFormulaChoices } from './alchemicalCraftingFormulas';
 import { getFeatPlanChoices } from './featPlanChoices';
-import { parseGrantedItems } from './featChoiceParsing';
-import { applyFeatSelection } from './featSelection';
+import { parseFeatChoices, parseGrantedItems } from './featChoiceParsing';
+import { applyFeatSelection, clearFeatSlotType } from './featSelection';
+import { getDeities } from '../data/deities';
+import { applyAncestrySelection, applyClassSelection } from './characterSelections';
 import { removeFeat } from './featActions';
 import { prepareStoredCharacter } from './prepareStoredCharacter';
 import { getEldritchArchetypeOptions } from './rogueChoices';
@@ -21,7 +23,7 @@ import { checkPrerequisites } from './prereqValidator';
 import { recalculateCharacter } from './characterRecalculator';
 import { getSkillTrainingOffer, isSkillAlreadyTrained } from './skillActions';
 import { confirmAlchemicalCraftingFormula, getAlchemicalCraftingFormulaOptions } from './alchemicalCraftingFormulas';
-import { getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats, occupiesFeatSlot } from './featSlotUsage';
 import { getRecoveryCheckDC } from './generalFeatEffects';
 import { processDedicationSpellcasting } from './recalcSpells';
 import { getInnateSpellProficiency } from './innateSpellStats';
@@ -45,6 +47,246 @@ function rogue(extra: Partial<Character> = {}) {
 const labels = { language: 'en' as const, t: makePrintTranslator('en'), getName: (e: { name: string }) => e.name };
 const plan = (c: Character) => getFeatPlanChoices(c, labels);
 const trick = { classSpecializationId: 'racket_eldritch_trickster', abilityBaseScores: { int: 14 } };
+
+it('una sostituzione non apre una seconda casella alla stessa Dedizione, anche in Classe Doppia', () => {
+    const deityId = getDeities().find(d => d.name === 'Nethys')!.id;
+    for (const [slug, choice, first, second] of [
+        ['druid', 'leaf-order', 'Nature', 'Diplomacy'],
+        ['sorcerer', 'imperial', 'Arcana', 'Society'],
+        ['summoner', 'angel', 'Diplomacy', 'Religion'],
+        ['cleric', '', 'Religion', 'Arcana'],
+        ['champion', '', 'Religion', 'Arcana'],
+        ['oracle', 'flames', 'Religion', 'Acrobatics'],
+        ['campfire-chronicler', '', 'Religion', 'Survival'],
+    ]) {
+        const feat = getFeatById(slug + '-dedication')!;
+        const own = parseFeatChoices(feat).map((_, i) => i ? '' : choice);
+        for (const featId of [feat.id, feat.rawId!]) {
+            const high = rogue({ level: 2, deityId, feats: [{ featId, level: 2, source: 'class', choices: [...own, second, 'Thievery'] }],
+                ...(slug === 'druid' ? { secondaryClassId: getClassIdByName('Ranger')!, variantRules: { ...createEmptyCharacter().variantRules, dualClass: true } }
+                    : { manualSkillTraining: [first] }) });
+            const low = recalculateCharacter({ ...high, level: 1 });
+            const rank = (c: Character, name: string) => c.skills.find(s => s.name === name)?.proficiency;
+            expect.soft(rank(low, first), slug).toBe('trained');
+            expect.soft(rank(low, second), slug).toBe('untrained');
+            for (const c of [high, recalculateCharacter({ ...low, level: 2 })]) {
+                expect.soft(plan(c).filter(b => b.id.includes('-grantPick_')).map(b => b.id.split('-').pop()), slug).toEqual(['grantPick_0']);
+                const replacement = plan(c).find(b => b.id.endsWith('-grantPick_0'))!;
+                expect.soft(replacement.value, slug).toBe('');
+                expect.soft(replacement.options.map(o => o.value), slug).not.toContain(second);
+                expect.soft(rank(c, second), slug).toBe('trained');
+                expect.soft(rank(c, 'Thievery'), slug).toBe('untrained');
+            }
+        }
+    }
+});
+
+it('la sostituzione sospesa da Leaf torna valida con l’ordine precedente', () => {
+    const feat = getFeatById('druid-dedication')!;
+    const c = rogue({ manualSkillTraining: ['Nature'], feats: [{ featId: feat.rawId!, level: 2, source: 'class' }] });
+    const order = (pg: Character) => plan(pg).find(b => b.id.endsWith('-' + parseFeatChoices(feat)[0].flag))!;
+    const pick = (pg: Character) => plan(pg).find(b => b.id.endsWith('-grantPick_0'))!;
+    const animal = order(c).select(c, 'animal-order');
+    const selected = pick(animal).select(animal, 'Diplomacy');
+    expect(pick(selected).value).toBe('Diplomacy');
+    const leaf = prepareStoredCharacter(order(selected).select(selected, 'leaf-order'));
+    expect.soft(pick(leaf).value).toBe('');
+    expect(pick(order(leaf).select(leaf, 'animal-order')).value).toBe('Diplomacy');
+    expect(pick(pick(leaf).select(leaf, 'Thievery')).value).toBe('Thievery');
+});
+
+it('Natural Skill cancella solo la Sapienza della casella cambiata, comprese le vecchie chiavi', () => {
+    const feat = getFeatById('natural-skill')!;
+    for (const featId of [feat.id, feat.rawId!]) for (const i of [0, 1]) {
+        const names = ['Absalom Lore', 'Warfare Lore'];
+        const c = rogue({ ancestryId: getAncestryById('Human')!.id, feats: [{ featId, source: 'ancestry', level: 1,
+            choices: ['Lore', 'Lore', ...names], choiceMap: { naturalLoreOne: names[0], 'natural-skill_naturalLoreTwo_3': names[1] } }] });
+        const parent = (pg: Character) => plan(pg).find(b => b.id.endsWith(i ? '-skillTwo' : '-skillOne'))!;
+        const changed = parent(c).select(c, 'Arcana');
+        const entry = changed.feats.find(f => getFeatById(f.featId)?.id === feat.id)!;
+        for (const answers of [entry.choices, Object.values(entry.choiceMap!)]) {
+            expect.soft(answers).not.toContain(names[i]);
+            expect(answers).toContain(names[1 - i]);
+        }
+        const back = parent(changed).select(changed, 'Lore');
+        expect.soft(plan(back).find(b => b.id.endsWith(i ? '-naturalLoreTwo' : '-naturalLoreOne'))!.value).toBe('');
+    }
+});
+
+it('Natural Skill riaperta con una risposta già nascosta ricomincia da una Sapienza vuota', () => {
+    const saved = prepareStoredCharacter(rogue({ ancestryId: getAncestryById('Human')!.id,
+        feats: [{ featId: 'natural-skill', source: 'ancestry', level: 1, choices: ['Arcana', 'Nature', 'Warfare Lore'] }] }));
+    const back = plan(saved).find(b => b.id.endsWith('-skillOne'))!.select(saved, 'Lore');
+    expect(plan(back).find(b => b.id.endsWith('-naturalLoreOne'))!.value).toBe('');
+    expect(back.skills.some(s => s.name === 'Warfare Lore' && s.proficiency !== 'untrained')).toBe(false);
+});
+
+it('la Dedizione del racket lascia la scheda al cambio di classe senza modificare la mente di classe', () => {
+    const c = rogue({ ...trick, eldritchTricksterArchetype: 'psychic' });
+    const picked = plan(c).find(b => b.id.endsWith('-consciousMind'))!.select(c, 'the-distant-grasp');
+    expect(picked.psychicArchetype?.selectedConsciousMind).toBe('the-distant-grasp');
+    expect(applyClassSelection(picked, getClassIdByName('Fighter')!).psychicArchetype).toBeUndefined();
+    for (const second of [false, true]) {
+        const psychic = getClassIdByName('Psychic')!;
+        const sheet = rogue({ psychicConsciousMind: 'the-oscillating-wave', psychicArchetype: picked.psychicArchetype,
+            ...(second ? { variantRules: { ...createEmptyCharacter().variantRules, dualClass: true }, secondaryClassId: psychic } : { classId: psychic }) });
+        expect(sheet.psychicConsciousMind).toBe('the-oscillating-wave');
+        expect(sheet.psychicArchetype).toBeUndefined();
+    }
+});
+
+it('Classe Doppia sospende la Dedizione del racket con le sue risposte fino al cambio della fonte', () => {
+    for (const [id, answer, skill] of [
+        ['psychic', 'the-distant-grasp', 'Occultism'], ['druid', 'leaf-order', 'Nature'],
+        ['sorcerer', 'imperial', 'Arcana'], ['witch', 'choir-politic', 'Society'],
+    ]) {
+        const feat = getFeatById(id + '-dedication')!;
+        for (const featId of [feat.id, feat.rawId!]) {
+            const start = rogue({ level: 10, classId: getClassIdByName('Fighter')!, secondaryClassId: getClassIdByName('Rogue')!,
+                secondaryClassSpecializationId: trick.classSpecializationId, eldritchTricksterArchetype: id,
+                variantRules: { ...createEmptyCharacter().variantRules, dualClass: true, freeArchetype: true } });
+            const box = (c: Character, flag: string) => plan(c).find(b => b.id.endsWith('-' + flag))!;
+            const flag = parseFeatChoices(feat)[0].flag;
+            let picked = box(start, flag).select(start, answer);
+            if (id === 'psychic') {
+                const psi = box(picked, 'psiCantrip');
+                picked = psi.select(picked, psi.options[0].value);
+            }
+            const off = recalculateCharacter({ ...picked, variantRules: { ...picked.variantRules, dualClass: false },
+                feats: picked.feats.map(f => f.featId === feat.id ? { ...f, featId } : f) });
+            const copy = (c: Character) => c.feats.find(f => getFeatById(f.featId)?.id === feat.id);
+            expect.soft(copy(off), id).toBeDefined();
+            if (copy(off)) expect(occupiesFeatSlot(copy(off)!)).toBe(false);
+            expect(getEffectiveFeats(off)).not.toContain(copy(off));
+            expect(off.archetypeDedications).not.toHaveProperty(id);
+            expect(off.skills.find(s => s.name === skill)?.proficiency, id).toBe('untrained');
+            expect(off.spellcasting?.archetypeCasting).toBeFalsy();
+            const saved = prepareStoredCharacter(off);
+            const on = recalculateCharacter({ ...saved, variantRules: picked.variantRules });
+            expect.soft(box(on, flag).value, id).toBe(answer);
+            if (id === 'psychic') expect.soft(box(on, 'psiCantrip').value).toBe(box(picked, 'psiCantrip').value);
+            for (const change of [{ secondaryClassId: getClassIdByName('Monk')! },
+                { secondaryClassSpecializationId: 'racket_thief' }, { eldritchTricksterArchetype: 'wizard' }]) {
+                const changed = recalculateCharacter({ ...saved, ...change });
+                expect(copy(changed)).toBeUndefined();
+                expect(changed.psychicArchetype).toBeUndefined();
+            }
+        }
+    }
+});
+
+it('riaprire la vecchia scheda senza voce del racket conserva mente e trucchetto a Classe Doppia spenta', () => {
+    const feat = getFeatById('psychic-dedication')!;
+    const box = (c: Character, flag: string) => plan(c).find(b => b.id.endsWith('-' + flag))!;
+    for (const featId of [feat.id, feat.rawId!]) {
+        const start = rogue({ level: 10, classId: getClassIdByName('Fighter')!, secondaryClassId: getClassIdByName('Rogue')!,
+            secondaryClassSpecializationId: trick.classSpecializationId, eldritchTricksterArchetype: 'psychic',
+            variantRules: { ...createEmptyCharacter().variantRules, dualClass: true },
+            feats: [{ featId, level: 1, source: 'bonus', slotType: 'archetype', grantedBy: 'eldritch-trickster' }] });
+        const mind = box(start, 'consciousMind').select(start, 'the-distant-grasp');
+        const psi = box(mind, 'psiCantrip');
+        const cantrip = psi.options[0].value;
+        const picked = psi.select(mind, cantrip);
+        // Prima del correttivo spegnere la variante eliminava la voce, lasciando solo il vecchio modale.
+        const saved = prepareStoredCharacter({ ...picked, variantRules: { ...picked.variantRules, dualClass: false },
+            feats: picked.feats.filter(f => f.grantedBy !== 'eldritch-trickster') });
+        expect.soft(saved.psychicArchetype, featId).toEqual(picked.psychicArchetype);
+        expect(saved.archetypeDedications).not.toHaveProperty('psychic');
+        expect(saved.skills.find(s => s.name === 'Occultism')?.proficiency).toBe('untrained');
+        const back = recalculateCharacter({ ...prepareStoredCharacter(saved), variantRules: picked.variantRules });
+        expect.soft(box(back, 'consciousMind').value, featId).toBe('the-distant-grasp');
+        expect.soft(box(back, 'psiCantrip').value, featId).toBe(cantrip);
+        for (const change of [{ secondaryClassId: getClassIdByName('Monk')! },
+            { secondaryClassSpecializationId: 'racket_thief' }, { eldritchTricksterArchetype: 'wizard' }]) {
+            expect(recalculateCharacter({ ...saved, ...change }).psychicArchetype).toBeUndefined();
+        }
+    }
+});
+
+it('cambiare stirpe elimina la risposta della Dedizione dell’Elfo Antico', () => {
+    const heritageId = getHeritages().find(h => h.name === 'Ancient Elf')!.id;
+    const c = rogue({ ancestryId: getAncestryById('Elf')!.id, heritageId, feats: [
+        { featId: 'gunslinger-dedication', source: 'heritage', level: 1, grantedBy: heritageId, slotType: 'ancestry' },
+    ] });
+    const picked = plan(c).find(b => b.id.endsWith('-way'))!.select(c, 'drifter');
+    expect(picked.gunslingerArchetype?.selectedWay).toBe('drifter');
+    const human = applyAncestrySelection(picked, getAncestryById('Human')!.id);
+    expect(human.gunslingerArchetype).toBeUndefined();
+    expect(human.skills.find(s => s.name === 'Acrobatics')?.proficiency).toBe('untrained');
+});
+
+it('le risposte esterne restano fino all’ultima copia della Dedizione, anche sopra il livello', () => {
+    for (const [slug, flag, value, field] of [
+        ['psychic', 'consciousMind', 'the-distant-grasp', 'psychicArchetype'],
+        ['gunslinger', 'way', 'drifter', 'gunslingerArchetype'],
+        ['swashbuckler', 'swashbucklersStyle', 'fencer', 'swashbucklerArchetype'],
+        ['thaumaturge', 'implement', 'mirror', 'thaumaturgeArchetype'],
+    ] as const) {
+        const feat = getFeatById(slug + '-dedication')!;
+        for (const featId of [feat.id, feat.rawId!]) {
+            const item = { featId, level: 2, source: 'class', slotType: 'class' } as const;
+            const initial = rogue({ feats: [item] });
+            const box = (c: Character) => plan(c).find(b => b.id.endsWith('-' + flag))!;
+            const picked = box(initial).select(initial, value);
+            expect(picked[field], slug).toBeDefined();
+            const copy = { ...item, level: 4, slotType: 'general' as const };
+            const low = clearFeatSlotType(recalculateCharacter({ ...picked, level: 1, feats: [...picked.feats, copy] }), 'class')!;
+            expect(low[field], slug).toEqual(picked[field]);
+            expect(box(recalculateCharacter({ ...low, level: 4 })).value, slug).toBe(value);
+            const cleared = clearFeatSlotType(picked, 'class')!;
+            const replaced = applyFeatSelection(picked, { feat: getFeatById('mobility')!, level: 2, source: 'class', slotType: 'class' }, 0)!;
+            const removed = removeFeat(picked, { selectionType: 'classFeat', selectionLevel: 2, selectionSlotIndex: 0, entryIndex: null }, featId)!;
+            for (const lost of [cleared, replaced, removed, prepareStoredCharacter({ ...picked, feats: [] })]) {
+                expect.soft(lost[field], slug).toBeUndefined();
+                expect.soft(box(recalculateCharacter({ ...lost, feats: [item] })).value, slug).toBe('');
+            }
+        }
+    }
+});
+
+it('Minor Magic rimossa lascia la stessa base di una scheda senza innati', () => {
+    const feat = getFeatById('minor-magic')!;
+    const ded = { featId: 'druid-dedication', level: 4, source: 'class' } as const;
+    for (const featId of [feat.id, feat.rawId!]) {
+        const magic = rogue({ level: 4, feats: [{ featId, level: 2, source: 'class',
+            choiceMap: { tradition: 'primal', cantrip1: getSpells().find(s => s.name === 'Guidance')!.id } }] });
+        const both = recalculateCharacter({ ...magic, feats: [...magic.feats, ded] });
+        expect(both.spellcasting?.archetypeBaseline?.tradition).toBe('primal');
+        const removed = recalculateCharacter({ ...both, feats: [ded] });
+        expect.soft(removed.spellcasting?.archetypeBaseline?.tradition).toBe('arcane');
+        expect.soft(removed.spellcasting?.archetypeBaseline).toEqual(prepareStoredCharacter(removed).spellcasting?.archetypeBaseline);
+        const changed = recalculateCharacter({ ...both, feats: both.feats.map(f => f.featId === featId
+            ? { ...f, choiceMap: { ...f.choiceMap, tradition: 'divine' } } : f) });
+        expect(changed.spellcasting?.innateSpells?.[0]?.tradition).toBe('divine');
+        expect.soft(changed.spellcasting?.archetypeBaseline?.tradition).toBe('divine');
+    }
+});
+
+it('Campione prima o seconda classe, Minor Magic rimossa lascia la base della riapertura', () => {
+    const champion = getClassIdByName('Champion')!;
+    const feat = getFeatById('minor-magic')!;
+    for (const second of [false, true]) for (const devotion of [false, true]) for (const featId of [feat.id, feat.rawId!]) {
+        const cause = devotion ? 'cause_justice' : undefined;
+        const magic = rogue({ level: 12, deityId: devotion ? getDeities().find(d => d.name === 'Nethys')!.id : undefined,
+            ...(second ? { secondaryClassId: champion, secondaryClassSpecializationId: cause,
+                variantRules: { ...createEmptyCharacter().variantRules, dualClass: true } }
+                : { classId: champion, classSpecializationId: cause }),
+            feats: [{ featId, level: 2, source: 'class', choiceMap: { tradition: 'primal', cantrip1: getSpells().find(s => s.name === 'Guidance')!.id } }] });
+        const ded = { featId: 'druid-dedication', level: 12, source: 'class' } as const;
+        expect(magic.spellcasting?.innateSpells?.[0]?.tradition).toBe('primal');
+        expect(magic.spellcasting?.tradition).toBe('divine');
+        const both = recalculateCharacter({ ...magic, feats: [...magic.feats, ded] });
+        const removed = recalculateCharacter({ ...both, feats: [ded] });
+        const baseline = removed.spellcasting?.archetypeBaseline;
+        // Without Minor Magic even the empty block uses the Champion's neutral class tradition.
+        const clean = recalculateCharacter({ ...removed, spellcasting: undefined, feats: [] }).spellcasting!;
+        expect(clean.tradition).toBe('divine');
+        expect.soft(baseline).toEqual({ tradition: clean.tradition, keyAbility: clean.keyAbility,
+            spellcastingType: clean.spellcastingType, proficiency: clean.proficiency });
+        expect.soft(baseline).toEqual(prepareStoredCharacter(removed).spellcasting?.archetypeBaseline);
+        expect(removed.spellcasting?.proficiency).toBe(both.spellcasting?.proficiency);
+    }
+});
 
 it('due riferimenti alla stessa voce conservano un solo effetto e i due posti salvati', () => {
     const pick: Character['feats'][number] = { featId: 'bouncy-goblin', level: 1, source: 'ancestry' };
@@ -124,7 +366,7 @@ it('R8 anticipare Battle Harbinger conserva la chiave e i PF di Robustezza alla 
     let c = prepareStoredCharacter(old);
     for (const level of [2, 3, 4, 2]) {
         c = prepareStoredCharacter({ ...c, level });
-        const base = recalculateCharacter({ ...old, level, feats: [] });
+        const base = recalculateCharacter({ ...old, level, feats: [], classSpecializationId: undefined });
         expect(c.hitPoints.max - base.hitPoints.max).toBe(level);
         expect(c.feats.find(f => f.featId === grant)).toMatchObject({ level: 2, planChoiceId });
         expect(c.feats.filter(f => f.featId === 'toughness')).toMatchObject([{ level: 2, choiceParentId: planChoiceId }]);
@@ -147,7 +389,7 @@ it.each(['occupato', 'libero', 'già migrato'])('R8 Archetipo Gratuito, posto al
         level: 4, variantRules: { ...base.variantRules, freeArchetype: true }, feats };
     let c = prepareStoredCharacter(saved);
     const check = (pg: Character, active: boolean) => {
-        const plain = recalculateCharacter({ ...pg, feats: [] });
+        const plain = recalculateCharacter({ ...pg, feats: [], classSpecializationId: undefined });
         expect.soft(pg.hitPoints.max - plain.hitPoints.max).toBe(active ? pg.level : 0);
         expect.soft(getRecoveryCheckDC(pg, 2)).toBe(active ? 11 : 12);
     };
@@ -158,7 +400,11 @@ it.each(['occupato', 'libero', 'già migrato'])('R8 Archetipo Gratuito, posto al
     const parent = c.feats.find(f => f.featId === grant && f.grantedBy)!;
     expect(parent.planChoiceId).toBeTruthy();
     expect(parent.planChoiceId).not.toBe(key);
-    expect(c.feats.filter(f => f.featId === 'toughness')).toMatchObject([{ level: 2, slotType: 'class', choiceParentId: parent.planChoiceId }]);
+    expect(c.feats.filter(f => f.featId === 'toughness').sort((a, b) => a.level - b.level)).toMatchObject([
+        { level: 2, slotType: 'class', choiceParentId: parent.planChoiceId },
+        { level: 4, slotType: 'archetype', choiceParentId: key },
+    ]);
+    expect(getEffectiveFeats(c).filter(f => f.featId === 'toughness')).toMatchObject([{ level: 2, choiceParentId: parent.planChoiceId }]);
     const entryIndex = c.feats.findIndex(f => f.planChoiceId === key);
     expect(c.feats[entryIndex]).toMatchObject({ level: 4, slotType: 'archetype', choices: ['acrobatics'] });
     const removed = removeFeat(c, { entryIndex, selectionType: 'classFeat', selectionLevel: 4, selectionSlotIndex: 0 }, grant)!;
@@ -254,7 +500,7 @@ it('Fourberie trasforma il mazzo solo nella posizione, con le stesse rune', () =
     expect(card(pg)).toBeUndefined();
 });
 
-it('Muse Multiple filtra separatamente ogni concessione', () => {
+it('Musa Molteplice filtra separatamente ogni concessione', () => {
     const c = rogue({ classId: getClassIdByName('Bard')!, classSpecializationId: 'muse_maestro', feats: [
         { featId: 'multifarious-muse', level: 2, source: 'class', choices: ['enigma'] },
         { featId: 'a898miJnjgD93ZsX', level: 4, source: 'class', choices: ['warrior'] },
@@ -296,7 +542,7 @@ it.each(['feat', 'multifarious-muse_feat', 'a898miJnjgD93ZsX_feat_1'])('cambiare
     expect(again.feats[0].choices).not.toContain('bardic-lore');
 });
 
-it('la copia futura non impedisce Blocco con lo Scudo del Vichingo', () => {
+it('la copia futura non impedisce Parare con lo Scudo del Vichingo', () => {
     const before = rogue({ feats: [{ featId: 'jM72TjJ965jocBV8', source: 'general', level: 19, slotType: 'general' }] });
     const feat = getFeatById('viking-shieldbearer')!;
     const after = applyFeatSelection(before, { feat, source: 'ancestry', slotType: 'ancestry', level: 9, grantedItems: parseGrantedItems(feat) }, 0)!;

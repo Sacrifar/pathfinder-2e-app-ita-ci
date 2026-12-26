@@ -47,13 +47,14 @@ describe('usi giornalieri e intervalli delle azioni nel dettaglio del talento (L
 
     it('Ka Stone Ritual: usi = numero di talenti dell\'archetipo Living Monolith (formula dei flag)', () => {
         const one = sheet(8, [{ featId: feat('ka-stone-ritual').rawId || 'ka-stone-ritual', level: 4, source: 'class', slotType: 'class' } as CharacterFeat]);
-        // con un solo talento dell'archetipo gli usi sono quelli di base (1 al giorno): nessuna nota
+        // Senza Dedizione il talento non modifica la frequenza.
         expect(featFrequencyNote(one, feat('ka-stone-ritual'), tEn, 'en')).toBeNull();
-        const two = sheet(8, [
-            { featId: feat('ka-stone-ritual').rawId || 'ka-stone-ritual', level: 4, source: 'class', slotType: 'class' } as CharacterFeat,
-            { featId: feat('attunement-to-stone').rawId || 'attunement-to-stone', level: 6, source: 'class', slotType: 'class' } as CharacterFeat,
-        ]);
+        const attunement: CharacterFeat = { featId: feat('attunement-to-stone').rawId!, level: 6, source: 'class', slotType: 'class' };
+        expect(featFrequencyNote(sheet(8, [...one.feats, attunement]), feat('ka-stone-ritual'), tEn, 'en')).toBeNull();
+        const two = sheet(8, [{ featId: 'living-monolith-dedication', level: 2, source: 'class', slotType: 'class' }, ...one.feats]);
         expect(featFrequencyNote(two, feat('ka-stone-ritual'), tEn, 'en')).toMatch(/^Frequency: 2 times per day/);
+        const three = sheet(8, [...two.feats, attunement]);
+        expect(featFrequencyNote(three, feat('ka-stone-ritual'), tEn, 'en')).toMatch(/^Frequency: 3 times per day/);
     });
 
     it('Unbelievable Luck: Accidental Shot (azione) una volta all\'ora, scritto nel dettaglio del talento che lo cambia', () => {

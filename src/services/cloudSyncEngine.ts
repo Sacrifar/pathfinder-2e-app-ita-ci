@@ -1,4 +1,5 @@
 import { auth } from './firebase';
+import { archiveAccepts } from '../utils/archiveSession';
 import type { User } from 'firebase/auth';
 
 export const CLOUD_SYNC_MIN_INTERVAL_MS = 30000;
@@ -64,7 +65,10 @@ export function createCloudSync<R>(syncOnce: (isStale: () => boolean, user?: Use
 
     function sync(user?: User | null): Promise<R | null> {
         const mine = epoch;
-        const pending = syncOnce(() => mine !== epoch, user);
+        const uid = (user || auth.currentUser)?.uid;
+        const stale = () => mine !== epoch || (!!uid && !archiveAccepts(uid));
+        if (stale()) return Promise.resolve(null);
+        const pending = syncOnce(stale, user);
         active.add(pending);
         const settled = () => { active.delete(pending); };
         void pending.then(settled, settled);

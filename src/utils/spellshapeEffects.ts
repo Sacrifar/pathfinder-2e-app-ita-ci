@@ -9,7 +9,7 @@
  *    Spell (esplosione +5, cono +10, linea +15, non un trucchetto: sta solo nel testo del talento). Le emanazioni e le altre aree non cambiano.
  *  - Spiritual Secret: `DamageAlteration` `damage-type` override `spirit`, per un trucchetto o un incantesimo da Strega che infligge danno.
  *
- * Valgono per l'incantesimo CON cui il plasmaggio è stato lanciato (il chip dell'ultimo lancio, `Character.castSpellshape`, è legato al suo incantesimo da
+ * Valgono per l'incantesimo CON cui il magimorfico è stato lanciato (il chip dell'ultimo lancio, `Character.castSpellshape`, è legato al suo incantesimo da
  * `Character.castSpellshapeSpell`): tutte le righe di quell'incantesimo, fino al lancio successivo. Con `armed: true` (la finestra dei dadi, che si apre per lanciare) vale anche il
  * plasmaggio ancora armato. Le righe degli altri incantesimi non cambiano mai. Sul danno diretto, il persistente, lo schizzo e la cura non passano di qui (replaceDirectDamageType).
  */

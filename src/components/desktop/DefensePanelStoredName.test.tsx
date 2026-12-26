@@ -13,7 +13,7 @@ import { DefensePanel } from './DefensePanel';
 
 /* Il nome salvato sulla voce dello zaino è inglese, come quello di ogni altra voce (alcuni punti lo mostrano così com'è): Difesa,
  * inventario e stampa lo ricompongono nella lingua della scheda. Con il grado della runa scritto per esteso, salvarlo nella lingua
- * dell'interfaccia avrebbe dato «Steel Shield (Rinforzo Moderato)». */
+ * dell'interfaccia avrebbe dato «Steel Shield (Rinforzante Moderata)». */
 
 vi.mock('../../services/gmSession', () => ({ shareSessionRoll: vi.fn() }));
 
@@ -78,7 +78,7 @@ describe('nome salvato di armatura e scudo con le rune, interfaccia in italiano'
     it.each(['options-btn', 'stow-btn'] as const)('scudo (%s): salvato in inglese, mostrato in italiano', button => {
         const entry = entryOf(run(1, button), 'sh');
         expect(entry.name).toBe('Steel Shield (Moderate Reinforcing)');
-        expect(getInventoryItemName(entry, 'it')).toBe(`${shield().nameIt} (Rinforzo Moderato)`);
+        expect(getInventoryItemName(entry, 'it')).toBe(`${shield().nameIt} (Rinforzante Moderata)`);
     });
 
     it.each(['options-btn', 'stow-btn'] as const)('armatura (%s): salvata in inglese, mostrata in italiano', button => {

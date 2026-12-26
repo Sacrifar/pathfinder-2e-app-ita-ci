@@ -7,7 +7,7 @@ import { Character } from '../../types';
 import { skills as skillsData } from '../../data';
 import { getIntBonusSkillSlots } from '../../utils/recalcAbilitiesSkills';
 import { getKnownLoreNames, getLoreLabel } from '../../utils/knownLore';
-import { countPreviousIntBonusPicks, getIntBonusUnavailableSkills, normalizeIntBonusPick } from '../../utils/intBonusSkills';
+import { countPreviousIntBonusPicks, getIntBonusPickCollisions, getIntBonusUnavailableSkills, normalizeIntBonusPick } from '../../utils/intBonusSkills';
 import { abilityShortLabel } from '../../utils/customPackLabels';
 
 interface IntBonusSkillModalProps {
@@ -120,7 +120,9 @@ export const IntBonusSkillModal: React.FC<IntBonusSkillModalProps> = ({
         onApply(updatedIntBonusSkills);
     };
 
-    const canApply = selectedSkills.length >= totalSlots;
+    // A skill another level keeps too (also a dormant one) would train once for two slots: it must be changed first
+    const canApply = selectedSkills.length >= totalSlots
+        && (!level || getIntBonusPickCollisions(character, level, selectedSkills).length === 0);
 
     return (
         <div className="modal-overlay" onClick={onClose}>

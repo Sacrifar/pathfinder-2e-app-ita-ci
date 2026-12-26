@@ -252,8 +252,8 @@
     },
     "knownSpells": [],
     "focusPool": {
-      "current": 2,
-      "max": 2
+      "max": 2,
+      "current": 2
     },
     "focusSpells": [
       "WILXkjU5Yq3yw10r",

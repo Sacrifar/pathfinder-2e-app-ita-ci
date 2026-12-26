@@ -1,5 +1,5 @@
 /**
- * Lotto nomi-1: «Arma Incontaminata» (Pristine Weapon), domande dei trucchetti dell'Ammaliatore, Conoscenza «un'altra» nei talenti
+ * Lotto nomi-1: «Arma Incontaminata» (Pristine Weapon), domande dei trucchetti dell'Ammaliatore, Sapienza «un'altra» nei talenti
  * del Comandante, Rapier = «Stocco». Regole e casi limite: docs/report/fix-nomi-1.md.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -79,45 +79,45 @@ describe('Ammaliatore: domande e voci dei trucchetti', () => {
         ]);
         for (const row of rows(className, 'it', id())) {
             const options = row.options.map(o => o.label);
-            expect(options).toEqual(expect.arrayContaining(['Stordimento', 'Parvenza']));
+            expect(options).toEqual(expect.arrayContaining(['Frastornare', 'Figmento']));
             expect(options).not.toContain('Daze');
             expect(options).not.toContain('Figment');
         }
     });
 });
 
-describe('Rapier = «Stocco» ovunque, mai «Fioretto»', () => {
+describe('Rapier = «Spada da Lato» ovunque (lotto 5), mai «Stocco» o «Fioretto»', () => {
     const names = (equipmentIt as { names: Record<string, string> }).names;
     const descriptions = (equipmentIt as { descriptions: Record<string, string> }).descriptions;
 
     it.each<[string, string, () => string | undefined]>([
-        ['oggetto base', 'Stocco', () => names['Rapier']],
-        ['arma caricata', 'Stocco', () => getWeapons().find(w => w.name === 'Rapier')?.nameIt],
-        ['Brilliant Rapier', 'Stocco Brillante', () => names['Brilliant Rapier']],
-        ['Gold rapier with amethysts', 'Stocco d\'oro con ametiste', () => names['Gold rapier with amethysts']],
-        ['Rapier Pistol', 'Pistola Stocco', () => names['Rapier Pistol']],
-        ['Rounds (Rapier Pistol)', 'Munizioni (Pistola Stocco)', () => names['Rounds (Rapier Pistol)']],
-        ['mostri: Ghostly Rapier', 'Stocco Spettrale', () => strikeTableNameIt('Ghostly Rapier')],
-        ['mostri: Rapier Hand, come nei testi delle capacità', 'Mano-Stocco', () => strikeTableNameIt('Rapier Hand')],
-        ['evocazioni: Aqueous Rapier', 'Stocco Acquoso', () => strikeNameIt('Aqueous Rapier')],
-        ['evocazioni: Greater Striking Rapier', 'Stocco di Colpo Potente Superiore', () => strikeNameIt('Greater Striking Rapier')],
-        ['evocazioni: Silver Rapier', 'Stocco d\'Argento', () => strikeNameIt('Silver Rapier')],
-        ['evocazioni: Greater Frost Rapier', 'Stocco Gelido Superiore', () => strikeNameIt('Greater Frost Rapier')],
+        ['oggetto base', 'Spada da Lato', () => names['Rapier']],
+        ['arma caricata', 'Spada da Lato', () => getWeapons().find(w => w.name === 'Rapier')?.nameIt],
+        ['Brilliant Rapier', 'Spada da Lato Fulgida', () => names['Brilliant Rapier']],
+        ['Gold rapier with amethysts', 'Spada da lato d\'oro con ametiste', () => names['Gold rapier with amethysts']],
+        ['Rapier Pistol', 'Pistola Spada da Lato', () => names['Rapier Pistol']],
+        ['Rounds (Rapier Pistol)', 'Munizioni (Pistola Spada da Lato)', () => names['Rounds (Rapier Pistol)']],
+        ['mostri: Ghostly Rapier', 'Spada da Lato Spettrale', () => strikeTableNameIt('Ghostly Rapier')],
+        ['mostri: Rapier Hand, come nei testi delle capacità', 'Mano a Spada da Lato', () => strikeTableNameIt('Rapier Hand')],
+        ['evocazioni: Aqueous Rapier', 'Spada da Lato Acquosa', () => strikeNameIt('Aqueous Rapier')],
+        ['evocazioni: Greater Striking Rapier', 'Spada da Lato Poderosa Superiore', () => strikeNameIt('Greater Striking Rapier')],
+        ['evocazioni: Silver Rapier', 'Spada da Lato d\'Argento', () => strikeNameIt('Silver Rapier')],
+        ['evocazioni: Greater Frost Rapier', 'Spada da Lato Gelida Superiore', () => strikeNameIt('Greater Frost Rapier')],
     ])('%s: «%s»', (_where, expected, name) => {
         expect(name()).toBe(expected);
     });
 
     it.each<[string, string, string]>([
-        ['Stocco: «Lo stocco è una lama»', 'tH5GirEy7YB3ZgCk', 'Lo stocco è una lama'],
-        ['bastone animato: «a uno stocco»', 'VitLIpdIAmKlGb7i', 'simile a uno stocco'],
+        ['Spada da Lato: «La spada da lato è una lama»', 'tH5GirEy7YB3ZgCk', 'La spada da lato è una lama'],
+        ['bastone animato: «a una spada da lato»', 'VitLIpdIAmKlGb7i', 'simile a una spada da lato'],
     ])('%s', (_where, id, text) => {
         expect(descriptions[id]).toContain(text);
     });
 
     // l'etichetta di un riferimento @UUID non è vista dalla scansione del glossario
-    it('Familiarità con le Armi Elfiche: «Stocchi»', () => {
+    it('Familiarità con le Armi Elfiche: «Spade da Lato»', () => {
         const description = feat('Elven Weapon Familiarity').descriptionIt!;
-        expect(description).toContain('Stocchi');
+        expect(description).toContain('Spade da Lato');
         expect(description).not.toContain('Rapiere');
     });
 
@@ -129,14 +129,14 @@ describe('Rapier = «Stocco» ovunque, mai «Fioretto»', () => {
     });
 });
 
-describe('Conoscenza sostitutiva: l\'esempio non nomina la Conoscenza già posseduta', () => {
+describe('Sapienza sostitutiva: l\'esempio non nomina la Sapienza già posseduta', () => {
     const warfareBackground = () => getBackgrounds().find(b => b.name === 'Battle\'s Spark')!.id;
     const expert = { manualSkillTraining: ['Warfare Lore'], skillIncreases: { 3: 'Warfare Lore' } };
     const master = { skillIncreases: { 3: 'Warfare Lore', 7: 'Warfare Lore' } };
     const cases: Array<[string, string, () => Character]> = [
         ['Dedizione, Guerra dal background', 'Commander Dedication',
             () => sheet('Fighter', 2, [entry('Commander Dedication', 2)], { backgroundId: warfareBackground() })],
-        ['Dedizione, Guerra da Conoscenza Aggiuntiva', 'Commander Dedication',
+        ['Dedizione, Guerra da Sapienza Aggiuntiva', 'Commander Dedication',
             () => sheet('Fighter', 2, [entry('Additional Lore', 1, ['Warfare Lore']), entry('Commander Dedication', 2)])],
         ['Competenza dell\'Ufficiale, già esperto', 'Officer\'s Expertise',
             () => sheet('Fighter', 16, [entry('Commander Dedication', 2), entry('Officer\'s Expertise', 12)], expert)],
@@ -152,21 +152,21 @@ describe('Conoscenza sostitutiva: l\'esempio non nomina la Conoscenza già posse
 
     it.each(cases)('%s', (_name, featName, build) => {
         const c = build();
-        expect(box(c, featName, 'it').prompt).toBe('Un\'altra Conoscenza a tua scelta');
+        expect(box(c, featName, 'it').prompt).toBe('Un\'altra Sapienza a tua scelta');
         expect(box(c, featName, 'en').prompt).toBe('Another Lore of your choice');
         expect(box(c, featName, 'it').text).toBe(true);
     });
 
-    it('la scelta fatta resta, addestra la Conoscenza e sopravvive al ricalcolo', () => {
+    it('la scelta fatta resta, addestra la Sapienza e sopravvive al ricalcolo', () => {
         const c = cases[0][2]();
         const chosen = recalculateCharacter(box(c, 'Commander Dedication', 'it').select(c, 'Sailing Lore'));
         expect(box(chosen, 'Commander Dedication', 'it').value).toBe('Sailing Lore');
         expect(chosen.skills.find(s => s.name === 'Sailing Lore')?.proficiency).toBe('trained');
     });
 
-    it('una Conoscenza a scelta che non sostituisce nulla tiene l\'esempio', () => {
+    it('una Sapienza a scelta che non sostituisce nulla tiene l\'esempio', () => {
         const c = sheet('Fighter', 2, [entry('Avowed Insight', 1)]);
-        expect(box(c, 'Avowed Insight', 'it').prompt).toBe('Conoscenza a tua scelta (es. Guerra)');
+        expect(box(c, 'Avowed Insight', 'it').prompt).toBe('Sapienza a tua scelta (es. Guerra)');
         expect(box(c, 'Avowed Insight', 'en').prompt).toBe('Lore of your choice (e.g. Warfare)');
     });
 

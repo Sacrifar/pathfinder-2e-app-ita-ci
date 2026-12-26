@@ -1,7 +1,11 @@
+import { formatMessage } from './formatMessage';
 import type { Character, CharacterFeat } from '../types';
 import { getFeatById } from '../data/pf2e-loader';
-import { isArchetypeDedication } from './archetypeDedication';
-import { clearableSlotFeats, collectGrantedFeats, planGrantedFeatRemoval } from './featSelection';
+import { isArchetypeDedication, linkGrantsForRemoval } from './archetypeDedication';
+import { clearableSlotFeats, planGrantedFeatRemoval } from './featSelection';
+import { featAliases } from './grantOwnership';
+import { getOwnedFeatEntries } from './featSlotUsage';
+import { isRepeatableFeat } from './repeatableFeat';
 
 export interface ClearSlotSummary {
     /** Feats stored in slots of the type (the ones the picker shows) */
@@ -11,7 +15,7 @@ export interface ClearSlotSummary {
     /** True when a removed feat (slot feat or bonus feat it granted) is an archetype Dedication */
     hasDedication: boolean;
     /** The slot feats that will be removed, by level (stable order for equal levels) */
-    feats: Array<{ featId: string; level: number }>;
+    feats: Array<{ featId: string; level: number; retained?: boolean }>;
 }
 
 const defaultIsDedication = (featId: string): boolean => {
@@ -29,17 +33,26 @@ export function summarizeClearSlot(
     slotType: CharacterFeat['slotType'],
     isDedication: (featId: string) => boolean = defaultIsDedication,
 ): ClearSlotSummary {
-    const feats = character?.feats ?? [];
     const slotFeats = character ? clearableSlotFeats(character, slotType) : [];
-    // Same selection as clearFeatSlotType: grants by alias (slug / _id) and chained grants (A → B → C)
-    // (minus the ones another feat that stays also grants: B611)
-    const bonusFeats = character && slotFeats.length > 0 ? planGrantedFeatRemoval(character, slotFeats).removed : collectGrantedFeats(feats, slotFeats);
+    const plan = character && slotFeats.length
+        ? planGrantedFeatRemoval({ ...character, feats: linkGrantsForRemoval(character, slotFeats) }, slotFeats) : undefined;
+    const remaining = character && plan ? getOwnedFeatEntries(character, plan.feats) : [];
+    const kept = new Set(remaining.flatMap(f => featAliases(f.featId)));
+    const retained = (entry: CharacterFeat) => {
+        if (plan?.restored.has(entry)) return true;
+        // An earlier grant may already have its own row beside a later manual pick.
+        const def = getFeatById(entry.featId);
+        return def && !isRepeatableFeat(def) && remaining.some(f =>
+            (f.source === 'bonus' || f.grantedBy) && featAliases(f.featId).includes(entry.featId));
+    };
     const levels = [...new Set(slotFeats.map(f => f.level))].sort((a, b) => a - b);
     return {
         count: slotFeats.length,
         levels,
-        hasDedication: [...slotFeats, ...bonusFeats].some(f => isDedication(f.featId)),
-        feats: slotFeats.map(f => ({ featId: f.featId, level: f.level })).sort((a, b) => a.level - b.level),
+        hasDedication: [...slotFeats, ...(plan?.removed ?? [])].some(f => !kept.has(f.featId) && isDedication(f.featId)),
+        feats: slotFeats.map(f => ({
+            featId: f.featId, level: f.level, ...(retained(f) ? { retained: true } : {}),
+        })).sort((a, b) => a.level - b.level),
     };
 }
 
@@ -51,15 +64,15 @@ export function summarizeClearSlot(
  */
 export function buildClearSlotConfirmMessage(
     summary: ClearSlotSummary,
-    templates: { one: string; many: string; dedication: string; ask?: string },
+    templates: { one: string; many: string; sharedOne?: string; sharedMany?: string; dedication: string; ask?: string },
     getName: (featId: string) => string = id => id,
 ): string {
     const levels = summary.levels.map(l => `L${l}`).join(', ');
     const list = summary.feats.map(f => `L${f.level} ${getName(f.featId)}`).join(', ');
-    const base = (summary.count === 1 ? templates.one : templates.many)
-        .replace('{count}', String(summary.count))
-        .replace('{levels}', levels)
-        .replace('{list}', list);
+    const retained = summary.feats.filter(f => f.retained).map(f => getName(f.featId));
+    const one = retained.length ? templates.sharedOne ?? templates.one : templates.one;
+    const many = retained.length ? templates.sharedMany ?? templates.many : templates.many;
+    const base = formatMessage(summary.count === 1 ? one : many, { count: summary.count, levels, list, retained: retained.join(', ') });
     return [base, summary.hasDedication ? templates.dedication : '', templates.ask ?? ''].filter(Boolean).join(' ');
 }
 

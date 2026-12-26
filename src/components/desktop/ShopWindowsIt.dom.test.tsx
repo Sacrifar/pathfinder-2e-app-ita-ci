@@ -113,7 +113,7 @@ describe('tipo del danno extra: niente voci pre-Remaster', () => {
     it('in tendina non ci sono voci di prima del Remaster, né tratti o categorie; restano i tipi e la precisione', () => {
         mount(weaponOptions());
         const texts = optionTexts(extraType());
-        for (const gone of ['Malvagio', 'Buono', 'Negativo', 'Positivo', 'Sacro', 'Empio', 'Non letale', 'Fisico']) expect(texts).not.toContain(gone);
+        for (const gone of ['Malvagio', 'Buono', 'Negativo', 'Positivo', 'Sacro', 'Sacrilego', 'Non letale', 'Fisico']) expect(texts).not.toContain(gone);
         expect(texts).toContain('Precisione');
         for (const value of ['vitality', 'void', 'spirit', 'acid']) {
             expect(Array.from(extraType().options).map(o => o.value)).toContain(value);

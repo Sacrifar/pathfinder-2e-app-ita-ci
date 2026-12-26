@@ -66,22 +66,24 @@ describe('le bombe sono armi da lancio: Far Throw e Strong Arm le prendono', () 
 });
 
 describe('Legion\'s Aim (Golden Legionnaire): le bombe ignorano la penalita\' del 2° incremento', () => {
+    // Il talento chiede la sua Dedizione (4°): c'e' in ogni scheda, anche in quella senza il talento
+    const legionnaire = () => featEntry('Golden Legionnaire Dedication');
     it('con il talento: 0, 0, -4, -6, -8, -10 per una bomba; l\'arco no; senza il talento nulla', () => {
-        const c = build('Fighter', 6, [featEntry('Legion\'s Aim')]);
+        const c = build('Fighter', 6, [legionnaire(), featEntry('Legion\'s Aim')]);
         expect(penalties(c, 'Acid Flask (Lesser)')).toEqual([0, 0, -4, -6, -8, -10]);
         expect(penalties(c, 'Shortbow')).toEqual([0, -2, -4, -6, -8, -10]);
-        expect(penalties(build('Fighter', 6), 'Acid Flask (Lesser)')).toEqual([0, -2, -4, -6, -8, -10]);
+        expect(penalties(build('Fighter', 6, [legionnaire()]), 'Acid Flask (Lesser)')).toEqual([0, -2, -4, -6, -8, -10]);
     });
 
     it('il talento salvato con lo slug del loader (con l\'apostrofo) o con l\'_id vale lo stesso', () => {
-        const bySlug = build('Fighter', 6, [{ featId: 'legion\'s-aim', level: 6, source: 'class', slotType: 'class' }]);
+        const bySlug = build('Fighter', 6, [legionnaire(), { featId: 'legion\'s-aim', level: 6, source: 'class', slotType: 'class' }]);
         expect(penalties(bySlug, 'Acid Flask (Lesser)')).toEqual([0, 0, -4, -6, -8, -10]);
-        const byId = build('Fighter', 6, [{ featId: '2FqgPiW7B0w9jzXd', level: 6, source: 'class', slotType: 'class' }]);
+        const byId = build('Fighter', 6, [legionnaire(), { featId: '2FqgPiW7B0w9jzXd', level: 6, source: 'class', slotType: 'class' }]);
         expect(penalties(byId, 'Acid Flask (Lesser)')).toEqual([0, 0, -4, -6, -8, -10]);
     });
 
     it('si somma con Far Throw senza spostare la scala (il massimo tra le due regole, mai la somma)', () => {
-        const c = build('Rogue', 6, [featEntry('Far Throw'), featEntry('Legion\'s Aim')]);
+        const c = build('Rogue', 6, [featEntry('Far Throw'), legionnaire(), featEntry('Legion\'s Aim')]);
         expect(penalties(c, 'Acid Flask (Lesser)')).toEqual([0, 0, -2, -3, -4, -5]);
     });
 });
@@ -167,7 +169,7 @@ describe('con il Lanciabombe la bomba e\' sparata, non lanciata: niente Strong A
     });
 
     it('Legion\'s Aim vale anche con il Lanciabombe (attacco a distanza con una bomba)', () => {
-        const c = withLauncher(build('Fighter', 6, [featEntry('Legion\'s Aim')]), true);
+        const c = withLauncher(build('Fighter', 6, [featEntry('Golden Legionnaire Dedication'), featEntry('Legion\'s Aim')]), true);
         expect(penalties(c, 'Acid Flask (Lesser)')).toEqual([0, 0, -4, -6, -8, -10]);
     });
 

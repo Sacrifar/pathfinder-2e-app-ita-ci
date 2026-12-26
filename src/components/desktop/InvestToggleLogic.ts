@@ -26,7 +26,7 @@ export function toggleItemInvestment(character: Character, key: string): InvestT
     const newEquipment = [...equipment];
     const { investedAt: _old, ...rest } = equipment[index];
     void _old;
-    newEquipment[index] = next ? { ...rest, invested: true, investedAt: nextInvestedAt(equipment) } : { ...rest, invested: false };
+    newEquipment[index] = next ? { ...rest, containerId: undefined, invested: true, investedAt: nextInvestedAt(equipment) } : { ...rest, invested: false };
     // Counted after the change: an aeon stone in an invested wayfinder adds nothing (they count as one item, grantedItemsActive)
     if (next) {
         const limit = getGeneralFeatStats(character).investitureMax;

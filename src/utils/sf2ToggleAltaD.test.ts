@@ -43,7 +43,7 @@ describe('Cutthroat Grapple (Ladro 16, reazione): Colpo in mischia con 1d6 sangu
 });
 
 describe('Aerial Piledriver (Lottatore): +1d6 per dado di danno dell\'arma sul Colpo a mani nude contro afferrato/immobilizzato', () => {
-    const c = build('Fighter', 10, ['Aerial Piledriver']);
+    const c = build('Fighter', 10, ['Wrestler Dedication', 'Aerial Piledriver']);
     it('pugno senza rune: 1d6 extra (un dado dell\'arma); con striking 2d6, greater 3d6', () => {
         const fist = getFistWeapon(c);
         expect(find(ticks(c, fist), 'aerial-piledriver')!.dice).toBe('1d6');
@@ -59,6 +59,6 @@ describe('Aerial Piledriver (Lottatore): +1d6 per dado di danno dell\'arma sul C
     });
     it('solo a mani nude in mischia: non su una spada lunga, non senza il talento', () => {
         expect(find(ticks(c, weapon('Longsword')), 'aerial-piledriver')).toBeUndefined();
-        expect(find(ticks(build('Fighter', 10, []), getFistWeapon(c)), 'aerial-piledriver')).toBeUndefined();
+        expect(find(ticks(build('Fighter', 10, ['Wrestler Dedication']), getFistWeapon(c)), 'aerial-piledriver')).toBeUndefined();
     });
 });

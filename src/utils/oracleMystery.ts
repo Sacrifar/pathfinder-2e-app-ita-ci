@@ -265,7 +265,7 @@ export const ORACLE_MYSTERIES: Record<string, OracleMystery> = {
     lore: {
         id: 'mystery_lore',
         name: 'Lore',
-        nameIt: 'Conoscenza',
+        nameIt: 'Sapienza',
         description: 'You gain access to unparalleled, overwhelming knowledge.',
         descriptionIt: 'La conoscenza è potere. Tu conosci i segreti del mondo e li usi per tuo vantaggio.',
         source: 'Player Core 2',

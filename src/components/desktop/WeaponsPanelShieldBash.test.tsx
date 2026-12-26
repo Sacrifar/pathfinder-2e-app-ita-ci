@@ -22,9 +22,9 @@ describe('WeaponsPanel Shield Bash', () => {
 
     it('mostra Shield Bash solo con uno scudo equipaggiato, senza pulsanti rimuovi/riponi', () => {
         const base = createEmptyCharacter();
-        expect(render(base)).not.toMatch(/Shield Bash|Colpo di Scudo/);
+        expect(render(base)).not.toMatch(/Shield Bash|Attacco con lo Scudo/);
         const html = render({ ...base, equippedShield: getShields()[0].id });
-        expect(html).toMatch(/Shield Bash|Colpo di Scudo/);
+        expect(html).toMatch(/Shield Bash|Attacco con lo Scudo/);
         expect(html).not.toContain('remove-weapon-btn');
         expect(html).not.toContain('stow-weapon-btn');
     });

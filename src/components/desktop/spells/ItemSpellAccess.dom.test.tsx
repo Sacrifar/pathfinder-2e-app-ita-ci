@@ -60,9 +60,9 @@ const itemRow = (nameRe: RegExp): HTMLElement => {
 };
 const castBtn = (row: HTMLElement) => row.querySelector('[data-testid="item-spell-cast"]') as HTMLButtonElement;
 const pending = () => { const t = q('[data-testid="pending"]')!.textContent; return t ? JSON.parse(t) as { name: string; rank: number; atk: number; dc: number } : undefined; };
-const BARRAGE = /Force Barrage|Sbarramento di Forza/i;
+const BARRAGE = /Force Barrage|Raffica di Forza/i;
 const PAIN = /Phantom Pain|Dolore Fantasma/i;
-const FEAR = /Breathe Fire|Soffiare Fuoco/i;
+const FEAR = /Breathe Fire|Respirare Fuoco/i;
 
 describe('Bacchette del Mago (BP1): la lista di chi lancia', () => {
     it('Force Barrage è nella lista arcana: «Lancia» attivo; Phantom Pain (solo occulta): «Lancia» spento, il motivo è scritto accanto al nome e il sovraccarico non c\'è', async () => {
@@ -119,7 +119,7 @@ describe('Trick Magic Item su bacchetta e pergamena (Ladro BP3)', () => {
     it('la riga scrive la prova («Arcano +11 contro CD 18»), «Lancia» è spento; il successo lo accende, scrive attacco e CD del talento e la finestra dei dadi li usa; «Fine turno» richiede la prova', async () => {
         await open(fixture('BP3-ladro-ingannare-oggetti-L5'), 'it');
         const row = () => itemRow(BARRAGE);
-        expect(row().querySelector('[data-testid="item-trick-line"]')!.textContent).toContain(`Ingannare un Oggetto Magico: Arcano +${rogueMod()} contro CD 18`);
+        expect(row().querySelector('[data-testid="item-trick-line"]')!.textContent).toContain(`Ingannare Oggetti Magici: Arcano +${rogueMod()} contro CD 18`);
         expect(castBtn(row()).disabled).toBe(true);
         // niente numeri propri finché la prova non è riuscita; e la striscia dei numeri dell'incantatore non c'è (il Ladro non ha una lista)
         expect(row().querySelector('[data-testid="item-trick-numbers"]')).toBeNull();
@@ -159,7 +159,7 @@ describe('Trick Magic Item su bacchetta e pergamena (Ladro BP3)', () => {
         expect(castBtn(itemRow(FEAR)).disabled).toBe(false);
         await click(castBtn(itemRow(FEAR)));
         expect(latest.equipment.some(i => i.scroll)).toBe(false);
-        // Soffiare Fuoco ha un tiro salvezza: la finestra dei dadi mostra la CD del talento (livello 5 + Int +4 → 10 + 9 = 19), non quella del blocco principale
+        // Respirare Fuoco ha un tiro salvezza: la finestra dei dadi mostra la CD del talento (livello 5 + Int +4 → 10 + 9 = 19), non quella del blocco principale
         expect(pending()).toMatchObject({ rank: 1, dc: 10 + best() + 5 });
     });
 });
@@ -181,8 +181,8 @@ describe('Bastone preparato da un altro (Ladro BP3: 3 cariche inserite a mano)',
         expect((row().querySelector('[data-testid="staff-cast"]') as HTMLButtonElement).disabled).toBe(true);
         await click(row().querySelector('[data-testid="staff-trick-roll"]') as HTMLElement);
         await click(row().querySelector('[data-testid="staff-trick-success"]') as HTMLElement);
-        // il successo vale per tutto il bastone nel turno: «Accensione» (trucchetto) non chiede un'altra prova e si può lanciare
-        const cantrip = staffRow(/Ignition|Accensione/, 0);
+        // il successo vale per tutto il bastone nel turno: «Combustione» (trucchetto) non chiede un'altra prova e si può lanciare
+        const cantrip = staffRow(/Ignition|Combustione/, 0);
         expect(cantrip.querySelector('[data-testid="staff-trick-roll"]')).toBeNull();
         expect((cantrip.querySelector('[data-testid="staff-cast"]') as HTMLButtonElement).disabled).toBe(false);
         // a prova riuscita la riga scrive i numeri del talento (livello 5 + Int +4: +9 / CD 19), gli stessi della finestra dei dadi
@@ -214,7 +214,7 @@ describe('Bastone preparato da un altro (Ladro BP3: 3 cariche inserite a mano)',
         await open(fixture('BP4-guerriero-senza-talento-L5'), 'it');
         const row = staffRow(/Fireball|Palla di Fuoco/, 3);
         expect((row.querySelector('[data-testid="staff-cast"]') as HTMLButtonElement).disabled).toBe(true);
-        expect(row.textContent).toContain('preparato da un altro: senza Ingannare un Oggetto Magico (e un\'abilità addestrata) non puoi usarlo');
+        expect(row.textContent).toContain('preparato da un altro: senza Ingannare Oggetti Magici (e un\'abilità addestrata) non puoi usarlo');
         expect(row.querySelector('[data-testid="staff-trick-roll"]')).toBeNull();
         expect(strip()).toContain('Cariche (preparato da un altro) 3/3');
         for (const re of [BARRAGE, FEAR]) {

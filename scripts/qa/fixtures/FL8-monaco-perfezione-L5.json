@@ -276,8 +276,8 @@
     "spellSlots": {},
     "knownSpells": [],
     "focusPool": {
-      "current": 2,
-      "max": 2
+      "max": 2,
+      "current": 2
     },
     "innateSpells": [],
     "itemGrantedSpells": [],

@@ -5,7 +5,7 @@
 import type { Character } from '../types/character';
 import { getEquippedArmorEntry } from './equippedDefense';
 import { isArmorSuppressedByForm } from './acSuppression';
-const calculateModifier = (score: number): number => Math.floor((score - 10) / 2);
+import { getAbilityModifier } from './abilityModifier';
 import { guardianArmorApplies, isGuardian } from './guardianTaunt';
 import { hasPerfectProtection, hasPunishingShove } from './guardianSimpleFeats';
 
@@ -38,7 +38,7 @@ function getAthleticsRank(character: Character): number {
 export function getPunishingShoveDamage(character: Character): { success: number; criticalSuccess: number } | null {
     if (!hasPunishingShove(character)) return null;
     const rank = getAthleticsRank(character);
-    const base = Math.max(0, calculateModifier(character.abilityScores.str) + rank * (rank - 1));
+    const base = Math.max(0, getAbilityModifier(character.abilityScores.str) + rank * (rank - 1));
     return { success: base, criticalSuccess: base * 2 };
 }
 

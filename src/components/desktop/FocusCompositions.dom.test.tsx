@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * Composizioni (Player Core, Composition Spells): Controesibizione è un incantesimo di focalizzazione (costa 1 Punto), Inno
+ * Composizioni (Player Core, Composition Spells): Contro Esibizione è un incantesimo di focalizzazione (costa 1 Punto), Inno
  * Coraggioso un trucchetto (gratis). La scheda e la stampa li distinguono dal tratto «cantrip», non da «composition».
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -34,18 +34,18 @@ function bard(current: number): Character {
 }
 
 describe('composizioni: trucchetti e incantesimi di focalizzazione', () => {
-    it('splitFocusSpells: Controesibizione fra gli incantesimi, Inno Coraggioso fra i trucchetti', () => {
+    it('splitFocusSpells: Contro Esibizione fra gli incantesimi, Inno di Coraggio fra i trucchetti', () => {
         const split = splitFocusSpells([byName('Courageous Anthem'), byName('Counter Performance')]);
         expect(split.cantrips.map(s => s.name)).toEqual(['Courageous Anthem']);
         expect(split.spells.map(s => s.name)).toEqual(['Counter Performance']);
     });
 
-    it('stampa: Controesibizione ha il rango degli incantesimi di focalizzazione, l\'Inno no', () => {
+    it('stampa: Contro Esibizione ha il rango degli incantesimi di focalizzazione, l\'Inno no', () => {
         const lines = buildSpellPageLines(getSpellPrintData(bard(1), getSpells()), 'it', 5);
         const row = (name: string) => lines.find(l => l.kind === 'spell' && l.name === name) as { rank?: number } | undefined;
-        expect(row('Controesibizione')?.rank).toBe(3);
-        expect(row('Inno Coraggioso')).toBeDefined();
-        expect(row('Inno Coraggioso')?.rank).toBeUndefined();
+        expect(row('Contro Esibizione')?.rank).toBe(3);
+        expect(row('Inno di Coraggio')).toBeDefined();
+        expect(row('Inno di Coraggio')?.rank).toBeUndefined();
     });
 });
 
@@ -79,21 +79,21 @@ describe('«Lancia» sugli incantesimi di focalizzazione', () => {
         .querySelector<HTMLButtonElement>('.spell-cast-btn')!;
     const group = (spell: string) => castButton(spell).closest('.spell-level-group')!.querySelector('h5')!.textContent;
 
-    it('Controesibizione sta fra gli incantesimi di focalizzazione e spende 1 Punto', async () => {
+    it('Contro Esibizione sta fra gli incantesimi di focalizzazione e spende 1 Punto', async () => {
         const update = vi.fn();
         await mountFocus(bard(1), update);
-        expect(group('Controesibizione')).toBe('Incantesimi di focalizzazione');
-        await act(async () => { castButton('Controesibizione').click(); });
+        expect(group('Contro Esibizione')).toBe('Incantesimi di focalizzazione');
+        await act(async () => { castButton('Contro Esibizione').click(); });
         expect(update.mock.calls[0][0].spellcasting.focusPool.current).toBe(0);
     });
 
     it('il trucchetto non spende Punti e si lancia anche con la Riserva vuota', async () => {
         const update = vi.fn();
         await mountFocus(bard(1), update);
-        await act(async () => { castButton('Inno Coraggioso').click(); });
+        await act(async () => { castButton('Inno di Coraggio').click(); });
         for (const call of update.mock.calls) expect(call[0].spellcasting.focusPool.current).toBe(1);
         await mountFocus(bard(0), update);
-        expect(castButton('Inno Coraggioso').disabled).toBe(false);
-        expect(castButton('Controesibizione').disabled).toBe(true);
+        expect(castButton('Inno di Coraggio').disabled).toBe(false);
+        expect(castButton('Contro Esibizione').disabled).toBe(true);
     });
 });

@@ -1,13 +1,15 @@
 /**
- * Oracolo: talenti che aggiungono slot o risorse (Gifted Power, Oracular Providence, Divine Effusion)
+ * Oracolo: talenti che aggiungono slot o risorse (Gifted Power, Oracular Providence, Forestall Curse, Divine Effusion)
  * e Revelation's Focus (Rifocalizza riempie la riserva). Funzioni pure, usate da classSpellExtras,
  * characterRecalculator e RestModal. Gli id Foundry (_id) sono accettati accanto agli slug.
  */
 import type { Character, RestrictedSlot } from '@/types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { getSorcererGiftSpells } from './sorcererBloodlineSpells';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { hasClassFeatureOf } from './classFeatureOf';
+import { applyClassResources, type SourcePlan } from './classResources';
+import { hasForestallCurse } from './oracleSimpleFeats';
 
 const FEAT_IDS = {
     giftedPower: ['gifted-power', 'lMlfoY76xIP9GD2F'],
@@ -16,8 +18,6 @@ const FEAT_IDS = {
     oracularProvidence: ['oracular-providence', 'PExiZZTSP4p7TZaW'],
 } as const;
 
-const DIVINE_EFFUSION_RESOURCE_ID = 'oracle-divine-effusion';
-
 function isOracleClass(character: Character): boolean {
     const id = getClassIdByName('Oracle');
     return !!id && character.classId === id;
@@ -25,7 +25,7 @@ function isOracleClass(character: Character): boolean {
 
 function hasFeatAtLevel(character: Character, ids: readonly string[]): boolean {
     const level = character.level || 1;
-    return getActiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 1) <= level);
+    return getEffectiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 1) <= level);
 }
 
 /** Oracular Providence (liv 20): un secondo slot di 10° rango oltre a quello di Oracular Clarity. */
@@ -50,22 +50,19 @@ export function buildOracleGiftedPowerSlot(character: Character, topRank: number
 }
 
 /**
+ * Forestall Curse (liv 14): una volta al giorno la prossima capacita' «cursebound» non alza la maledizione.
  * Divine Effusion (liv 18): due volte al giorno lancia un incantesimo senza slot disponibile di quel rango
- * (i due lanci di ranghi diversi). Risorsa giornaliera ricostruita a ogni ricalcolo, uso conservato. Pure.
+ * (i due lanci di ranghi diversi). Risorse giornaliere ricostruite a ogni ricalcolo, usi conservati (classResources.ts). Pure.
  */
-export function applyOracleFreeCasts(character: Character): Character {
-    // The recalculation runs on the whole character: the class may be the first or (Dual Class) the second
-    if (!hasClassFeatureOf(character, 'Oracle')) return character;
-    const existing = character.customResources || [];
-    const kept = existing.filter(r => r.id !== DIVINE_EFFUSION_RESOURCE_ID);
-    const next = [...kept];
-    if (hasFeatAtLevel(character, FEAT_IDS.divineEffusion)) {
-        const prev = existing.find(r => r.id === DIVINE_EFFUSION_RESOURCE_ID);
-        next.push({
-            id: DIVINE_EFFUSION_RESOURCE_ID, name: 'Divine Effusion', max: 2, current: Math.min(prev?.current ?? 2, 2), frequency: 'daily',
-            description: 'Due volte al giorno lancia un incantesimo dopo aver finito gli slot di quel rango; i due incantesimi devono essere di ranghi diversi. / Twice per day, cast a spell after running out of slots of that rank; the two spells must be of different ranks.',
-        });
-    }
-    const same = next.length === existing.length && next.every((r, i) => JSON.stringify(r) === JSON.stringify(existing[i]));
-    return same ? character : { ...character, customResources: next };
+export function applyOracleResources(character: Character, sourcePlan?: SourcePlan): Character {
+    return applyClassResources(character, [{
+        id: 'forestall-curse', name: 'Forestall Curse', frequency: 'daily',
+        // The recalculation runs on the whole character: the class may be the first or (Dual Class) the second
+        max: c => hasClassFeatureOf(c, 'Oracle') && hasForestallCurse(c) ? 1 : 0,
+        description: () => 'Una volta al giorno, se la tua prossima azione è un’abilità vincolata dalla maledizione, il valore di Vincolato dalla Maledizione non aumenta. / Once per day, if your next action is a cursebound ability, your cursebound value does not increase.',
+    }, {
+        id: 'oracle-divine-effusion', name: 'Divine Effusion', frequency: 'daily',
+        max: c => hasClassFeatureOf(c, 'Oracle') && hasFeatAtLevel(c, FEAT_IDS.divineEffusion) ? 2 : 0,
+        description: () => 'Due volte al giorno lancia un incantesimo dopo aver finito gli slot di quel grado; i due incantesimi devono essere di gradi diversi. / Twice per day, cast a spell after running out of slots of that rank; the two spells must be of different ranks.',
+    }], sourcePlan);
 }

@@ -48,7 +48,7 @@ function markActionGlyphs(source: string): string {
 
 /**
  * A link to a spell (`@UUID[Compendium.pf2e.spells-srd.Item.Heal]{label}`) is a spell name: italic, as the texts write the spell
- * names they do not link (`<em>Guarigione</em>`). Without this the same name read in two styles in one text (Divine Castigation,
+ * names they do not link (`<em>Guarire</em>`). Without this the same name read in two styles in one text (Divine Castigation,
  * QA n240 FL14). A link already inside `<em>` stays italic once (the emphasis depth only counts).
  */
 const SPELL_LINK_RE = /@UUID\[Compendium\.pf2e\.spells-srd\.Item\.[^\]]+\](?:\{[^}]*\})?/g;

@@ -8,12 +8,16 @@ import React, { useState, useMemo } from 'react';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { Icon } from '../common/Icon';
 import { useLanguage, useLocalizedName, useLocalizedDescription } from '../../hooks/useLanguage';
-import { formatAmount, getCurrencyUnits } from '../../utils/currency';
+import { formatAmount, formatCurrency, getCurrencyUnits } from '../../utils/currency';
+import { coinsFromCopper, earnIncome } from '../../data/gmCheatSheet';
+import { getProficiencyBonusForRank } from '../../utils/proficiencyBonus';
 import { cleanDescriptionForDisplay } from '../../data/pf2e-loader';
 import { Character } from '../../types/character';
 import { classViewOf } from '../../utils/classFeatureOf';
 import { isEligibleAdvancedAlchemyItem, getAdvancedAlchemyRemainingSlots } from '../../utils/alchemistQuickAlchemy';
-import { completeCraftingProject } from '../../utils/sheetCharacterActions';
+import {
+    cancelCraftingProject, completeCraftingProject, craftingCost, payCraftingBalance, remainingCraftingCopper, startCraftingProject,
+} from '../../utils/sheetCharacterActions';
 import { getHerbalItemBatchSize, getPreparedGadgetSlots, getPreparedSnareEntries, getSnarecrafterClassDC } from '../../utils/craftingSlots';
 import '../../styles/crafting-formula-modal.css';
 import { confirmFormulaBookChoice, getFormulaBookPage } from '../../utils/craftingFormulaBook';
@@ -190,29 +194,13 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
     const craftingProficiency = craftingSkill?.proficiency || 'untrained';
     const level = character.level || 1;
 
-    // Calculate proficiency bonus
-    const getProficiencyBonus = (prof: string): number => {
-        if (prof === 'untrained') return 0;
-        if (prof === 'trained') return 2 + Math.floor(level / 2);
-        if (prof === 'expert') return 4 + Math.floor(level / 2);
-        if (prof === 'master') return 6 + Math.floor(level / 2);
-        if (prof === 'legendary') return 8 + Math.floor(level / 2);
-        return 0;
-    };
+    const proficiencyBonus = getProficiencyBonusForRank(craftingProficiency, level, character.variantRules?.proficiencyWithoutLevel);
 
-    const proficiencyBonus = getProficiencyBonus(craftingProficiency);
-
-    // Calculate cost reduction per day of crafting
-    // Trained: 5 sp, Expert: 6 sp, Master: 7 sp, Legendary: 8 sp
-    const getDailyReduction = (): number => {
-        if (craftingProficiency === 'trained') return 5;
-        if (craftingProficiency === 'expert') return 6;
-        if (craftingProficiency === 'master') return 7;
-        if (craftingProficiency === 'legendary') return 8;
-        return 0;
-    };
-
-    const dailyReduction = getDailyReduction();
+    // What a day of work takes off the cost, in copper: the Income Earned table at the character's own level and Crafting rank (Player Core p. 236).
+    // From 1st level it is always whole silver pieces, the unit the projects are saved in
+    const dailyCopper = craftingProficiency === 'untrained' ? 0 : earnIncome({ taskLevel: Math.min(20, level), rank: craftingProficiency }).success;
+    const cost = craftingCost(projectCost);
+    const money = (cp: number) => formatCurrency({ pp: 0, ...coinsFromCopper(cp) }, getCurrencyUnits(t));
 
     // Get all available gear items for formula selection
     const allGear = useMemo(() => getCraftingFormulaItems(), []);
@@ -255,47 +243,36 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
 
     // Start a new crafting project
     const handleStartProject = () => {
-        if (!selectedFormulaId || !projectCost) return;
+        if (!cost || !formulas.includes(selectedFormulaId)) return;
 
         const formula = allGear.find(item => item.id === selectedFormulaId);
         if (!formula) return;
 
-        const targetValue = parseFloat(projectCost);
-        if (isNaN(targetValue) || targetValue <= 0) return;
-
-        const newProject = {
-            id: `project_${Date.now()}`,
-            name: language === 'it' && formula.nameIt ? formula.nameIt : formula.name,
-            targetValue: Math.ceil(targetValue * 10), // Convert gp to sp
-            progress: 0,
-            daysSpent: 0,
-            isFinished: false,
-        };
-
-        const updatedProjects = [...craftingProjects, newProject];
-        onCharacterUpdate({
-            ...character,
-            crafting: {
-                ...character.crafting,
-                dailyItems: character.crafting?.dailyItems || [],
-                projects: updatedProjects,
-            },
-        });
+        const next = startCraftingProject(character, formula.name, projectCost);
+        if (!next) { alert(t('errors.insufficientFunds')); return; }
+        onCharacterUpdate(next);
 
         setShowNewProject(false);
         setSelectedFormulaId('');
         setProjectCost('');
     };
 
+    const handlePayBalance = (id: string) => {
+        const next = payCraftingBalance(character, id);
+        if (!next) { alert(t('errors.insufficientFunds')); return; }
+        onCharacterUpdate(next);
+    };
+
     // Add a day of work to a project
     const handleAddDay = (projectId: string) => {
         const updatedProjects = craftingProjects.map(project => {
             if (project.id === projectId && !project.isFinished) {
+                const remaining = remainingCraftingCopper(project);
                 return {
                     ...project,
-                    progress: Math.min(project.targetValue, project.progress + dailyReduction * 10),
+                    progress: dailyCopper >= remaining ? project.targetValue : (Math.round(project.progress * 10) + dailyCopper) / 10,
                     daysSpent: project.daysSpent + 1,
-                    isFinished: (project.progress + dailyReduction * 10) >= project.targetValue,
+                    isFinished: dailyCopper >= remaining,
                 };
             }
             return project;
@@ -313,7 +290,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
 
     // Complete a finished project and add to inventory
     const handleCompleteProject = (projectId: string) => {
-        // The project leaves the list and the item goes into the inventory (the gold was spent through the days of work)
+        // Collection never charges the character.
         const completed = completeCraftingProject(character, projectId, allGear);
         if (!completed) return;
         onCharacterUpdate({
@@ -576,7 +553,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                         marginBottom: '20px',
                     }}>
                         <div style={{ fontSize: '12px', color: 'var(--text-secondary, #888)' }}>
-                            {t('crafting.proficiencyBonus')}: +{proficiencyBonus} | {t('crafting.costReduction')}: {dailyReduction} {getCurrencyUnits(t).gp}/{t('itemAct.unit.day')}
+                            {t('crafting.proficiencyBonus')}: +{proficiencyBonus} | {t('crafting.costReduction')}: {money(dailyCopper)}/{t('itemAct.unit.day')}
                         </div>
                     </div>
 
@@ -592,6 +569,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                             {craftingProjects.map(project => {
                                 const progressPercent = (project.progress / project.targetValue) * 100;
+                                const remaining = remainingCraftingCopper(project);
 
                                 return (
                                     <div
@@ -665,6 +643,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                                             {!project.isFinished ? (
                                                 <button
                                                     onClick={() => handleAddDay(project.id)}
+                                                    disabled={project.paidCopper !== undefined && dailyCopper === 0}
                                                     style={{
                                                         flex: 1,
                                                         padding: '8px',
@@ -694,6 +673,24 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                                                 </button>
                                             )}
                                         </div>
+                                        {project.paidCopper !== undefined && (!project.isFinished || project.daysSpent === 0) && (
+                                            <div className="form-actions">
+                                                {!project.isFinished && remaining > 0 && (
+                                                    <button className="crafting-add-btn" onClick={() => handlePayBalance(project.id)}>
+                                                        {t('crafting.payBalance').replace('{amount}', money(remaining))}
+                                                    </button>
+                                                )}
+                                                <button className="btn-secondary" onClick={() => {
+                                                    if (project.daysSpent && !window.confirm(t('crafting.cancelWorked'))) return;
+                                                    const next = cancelCraftingProject(character, project.id);
+                                                    if (next) onCharacterUpdate(next);
+                                                }}>
+                                                    {project.daysSpent === 0
+                                                        ? t('crafting.cancelRefund').replace('{amount}', money(project.paidCopper))
+                                                        : t('crafting.cancelProject')}
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 );
                             })}
@@ -1069,7 +1066,8 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                                 value={projectCost}
                                 onChange={(e) => setProjectCost(e.target.value)}
                                 placeholder={formatAmount(10, language, 1)}
-                                step="0.1"
+                                min="0.01"
+                                step="0.01"
                                 style={{
                                     width: '100%',
                                     padding: '10px',
@@ -1082,6 +1080,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                             />
                         </div>
 
+                        {cost && <p>{t('crafting.initialMaterials').replace('{amount}', money(cost.materials))}</p>}
                         <div style={{ display: 'flex', gap: '12px' }}>
                             <button
                                 onClick={() => setShowNewProject(false)}
@@ -1099,7 +1098,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                             </button>
                             <button
                                 onClick={handleStartProject}
-                                disabled={!selectedFormulaId || !projectCost}
+                                disabled={!selectedFormulaId || !cost}
                                 style={{
                                     flex: 1,
                                     padding: '10px',
@@ -1108,7 +1107,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                                     border: 'none',
                                     borderRadius: '8px',
                                     cursor: 'pointer',
-                                    opacity: (!selectedFormulaId || !projectCost) ? 0.5 : 1,
+                                    opacity: (!selectedFormulaId || !cost) ? 0.5 : 1,
                                 }}
                             >
                                 {t('crafting.startProject')}

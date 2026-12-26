@@ -154,7 +154,7 @@ describe('the numbers of the QA recipes (docs/report/fix-scudi-effetti.md)', () 
             const got = receive(offering(from, key), key, sheet(receiverFixture, false));
             return describeActiveEffect(got, got.activeEffects![0], k => (itDict as Record<string, string>)[k] ?? k, 'it');
         };
-        // La riga «a mano» del Blocco con lo Scudo concesso (noteKeys) sta sulle carte che lo danno
+        // La riga «a mano» del Parare con lo Scudo concesso (noteKeys) sta sulle carte che lo danno
         const BLOCK_NOTE = (itDict as Record<string, string>)['effects.note.allyShieldBlock'];
         expect({
             blanket: card(sheet(guardianFixture), BLANKET),
@@ -168,10 +168,10 @@ describe('the numbers of the QA recipes (docs/report/fix-scudi-effetti.md)', () 
             blanket: ['+2 Circostanza Classe armatura (CA)', BLOCK_NOTE],
             arrows: ['+4 Circostanza Classe armatura (CA) (situazionale)'],
             recovery: ['+1 Circostanza Classe armatura (CA)', '+1 Circostanza Tiro riflessi'],
-            spirits: ['+1 Stato Classe armatura (CA)', SPIRIT_NOTE],
-            security: ['+1 Stato Classe armatura (CA)', SPIRIT_NOTE],
+            spirits: ['+1 Status Classe armatura (CA)', SPIRIT_NOTE],
+            security: ['+1 Status Classe armatura (CA)', SPIRIT_NOTE],
             greater: ['+2 Circostanza Classe armatura (CA)', BLOCK_NOTE],
-            paragon: ['+2 Circostanza Classe armatura (CA)', '+2 Stato Tutti i tiri salvezza (situazionale)', BLOCK_NOTE],
+            paragon: ['+2 Circostanza Classe armatura (CA)', '+2 Status Tutti i tiri salvezza (situazionale)', BLOCK_NOTE],
         });
     });
 
@@ -278,9 +278,11 @@ describe('Paragon Benefit (Shield): the shield\'s bonuses to allies within 15 fe
         expect(offerOf({ ...thaumaturge(), classId: classId('Fighter') }, PARAGON)).toBeUndefined();
     });
 
-    it('not with the shield lowered or broken, nor below level 17, nor with another paragon implement', () => {
+    // The broken shield implement can still be raised, with one less to AC (class feature Shield): before the difetti 4g1 fix it gave nothing
+    it('with the shield implement broken: the reduced bonus; not with the shield lowered, nor below level 17, nor with another paragon implement', () => {
+        expect(offerOf(thaumaturge(17, { currentHp: 10 }), PARAGON)).toMatchObject({ rank: 1 });
+        expect(offerOf(thaumaturge(17, { currentHp: 10, raised: false }), PARAGON)).toBeUndefined();
         expect(offerOf(thaumaturge(17, { raised: false }), PARAGON)).toBeUndefined();
-        expect(offerOf(thaumaturge(17, { currentHp: 10 }), PARAGON)).toBeUndefined();
         expect(offerOf(thaumaturge(16), PARAGON)).toBeUndefined();
         expect(offerOf({ ...thaumaturge(), thaumaturgeImplements: { implements: ['shield', 'amulet'], adeptImplements: ['shield', 'amulet'], paragonImplement: 'amulet' } }, PARAGON)).toBeUndefined();
     });

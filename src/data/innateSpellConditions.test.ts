@@ -19,6 +19,7 @@ const RESTRICTION = new RegExp([
 
 /** Frasi trovate dal filtro che non sono una condizione del lancio */
 const NOT_A_CONDITION: Record<string, string> = {
+    'X1YhwDic2ugT9RuQ': 'Harrow-Chosen: il limite segue solo il potenziamento con la carta e l’allineamento, lasciato nella descrizione. Il trucchetto normale è a volontà.',
     'XuL3g2ExgadFtWbb': 'Bone Investiture: «on yourself», ma Forma di Dinosauro ha solo il lanciatore',
     'Ce5xvrkgh9eyOJLL': 'Transcend the Azimuth: «on yourself», ma Forma Cosmica ha solo il lanciatore',
     'kC92uxCvrxDkrCpO': 'Borrow Memories: è come si Sostiene, non quando si lancia',
@@ -27,7 +28,7 @@ const NOT_A_CONDITION: Record<string, string> = {
     'abHpI2VizkrmUJwG': 'Call the Mob!: testo narrativo («only one thing worse than a gremlin»)',
     'EG0zqAipDIMGBAKz': 'Homing Drake: il limite è sulla casa designata, non sul trucchetto',
     'b5j3boj1iEcXSB9f': 'Reimagine: come ricevere il beneficio, non un divieto',
-    'dj0aOPPcDOqmptpX': 'Storyteller’s Mask: riguarda Rievocare Conoscenze dopo l’incantesimo',
+    'dj0aOPPcDOqmptpX': 'Storyteller’s Mask: riguarda Ricordare Conoscenze dopo l’incantesimo',
     'lIpfj1JeFFS7Zn6D': 'Vigilant Benediction: requisiti della divinità alla scelta del talento',
 };
 
@@ -86,7 +87,7 @@ describe('innati: condizioni di lancio', () => {
 
     // Il tratto Mindless in italiano è «Privo di mente» (docs/GLOSSARIO-IT.md)
     it('la condizione sui non morti usa il termine del glossario', () => {
-        expect(itStrings['spells.innate.condition.mindlessUndead']).toBe('solo su non morti privi di mente');
+        expect(itStrings['spells.innate.condition.mindlessUndead']).toBe('solo su non morti privi di intelletto');
     });
 
     // Un effetto assente dalla libreria non si può accendere: il «Lancia» resterebbe sempre libero

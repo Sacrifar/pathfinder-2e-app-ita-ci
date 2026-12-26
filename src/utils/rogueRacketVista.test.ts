@@ -7,7 +7,7 @@ import { getRogueClassFeatures } from './rogueSimpleFeats';
 
 /**
  * Il racket si legge dalla vista del Ladro: con il Ladro come seconda classe sta in `secondaryClassSpecializationId`, non in
- * `classSpecializationId` (che è la specializzazione della prima classe). Prima, testi e controlli di Rissoso, Ladro e Vendicatore
+ * `classSpecializationId` (che è la specializzazione della prima classe). Prima, testi e controlli di Picchiatore, Ladro e Vendicatore
  * non comparivano con il Ladro come seconda classe.
  */
 const prima = (racket: string, level = 5): Character => ({
@@ -26,8 +26,8 @@ describe('Ladro come seconda classe con la variante Classe Doppia spenta', () =>
         return { ...c, variantRules: { ...c.variantRules, dualClass: false } };
     };
 
-    it('il racket della seconda classe non conta: niente Rissoso, Ladro o Vendicatore', () => {
-        expect(getSneakAttackDescription(spenta('racket_ruffian'), 'it')).toBe('Non sei un Ladro');
+    it('il racket della seconda classe non conta: niente Picchiatore, Ladro o Vendicatore', () => {
+        expect(getSneakAttackDescription(spenta('racket_ruffian'), 'it')).toBe('Non sei una Canaglia');
         expect(getSneakAttackTooltip(spenta('racket_ruffian'))).not.toContain('Ruffian');
         expect(getSneakAttackTooltip(spenta('racket_thief'))).not.toContain('Thief');
         expect(validateSneakAttackConditions(spenta('racket_ruffian'), true, [], true, false).valid).toBe(false);
@@ -42,21 +42,21 @@ describe('Ladro come seconda classe con la variante Classe Doppia spenta', () =>
 const CASI: Array<[string, (r: string) => Character]> = [['prima classe', prima], ['seconda classe', seconda]];
 
 describe.each(CASI)('racket del Ladro letto dalla vista del Ladro (%s)', (_nome, build) => {
-    it('descrizione dell\'Attacco Furtivo: Rissoso e Ladro, in italiano e in inglese', () => {
-        expect(getSneakAttackDescription(build('racket_ruffian'), 'it')).toContain('Rissoso');
+    it('descrizione dell\'Attacco Furtivo: Picchiatore e Ladro, in italiano e in inglese', () => {
+        expect(getSneakAttackDescription(build('racket_ruffian'), 'it')).toContain('Picchiatore');
         expect(getSneakAttackDescription(build('racket_ruffian'), 'en')).toContain('Ruffian');
         expect(getSneakAttackDescription(build('racket_thief'), 'it')).toContain('Des ai danni con armi accurate');
         expect(getSneakAttackDescription(build('racket_thief'), 'it')).not.toMatch(/finesse/i);
         expect(getSneakAttackDescription(build('racket_thief'), 'en')).toContain('Thief: Dex to damage with finesse weapons');
     });
 
-    it('suggerimento dell\'Attacco Furtivo: Rissoso e Ladro', () => {
+    it('suggerimento dell\'Attacco Furtivo: Picchiatore e Ladro', () => {
         expect(getSneakAttackTooltip(build('racket_ruffian'))).toContain('Ruffian');
         expect(getSneakAttackTooltip(build('racket_thief'))).toContain('Thief');
         expect(getSneakAttackTooltip(build('racket_avenger'))).not.toContain('Ruffian');
     });
 
-    it('arma da mischia senza agile né finesse: valida solo per il Rissoso', () => {
+    it('arma da mischia senza agile né finesse: valida solo per il Picchiatore', () => {
         const check = (racket: string) => validateSneakAttackConditions(build(racket), true, [], true, false).valid;
         expect(check('racket_ruffian')).toBe(true);
         expect(check('racket_thief')).toBe(false);

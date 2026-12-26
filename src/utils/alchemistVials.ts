@@ -3,6 +3,7 @@
  * (Character.customResources, created from the Resources panel template; refilled by the daily rest).
  */
 import type { Character, CustomResource } from '../types/character';
+import { setResources } from './classResources';
 
 const VIALS_NAMES = ['versatile vials', 'fiale versatili'];
 
@@ -11,10 +12,7 @@ export function findVersatileVialsResource(character: Character): CustomResource
 }
 
 function patch(character: Character, resource: CustomResource, current: number): Character {
-    return {
-        ...character,
-        customResources: character.customResources.map(r => (r.id === resource.id ? { ...r, current } : r)),
-    };
+    return setResources(character, character.customResources.map(r => (r.id === resource.id ? { ...r, current } : r)), r => r.id === resource.id);
 }
 
 /** Quick Alchemy: Create Consumable (1 vial, or `count` with Double Brew). No-op if not enough vials. */

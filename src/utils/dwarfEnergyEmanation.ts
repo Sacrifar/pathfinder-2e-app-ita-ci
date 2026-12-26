@@ -1,5 +1,5 @@
 import type { Character } from '../types/character';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getActiveRules, resolveSelectionRef } from './activeRules';
 
 /**
@@ -14,7 +14,7 @@ const isEnergyBlessed = (id: string) => id === 'energy-blessed' || id === 'B5HiN
 
 /** Il personaggio ha Energy Blessed (al suo livello). */
 export function hasEnergyBlessed(character: Pick<Character, 'feats' | 'level' | 'variantRules'>): boolean {
-    return getActiveFeats(character).some(f => isEnergyBlessed(f.featId) && (f.level ?? 1) <= (character.level || 1));
+    return getEffectiveFeats(character).some(f => isEnergyBlessed(f.featId) && (f.level ?? 1) <= (character.level || 1));
 }
 
 /** Numero di d6 di Energy Emanation: ceil(livello / 2); con Energy Blessed almeno max(6, livello - 3). */

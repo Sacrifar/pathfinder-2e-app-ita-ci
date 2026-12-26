@@ -6,19 +6,19 @@ import { foundryCreatureToGMMonster } from './foundryCreatureToGMMonster';
 import { loadSummonTexts, summonTextIt } from './summonTexts';
 import { localizeMonsterForDisplay } from './summonLocalization';
 
-/* QA ondata 3, FL-5: «Shade (Astral Plane)» nell'Archivio del GM aveva la descrizione di «Incarnazione Planare - Piano Astrale (Gli Slegati)» in inglese e «Conoscenza (Astral Plane)». */
+/* QA ondata 3, FL-5: «Shade (Astral Plane)» nell'Archivio del GM aveva la descrizione di «Incarnazione Planare - Piano Astrale (Gli Slegati)» in inglese e «Sapienza (Astral Plane)». */
 beforeAll(async () => { await loadSummonTexts(); });
 
 describe('FL-5: Shade (Astral Plane) in italiano', () => {
-    it('Conoscenza (Piano Astrale), e le altre Conoscenze dei piani con un nome già usato nelle capacità planari', () => {
-        expect(getLoreNameIt('Astral Plane Lore')).toBe('Conoscenza (Piano Astrale)');
+    it('Sapienza (Piano Astrale), e le altre Sapienze dei piani con un nome già usato nelle capacità planari', () => {
+        expect(getLoreNameIt('Astral Plane Lore')).toBe('Sapienza (Piano Astrale)');
         // nomi già in uso nei titoli «Incarnazione Planare - …» (nessun nome nuovo)
-        expect(getLoreNameIt('Ethereal Plane Lore')).toBe('Conoscenza (Piano Etereo)');
-        expect(getLoreNameIt("Creation's Forge Lore")).toBe('Conoscenza (Fucina della Creazione)');
-        expect(getLoreNameIt('Elysium Lore')).toBe('Conoscenza (Elisio)');
-        expect(getLoreNameIt('Heaven Lore')).toBe('Conoscenza (Cielo)');
+        expect(getLoreNameIt('Ethereal Plane Lore')).toBe('Sapienza (Piano Etereo)');
+        expect(getLoreNameIt("Creation's Forge Lore")).toBe('Sapienza (Fucina della Creazione)');
+        expect(getLoreNameIt('Elysium Lore')).toBe('Sapienza (Elisio)');
+        expect(getLoreNameIt('Heaven Lore')).toBe('Sapienza (Cielo)');
         // già presenti
-        expect(getLoreNameIt('Plane of Fire Lore')).toBe('Conoscenza (Piano del Fuoco)');
+        expect(getLoreNameIt('Plane of Fire Lore')).toBe('Sapienza (Piano del Fuoco)');
     });
 
     it('la capacità «Incarnazione Planare - Piano Astrale (Gli Slegati)» ha il testo in italiano, in metri', async () => {

@@ -49,7 +49,8 @@ describe('Crossblooded Evolution', () => {
     });
     it('Draconic secondario: Scaly Hide (+1 CA) tra i modificatori opzionali (se scelto), con atomo condizione tradotto', async () => {
         const base = sorc(8, [cross('draconic', { secondaryExemplar: 'arcane' })]);
-        expect(getBloodMagicSelfModifiers(base).map(m => m.name)).toEqual(['Blood Magic — Imperious Defense (CA)', 'Blood Magic — Imperious Defense (TS)']);
+        expect(getBloodMagicSelfModifiers(base).map(m => m.name)).toEqual(['Blood Magic — Imperious Defense (AC)', 'Blood Magic — Imperious Defense (saves)']);
+        expect(getBloodMagicSelfModifiers(base).map(m => m.nameIt)).toEqual(['Magia del Sangue — Difesa Imperiosa (CA)', 'Magia del Sangue — Difesa Imperiosa (TS)']);
         const mods = getBloodMagicSelfModifiers(setBloodMagicChoice(base, 'bloodline_draconic'));
         expect(mods.map(m => m.name)).toEqual(['Blood Magic — Scaly Hide']);
         const { en } = await import('../i18n/en');
@@ -111,9 +112,9 @@ describe('Crossblooded Evolution: etichette italiane (QA-M2 bug 3)', () => {
         const slot = getFeatPlanChoices(sorc(8, [cross('draconic')]), labelsIt).find(s => s.id.startsWith('feat-0-bloodline'))!;
         expect(slot.options).toHaveLength(18);
         const labels = slot.options.map(o => o.label);
-        expect(labels).toEqual(expect.arrayContaining(['Aberrante', 'Angelico', 'Demoniaco', 'Draconico']));
+        expect(labels).toEqual(expect.arrayContaining(['Aberrante', 'Angelica', 'Demoniaca', 'Draconica']));
         expect(labels.some(l => /^(Aberrant|Angelic|Demonic|Draconic|Undead)$/.test(l))).toBe(false);
-        expect(slot.options.find(o => o.value === 'draconic')?.label).toBe('Draconico');
+        expect(slot.options.find(o => o.value === 'draconic')?.label).toBe('Draconica');
         expect(italian['sorcerer.evolution.arcaneSignature']).not.toMatch(/Learn a Spell|Arcane Evolution/);
         expect(italian['sorcerer.evolution.occultSpell']).not.toMatch(/Occult Evolution/);
     });

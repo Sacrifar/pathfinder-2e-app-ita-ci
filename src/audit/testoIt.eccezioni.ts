@@ -7,6 +7,7 @@ import type { Regola } from './testoItLib';
 
 /** [parola minuscola, motivo]: parole presenti solo nei testi inglesi dell'app che in italiano si scrivono così. */
 const PAROLE: Array<[string, string]> = [
+    ['muse', 'plurale italiano di «musa», anche come titolo «Muse» nella scheda del Bardo'],
     ['reset', 'prestito d\'uso in italiano («Reset giornaliero»)'],
     ['backup', 'prestito d\'uso in italiano'],
     ['export', 'prestito d\'uso in italiano («un export JSON»)'],
@@ -68,14 +69,13 @@ const RICONOSCE = (che: string) => `glossa scritta a mano da chi ha tradotto: il
  * Fuori da qui: il Bigino del GM ha il suo caso (CASI), Sfoglia i suoi.
  */
 const GLOSSE_VOLUTE: Array<[italiano: string, inglese: string, motivo: string]> = [
-    ['Superare in Astuzia', 'Outwit', RICONOSCE('il Vantaggio del Cacciatore')],
+    ['Astuzia Superiore', 'Outwit', RICONOSCE('il Vantaggio del Cacciatore')],
     ['Precisione', 'Precision', RICONOSCE('il Vantaggio del Cacciatore')],
-    ['Fitta', 'Flurry', RICONOSCE('il Vantaggio del Cacciatore')],
+    ['Raffica', 'Flurry', RICONOSCE('il Vantaggio del Cacciatore')],
     ['Giustiziere', 'Vindicator', RICONOSCE('il vantaggio e l\'archetipo')],
-    ['Veloce', 'Quickened', RICONOSCE('la condizione')],
-    ['muovi', 'Stride', RICONOSCE('l\'azione')],
-    ['muoversi', 'Stride', RICONOSCE('l\'azione')],
-    ['Muoversi', 'Stride', RICONOSCE('l\'azione')],
+    ['Accelerato', 'Quickened', RICONOSCE('la condizione')],
+    ['Avanzi', 'Stride', RICONOSCE('l\'azione')],
+    ['Avanzare', 'Stride', RICONOSCE('l\'azione')],
     ['plasmare gli incantesimi', 'spellshaping', RICONOSCE('il termine di gioco')],
     ['Artigli di Drago', 'Dragon Claws', 'distingue il vecchio incantesimo dal talento «Artigli del Drago» (decisione dell\'utente 2026-12-08)'],
 ];
@@ -83,7 +83,7 @@ const GLOSSE_VOLUTE: Array<[italiano: string, inglese: string, motivo: string]> 
 /** Gravità fissata da una decisione, che vale anche sulle righe già scritte. */
 export const GRAVITA_DECISE: Array<{ dettaglio?: string; testo?: RegExp; gravita: 'alta' | 'media' | 'bassa'; motivo: string }> = [
     { dettaglio: 'XP', gravita: 'bassa', motivo: 'l\'app non tiene i punti esperienza (decisione dell\'utente): a schermo «XP» è testo inutile o non tradotto' },
-    { testo: /Tiger Claw \(Fendente della Tigre\)/, gravita: 'bassa', motivo: 'glossa rovesciata (inglese seguito dall\'italiano): non voluta, quindi difetto basso' },
+    { testo: /Tiger Claw \(Taglio della Tigre\)/, gravita: 'bassa', motivo: 'glossa rovesciata (inglese seguito dall\'italiano): non voluta, quindi difetto basso' },
     { testo: /\((?:override|paragon|Dragon Shape)\)/, gravita: 'bassa', motivo: 'glossa non voluta (la parentesi ripete in inglese un\'etichetta italiana, senza servire a riconoscere una voce): difetto basso' },
 ];
 
@@ -92,8 +92,8 @@ export const GRAVITA_DECISE: Array<{ dettaglio?: string; testo?: RegExp; gravita
  * coordinatore). Criterio: un nome proprio di Golarion si ammette, come le parole italiane o latine; un nome comune inglese è un difetto.
  */
 export const SCONOSCIUTE_AMMESSE: Readonly<Record<string, string>> = {
-    ars: 'latino dentro un nome italiano: «Scuola di Ars Grammatica»',
-    protea: 'aggettivo italiano (da Proteo): «Scuola della Forma Protea»',
+    ars: 'latino dentro un nome italiano: «Scuola dell\'Ars Grammatica»',
+    protean: 'nome della wiki italiana: «Scuola della Forma Protean»',
     // le schede di Sfoglia sono pulsanti: i nomi italiani dei background portano con sé nomi propri e parole che i testi non usano altrove
     brighite: 'nome proprio di Golarion (seguace di Brigh): «Esiliato Brighite»',
     darkmoon: 'nome proprio di Golarion: «Kobold Amichevole di Darkmoon»',
@@ -119,7 +119,7 @@ export const SCONOSCIUTE_AMMESSE: Readonly<Record<string, string>> = {
  * del testo si giudica. Un'espressione regolare ha il flag `g`.
  */
 export const FRASI: Array<[string | RegExp, string, string]> = [
-    ['Conoscenza (Lore)', 'Conoscenza', 'it.ts affianca apposta il nome inglese dell\'abilità (situational.selector.lore-skill-check, customPackUi.lore)'],
+    ['Sapienza (Lore)', 'Sapienza', 'it.ts affianca apposta il nome inglese dell\'abilità (situational.selector.lore-skill-check, customPackUi.lore)'],
     ['Game Master', 'GM', '«Game Master» si dice così anche in italiano'],
     ['Piercing di Spina d\'Argento', 'Gioiello di Spina d\'Argento', '«piercing» (il gioiello) si dice così in italiano: nome tradotto di Silverspine Stud'],
     ['Beginner Box', 'il set introduttivo', 'nome del prodotto Paizo'],
@@ -129,15 +129,18 @@ export const FRASI: Array<[string | RegExp, string, string]> = [
     ['fall. critico', 'fallimento critico', 'abbreviazione italiana di «fallimento»'],
     // gli stessi usi sono falsi positivi in glossario-whitelist.json (che vale per file e chiave e che lo scanner a schermo non legge)
     [/\bstatus (?:quo|sociale)\b/gi, 'equilibrio', '«status quo» e «status sociale» sono italiano corretto (decisione del coordinatore)'],
+    [/^Status$|(?<=[+\-−–]\d+(?:,\d+)?(?: m)? )Status(?= |$)|(?<=\()status(?=\))/g, 'bonus', 'il tipo di bonus da solo, come «Circostanza» o «Oggetto»: «status» è il termine italiano (lotto 3b)'],
+    [/^Status(?= \((?:Grado )?\d)|(?<=\bincantesimo )Status\b/g, 'Guarire', 'l\'incantesimo Status, che nella wiki del Remaster resta «Status» (lotto 4 dei nomi): col grado accanto negli elenchi, o citato in un testo'],
     [/\bricchezza e status\b/gi, 'ricchezza', '«ricchezza e status» è italiano corretto: il rango sociale (decisione del coordinatore)'],
     [/Pathfinder Lost Omens(?: (?:[A-Z][\p{L}'’-]*,?|of|the))+/gu, 'il manuale', 'titolo di un manuale: non ha un\'edizione italiana'],
     [/(?:Pathfinder )?(?:Dark Archive|Impossible Magic|Second Edition|War of Immortals)/g, 'il manuale', 'titolo di un manuale o dell\'edizione: non ha un\'edizione italiana'],
     [/Pathfinder (?:Adventure: Prey for Death|Rage of Elements|#\d+: To Blot Out the Sun)|Advanced Player's Guide/g, 'il manuale', 'fonte di una scuola o di un racket: titolo di un manuale, non ha un\'edizione italiana'],
+    ['Debilitazioni Severe', 'Debilitazioni', '«Severe» è il plurale di «severa», non l\'inglese «severe»: nome italiano di Vicious Debilitations (wiki del Remaster, lotto 3a)'],
     ['Coraggio di Hold', 'Coraggio', '«Hold» è un nome proprio nel nome della runa Baruiel'],
     ['Sun-, Runa Diacritica', 'Runa Diacritica', '«Sun-» è il nome proprio della runa diacritica (si scrive così anche in italiano)'],
     ['Compagno Paragon', 'Compagno', '«Paragon» resta così nel nome del beneficio dell\'Inventore (decisione utente 2026-11-30)'],
     ['Compagno costrutto (paragon)', 'Compagno costrutto', '«paragon», lo stadio del costrutto, resta così (decisione utente 2026-11-30)'],
-    ['Medicina da Battaglia Paragon', 'Medicina da Battaglia', 'nome approvato dall\'utente il 2026-12-01: «Paragon» resta così nel nome del talento'],
+    ['Medicina di Combattimento Paragon', 'Medicina di Combattimento', 'nome approvato dall\'utente il 2026-12-01: «Paragon» resta così nel nome del talento'],
     ['Frequentatore di Gold Falls', 'Frequentatore abituale', 'nome proprio di luogo, lasciato in originale (piano dei fix: «lo lascerei»)'],
     ...GLOSSE_VOLUTE.map(([italiano, inglese, motivo]): [string, string, string] => [`${italiano} (${inglese})`, italiano, motivo]),
 ];

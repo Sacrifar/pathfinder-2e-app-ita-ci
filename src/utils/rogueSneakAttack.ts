@@ -209,7 +209,7 @@ export function getSneakAttackTooltip(character: Character): string {
 export function getSneakAttackDescription(character: Character, language: 'en' | 'it' = 'en'): string {
     const it = language === 'it';
     if (!hasSneakAttack(character)) {
-        return it ? 'Non sei un Ladro' : 'Not a Rogue';
+        return it ? 'Non sei una Canaglia' : 'Not a Rogue';
     }
 
     const dice = getSneakAttackDice(character);
@@ -222,7 +222,7 @@ export function getSneakAttackDescription(character: Character, language: 'en' |
         : `Sneak Attack [${damage}] when striking a creature with the Off-Guard condition.`;
 
     if (racket === 'racket_ruffian') {
-        description += it ? ' (Rissoso: qualsiasi arma, con restrizioni sul dado)' : ' (Ruffian: Any weapon with die restrictions)';
+        description += it ? ' (Picchiatore: qualsiasi arma, con restrizioni sul dado)' : ' (Ruffian: Any weapon with die restrictions)';
     } else if (racket === 'racket_thief') {
         description += it ? ' (Ladro: Des ai danni con armi accurate)' : ' (Thief: Dex to damage with finesse weapons)';
     }

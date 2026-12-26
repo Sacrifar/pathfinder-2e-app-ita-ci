@@ -49,7 +49,7 @@ const spell = (c: Character, over: Partial<SpellRollData> = {}): SpellRollData =
     spellId: 's1', spellName: 'Ray of Frost', rank: 1, damage: '2d6 cold', spellAttack: 7, spellDC: 17, castTime: '2', requiresAttackRoll: true,
     optionalModifiers: filterOptionalModifiers(listOptionalRollModifiers(c), ['spell-attack']),
     degreeStatics: staticDegreeRulesFor(c, 'spell-attack'),
-    // I pannelli passano lo scope della finestra (Inno Coraggioso): le spunte di fortuna non hanno scope e il tiro le consuma lo stesso
+    // I pannelli passano lo scope della finestra (Inno di Coraggio): le spunte di fortuna non hanno scope e il tiro le consuma lo stesso
     scopeKey: 'spell:ray-of-frost',
     ...over,
 });

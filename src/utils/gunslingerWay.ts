@@ -65,7 +65,7 @@ export const GUNSLINGER_WAYS: Record<GunslingerWay, GunslingerWayInfo> = {
         description: 'A professional duelist or pistol-twirling entertainer with quick feet, quicker hands and a sharp wit that jabs your foes.',
         descriptionIt: "Un duellante professionista o un intrattenitore che fa roteare la pistola: piedi svelti, mani ancora più rapide e una lingua tagliente che punge i nemici.",
         skill: 'intimidation',
-        skillIt: 'Intimidire',
+        skillIt: 'Intimidazione',
         slingersReload: "Raconteur's Reload",
         initialDeed: 'Ten Paces',
         advancedDeed: "Pistolero's Retort",

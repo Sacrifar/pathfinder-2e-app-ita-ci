@@ -1577,7 +1577,7 @@ export const ANCESTRY_INNATE_SPELL_SOURCES: Record<string, InnateSpellSource> = 
         spellSelections: ['spell1', 'spell2'].map((key, i) => ({
             key,
             label: `Fiendish spell ${i + 1}`,
-            labelIt: `Incantesimo immondo ${i + 1}`,
+            labelIt: `Incantesimo nefando ${i + 1}`,
             frequency: 'once-per-day' as const,
             tradition: 'divine' as const,
             heightenedRank: 2,

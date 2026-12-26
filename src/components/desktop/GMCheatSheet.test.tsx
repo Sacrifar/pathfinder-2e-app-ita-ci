@@ -95,7 +95,7 @@ describe('GMCheatSheetContent: gruppi, schede e condizioni (L17-2)', () => {
         // Schede d'azione di combattimento + schede delle abilità dei mostri (L17-11), tutte chiuse
         expect(out.match(/<details class="gm-cheat-card"/g)).toHaveLength(COMBAT_ACTION_CARDS.length + GLOSSARY_ENTRIES.length);
         expect(out).not.toContain('<details class="gm-cheat-card" open');
-        expect(out).toContain('aria-label="Testo completo: Afferrare"');
+        expect(out).toContain('aria-label="Testo completo: Lottare"');
         expect(out).toContain('Successo critico');
         expect(out).toContain('Tratto attacco');
     });
@@ -112,7 +112,7 @@ describe('GMCheatSheetContent: gruppi, schede e condizioni (L17-2)', () => {
         const out = html();
         expect(out.match(/class="gm-cheat-cond-pill"/g)).toHaveLength(CHEAT_CONDITIONS.length);
         expect(out).toContain('aria-label="Testo completo: Spaventato"');
-        expect(out).toContain('Penalità di stato pari al valore');
+        expect(out).toContain('Penalità di status pari al valore');
     });
 
     it('«grapple» e «afferrare» mostrano le manovre e nascondono le tabelle estranee', () => {
@@ -177,7 +177,7 @@ describe('GMCheatSheetContent: gruppi, schede e condizioni (L17-2)', () => {
         expect(out).not.toContain('Stritolare');
     });
 
-    it('Controbilanciare: nel gruppo combattimento con le righe di regola e il calcolatore, trovata da counterspell, dispel e controincantesimo', () => {
+    it('Contrastare: nel gruppo combattimento con le righe di regola e il calcolatore, trovata da counterspell, dispel e controincantesimo', () => {
         const out = html();
         expect(out).toContain('id="gm-cheat-h-counteract"');
         for (const k of ['critSuccess', 'success', 'failure', 'critFailure', 'counterspell', 'dispel']) {
@@ -190,13 +190,13 @@ describe('GMCheatSheetContent: gruppi, schede e condizioni (L17-2)', () => {
         }
     });
 
-    it('Controbilanciare: il calcolatore parte dai valori di esempio e dice cosa manca', () => {
+    it('Contrastare: il calcolatore parte dai valori di esempio e dice cosa manca', () => {
         const out = html('counterspell');
-        expect(out).toContain('Il tuo rango di controbilanciamento: 3');
-        expect(out).toContain('Rango di controbilanciamento del bersaglio: 3');
+        expect(out).toContain('Il tuo grado di contrasto: 3');
+        expect(out).toContain('Grado di contrasto del bersaglio: 3');
         // I due campi del grado hanno etichette diverse (il tuo / il bersaglio)
-        expect(out).toContain('Rango dell&#x27;incantesimo bersaglio (0-10)');
-        expect(out).toContain('Rango dell&#x27;incantesimo (0-10)');
+        expect(out).toContain('Grado dell&#x27;incantesimo bersaglio (0-10)');
+        expect(out).toContain('Grado dell&#x27;incantesimo (0-10)');
         expect(out).not.toMatch(/\d\s?ft\b/);
     });
 

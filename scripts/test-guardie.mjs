@@ -23,7 +23,7 @@ export const GUARDIE_MAIN = [
   'src/i18n/glossarioVietati.test.ts',
   'src/i18n/glossarioControbilanciare.test.ts',
   'src/i18n/formeTestiIt.test.ts',
-  // azioni collegate senza etichetta dopo «Quando», «Ogni volta che»…: a schermo l'infinito (QA n246, «Quando Rotolare Attraverso»)
+  // azioni collegate senza etichetta dopo «Quando», «Ogni volta che»…: a schermo l'infinito (QA n246, «Quando Destreggiarsi»)
   'src/i18n/collegamentiAzioniConiugati.test.ts',
   // preposizioni articolate maiuscole a metà dei nomi italiani (QA n245, «Furia Alle Strette»)
   'src/i18n/preposizioniNomiIt.test.ts',
@@ -48,6 +48,8 @@ export const GUARDIE_MAIN = [
   'src/components/desktop/backgroundToggleNames.test.tsx',
   // tutte le righe con interruttore del pannello, una scheda per fonte (~45 s)
   'src/components/desktop/situationalRowNames.test.ts',
+  // Le difese delle reazioni restano spente anche dopo la scelta del tipo.
+  'src/utils/kineticistFeats.test.ts',
   'src/utils/backgroundPickedSkills.test.ts',
   'src/utils/originPresetChoices.test.ts',
   'src/components/desktop/backgroundSourceNames.test.tsx',
@@ -75,13 +77,13 @@ export const GUARDIE_MAIN = [
   'src/utils/descriptionSaveTextScan.test.ts',
   // flat check = «prova semplice» in tutti i testi, niente «tiro puro» né articoli al maschile (QA n240 FL13, ~13 s)
   'src/i18n/flatCheckTermScan.test.ts',
-  // drained = «Prosciugato» in tutti i testi, etichette dei link comprese (QA n241 FL4, ~15 s)
+  // drained = «Risucchiato» in tutti i testi, etichette dei link comprese (QA n241 FL4, manuali italiani 2026-12-22, ~15 s)
   'src/i18n/drainedTermScan.test.ts',
-  // enfeebled = «Infiacchito», mai «Indebolito N» / «Debilitato N» né quelle etichette sui link; nessun nome di condizione attaccato al grado («Infiacchito1») (QA n241, revisione #491; ~15 s)
+  // enfeebled = «Indebolito», mai «Infiacchito» / «Debilitato N» né quelle etichette sui link; nessun nome di condizione attaccato al grado («Indebolito1») (QA n241, revisione #491, manuali italiani 2026-12-22; ~15 s)
   'src/i18n/enfeebledTermScan.test.ts',
   // condizioni accordate col soggetto femminile o plurale, cricchetto con baseline dei falsi positivi (QA n241 KO #9, ~1 s)
   'src/i18n/condizioniAccordateScan.test.ts',
-  // testi delle creature: Intrattenere / Intimidire / «Conoscenza (X)» (lotto uniformazioni-notte, ~2 s)
+  // testi delle creature: Esibizione / Intimidazione / «Sapienza (X)» (lotto uniformazioni-notte, ~2 s)
   'src/i18n/creatureSkillNamesItScan.test.ts',
   'src/utils/monsterTextItScan.test.ts',
   // tratti di allineamento delle creature mai mostrati: le viste passano dal filtro di monsterDisplay (QA n241 FL5, FL11)
@@ -101,6 +103,9 @@ export const GUARDIE_MAIN = [
   'src/utils/traitLabel.test.ts',
   'src/data/magusItalianNames.test.ts',
   'src/utils/storageWritesScan.test.ts',
+  // la formula del modificatore di caratteristica sta solo in abilityModifier.ts (~0,4 s)
+  'src/utils/abilityModifier.scan.test.ts',
+  'src/utils/proficiencyBonus.scan.test.ts',
   // boundApparitions (per posizione, con posti vuoti e parcheggiati) si legge solo nel modulo dell'Animista
   'src/utils/animistBoundReadsScan.test.ts',
   'src/utils/testResetModulesScan.test.ts',

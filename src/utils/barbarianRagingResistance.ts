@@ -11,6 +11,7 @@
 import type { Character, Resistance, Weakness } from '../types/character';
 import { characterHasEffectiveFeatId } from './featIdMatch';
 import { getRageInstinct, DRAGON_INSTINCT_DAMAGE, ELEMENTAL_INSTINCT_DAMAGE_TYPES, type RageInstinct } from './barbarianRage';
+import { getAbilityModifier } from './abilityModifier';
 
 export const RAGING_RESISTANCE_LEVEL = 9;
 const UNSTOPPABLE_JUGGERNAUT_ID = 'YCqHaqn0TxdiGxiW'; // unstoppable-juggernaut
@@ -29,7 +30,7 @@ export const GIANT_ENERGY_TYPES = ['cold', 'electricity', 'fire'] as const;
 /** 3 + Con (8 + Con with Unstoppable Juggernaut); 0 below level 9 */
 export function getRagingResistanceValue(character: Character): number {
     if (character.level < RAGING_RESISTANCE_LEVEL) return 0;
-    const con = Math.floor(((character.abilityScores?.con ?? 10) - 10) / 2);
+    const con = getAbilityModifier(character.abilityScores?.con ?? 10);
     // Also called by the recalculation (recalcDefenses): the entry-level filter is right there too (a future-level Unstoppable Juggernaut has no effect yet)
     const base = characterHasEffectiveFeatId(character, UNSTOPPABLE_JUGGERNAUT_ID) ? 8 : 3;
     return Math.max(0, base + con);
@@ -93,7 +94,7 @@ export function getRagingResistanceEntries(character: Character): { resistances:
         out.resistances.push({ id: `derived:barbarian:raging-resistance:${type}`, type, value, ...base });
     }
     if (spec.fireWeakness) {
-        const con = Math.floor(((character.abilityScores?.con ?? 10) - 10) / 2);
+        const con = getAbilityModifier(character.abilityScores?.con ?? 10);
         out.weaknesses.push({ id: 'derived:barbarian:raging-resistance:fire-weakness', type: 'fire', value: Math.max(0, 3 + con), ...base });
     }
     return out;

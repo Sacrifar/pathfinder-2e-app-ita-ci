@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
 import { Character, CharacterFeat } from '../../types';
 import { getFeats, LoadedFeat, getFeatById } from '../../data/pf2e-loader';
+import { getOwnedFeatEntries } from '../../utils/featSlotUsage';
 import { getKineticistElementFromGateId, getSpecializationById } from '../../data/classSpecializations';
 import '../../styles/desktop.css';
 
@@ -75,7 +76,7 @@ export const KineticistImpulseBrowser: React.FC<KineticistImpulseBrowserProps> =
 
     // Get IDs of impulse feats the character already has at this level
     const existingImpulseIds = useMemo(() => {
-        return character.feats
+        return getOwnedFeatEntries(character)
             .filter(f => {
                 // For the current selection level, get all impulses
                 // For other levels, also include them to prevent duplicates
@@ -86,7 +87,7 @@ export const KineticistImpulseBrowser: React.FC<KineticistImpulseBrowserProps> =
                 return featData && featData.traits.includes('impulse');
             })
             .map(f => f.featId);
-    }, [character.feats]);
+    }, [character]);
 
     // Get available impulse feats for each element
     const getAvailableImpulses = (element: string): LoadedFeat[] => {

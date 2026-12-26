@@ -5,14 +5,14 @@
  */
 import ts from 'typescript';
 
-/** Parole di gioco inglesi che in un testo italiano sono sempre un residuo («Incantesimo Vessel»). «Lore»: in italiano è «Conoscenza». */
+/** Parole di gioco inglesi che in un testo italiano sono sempre un residuo («Incantesimo Vessel»). «Lore»: in italiano è «Sapienza». */
 export const ENGLISH_GAME_WORD = /\b(Vessel|Junction|Blast|Gate|Spellcasting|Feat|Impulse|Lore|Spellstrike|Custom Pack)\b/i;
 
 /** Parole che in una frase italiana non compaiono: se ci sono, la frase è rimasta (in parte) in inglese. */
 export const ENGLISH_FUNCTION_WORD = /\b(the|your|you|with|and|this|that|when|which|each|gain|gains|until|have|has|are)\b/;
 
-/** Tipi di bonus e parole di regole che in italiano hanno un'altra forma («+1 status» → «di stato»). */
-const ENGLISH_RULE_WORDS = ['status', 'circumstance', 'untyped'];
+/** Tipi di bonus e parole di regole che in italiano hanno un'altra forma. «Status» è anche italiano, ma vuole «di» («+1 status» → «+1 di status»). */
+const ENGLISH_RULE_WORDS = ['(?<!\\bdi )status', 'circumstance', 'untyped'];
 
 /** Tratti di armi e di regole che il testo italiano deve scrivere con la traduzione di `TRAIT_IT` (agile e versatile restano uguali in italiano). */
 const WEAPON_RULE_TRAITS = [
@@ -21,7 +21,7 @@ const WEAPON_RULE_TRAITS = [
 ];
 
 /**
- * Parole inglesi di regole: i tratti di arma sopra (solo se `TRAIT_IT` li traduce in modo diverso: deadly → Letale, concussive → Contundente,
+ * Parole inglesi di regole: i tratti di arma sopra (solo se `TRAIT_IT` li traduce in modo diverso: deadly → Micidiale, concussive → Concussiva,
  * reach → Portata…), i tipi di bonus (status, circumstance, untyped) e «item bonus/penalty».
  */
 export function englishRuleWordPattern(traitIt: Record<string, string>, dataSlugs: string[] = []): RegExp {

@@ -108,7 +108,7 @@ describe('effect library UI', () => {
         const resist = m.getEffectByName('Resist Energy');
         const on = m.recalculateCharacter(m.activateEffect(character(), m.createActiveEffect(resist, 'e1', { rank: 4, choices: { resistEnergyType: 'fire' } })));
         const html = render(<m.ActiveConditions character={on} {...conditionsProps} onRemoveEffect={() => undefined} />);
-        expect(html).toContain('rango 4');
+        expect(html).toContain('grado 4');
         expect(html).not.toContain('Resist Energy');
     });
 

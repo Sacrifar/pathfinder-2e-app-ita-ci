@@ -56,7 +56,8 @@ const CAMPIONE: Gruppo[] = [
 ];
 const IN_PIU: Gruppo[] = [
     { nome: 'scheda desktop', elenco: scenari.FIXTURE_SCHEDA.map(p => scenari.scenarioScheda(p)), limiti: { perGruppo: 3, profondita: 3, maxClick: 80 } },
-    { nome: 'scheda telefono', elenco: scenari.FIXTURE_TELEFONO.map(p => scenari.scenarioScheda(p, true)), limiti: { perGruppo: 3, profondita: 2, maxClick: 70 } },
+    { nome: 'scheda telefono', elenco: scenari.FIXTURE_TELEFONO.map(p => scenari.scenarioScheda(p, 'classica')), limiti: { perGruppo: 3, profondita: 2, maxClick: 70 } },
+    { nome: 'scheda telefono nuova', elenco: scenari.FIXTURE_TELEFONO.map(p => scenari.scenarioScheda(p, 'nuova')), limiti: { perGruppo: 3, profondita: 2, maxClick: 70 } },
     { nome: 'modali di classe, altre specializzazioni', elenco: classi.specializzazioni, limiti: { perGruppo: 1, profondita: 1, maxClick: 8 } },
     { nome: 'componenti e pannelli da soli', elenco: daSoli, limiti: { perGruppo: 3, profondita: 3, maxClick: 30 } },
 ];

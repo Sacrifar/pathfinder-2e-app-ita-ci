@@ -49,7 +49,7 @@ describe('FL8: nome del Vermlek Centauro', () => {
 });
 
 describe('FL5, FL11: tratti di allineamento', () => {
-    it('buono, malvagio, legale e caotico non si mostrano; sacro ed empio sì', () => {
+    it('buono, malvagio, legale e caotico non si mostrano; sacro e sacrilego sì', () => {
         expect(['good', 'evil', 'lawful', 'chaotic', ' Evil '].every(isAlignmentTrait)).toBe(true);
         expect(isAlignmentTrait('unholy')).toBe(false);
         expect(visibleCreatureTraits('devil, evil, fiend, lawful, unholy')).toEqual(['devil', 'fiend', 'unholy']);
@@ -67,14 +67,14 @@ describe('FL5, FL11: tratti di allineamento', () => {
 describe('FL6: Colpi che sono oggetti con il grado', () => {
     it('il grado davanti diventa il grado tra parentesi dei dati', () => {
         expect(strikeNameIt('Greater Thunderstone')).toBe('Pietra Tonante (Superiore)');
-        expect(strikeNameIt('Greater Acid Flask')).toBe('Fiala di Acido (Superiore)');
+        expect(strikeNameIt('Greater Acid Flask')).toBe("Ampolla d'Acido (Superiore)");
         expect(strikeNameIt("Greater Alchemist's Fire")).toBe("Fuoco dell'Alchimista (Superiore)");
         expect(strikeNameIt('Major Bottled Lightning')).toBe('Fulmine in Bottiglia (Maggiore)');
     });
 
     it('la tabella dei Colpi vince sulla regola; un oggetto ignoto resta inglese', () => {
-        expect(strikeNameIt('Greater Frost Rapier')).toBe('Stocco Gelido Superiore');
-        expect(strikeNameIt('Greater Flaming Greataxe')).toBe('Ascia Bipenne Infuocata Superiore');
+        expect(strikeNameIt('Greater Frost Rapier')).toBe('Spada da Lato Gelida Superiore');
+        expect(strikeNameIt('Greater Flaming Greataxe')).toBe('Grande Ascia Infuocata Superiore');
         expect(strikeNameIt('Greater Nonexistent Widget')).toBe('Greater Nonexistent Widget');
     });
 });
@@ -112,11 +112,11 @@ describe('FL7-FL9: note «while/when»', () => {
         expect(monsterSpeedsTextIt('25 ft, burrow 20 ft (ice burrow only)')).toBe('25 ft, scavo 20 ft (scavo solo nel ghiaccio)');
     });
 
-    it('FL9 Yoh Souran: nota dei TS, CA e Conoscenza con il nome proprio in originale', () => {
+    it('FL9 Yoh Souran: nota dei TS, CA e Sapienza con il nome proprio in originale', () => {
         expect(monsterSaveNoteIt('+4 to all saves while piloting Solar Jian II')).toBe('+4 a tutti i tiri salvezza mentre pilota Solar Jian II');
-        expect(monsterSaveNoteIt('+6 status to all defenses while driving')).toBe('+6 di stato a tutte le difese mentre guida');
+        expect(monsterSaveNoteIt('+6 status to all defenses while driving')).toBe('+6 di status a tutte le difese mentre guida');
         expect(monsterAcNoteIt('42 while piloting Solar Jian II')).toBe('42 mentre pilota Solar Jian II');
-        expect(monsterSkillNameIt('Ruby Phoenix Tournament Lore')).toBe('Conoscenza (Ruby Phoenix Tournament)');
+        expect(monsterSkillNameIt('Ruby Phoenix Tournament Lore')).toBe('Sapienza (Ruby Phoenix Tournament)');
     });
 });
 

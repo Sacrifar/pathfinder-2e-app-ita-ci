@@ -7,47 +7,41 @@ import { it as itDict } from './it';
 import { en as enDict } from './en';
 
 /**
- * Counteract = «controbilanciare» (docs/GLOSSARIO-IT.md, decisione 2026-11-16; report docs/report/controbilanciare.md).
- * 1. Un testo italiano con «contrast…» il cui inglese contiene «counteract» è un residuo della vecchia resa: va portato a
- *    «controbilanciare». L'inglese si abbina per `_id` Foundry (chiavi `descriptions/<_id>` dei `*.it.json`), per chiave (it.ts ↔ en.ts)
- *    e, nei moduli di codice, per vicinanza (la stringa inglese subito prima della chiave `*It`).
- *    I «contrast…» che traducono «counter» (Controincantesimo, «Attivazione—Contrasta») o un senso comune («disegni contrastanti»)
- *    restano: dove convivono con un «counteract» nella stessa voce stanno nella lista chiusa ECCEZIONI con il numero esatto.
- * 2. Il nome della prova e dei suoi numeri è «prova / modificatore / rango / livello di controbilanciamento», mai «… di controbilanciare»
- *    né «… di contrasto». La regola 2 legge anche i testi delle creature (`creatures-*`); la regola 1 no (lotti a parte).
+ * Counteract = «contrastare» (docs/GLOSSARIO-IT.md, lotto 3b, decisione dell'utente 2026-12-22: nomi dei manuali italiani).
+ * Fino al lotto 3b era «controbilanciare»: il file tiene il nome di allora, le regole sono rovesciate.
+ * 1. Un testo italiano con «controbilanci…» il cui inglese contiene «counteract» è un residuo della vecchia resa. L'inglese si abbina
+ *    per `_id` Foundry (chiavi `descriptions/<_id>` dei `*.it.json`), per chiave (it.ts ↔ en.ts) e, nei moduli di codice, per vicinanza
+ *    (la stringa inglese subito prima della chiave `*It`). Le voci miste stanno nella lista chiusa ECCEZIONI con il numero esatto.
+ * 2. Dove la descrizione inglese dice «counteract» quella italiana deve dire «contrast…»: altrimenti la regola è resa con un'altra parola
+ *    («annullare», «neutralizzare») o manca. Le voci da sistemare in un altro lotto stanno in SENZA_CONTRASTO.
+ * 3. Il nome della prova e dei suoi numeri è «prova / modificatore / grado / livello di contrasto», mai «… di contrastare» né «rango di …».
+ *    La regola 3 legge anche i testi delle creature (`creatures-*`); le regole 1 e 2 no.
  */
 
-const RE_CONTRAST = /\bcontrast[a-zàèéìòù]*/gi;
+const RE_VECCHIA = /\bcontrobilanc[a-zàèéìòù]*/gi;
+const RE_CONTRAST = /\bcontrast[a-zàèéìòù]*/i;
 const RE_COUNTERACT = /counteract/i;
-// «tentativo di controbilanciare <oggetto>» resta un verbo: solo i nomi dei numeri della prova («in grado di» non è un nome)
-// Altre forme sbagliate del nome (revisione della PR #476): «modificatore/rango per controbilanciare», «un controbilanciare di 4° rango»,
-// «tiro di controbilanciamento» (è una prova), «ai fini del controbilanciare». «la CD per controbilanciare questi effetti» resta: è un verbo.
+// «tentativo di contrastare <oggetto>» e «la CD per contrastare questi effetti» restano verbi: solo i nomi dei numeri della prova («in grado di» non è un nome).
+// «tiro di contrasto» è sbagliato perché è una prova.
 const RE_NOME_PROVA = new RegExp([
-    String.raw`\b(?:prov[ae]|modificator[ei]|rang(?:o|hi)|livell[oi]|(?<!\bin\s)grado)\s+di\s+(?:controbilanciare|contrast[a-zàèéìòù]*)`,
-    String.raw`\b(?:modificator[ei]|rang(?:o|hi))\s+per\s+controbilanciare`,
-    String.raw`\bun\s+controbilanciare`,
-    String.raw`\btir[oi]\s+di\s+controbilanciamento`,
-    String.raw`\bai\s+fini\s+del\s+controbilanciare`,
+    String.raw`\b(?:prov[ae]|modificator[ei]|gradi|livell[oi]|(?<!\bin\s)grado)\s+di\s+(?:contrastare|controbilanc[a-zàèéìòù]*)`,
+    String.raw`\brang(?:o|hi)\s+(?:di|per)\s+(?:contrast|controbilanc)[a-zàèéìòù]*`,
+    String.raw`\b(?:modificator[ei]|grad[oi])\s+per\s+contrastare`,
+    String.raw`\bun\s+contrastare`,
+    String.raw`\btir[oi]\s+di\s+contrasto`,
+    String.raw`\bai\s+fini\s+del\s+contrastare`,
 ].join('|'), 'gi');
 
 /** Testo visibile: senza tag e tiri inline (`[[/r 1d20+11 #Counteract]]`); l'etichetta dei collegamenti (`@UUID[…]{testo}`) resta, si legge a schermo. */
 const visibile = (t: string) => stripMarkup(t.replace(/\[\[[^\]]*\]\]/g, ' ').replace(/@UUID\[[^\]]*\]\{([^}]*)\}/g, ' $1 '));
-const conta = (t: string) => (visibile(t).match(RE_CONTRAST) ?? []).length;
+const conta = (t: string) => (visibile(t).match(RE_VECCHIA) ?? []).length;
 
-/** Voci miste: «contrast…» che traduce «counter» o ha senso comune, accanto a un «counteract» già reso. Lista CHIUSA, numero esatto. */
+/** «controbilanci…» che non traduce «counteract», accanto a un «counteract» già reso. Lista CHIUSA, numero esatto. */
 const ECCEZIONI: Record<string, { n: number; motivo: string }> = {
-    'src/data/i18n/backgrounds.it.json#descriptions/TaIF4CqKl8ffT3Lo': { n: 1, motivo: 'Blight Survivor: «contrastare la corruzione demoniaca» = senso comune (EN «combat»)' },
-    'src/data/i18n/equipment.it.json#descriptions/dvHvLFTbjnsE0xoN': { n: 2, motivo: 'Countering Charm: «ciondoli contrastanti» (nome dell\'oggetto, «countering charms») e «Attivazione—Contrasta» (EN «Activate—Counter»)' },
-    'src/data/i18n/equipment.it.json#descriptions/cBKrXbxM02MlycpV': { n: 1, motivo: 'Ring of Counterspells: «disegni geometrici contrastanti» = senso comune' },
-    'src/data/i18n/feats.it.json#descriptions/EpBG4CFMNSZQx7vI': { n: 1, motivo: 'Counterspell (Prepared): «per contrastare il lancio» traduce «to counter the … casting»' },
-    'src/data/i18n/feats.it.json#descriptions/H5uZqYVClk3s62ce': { n: 1, motivo: 'Remediate: «contrastare forze opposte» traduce «counterbalance opposing forces»' },
-    'src/data/i18n/feats.it.json#descriptions/deoHKUzpzT7iwWhL': { n: 2, motivo: 'Counterspell (Spontaneous): «per contrastarlo» / «per contrastare il lancio» traducono «to counter»' },
-    'src/data/i18n/feats.it.json#descriptions/QKC9iiR4Epj1Lyc7': { n: 1, motivo: 'Counter Thought: «per contrastare il lancio» traduce «to counter the … casting»' },
-    'src/data/i18n/feats.it.json#descriptions/pCVegyXxNibF4ulp': { n: 1, motivo: 'Elaborate Flourish: «identificare o contrastare» traduce «identify or counter»' },
-    'src/data/i18n/feats.it.json#descriptions/EDdJFwarNIJIkP2E': { n: 2, motivo: 'Master\'s Counterspell: «per contrastare il lancio» / «come contrastare con lo stesso incantesimo» traducono «to counter» / «countering»' },
-    'src/data/i18n/feats.it.json#descriptions/7GGvKGwLiUGpAxxH': { n: 1, motivo: 'Mythic Counterspell: «Plachi e contrasti la magia» traduce «You quench and counter»' },
-    'src/data/i18n/spells.it.json#descriptions/02J0rDTk37KN2sjt': { n: 1, motivo: 'Quench: «per contrastare qualsiasi incantesimo» (con Controincantesimo) traduce «to counter»' },
-    'src/data/i18n/spells.it.json#descriptions/6P2fzrYkaiiptxlY': { n: 1, motivo: 'Awaken Curse: «gli effetti che la contrastano» traduce «disrupting effects»' },
+};
+
+/** Descrizioni in cui l'inglese dice «counteract» e l'italiano non dice «contrast…». Lista CHIUSA. */
+const SENZA_CONTRASTO: Record<string, string> = {
 };
 
 const JSON_NON_CREATURE = () => listItalianJsonFiles().filter((f) => !/\/creatures-/.test(f));
@@ -108,49 +102,54 @@ const coppieModuli = (): Coppia[] => {
     return out;
 };
 
-/** Voci con «contrast…» oltre il numero ammesso, quando l'inglese dice «counteract». */
+/** Voci con «controbilanci…» oltre il numero ammesso, quando l'inglese dice «counteract». */
 const residui = (coppie: Coppia[]): string[] => coppie
     .filter((c) => RE_COUNTERACT.test(c.en) && conta(c.it) > (ECCEZIONI[`${c.file}#${c.key}`]?.n ?? 0))
-    .map((c) => `${c.file}#${c.key} (${conta(c.it)}): ${(visibile(c.it).match(RE_CONTRAST) ?? []).join(', ')}`);
+    .map((c) => `${c.file}#${c.key} (${conta(c.it)}): ${(visibile(c.it).match(RE_VECCHIA) ?? []).join(', ')}`);
 
-describe('counteract = «controbilanciare» (funzione)', () => {
-    it('un «contrastare» accanto a un «counteract» inglese è un residuo, il senso comune no', () => {
-        const prova = (itText: string, en: string) => residui([{ file: 'prova.it.json', key: 'descriptions/PROVA', it: itText, en }]);
-        expect(prova('Tenti di contrastare l\'incantesimo.', 'You attempt to counteract the spell.')).toHaveLength(1);
-        expect(prova('con un modificatore di contrasto di [[/r 1d20+11 #Counteract]]{+11}', 'a counteract modifier of [[/r 1d20+11 #Counteract]]{+11}')).toHaveLength(1);
-        expect(prova('Tenti di controbilanciare l\'incantesimo.', 'You attempt to counteract the spell.')).toEqual([]);
-        expect(prova('disegni geometrici contrastanti', 'two contrasting geometric designs')).toEqual([]);
-        expect(prova('i [[/r 1d20 #Counteract]] contro', 'nothing')).toEqual([]);
+/** Descrizioni con «counteract» nella frase inglese (non solo in un collegamento o in un tiro) e nessun «contrast…» in italiano. */
+const senzaContrasto = (coppie: Coppia[]): string[] => coppie
+    .filter((c) => /^descriptions\//.test(c.key) && RE_COUNTERACT.test(visibile(c.en)) && !RE_CONTRAST.test(visibile(c.it)))
+    .map((c) => `${c.file}#${c.key}`);
+
+describe('counteract = «contrastare» (funzioni)', () => {
+    const prova = (itText: string, en: string): Coppia[] => [{ file: 'prova.it.json', key: 'descriptions/PROVA', it: itText, en }];
+
+    it('un «controbilanciare» accanto a un «counteract» inglese è un residuo, il senso comune no', () => {
+        expect(residui(prova('Tenti di controbilanciare l\'incantesimo.', 'You attempt to counteract the spell.'))).toHaveLength(1);
+        expect(residui(prova('con un modificatore di controbilanciamento di [[/r 1d20+11 #Counteract]]{+11}', 'a counteract modifier of [[/r 1d20+11 #Counteract]]{+11}'))).toHaveLength(1);
+        expect(residui(prova('Tenti di contrastare l\'incantesimo.', 'You attempt to counteract the spell.'))).toEqual([]);
+        expect(residui(prova('controbilanciando il peso', 'counterbalancing the weight'))).toEqual([]);
+        expect(residui(prova('i [[/r 1d20 #Counteract]] contro', 'nothing'))).toEqual([]);
     });
 
-    it('«prova di controbilanciare» e «modificatore di contrasto» sono vietati, «prova di controbilanciamento» no', () => {
+    it('un «counteract» reso con un\'altra parola si vede, un tiro inline inglese no', () => {
+        expect(senzaContrasto(prova('Tenti di annullare l\'incantesimo.', 'You attempt to counteract the spell.'))).toHaveLength(1);
+        expect(senzaContrasto(prova('Fai una prova di contrasto.', 'Attempt a counteract check.'))).toEqual([]);
+        expect(senzaContrasto(prova('Tira [[/r 1d20+11 #Counteract]]{+11}.', 'Roll [[/r 1d20+11 #Counteract]]{+11}.'))).toEqual([]);
+    });
+
+    it('«prova di contrastare», «rango di contrasto» e le forme con «controbilanci…» sono vietati, «prova di contrasto» no', () => {
         const trova = (t: string) => visibile(t).match(RE_NOME_PROVA) ?? [];
-        expect(trova('la tua prova di controbilanciare')).toHaveLength(1);
-        expect(trova('alle prove di controbilanciare')).toHaveLength(1);
-        expect(trova('un modificatore di contrasto di +11')).toHaveLength(1);
-        expect(trova('Rango di controbilanciare della runa')).toHaveLength(1);
-        expect(trova('la prova di controbilanciamento, il rango di controbilanciamento; tenta di controbilanciare')).toEqual([]);
-        expect(trova('sei in grado di controbilanciare la magia; il tentativo di controbilanciare l\'effetto')).toEqual([]);
-        expect(trova('una prova di @UUID[Compendium.pf2e.actionspf2e.Item.Counteract]{contrasto}')).toHaveLength(1);
+        for (const sbagliato of [
+            'la tua prova di contrastare', 'alle prove di contrastare', 'un modificatore di controbilanciamento di +11', 'Grado di contrastare della runa',
+            'il rango di contrasto è 4', 'una prova di @UUID[Compendium.pf2e.actionspf2e.Item.Counteract]{controbilanciamento}',
+            'il modificatore per contrastare è +8', 'Il tuo grado per contrastare è pari a metà del tuo livello', 'usando un contrastare di 4° grado',
+            'al suo tiro di contrasto', 'Ai fini del contrastare questo effetto',
+        ]) expect(trova(sbagliato), sbagliato).toHaveLength(1);
+        for (const giusto of [
+            'la prova di contrasto, il grado di contrasto; tenta di contrastare', 'sei in grado di contrastare la magia; il tentativo di contrastare l\'effetto',
+            'la CD per contrastare questi effetti è 18; ai fini del contrasto; usando un grado di contrasto di 4°',
+        ]) expect(trova(giusto), giusto).toEqual([]);
     });
 
-    it('«modificatore per controbilanciare», «un controbilanciare», «tiro di controbilanciamento», «ai fini del controbilanciare» sono vietati', () => {
-        const trova = (t: string) => visibile(t).match(RE_NOME_PROVA) ?? [];
-        expect(trova('il modificatore per controbilanciare è +8')).toHaveLength(1);
-        expect(trova('Il tuo rango per controbilanciare è pari a metà del tuo livello')).toHaveLength(1);
-        expect(trova('usando un controbilanciare di 4° rango')).toHaveLength(1);
-        expect(trova('al suo tiro di controbilanciamento')).toHaveLength(1);
-        expect(trova('Ai fini del controbilanciare questo effetto')).toHaveLength(1);
-        expect(trova('la CD per controbilanciare questi effetti è 18; ai fini del controbilanciamento; usando un rango di controbilanciamento di 4°')).toEqual([]);
-    });
-
-    it('l\'etichetta di un collegamento conta come testo: «{contrastare}» accanto a «counteract» è un residuo', () => {
-        expect(conta('puoi @UUID[Compendium.pf2e.actionspf2e.Item.Counteract]{contrastare} l\'effetto')).toBe(1);
-        expect(conta('@UUID[Compendium.pf2e.equipment-srd.Item.High-contrast Goggles]{Occhiali}')).toBe(0);
+    it('l\'etichetta di un collegamento conta come testo, il bersaglio no', () => {
+        expect(conta('puoi @UUID[Compendium.pf2e.actionspf2e.Item.Counteract]{controbilanciare} l\'effetto')).toBe(1);
+        expect(conta('@UUID[Compendium.pf2e.equipment-srd.Item.Controbilanciare]{Occhiali}')).toBe(0);
     });
 });
 
-describe('counteract = «controbilanciare» nei testi attuali', () => {
+describe('counteract = «contrastare» nei testi attuali', () => {
     const coppie = [...coppieJson(), ...coppieDizionario(), ...coppieModuli()];
 
     it('la scansione legge davvero i dati (abbinamenti per _id, dizionario e moduli)', () => {
@@ -158,13 +157,11 @@ describe('counteract = «controbilanciare» nei testi attuali', () => {
         expect(coppieJson().some((c) => c.file.endsWith('equipment.it.json'))).toBe(true);
         expect(coppieDizionario().filter((c) => c.en).length).toBeGreaterThan(3000);
         expect(coppieModuli().some((c) => c.file === 'src/utils/clericReminders.ts')).toBe(true);
+        expect(coppieJson().filter((c) => RE_COUNTERACT.test(c.en) && RE_CONTRAST.test(c.it)).length).toBeGreaterThan(400);
     });
 
-    it('nessun «contrast…» dove l\'inglese dice «counteract» (fuori dalle eccezioni)', () => {
+    it('nessun «controbilanci…» dove l\'inglese dice «counteract» (fuori dalle eccezioni, che sono ancora esatte)', () => {
         expect(residui(coppie)).toEqual([]);
-    });
-
-    it('le eccezioni sono ancora esatte (numero di «contrast…» e «counteract» inglese presenti)', () => {
         const perChiave = new Map(coppie.map((c) => [`${c.file}#${c.key}`, c]));
         const obsolete = Object.entries(ECCEZIONI)
             .filter(([k, e]) => { const c = perChiave.get(k); return !c || !RE_COUNTERACT.test(c.en) || conta(c.it) !== e.n; })
@@ -172,9 +169,13 @@ describe('counteract = «controbilanciare» nei testi attuali', () => {
         expect(obsolete).toEqual([]);
     });
 
-    it('nessun «prova / modificatore / rango / livello di controbilanciare» o «… di contrasto»', () => {
+    it('dove la descrizione inglese dice «counteract» quella italiana dice «contrast…» (lista chiusa)', () => {
+        expect(senzaContrasto(coppie).sort()).toEqual(Object.keys(SENZA_CONTRASTO).sort());
+    });
+
+    it('nessun «prova / modificatore / grado / livello di contrastare», «rango di contrasto» o «… di controbilanciamento»', () => {
         const testi: ItalianString[] = [
-            // anche le creature (decisione del coordinatore 2026-12-04: «prova di controbilanciamento» anche lì)
+            // anche le creature (decisione del coordinatore 2026-12-04: il nome della prova vale anche lì)
             ...listItalianJsonFiles().flatMap((file) => flattenStrings(readJsonFile(file), file)),
             ...Object.entries(itDict).map(([key, text]) => ({ file: 'src/i18n/it.ts', key, text })),
             ...coppieModuli().map((c) => ({ file: c.file, key: c.key, text: c.it })),
@@ -184,7 +185,7 @@ describe('counteract = «controbilanciare» nei testi attuali', () => {
     });
 
     // le mappe con chiave inglese (classFeatureDescriptionsIt, heritageDescriptionsIt, ritualTextsIt…) non hanno chiavi `*It`: testo grezzo dei moduli
-    it('nessun «prova / modificatore / rango di controbilanciare» nel testo grezzo dei moduli di src/data, src/utils e src/components', () => {
+    it('le stesse forme non stanno nel testo grezzo dei moduli di src/data, src/utils e src/components', () => {
         const radice = join(__dirname, '..');
         const cammina = (cartella: string): string[] => readdirSync(cartella, { withFileTypes: true }).flatMap((e) => {
             const p = join(cartella, e.name);
@@ -195,5 +196,29 @@ describe('counteract = «controbilanciare» nei testi attuali', () => {
         expect(file.some((f) => /classFeatureDescriptionsIt[\\/]/.test(f))).toBe(true);
         const trovati = file.flatMap((f) => (readFileSync(f, 'utf8').match(RE_NOME_PROVA) ?? []).map((m) => `${f.slice(radice.length + 1)}: ${m}`));
         expect(trovati).toEqual([]);
+    });
+});
+
+/**
+ * archfiend = «arcinefando», archdevil = «arcidiavolo» (docs/GLOSSARIO-IT.md). «Arcidiavolo» da solo è giusto in molti testi, quindi non può stare in
+ * glossario-vietati.json: si guarda qui, dove l'italiano è già abbinato all'inglese. Le voci che dicono anche archdevil non si controllano.
+ */
+describe('archfiend = «arcinefando»', () => {
+    const sbagliate = (coppie: Coppia[]): string[] => coppie
+        .filter((c) => /archfiend/i.test(visibile(c.en)) && !/archdevil/i.test(visibile(c.en)) && /arcidiavol/i.test(visibile(c.it)))
+        .map((c) => `${c.file}#${c.key}`);
+    const prova = (itText: string, en: string): Coppia[] => [{ file: 'prova.it.json', key: 'descriptions/PROVA', it: itText, en }];
+
+    it('«arcidiavolo» è un errore solo dove l\'inglese dice archfiend', () => {
+        expect(sbagliate(prova('sei diventato un vero arcidiavolo', 'become a true archfiend'))).toHaveLength(1);
+        expect(sbagliate(prova('sei diventato un vero arcinefando', 'become a true archfiend'))).toEqual([]);
+        expect(sbagliate(prova('adoravi un potente arcidiavolo', 'worshipped a powerful archdevil'))).toEqual([]);
+        expect(sbagliate(prova('un arcidiavolo che diventa arcinefando', 'an archdevil who becomes an archfiend'))).toEqual([]);
+    });
+
+    it('nessun testo attuale dice «arcidiavolo» per archfiend', () => {
+        const coppie = [...coppieJson(), ...coppieDizionario()];
+        expect(coppie.filter((c) => /archfiend/i.test(visibile(c.en))).length).toBeGreaterThanOrEqual(2);
+        expect(sbagliate(coppie)).toEqual([]);
     });
 });

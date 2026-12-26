@@ -28,24 +28,25 @@ function lowercaseCounts(): Record<string, number> {
 }
 
 /**
- * Minuscole rimaste, tutte controllate una a una: sono il nome comune (la luce, uno scudo, il centro della palla di fuoco come area,
- * il tratto «scrutamento»), non l'incantesimo. Lista chiusa: una minuscola nuova, o una risolta, rende rosso il test.
+ * Minuscole rimaste, tutte controllate una a una: sono il nome comune (la luce, uno scudo, il centro della palla di fuoco come area),
+ * non l'incantesimo. Lista chiusa: una minuscola nuova, o una risolta, rende rosso il test.
  */
 const COMMON_NOUNS: Record<string, number> = {
-    'ali di drago': 3, ammaliamento: 3, comando: 6, danno: 1, desiderio: 3, fulmine: 3, geas: 1, guarigione: 12, guida: 1, incubo: 7,
+    'ali di drago': 3, comando: 6, costrizione: 1, desiderio: 3, fulmine: 3, guida: 1, incubo: 7,
     'invisibilità': 2, levitazione: 1, luce: 55, messaggio: 9, 'muro di pietra': 3, 'muro di spine': 1, nebbia: 9,
-    'oscurità': 9, 'palla di fuoco': 15, 'parlare con le piante': 1, paura: 1, ragnatela: 8, resurrezione: 3, rimpicciolire: 2,
-    riparazione: 1, 'scambio mentale': 1, scrutamento: 17, scudo: 4, 'servitore fantasmatico': 1, sonno: 1, strazio: 3, suggestione: 2,
-    teletrasporto: 12, turbine: 1, 'untuosità': 1, "vedere l'invisibile": 1,
-    // «la Velocità di volo» e «terminare il volo»: la capacità di volare, non l'incantesimo Volo
-    volo: 2,
+    'oscurità': 9, 'palla di fuoco': 15, paura: 1, presagio: 1, ragnatela: 8, 'scambio mentale': 1, scudo: 4, sonno: 1, strazio: 3,
+    suggestione: 2, teletrasporto: 12, turbine: 1,
+    // «dardo di disintegrazione»: il nome dell'oggetto, che nel testo è in corsivo minuscolo
+    disintegrazione: 1,
+    // verbi comuni («la serratura che stai cercando di scassinare», «puoi saltare fino a 18 m») e il tratto «scrutare»
+    riparare: 1, saltare: 3, scassinare: 2, scrutare: 18,
 };
 
 describe('nomi di incantesimo nelle descrizioni degli oggetti', () => {
-    it('Fiamma Primordiale potenzia «Scoppio Solare» e «Accensione», con la maiuscola', () => {
+    it('Fiamma Primordiale potenzia «Esplosione Solare» e «Combustione», con la maiuscola', () => {
         const text = descriptions['8q9ylEH525g6XqFC'];
-        expect(text).toContain('potenzia automaticamente <em>Scoppio Solare</em> a metà');
-        expect(text).toContain('potenzia automaticamente <em>Accensione</em> a metà');
+        expect(text).toContain('potenzia automaticamente <em>Esplosione Solare</em> a metà');
+        expect(text).toContain('potenzia automaticamente <em>Combustione</em> a metà');
         expect(text).not.toMatch(/scoppio solare|automaticamente accensione/);
     });
 
@@ -55,9 +56,9 @@ describe('nomi di incantesimo nelle descrizioni degli oggetti', () => {
 
     it('gli usi dell’incantesimo trovati nella revisione hanno la maiuscola e il corsivo', () => {
         const all = Object.values(descriptions).join('\n');
-        for (const quote of ['incantesimo <em>Scudo</em> della', "durata dell'<em>Ammaliamento</em>", 'innato <em>Ingrandire</em>', 'lancia <em>Tradurre</em>',
-            "contro l'incantesimo <em>Dominare</em>", "contro l'<em>Incubo</em>", 'la <em>Vista Verace</em> ma', 'due azioni di <em>Guarigione</em> come',
-            "l'occultamento di <em>Offuscamento</em>", 'Si tratta di un <em>Muro di Pietra</em>', 'una <em>Suggestione Subconscia</em>',
+        for (const quote of ['incantesimo <em>Scudo</em> della', "durata dello <em>Charme</em>", 'innato <em>Ingrandire</em>', 'lancia <em>Tradurre</em>',
+            "contro l'incantesimo <em>Dominare</em>", "contro l'<em>Incubo</em>", 'la <em>Visione del Vero</em> ma', 'due azioni di <em>Guarire</em> come',
+            "l'occultamento di <em>Sfocatura</em>", 'Si tratta di un <em>Muro di Pietra</em>', 'una <em>Suggestione Inconscia</em>',
             'il <em>Desiderio</em> non viene lanciato', 'Una volta lanciato il <em>Desiderio</em>']) {
             expect(all, quote).toContain(quote);
         }
@@ -71,8 +72,8 @@ describe('nomi di incantesimo nelle descrizioni degli oggetti', () => {
         }
         // in corsivo, come le altre citazioni di incantesimo del file (il corsivo è facoltativo per questa guardia)
         expect(all).toMatch(/Fornisci un lancio di (<em>)?Arma Spirituale(<\/em>)? di/);
-        expect(all).toMatch(/lanciare (<em>)?Unione con le Piante(<\/em>)?/);
-        for (const name of ['Arma Spirituale', 'Luce Rivelatrice', "Spia d'Ombra", 'Duplicare il Nemico', 'Unione con le Piante', 'Calamità Fantasmatica']) {
+        expect(all).toMatch(/lanciare (<em>)?Unione Vegetale(<\/em>)?/);
+        for (const name of ['Arma Spirituale', 'Luce Rivelatrice', "Spia d'Ombra", 'Duplicare Nemico', 'Unione Vegetale', 'Allucinazione Catastrofica']) {
             expect(all, name).toContain(`<em>${name}</em>`);
         }
     });

@@ -1,5 +1,7 @@
+import { formatMessage } from '../utils/formatMessage';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
+import { archiveGuard } from '../utils/archiveSession';
 import { NotFoundPage } from './NotFoundPage';
 import { useLanguage, useLocalizedName } from '../hooks/useLanguage';
 import { useMediaQuery, SHEET_MOBILE_MEDIA_QUERY } from '../hooks/useMediaQuery';
@@ -26,7 +28,7 @@ import {
 import { SheetInitiativePanel } from '../components/desktop/SheetInitiativePanel';
 import type { HeritageFeatPick } from '../components/desktop/HeritageFeatModal';
 import { pickerTitleLevel } from '../components/desktop/featBrowserLogic';
-import { getCharacter, upsertCharacter } from '../utils/characterStorage';
+import { getCharacter, sameCharacterContent, upsertCharacter } from '../utils/characterStorage';
 import { commitCharacterUpdate } from '../utils/characterUpdate';
 import { pickFeat, pickHeritageFeat, removeFeat, selectHeritage } from '../utils/featActions';
 import { shouldAdoptStoredCopy } from '../utils/storedCopyAdoption';
@@ -49,6 +51,9 @@ type SelectionType = 'ancestry' | 'heritage' | 'background' | 'class' | 'seconda
 
 const CharacterSheetPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
+    // /sheet stays mounted through creation. A blank character has no stored copy to lose.
+    const createdId = useRef<string>();
+    const [currentArchive] = useState(archiveGuard);
     const { t } = useLanguage();
     const getName = useLocalizedName();
     const isMobile = useMediaQuery(SHEET_MOBILE_MEDIA_QUERY);
@@ -85,12 +90,23 @@ const CharacterSheetPage: React.FC = () => {
         // A newer copy of this character reached storage from outside the sheet (cloud sync download, another tab):
         // adopt it, otherwise the next edit here would silently overwrite it with this older state.
         // Edits made here are stamped in storage and in state alike, so they never look "newer".
-        if (!id) return;
+        let active = true;
         const adoptNewerStoredCopy = () => {
-            const stored = getCharacter(id);
-            if (!stored || !shouldAdoptStoredCopy(stored, characterRef.current, id)) return;
+            const sheetId = id ?? createdId.current;
+            if (!active || !sheetId || !currentArchive()) return;
+            const stored = getCharacter(sheetId);
+            const current = characterRef.current;
+            if (current && current.id !== sheetId) return;
+            if (!stored) {
+                setCharacter(null);
+                setNotFound(true);
+                return;
+            }
+            // A disk change can also win a tie against a pending edit.
+            if (current && !shouldAdoptStoredCopy(stored, current, sheetId, () => !sameCharacterContent(stored, current))) return;
             const adopted = prepareStoredCharacter(stored);
             upsertCharacter(adopted, { silent: true });
+            setNotFound(false);
             setCharacter(adopted);
         };
         // Deferred: the storage layer's own 'storage' listener must drop its cache first
@@ -98,12 +114,14 @@ const CharacterSheetPage: React.FC = () => {
         window.addEventListener('pf2e-characters-synced', onOutsideChange);
         window.addEventListener('storage', onOutsideChange);
         return () => {
+            active = false;
             window.removeEventListener('pf2e-characters-synced', onOutsideChange);
             window.removeEventListener('storage', onOutsideChange);
         };
-    }, [id]);
+    }, [id, currentArchive]);
 
     useEffect(() => {
+        createdId.current = undefined;
         if (id) {
             // Load character from the storage cache
             const found = getCharacter(id);
@@ -134,8 +152,11 @@ const CharacterSheetPage: React.FC = () => {
 
     // Stable callbacks (useCallback): DesktopCharacterLayout is memoized on its props.
     const handleCharacterUpdate = useCallback((updated: Character) => {
-        setCharacter(commitCharacterUpdate(updated));
-    }, []);
+        if (!currentArchive()) return;
+        const saved = commitCharacterUpdate(updated);
+        if (!id && !createdId.current && getCharacter(saved.id)) createdId.current = saved.id;
+        setCharacter(saved);
+    }, [currentArchive, id]);
 
     // Round-based effects follow this character's turn in the remote session initiative (start and end)
     useTurnEffects(character, handleCharacterUpdate);
@@ -221,7 +242,7 @@ const CharacterSheetPage: React.FC = () => {
     const pickerPlace = { selectionType, selectionLevel, selectionSlotIndex, entryIndex: preSelectedEntryIndex };
 
     const handleSelectAncestry = (ancestryId: string) => {
-        if (character) {
+        if (character && character.ancestryId !== ancestryId) {
             handleCharacterUpdate(applyAncestrySelection(character, ancestryId));
         }
         setSelectionType(null);
@@ -308,8 +329,8 @@ const CharacterSheetPage: React.FC = () => {
         handleCloseSelection();
     };
 
-    const handleApplySkillTraining = (trainedSkills: SkillProficiency[], manualSkillTraining: string[], classSkillChoice?: string) => {
-        if (character) handleCharacterUpdate(applySkillTraining(character, trainedSkills, manualSkillTraining, classSkillChoice));
+    const handleApplySkillTraining = (trainedSkills: SkillProficiency[], manualSkillTraining: string[], classSkillChoice?: string, draft?: string[]) => {
+        if (character) handleCharacterUpdate(applySkillTraining(character, trainedSkills, manualSkillTraining, classSkillChoice, draft));
         setSelectionType(null);
     };
 
@@ -513,7 +534,7 @@ const CharacterSheetPage: React.FC = () => {
                     character={character}
                     openSlotFeatIndex={openSlotFeatIndexFor('secondClass')}
                     titleLevel={titleLevelFor('secondClass')}
-                    kindTitle={secondClassName ? t('builder.secondClassFeat').replace('{class}', secondClassName) : undefined}
+                    kindTitle={secondClassName ? formatMessage(t('builder.secondClassFeat'), { class: secondClassName }) : undefined}
                     clearSlotType="secondClass"
                     preSelectedFeatId={preSelectedFeatId}
                     lockedNote={lockedNote}

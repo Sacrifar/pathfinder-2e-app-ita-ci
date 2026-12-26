@@ -21,6 +21,7 @@ import { getBattleFormAtRank, getBattleFormById, type BattleFormDef } from '../d
 import { featGrantsFor } from './featBattleFormGrants';
 import { reconcileEffectTempHp } from './tempHpFromEffect';
 import { deactivateBattleForm as deactivateBattleFormOf } from './battleFormEnd';
+import { getAutoHeightenRank } from './spellRanks';
 
 /** 1 minute = 10 rounds (the same scale as the Druid Wild Shape timer and the effect timers) */
 export const ROUNDS_PER_MINUTE = 10;
@@ -38,7 +39,7 @@ export function battleFormDurationRounds(def: Pick<BattleFormDef, 'duration'>): 
 
 /** Highest spell rank the character can cast at: half the level rounded up, at most 10 */
 export function maxBattleFormRank(character: Pick<Character, 'level'>): number {
-    return Math.min(10, Math.max(1, Math.ceil((character.level || 1) / 2)));
+    return Math.min(10, getAutoHeightenRank(character.level));
 }
 
 export interface ActivateBattleFormOptions {

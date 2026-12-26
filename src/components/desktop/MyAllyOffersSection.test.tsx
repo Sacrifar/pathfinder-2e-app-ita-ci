@@ -32,7 +32,7 @@ describe('MyAllyOffersSection: rango iniziale', () => {
         return root.props(root.find('select')[1]).value;
     };
 
-    it('Acquazzone (focalizzazione) parte da metà livello per eccesso', () => {
+    it('Nubifragio (focalizzato) parte da metà livello per eccesso', () => {
         expect(chosenRank('spell:downpour')).toBe(8);
     });
 

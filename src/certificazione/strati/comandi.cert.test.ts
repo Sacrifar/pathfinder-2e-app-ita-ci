@@ -32,11 +32,11 @@ function verificaTratti(v: Verifica, pg: ReturnType<typeof createEmptyCharacter>
     const versatile = haTalento(pg, 'versatile-performance');
     const inganno = pg.skills.find(s => s.name.toLowerCase() === 'deception')?.proficiency ?? 'untrained';
     const finta = inganno !== 'untrained' || haTalento(pg, 'eclectic-skill');
-    const intrattenere = v.lingua === 'it' ? 'Intrattenere' : 'Performance';
+    const intrattenere = v.lingua === 'it' ? 'Esibizione' : 'Performance';
     for (const [nomeEn, nomeIt, azioni] of [
         ['Deception', 'Inganno', ['Create a Diversion', 'Feint', 'Lie']],
         ['Diplomacy', 'Diplomazia', ['Make an Impression', 'Request']],
-        ['Intimidation', 'Intimidire', ['Coerce', 'Demoralize']],
+        ['Intimidation', 'Intimidazione', ['Coerce', 'Demoralize']],
         ['Nature', 'Natura', ['Command an Animal']],
     ] as const) {
         for (const nome of azioni) {
@@ -475,7 +475,7 @@ describe('L9 sulla scheda vera', () => {
         }
     });
 
-    it.each(['en', 'it'] as const)('verifica nel DOM i tratti di Esibizione Versatile in %s', async lingua => {
+    it.each(['en', 'it'] as const)('verifica nel DOM i tratti di Esecuzione Versatile in %s', async lingua => {
         const pg = recalculateCharacter({ ...createEmptyCharacter(), level: 1, classId: getClassIdByName('Bard')!,
             classSpecializationId: 'muse_polymath', feats: [{ level: 1, source: 'class', featId: 'versatile-performance' }] });
         const leggi = async () => {

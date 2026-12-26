@@ -156,7 +156,7 @@ describe('offerte manuali (B/C)', () => {
 // Player Core, «Durations»: «If a spell's duration is given in rounds, the number of rounds remaining decreases by 1 at the start of
 // each of the spellcaster's turns, ending when the duration reaches 0.»
 describe('tick dei round delle offerte', () => {
-    it('Inno Coraggioso: il ricevente lo ha ancora nei turni nemici e lo perde all\'inizio del turno di chi l\'ha offerto', () => {
+    it('Inno di Coraggio: il ricevente lo ha ancora nei turni nemici e lo perde all\'inizio del turno di chi l\'ha offerto', () => {
         const key = 'composition:courageous-anthem';
         const bard = addManualAllyOffer(build([]), { key });
         const received = acceptAllyOffer(build([]), { ...getAllyOffers(bard)[0], fromUid: 'u-bard', fromName: 'Bard' } as ReceivedOffer);

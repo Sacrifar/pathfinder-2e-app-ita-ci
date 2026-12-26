@@ -55,7 +55,7 @@ it('Pietrificato richiede CA nove anche con basi diverse', () => guasto(1, r => 
     expect(r.rossi).toEqual(['petrified/penalità/ac (-29 → 0)']);
 }));
 
-it('14 Inno Coraggioso aumenta solo il Colpo', () => guasto(1, r => {
+it('14 Inno di Coraggio aumenta solo il Colpo', () => guasto(1, r => {
     controllaEffetto('inno', '+1 status bonus to attack rolls', { 'attack:pugno': 7, spellAttack: 9 },
         { 'attack:pugno': 8, spellAttack: 9 }, r);
 }));

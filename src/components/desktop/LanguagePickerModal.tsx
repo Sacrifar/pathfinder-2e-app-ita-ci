@@ -7,7 +7,7 @@ import { Icon } from '../common/Icon';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { useLanguage } from '../../hooks/useLanguage';
-import { getLanguageChoices } from '../../utils/recalcMovementSenses';
+import { getPlannedLanguageChoices } from '../../utils/recalcMovementSenses';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import {
     LANGUAGE_RARITY_ORDER, applyLanguageSlot, buildLanguagePickerRows, filterLanguagePickerRows, tallyLanguages,
@@ -45,6 +45,8 @@ export function LanguagePickerModal({ title, fixed, takenElsewhere, totalSlots, 
     const rows = useMemo(() => buildLanguagePickerRows({ fixed, takenElsewhere, current, language }), [fixed, takenElsewhere, current, language]);
     const visible = useMemo(() => filterLanguagePickerRows(rows, { search, rarity, hideKnown }), [rows, search, rarity, hideKnown]);
     const selectedSlug = selected ? languageSlug(selected) : '';
+    // The language can become automatic, or be taken by another slot, while the window is open
+    const canConfirm = rows.some(r => r.state === 'free' && languageSlug(r.value) === selectedSlug);
     // Live "known / capacity" counter: automatic languages (Common included) + slots filled, previewing the pending pick
     const tally = useMemo(() => totalSlots === undefined ? undefined
         : tallyLanguages({ fixed, chosen: [...takenElsewhere, selected], totalSlots }), [fixed, takenElsewhere, selected, totalSlots]);
@@ -118,23 +120,35 @@ export function LanguagePickerModal({ title, fixed, takenElsewhere, totalSlots, 
             <div className="modal-footer">
                 {current && <button type="button" className="modal-btn modal-btn-secondary language-picker-remove" onClick={() => onApply('')}>{t('languagePicker.remove')}</button>}
                 <button type="button" className="modal-btn modal-btn-secondary" onClick={onClose}>{t('actions.cancel')}</button>
-                <button type="button" className="modal-btn modal-btn-primary" disabled={!selected} onClick={() => onApply(selected)}>{t('choice.confirm')}</button>
+                <button type="button" className="modal-btn modal-btn-primary" disabled={!canConfirm} onClick={() => onApply(selected)}>{t('choice.confirm')}</button>
             </div>
         </div>
     </div>;
 }
 
-/** Picker for slot `slotIndex` of the character's free languages: saves into `chosenLanguages` and recalculates. */
-export function LanguageSlotModal({ slotIndex, character, onCharacterUpdate, onClose }: {
-    slotIndex: number; character: Character; onCharacterUpdate: (character: Character) => void; onClose: () => void;
+/**
+ * Picker for slot `slotIndex` of the character's free languages (`level`: the level of its card in the plan, which can be still to
+ * reach): saves into `chosenLanguages` and recalculates.
+ */
+export function LanguageSlotModal({ slotIndex, level, character, onCharacterUpdate, onClose }: {
+    slotIndex: number; level?: number; character: Character; onCharacterUpdate: (character: Character) => void; onClose: () => void;
 }) {
     const { t } = useLanguage();
-    const choices = useMemo(() => getLanguageChoices(character), [character]);
-    const takenElsewhere = useMemo(() => choices.chosenLanguages.filter((_, i) => i !== slotIndex), [choices, slotIndex]);
+    const choices = useMemo(() => getPlannedLanguageChoices(character, level), [character, level]);
+    const slots = choices.languageSlots;
+    // A synced sheet can change under the open window: it stays on the language it was opened on, or on an empty slot, never on another pick
+    const [opened] = useState(slots[slotIndex] ?? '');
+    const same = opened ? slots.findIndex(l => languageSlug(l) === languageSlug(opened)) : -1;
+    const target = same >= 0 ? same : slots[slotIndex] === '' ? slotIndex : slots.indexOf('');
+    useEffect(() => {
+        if (target < 0) onClose();
+    }, [target, onClose]);
+    const takenElsewhere = useMemo(() => slots.filter((l, i) => l && i !== target), [slots, target]);
+    if (target < 0) return null;
     const apply = (value: string) => {
-        onCharacterUpdate(recalculateCharacter({ ...character, chosenLanguages: applyLanguageSlot(character, choices, slotIndex, value) }));
+        onCharacterUpdate(recalculateCharacter({ ...character, chosenLanguages: applyLanguageSlot(character, choices, target, value) }));
         onClose();
     };
-    return <LanguagePickerModal title={`${t('choice.languages')} ${slotIndex + 1}`} fixed={choices.fixedLanguages} takenElsewhere={takenElsewhere} totalSlots={choices.totalSlots}
-        current={choices.chosenLanguages[slotIndex] || ''} onApply={apply} onClose={onClose} />;
+    return <LanguagePickerModal title={`${t('choice.languages')} ${target + 1}`} fixed={choices.fixedLanguages} takenElsewhere={takenElsewhere} totalSlots={choices.totalSlots}
+        current={slots[target]} onApply={apply} onClose={onClose} />;
 }

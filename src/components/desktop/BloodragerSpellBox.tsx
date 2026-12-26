@@ -15,7 +15,7 @@ interface Props {
 }
 
 /**
- * Riquadro Furiasangue nella scheda Incantesimi: Prosciugato (Drained), Raccogliere il Sangue, promemoria del tratto rage
+ * Riquadro Furiasangue nella scheda Incantesimi: Risucchiato (Drained), Raccogliere il Sangue, promemoria del tratto rage
  * e del danno extra della Furia sugli incantesimi con tiro per colpire, avviso sul trucchetto con tiro per colpire.
  */
 export const BloodragerSpellBox: React.FC<Props> = ({ character, onCharacterUpdate }) => {

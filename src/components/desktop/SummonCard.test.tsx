@@ -38,8 +38,8 @@ const noop = () => undefined;
 const card = (pet: SummonPet) => render(<SummonCard pet={pet} onChange={noop} onDismiss={noop} />);
 const base = (): Character => ({ ...createEmptyCharacter(), pets: [] as Pet[] });
 
-describe('SummonCard: Giant Rat evocato al rango 1', () => {
-    it('mostra nome, livello, fonte e rango, PF propri modificabili, round rimasti, Sostieni, Congeda e lo statblock', () => {
+describe('SummonCard: Giant Rat evocato al grado 1', () => {
+    it('mostra nome, livello, fonte e grado, PF propri modificabili, round rimasti, Mantieni, Interrompi e lo statblock', () => {
         const html = card(rat);
         expect(html).toContain('Giant Rat');
         expect(html).toContain('Level -1');
@@ -59,19 +59,19 @@ describe('SummonCard: Giant Rat evocato al rango 1', () => {
         expect(html).toContain('15');
         expect(html).not.toContain('summon-card-alert');
     });
-    it('in italiano: etichette tradotte, «Sostieni», metri; nessuna chiave grezza', () => {
+    it('in italiano: etichette tradotte, «Mantieni», metri; nessuna chiave grezza', () => {
         context.language = 'it';
         const html = card(rat);
         expect(html).toContain('Livello -1');
         // il nome dell'incantesimo si risolve a schermo da sourceId (non dal nome inglese salvato nel Pet)
-        expect(html).toContain('Evoca Animale · rango 1');
+        expect(html).toContain('Evoca Animale · grado 1');
         expect(html).not.toContain('Summon Animal');
         expect(html).toContain('Azioni: 2 · Reazioni: 0');
         expect(html).toContain('Round rimasti: 10');
-        expect(html).toContain('Sostieni');
+        expect(html).toContain('Mantieni');
         expect(html).toContain('Comandata in questo turno');
         expect(html).toContain('servitore');
-        expect(html).toContain('Congeda');
+        expect(html).toContain('Interrompi');
         expect(html).not.toMatch(/summon\.(card|active|status)\./);
     });
     it('in italiano: nome della creatura e Colpi in italiano (Ratto Gigante, Fauci); in inglese invariati', () => {
@@ -87,10 +87,10 @@ describe('SummonCard: Giant Rat evocato al rango 1', () => {
         expect(en).toContain('Jaws');
         expect(en).not.toContain('Ratto Gigante');
     });
-    it('sottotitolo: «Evoca Animale · rango 2» in italiano, «Summon Animal · rank 2» in inglese (stesso Pet)', () => {
+    it('sottotitolo: «Evoca Animale · grado 2» in italiano, «Summon Animal · rank 2» in inglese (stesso Pet)', () => {
         const rank2 = { ...rat, data: { ...rat.data, castRank: 2 } } as SummonPet;
         context.language = 'it';
-        expect(card(rank2)).toContain('Evoca Animale · rango 2');
+        expect(card(rank2)).toContain('Evoca Animale · grado 2');
         context.language = 'en';
         expect(card(rank2)).toContain('Summon Animal · rank 2');
     });
@@ -112,14 +112,14 @@ describe('SummonCard: Giant Rat evocato al rango 1', () => {
         // il campo mostra il valore corrente finche' non c'e' una bozza
         expect(card(twelve)).toMatch(/id="summon-hp-s1"[^>]*value="12"/);
     });
-    it('PF a 0: «Bandita» e invito a congedarla; Sostieni disattivato', () => {
+    it('PF a 0: «Bandita» e invito a congedarla; Mantieni disattivato', () => {
         const dead = applySummonDamage(rat, 99);
         const html = card(dead);
         expect(html).toContain('Banished.');
         expect(html).toContain('Dismiss it when you are done');
         expect(html).toMatch(/summon-card-sustain[^>]*disabled/);
     });
-    it('non sostenuta a fine turno: avviso «Not sustained» ma la creatura resta; con Sostieni «Command» se la durata non e\' sostenuta', () => {
+    it('non mantenuta a fine turno: avviso «Not sustained» ma la creatura resta; con Mantieni «Command» se la durata non e\' mantenuta', () => {
         const lapsed = tickSummons({ ...addSummon(base(), toggleSummonSustained(rat)), id: 'c' }).pets![0] as SummonPet;
         const html = card(lapsed);
         expect(html).toContain('Not sustained.');
@@ -132,7 +132,7 @@ describe('SummonCard: Giant Rat evocato al rango 1', () => {
 });
 
 describe('azioni della scheda sul personaggio (come le applica PetsPanel)', () => {
-    it('danno, cura, Sostieni e Congeda passano da updateSummon/removeSummon e non toccano l\'originale', () => {
+    it('danno, cura, Mantieni e Interrompi passano da updateSummon/removeSummon e non toccano l\'originale', () => {
         const original = addSummon(base(), rat);
         const before = JSON.stringify(original);
         const hit = updateSummon(original, 's1', p => applySummonDamage(p, 3));
@@ -143,14 +143,14 @@ describe('azioni della scheda sul personaggio (come le applica PetsPanel)', () =
         expect(getSummons(edited)[0].data.hp.current).toBe(2);
         const idle = updateSummon(edited, 's1', toggleSummonSustained);
         expect(getSummons(idle)[0].data.sustained).toBe(false);
-        // Sostieni segna la comandata: a fine turno si rinnova senza «finita», il round cala al turno dopo
+        // Mantieni segna la comandata: a fine turno si rinnova senza «finita», il round cala al turno dopo
         const commanded = updateSummon(idle, 's1', toggleSummonSustained);
         const afterTurn = countSummonRounds(tickSummons(commanded));
         expect(getSummons(afterTurn)[0].data).toMatchObject({ roundsRemaining: 9, sustained: false });
         expect(getSummons(afterTurn)[0].data.lapsed).toBeUndefined();
-        // senza Sostieni: finita
+        // senza Mantieni: finita
         expect(getSummons(tickSummons(idle))[0].data.lapsed).toBe(true);
-        // Congeda la toglie
+        // Interrompi la toglie
         expect(getSummons(removeSummon(afterTurn, 's1'))).toHaveLength(0);
         expect(JSON.stringify(original)).toBe(before);
     });

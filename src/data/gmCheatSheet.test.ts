@@ -481,11 +481,11 @@ describe('gruppi, schede e condizioni (L17-2)', () => {
     expect(CHEAT_RULE_SECTIONS.map((s) => s.id)).toEqual(['cover', 'terrain', 'dying', 'unconscious', 'detecting', 'flatCheck']);
   });
 
-  it("'grapple' e 'afferrare' trovano le manovre, in italiano e in inglese", () => {
+  it("'grapple' e 'lottare' trovano le manovre, in italiano e in inglese", () => {
     expect(ids('grapple')).toContain('actions-maneuvers');
     expect(ids('grapple', resolveEn)).toContain('actions-maneuvers');
-    expect(ids('afferrare')).toContain('actions-maneuvers');
-    expect(ids('Afferrare')).toContain('actions-maneuvers');
+    expect(ids('lottare')).toContain('actions-maneuvers');
+    expect(ids('Lottare')).toContain('actions-maneuvers');
     expect(ids('grapple')).not.toContain('income');
   });
 
@@ -570,7 +570,7 @@ describe('gruppi, schede e condizioni (L17-2)', () => {
 
   it('ogni testo di combattimento e condizione, in italiano, è in metri e senza termini vietati', () => {
     for (const key of GM_CHEAT_I18N_KEYS) {
-      expect(itDict[key], key).not.toMatch(/\b(ft|feet|piedi|sbilanciare|accerchiamento)\b/i);
+      expect(itDict[key], key).not.toMatch(/\b(ft|feet|piedi|accerchiamento)\b/i);
     }
   });
 });

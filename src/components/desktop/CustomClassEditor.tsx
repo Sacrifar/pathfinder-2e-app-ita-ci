@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useMemo, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useReportEditing } from '../../hooks/useReportEditing';
@@ -268,7 +269,7 @@ export const CustomClassEditor: React.FC<{ onChanged: () => void; onEditingChang
                             }}>{t('customPackUi.copy')}</button>
                             <button type="button" onClick={() => setEditing({ def: c, isNew: false })}>{t('customPackUi.edit')}</button>
                             <button type="button" className="danger" onClick={() => {
-                                if (!window.confirm(t('customPackUi.deleteConfirm').replace('{name}', c.name))) return;
+                                if (!window.confirm(formatMessage(t('customPackUi.deleteConfirm'), { name: c.name }))) return;
                                 removeCustomClass(c.id);
                                 done();
                             }}>{t('customPackUi.delete')}</button>

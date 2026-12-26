@@ -72,7 +72,7 @@ export const PRECIOUS_METALS: Record<string, WeaponMaterialData> = {
         rarity: 'uncommon',
         traits: ['precious', 'soft'],
         description: 'Gold weapons are ceremonial and valuable. They are extremely soft and deal damage as if one grade lower.',
-        descriptionIt: 'Le armi d\'oro sono cerimoniali e preziose. Sono estremamente morbide e infliggono danni come se fossero di un rango inferiore.',
+        descriptionIt: 'Le armi d\'oro sono cerimoniali e preziose. Sono estremamente morbide e infliggono danni come se fossero di un grado inferiore.',
         effects: {
             special: 'Damage die reduced by one step (d8→d6, d6→d4, etc.)',
         },
@@ -102,7 +102,7 @@ export const SPECIAL_MATERIALS: Record<string, WeaponMaterialData> = {
         rarity: 'common',
         traits: [],
         description: 'Cold iron is effective against fey and demons. It bypasses their damage reduction.',
-        descriptionIt: 'Il ferro freddo è efficace contro le fate e i demoni. Ignora la loro riduzione del danno.',
+        descriptionIt: 'Il ferro freddo è efficace contro i fatati e i demoni. Ignora la loro riduzione del danno.',
         effects: {
             special: 'Ignores damage reduction of fey and demons',
         },
@@ -116,7 +116,7 @@ export const SPECIAL_MATERIALS: Record<string, WeaponMaterialData> = {
         rarity: 'common',
         traits: [],
         description: 'Adamantine is incredibly durable. Weapons ignore object hardness and have +1 weapon potency rune effect.',
-        descriptionIt: 'L\'adamantio è incredibilmente durevole. Le armi ignorano la durezza degli oggetti e hanno effetto di runa potenza +1.',
+        descriptionIt: 'L\'adamantio è incredibilmente durevole. Le armi ignorano la durezza degli oggetti e hanno effetto di runa di potenziamento +1.',
         effects: {
             strikeBonus: 1, // Equivalent to +1 potency
             special: 'Ignores object hardness when damaging objects',
@@ -131,7 +131,7 @@ export const SPECIAL_MATERIALS: Record<string, WeaponMaterialData> = {
         rarity: 'common',
         traits: [],
         description: 'Mithral is lightweight and durable. Weapons have -1 bulk.',
-        descriptionIt: 'Il mitral è leggero e durevole. Le armi hanno -1 ingombro.',
+        descriptionIt: 'Il mitral è leggero e durevole. Le armi hanno -1 Volume.',
         effects: {
             bulkReduction: 1,
         },
@@ -145,7 +145,7 @@ export const SPECIAL_MATERIALS: Record<string, WeaponMaterialData> = {
         rarity: 'rare',
         traits: ['magical'],
         description: 'Orichalcum is a legendary metal with powerful magical properties. It grants a +2 potency rune effect.',
-        descriptionIt: 'L\'oricalco è un metallo leggendario con proprietà magiche potenti. Conferisce effetto di runa potenza +2.',
+        descriptionIt: 'L\'oricalco è un metallo leggendario con proprietà magiche potenti. Conferisce effetto di runa di potenziamento +2.',
         effects: {
             strikeBonus: 2,
             special: 'Counts as magical for overcoming resistance',
@@ -161,7 +161,7 @@ export const SPECIAL_MATERIALS: Record<string, WeaponMaterialData> = {
         rarity: 'uncommon',
         traits: [],
         description: 'Darkwood is lightweight and sturdy. Ranged weapons made of darkwood have -1 bulk.',
-        descriptionIt: 'Il legno crepuscolare è leggero e robusto. Le armi a distanza fatte di legno crepuscolare hanno -1 ingombro.',
+        descriptionIt: 'Il legno crepuscolare è leggero e robusto. Le armi a distanza fatte di legno crepuscolare hanno -1 Volume.',
         effects: {
             bulkReduction: 1,
         },
@@ -238,7 +238,7 @@ export const ALCHEMICAL_MATERIALS: Record<string, WeaponMaterialData> = {
         rarity: 'uncommon',
         traits: ['alchemical'],
         description: 'Djezet enhances speed. Gives a +1 item bonus to attack rolls.',
-        descriptionIt: 'Il djezet potenzia la velocità. Conferisce un bonus oggetto +1 ai tiri di attacco.',
+        descriptionIt: 'Il djezet potenzia la velocità. Conferisce un bonus di oggetto +1 ai tiri di attacco.',
         effects: {
             strikeBonus: 1,
         },
@@ -339,7 +339,7 @@ export const ALCHEMICAL_MATERIALS: Record<string, WeaponMaterialData> = {
         rarity: 'rare',
         traits: ['alchemical', 'magical'],
         description: 'Skymetal from the Starstone falls grants incredible properties. Weapons have +2 potency rune effect and strike as magical.',
-        descriptionIt: 'Il metallo del cielo dalle cadute della Pietra Stellare conferisce proprietà incredibili. Le armi hanno effetto di runa potenza +2 e colpiscono come magiche.',
+        descriptionIt: 'Il metallo del cielo dalle cadute della Pietra Stellare conferisce proprietà incredibili. Le armi hanno effetto di runa di potenziamento +2 e colpiscono come magiche.',
         effects: {
             strikeBonus: 2,
             special: 'Counts as magical, light enough to float',
@@ -357,7 +357,7 @@ export const CANONICAL_MATERIALS: Record<string, WeaponMaterialData> = {
     dawnsilver: {
         id: 'dawnsilver',
         name: 'Dawnsilver',
-        nameIt: "Argento dell'Alba",
+        nameIt: 'Argentalba',
         level: 11,
         price: 1400,
         rarity: 'uncommon',

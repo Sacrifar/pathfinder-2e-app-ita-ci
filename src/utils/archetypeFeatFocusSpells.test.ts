@@ -123,7 +123,7 @@ describe('Niente doppi con la classe', () => {
             own: [domainFeat], dedication: 'Stellar Dancer Dedication', added: 'Dance of the Guiding Lights', spell: 'Zenith Star',
         },
         {
-            name: 'Druido dell\'ordine animale e Guarigione Animale', cls: 'Druid', level: 8, extra: { classSpecializationId: 'order_animal' },
+            name: 'Druido dell\'ordine animale e Guarire Animale', cls: 'Druid', level: 8, extra: { classSpecializationId: 'order_animal' },
             own: [] as CharacterFeat[], dedication: 'Beastmaster Dedication', added: 'Heal Animal', spell: 'Heal Animal',
         },
     ];
@@ -165,7 +165,7 @@ describe('Niente doppi con la classe', () => {
 
 /**
  * Player Core p. 298: la Riserva ha un punto per incantesimo di focalizzazione, anche quando il talento dice solo «se non ne hai già
- * una, ottieni una Riserva di 1 Punto» (o non dice nulla). Qui il secondo incantesimo arriva da un altro archetipo (Guarigione Animale).
+ * una, ottieni una Riserva di 1 Punto» (o non dice nulla). Qui il secondo incantesimo arriva da un altro archetipo (Guarire Animale).
  */
 describe('Un Punto per ogni incantesimo di focalizzazione, anche da strade diverse', () => {
     const with_ = (name: string, level: number, choiceMap?: Record<string, string>): CharacterFeat =>
@@ -191,22 +191,24 @@ describe('Un Punto per ogni incantesimo di focalizzazione, anche da strade diver
     ];
 
     it.each(SECOND)('%s accanto a un altro incantesimo: 2 incantesimi, 2 Punti', (_name, feats) => {
-        const alone = hero('Fighter', 12, feats);
+        // Isolate each spell from any extra points its own Dedication would give.
+        const isolated = feats.map(f => ({ ...f, customSlot: true }));
+        const alone = hero('Fighter', 12, isolated);
         expect(focus(alone)).toHaveLength(1);
         expect(pool(alone)).toBe(1);
-        const both = hero('Fighter', 12, [...feats, feat('Heal Animal', 12)]);
+        const both = hero('Fighter', 12, [...isolated, feat('Beastmaster Dedication', 2), feat('Heal Animal', 12)]);
         expect(focus(both)).toHaveLength(2);
         expect(pool(both)).toBe(2);
     });
 
     it('Basic Bloodline Spell e Ali del Drago: 2 Punti', () => {
-        const c = hero('Fighter', 12, [with_('Sorcerer Dedication', 2, { bloodline: 'draconic' }), with_('Basic Bloodline Spell', 4), feat('Wings of the Dragon', 12)]);
+        const c = hero('Fighter', 12, [with_('Sorcerer Dedication', 2, { bloodline: 'draconic' }), with_('Basic Bloodline Spell', 4), feat('Dragon Disciple Dedication', 2), feat('Wings of the Dragon', 12)]);
         expect(focus(c)).toHaveLength(2);
         expect(pool(c)).toBe(2);
     });
 
     it('Archdiabolic Usurpation: l\'incantesimo di dominio avanzato ha il suo Punto', () => {
-        const c = hero('Fighter', 12, [with_('Diabolic Usurpation', 4, { diabolicDomain: 'tyranny' }), with_('Archdiabolic Usurpation', 12, { archdiabolicDomain: 'tyranny' })]);
+        const c = hero('Fighter', 12, [feat('Infernal Pactbreaker Dedication', 2), with_('Diabolic Usurpation', 4, { diabolicDomain: 'tyranny' }), with_('Archdiabolic Usurpation', 12, { archdiabolicDomain: 'tyranny' })]);
         expect(focus(c)).toHaveLength(2);
         expect(pool(c)).toBe(2);
     });

@@ -5,14 +5,20 @@
 
 import { getShareEidolonMagicSpells } from './summonerSpells';
 import { Character } from '../types';
-import type { ArchetypeSpellcastingEntry, FocusPool, InnateSpell } from '../types/character';
+import type { ArchetypeSpellcastingEntry, InnateSpell } from '../types/character';
 import { processInnateSpellsFromFeats } from './featChoices';
+import { parseFeatChoices } from './featChoiceParsing';
 import { getFeatById, getSpells } from '../data/pf2e-loader';
 import { migratePreparedSlots } from './preparedSlots';
 import { getSpellGrantingItem, getSpellForItemChoice, getAllSpellGrantingItemIds } from '../data/spellGrantingItems';
 import { getAllInnateSpellsForCharacter, isInnateSpellSource } from '../data/innateSpellSources';
-import { compareFeatSlots, getEffectiveFeats } from './featSlotUsage';
-import { innateRowKey, keepInnateUses } from './innateRows';
+import { compareFeatSlots, getEffectiveFeats, getFeatsInPlay, getRedundantFeats, isRepeatableFeatId } from './featSlotUsage';
+import { branchFor } from './grantOwnership';
+import { innateFeatOrigin, innateFeatSlot, innateRowKey, keepInnateUses, usesOnSheet } from './innateRows';
+import { withInnateCapacity } from './captivatorFeats';
+import { resourceSourcePlan } from './resourceSourcePlan';
+import { projectUses } from './classResources';
+import { isCustomId } from './customPack';
 import { getClassNameById } from '../data/classSpecializations';
 import {
     getDevotionSpellsForCharacter,
@@ -20,21 +26,29 @@ import {
     getArchetypeSpellTradition,
     getArchetypeSpellKeyAbility,
 } from '../data/devotionSpellSources';
-import { calculateMaxFocusPoints } from './focusCalculator';
+import { calculateMaxFocusPoints, getFocusPointsFrom, getFocusSources } from './focusCalculator';
 import { getDedicationSpellcastingList, DEDICATION_SPELLCASTING, type DedicationSpellcasting } from './dedicationSpellcasting';
 import { getInnateBaseProficiency } from './innateSpellStats';
-import { focusOnlyClassView } from './spellSources';
-import { getFocusOnlyClassCasting } from '../data/focusOnlyClassCasting';
-import { parkEntrySlotUses } from './dormantSlots';
+import { focusOnlyCasting, getCastTraditions } from './spellSources';
+import { parkEntrySlotUses, parkSlotUses } from './dormantSlots';
+import { getSpellByStoredId } from './spellSlug';
+import { repertoireBeforePreparation } from './esotericPolymath';
 import { getEsotericaCantrips } from './investigatorMethodology';
-import { isVindicator } from './rangerHuntersEdge';
-import { getArchetypeFeatFocusSpellIds, getArchetypeFeatTradition, getArchetypeFeatKeyAbility, getArchetypeFeatKeyAbilityOnly, getNonMonkQiTradition, getArchetypeWitchHexes, withQiTraditionInUse, getClassFocusSpellIds } from './archetypeSpellFeats';
+import { getArchetypeFeatFocusSpellIds, getArchetypeFeatTradition, getArchetypeFeatKeyAbility, getArchetypeFeatKeyAbilityOnly, getNonMonkQiTradition, getArchetypeWitchHexes, getClassFocusSpellIds } from './archetypeSpellFeats';
 import { getChampionDevotionSpellIds, getAllChampionDevotionSpellIds } from './championDevotion';
 import { isSpellcasterClass } from '../data/spellSlotProgression';
 import { getCustomItemInnateSpells } from './customItems';
+import { applyCustomSpellEffects, applyCustomSpellProficiency, getCustomPackInnateSpells, hasRepeatableCustomInnate } from './customEffects';
+import { recalculateSpellcastingProficiency } from './recalcDefenses';
 import { resonanceOf } from './wayfinderSlots';
 import { activeEquipment, ruleEquipment } from './grantedItemsActive';
 
+type Spellcasting = NonNullable<Character['spellcasting']>;
+type CastingFields = NonNullable<Spellcasting['archetypeBaseline']>;
+
+function initialCasting(items: InnateSpell[]): CastingFields {
+    return { tradition: items[0]?.tradition ?? 'arcane', spellcastingType: 'spontaneous', keyAbility: 'cha', proficiency: 'trained' };
+}
 
 /**
  * Process spell-granting items and add spells to character
@@ -44,42 +58,57 @@ import { activeEquipment, ruleEquipment } from './grantedItemsActive';
  * invested or have been removed from equipment entirely.
  */
 export function processSpellGrantingItems(character: Character): Character {
+    return addItemSpells(prepareSpellGrants(character));
+}
+
+/** Rebuild the book without last pass's item-only spells before any class or feat checks membership. */
+export function prepareSpellGrants(character: Character): Character {
     const updated = { ...character };
     const customSpells = getCustomItemInnateSpells(character);
 
     // Initialize spellcasting if not present (for non-spellcasters using magic items)
     if (!updated.spellcasting) {
         updated.spellcasting = {
-            tradition: customSpells[0]?.tradition ?? 'arcane',
-            spellcastingType: 'spontaneous',
-            keyAbility: 'cha', // Innate spells use Charisma by default
-            proficiency: 'trained', // Innate spells are trained
+            ...initialCasting(customSpells),
             spellSlots: {},
             knownSpells: [],
             focusPool: { current: 0, max: 0 },
         };
+        // The rank of the class from the start, like a stored block: the steps below read it (Scroll Adept)
+        updated.spellcasting = recalculateSpellcastingProficiency(updated, true).spellcasting!;
     }
 
     // Copy so writes below never mutate the input's spellcasting object
     updated.spellcasting = { ...updated.spellcasting };
     updated.spellcasting.innateSpells = [
-        ...(updated.spellcasting.innateSpells ?? []).filter(sp => !sp.itemGrantKey),
+        ...(updated.spellcasting.innateSpells ?? []).filter(usesOnSheet),
         ...customSpells,
     ];
 
-    // Initialize knownSpells array if not present
-    if (!updated.spellcasting.knownSpells) {
-        updated.spellcasting.knownSpells = [];
+    const sc = updated.spellcasting;
+    sc.knownSpells = ownBook(sc);
+    if (sc.itemGrantedSpells === undefined && sc.knownSpells.length) {
+        // One-time cleanup of uninvested choices in saves predating itemGrantedSpells.
+        const sources = getAllSpellGrantingItemIds();
+        const active = currentItemSpellIds(updated);
+        const inventory = new Set(updated.equipment?.map(i => i.id));
+        sc.knownSpells = sc.knownSpells.filter(id => active.has(id) || !inventory.has(sources[id]));
     }
+    sc.itemGrantedSpells = [];
+    return updated;
+}
 
-    // Get all gear data
+/** Only the main book owns this marker. Separate dedications keep their own copies. */
+export function addItemSpells(character: Character): Character {
+    const sc = character.spellcasting;
+    const items = currentItemSpellIds(character);
+    if (!sc || !items.size) return character;
+    const known = new Set(repertoireBeforePreparation(character).map(id => getSpellByStoredId(id)?.id ?? id));
+    const itemGrantedSpells = [...items].filter(id => !known.has(id));
+    return { ...character, spellcasting: { ...sc, knownSpells: [...sc.knownSpells, ...itemGrantedSpells], itemGrantedSpells } };
+}
 
-    // Get a global map of ALL spells that could be granted by ANY spell-granting item
-    // This is needed to identify which known spells come from spell-granting items
-    // so we can remove them when items are uninvested or removed
-    const allSpellGrantingSpells = getAllSpellGrantingItemIds();
-
-    // First, collect all spells that should be granted by currently invested items
+function currentItemSpellIds(updated: Character): Set<string> {
     const grantedSpells = new Set<string>();
 
     // Process each equipment item
@@ -116,33 +145,7 @@ export function processSpellGrantingItems(character: Character): Character {
         for (const extra of spellChoice.extraSpellIds || []) if (!spellChoice.listOnlySpells?.includes(extra) && !silent(extra)) grantedSpells.add(extra);
     }
 
-    // Drop spells that an item added earlier but no longer grants (uninvested, no uses left, removed).
-    // Spells that merely share an id with an item choice (e.g. learned from the spell browser) are kept,
-    // unless the save predates itemGrantedSpells and an item that can grant them is still in the inventory.
-    // The field is written below, so that cleanup runs once: afterwards a spell learned by hand is never dropped.
-    const legacySave = updated.spellcasting.itemGrantedSpells === undefined;
-    const previouslyItemGranted = new Set(updated.spellcasting.itemGrantedSpells || []);
-    const itemIdsInInventory = new Set((updated.equipment || []).map(i => i.id));
-    updated.spellcasting.knownSpells = updated.spellcasting.knownSpells.filter(spellId => {
-        if (grantedSpells.has(spellId)) return true;
-        if (previouslyItemGranted.has(spellId)) return false;
-        const sourceItem = legacySave ? allSpellGrantingSpells[spellId] : undefined;
-        return !(sourceItem && itemIdsInInventory.has(sourceItem));
-    });
-
-    // Add any newly granted spells that aren't already in the list (and remember that the item added them)
-    const itemGranted: string[] = [];
-    for (const spellId of grantedSpells) {
-        if (!updated.spellcasting.knownSpells.includes(spellId)) {
-            updated.spellcasting.knownSpells = [...updated.spellcasting.knownSpells, spellId];
-            itemGranted.push(spellId);
-        } else if (previouslyItemGranted.has(spellId)) {
-            itemGranted.push(spellId);
-        }
-    }
-    updated.spellcasting.itemGrantedSpells = itemGranted;
-
-    return updated;
+    return grantedSpells;
 }
 
 let spellRankCache: Map<string, number> | null = null;
@@ -167,7 +170,7 @@ export function migratePreparedSlotsStep(character: Character): Character {
 
 /**
  * Apply spellcasting granted by multiclass caster dedications (Basic/Expert/Master Spellcasting).
- * Only for characters whose class is not itself a spellcaster (one spellcasting entry is modelled).
+ * A non-caster uses the main block for its first dedication. Casters keep all dedications in separate entries.
  */
 export function processDedicationSpellcasting(character: Character): Character {
     return withWitchFamiliarSpells(buildDedicationEntries(character));
@@ -196,52 +199,129 @@ function withWitchFamiliarSpells(character: Character): Character {
     return next === sc ? character : { ...character, spellcasting: next };
 }
 
+const dedicationId = (slug: string) => DEDICATION_SPELLCASTING[slug]?.feats?.dedication ?? `${slug}-dedication`;
+const mainDedicationSlug = (casting: string) =>
+    Object.entries(DEDICATION_SPELLCASTING).find(([, c]) => `${c.archetype} Archetype` === casting)?.[0];
+
+const ownBook = (sc?: Spellcasting) => (sc?.knownSpells ?? []).filter(id => !sc?.itemGrantedSpells?.includes(id));
+
+/** Only these choices travel with the book. Slot maxima, grants from items and character-wide resources do not. */
+function dedicationChoices(source?: Spellcasting | ArchetypeSpellcastingEntry) {
+    return {
+        ...(source?.spellRanks && { spellRanks: source.spellRanks }),
+        ...(source?.signatureSpells?.length && { signatureSpells: source.signatureSpells }),
+        ...(source?.heightenedSpells?.length && { heightenedSpells: source.heightenedSpells }),
+        ...(source?.preparedSpells?.length && { preparedSpells: source.preparedSpells }),
+        ...(source?.preparedSlots && { preparedSlots: source.preparedSlots }),
+        ...(source?.lastPreparedSlots && { lastPreparedSlots: source.lastPreparedSlots }),
+        ...(source?.grantedSpells && { grantedSpells: source.grantedSpells }),
+    };
+}
+
+function withoutDedicationChoices(sc: Spellcasting): Spellcasting {
+    const { spellRanks: _ranks, signatureSpells: _signatures, heightenedSpells: _versions, preparedSpells: _old,
+        preparedSlots: _today, lastPreparedSlots: _last, grantedSpells: _grants, ...rest } = sc;
+    return rest;
+}
+
+// Old C1 saves can contain two books for the same dedication. Resolve legacy slugs only when combining those books.
+const spellKey = (id: string) => getSpellByStoredId(id)?.id ?? id;
+
+function mergePreparations(a: Spellcasting['preparedSlots'], b: Spellcasting['preparedSlots']) {
+    if (!a || !b) return a ?? b;
+    const merged = { ...a };
+    for (const [rank, slots] of Object.entries(b)) {
+        const row = [...(a[Number(rank)] ?? [])];
+        const matched = new Set<number>();
+        for (const slot of slots) {
+            // Same spell prepared twice in one book means two slots. Match each copy at most once.
+            const i = row.findIndex((other, index) => !matched.has(index)
+                && spellKey(other.spellId ?? '') === spellKey(slot.spellId ?? '')
+                && other.altSpellId === slot.altSpellId && other.swappedFrom === slot.swappedFrom
+                && !!other.miraculous === !!slot.miraculous && !!other.combined === !!slot.combined);
+            if (i < 0) matched.add(row.push(slot) - 1);
+            else {
+                matched.add(i);
+                if (slot.expended) row[i] = { ...row[i], expended: true };
+            }
+        }
+        merged[Number(rank)] = row;
+    }
+    return merged;
+}
+
+function mergeMixedBook(entry: ArchetypeSpellcastingEntry, main: ArchetypeSpellcastingEntry): ArchetypeSpellcastingEntry {
+    const union = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b].map(spellKey))];
+    const versions = [...(entry.heightenedSpells ?? []), ...(main.heightenedSpells ?? [])];
+    const prepared = [...(entry.preparedSpells ?? []), ...(main.preparedSpells ?? [])];
+    // Both counters may record the same spend. Keep the larger count and let the dedication cap it.
+    const spent = (e: ArchetypeSpellcastingEntry) => parkSlotUses(e.spellSlots, e.dormantSlotsUsed, {}).dormant;
+    const used = spent(entry);
+    for (const [rank, count] of Object.entries(spent(main))) {
+        const r = Number(rank);
+        used[r] = Math.max(used[r] ?? 0, count);
+    }
+    return {
+        ...entry,
+        knownSpells: union(entry.knownSpells, main.knownSpells),
+        ...(entry.spellRanks || main.spellRanks ? { spellRanks: { ...main.spellRanks, ...entry.spellRanks } } : {}),
+        signatureSpells: union(entry.signatureSpells, main.signatureSpells),
+        heightenedSpells: versions.filter((h, i) => versions.findIndex(v =>
+            spellKey(v.spellId) === spellKey(h.spellId) && v.heightenedLevel === h.heightenedLevel) === i),
+        preparedSpells: prepared.filter((p, i) => prepared.findIndex(v =>
+            spellKey(v.spellId) === spellKey(p.spellId) && v.slotLevel === p.slotLevel) === i),
+        preparedSlots: mergePreparations(entry.preparedSlots, main.preparedSlots),
+        lastPreparedSlots: mergePreparations(entry.lastPreparedSlots, main.lastPreparedSlots),
+        spellSlots: {}, dormantSlotsUsed: used,
+    };
+}
+
+/** Snapshot by source before a level or class change. The new class may hide the old main dedication. */
+export function savedDedicationEntries(sc: Spellcasting, includeMain: boolean): ArchetypeSpellcastingEntry[] {
+    const slug = includeMain && sc.archetypeCasting && mainDedicationSlug(sc.archetypeCasting);
+    const main: ArchetypeSpellcastingEntry | undefined = slug ? {
+        archetype: DEDICATION_SPELLCASTING[slug].archetype, archetypeSlug: slug, tradition: sc.tradition,
+        spellcastingType: sc.spellcastingType, keyAbility: sc.keyAbility, proficiency: sc.proficiency,
+        spellSlots: sc.spellSlots, knownSpells: ownBook(sc), cantrips: DEDICATION_SPELLCASTING[slug].cantrips,
+        ...dedicationChoices(sc),
+        ...(sc.dormantSlotsUsed && { dormantSlotsUsed: sc.dormantSlotsUsed }),
+    } : undefined;
+    const entries = [
+        ...(sc.archetypeEntry ? [sc.archetypeEntry] : []),
+        ...(sc.archetypeEntries ?? []),
+        ...(sc.dormantArchetypeEntries ?? []),
+    ];
+    if (!main) return entries;
+    // C1: while the caster stays the same, buildDedicationEntries calls us with includeMain=false.
+    // Only the next class change hands its ambiguous book to the named dedication.
+    if (sc.builtForClassId && isSpellcasterClass(sc.builtForClassId)) {
+        const same = entries.filter(e => e.archetypeSlug === slug);
+        if (same.length) return [mergeMixedBook(same.reduce(mergeMixedBook), main), ...entries.filter(e => e.archetypeSlug !== slug)];
+    }
+    return [main, ...entries];
+}
+
 function buildDedicationEntries(character: Character): Character {
     const existing = character.spellcasting;
     const isCasterClass = !!character.classId && isSpellcasterClass(character.classId);
     const list = getDedicationSpellcastingList(character, isCasterClass ? getClassNameById(character.classId) ?? undefined : undefined);
     const ded = list[0] ?? null;
-
-    // Entries from the second caster dedication on (the first lives in `archetypeEntry` / the main block)
-    const prevExtras = existing?.archetypeEntries ?? [];
-    // Non-caster class: the main block IS the dedication's entry. Its spells are the dedication's, so they are an entry
-    // like any other for the dormant bookkeeping below (E11 / QA v5 D M-1: Bloodrager cantrips stayed after the instinct changed)
-    const mainSlug = !isCasterClass && existing?.archetypeCasting
-        ? Object.entries(DEDICATION_SPELLCASTING).find(([, c]) => `${c.archetype} Archetype` === existing.archetypeCasting)?.[0]
-        : undefined;
-    const mainEntry: ArchetypeSpellcastingEntry[] = mainSlug && existing ? [{
-        archetype: existing.archetypeCasting!.replace(/\s+Archetype$/, ''), archetypeSlug: mainSlug, tradition: existing.tradition,
-        spellcastingType: existing.spellcastingType, keyAbility: existing.keyAbility, proficiency: existing.proficiency,
-        spellSlots: existing.spellSlots, knownSpells: existing.knownSpells ?? [], cantrips: 0,
-        ...(existing.preparedSlots && { preparedSlots: existing.preparedSlots }),
-        ...(existing.archetypeBaseline ? { baseline: existing.archetypeBaseline } : {}),
-        ...(existing.grantedSpells ? { grantedSpells: existing.grantedSpells } : {}),
-        ...(existing.dormantSlotsUsed ? { dormantSlotsUsed: existing.dormantSlotsUsed } : {}),
-    }] : [];
-    // Every entry seen so far (active or dormant): an entry whose dedication is above the level keeps its spells
-    const known = [
-        ...(existing?.archetypeEntry ? [existing.archetypeEntry] : []),
-        ...prevExtras,
-        ...mainEntry,
-        ...(existing?.dormantArchetypeEntries ?? []),
-    ];
+    const mainSlug = !isCasterClass && existing?.archetypeCasting ? mainDedicationSlug(existing.archetypeCasting) : undefined;
+    const known = existing ? savedDedicationEntries(existing, !isCasterClass) : [];
     const activeSlugs = new Set(list.map(e => e.archetypeSlug));
-    // Keep an otherwise empty snapshot only while its source is still planned. The
-    // Trickster's grant can be temporarily absent in a view without that feat.
-    const dedicationId = (slug: string) => DEDICATION_SPELLCASTING[slug]?.feats?.dedication ?? `${slug}-dedication`;
-    const hasPlannedSource = (slug: string) => {
-        if (character.eldritchTricksterArchetype === slug) return true;
-        const dedication = dedicationId(slug);
-        // feats-grezzo: anche le voci future o inattive conservano la base, senza concedere incantesimi.
-        return character.feats?.some(f => (getFeatById(f.featId)?.id ?? f.featId) === dedication);
-    };
-    // B360: a dedication with no known spells still keeps its spent slots.
-    const hasSpentSlots = (e: ArchetypeSpellcastingEntry) =>
-        Object.keys(e.dormantSlotsUsed ?? {}).length > 0 || Object.values(e.spellSlots ?? {}).some(s => s.used > 0);
-    const dormant = known.filter((e, i) =>
-        !activeSlugs.has(e.archetypeSlug)
-        && (e.knownSpells.length > 0 || hasSpentSlots(e) || (e.baseline && hasPlannedSource(e.archetypeSlug)))
-        && known.findIndex(k => k.archetypeSlug === e.archetypeSlug) === i);
+    // The baseline and empty slots are derived. A preparation or a spent slot
+    // still belongs to the player even when the dedication has no known spells.
+    const hasPreparations = (slots: Spellcasting['preparedSlots']) =>
+        Object.values(slots ?? {}).some(row => row.some(s =>
+            s.spellId || s.altSpellId || s.expended || s.miraculous || s.combined || s.swappedFrom));
+    const hasSavedData = (e: ArchetypeSpellcastingEntry) =>
+        e.knownSpells.length > 0 || Object.keys(e.spellRanks ?? {}).length > 0
+        || !!e.signatureSpells?.length || !!e.heightenedSpells?.length || !!e.preparedSpells?.length
+        || hasPreparations(e.preparedSlots) || hasPreparations(e.lastPreparedSlots)
+        || Object.values(e.dormantSlotsUsed ?? {}).some(used => used > 0)
+        || Object.values(e.spellSlots ?? {}).some(s => s.used > 0);
+    const dormant = known.filter(e => !activeSlugs.has(e.archetypeSlug) && hasSavedData(e))
+        .filter((e, i, entries) => entries.findIndex(k => k.archetypeSlug === e.archetypeSlug) === i);
     const withDormant = (sc: NonNullable<Character['spellcasting']>): NonNullable<Character['spellcasting']> => {
         const { dormantArchetypeEntries: _drop, ...rest } = sc;
         return dormant.length > 0 ? { ...rest, dormantArchetypeEntries: dormant } : rest;
@@ -262,10 +342,8 @@ function buildDedicationEntries(character: Character): Character {
             proficiency: entry.proficiency,
             spellSlots: slots,
             knownSpells: prev?.knownSpells ?? [],
-            ...(prev?.preparedSlots && { preparedSlots: prev.preparedSlots }),
             cantrips: entry.cantrips,
-            ...(prev?.spellRanks ? { spellRanks: prev.spellRanks } : {}),
-            ...(prev?.grantedSpells ? { grantedSpells: prev.grantedSpells } : {}),
+            ...dedicationChoices(prev),
         };
         // Level down: spent slots of a missing / smaller rank are parked and come back with the rank (builder invariant)
         return parkEntrySlotUses(prev, built);
@@ -282,7 +360,7 @@ function buildDedicationEntries(character: Character): Character {
         if (!existing) return character;
         const entry = ded;
         if (!entry) {
-            if (!existing.archetypeEntry && !existing.archetypeEntries) return character;
+            if (!existing.archetypeEntry && !existing.archetypeEntries && !existing.dormantArchetypeEntries) return character;
             const { archetypeEntry: _drop, archetypeEntries: _drop2, ...rest } = existing;
             return { ...character, spellcasting: withDormant(rest) };
         }
@@ -295,18 +373,15 @@ function buildDedicationEntries(character: Character): Character {
 
     if (!ded) {
         if (existing?.archetypeCasting) {
-            // Dedication no longer applies (e.g. feat removed): drop its slots and give the entry back its own tradition /
-            // type / key ability / proficiency (Cleric Dedication must not leave a divine prepared Wisdom master entry on a Fighter)
-            // (grantedSpells: the marks leave with the dedication's spells, parked in its dormant entry)
-            const { archetypeCasting: _drop, archetypeEntries: _drop2, archetypeBaseline, grantedSpells: _marks, preparedSlots: _prepared, ...rest } = existing;
-            const className = character.classId ? getClassNameById(character.classId) ?? '' : '';
-            const focusOnly = getFocusOnlyClassCasting(withQiTraditionInUse(character), className);
-            const baseline = archetypeBaseline ?? {
-                tradition: focusOnly?.tradition ?? 'arcane', spellcastingType: 'spontaneous' as const,
-                keyAbility: focusOnly?.keyAbility ?? 'cha', proficiency: 'trained' as const,
-            };
+            // Drop the dedication's slots and book. processInnateSpells restores the
+            // four casting fields once the shared focus and innate rows are current.
+            const { archetypeCasting: _drop, archetypeEntries: _drop2, archetypeBaseline: _old, ...rest } = withoutDedicationChoices(existing);
             // The cantrips belong to the dedication: parked in a dormant entry (withDormant), given back if it returns
-            return { ...character, spellcasting: tagParkedSlots(parkEntrySlotUses(existing, withDormant({ ...rest, ...baseline, spellSlots: {}, ...(mainSlug ? { knownSpells: [] } : {}) })), mainSlug) };
+            return { ...character, spellcasting: tagParkedSlots(parkEntrySlotUses(existing, withDormant({ ...rest, spellSlots: {}, ...(mainSlug ? { knownSpells: [] } : {}) })), mainSlug) };
+        }
+        if (existing?.dormantArchetypeEntries || existing?.archetypeBaseline) {
+            const { archetypeBaseline: _old, ...rest } = existing;
+            return { ...character, spellcasting: withDormant(rest) };
         }
         return character;
     }
@@ -318,43 +393,23 @@ function buildDedicationEntries(character: Character): Character {
     const inherits = !switched && (!existing?.dormantSlotsUsed || parkedFor === ded.archetypeSlug);
     const { dormantSlotsUsed: _orphan, dormantSlotsFor: _orphanFor, ...existingNoParked } = existing ?? {} as NonNullable<Character['spellcasting']>;
     const existingForSlots = existing ? (inherits ? existing : existingNoParked as NonNullable<Character['spellcasting']>) : undefined;
-    // Another dedication took the block over (A -> B): B starts fresh, but when A comes back its own spent slots (kept in its
-    // dormant entry) are restored (B339)
-    const returning = switched ? findPrev(ded.archetypeSlug) : undefined;
+    const parked = !existing?.archetypeCasting || switched ? findPrev(ded.archetypeSlug) : undefined;
+    // A returning book brings its own spent slots. A new dedication never inherits the previous one's spending.
+    const previousSlots = parked ?? (switched ? undefined : existingForSlots);
     const spellSlots: NonNullable<Character['spellcasting']>['spellSlots'] = {};
     for (const [rank, count] of Object.entries(ded.slots)) {
         const r = Number(rank);
-        spellSlots[r] = { max: count, used: Math.min(switched ? 0 : (existing?.spellSlots?.[r]?.used ?? 0), count) };
+        spellSlots[r] = { max: count, used: Math.min(previousSlots?.spellSlots?.[r]?.used ?? 0, count) };
     }
 
-    const parked = (!existing?.archetypeCasting && !existing?.knownSpells?.length) || switched ? findPrev(ded.archetypeSlug)?.knownSpells : undefined;
-    // A fresh snapshot of an innate-only block belongs to the dedication's
-    // level. Re-picking it later must not bake the level-12 increase into it.
-    const baseline = () => {
-        if (!existing) return undefined;
-        if (existing.archetypeCasting && existing.archetypeBaseline) return existing.archetypeBaseline;
-        const saved = findPrev(ded.archetypeSlug)?.baseline;
-        if (saved) return saved;
-        const { tradition, spellcastingType, keyAbility, proficiency } = existing;
-        if (!existing.archetypeCasting && existing.innateSpells?.length && !existing.focusSpells?.length
-            && proficiency === getInnateBaseProficiency(character.level)) {
-            const id = dedicationId(ded.archetypeSlug);
-            const source = getEffectiveFeats(character).find(f => (getFeatById(f.featId)?.id ?? f.featId) === id);
-            if (source) return { tradition, spellcastingType, keyAbility, proficiency: getInnateBaseProficiency(source.level) };
-        }
-        return { tradition, spellcastingType, keyAbility, proficiency };
-    };
-    // The main block is the dedication's entry (non-caster class): its spent slots follow the same parking rule
-    const parkedBlock = parkEntrySlotUses(switched ? returning : existingForSlots, withExtras({
+    const book = parked?.knownSpells;
+    const parkedBlock = parkEntrySlotUses(previousSlots, withExtras({
             knownSpells: [],
             focusPool: { current: 0, max: 0 },
-            ...existingForSlots,
-            ...(parked?.length ? { knownSpells: parked } : switched ? { knownSpells: [] } : {}),
-            ...(parked?.length || switched ? { preparedSlots: findPrev(ded.archetypeSlug)?.preparedSlots } : {}),
-            // The marks of the spells a feat added go with their own dedication
-            ...(parked?.length || switched ? { grantedSpells: findPrev(ded.archetypeSlug)?.grantedSpells } : {}),
-            // Remember what the entry was before the dedication took it over (kept while the dedication stays)
-            ...(existing ? { archetypeBaseline: baseline() } : {}),
+            ...(existingForSlots && (switched || parked) ? withoutDedicationChoices(existingForSlots) : existingForSlots),
+            ...(switched ? { knownSpells: book ?? [] } : book?.length ? { knownSpells: [...new Set([...book, ...ownBook(existing)])] } : {}),
+            ...dedicationChoices(parked),
+            archetypeBaseline: initialCasting(getCustomItemInnateSpells(character)),
             tradition: ded.tradition,
             spellcastingType: ded.type,
             keyAbility: ded.keyAbility,
@@ -371,11 +426,72 @@ function tagParkedSlots(sc: NonNullable<Character['spellcasting']>, slug: string
     return sc.dormantSlotsUsed && slug ? { ...rest, dormantSlotsFor: slug } : rest;
 }
 
+// Freeze the old slot-based key once, including copy zero. A new pick can precede
+// an existing one, and suspended picks must still reserve their keys.
+export function distinguishInnateCopies(character: Character): Character {
+    // feats-grezzo: l'identità delle copie si assegna sul piano intero, prima di spostamenti e sospensioni.
+    const entries = character.feats ?? [];
+    const reserved = new Map<string, number>();
+    for (const [i, f] of entries.entries()) {
+        if (!f.innateOrigin && f.innateCopy === undefined) continue;
+        const key = `${getFeatById(f.featId)?.id ?? f.featId}|${innateFeatSlot(f)}`;
+        if (!reserved.has(key)) reserved.set(key, i);
+    }
+    let feats = entries;
+    for (const [i, f] of entries.entries()) {
+        if (!isRepeatableFeatId(f.featId)) continue;
+        const feat = getFeatById(f.featId);
+        if (!feat) continue;
+        const id = feat.id;
+        const key = `${id}|${innateFeatSlot(f)}`;
+        if (f.innateOrigin && reserved.get(key) === i) continue;
+        if (isCustomId(id)) {
+            if (!hasRepeatableCustomInnate(id)) continue;
+        } else if (!isInnateSpellSource(id) && !parseFeatChoices(feat).some(c => c.type === 'spell')) continue;
+        const copy = { ...f, innateOrigin: innateFeatOrigin(f) };
+        if (reserved.has(key) && reserved.get(key) !== i) {
+            copy.innateCopy = 1;
+            while (reserved.has(`${id}|${innateFeatSlot(copy)}`)) copy.innateCopy++;
+        }
+        if (feats === entries) feats = [...feats];
+        feats[i] = copy;
+        reserved.set(`${id}|${innateFeatSlot(copy)}`, i);
+    }
+    return feats === entries ? character : { ...character, feats };
+}
+
+function innateRowsAtLevel(updated: Character, legacyKeys: Map<string, string>, plan = false) {
+    // Get all innate spells from backgrounds and feats (static sources)
+    const newInnateSpells = getAllInnateSpellsForCharacter({ ...updated, feats: getEffectiveFeats(updated).sort(compareFeatSlots), castTraditions: getCastTraditions(updated) });
+
+    // Process innate spells from feat choices (dynamic sources like Captivator Dedication cantrips)
+    // This must be done AFTER static sources to properly merge
+    const result = processInnateSpellsFromFeats({ ...updated, spellcasting: { ...updated.spellcasting! } });
+
+    // One row per spell and source (innateRowKey): two sources of one spell keep their own uses
+    const rows = new Map<string, InnateSpell>();
+    const add = (spell: InnateSpell) => {
+        const key = innateRowKey(spell);
+        if (!rows.has(key)) rows.set(key, withInnateCapacity(updated, spell));
+    };
+    newInnateSpells.forEach(add);
+    // A feat of the registry grants its picked spell there (Arcane Tattoos, Dragon Spit): its ChoiceSet would add it twice
+    if (updated.feats) for (const spell of result.spellcasting?.innateSpells ?? []) { // feats-grezzo: solo controllo di presenza della lista (vedi processInnateSpellsFromFeats)
+        if (!(spell.sourceKey && isInnateSpellSource(spell.sourceKey))) add(spell);
+    }
+    // Summoner, Share Eidolon Magic: the eidolon's innate spells
+    getShareEidolonMagicSpells(result).forEach(add);
+    // Palatine Detective, Esoterica methodology: one divine and one occult cantrip, at will, Intelligence
+    for (const ec of getEsotericaCantrips(result)) add({ ...ec, uses: 0, maxUses: 0 });
+    getCustomPackInnateSpells(updated, legacyKeys, plan).forEach(add);
+    return rows;
+}
+
 /**
  * Process innate spells from backgrounds and feats
  * These are spells granted by sources like Zodiac Bound background or Efreeti Magic feat
  */
-export function processInnateSpells(character: Character): Character {
+export function processInnateSpells(character: Character, fullPlan?: Character): Character {
     const updated = { ...character };
 
     // Initialize spellcasting if not present (for non-spellcasters with innate spells)
@@ -391,72 +507,96 @@ export function processInnateSpells(character: Character): Character {
         };
     }
 
-    // Keep custom item counters out of the feat merger (which keys its spells by spellId).
-    updated.spellcasting = { ...updated.spellcasting,
-        innateSpells: (updated.spellcasting.innateSpells ?? []).filter(sp => !sp.itemGrantKey),
-    };
-
-    // Get all innate spells from backgrounds and feats (static sources)
-    const newInnateSpells = getAllInnateSpellsForCharacter({ ...updated, feats: getEffectiveFeats(updated).sort(compareFeatSlots) });
-
-    // Remember the current uses BEFORE processInnateSpellsFromFeats: it rebuilds innateSpells from scratch
-    // and drops the static entries (heritage/background/feat registry), whose spent uses would reset to max.
-    const previous = updated.spellcasting.innateSpells ?? [];
-
-    // Process innate spells from feat choices (dynamic sources like Captivator Dedication cantrips)
-    // This must be done AFTER static sources to properly merge
-    const result = processInnateSpellsFromFeats(updated);
-
-    // One row per spell and source (innateRowKey): two sources of one spell keep their own uses
-    const rows = new Map<string, InnateSpell>();
-    const add = (spell: InnateSpell) => { if (!rows.has(innateRowKey(spell))) rows.set(innateRowKey(spell), spell); };
-    newInnateSpells.forEach(add);
-    // A feat of the registry grants its picked spell there (Arcane Tattoos, Dragon Spit): its ChoiceSet would add it twice
-    if (updated.feats) for (const spell of result.spellcasting?.innateSpells ?? []) { // feats-grezzo: solo controllo di presenza della lista (vedi processInnateSpellsFromFeats)
-        if (!(spell.sourceKey && isInnateSpellSource(spell.sourceKey))) add(spell);
+    // Only spent rows need to survive while hidden. Rebuild the plan only when one is
+    // missing, so removing its source or changing its spell also forgets the counter.
+    const previous = [
+        ...(updated.spellcasting.innateSpells ?? []).filter(usesOnSheet).map(s => withInnateCapacity(updated, s, true)),
+        ...(updated.spellcasting.dormantInnateSpells ?? []),
+    ].map(row => {
+        // A legacy feat can store its spent row under the spell's slug.
+        const id = row.sourceType === 'feat' && !row.itemGrantKey ? spellKey(row.spellId) : row.spellId;
+        return id === row.spellId ? row : { ...row, spellId: id };
+    });
+    const legacyKeys = new Map<string, string>();
+    const rows = innateRowsAtLevel(updated, legacyKeys);
+    const missing = previous.some(s => s.uses < s.maxUses && !rows.has(innateRowKey(s)));
+    const future: InnateSpell[] = [];
+    if (missing) {
+        const plan = resourceSourcePlan(updated, fullPlan);
+        const complete = plan.fighterFlexibility?.temporaryFeats?.length ? distinguishInnateCopies(plan) : plan;
+        const planned = innateRowsAtLevel(complete, legacyKeys, true);
+        // Even at level 20 a lower copy can hide an entire branch, or just another answer of the
+        // same feat. Its uses remain spent until the player removes the source or changes the spell.
+        const inPlay = getFeatsInPlay(complete);
+        for (const parent of getRedundantFeats(inPlay)) {
+            const feats = branchFor(inPlay, parent);
+            if (feats === inPlay) continue;
+            for (const [key, spell] of innateRowsAtLevel({ ...complete, feats }, legacyKeys, true)) {
+                if (!planned.has(key)) planned.set(key, spell);
+            }
+        }
+        for (const [key, spell] of planned) if (!rows.has(key)) future.push(spell);
     }
-    // Summoner, Share Eidolon Magic: the eidolon's innate spells
-    getShareEidolonMagicSpells(result).forEach(add);
-    // Palatine Detective, Esoterica methodology: one divine and one occult cantrip, at will, Intelligence
-    for (const ec of getEsotericaCantrips(result)) add({ ...ec, uses: 0, maxUses: 0 });
+    // Match just once, including legacy rows without a source key and shared-use groups.
+    const kept = keepInnateUses([...rows.values(), ...future], previous, legacyKeys);
+    const dormant = kept.slice(rows.size).filter(s => s.uses < s.maxUses);
+    const customItems = getCustomItemInnateSpells(updated);
+    const result = { ...updated, spellcasting: {
+        ...updated.spellcasting,
+        innateSpells: [...kept.slice(0, rows.size), ...customItems],
+        dormantInnateSpells: dormant.length ? dormant : undefined,
+    } };
 
-    // Convert back to array
-    if (result.spellcasting) {
-        result.spellcasting.innateSpells = [...keepInnateUses([...rows.values()], previous), ...getCustomItemInnateSpells(result)];
-    }
-
-    // Innate-only characters (no spellcasting class / archetype / focus spells): innate spells use
-    // their own tradition and Charisma, trained. (Also fixes characters saved with the old defaults.)
     const sc = result.spellcasting;
+    if (isSpellcasterClass(result.classId) || (!sc.archetypeCasting && Object.keys(sc.spellSlots ?? {}).length)) return result;
     // B417: at this step focusSpells is still the previous recalculation's list (processDevotionSpells rebuilds it later). The
     // focus spells the previous pass recorded as managed (archetype feat spells, devotion sources, Champion devotion) are rebuilt
     // there, so they do not count: the result is the same on the first and on every later recalculation.
-    const rebuiltFocus = new Set([...(sc?.archetypeFocusSpells ?? []), ...(sc?.devotionFocusSpells ?? []), ...getAllChampionDevotionSpellIds()]);
-    const keptFocus = (sc?.focusSpells ?? []).filter(id => !rebuiltFocus.has(id));
-    if (sc && !(result.classId && isSpellcasterClass(result.classId)) && !sc.archetypeCasting
-        && keptFocus.length === 0 && Object.keys(sc.spellSlots || {}).length === 0
-        && (sc.innateSpells?.length ?? 0) > 0 && hasArchetypeSpellcasting(result)) {
-        // B419 (SR8): a devotion dedication (Blessed One...) is a spell source of its own, with its own tradition, attribute and rank
-        // (Player Core p.403, p.298). The innate spells no longer take over the single block: it goes back to the neutral entry and
-        // every source reads its own numbers from getSpellSources (spellSources.ts). Also cleans a sheet saved dirty by the old rewrite.
-        const neutral = neutralCastingEntry(result);
-        if (sc.tradition === neutral.tradition && sc.keyAbility === neutral.keyAbility && sc.proficiency === neutral.proficiency) return result;
-        result.spellcasting = { ...sc, ...neutral };
-    } else if (sc && !(result.classId && isSpellcasterClass(result.classId)) && !sc.archetypeCasting
-        && keptFocus.length === 0 && Object.keys(sc.spellSlots || {}).length === 0
-        && (sc.innateSpells?.length ?? 0) > 0) {
-        const firstTradition = sc.innateSpells?.find(sp => sp.tradition)?.tradition;
-        result.spellcasting = {
-            ...sc,
-            tradition: firstTradition || sc.tradition,
-            keyAbility: 'cha',
-            proficiency: getInnateBaseProficiency(result.level || 1), // trained, expert from level 12 (recomputed, never sticky)
-        };
-    } else {
-        return restoreEmptyCastingDefaults(result);
-    }
-
+    const rebuiltFocus = new Set([...(sc.archetypeFocusSpells ?? []), ...(sc.devotionFocusSpells ?? []), ...getAllChampionDevotionSpellIds()]);
+    const keptFocus = (sc.focusSpells ?? []).filter(id => !rebuiltFocus.has(id));
+    // The same four fields belong to the live block whenever no dedication owns
+    // it, including old saves where the last removal left no trace.
+    const baseline = underlyingCasting(result, sc, keptFocus, customItems);
+    if (sc.archetypeCasting) sc.archetypeBaseline = baseline;
+    else Object.assign(sc, baseline);
+    if (sc.dormantArchetypeEntries) sc.dormantArchetypeEntries = sc.dormantArchetypeEntries.map(e => ({ ...e, baseline }));
     return result;
+}
+
+// Use the current shared sources on a fresh block without the caster dedications.
+// Only the four fields leave this view, never books, slots or spending counters.
+function underlyingCasting(character: Character, sc: Spellcasting, keptFocus: string[], customItems: InnateSpell[]): CastingFields {
+    const excluded = new Set(sc.archetypeEntries?.map(e => dedicationId(e.archetypeSlug)));
+    const main = sc.archetypeCasting && mainDedicationSlug(sc.archetypeCasting);
+    if (main) excluded.add(dedicationId(main));
+    const feats = getEffectiveFeats(character).filter(f => !excluded.has(getFeatById(f.featId)?.id ?? f.featId));
+    // Custom focus is added after innate casting. Its previous rows do not count yet.
+    const focusSpells = keptFocus.filter(id => !sc.customFocusSpells?.includes(id));
+    // The baseline has no dedication book, so every active item contributes here.
+    const items = [...currentItemSpellIds(character)];
+    const clean: Character = { ...character, feats, spellcasting: {
+        ...initialCasting(customItems),
+        spellSlots: {}, knownSpells: items, itemGrantedSpells: items, focusSpells,
+        rituals: sc.rituals, focusPool: { current: 0, max: 0 },
+    } };
+    const initial = clean.spellcasting!;
+    // Removing a dedication can also disable other feats and their innate spells.
+    // Reuse the live rows only when the sources are unchanged.
+    initial.innateSpells = excluded.size ? [...innateRowsAtLevel(clean, new Map()).values(), ...customItems] : sc.innateSpells;
+    if (!focusSpells.length && initial.innateSpells?.length) {
+        if (hasArchetypeSpellcasting(clean)) Object.assign(initial, neutralCastingEntry(clean));
+        else {
+            initial.tradition = initial.innateSpells.find(sp => sp.tradition)?.tradition ?? initial.tradition;
+            initial.proficiency = getInnateBaseProficiency(clean.level || 1);
+        }
+    }
+    Object.assign(initial, focusOnlyCasting(clean));
+    let view = processDevotionSpells(clean);
+    view = applyCustomSpellEffects(view, clean);
+    view = recalculateSpellcastingProficiency(view);
+    view = applyCustomSpellProficiency(view);
+    const { tradition, spellcastingType, keyAbility, proficiency } = view.spellcasting!;
+    return { tradition, spellcastingType, keyAbility, proficiency };
 }
 
 /**
@@ -478,11 +618,8 @@ function restoreEmptyCastingDefaults(result: Character): Character {
 }
 
 /** The neutral tradition / attribute / rank of the single spellcasting entry when no spell source claims it. */
-function neutralCastingEntry(result: Character): { tradition: 'arcane' | 'divine' | 'occult' | 'primal'; keyAbility: 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha'; proficiency: 'trained' } {
-    // SR8b: the focus-only class values only apply when the class really has its source (Monk: qi spell, Ranger: warden spell)
-    const ownerId = focusOnlyClassView(result)?.classId;
-    const focusOnly = ownerId ? getFocusOnlyClassCasting(withQiTraditionInUse(result), getClassNameById(ownerId) ?? '') : undefined;
-    return { tradition: focusOnly?.tradition ?? 'arcane', keyAbility: focusOnly?.keyAbility ?? 'cha', proficiency: 'trained' };
+function neutralCastingEntry(result: Character) {
+    return { tradition: 'arcane', keyAbility: 'cha', proficiency: 'trained', ...focusOnlyCasting(result) } as const;
 }
 
 /**
@@ -553,17 +690,9 @@ export function processDevotionSpells(character: Character): Character {
     const focusSpells = (updated.spellcasting.focusSpells || []).filter(id => !managed.has(id) && !previousArchetypeSpells.has(id));
     updated.spellcasting = { ...updated.spellcasting, focusSpells, archetypeFocusSpells: archetypeFeatSpells };
 
-    // Focus-only classes (no spell slots): the class decides tradition and key ability of its focus spells.
-    // Skipped when an archetype dedication already decided them.
-    // Dual Class: a focus-only second class decides them when the first class casts nothing of its own (focusOnlyClassView)
-    const owner = focusOnlyClassView(updated);
-    const className = owner?.classId ? getClassNameById(owner.classId) : null;
-    const classCasting = className ? getFocusOnlyClassCasting(withQiTraditionInUse(updated), className) : undefined;
-    if (classCasting && !hasArchetypeDevotion && !updated.spellcasting.archetypeCasting) {
-        updated.spellcasting = { ...updated.spellcasting, ...classCasting, ...(className === 'Ranger' && isVindicator(updated) ? { tradition: 'divine' as const } : {}) };
-    } else if (className === 'Monk' && classCasting && !updated.spellcasting.archetypeCasting) {
-        // The Monk's tradition is a choice that can change after the block was built: it follows it beside a devotion dedication too
-        updated.spellcasting = { ...updated.spellcasting, tradition: classCasting.tradition };
+    const classCasting = focusOnlyCasting(updated);
+    if (classCasting && !updated.spellcasting.archetypeCasting) {
+        updated.spellcasting = { ...updated.spellcasting, ...classCasting };
     }
 
     // Shadowdancer focus spells are occult, Charisma: a character without any other casting gets that instead of the placeholder
@@ -623,98 +752,53 @@ export function processDevotionSpells(character: Character): Character {
 }
 
 /**
- * Riserva focus con `current` impostato (Riposo, Refocus): riposare riempie anche i punti ricordati
- * da un livello sotto il talento, quindi `dormantCurrent` va tolto.
- */
-export function withFocusCurrent(pool: FocusPool, current: number): FocusPool {
-    const { dormantCurrent: _dormant, dormantMax: _dormantMax, spentBeyondMax: _beyond, ...rest } = pool;
-    void _dormant;
-    void _dormantMax;
-    void _beyond;
-    return { ...rest, current };
-}
-
-/** Riposo lungo: la riserva torna piena (anche quella "dormiente"). */
-export function restFocusPool(pool: FocusPool): FocusPool {
-    return withFocusCurrent(pool, pool.max);
-}
-
-/**
  * Update focus pool for all characters
  * Calculates Focus Points from all sources (class features, archetype dedications, etc.)
  * This should be called for ALL characters, not just those with archetype spellcasting
+ * A command that spends writes `current` and leaves the rest; one that gives points back goes through withFocusPoints (focusRecovery.ts)
  */
-export function updateFocusPool(character: Character): Character {
-    const updated = { ...character };
+export function updateFocusPool(character: Character, fullPlan?: Character): Character {
+    if (!character.spellcasting) return character;
+    const { focusSpentSources, ...sc } = character.spellcasting;
+    const max = calculateMaxFocusPoints(character);
+    const pool = sc.focusPool ?? { max: 0, current: 0 };
 
-    // Only update if character has spellcasting
-    if (!updated.spellcasting) {
-        return updated;
+    // A previous save may only remember how many spent points stopped fitting.
+    // Reconstruct the smallest pool consistent with those points.
+    const beyond = pool.spentBeyondMax ?? 0;
+    let from = pool.dormantCurrent ?? pool.current;
+    let fromMax = (pool.dormantCurrent === undefined ? pool.max : pool.dormantMax ?? max) + beyond;
+    /** The sources there at the last spend or recovery; unknown in an old save */
+    let sources = focusSpentSources;
+    // Most spending commands write just current. A difference from the last projection
+    // means the player acted at that maximum, which replaces the old reference.
+    const shownNew = pool.dormantNew ?? 0;
+    if (projectUses(from, fromMax, pool.max - shownNew) + shownNew !== pool.current) {
+        from = pool.current;
+        fromMax = pool.max;
+        sources = undefined;
     }
-
-    // Calculate max Focus Points from all sources
-    const maxFocusPoints = calculateMaxFocusPoints(updated);
-
-    // Initialize focusPool if not present
-    if (!updated.spellcasting.focusPool) {
-        updated.spellcasting.focusPool = { current: maxFocusPoints, max: maxFocusPoints };
-    } else {
-        // Update max, preserving current uses (cap at new max). A pool that has just come into being (the stored block
-        // was an empty {0, 0}: Blessing of the Sun Gods on a Fighter) starts full: nothing could have been spent yet.
-        // If the max dropped to 0 (level below the source) the points it had are kept aside (dormantCurrent) and come
-        // back with the max: going down and up again must not refill the pool.
-        const { dormantCurrent, dormantMax, spentBeyondMax, ...pool } = updated.spellcasting.focusPool;
-        const wasEmpty = (pool.max ?? 0) <= 0;
-        let current: number;
-        let dormant: number | undefined;
-        let dormantMaxOut: number | undefined;
-        // Spent points that no longer fit under a lowered max (see FocusPool.spentBeyondMax)
-        let beyond = Math.max(0, spentBeyondMax ?? 0);
-        if (maxFocusPoints <= 0) {
-            current = 0;
-            // Il ricordo vale solo se la fonte esiste ancora a un livello piu` alto (builder: il talento resta in
-            // character.feats). Se il talento/la dedizione e` stato tolto, nessun residuo: come un PG che non l'ha mai avuta.
-            const sourceStillExists = calculateMaxFocusPoints({ ...updated, level: 20 }) > 0;
-            dormant = !sourceStillExists ? undefined : wasEmpty ? dormantCurrent : pool.current;
-            // The max the remembered points refer to: coming back, the pool is treated as {dormantMax, dormant}
-            dormantMaxOut = dormant === undefined ? undefined : wasEmpty ? dormantMax : pool.max;
-            if (!sourceStillExists) beyond = 0;
-        } else {
-            // Starting pool: the stored one, or (coming back from 0) the one remembered when the max went to 0, so the
-            // points grow or shrink from there exactly as on the direct path (5 -> 3 -> 8 = 5 -> 8).
-            const from = wasEmpty
-                ? dormantCurrent === undefined ? undefined : { max: dormantMax ?? maxFocusPoints, current: dormantCurrent }
-                : pool;
-            if (!from) {
-                // A pool that has just come into being starts full
-                current = maxFocusPoints;
-                beyond = 0;
-            } else if (maxFocusPoints >= from.max) {
-                // A pool that grows (a second focus spell, Advanced Bloodline, a level) gets its new points available: nothing could have been
-                // spent from them (1/1 becomes 2/2; a really spent 0/1 becomes 1/2). Only the points that stopped fitting when the max had gone
-                // down come back spent, so going down and up again does not refill the pool.
-                const grown = maxFocusPoints - from.max;
-                const backSpent = Math.min(beyond, grown);
-                current = Math.min(from.current + grown - backSpent, maxFocusPoints);
-                beyond -= backSpent;
-            } else {
-                current = Math.min(from.current, maxFocusPoints);
-                // The points spent before and not spent now are remembered
-                beyond += (from.max - from.current) - (maxFocusPoints - current);
-            }
+    const spent = from < fromMax;
+    // Keep the last spending reference intact until the plan loses the sources it was spent from.
+    if (!max) {
+        const plan = resourceSourcePlan(character, fullPlan);
+        if (!(sources && spent ? getFocusPointsFrom(plan, sources) : calculateMaxFocusPoints(plan))) {
+            return { ...character, spellcasting: { ...sc, focusPool: { current: 0, max: 0 } } };
         }
-        updated.spellcasting = {
-            ...updated.spellcasting,
-            focusPool: {
-                ...pool,
-                max: maxFocusPoints,
-                current,
-                ...(dormant !== undefined ? { dormantCurrent: dormant } : {}),
-                ...(dormantMaxOut !== undefined ? { dormantMax: dormantMaxOut } : {}),
-                ...(beyond > 0 ? { spentBeyondMax: beyond } : {}),
-            },
-        };
+        // Even old saves without dormantMax keep their remembered current until a pool exists again.
+        if (!pool.max && pool.dormantCurrent !== undefined && !pool.dormantMax) return character;
     }
-
-    return updated;
+    // The spent points stay with those sources: when one gives its place to another, the point of the new one arrives full.
+    const kept = sources && spent ? getFocusPointsFrom(character, sources) : max;
+    const dormantNew = kept < Math.min(fromMax, max) ? max - kept : 0;
+    const remember = fromMax > 0 && (fromMax !== max || dormantNew > 0) && (spent || !max);
+    // Refilled before the rest: the list follows the sources of the moment, ready for the next spend
+    if (!spent) sources = focusSpentSources && getFocusSources(character);
+    else if (!remember) sources ??= getFocusSources(character);
+    const focusPool = {
+        max, current: projectUses(from, fromMax, max - dormantNew) + dormantNew,
+        ...(remember ? { dormantCurrent: from, dormantMax: fromMax } : {}),
+        ...(dormantNew ? { dormantNew } : {}),
+    };
+    return { ...character, spellcasting: { ...sc, focusPool, ...(sources ? { focusSpentSources: sources } : {}) } };
 }

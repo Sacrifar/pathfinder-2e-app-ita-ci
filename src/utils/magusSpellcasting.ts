@@ -8,7 +8,7 @@
 
 import type { Character } from '../types/character';
 import { getSpells } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export interface MagusStudySpells {
     /** Foundry _id of the hybrid study class feature */
@@ -95,7 +95,7 @@ export function getConfluxSpellNames(character: Character): string[] {
     if (study) names.push(study.conflux);
     const level = character.level || 1;
     for (const def of CONFLUX_FEATS) {
-        const has = getActiveFeats(character).some(f =>
+        const has = getEffectiveFeats(character).some(f =>
             (f.featId === def.rawId || def.slugs.includes(f.featId)) && (f.level ?? 1) <= level);
         if (has && !names.includes(def.spell)) names.push(def.spell);
     }

@@ -75,11 +75,11 @@ export function getStrikeOutcomeNoteTicks(character: Character, weapon: LoadedWe
         const damageBonus = evaluateRuleNumber(rules.find(r => r.key === 'FlatModifier' && r.selector === 'strike-damage')?.value, character);
         if (attackPenalty !== undefined && damageBonus !== undefined) {
             out.push({
-                id: 'strike-deadly-aim', name: 'Deadly Aim', source: 'Deadly Aim', sourceIt: 'Mira Mortale', conditions: [],
+                id: 'strike-deadly-aim', name: 'Deadly Aim', source: 'Deadly Aim', sourceIt: 'Mira Letale', conditions: [],
                 bonus: damageBonus, bonusType: 'circumstance',
                 selectors: ['ranged-attack', 'damage'], bonusBySelector: { 'ranged-attack': attackPenalty }, sharedAcross: ['ranged-attack', 'damage'],
                 reminderText: 'A flourish: −2 to the attack roll, +4/+6/+8 circumstance to the damage of this ranged Strike (against your hunted prey)',
-                reminderTextIt: 'Uno Sfoggio: −2 al tiro per colpire, +4/+6/+8 di circostanza al danno di questo Colpo a distanza (contro la tua preda cacciata)',
+                reminderTextIt: 'Un\'Ostentazione: −2 al tiro per colpire, +4/+6/+8 di circostanza al danno di questo Colpo a distanza (contro la tua preda cacciata)',
             });
         }
     }
@@ -114,7 +114,7 @@ export function getStrikeOutcomeNoteTicks(character: Character, weapon: LoadedWe
             ...attackTick('strike-blink-charge', 'Blink Charge', 'Carica di Balzo', blinkChargeNotes()),
             dice: '2d8', diceType: 'force', selectors: ['damage'],
             reminderText: 'The 2d8 force damage is the one of a rank 5 spell: add 1d8 for every 2 ranks above 5th by hand. On a critical success the damage is doubled; on a failure the Strike deals no damage',
-            reminderTextIt: 'I 2d8 danni da forza sono quelli di un incantesimo di rango 5: aggiungi a mano 1d8 ogni 2 ranghi oltre il 5°. Con un successo critico il danno è doppio; con un fallimento il Colpo non infligge danni',
+            reminderTextIt: 'I 2d8 danni da forza sono quelli di un incantesimo di grado 5: aggiungi a mano 1d8 ogni 2 gradi oltre il 5°. Con un successo critico il danno è doppio; con un fallimento il Colpo non infligge danni',
         });
     }
     return out;

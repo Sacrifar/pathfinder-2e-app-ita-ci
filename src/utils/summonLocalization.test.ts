@@ -212,9 +212,9 @@ describe('tabella dei nomi: nomi che non si confondono', () => {
 
 describe('nomi italiani delle capacità', () => {
     it('tabella, regole per famiglie e nomi già tradotti', () => {
-        expect(abilityNameIt('Pack Attack')).toBe('Attacco di Branco');
+        expect(abilityNameIt('Pack Attack')).toBe('Attacco in Branco');
         expect(abilityNameIt('Draconic Momentum')).toBe('Slancio Draconico');
-        expect(abilityNameIt('+2 Status to All Saves vs. Primal')).toBe('+2 di stato a tutti i tiri salvezza contro la magia primordiale');
+        expect(abilityNameIt('+2 Status to All Saves vs. Primal')).toBe('+2 di status a tutti i tiri salvezza contro la magia primeva');
         expect(abilityNameIt('Telepathy 100 feet')).toBe('Telepatia 30 m');
         expect(abilityNameIt('Tremorsense (Imprecise) 30 feet')).toBe('Percezione Tellurica (impreciso) 9 m');
         expect(abilityNameIt('Giant Viper Venom')).toBe('Veleno di Vipera Gigante');
@@ -230,7 +230,7 @@ describe('nomi italiani delle capacità', () => {
         expect(abilityNameIt('Fast Healing 2 (In Shadow)')).toBe("Guarigione Rapida 2 (all'ombra)");
         expect(abilityNameIt('Fast Healing 3 (In Shadow)')).toBe("Guarigione Rapida 3 (all'ombra)");
         expect(abilityNameIt('Fast Healing 3 (in Shadow)')).toBe("Guarigione Rapida 3 (all'ombra)");
-        expect(creatureNameIt('Netherworld Vampire Bat Swarm')).toBe("Sciame di Pipistrelli Vampiro dell'Oltretomba");
+        expect(creatureNameIt('Netherworld Vampire Bat Swarm')).toBe("Sciame di Pipistrelli Vampiri dell'Oltretomba");
         expect(creatureNameIt('Netherworld Sprigjack')).toBe("Sprigjack dell'Oltretomba");
         expect(abilityNameIt('Fast Healing 2 (Condizione Ignota)')).toBe('Fast Healing 2 (Condizione Ignota)');
         expect(abilityNameIt('Telepathy (100 feet)')).toBe('Telepatia (30 m)');
@@ -240,7 +240,7 @@ describe('nomi italiani delle capacità', () => {
 
     it('Rigenerazione: elenchi con virgole, breaker sconosciuto resta inglese', () => {
         expect(abilityNameIt('Regeneration 15 (Deactivated by Acid, Cold, or Fire)')).toBe('Rigenerazione 15 (Disattivata da acido, freddo o fuoco)');
-        expect(abilityNameIt('Regeneration 10 (Deactivated by Cold or Unholy)')).toBe('Rigenerazione 10 (Disattivata da freddo o empio)');
+        expect(abilityNameIt('Regeneration 10 (Deactivated by Cold or Unholy)')).toBe('Rigenerazione 10 (Disattivata da freddo o sacrilego)');
         expect(abilityNameIt('Regeneration 10 (Deactivated by Fire or Gelato)')).toBe('Regeneration 10 (Deactivated by Fire or Gelato)');
     });
 
@@ -256,9 +256,9 @@ describe('nomi italiani delle capacità', () => {
         expect(abilityNameIt('Construct Armor')).toBe('Armatura del Costrutto');
     });
 
-    it('ritocchi dei nomi: stato, Tocco Spettrale, veleni senza articolo, Vex e Worry distinti', () => {
-        expect(abilityNameIt('+2 Status to Fortitude Saves vs. Grapple, Reposition, or Shove')).toContain('+2 di stato');
-        expect(abilityNameIt('Ghost Touch')).toBe('Tocco Spettrale');
+    it('ritocchi dei nomi: stato, Tocco Fantasma, veleni senza articolo, Vex e Worry distinti', () => {
+        expect(abilityNameIt('+2 Status to Fortitude Saves vs. Grapple, Reposition, or Shove')).toContain('+2 di status');
+        expect(abilityNameIt('Ghost Touch')).toBe('Tocco Fantasma');
         expect(abilityNameIt('Slow')).toBe('Rallentato');
         expect(abilityNameIt('Wasp Venom')).toBe('Veleno di Vespa');
         expect(abilityNameIt('Vex')).not.toBe(abilityNameIt('Worry'));

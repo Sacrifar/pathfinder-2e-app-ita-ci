@@ -18,17 +18,17 @@ export interface RowDef { id: string; subject: SubjectId; label: string; attribu
 
 /** `full`: il soggetto gira solo con AUDIT_FULL=1 */
 export const SUBJECTS: Record<SubjectId, { label: string; full?: true }> = {
-    marziale: { label: 'Guerriero 5, For 16 / Des 14: Spada lunga +1, Pugnale, Arco corto, Armatura a piastre completa (For richiesta +4 non raggiunta)' },
+    marziale: { label: 'Guerriero 5, For 16 / Des 14: Spada d\'arme +1, Pugnale, Arco corto, Armatura a piastre completa (For richiesta +4 non raggiunta)' },
     mago: { label: 'Mago 5, Int 18: Proiettile Telecinetico preparato' },
-    chierico: { label: 'Chierico 5, Sag 18: Guarigione preparata' },
+    chierico: { label: 'Chierico 5, Sag 18: Guarire preparata' },
     cineta: { label: 'Cineticista 5 (Aria), Cos 18 / For 12: Esplosione Elementale a distanza e in mischia' },
-    ladro: { label: 'Ladro 5, Des 18 / For 12: Stocco (accurato, quindi Destrezza), Arco corto', full: true },
+    ladro: { label: 'Ladro 5, Des 18 / For 12: Spada da lato (accurata, quindi Destrezza), Arco corto', full: true },
     stregone: { label: 'Stregone 5, Car 18: Proiettile Telecinetico', full: true },
 };
 
 export const ROWS: RowDef[] = [
-    { id: 'm.spada.atk', subject: 'marziale', label: 'Colpo in mischia (Spada lunga +1): attacco', attribute: 'For' },
-    { id: 'm.spada.danno', subject: 'marziale', label: 'Colpo in mischia (Spada lunga +1): danno', attribute: 'For' },
+    { id: 'm.spada.atk', subject: 'marziale', label: 'Colpo in mischia (Spada d\'arme +1): attacco', attribute: 'For' },
+    { id: 'm.spada.danno', subject: 'marziale', label: 'Colpo in mischia (Spada d\'arme +1): danno', attribute: 'For' },
     { id: 'm.pugnale.atk', subject: 'marziale', label: 'Colpo agile (Pugnale, For): attacco', attribute: 'For' },
     { id: 'm.pugnale.danno', subject: 'marziale', label: 'Colpo agile (Pugnale, For): danno', attribute: 'For' },
     { id: 'm.arco.atk', subject: 'marziale', label: 'Colpo a distanza (Arco corto): attacco', attribute: 'Des' },
@@ -46,7 +46,7 @@ export const ROWS: RowDef[] = [
     { id: 'w.inc.atk', subject: 'mago', label: 'Attacco con incantesimo', attribute: 'Int' },
     { id: 'w.inc.danno', subject: 'mago', label: 'Danno dell\'incantesimo', attribute: 'Int' },
     { id: 'w.inc.cd', subject: 'mago', label: 'CD degli incantesimi', attribute: 'Int' },
-    { id: 'h.cura', subject: 'chierico', label: 'Cura (Guarigione)', attribute: '-' },
+    { id: 'h.cura', subject: 'chierico', label: 'Cura (Guarire)', attribute: '-' },
     { id: 'h.inc.cd', subject: 'chierico', label: 'CD degli incantesimi (Saggezza)', attribute: 'Sag' },
     { id: 'k.dist.atk', subject: 'cineta', label: 'Esplosione Elementale a distanza: attacco d\'impulso', attribute: 'Cos' },
     { id: 'k.dist.danno', subject: 'cineta', label: 'Esplosione Elementale a distanza: danno (senza caratteristica)', attribute: '-' },
@@ -57,8 +57,8 @@ export const ROWS: RowDef[] = [
     { id: 'k.tempra', subject: 'cineta', label: 'Tiro salvezza: Tempra', attribute: 'Cos' },
     { id: 'k.percezione', subject: 'cineta', label: 'Percezione', attribute: 'Sag' },
     // solo nel giro completo: le stesse regole su chi attacca con la Destrezza e su chi lancia col Carisma
-    { id: 'r.stocco.atk', subject: 'ladro', label: 'Colpo accurato con Destrezza (Stocco): attacco', attribute: 'Des' },
-    { id: 'r.stocco.danno', subject: 'ladro', label: 'Colpo accurato con Destrezza (Stocco): danno', attribute: 'For' },
+    { id: 'r.stocco.atk', subject: 'ladro', label: 'Colpo accurato con Destrezza (Spada da lato): attacco', attribute: 'Des' },
+    { id: 'r.stocco.danno', subject: 'ladro', label: 'Colpo accurato con Destrezza (Spada da lato): danno', attribute: 'For' },
     { id: 'r.furtivita', subject: 'ladro', label: 'Abilita\': Furtivita\' (senza armatura)', attribute: 'Des' },
     { id: 'r.riflessi', subject: 'ladro', label: 'Tiro salvezza: Riflessi', attribute: 'Des' },
     { id: 'r.ca', subject: 'ladro', label: 'Classe Armatura (senza armatura)', attribute: 'Des' },
@@ -72,15 +72,15 @@ export interface ColumnDef { id: string; label: string; rule: string }
 export const COLUMNS: ColumnDef[] = [
     { id: 'spaventato2', label: 'Spaventato 2', rule: 'PC p. 444 «Frightened»: penalita\' di stato pari al valore a TUTTE le prove e le CD (la CA e\' una CD). I tiri di danno e di cura non sono prove.' },
     { id: 'infermo1', label: 'Infermo 1', rule: 'PC p. 446 «Sickened»: penalita\' di stato a tutte le prove e le CD.' },
-    { id: 'goffo2', label: 'Goffo 2', rule: 'PC p. 442 «Clumsy»: stato alle prove e CD basate sulla Destrezza: CA, Riflessi, attacchi a distanza, Acrobazia, Furtivita\', Furto.' },
-    { id: 'indebolito2', label: 'Infiacchito 2', rule: 'PC p. 443 «Enfeebled»: stato a tiri e CD basati sulla Forza: attacco in mischia con For, danno basato sulla For, Atletica.' },
-    { id: 'prosciugato2', label: 'Prosciugato 2', rule: 'PC p. 443 «Drained»: stato alle prove basate sulla Costituzione (Tempra); RoE p. 15: riduce anche attacchi d\'impulso e CD di classe del Cineticista.' },
-    { id: 'stupefatto2', label: 'Stupefatto 2', rule: 'PC p. 446 «Stupefied»: stato alle prove e CD basate su Int, Sag o Car: Volonta\', attacco e CD degli incantesimi, abilita\' con quegli attributi (la Percezione e\' una prova di Saggezza).' },
+    { id: 'goffo2', label: 'Maldestro 2', rule: 'PC p. 442 «Clumsy»: stato ai tiri e alle CD basati sulla Destrezza: CA, Riflessi, attacchi a distanza, Acrobazia, Furtivita\', Furto.' },
+    { id: 'indebolito2', label: 'Indebolito 2', rule: 'PC p. 443 «Enfeebled»: stato a tiri e CD basati sulla Forza: attacco in mischia con For, danno basato sulla For, Atletica.' },
+    { id: 'prosciugato2', label: 'Risucchiato 2', rule: 'PC p. 443 «Drained»: stato alle prove basate sulla Costituzione (Tempra); RoE p. 15: riduce anche attacchi d\'impulso e CD di classe del Cineticista.' },
+    { id: 'stupefatto2', label: 'Sbigottito 2', rule: 'PC p. 446 «Stupefied»: stato alle prove e CD basate su Int, Sag o Car: Volonta\', attacco e CD degli incantesimi, abilita\' con quegli attributi (la Percezione e\' una prova di Saggezza).' },
     { id: 'affaticato', label: 'Affaticato', rule: 'PC p. 444 «Fatigued»: -1 di stato a CA e tiri salvezza.' },
     { id: 'impreparato', label: 'Impreparato', rule: 'PC p. 445 «Off-Guard»: -2 di circostanza alla CA.' },
     { id: 'prono', label: 'Prono', rule: 'PC p. 445 «Prone»: impreparato (-2 circostanza alla CA) e -2 di circostanza ai tiri per colpire.' },
     { id: 'accecato', label: 'Accecato', rule: 'PC p. 442 «Blinded»: -4 di stato alla Percezione se la vista e\' l\'unico senso preciso (l\'Iniziativa qui e\' una prova di Percezione).' },
-    { id: 'ingombrato', label: 'Ingombrato (troppo Ingombro)', rule: 'PC p. 443 «Encumbered»: Goffo 1 e -3 m alla Velocita\' (qui il peso supera davvero il limite).' },
+    { id: 'ingombrato', label: 'Ingombrato (troppo Ingombro)', rule: 'PC p. 443 «Encumbered»: Maldestro 1 e -3 m alla Velocita\' (qui il peso supera davvero il limite).' },
     { id: 'statoAttacco', label: 'Buff di stato +1 ai tiri per colpire', rule: 'PC p. 402: Colpi, attacchi con incantesimo e attacchi d\'impulso (RoE p. 15: «like a spell attack») sono tiri per colpire; danno, CD e abilita\' no.' },
     { id: 'statoTS', label: 'Buff di stato +1 a tutti i tiri salvezza', rule: 'PC p. 400: il bonus vale per i tiri a cui e\' dichiarato.' },
     { id: 'circostanzaAttacco', label: 'Buff di circostanza +2 ai tiri per colpire', rule: 'PC p. 400 e 402.' },
@@ -99,10 +99,12 @@ export const COLUMNS: ColumnDef[] = [
  * La griglia, una riga per tipo di tiro, nell'ordine di `COLUMNS`:
  *   spav inf goff inde pros stup affa impr pron acce ingo bAtt bTS cAtt bDan oAtt cumu st+sp spCi spSt MAP armat
  */
+// Regola 2 (PC pp. 282, 443): con Indebolito 2 il Pugnale accurato passa da For +3 a Des +2
+// perché For scende a +1. L'attacco perde 1, il danno resta basato su For e perde 2.
 export const GRID = `
 m.spada.atk       -2  -1   0  -2   0   0   0   0  -2   0   0  +1   0  +2   0  +1  +2  -1  +2  +1  -5   0
 m.spada.danno      0   0   0  -2   0   0   0   0   0   0   0   0   0   0  +2   0   0   0   0   0   -   0
-m.pugnale.atk     -2  -1   0  -2   0   0   0   0  -2   0   0  +1   0  +2   0  +2  +2  -1  +2  +1  -4   0
+m.pugnale.atk     -2  -1   0  -1   0   0   0   0  -2   0   0  +1   0  +2   0  +2  +2  -1  +2  +1  -4   0
 m.pugnale.danno    0   0   0  -2   0   0   0   0   0   0   0   0   0   0  +2   0   0   0   0   0   -   0
 m.arco.atk        -2  -1  -2   0   0   0   0   0  -2   0  -1  +1   0  +2   0  +2  +2  -1  +2  +1  -5   0
 m.arco.danno       0   0   0   0   0   0   0   0   0   0   0   0   0   0  +2   0   0   0   0   0   -   0

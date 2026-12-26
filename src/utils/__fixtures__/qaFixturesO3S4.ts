@@ -125,7 +125,7 @@ export const QA_SPECS_O3S4: QaSpec[] = [
     },
     {
         file: 'O3S4-mago-armigero-L4', no: 551, name: 'QA3 Mago Armigero L4', cls: 'Wizard', level: 4, classKey: 'int', boosts: ['dex', 'str', 'con', 'wis'],
-        note: "VA1: Protezione dell'Armigero (Armiger's Protection) con la scelta «corazza»: Mago addestrato solo nella Corazza dei Cavalieri Infernali indossata (CA +livello +2)",
+        note: "VA1: Protezione dell'Armigero (Armiger's Protection) con la scelta «corazza»: Mago addestrato solo nel Corsaletto dei Cavalieri Infernali indossata (CA +livello +2)",
         feats: [
             { feat: 'Hellknight Dedication', level: 2 },
             { feat: "Armiger's Protection", level: 4, choices: ['hellknight-breastplate'], choiceMap: { hellknightDedication: 'hellknight-breastplate' } },
@@ -139,7 +139,7 @@ export const QA_SPECS_O3S4: QaSpec[] = [
             // il talento da' l'addestramento nell'armatura leggera (categoria) e nella corazza dei Cavalieri Infernali (solo quella)
             expect(c.armorProficiencies.find(p => p.category === 'light')?.proficiency).toBe('trained');
             expect(c.armorProficiencies.find(p => p.category === 'heavy')?.proficiency ?? 'untrained').toBe('untrained');
-            expect(armorRow(c, 'it')).toEqual(['Corazza dei Cavalieri Infernali: trained']);
+            expect(armorRow(c, 'it')).toEqual(['Corsaletto dei Cavalieri Infernali: trained']);
             expect(armorRow(c, 'en')).toEqual(['Hellknight Breastplate: trained']);
             const plate = armorByName('Hellknight Breastplate');
             expect(c.equippedArmor).toBe(plate.id);
@@ -147,7 +147,7 @@ export const QA_SPECS_O3S4: QaSpec[] = [
             // CA = 10 + Des (entro il limite dell'armatura, +1) + bonus dell'armatura (+4) + competenza (livello 4 + addestrato 2 = 6)
             const dex = Math.floor((c.abilityScores.dex - 10) / 2);
             const expected = 10 + Math.min(dex, plate.dexCap) + plate.acBonus + 6;
-            expect(sheetAC(c), 'CA con la Corazza dei Cavalieri Infernali indossata').toBe(expected);
+            expect(sheetAC(c), 'CA con il Corsaletto dei Cavalieri Infernali indossata').toBe(expected);
             // Prima del fix la competenza era «non addestrato» (nessun livello): la CA era la stessa meno 6. Il livello 3 ignora il talento (di livello 4): stesso valore di «prima»
             const at3 = recalculateCharacter({ ...c, level: 3 });
             expect(at3.armorClass.proficiency).toBe('untrained');
@@ -156,14 +156,14 @@ export const QA_SPECS_O3S4: QaSpec[] = [
             expect(recalculateCharacter({ ...at3, level: 4 })).toMatchObject({ armorClass: { proficiency: 'trained' } });
             // La corazza comune (Breastplate, stessa categoria media) resta non addestrata: la riga della tabella e' solo per l'armatura nominata dal talento
             const plain = armorByName('Breastplate');
-            const withPlain = swapArmor(c, 'Breastplate'); // «Equipaggiamento» > «Corazza» > «Scambia» (GearPanel.handleSwapWithDefense = equipAndInvestArmor)
+            const withPlain = swapArmor(c, 'Breastplate'); // «Equipaggiamento» > «Corsaletto» > «Scambia» (GearPanel.handleSwapWithDefense = equipAndInvestArmor)
             expect(withPlain.armorClass.proficiency).toBe('untrained');
-            // ... e di nuovo «Corazza dei Cavalieri Infernali» > «Scambia»: l'armatura tolta resta in inventario e torna a 21
+            // ... e di nuovo «Corsaletto dei Cavalieri Infernali» > «Scambia»: l'armatura tolta resta in inventario e torna a 21
             expect(withPlain.equipment.map(i => i.name).sort()).toEqual(['Breastplate', 'Hellknight Breastplate']);
             expect(sheetAC(swapArmor(withPlain, 'Hellknight Breastplate'))).toBe(expected);
-            expect(sheetAC(withPlain), 'CA con la Corazza comune (non addestrata): 10 + Des (limite) + bonus + 0').toBe(10 + Math.min(dex, plain.dexCap) + plain.acBonus);
+            expect(sheetAC(withPlain), 'CA con il Corsaletto comune (senza addestramento): 10 + Des (limite) + bonus + 0').toBe(10 + Math.min(dex, plain.dexCap) + plain.acBonus);
             // Stampa (pagina 1, «Armature:»): la categoria senza armatura e poi la riga dell'armatura nominata, nessuna voce nascosta
-            expect(buildPrintPage1(c, 'it').armorProficiencies.map(p => `${p.category} (${p.rank})`)).toEqual(['Senza armatura (trained)', 'Leggera (trained)', 'Corazza dei Cavalieri Infernali (trained)']);
+            expect(buildPrintPage1(c, 'it').armorProficiencies.map(p => `${p.category} (${p.rank})`)).toEqual(['Senza armatura (trained)', 'Leggera (trained)', 'Corsaletto dei Cavalieri Infernali (trained)']);
             expect(layoutPage1(buildPrintPage1(c, 'it')).armors.hidden).toBe(0);
             // numeri fissi della ricetta
             expect([dex, plate.acBonus, plate.dexCap, plain.acBonus, plain.dexCap]).toEqual([3, 4, 1, 4, 1]);
@@ -227,11 +227,11 @@ QA_SPECS_O3S4.push({
     effective: ['Ghost Dedication', 'Ghostly Resistance'],
     check: c => {
         const rows = (x: Character) => x.resistances.map(resistanceRowText);
-        // livello 10 (la fixture): 2, doppia contro il non magico = 4; eccezioni del testo: forza, vitalita', tocco spettrale (ghost touch)
-        expect(rows(c)).toEqual(['Tutti i danni 2 (eccetto Forza, Vitalità, Tocco Spettrale) (doppia contro non magico: 4)']);
+        // livello 10 (la fixture): 2, doppia contro il non magico = 4; eccezioni del testo: forza, vitalita', tocco fantasma (ghost touch)
+        expect(rows(c)).toEqual(['Tutti i danni 2 (eccetto Forza, Vitalità, Tocco Fantasma) (doppia contro non magico: 4)']);
         expect(c.resistances[0]).toMatchObject({ type: 'all-damage', value: 2, doubleVs: ['non-magical'] });
         // sotto il 10°: 1, doppia 2
-        expect(rows(recalculateCharacter({ ...c, level: 9 }))).toEqual(['Tutti i danni 1 (eccetto Forza, Vitalità, Tocco Spettrale) (doppia contro non magico: 2)']);
+        expect(rows(recalculateCharacter({ ...c, level: 9 }))).toEqual(['Tutti i danni 1 (eccetto Forza, Vitalità, Tocco Fantasma) (doppia contro non magico: 2)']);
         // PF massimi ridotti del livello (testo del talento): lo stesso scheda a livello 10 senza il talento ha 10 PF in piu'
         const without = recalculateCharacter({ ...c, feats: c.feats.filter(f => !qaFeatIs(f, 'Ghostly Resistance')) });
         expect(without.hitPoints.max - c.hitPoints.max).toBe(10);
@@ -243,13 +243,13 @@ QA_SPECS_O3S4.push({
         expect(c.hitPoints.max).toBe(8 + (10 + con) * 10 - 10);
         // dal 16°: due righe, 3 contro i danni magici e 5 contro i non magici (nessun «doppia contro»)
         expect(rows(recalculateCharacter({ ...c, level: 16 }))).toEqual([
-            'Tutti i danni magici 3 (eccetto Forza, Vitalità, Tocco Spettrale)', 'Tutti i danni non magici 5 (eccetto Forza, Vitalità, Tocco Spettrale)']);
+            'Tutti i danni magici 3 (eccetto Forza, Vitalità, Tocco Fantasma)', 'Tutti i danni non magici 5 (eccetto Forza, Vitalità, Tocco Fantasma)']);
         expect(rows(recalculateCharacter({ ...c, level: 11 }))).toEqual(rows(c));
     },
 });
 QA_SPECS_O3S4.push({
     file: 'O3S4-oracolo-forma-ancestrale-L12', no: 554, name: 'QA3 Oracolo Forma Ancestrale L12', cls: 'Oracle', level: 12, classKey: 'cha', boosts: ['cha', 'dex', 'con', 'wis'], specialization: 'Ancestors',
-    note: 'VA5/VC3: Oracolo del mistero Antenati con Rivelazione Superiore (Greater Revelation): lancia Forma Ancestrale; l\'effetto acceso dalla libreria da resistenza 10 a tutti i danni (eccetto forza, spirito, tocco spettrale), doppia contro non magico e precisione',
+    note: 'VA5/VC3: Oracolo del mistero Antenati con Rivelazione Superiore (Greater Revelation): lancia Forma Ancestrale; l\'effetto acceso dalla libreria da resistenza 10 a tutti i danni (eccetto forza, spirito, tocco fantasma), doppia contro non magico e precisione',
     feats: [{ feat: 'Greater Revelation', level: 12 }],
     // `oracleCurse.lastReset` e' l'ora della creazione (`new Date()` in oracleCurse.ts): fissata, o il file non e' ripetibile
     patch: c => ({ oracleCurse: { ...(c.oracleCurse ?? { curseboundValue: 0, maxCurseboundValue: 3 }), lastReset: '2026-11-19T12:00:00.000Z' } }),
@@ -266,19 +266,19 @@ QA_SPECS_O3S4.push({
         const rows = on.resistances.map(resistanceRowText);
         const preview = previewEffect(c, createActiveEffect(def, 'qa-ancestral-form', { rank: 6 }), tIt, 'it');
         const active = describeActiveEffect(on, on.activeEffects![0], tIt, 'it');
-        // Player Core 2 p. 258: resistenza 10 a tutti i danni (eccetto forza, spirito e Colpi con la runa tocco spettrale), doppia contro non magico e precisione; +5 ogni due ranghi
+        // Player Core 2 p. 258: resistenza 10 a tutti i danni (eccetto forza, spirito e Colpi con la runa tocco fantasma), doppia contro non magico e precisione; +5 ogni due ranghi
         expect(def.level).toBe(6);
-        expect(rows).toEqual(['Tutti i danni 10 (eccetto Forza, Tocco Spettrale, Spirituale) (doppia contro non magico, precisione: 20)']);
+        expect(rows).toEqual(['Tutti i danni 10 (eccetto Forza, Tocco Fantasma, Spirituale) (doppia contro non magico, precisione: 20)']);
         expect(on.resistances[0]).toMatchObject({ type: 'all-damage', value: 10, doubleVs: ['non-magical', 'precision'], exceptions: ['force', 'ghost-touch', 'spirit'] });
         expect(on.resistances[0].source?.nameIt).toBe('Forma Ancestrale');
         // «Cosa fa» nel selettore e riga dell'effetto attivo (il raddoppio sta solo nella riga della Difesa)
-        expect(preview).toEqual(['Volo 7,5 m', 'Resistenza: Tutti i danni 10 (eccetto Forza, Tocco Spettrale, Spirituale)']);
+        expect(preview).toEqual(['Volo 7,5 m', 'Resistenza: Tutti i danni 10 (eccetto Forza, Tocco Fantasma, Spirituale)']);
         expect(active).toEqual(preview);
         // il testo originale dell'effetto (in inglese) dice «except force, spirit, and damage from Strikes with the ghost touch property rune»
         expect(def.description).toContain('(except force, spirit, and damage from Strikes with the ghost touch property rune)');
         // rango 8: +5 (15, doppia 30)
         expect(recalculateCharacter({ ...c, activeEffects: [createActiveEffect(def, 'qa-rank8', { rank: 8 })] }).resistances.map(resistanceRowText))
-            .toEqual(['Tutti i danni 15 (eccetto Forza, Tocco Spettrale, Spirituale) (doppia contro non magico, precisione: 30)']);
+            .toEqual(['Tutti i danni 15 (eccetto Forza, Tocco Fantasma, Spirituale) (doppia contro non magico, precisione: 30)']);
     },
 });
 const prereqOf = (c: Character, featName: string) => {
@@ -317,7 +317,7 @@ QA_SPECS_O3S4.push({
     items: [{ name: 'Hellknight Breastplate', kind: 'armor', equip: true }],
     effective: ['Hellknight Dedication', "Armiger's Protection"],
     check: c => {
-        // Il Mago e' addestrato solo nella Corazza dei Cavalieri Infernali (per il talento), non nell'armatura completa: il Favore dei Cavalieri Infernali manca
+        // Il Mago e' addestrato solo nel Corsaletto dei Cavalieri Infernali (per il talento), non nell'armatura completa: il Favore dei Cavalieri Infernali manca
         expect(c.armorProficiencies.find(p => p.category === 'heavy')?.proficiency ?? 'untrained').toBe('untrained');
         expect(prereqOf(c, 'Hellknight Preferment')).toEqual({ met: false, unmet: ['trained in Hellknight plate'] });
         expect(missingText(prereqOf(c, 'Hellknight Preferment').unmet)).toBe('Manca: addestrato in Armatura Completa dei Cavalieri Infernali');
@@ -405,12 +405,12 @@ QA_SPECS_O3S4.push({
         expect(lines(vs)).toEqual([`+2 Circostanza Tutti i tiri salvezza${SPENT}`]);
         expect(13 + stackOptionalBonus(ticks(vs, "Vanguard's Shield"), 'reflex')).toBe(15);
         expect(spendEffects(vs, [effectId("Vanguard's Shield")]).activeEffects).toEqual([]);
-        // VB3 Tentare il Fato (Tempt Fate): +1 stato al tiro salvezza (al rango 4 della scelta), e la regola dei gradi: un successo diventa critico (resta finche' l'effetto e' acceso)
+        // VB3 Tentare la Sorte (Tempt Fate): +1 stato al tiro salvezza (al rango 4 della scelta), e la regola dei gradi: un successo diventa critico (resta finche' l'effetto e' acceso)
         const tf = oneRoll(c, 'Tempt Fate');
-        expect(effectNameIt(getEffectByName('Tempt Fate')!)).toBe('Tentare il Fato');
+        expect(effectNameIt(getEffectByName('Tempt Fate')!)).toBe('Tentare la Sorte');
         expect(tf.activeEffects![0].rank).toBe(4);
-        expect(panelRows(tf, 'Tempt Fate')).toEqual(['+1 Stato – Tutti i tiri salvezza (Tentare il Fato)']);
-        expect(lines(tf)[0]).toBe(`+1 Stato Tutti i tiri salvezza${SPENT}`);
+        expect(panelRows(tf, 'Tempt Fate')).toEqual(['+1 Status – Tutti i tiri salvezza (Tentare la Sorte)']);
+        expect(lines(tf)[0]).toBe(`+1 Status Tutti i tiri salvezza${SPENT}`);
         // Esito del tiro (RollOutcome): Totale 15, d20 10, CD 11 = un successo normale; con l'effetto acceso e la spunta usata diventa SUCCESSO CRITICO. Il personaggio che la finestra usa e' quello con l'effetto ancora acceso
         const tfTick = ticks(tf, 'Tempt Fate');
         const outcome = (x: Character, used: OptionalRollModifier[], total: number, dc: number) => saveRollOutcome({ total, d20: 10, saveRoll: buildSaveRollDegree(x, 'fortitude', used) }, dc);
@@ -449,11 +449,11 @@ QA_SPECS_O3S4.push({
         expect(spellHasAttackRoll(c, getSpells().find(s => s.name === 'Ray of Frost')!)).toBe(true);
         // VB6: tutti insieme, ogni riga che porta un numero dice «(si spegne dopo quel tiro)» (la CA di Cutting Eye no); a 375 la lista non sborda
         const all = oneRoll(oneRoll(oneRoll(oneRoll(oneRoll(c, 'Aid', { aidBonus: '2' }), MA), "Vanguard's Shield"), 'Tempt Fate'), 'Scout');
-        expect(all.activeEffects!.map(e => effectNameIt(getEffectById(e.effectId)!))).toEqual(['Aiutare', 'Alleati Mitici (Bonus di circostanza)', "Scudo dell'Avanguardia", 'Tentare il Fato', 'Esplorare']);
+        expect(all.activeEffects!.map(e => effectNameIt(getEffectById(e.effectId)!))).toEqual(['Aiutare', 'Alleati Mitici (Bonus di circostanza)', "Scudo dell'Avanguardia", 'Tentare la Sorte', 'Esplorare']);
         const numberLines = all.activeEffects!.flatMap((_, i) => lines(all, i)).filter(l => /^[+−-]\d/.test(l));
         expect(numberLines).toEqual([
             `+2 Circostanza Tiri per colpire${SPENT}`, `+2 Circostanza Tutte le abilità${SPENT}`, `+4 Circostanza Tiri per colpire${SPENT}`,
-            `+2 Circostanza Tutti i tiri salvezza${SPENT}`, `+1 Stato Tutti i tiri salvezza${SPENT}`, `+1 Circostanza Iniziativa${SPENT}`]);
+            `+2 Circostanza Tutti i tiri salvezza${SPENT}`, `+1 Status Tutti i tiri salvezza${SPENT}`, `+1 Circostanza Iniziativa${SPENT}`]);
         expect([0, 1, 2, 3].map(d => degreeName(d as 0, 'it'))).toEqual(['fallimento critico', 'fallimento', 'successo', 'successo critico']);
         for (const line of numberLines) expect(line.endsWith(SPENT), line).toBe(true);
         expect(effectsSpentBy(listOptionalRollModifiers(all))).toHaveLength(5);
@@ -462,14 +462,14 @@ QA_SPECS_O3S4.push({
         const pb = vc4('Physical Boost'), bp = vc4('Battlefield Persistence'), ob = vc4('Orchestral Brooch'), ss = vc4('Skinstitch Salve');
         for (const e of [pb, bp, ob, ss]) { expect(skills4(e)).toEqual([4, 2, 0, 0]); expect(saves(e)).toEqual([9, 13, 9]); expect((e.buffs ?? []).filter(b => b.source?.startsWith('effect:'))).toEqual([]); }
         expect(effectNameIt(getEffectByName('Physical Boost')!)).toBe('Potenziamento Fisico');
-        expect(panelRows(pb, 'Physical Boost')).toEqual(['+2 Stato – Acrobazia, Atletica, Tempra, Riflessi (Potenziamento Fisico)']);
-        expect(lines(pb)).toEqual([`+2 Stato Acrobazia${SPENT}`, `+2 Stato Atletica${SPENT}`, `+2 Stato Tiro tempra${SPENT}`, `+2 Stato Tiro riflessi${SPENT}`]);
+        expect(panelRows(pb, 'Physical Boost')).toEqual(['+2 Status – Acrobazia, Atletica, Tempra, Riflessi (Potenziamento Fisico)']);
+        expect(lines(pb)).toEqual([`+2 Status Acrobazia${SPENT}`, `+2 Status Atletica${SPENT}`, `+2 Status Tiro tempra${SPENT}`, `+2 Status Tiro riflessi${SPENT}`]);
         expect(effectNameIt(getEffectByName('Battlefield Persistence')!)).toBe('Persistenza sul Campo di Battaglia');
-        expect(panelRows(bp, 'Battlefield Persistence')).toEqual(['+2 Stato – Tutti i tiri salvezza (Persistenza sul Campo di Battaglia)']);
-        expect(lines(bp)).toEqual([`+2 Stato Tutti i tiri salvezza${SPENT}`]);
+        expect(panelRows(bp, 'Battlefield Persistence')).toEqual(['+2 Status – Tutti i tiri salvezza (Persistenza sul Campo di Battaglia)']);
+        expect(lines(bp)).toEqual([`+2 Status Tutti i tiri salvezza${SPENT}`]);
         expect(effectNameIt(getEffectByName('Orchestral Brooch')!)).toBe('Spilla Orchestrale');
-        expect(panelRows(ob, 'Orchestral Brooch')).toEqual(['+1 Stato – Intrattenere (Spilla Orchestrale)']);
-        expect(lines(ob)[0]).toBe(`+1 Stato Intrattenere${SPENT}`);
+        expect(panelRows(ob, 'Orchestral Brooch')).toEqual(['+1 Status – Esibizione (Spilla Orchestrale)']);
+        expect(lines(ob)[0]).toBe(`+1 Status Esibizione${SPENT}`);
         expect(effectNameIt(getEffectByName('Skinstitch Salve')!)).toBe('Unguento Suturante');
         expect(ticks(ss, 'Skinstitch Salve').map(tickLabel)).toEqual(['+2 Unguento Suturante', 'successo → un grado migliore Unguento Suturante']);
         expect(lines(ss)[0]).toBe(`+2 Oggetto Medicina${SPENT}`);
@@ -548,17 +548,17 @@ QA_SPECS_O3S4.push({
         // casella 1, sotto «Esistenza Elementale»: «Talento di stirpe», non ancora scelto, 9 talenti oread di 1° livello (nomi italiani)
         const pick = boxes.find(b => b.id === 'feat-3-elementalExistence')!;
         expect([pick.label, pick.prompt, pick.value]).toEqual(['Esistenza Elementale', 'Talento di stirpe', '']);
-        expect(pick.options.map(o => o.label)).toEqual(['Anima di Gemma', 'Anima di Palude', 'Anima di Polvere', 'Commercio Elementale', 'Conoscenza Elementale', 'Familiarità con le Armi dei Genii', 'Occhi Elementali', 'Pietra Silenziosa', 'Saldo sulla Pietra']);
+        expect(pick.options.map(o => o.label)).toEqual(['Anima di Gemma', 'Anima di Palude', 'Anima di Polvere', 'Commercio Elementale', 'Familiarità con le Armi dei Genii', 'Occhi Elementali', 'Pietra Silenziosa', 'Saldo sulla Pietra', 'Sapienza Elementale']);
         // casella 2, sotto «Stirpe Adottata»: «Scelta», valore gia' «oread» (non vuota: prima del fix era vuota), insieme alle altre 53 stirpi
         const box = boxes.find(b => b.id === 'feat-4-ancestry')!;
-        expect([box.label, box.prompt, box.value, box.options.length]).toEqual(['Stirpe Adottata', 'Scelta', 'oread', 54]);
+        expect([box.label, box.prompt, box.value, box.options.length]).toEqual(['Stirpe Acquisita', 'Scelta', 'oread', 54]);
         // Decisione sui menu delle scelte (#755): gli elenchi di nomi sono in ordine alfabetico italiano e la voce salvata si legge col
         // nome del retaggio, non col valore grezzo. Il valore salvato non cambia.
         expect(box.options.find(o => o.value === 'oread')?.label).toBe('Oread');
         expect(box.options.map(o => o.label)).toEqual(box.options.map(o => o.label).sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' })));
         // I talenti oread (tratto «oread») di livello 5 o meno sono ora fra quelli che lo slot di stirpe del 5° offre (FeatBrowser: tratto della stirpe, dell'eredita' o `getCountedAncestrySlugs`), con il nome italiano
         const oreadUpTo5 = getFeats().filter(x => x.traits.includes('oread') && x.level <= 5).map(x => x.nameIt ?? x.name).sort();
-        expect(oreadUpTo5).toEqual(['Anima di Gemma', 'Anima di Palude', 'Anima di Polvere', 'Coda Abile', 'Commercio Elementale', 'Conoscenza Elementale', 'Familiarità con le Armi dei Genii', 'Occhi Elementali', 'Pietra Silenziosa', 'Risolutezza Nobile', 'Saldo sulla Pietra', 'Scudo Fortificato', 'Terra Infida', 'Virtuosismo con le Armi dei Genii']);
+        expect(oreadUpTo5).toEqual(['Anima di Gemma', 'Anima di Palude', 'Anima di Polvere', 'Coda Abile', 'Commercio Elementale', 'Familiarità con le Armi dei Genii', 'Occhi Elementali', 'Pietra Silenziosa', 'Risolutezza Nobile', 'Saldo sulla Pietra', 'Sapienza Elementale', 'Scudo Fortificato', 'Terra Infida', 'Virtuosismo con le Armi dei Genii']);
         // «Scudo Fortificato» ha per prerequisito Blocco con lo Scudo, che il Guerriero ha dal 1° livello
         expect(prereqOf(after, 'Fortify Shield')).toEqual({ met: true, unmet: [] });
         // Il livello 3 (talento sotto il suo livello): la voce resta, il suo effetto no

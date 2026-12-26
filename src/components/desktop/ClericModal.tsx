@@ -90,7 +90,7 @@ export const ClericModal: React.FC<ClericModalProps> = ({
                 ? (language === 'it' ? 'Panoramica' : 'Overview')
                 : activeTab === 'domains'
                     ? language === 'it' ? 'Domini' : 'Domains'
-                    : language === 'it' ? 'Fonte Divina' : 'Divine Font'
+                    : language === 'it' ? 'Sorgente Divina' : 'Divine Font'
             }
             actions={
                 <div className="modal-actions">
@@ -122,8 +122,8 @@ export const ClericModal: React.FC<ClericModalProps> = ({
                         className={`cleric-tab ${activeTab === 'font' ? 'active' : ''}`}
                         onClick={() => setActiveTab('font')}
                     >
-                        <Icon name="divine-font" /> {language === 'it' ? 'Fonte' : 'Font'}
-                        <span className="badge">({(fontInfo.fontType || 'healing') === 'healing' ? (language === 'it' ? 'Guarigione' : 'Healing') : (language === 'it' ? 'Danno' : 'Harmful')})</span>
+                        <Icon name="divine-font" /> {language === 'it' ? 'Sorgente' : 'Font'}
+                        <span className="badge">({(fontInfo.fontType || 'healing') === 'healing' ? (language === 'it' ? 'Guarigione' : 'Healing') : (language === 'it' ? 'Dannosa' : 'Harmful')})</span>
                     </button>
                 </div>
 
@@ -137,7 +137,7 @@ export const ClericModal: React.FC<ClericModalProps> = ({
                             </h3>
                             <p className="class-description">
                                 {language === 'it'
-                                    ? 'Il Chierico è un servitore divino, che canalizza il potere del suo dio per lanciare incantesimi, guarire i feriti e condannare i nemici. Attraverso la scelta della Fonte Divina e dei Domini, il Chierico può adattare il proprio stile di gioco per essere un guaritore, un combattente o un equilibrato tra i due.'
+                                    ? 'Il Chierico è un servitore divino, che canalizza il potere del suo dio per lanciare incantesimi, guarire i feriti e condannare i nemici. Attraverso la scelta della Sorgente Divina e dei Domini, il Chierico può adattare il proprio stile di gioco per essere un guaritore, un combattente o un equilibrato tra i due.'
                                     : 'The Cleric is a divine servant, channeling their deity\'s power to cast spells, heal the wounded, and harm their foes. Through the choice of Divine Font and Domains, the Cleric can adapt their playstyle to be a healer, a combatant, or a balanced mix of both.'
                                 }
                             </p>
@@ -209,7 +209,7 @@ export const ClericModal: React.FC<ClericModalProps> = ({
                                 <div className="feature-card">
                                     <div className="feature-icon"><Icon name="divine-font" /></div>
                                     <div className="feature-name">
-                                        {language === 'it' ? 'Fonte Divina' : 'Divine Font'}
+                                        {language === 'it' ? 'Sorgente Divina' : 'Divine Font'}
                                     </div>
                                     <div className="feature-value">
                                         {fontInfo.fontType === 'healing'
@@ -333,12 +333,12 @@ export const ClericModal: React.FC<ClericModalProps> = ({
                     <div className="font-tab">
                         <div className="font-info">
                             <h3 className="section-title">
-                                {language === 'it' ? 'Informazioni sulla Fonte' : 'Font Information'}
+                                {language === 'it' ? 'Informazioni sulla Sorgente' : 'Font Information'}
                             </h3>
                             <div className="font-details">
                                 <div className="font-type">
                                     <div className="stat-label">
-                                        {language === 'it' ? 'Tipo di Fonte' : 'Font Type'}
+                                        {language === 'it' ? 'Tipo di Sorgente' : 'Font Type'}
                                     </div>
                                     <div className="stat-value">
                                         {fontInfo.fontType === 'healing'
@@ -358,7 +358,7 @@ export const ClericModal: React.FC<ClericModalProps> = ({
                                 {fontInfo.harmWithD10 && (
                                     <div className="font-bonus">
                                         <div className="stat-label">
-                                            {language === 'it' ? 'Mani Dannose' : 'Harming Hands'}
+                                            {language === 'it' ? 'Mani Strazianti' : 'Harming Hands'}
                                         </div>
                                         <div className="stat-value">d10</div>
                                     </div>
@@ -366,7 +366,7 @@ export const ClericModal: React.FC<ClericModalProps> = ({
                                 {fontInfo.versatileFont && (
                                     <div className="font-bonus">
                                         <div className="stat-label">
-                                            {language === 'it' ? 'Fonte Versatile' : 'Versatile Font'}
+                                            {language === 'it' ? 'Sorgente Versatile' : 'Versatile Font'}
                                         </div>
                                         <div className="stat-value">
                                             {language === 'it' ? 'Entrambi' : 'Both'}
@@ -379,11 +379,11 @@ export const ClericModal: React.FC<ClericModalProps> = ({
                         {canChooseFont && (
                             <div className="font-choice">
                                 <h3 className="section-title">
-                                    {language === 'it' ? 'Scelta della Fonte Divina' : 'Divine Font Choice'}
+                                    {language === 'it' ? 'Scelta della Sorgente Divina' : 'Divine Font Choice'}
                                 </h3>
                                 <p>
                                     {language === 'it'
-                                        ? 'Il tuo dio permette entrambe le fonti: scegli Guarigione o Danno.'
+                                        ? 'Il tuo dio permette entrambe le sorgenti: scegli Guarire o Ferire.'
                                         : 'Your deity allows either font: choose Healing or Harmful.'}
                                 </p>
                                 <PlanChoiceSummary character={character} ids={['cleric-font']} />
@@ -393,17 +393,17 @@ export const ClericModal: React.FC<ClericModalProps> = ({
                         <div className="font-description">
                             <p>
                                 {language === 'it'
-                                    ? 'La Fonte Divina determina quale incantesimo puoi usare come incantesimo di focalizzazione: Guarigione o Danno.'
+                                    ? 'La Sorgente Divina determina quale incantesimo puoi usare come incantesimo di focalizzazione: Guarire o Ferire.'
                                     : 'The Divine Font determines which focus spell you can use: Heal or Harm.'
                                 }
                             </p>
                             <p>
                                 {language === 'it'
                                     ? fontInfo.versatileFont
-                                        ? 'Con il talento Fonte Versatile, hai accesso a entrambi gli incantesimi.'
+                                        ? 'Con il talento Sorgente Versatile, hai accesso a entrambi gli incantesimi.'
                                         : fontInfo.fontType === 'healing'
-                                            ? 'Il tuo dio ti concede la Fonte di Guarigione, permettendoti di usare Guarigione come incantesimo di focalizzazione.'
-                                            : 'Il tuo dio ti concede la Fonte Dannosa, permettendoti di usare Danno come incantesimo di focalizzazione.'
+                                            ? 'Il tuo dio ti concede la Sorgente Curativa, permettendoti di usare Guarire come incantesimo di focalizzazione.'
+                                            : 'Il tuo dio ti concede la Sorgente Dannosa, permettendoti di usare Ferire come incantesimo di focalizzazione.'
                                     : fontInfo.versatileFont
                                         ? 'With the Versatile Font feat, you have access to both spells.'
                                         : fontInfo.fontType === 'healing'

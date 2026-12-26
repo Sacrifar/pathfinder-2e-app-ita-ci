@@ -35,15 +35,15 @@ describe('tiri delle tattiche', () => {
         expect(getTacticRolls(mutagen, 'Insta-Ballista', 4)[0].formula).toBe('1d20+30');
     });
 
-    it('Rivitalizzazione: 10d6 di cura; Per Talmandor: Conoscenza (Guerra) della scheda', () => {
+    it('Rivitalizzazione: 10d6 di cura; Per Talmandor: Sapienza (Guerra) della scheda', () => {
         expect(getTacticRolls(commander(17), 'Sanguine Revitalization', 1)).toEqual([{ key: 'tactics.use.sanguineHeal', formula: '10d6', shown: '10d6' }]);
-        // Conoscenza (Guerra) leggendaria al 17°: 17 + 8 + Intelligenza 4
+        // Sapienza (Guerra) leggendaria al 17°: 17 + 8 + Intelligenza 4
         expect(getWarfareLoreModifier(commander(17))).toBe(29);
         expect(getTacticRolls(commander(17), 'For Talmandor! For Freedom!', 1)[0].formula).toBe('1d20+29');
         expect(getTacticRolls(commander(17), 'Strike Hard!', 1)).toEqual([]);
     });
 
-    it('Prendere l’Altura: il salto si allunga con Conoscenza (Guerra) leggendaria (15°)', () => {
+    it('Prendere l’Altura: il salto si allunga con Sapienza (Guerra) leggendaria (15°)', () => {
         expect(getTacticLines(commander(14), 'Take the High Ground', t)).toEqual(['tactics.use.leap']);
         expect(getTacticLines(commander(15), 'Take the High Ground', t)).toEqual(['tactics.use.leapLegendary']);
     });

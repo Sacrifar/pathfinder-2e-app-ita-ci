@@ -148,3 +148,22 @@ describe('getSignatureSpellLimit: Stregone', () => {
         expect(getExtraSignatureSpells(sorc(10, [{ featId: 'signature-spell-expansion' }]))).toBe(2);
     });
 });
+
+describe('versioni apprendibili e potenziamenti calcolabili', () => {
+    const ranked = { ...base, traits: [], rank: 1 };
+    it('anche tra due soglie fisse si può apprendere un grado intermedio senza aumentare il danno', () => {
+        const fixed: LoadedSpell = { ...ranked, heightening: { type: 'fixed', levels: {
+            '3': { damage: { a: { formula: '3d4', type: 'piercing' } } },
+        } } };
+        expect(getAvailableHeightenedLevels(fixed, 9, [3], 4)).toEqual([2, 4]);
+        expect(getHeightenedSpellData(fixed, 4).damage).toBe('3d4 piercing');
+    });
+
+    it('senza dati il nuovo criterio vale solo per gli incantesimi da slot', () => {
+        expect(canSpellBeHeightened(ranked)).toBe(true);
+        for (const other of [base, { ...ranked, traits: ['focus'] }, { ...ranked, isRitual: true }]) {
+            expect(canSpellBeHeightened(other)).toBe(false);
+            expect(getAvailableHeightenedLevels(other, 7, [], 4)).toEqual([]);
+        }
+    });
+});

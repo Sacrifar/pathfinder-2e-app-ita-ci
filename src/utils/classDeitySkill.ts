@@ -5,13 +5,17 @@
 import { getDeityById } from '../data/deities';
 import type { Character } from '../types/character';
 
+/** The same choice supplies the proficiency and the level-1 training grant. */
+export function getClassDeitySkill(character: Pick<Character, 'deityId' | 'deitySkillChoice'>) {
+    const divine = (character.deityId ? getDeityById(character.deityId)?.skills : undefined) ?? [];
+    return divine.length === 1 ? divine[0] : divine.find(s => s.id === character.deitySkillChoice);
+}
+
 export function getClassDeitySkills(character: Pick<Character, 'deityId' | 'deitySkillChoice' | 'skills'>): Character['skills'] {
     const skills = character.skills || [];
-    const divine = (character.deityId ? getDeityById(character.deityId)?.skills : undefined) ?? [];
-    const taken = divine.length > 1 ? divine.filter(s => s.id === character.deitySkillChoice) : divine;
-    const names = new Set(taken.map(s => s.name.toLowerCase()));
-    if (names.size === 0) return skills;
-    return skills.map(s => names.has(s.name.toLowerCase()) && s.proficiency === 'untrained'
+    const name = getClassDeitySkill(character)?.name.toLowerCase();
+    if (!name) return skills;
+    return skills.map(s => s.name.toLowerCase() === name && s.proficiency === 'untrained'
         ? { ...s, proficiency: 'trained' as const }
         : s);
 }

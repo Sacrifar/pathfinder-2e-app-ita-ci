@@ -71,7 +71,7 @@ function valueText(c: EffectChoice, value: string, t: T, language: string): stri
     }
     // L'abilità in cui il Mutageno Cognitivo ti addestra (errataSystem): i nomi delle abilità della scheda
     if (c.flag === 'mutagen-skill') {
-        // `mutagen-lore`: la riga «Conoscenza» che dà il mutageno
+        // `mutagen-lore`: la riga «Sapienza» che dà il mutageno
         const skill = skills.find(s => s.id === (value === 'mutagen-lore' ? 'lore' : value));
         if (skill) return language === 'it' ? skill.nameIt || skill.name : skill.name;
     }

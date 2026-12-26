@@ -6,7 +6,9 @@
  * - Inspirational Focus (liv 12): il Rifocalizzare riempie tutta la riserva di Focus (vedi RestModal)
  */
 import type { Character } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { hasClassFeatureOf } from './classFeatureOf';
+import { applyClassResources, type SourcePlan } from './classResources';
+import { getEffectiveFeats } from './featSlotUsage';
 
 const PERFECT_ENCORE_IDS = ['perfect-encore', 'xhuXpOFOxDpJgngm'];
 const SOULSIGHT_BARD_IDS = ['soulsight-bard', 'DYc108IqRBP9N9W6'];
@@ -16,7 +18,7 @@ const STUDIOUS_CAPACITY_IDS = ['studious-capacity', 'QGpcyvIezLMgmTia'];
 export const STUDIOUS_CAPACITY_RESOURCE_ID = 'bard-studious-capacity';
 
 function hasActiveFeat(character: Character, ids: string[]): boolean {
-    return getActiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 0) <= (character.level || 1));
+    return getEffectiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 0) <= (character.level || 1));
 }
 
 export function hasPerfectEncore(character: Character): boolean {
@@ -53,26 +55,12 @@ export function hasEnigmasKnowledge(character: Character): boolean {
 
 /**
  * Studious Capacity: un incantesimo al giorno anche a slot esauriti (mai del rango piu' alto).
- * Si traccia come risorsa giornaliera (si ripristina con il riposo); aggiunta/rimossa a ogni ricalcolo,
- * preservando l'uso corrente.
+ * Risorsa giornaliera ricostruita a ogni ricalcolo, usi conservati (classResources.ts).
  */
-export function applyBardStudiousCapacity(character: Character): Character {
-    const resources = character.customResources || [];
-    const existing = resources.find(r => r.id === STUDIOUS_CAPACITY_RESOURCE_ID);
-    const active = hasActiveFeat(character, STUDIOUS_CAPACITY_IDS);
-    if (!active) {
-        return existing ? { ...character, customResources: resources.filter(r => r.id !== STUDIOUS_CAPACITY_RESOURCE_ID) } : character;
-    }
-    if (existing) return character;
-    return {
-        ...character,
-        customResources: [...resources, {
-            id: STUDIOUS_CAPACITY_RESOURCE_ID,
-            name: 'Studious Capacity',
-            max: 1,
-            current: 1,
-            frequency: 'daily',
-            description: 'Lancia 1 incantesimo al giorno anche senza slot di quel rango (non del rango più alto). / Cast one spell per day even with no slots left of that rank (not your highest rank).',
-        }],
-    };
+export function applyBardStudiousCapacity(character: Character, sourcePlan?: SourcePlan): Character {
+    return applyClassResources(character, [{
+        id: STUDIOUS_CAPACITY_RESOURCE_ID, name: 'Studious Capacity', frequency: 'daily',
+        max: c => hasClassFeatureOf(c, 'Bard') && hasActiveFeat(c, STUDIOUS_CAPACITY_IDS) ? 1 : 0,
+        description: () => 'Lancia 1 incantesimo al giorno anche senza slot di quel grado (non del grado più alto). / Cast one spell per day even with no slots left of that rank (not your highest rank).',
+    }], sourcePlan);
 }

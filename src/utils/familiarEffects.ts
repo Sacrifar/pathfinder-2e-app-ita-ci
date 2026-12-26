@@ -6,6 +6,8 @@
 import type { Character, FamiliarData } from '../types/character';
 import { getFixedFamiliarAbilities } from './runesmithFamiliar';
 import { getSpellSources } from './spellSources';
+import { getAbilityModifier } from './abilityModifier';
+import { proficiencyLevel } from './proficiencyBonus';
 
 export type FamiliarSpeed = 'land' | 'fly' | 'swim' | 'climb' | 'burrow';
 
@@ -84,12 +86,12 @@ export function activeFamiliarAbilityIds(data: Pick<FamiliarData, 'selectedAbili
 /** Modificatore della caratteristica degli incantesimi del padrone (prima fonte non innata); senza incantesimi Carisma, come in Foundry */
 function masterSpellModifier(master: Character): number {
     const ability = getSpellSources(master).find(s => s.kind !== 'innate')?.keyAbility ?? 'cha';
-    return Math.floor(((master.abilityScores?.[ability] ?? 10) - 10) / 2);
+    return getAbilityModifier(master.abilityScores?.[ability] ?? 10);
 }
 
 /** The level a familiar adds to its skill checks: none with the «proficiency without level» variant (GM Core) */
 export function familiarSkillLevel(master: Character): number {
-    return master.variantRules?.proficiencyWithoutLevel ? 0 : master.level || 1;
+    return proficiencyLevel(master.level || 1, master.variantRules?.proficiencyWithoutLevel);
 }
 
 export function computeFamiliarEffects(data: Pick<FamiliarData, 'selectedAbilities' | 'abilityChoices'>, master: Character): FamiliarEffects {

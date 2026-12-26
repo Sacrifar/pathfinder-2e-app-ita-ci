@@ -20,6 +20,6 @@ describe('nomi delle rune di proprietà come nel catalogo', () => {
 
     it('armatura', () => {
         const old = entry(chain().id, `+1 Scivolosa ${chain().nameIt}`, { potencyRune: 1, propertyRunes: ['slick'] });
-        expect(getRecomposedItemName(old, 'it')).toBe(`${chain().nameIt} +1 (Scivolosità)`);
+        expect(getRecomposedItemName(old, 'it')).toBe(`${chain().nameIt} +1 (Scivolosa)`);
     });
 });

@@ -31,11 +31,11 @@ const blast = (c: Character, isTwoActions: boolean) => getBlastDamageModifier(c,
     isTwoActions, conMod: 4, consumePower: 0, strDamage: 0, forcefulDamage: 0, usesStrength: false,
 });
 
-describe('Inno Coraggioso (effetto della libreria per gli alleati)', () => {
-    it('è nella libreria con il nome italiano "Inno Coraggioso"', () => {
+describe('Inno di Coraggio (effetto della libreria per gli alleati)', () => {
+    it('è nella libreria con il nome italiano "Inno di Coraggio"', () => {
         const def = getEffectByName('Courageous Anthem');
         expect(def).toBeDefined();
-        expect(effectNameIt(def!)).toBe('Inno Coraggioso');
+        expect(effectNameIt(def!)).toBe('Inno di Coraggio');
     });
 
     it('attacco e danni +1 di stato sempre attivi, nessun TS sempre attivo', () => {

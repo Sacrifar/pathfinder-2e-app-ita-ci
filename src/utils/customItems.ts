@@ -13,11 +13,13 @@ import type { CustomEffect } from '../types/customPack';
 import { sanitizeCustomEffect } from './customPack';
 import { resetCustomMaterialUsesOnRest } from './customMaterials';
 import { frequencyToDailyUses } from '../data/innateSpellSources';
+import { usesOnSheet } from './innateRows';
 import { formatBulk } from './bulk';
 import { getLoreLabel } from './knownLore';
 import { normalizeLoreName } from './ancestryBackgroundEffects';
 import { generateId } from './uuid';
 import { generateInstanceId, itemKey } from './equipmentInstance';
+import { stackQuantity } from './containerCopies';
 
 export const CUSTOM_ITEM_ID_PREFIX = 'custom-';
 export const CUSTOM_ITEM_CATEGORIES: CustomItemData['category'][] = ['equipment', 'consumable', 'treasure', 'backpack'];
@@ -102,6 +104,12 @@ export function parseTraitsInput(text: string): string[] {
     return [...new Set(text.split(',').map(trait => trait.trim().toLowerCase()).filter(Boolean))];
 }
 
+/** Keep the unit price for resale. Round only the purchase total to copper, as in deductCurrency. */
+export function customItemTotalGp(values: CustomItemFormValues): number {
+    const unit = Math.max(0, Number(values.priceGp) || 0);
+    return Math.round(unit * stackQuantity(values) * 100) / 100;
+}
+
 function customDataFromForm(values: CustomItemFormValues): CustomItemData {
     const usage = values.usage.trim();
     const activations = sanitizeCustomActivations(values.activations.map(a => ({
@@ -150,7 +158,7 @@ export function applyCustomItemValues(item: EquippedItem, values: CustomItemForm
         ...(customState && (Object.keys(uses).length || Object.keys(spellUses).length) ? { customState: { ...customState, uses, spellUses } } : {}),
         name: values.name.trim() || item.name || 'Custom item',
         bulk: parseBulkInput(values.bulk) ?? 0,
-        quantity: Math.max(1, Math.floor(Number(values.quantity) || 1)),
+        quantity: stackQuantity(values),
         ...(values.isContainer ? { isContainer: true, capacity: Math.max(0, Number(values.capacity) || 0) } : {}),
         custom,
     };
@@ -306,7 +314,7 @@ export function resetCustomItemUsesOnRest(equipment: EquippedItem[], now = Date.
 
 /**
  * The Lore name the skill table is matched with, as the sheet names its rows (normalizeLoreName): a known Italian name
- * ("Navigazione", "Conoscenza (Navigazione)") becomes its English subject ("Sailing"). The bonus is matched on `skill-<english slug>-lore`.
+ * ("Navigazione", "Sapienza (Navigazione)") becomes its English subject ("Sailing"). The bonus is matched on `skill-<english slug>-lore`.
  */
 export function canonicalLoreSubject(name: string): string {
     return normalizeLoreName(name).replace(/ ?\bLore$/i, '');
@@ -334,7 +342,7 @@ export function loreNameFromSelector(selector: string | undefined): string | und
 }
 
 /**
- * Readable target of a custom item bonus: a specific Lore shows its localised name ("Warfare Lore" / "Conoscenza (Guerra)"),
+ * Readable target of a custom item bonus: a specific Lore shows its localised name ("Warfare Lore" / "Sapienza (Guerra)"),
  * another skill its translated name (the slug when there is no translation), any other selector its `customItem.selector.*` label.
  */
 export function customBonusSelectorLabel(selector: string, language: string, t: (key: string) => string): string {
@@ -417,7 +425,7 @@ export function spendCustomItemSpell(character: Character, grantKey: string): Ch
 function refreshCustomItemInnateSpells(character: Character): Character {
     if (!character.spellcasting) return character;
     return { ...character, spellcasting: { ...character.spellcasting, innateSpells: [
-        ...(character.spellcasting.innateSpells ?? []).filter(sp => !sp.itemGrantKey),
+        ...(character.spellcasting.innateSpells ?? []).filter(usesOnSheet),
         ...getCustomItemInnateSpells(character),
     ] } };
 }
@@ -467,14 +475,14 @@ export function buildScrollFormValues(
     const spellName = language === 'it' && spell.nameIt ? spell.nameIt : spell.name;
     const traits = [...new Set(['consumable', 'magical', 'scroll', ...spell.traits.map(tr => tr.toLowerCase())])];
     const intro = language === 'it'
-        ? `Una pergamena contiene un incantesimo di rango ${effective}: ${spellName}.`
+        ? `Una pergamena contiene un incantesimo di grado ${effective}: ${spellName}.`
         : `This scroll contains a rank ${effective} spell: ${spellName}.`;
     const activation: CustomActivationFormValues = {
         ...emptyCustomActivation(), name: language === 'it' ? 'Lancia un incantesimo' : 'Cast a Spell',
         actions: spell.castTime && /^[123]$/.test(spell.castTime.trim()) ? (spell.castTime.trim() as '1' | '2' | '3') : '2',
         traits: 'concentrate, manipulate',
         description: language === 'it'
-            ? `Lanci l'incantesimo della pergamena al rango ${effective}; la pergamena viene consumata.`
+            ? `Lanci l'incantesimo della pergamena al grado ${effective}; la pergamena viene consumata.`
             : `You cast the scroll's spell at rank ${effective}; the scroll is consumed.`,
     };
     return {

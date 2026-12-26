@@ -254,7 +254,7 @@ export const PsychicModal: React.FC<PsychicModalProps> = ({
                                     <p className="psyche-duration">{psycheDuration}</p>
                                     {isPsycheActive && (
                                         <p className="psyche-bonus">
-                                            {language === 'it' ? 'Bonus Danno' : 'Damage Bonus'}: +{getUnleashPsycheSpellDamageBonus(character, getPsiCantripRank(character))} ({language === 'it' ? '2 x rango' : '2 x rank'})
+                                            {language === 'it' ? 'Bonus Danno' : 'Damage Bonus'}: +{getUnleashPsycheSpellDamageBonus(character, getPsiCantripRank(character))} ({language === 'it' ? '2 x grado' : '2 x rank'})
                                         </p>
                                     )}
                                     {canUnleash && (
@@ -376,7 +376,7 @@ export const PsychicModal: React.FC<PsychicModalProps> = ({
                                     <p>{language === 'it' ? 'Durata' : 'Duration'}: {psycheDuration}</p>
                                     {isPsycheActive && (
                                         <p>
-                                            {language === 'it' ? 'Bonus Danno Incantesimi' : 'Spell Damage Bonus'}: +{getUnleashPsycheSpellDamageBonus(character, getPsiCantripRank(character))} ({language === 'it' ? '2 x rango' : '2 x rank'})
+                                            {language === 'it' ? 'Bonus Danno Incantesimi' : 'Spell Damage Bonus'}: +{getUnleashPsycheSpellDamageBonus(character, getPsiCantripRank(character))} ({language === 'it' ? '2 x grado' : '2 x rank'})
                                         </p>
                                     )}
                                     {psycheState.roundsUntilRecover > 0 && (

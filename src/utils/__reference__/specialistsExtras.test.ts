@@ -201,18 +201,18 @@ describe.each(LEVELS)('Cineticista di riferimento, livello %i: numeri propri', l
     });
 
     // "A skill junction makes you trained in the listed skill and grants you the listed skill feat ... While your kinetic aura is active, you gain a
-    // +1 status bonus to the listed skill; the bonus increases to +2 at 10th level and +3 at 17th level." Fuoco: Intimidire (Intimidating Glare).
-    // Scelta alla soglia del 9° livello (assente a L5): Intimidire = Car 0 + livello + addestrato 2 + bonus di stato (+2 dal 10°, +3 dal 17°).
-    it.runIf(level >= 10)('giunzione "abilità" (Fuoco: Intimidire) scelta al 9°: addestrata, +2/+3 di stato con l\'aura attiva', () => {
+    // +1 status bonus to the listed skill; the bonus increases to +2 at 10th level and +3 at 17th level." Fuoco: Intimidazione (Intimidating Glare).
+    // Scelta alla soglia del 9° livello (assente a L5): Intimidazione = Car 0 + livello + addestrato 2 + bonus di stato (+2 dal 10°, +3 dal 17°).
+    it.runIf(level >= 10)('giunzione "abilità" (Fuoco: Intimidazione) scelta al 9°: addestrata, +2/+3 di stato con l\'aura attiva', () => {
         quietly(() => {
             const withJunction = recalculateCharacter({
                 ...character,
                 kineticistJunctions: { baseJunctions: ['fire_impulse_junction'], 9: { choice: 'expand_the_portal', junctionIds: ['fire_gate_skill_junction'] } },
             });
             const status = level >= 17 ? 3 : 2;
-            expectManual(`Intimidire senza aura L${level}`, readSheet(withJunction).skills.intimidation, 0 + (level + 2));
+            expectManual(`Intimidazione senza aura L${level}`, readSheet(withJunction).skills.intimidation, 0 + (level + 2));
             const on = recalculateCharacter(setSituationToggle(withJunction, 'self:effect:kinetic-aura', true));
-            expectManual(`Intimidire con aura L${level}`, readSheet(on).skills.intimidation, 0 + (level + 2) + status);
+            expectManual(`Intimidazione con aura L${level}`, readSheet(on).skills.intimidation, 0 + (level + 2) + status);
         });
     });
 });

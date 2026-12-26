@@ -12,9 +12,9 @@ export const MOBILE_SHEET_TAB_MAX_ENTRIES = 30;
 
 type Entry = [string, string];
 
-function readEntries(): Entry[] {
+function readEntries(storageKey: string): Entry[] {
     try {
-        const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(MOBILE_SHEET_TAB_STORAGE_KEY);
+        const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(storageKey);
         if (!raw) return [];
         const parsed: unknown = JSON.parse(raw);
         if (!Array.isArray(parsed)) return [];
@@ -25,18 +25,18 @@ function readEntries(): Entry[] {
 }
 
 /** Tab ricordato per il personaggio, `null` se manca, non e' tra quelli ammessi o lo storage non si legge. */
-export function readRememberedTab<T extends string>(characterId: string | undefined, allowed: readonly T[]): T | null {
+export function readRememberedTab<T extends string>(characterId: string | undefined, allowed: readonly T[], storageKey = MOBILE_SHEET_TAB_STORAGE_KEY): T | null {
     if (!characterId) return null;
-    const found = readEntries().find(([id]) => id === characterId);
+    const found = readEntries(storageKey).find(([id]) => id === characterId);
     return found && (allowed as readonly string[]).includes(found[1]) ? found[1] as T : null;
 }
 
 /** Ricorda il tab del personaggio (la voce passa in fondo; oltre il limite si perdono le piu' vecchie). Ritorna false se non scritto. */
-export function rememberTab(characterId: string | undefined, tab: string): boolean {
+export function rememberTab(characterId: string | undefined, tab: string, storageKey = MOBILE_SHEET_TAB_STORAGE_KEY): boolean {
     if (!characterId) return false;
-    const entries = readEntries().filter(([id]) => id !== characterId);
+    const entries = readEntries(storageKey).filter(([id]) => id !== characterId);
     entries.push([characterId, tab]);
-    return setItemNoRetry(MOBILE_SHEET_TAB_STORAGE_KEY, JSON.stringify(entries.slice(-MOBILE_SHEET_TAB_MAX_ENTRIES)));
+    return setItemNoRetry(storageKey, JSON.stringify(entries.slice(-MOBILE_SHEET_TAB_MAX_ENTRIES)));
 }
 
 /**

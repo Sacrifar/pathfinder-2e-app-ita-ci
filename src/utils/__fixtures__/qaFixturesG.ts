@@ -1,6 +1,6 @@
 /**
  * Fixture QA dei bastoni (docs/report/fix-bastoni.md): un Mago (incantatore preparato) e uno Stregone (spontaneo) con lo Staff of Fire (Greater).
- * GM Core, «Staves»: cariche = rango del più alto slot (3 al livello 5), Palla di Fuoco (3°) costa 3 cariche, Soffiare Fuoco 1 e 2, il trucchetto Accensione nessuna.
+ * GM Core, «Staves»: cariche = rango del più alto slot (3 al livello 5), Palla di Fuoco (3°) costa 3 cariche, Respirare Fuoco 1 e 2, il trucchetto Combustione nessuna.
  */
 import { expect } from 'vitest';
 import type { QaSpec } from './qaFixtureBuilder';
@@ -31,12 +31,12 @@ export const QA_SPECS_G: QaSpec[] = [
     },
     {
         file: 'Q22-stregone-bastone-del-fuoco-L5', no: 228, name: 'Stregone Bastone QA L5', cls: 'Sorcerer', level: 5, classKey: 'cha', boosts: ['cha', 'dex', 'con', 'wis'], specialization: 'Imperial',
-        note: 'Bastoni (fix-bastoni): Stregone L5 (Imperiale: tradizione arcana, spontaneo, slot fino al 3°) con lo Staff of Fire (Greater): oltre al costo pieno ogni riga ha «1 + slot» (1 carica e 1 slot del rango)',
+        note: 'Bastoni (fix-bastoni): Stregone L5 (Imperiale: tradizione arcana, spontaneo, slot fino al 3°) con lo Staff of Fire (Greater): oltre al costo pieno ogni riga ha «1 + slot» (1 carica e 1 slot del grado)',
         items: [{ name: STAFF, kind: 'weapon', hands: 1 }],
         check: c => {
             expect(getStaffCaster(c)).toMatchObject({ tradition: 'arcane', type: 'spontaneous', maxRank: 3 });
             const [staff] = getStaffViews(c);
-            expect(staff.rows.find(r => r.spell.name === 'Fireball')?.slotOption, 'Fireball 3°: carica + slot di 3° rango').toEqual({ slotRank: 3, canCast: false });
+            expect(staff.rows.find(r => r.spell.name === 'Fireball')?.slotOption, 'Fireball 3°: carica + slot di 3° grado').toEqual({ slotRank: 3, canCast: false });
         },
     },
     {

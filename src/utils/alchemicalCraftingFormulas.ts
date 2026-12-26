@@ -1,6 +1,7 @@
 import type { Character } from '../types/character';
 import { getFeatById, getGear, getWeapons } from '../data';
-import { getActiveFeats, isInactiveArchetypeFeat } from './featSlotUsage';
+import { getActiveFeats, getEffectiveFeats, isInactiveArchetypeFeat } from './featSlotUsage';
+import { findItemBySavedName } from './formerItalianItemNames';
 
 export const ALCHEMICAL_CRAFTING_FORMULA_SLOTS = 4;
 
@@ -8,8 +9,10 @@ export const ALCHEMICAL_CRAFTING_FORMULA_SLOTS = 4;
  *  one in an inactive archetype slot (Free Archetype off) is skipped. */
 export function getAlchemicalCraftingFeatIndex(character: Character): number {
     // Granted bonus feats (including Herbalist Dedication's grant) use the same slots.
-    return character.feats.findIndex(f => (f.featId === 'alchemical-crafting' || f.featId === 'is3Oz9wt11lNq62K')
-        && !isInactiveArchetypeFeat(character, f));
+    const matches = (f: Character['feats'][number]) => f.featId === 'alchemical-crafting' || f.featId === 'is3Oz9wt11lNq62K';
+    const active = getEffectiveFeats(character).find(matches);
+    // Future formula slots are editable in the builder.
+    return active ? character.feats.indexOf(active) : character.feats.findIndex(f => matches(f) && !isInactiveArchetypeFeat(character, f));
 }
 
 /** Bombs are weapons in Foundry, but their formulas belong in the same book as other gear. */
@@ -17,18 +20,9 @@ export function getCraftingFormulaItems() {
     return [...getGear(), ...getWeapons().filter(item => item.traits.includes('alchemical'))];
 }
 
-/** Italian catalog names that have changed since a crafting project could save them (C13), each with the item's English name */
-const FORMER_ITALIAN_NAMES = new Map([
-    ['Colpo Potente Mitico', 'Mythic Striking'],
-    ['Resiliente Mitico', 'Mythic Resilient'],
-    ["Potenziamento dell'Arma Mitico", 'Mythic Weapon Potency'],
-    ["Potenziamento dell'Armatura Mitico", 'Mythic Armor Potency'],
-]);
-
 /** The catalog item a crafting project names: the project saves the name in the interface language of the day it started */
 export function findCraftingProjectItem<T extends { name: string; nameIt?: string }>(items: T[], savedName: string): T | undefined {
-    const name = FORMER_ITALIAN_NAMES.get(savedName) ?? savedName;
-    return items.find(item => item.name === name || item.nameIt === name);
+    return findItemBySavedName(items, savedName);
 }
 
 const FORMULA_RULES = {
@@ -102,6 +96,10 @@ export function getAlchemicalCraftingFormulaChoices(character: Character): strin
 
 /** A slot edit can remove or recreate the source indirectly via a Dedication. */
 export function reconcileCraftingChoices(before: Character, after: Character): Character {
+    // A surviving copy already has its own slots, including any blanks.
+    const source = before.feats[getAlchemicalCraftingFeatIndex(before)];
+    if (source?.grantedBy && before.feats.some(f => f !== source && f.grantedBy === source.grantedBy
+        && getFeatById(f.featId) === getFeatById(source.featId)) && getAlchemicalCraftingFeatIndex(after) >= 0) return after;
     const previous = getAlchemicalCraftingFormulaChoices(before);
     const saved = previous.some(Boolean) ? { ...after, previousAlchemicalCraftingFormulas: previous } : after;
     return getAlchemicalCraftingFeatIndex(saved) < 0 ? saved : restoreAlchemicalCraftingChoices(saved);

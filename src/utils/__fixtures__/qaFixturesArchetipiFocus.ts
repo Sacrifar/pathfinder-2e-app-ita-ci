@@ -65,6 +65,6 @@ export const QA_SPECS_ARCHETIPI_FOCUS: QaSpec[] = [
             expect(c.spellcasting!.focusSpells).toHaveLength(2);
             expect(c.spellcasting!.focusSpells).toContain(qaSpellId('Heal Animal'));
         },
-        note: 'Incantesimo di scuola (talento che dice «se non hai una Riserva») più Guarigione Animale: 2 incantesimi, Riserva 2/2',
+        note: 'Incantesimo di scuola (talento che dice «se non hai una Riserva») più Guarire Animale: 2 incantesimi, Riserva 2/2',
     },
 ];

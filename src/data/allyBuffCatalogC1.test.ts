@@ -21,6 +21,8 @@ const fighter = classes.find(c => c.name === 'Fighter')!;
 const human = ancestries.find(a => a.name === 'Human')!;
 
 const feat = (featId: string, level: number): CharacterFeat => ({ featId, level, source: 'class' });
+/** La Dedizione che l'Aura di Fiducia richiede: senza, il talento non ha effetto */
+const EAGLE_KNIGHT = feat('eagle-knight-dedication', 2);
 const giver = (level: number, feats: CharacterFeat[]): Character =>
     recalculateCharacter({ ...createEmptyCharacter(), classId: champion.id, level, feats } as Character);
 const ally = (level = 8): Character =>
@@ -51,13 +53,13 @@ describe('lotto C1: offerta per possesso del talento', () => {
     it('slug e _id Foundry danno la stessa offerta', () => {
         expect(getAllyOffers(giver(14, [feat('z7kwVNaCB4oJs3Fe', 14)]))).toEqual([{ key: DETERMINATION, kind: 'aura' }]);
         expect(getAllyOffers(giver(2, [feat('GNMy7NYfF3AQwHpN', 2)]))).toEqual([{ key: HEALTH, kind: 'aura' }]);
-        expect(getAllyOffers(giver(12, [feat('RXs4YB6Kie4MbgDs', 12)]))).toEqual([{ key: CONFIDENCE, kind: 'aura' }]);
+        expect(getAllyOffers(giver(12, [EAGLE_KNIGHT, feat('RXs4YB6Kie4MbgDs', 12)]))).toEqual([{ key: CONFIDENCE, kind: 'aura' }]);
     });
 
     it('le offerte sono valide per chi riceve (validateOffer) e senza durata', () => {
         for (const o of [
             ...getAllyOffers(giver(14, [feat('aura-of-determination', 14), feat('divine-health', 2)])),
-            ...getAllyOffers(giver(12, [feat('aura-of-confidence', 12)])),
+            ...getAllyOffers(giver(12, [EAGLE_KNIGHT, feat('aura-of-confidence', 12)])),
         ]) expect(validateOffer(o), o.key).toEqual(o);
     });
 });
@@ -84,7 +86,7 @@ describe('lotto C1: scheda dell\'alleato', () => {
     });
 
     it('Fiducia: +2 di stato ai TS contro effetti mentali', () => {
-        const mods = saveBonuses(receive(giver(12, [feat('aura-of-confidence', 12)]), CONFIDENCE), /Confidence/);
+        const mods = saveBonuses(receive(giver(12, [EAGLE_KNIGHT, feat('aura-of-confidence', 12)]), CONFIDENCE), /Confidence/);
         expect(mods).toHaveLength(1);
         expect(mods[0]).toMatchObject({ bonus: 2, bonusType: 'status' });
     });
@@ -118,7 +120,7 @@ describe('lotto C1: scheda del concedente', () => {
         const detMods = saveBonuses(detOn, /Determination|Determinazione/i);
         expect(detMods).toHaveLength(1);
         expect(detMods[0]).toMatchObject({ bonus: 1, bonusType: 'status' });
-        const conf = giver(12, [feat('aura-of-confidence', 12)]);
+        const conf = giver(12, [EAGLE_KNIGHT, feat('aura-of-confidence', 12)]);
         expect(saveBonuses(conf, /Confidence|Fiducia/i)).toEqual([]);
         const confOn = recalculateCharacter(setSituationToggle(conf, 'self:effect:aura-of-confidence', true));
         const confMods = saveBonuses(confOn, /Confidence|Fiducia/i);

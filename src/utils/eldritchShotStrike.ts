@@ -14,11 +14,12 @@
 import type { ArchetypeSpellcastingEntry, Character } from '../types/character';
 import type { LoadedSpell } from '../data/pf2e-loader';
 import { getSpellById, getSpells } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import type { OptionalRollModifier } from './situationalEffects';
 import { describeSpellSave, expendPreparedSpell, getSpellstrikeSpellDamage, isSpellstrikeCastTime, parseSpellstrikeDamage } from './magusSpellstrikeStrike';
-import { getAbilityModifier } from './pf2e-math';
-import { calculateSpellDCValue } from './spellRollModifiers';
+import { getAutoHeightenRank, learnedSpellRank } from './spellRanks';
+import { archetypeRepertoire } from './esotericPolymath';
+import { offersRepertoireRank, repertoireSpellRanks } from './spellHeightening';
 import { getSpellcastingStats } from './spellStats';
 import { damageTypeIt } from '../data/damageTypes';
 
@@ -60,7 +61,7 @@ export const eldritchShotOptionKey = (source: string, spellId: string, rank: num
 /** The Eldritch Archer Dedication (which grants the Eldritch Shot activity) is taken at the current level. */
 export function hasEldritchShot(character: Character): boolean {
     const lvl = character.level || 1;
-    return getActiveFeats(character).some(f => ELDRITCH_ARCHER_DEDICATION_IDS.includes(f.featId) && f.level <= lvl);
+    return getEffectiveFeats(character).some(f => ELDRITCH_ARCHER_DEDICATION_IDS.includes(f.featId) && f.level <= lvl);
 }
 
 /** Eldritch Shot needs a bow or a (loaded) crossbow. */
@@ -73,14 +74,6 @@ export function isEldritchShotWeapon(weapon: EldritchShotWeapon): boolean {
 export function isEldritchShotEligible(spell: LoadedSpell): boolean {
     if (spell.isRitual) return false;
     return isSpellstrikeCastTime(spell.castTime) && spell.traits.includes('attack');
-}
-
-const PROF_BONUS: Record<string, number> = { trained: 2, expert: 4, master: 6, legendary: 8 };
-
-function entryDC(character: Character, keyAbility: keyof Character['abilityScores'], proficiency: string): number {
-    const bonus = PROF_BONUS[proficiency] ?? 0;
-    const prof = bonus ? bonus + (character.level || 1) : 0;
-    return calculateSpellDCValue(character, keyAbility, 10 + getAbilityModifier(character.abilityScores[keyAbility]) + prof);
 }
 
 function resolveSpell(id: string | null | undefined): LoadedSpell | undefined {
@@ -104,7 +97,7 @@ export function getEldritchShotOptions(character: Character): EldritchShotOption
     const sc = character.spellcasting;
     if (!sc || !hasEldritchShot(character)) return [];
     const out = new Map<string, EldritchShotOption>();
-    const autoRank = Math.max(1, Math.ceil((character.level || 1) / 2));
+    const autoRank = getAutoHeightenRank(character.level);
     const add = (source: string, sourceLabel: string, dc: number, id: string | null | undefined, rank: number) => {
         const spell = resolveSpell(id);
         if (!spell || !isEldritchShotEligible(spell)) return;
@@ -115,35 +108,50 @@ export function getEldritchShotOptions(character: Character): EldritchShotOption
     // Class entry (or the Eldritch Archer entry itself when the class does not cast)
     const mainLabel = sc.archetypeCasting || 'Spellcasting';
     // the effective rank (the one base statistic can be above the stored block: spellStats.ts), not the stored field
-    const mainDC = entryDC(character, sc.keyAbility, getSpellcastingStats(character).proficiency);
+    const mainDC = getSpellcastingStats(character).spellDC;
     const known = (sc.knownSpells || []).map(id => ({ id, spell: getSpellById(id) })).filter(k => !!k.spell);
     for (const k of known) if (isCantrip(k.spell!)) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, k.id, autoRank);
-    if (sc.spellcastingType === 'spontaneous') {
-        for (const k of known) {
-            if (isCantrip(k.spell!)) continue;
-            if (slotFree(sc.spellSlots, k.spell!.rank)) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, k.id, k.spell!.rank);
+    const repertoire = repertoireSpellRanks(character);
+    if (repertoire.size) {
+        const free = Object.keys(sc.spellSlots).map(Number).filter(rank => slotFree(sc.spellSlots, rank));
+        for (const entry of repertoire.values()) {
+            if (!isEldritchShotEligible(entry.spell)) continue;
+            for (const rank of free) {
+                if (offersRepertoireRank(entry, rank)) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, entry.spell.id, rank);
+            }
         }
-        for (const h of sc.heightenedSpells || []) {
-            if (slotFree(sc.spellSlots, h.heightenedLevel)) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, h.spellId, h.heightenedLevel);
-        }
-    } else {
+    }
+    if (sc.spellcastingType === 'prepared') {
+        // Keep explicit preparations from older saves unless the dedication already places that spell.
+        const addPrepared = (id: string, rank: number) => {
+            if (!repertoire.has(resolveSpell(id)?.id ?? id)) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, id, rank);
+        };
         for (const [rank, slots] of Object.entries(sc.preparedSlots || {})) {
-            for (const slot of slots) if (slot?.spellId && !slot.expended) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, slot.spellId, Number(rank));
+            for (const slot of slots) if (slot?.spellId && !slot.expended) addPrepared(slot.spellId, Number(rank));
         }
         for (const p of sc.preparedSpells || []) {
-            if (p.uses > 0 && p.slotLevel > 0) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, p.spellId, p.slotLevel);
+            if (p.uses > 0 && p.slotLevel > 0) addPrepared(p.spellId, p.slotLevel);
         }
     }
 
     // Caster archetype entries (dedications of a class that already casts)
     const entries = [sc.archetypeEntry, ...(sc.archetypeEntries ?? [])].filter((e): e is ArchetypeSpellcastingEntry => !!e && !e.readOnly);
     for (const e of entries) {
-        const dc = entryDC(character, e.keyAbility, getSpellcastingStats(character, { kind: 'archetype', entry: e }).proficiency);
-        for (const id of e.knownSpells || []) {
+        const dc = getSpellcastingStats(character, { kind: 'archetype', entry: e }).spellDC;
+        const { ids, prep } = archetypeRepertoire(character, e);
+        for (const id of ids) {
             const spell = getSpellById(id);
             if (!spell) continue;
             if (isCantrip(spell)) { add(e.archetypeSlug, e.archetype, dc, id, autoRank); continue; }
-            const placed = Math.max(spell.rank, e.spellRanks?.[id] ?? spell.rank);
+            if (prep?.id === id) {
+                for (const rank of Object.keys(e.spellSlots).map(Number)) {
+                    if ((rank === spell.rank || (prep.signature && rank > spell.rank)) && slotFree(e.spellSlots, rank)) {
+                        add(e.archetypeSlug, e.archetype, dc, id, rank);
+                    }
+                }
+                continue;
+            }
+            const placed = learnedSpellRank(e, spell);
             if (slotFree(e.spellSlots, placed)) add(e.archetypeSlug, e.archetype, dc, id, placed);
         }
     }
@@ -180,7 +188,9 @@ function expendEntrySlot(character: Character, option: EldritchShotOption): Char
     const bump = (slots: { [rank: number]: { max: number; used: number } }) =>
         slots[rank] ? { ...slots, [rank]: { ...slots[rank], used: Math.min(slots[rank].max, slots[rank].used + 1) } } : slots;
     if (option.source === ELDRITCH_SHOT_MAIN_SOURCE) {
-        if (sc.spellcastingType === 'spontaneous') return { ...character, spellcasting: { ...sc, spellSlots: bump(sc.spellSlots) } };
+        if (sc.spellcastingType === 'spontaneous' || (sc.archetypeCasting && repertoireSpellRanks(character).has(option.spellId))) {
+            return { ...character, spellcasting: { ...sc, spellSlots: bump(sc.spellSlots) } };
+        }
         return expendPreparedSpell(character, option.spell, rank);
     }
     const patch = (e: ArchetypeSpellcastingEntry): ArchetypeSpellcastingEntry => (e.archetypeSlug === option.source ? { ...e, spellSlots: bump(e.spellSlots) } : e);

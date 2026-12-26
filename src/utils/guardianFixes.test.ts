@@ -105,7 +105,7 @@ describe('Guardian fixes', () => {
         expect(getAC(noFeat, calculateConditionPenalties([]))).toBe(getAC(build({ level: 2 }), calculateConditionPenalties([])));
     });
 
-    it('Everstand Stance: boss/spikes die +1 step (stacks with Shield Warfare), only with a shield', () => {
+    it('Everstand Stance: boss/spikes die +1 step (one step also together with Shield Warfare), only with a shield', () => {
         const boss = getWeapons().find(w => w.name === 'Shield Boss')!;
         const shieldId = getShields()[0].id;
         const dieOf = (c: Character) => calculateWeaponDamage(c, boss);
@@ -117,7 +117,8 @@ describe('Guardian fixes', () => {
         // la posizione salvata senza il talento non conta (01-07)
         expect(JSON.stringify(dieOf(build({ level: 1, equippedShield: shieldId, activeFighterStance: 'everstand-stance' })))).toContain('d6');
         const both = build({ level: 1, equippedShield: shieldId, activeFighterStance: 'everstand-stance', feats: [featEntry('Everstand Stance', 1), featEntry('Shield Warfare', 1)] });
-        expect(JSON.stringify(dieOf(both))).toContain('d10');
+        // Player Core, Increasing Die Size: «You can't increase your weapon damage die size more than once»
+        expect(JSON.stringify(dieOf(both))).toContain('d8');
     });
 
     it('Shield Warfare: shield boss / shield spikes die goes up one step', () => {

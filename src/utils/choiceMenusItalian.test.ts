@@ -43,7 +43,7 @@ const labelsFor = (language: Lang) => ({ language, t: tOf(language), getName: (e
 /** Parole e nomi propri che in italiano si scrivono come in inglese, senza una voce di traduzione che lo dica */
 const SAME = new Set<string>([
     // animale dell'istinto, specialità e linee: stessa parola o nome già deciso nella scheda
-    'Orca', 'Medium', 'Esoterica', 'Enigma', 'Maestro', 'Regalia', 'Harrow', 'Aesir', 'Baba Yaga', 'Cobyslarni',
+    'Orca', 'Medium', 'Esoterica', 'Regalia', 'Harrow', 'Aesir', 'Baba Yaga', 'Cobyslarni',
     // geni
     'Janni', 'Jaathoom', 'Ifrit', 'Faydhaan', 'Jabali',
     // Discorso Segreto, nome della società invariato nella descrizione italiana

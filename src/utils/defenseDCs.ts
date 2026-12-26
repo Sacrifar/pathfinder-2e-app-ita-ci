@@ -7,7 +7,6 @@
 // (unless the action has the attack trait), so the Athletics DC is 10 + the modifier the sheet shows, penalty included.
 
 import type { BonusType, Character } from '../types/character';
-import { getArmor } from '../data/pf2e-loader';
 import { getContentNameIt, heritageTranslations } from '../data/translations';
 import { calculateConditionPenalties, getEffectiveConditions, type ConditionPenalties } from './conditionModifiers';
 import { calculateSavingThrow } from './pf2e-math';
@@ -15,8 +14,7 @@ import { armorRuneNameIt } from './sourceNameLabel';
 import { calculateSkills, getPerceptionMod } from './sheetStats';
 import { collectSituationalEffects, type SituationalEffect } from './situationalEffects';
 import { getArmorPenalties, type ArmorPenaltyResult } from './armorPenalties';
-import { getEffectiveArmorPenalties } from './inventorArmor';
-import { getEquippedArmorEntry } from './equippedDefense';
+import { getEquippedArmorPenalties } from './inventorArmor';
 
 export type DefenseDCKey = 'fortitude' | 'reflex' | 'will' | 'perception' | 'athletics' | 'deception';
 export const DEFENSE_DC_KEYS: DefenseDCKey[] = ['fortitude', 'reflex', 'will', 'perception', 'athletics', 'deception'];
@@ -75,16 +73,7 @@ interface StatContext { penalties: ConditionPenalties; armor: ArmorPenaltyResult
 
 /** The same condition and armor penalties the sheet works its skills out with (DesktopCharacterLayout) */
 export function statContext(character: Character): StatContext {
-    const penalties = calculateConditionPenalties(getEffectiveConditions(character));
-    let armor: ArmorPenaltyResult;
-    try {
-        const armorData = character.equippedArmor ? getArmor().find(a => a.id === character.equippedArmor) : null;
-        const custom = getEquippedArmorEntry(character)?.customization as { checkPenaltyOverride?: number; speedPenaltyOverride?: number } | undefined;
-        armor = getEffectiveArmorPenalties(character, armorData ?? undefined, custom);
-    } catch {
-        armor = getArmorPenalties(0, null);
-    }
-    return { penalties, armor };
+    return { penalties: calculateConditionPenalties(getEffectiveConditions(character)), armor: getEquippedArmorPenalties(character) };
 }
 
 function statisticModifier(character: Character, key: DefenseDCKey, ctx: StatContext): number {

@@ -49,7 +49,7 @@ function declaredContentMissing(spec: (typeof QA_SPECS)[number], c: Character): 
         if (!ancestry || c.ancestryId !== ancestry.id) out.push(`stirpe ${spec.ancestry ?? 'Human'}`);
         if (spec.heritage) {
             const h = ancestry ? getHeritagesForAncestry(ancestry.id).find(x => x.name === spec.heritage) : undefined;
-            if (!h || c.heritageId !== h.id) out.push(`retaggio ${spec.heritage}`);
+            if (!h || c.heritageId !== h.id) out.push(`lignaggio ${spec.heritage}`);
         }
         const bg = backgrounds.find(b => b.name === (spec.background ?? 'Acolyte'));
         if (!bg || c.backgroundId !== bg.id) out.push(`background ${spec.background ?? 'Acolyte'}`);
@@ -115,7 +115,7 @@ describe('fixture QA (Q*.json)', () => {
                 expect(stripDates(twice)).toEqual(stripDates(once));
             });
 
-            it.skipIf(!!spec.base)('aumenti di caratteristica legali e caratteristiche = aumenti applicati a mano con la regola (+2 fino a 18, +1 oltre)', () => {
+            it.skipIf(!!spec.base)('aumenti di attributo legali e caratteristiche = aumenti applicati a mano con la regola (+2 fino a 18, +1 oltre)', () => {
                 const stored = JSON.parse(readFileSync(path, 'utf8')) as Character;
                 const ancestry = ancestries.find(a => a.id === stored.ancestryId)!;
                 const background = backgrounds.find(b => b.id === stored.backgroundId)!;
@@ -225,7 +225,7 @@ describe('fixture QA (Q*.json)', () => {
 
             it('non e\' ingombrata per peso (Maldestro 1, −3 m), salvo dichiarazione `encumbered`', () => {
                 const stored = JSON.parse(readFileSync(path, 'utf8')) as Character;
-                expect(!!stored.encumberedByBulk, `ingombro: ${(stored.equipment ?? []).map(i => `${i.name}:${i.bulk}`).join(', ')}`).toBe(!!spec.encumbered);
+                expect(!!stored.encumberedByBulk, `Volume: ${(stored.equipment ?? []).map(i => `${i.name}:${i.bulk}`).join(', ')}`).toBe(!!spec.encumbered);
             });
 
             it('talenti chiave effettivi, e inattivi dove dichiarato', () => {
@@ -243,7 +243,7 @@ describe('fixture QA (Q*.json)', () => {
                 }
             });
 
-            it('contiene davvero ciò che la specifica dichiara (stirpe, retaggio, background, talenti, oggetti, incantesimi), non solo il livello', () => {
+            it('contiene davvero ciò che la specifica dichiara (stirpe, lignaggio, background, talenti, oggetti, incantesimi), non solo il livello', () => {
                 const stored = migrateCharacter(JSON.parse(readFileSync(path, 'utf8'))) as Character;
                 const missing = declaredContentMissing(spec, stored);
                 const known = KNOWN_INCOMPLETE[spec.file] ?? [];

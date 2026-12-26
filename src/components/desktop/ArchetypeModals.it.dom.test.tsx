@@ -1,7 +1,7 @@
 /**
  * RK-45 (secondo giro di QA): i modali d'archetipo in italiano non mostrano nomi di talenti, azioni o etichette in inglese
  * (Psychic Dedication, Thaumaturge DC, Glimpse Vulnerability, Thaumaturge Dedication) e usano i nomi di classe dei dati
- * (Pistolero, Psichico, Creatura Mutaforma).
+ * (Pistolero, Psichico, Mannaro).
  */
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -35,7 +35,7 @@ function withDedication(name: string): Character {
     return { ...createEmptyCharacter(), level: 4, feats: [cf] } as Character;
 }
 
-const ENGLISH = /Deed|Psychic Dedication|Thaumaturge Dedication|Gunslinger Dedication|Thaumaturge DC|Glimpse Vulnerability|Archetype Feats|Pistoliere|Psionic/;
+const ENGLISH = /Deed|Psychic Dedication|Thaumaturge Dedication|Gunslinger Dedication|Thaumaturge DC|Glimpse Vulnerability|Archetype Feats|Pistoliere|Frombolieri|Archetipo Pistolero|Psionic/;
 
 describe('modali d\'archetipo in italiano (RK-45)', () => {
     it('Psichico: Dedizione tradotta, nessun inglese', () => {
@@ -51,26 +51,26 @@ describe('modali d\'archetipo in italiano (RK-45)', () => {
         expect(html).not.toMatch(ENGLISH);
     });
 
-    it('Pistolero: nessun inglese né «Pistoliere»', () => {
+    it('Tiratore: nessun inglese né «Pistoliere»', () => {
         const html = render(<GunslingerArchetypeModal isOpen onClose={noop} character={withDedication('Gunslinger Dedication')} onCharacterUpdate={noop} />);
-        expect(html).toContain('Archetipo Pistolero');
+        expect(html).toContain('Archetipo Tiratore');
         expect(html).not.toMatch(ENGLISH);
     });
 
-    it('Pistolero a livello 10 con Via e imprese: «Impresa Iniziale» e «Ricarica del Frombolieri», nessun «Deed»', () => {
+    it('Tiratore a livello 10 con Via e imprese: «Impresa Iniziale» e «Ricarica del Tiratore», nessun «Deed»', () => {
         const featOf = (name: string): CharacterFeat => ({ featId: getFeats().find(f => f.name === name)!.id, level: 2, source: 'class', slotType: 'class' });
         const base = withDedication('Gunslinger Dedication');
         const withWay = setArchetypeWay({ ...base, level: 10, feats: [...base.feats, featOf('Slinger\'s Readiness'), featOf('Practiced Reloads')] } as Character, 'sniper');
         const html = render(<GunslingerArchetypeModal isOpen onClose={noop} character={withWay} onCharacterUpdate={noop} />);
         expect(html).toContain('Impresa Iniziale');
-        expect(html).toContain('Ricarica del Frombolieri');
+        expect(html).toContain('Ricarica del Tiratore');
         expect(html).not.toMatch(ENGLISH);
     });
 
-    it('tab Risorse: «Capacità di Studio» e non «Studious Capacity» (QA2-08)', () => {
+    it('tab Risorse: «Vantaggio dell\'Erudito» e non «Studious Capacity» (QA2-08)', () => {
         const character = { ...createEmptyCharacter(), customResources: [{ id: STUDIOUS_CAPACITY_RESOURCE_ID, name: 'Studious Capacity', max: 1, current: 1, frequency: 'daily', description: '' }] } as unknown as Character;
         const html = render(<ResourcesPanel character={character} onCharacterUpdate={noop} />);
-        expect(html).toContain('Capacità di Studio');
+        expect(html).toContain('Vantaggio dell&#x27;Erudito');
         expect(html).not.toContain('Studious Capacity');
     });
 
@@ -98,8 +98,8 @@ describe('modali d\'archetipo in italiano (RK-45)', () => {
 
     it('menu: i nomi coincidono con i titoli dei modali', () => {
         const labels = (name: string) => getAvailableClassModals(withDedication(name)).map(e => e.labelIt);
-        expect(labels('Gunslinger Dedication')).toContain('Archetipo Pistolero');
+        expect(labels('Gunslinger Dedication')).toContain('Archetipo Tiratore');
         expect(labels('Psychic Dedication')).toContain('Archetipo Psichico');
-        expect(labels('Werecreature Dedication')).toContain('Creatura Mutaforma');
+        expect(labels('Werecreature Dedication')).toContain('Mannaro');
     });
 });

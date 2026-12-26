@@ -2,11 +2,12 @@ import type { AbilityName, Character } from '../types';
 import { getClassNameById } from '../data/classMetadata';
 import { getRacketById, ELDRITCH_TRICKSTER_ARCHETYPES } from './rogueRacketData';
 import { isProjection } from './projectionMark';
+import { psychicClassBoost } from './psychicKeyBoost';
 import { DEDICATION_SPELLCASTING } from './dedicationSpellcastingConfig';
 
 const ABILITY_KEYS: AbilityName[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 
-type KeyChoices = Pick<Character, 'classSpecializationId' | 'eldritchTricksterArchetype'>;
+type KeyChoices = Pick<Character, 'classSpecializationId' | 'eldritchTricksterArchetype' | 'psychicSubconsciousMind'>;
 
 function racketKeys({ classSpecializationId, eldritchTricksterArchetype: id }: KeyChoices): AbilityName[] {
     const spec = Array.isArray(classSpecializationId) ? classSpecializationId[0] : classSpecializationId;
@@ -23,16 +24,15 @@ function racketKeys({ classSpecializationId, eldritchTricksterArchetype: id }: K
 /**
  * Attributes a class lets the player pick for its level-1 key attribute boost.
  * The Rogue adds the racket's alternative or the Eldritch Trickster dedication's spellcasting attribute.
- * Normally the class data's own list; Psychic has none in the Foundry data (its key attribute follows the
- * subconscious mind: Intelligence or Charisma), so it falls back to those two.
+ * The Psychic has a single fixed boost once the subconscious mind is chosen.
  */
 export function getClassKeyAbilityOptions(classId: string | undefined, rawKeyAbility: unknown, choices?: KeyChoices): AbilityName[] {
+    const mind = psychicClassBoost({ classId, psychicSubconsciousMind: choices?.psychicSubconsciousMind });
+    if (mind !== undefined) return mind ? [mind] : [];
     const raw = (Array.isArray(rawKeyAbility) ? rawKeyAbility : rawKeyAbility ? [rawKeyAbility] : [])
         .filter((a): a is AbilityName => ABILITY_KEYS.includes(a as AbilityName));
     if (classId && choices && getClassNameById(classId) === 'Rogue') return [...new Set([...raw, ...racketKeys(choices)])];
-    if (raw.length > 0) return raw;
-    if (classId && getClassNameById(classId) === 'Psychic') return ['int', 'cha'];
-    return [];
+    return raw;
 }
 
 /** Replacing a racket can invalidate a saved boost. Keep the pick, but use the Rogue default in scores and DC. */

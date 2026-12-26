@@ -50,7 +50,7 @@ export function getSpellstrikeFeatEffects(character: Character): SpellstrikeFeat
     if (hasDevastatingSpellstrike(character)) {
         const dmg = getDevastatingDamage(character.level);
         const bonus = inCascade ? ` +${cascade} status (Arcane Cascade)` : '';
-        const bonusIt = inCascade ? ` +${cascade} di stato (Cascata Arcana)` : '';
+        const bonusIt = inCascade ? ` +${cascade} di status (Cascata Arcana)` : '';
         out.push({ id: 'devastating-spellstrike', name: 'Devastating Spellstrike', nameIt: 'Colpo Magico Devastante',
             text: `5-ft emanation around the target (target excluded): ${dmg}${bonus} ${type}`.trim(),
             textIt: `Emanazione di ${formatDistance(5, 'it')} attorno al bersaglio (escluso): ${dmg}${bonusIt} ${type}`.trim() });
@@ -73,7 +73,7 @@ export function getSpellstrikeFeatEffects(character: Character): SpellstrikeFeat
     if (hasDistractingSpellstrike(character)) {
         out.push({ id: 'distracting-spellstrike', name: 'Distracting Spellstrike', nameIt: 'Colpo Magico Distraente',
             text: inCascade ? `Feint with a status bonus to Deception of +${cascade}` : 'Feint (in Arcane Cascade: status bonus to Deception equal to the stance damage)',
-            textIt: inCascade ? `Finta con bonus di stato +${cascade} a Inganno` : 'Finta (in Cascata Arcana: bonus di stato a Inganno pari al danno della posizione)' });
+            textIt: inCascade ? `Finta con bonus di status +${cascade} a Inganno` : 'Finta (in Cascata Arcana: bonus di status a Inganno pari al danno della posizione)' });
     }
     if (hasLungingSpellstrike(character) && full) {
         out.push({ id: 'lunging-spellstrike', name: 'Lunging Spellstrike', nameIt: 'Colpo Magico in Affondo',
@@ -112,6 +112,6 @@ export function getSurfaceTensionModifiers(character: Character, weaponDice: num
         selectors: ['damage'],
         conditions: [],
         source: `Surface Tension (broken weapon): +${bonus} bludgeoning, deadly d8 (the weapon is destroyed on the first Spellstrike or critical hit)`,
-        sourceIt: `Tensione Superficiale (arma rotta): +${bonus} contundente, letale d8 (l'arma è distrutta al primo Colpo Magico o colpo critico)`,
+        sourceIt: `Tensione Superficiale (arma rotta): +${bonus} contundente, micidiale d8 (l'arma è distrutta al primo Colpo Magico o colpo critico)`,
     }];
 }

@@ -5,7 +5,7 @@
 import type { Character, CharacterFeat } from '../types/character';
 import { eidolonTemplates, type EidolonTemplate, type EidolonTradition } from '../data/eidolonTemplates';
 import { getClassIdByName } from '../data/classMetadata';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export const EIDOLON_TYPE_FLAG = 'eidolonType';
 export const EIDOLON_TRADITION_FLAG = 'eidolonTradition';
@@ -21,7 +21,7 @@ const EXPERT_COMBAT_IDS = ['expert-combat-eidolon', 'pKttKO84dxzRLBIC'];
 type Owner = Pick<Character, 'feats' | 'level'> & Partial<Character>;
 
 function ownFeat(character: Owner, ids: readonly string[]): CharacterFeat | undefined {
-    return getActiveFeats(character as Character).find(f => ids.includes(f.featId) && (f.level ?? 1) <= (character.level || 1));
+    return getEffectiveFeats(character as Character).find(f => ids.includes(f.featId) && (f.level ?? 1) <= (character.level || 1));
 }
 
 export interface DedicationEidolon {

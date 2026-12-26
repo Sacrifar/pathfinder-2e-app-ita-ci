@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest';
 import equipmentIt from './i18n/equipment.it.json';
 
 /* Revisione #488: il grado tra parentesi dei nomi del catalogo concorda con il sostantivo che apre il nome
- * («Fiala del Terrore (Moderata)», «Piastre Ablative per Scudo (Supreme)», «Guanti Scottanti (Superiori)»).
+ * («Ampolla Terrificante (Moderata)», «Piastre Ablative per Scudo (Supreme)», «Guanti Scottanti (Superiori)»).
  * La guardia conosce i sostantivi di testa già presenti nel catalogo; un nome con un'altra testa non è controllato. */
 
 const FEMININE_SINGULAR = new Set([
-    'Acqua', 'Ampolla', 'Bambola', 'Bomba', 'Carica', 'Catarsi', 'Catena', 'Corda', 'Effervescenza', 'Erba', 'Estinzione', 'Farinata',
+    'Acqua', 'Alata', 'Ampolla', 'Bambola', 'Birra', 'Bomba', 'Carica', 'Catarsi', 'Catena', 'Corda', 'Effervescenza', 'Erba', 'Estinzione', 'Farinata',
     'Fiala', 'Forgia', 'Freccia', 'Frittella', 'Gomma', 'Granata', 'Lanterna', 'Luce', 'Margherita', 'Maschera', 'Mezzaluna', 'Mina',
-    'Pasta', 'Patina', 'Pietra', 'Pistola', 'Polvere', 'Pozione', 'Radice', 'Rappresaglia', 'Runa', 'Sacca', 'Sfera', 'Spina', 'Tabella',
+    'Pasta', 'Patina', 'Pietra', 'Pistola', 'Poderosa', 'Polvere', 'Pozione', 'Radice', 'Rappresaglia', 'Runa', 'Sacca', 'Scaglia', 'Scivolosa', 'Sfera', 'Spina', 'Tabella', 'Tasca',
     'Veste',
 ]);
-const FEMININE_PLURAL = new Set(['Ali', 'Biglie', 'Bolle', 'Foglie', 'Munizioni', 'Parole', 'Piastre', 'Schegge', 'Spine']);
-const MASCULINE_PLURAL = new Set(['Feromoni', 'Guanti', 'Occhiali', 'Sali', 'Stivali']);
+const FEMININE_PLURAL = new Set(['Ali', 'Biglie', 'Bolle', 'Fasce', 'Foglie', 'Maniche', 'Membrane', 'Munizioni', 'Parole', 'Piastre', 'Schegge', 'Spine']);
+const MASCULINE_PLURAL = new Set(['Anelli', 'Ferri', 'Feromoni', 'Guanti', 'Occhiali', 'Parabracci', 'Sali', 'Stivali', 'Tendini']);
 
 /** Forma giusta di ogni grado per genere e numero (gli invariabili al singolare valgono per entrambi i generi). */
 const FORMS = {
@@ -51,11 +51,11 @@ describe('gradi del catalogo: accordo con il sostantivo', () => {
     });
 
     it('i casi della revisione #488', () => {
-        expect(names['Dread Ampoule (Moderate)']).toBe('Fiala del Terrore (Moderata)');
-        expect(names['Potion of Resistance (Moderate)']).toBe('Pozione di Resistenza (Moderata)');
+        expect(names['Dread Ampoule (Moderate)']).toBe('Ampolla Terrificante (Moderata)');
+        expect(names['Potion of Resistance (Moderate)']).toBe('Pozione della Resistenza (Moderata)');
         expect(names['Ablative Shield Plating (True)']).toBe('Piastre Ablative per Scudo (Supreme)');
-        expect(names['Scalding Gauntlets (Greater)']).toBe('Guanti Scottanti (Superiori)');
-        expect(names['Energy Breath Potion (Fire, Moderate)']).toBe('Pozione di Soffio Energetico (Fuoco, Moderata)');
+        expect(names['Scalding Gauntlets (Greater)']).toBe('Guanti d\'Arme Scottanti (Superiori)');
+        expect(names['Energy Breath Potion (Fire, Moderate)']).toBe('Pozione di Soffio di Energia (Fuoco, Moderata)');
         // i maschili singolari restano come sono
         expect(names['Dread (Moderate)']).toBe('Terrore (Moderato)');
     });

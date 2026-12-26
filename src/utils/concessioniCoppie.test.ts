@@ -42,7 +42,18 @@ const indexesOf = (c: Character, entries: CharacterFeat[]) => entries
 
 /** The two feats on the sheet, their boxes filled from the plan one at a time, with values the character does not have */
 function filled(entries: CharacterFeat[], from: Character = base): Character {
-    let c = recalculateCharacter({ ...from, feats: [...from.feats, ...entries] });
+    // Keep the prerequisite outside the two slots cleared independently below.
+    const required: Record<string, string> = {
+        "Officer's Expertise": 'Commander Dedication', "Officer's Mastery": 'Commander Dedication',
+        'Animal Actor': 'Kitharodian Actor Dedication', 'Hellknight Preferment': 'Hellknight Dedication',
+        'Ice Crafter': 'Pactbound Dedication', 'Know the Beat': 'Zephyr Guard Dedication',
+    };
+    const names = entries.map(e => feats.find(f => f.rawId === e.featId || f.id === e.featId)!.name);
+    const extra = [...new Set(names.map(n => required[n]).filter(n => n && !names.includes(n)))].map(name => {
+        const def = feats.find(f => f.name === name)!;
+        return { featId: def.id, level: def.level, source: 'class' as const };
+    });
+    let c = recalculateCharacter({ ...from, feats: [...from.feats, ...entries, ...extra] });
     for (let step = 0; step < 8; step++) {
         const at = indexesOf(c, entries);
         const boxes = getFeatPlanChoices(c, labels).filter(b => at.some(i => b.parentId === `feat-${i}`));
@@ -281,7 +292,7 @@ describe('concessioni che nominano la stessa abilità, a due a due', () => {
         expect([...new Set(cases.map(c => c.feat))].sort()).toEqual(Object.keys(PROMISED).sort());
     }, 60000);
 
-    it('la copia di Conoscenza Aggiuntiva che due talenti danno passa a quello che resta, e la sua sostitutiva non vale più', () => {
+    it('la copia di Sapienza Aggiuntiva che due talenti danno passa a quello che resta, e la sua sostitutiva non vale più', () => {
         const named = (name: string, level: number, slotType: 'class' | 'archetype') => entry(feats.find(f => f.name === name)!, level, slotType);
         const entries = [named('Lion Blade Dedication', 4, 'class'), named('Twilight Talon Dedication', 6, 'archetype')];
         const both = filled(entries);

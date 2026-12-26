@@ -158,9 +158,9 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
         expect(javelin).toContain('gm.rangeIncrement 9 m');
     });
 
-    it('tratti di Amalgamite in italiano: Letale 2d8 e gittata in metri, mai «Deadly-2d8»', async () => {
+    it('tratti di Amalgamite in italiano: Micidiale 2d8 e gittata in metri, mai «Deadly-2d8»', async () => {
         const it = await statBlockHtml('it', 'amalgamite');
-        expect(it).toContain('Letale 2d8');
+        expect(it).toContain('Micidiale 2d8');
         expect(it).not.toContain('Deadly-2d8');
         expect(it).not.toMatch(/Range \d+ m/);
         expect(it).toMatch(/gm\.rangeTrait \d+(,\d+)? m/);
@@ -183,7 +183,7 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
         expect(html).not.toMatch(/Thresholds[^<]*Thresholds/);
     });
 
-    it('incantesimi (Dark Naga): voce per tradizione con CD e attacco, rango, nomi cliccabili solo se nei nostri dati', async () => {
+    it('incantesimi (Dark Naga): voce per tradizione con CD e attacco, grado, nomi cliccabili solo se nei nostri dati', async () => {
         const html = await statBlockHtml('en', 'dark-naga');
         expect(html).toContain('gm.spellcasting.heading');
         expect(html).toContain('gm.spellcasting.title');
@@ -211,10 +211,10 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
 
     it('Drider in italiano: i nomi italiani delle versioni Remaster', async () => {
         const names = spellButtons(await statBlockHtml('it', 'drider'));
-        expect(names).toEqual(expect.arrayContaining(['Sbarramento di Forza', 'Morso Gelido', 'Luce Rivelatrice', 'Presa Acida', 'Mano Telecinetica', 'Indebolire', 'Luce']));
+        expect(names).toEqual(expect.arrayContaining(['Raffica di Forza', 'Congelamento', 'Luce Rivelatrice', 'Stretta Acida', 'Mano Telecinetica', 'Indebolimento', 'Luce']));
     });
 
-    it('Movanic Deva: Remove Curse e Remove Disease diventano una sola Cleanse Affliction ×2 al 5° rango', async () => {
+    it('Movanic Deva: Remove Curse e Remove Disease diventano una sola Cleanse Affliction ×2 al 5° grado', async () => {
         const en = await statBlockHtml('en', 'movanic-deva');
         expect(spellButtons(en).filter(name => name === 'Cleanse Affliction')).toHaveLength(1);
         expect(en).toMatch(/>Cleanse Affliction<\/button><span class="gm-spell-suffix"> ×2<\/span>/);
@@ -247,14 +247,14 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
         const saved = monster.actions.find(action => action.name === 'Magic Immunity')!;
         // il testo salvato (chiave dei testi italiani) resta quello dei dati
         expect(saved.text).toBe('Sacuishu is immune to all spells except Faerie Fire, Revealing Light, Force Barrage, and Quandary.');
-        expect(summonTextIt(saved.text)).toBe('Sacuishu è immune a tutti gli incantesimi tranne Luce Rivelatrice, Sbarramento di Forza e Dilemma.');
+        expect(summonTextIt(saved.text)).toBe('Sacuishu è immune a tutti gli incantesimi tranne Luce Rivelatrice, Raffica di Forza e Dilemma.');
         expect(html).toContain('immune to all spells except Revealing Light, Force Barrage, and Quandary.');
         expect(html).not.toContain('Faerie Fire');
         const it = (await abilityRender('it', 'sacuishu')).html;
-        expect(it).toContain('tranne Luce Rivelatrice, Sbarramento di Forza e Dilemma.');
+        expect(it).toContain('tranne Luce Rivelatrice, Raffica di Forza e Dilemma.');
     });
 
-    it('Winter Hag (Bestiary 3), Coven: in inglese Howling Blizzard al posto di Cone of Cold; in italiano Bufera Ululante', async () => {
+    it('Winter Hag (Bestiary 3), Coven: in inglese Howling Blizzard al posto di Cone of Cold; in italiano Tormenta Urlante', async () => {
         const { monster, html } = await abilityRender('en', 'winter-hag-pathfinder-bestiary-3');
         const coven = monster.actions.find(action => action.name === 'Coven')!;
         expect(coven.text).toContain('adds Cone of Cold, Solid Fog, and Wall of Ice');
@@ -262,7 +262,7 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
         expect(html).toContain('adds Howling Blizzard, Solid Fog, and Wall of Ice');
         expect(html).not.toContain('Cone of Cold');
         const it = (await abilityRender('it', 'winter-hag-pathfinder-bestiary-3')).html;
-        expect(it).toContain('aggiunge Bufera Ululante, Nebbia Solida e Muro di Ghiaccio');
+        expect(it).toContain('aggiunge Tormenta Urlante, Nebbia Solida e Muro di Ghiaccio');
         expect(it).not.toContain('Cono di Freddo');
     });
 
@@ -274,10 +274,10 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
         expect(html).not.toContain('Frostbite');
         expect(html).toContain('casts Acid Splash, Ray of Frost, or Vampiric Feast');
         const it = (await abilityRender('it', 'blade-magus')).html;
-        // la legacy Ray of Frost ha il suo nome italiano (Morso Gelido è Frostbite, l'incantesimo a TS)
+        // la legacy Ray of Frost ha il suo nome italiano (Congelamento è Frostbite, l'incantesimo a TS)
         expect(spellButtons(it)).toEqual(expect.arrayContaining(['Spruzzo Acido', 'Raggio di Gelo']));
-        expect(it).not.toContain('Esplosione Caustica');
-        expect(it).not.toContain('Morso Gelido');
+        expect(it).not.toContain('Scoppio Caustico');
+        expect(it).not.toContain('Congelamento');
         expect(it).toContain('Lancia Spruzzo Acido, Raggio di Gelo o Banchetto Vampirico');
     });
 
@@ -288,8 +288,8 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
         expect(html).toContain('She casts Ignition, Ray of Frost, or Shocking Grasp');
         const it = (await abilityRender('it', 'onyiji')).html;
         expect(spellButtons(it)).toContain('Raggio di Gelo');
-        expect(it).toContain('Lancia Accensione, Raggio di Gelo o Presa Folgorante');
-        expect(it).not.toContain('Morso Gelido');
+        expect(it).toContain('Lancia Combustione, Raggio di Gelo o Presa Folgorante');
+        expect(it).not.toContain('Congelamento');
     });
 
     it('Svartalfar Killer (Spell-Imbued Blade): Acid Splash resta nell\'elenco e nel testo; in italiano Spruzzo Acido', async () => {
@@ -299,8 +299,8 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
         expect(html).toContain('chooses Acid Splash, Ignition, Enfeeble, or Shocking Grasp');
         const it = (await abilityRender('it', 'svartalfar-killer')).html;
         expect(spellButtons(it)).toContain('Spruzzo Acido');
-        expect(it).toContain('sceglie Spruzzo Acido, Accensione');
-        expect(it).not.toContain('Esplosione Caustica');
+        expect(it).toContain('sceglie Spruzzo Acido, Combustione');
+        expect(it).not.toContain('Scoppio Caustico');
     });
 
     it('voce senza CD: Ray of Frost resta (Frostbite chiederebbe un TS senza numero)', () => {
@@ -337,7 +337,7 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
         expect(html).toContain('2°');
     });
 
-    it('dettaglio dell\'incantesimo: nome, rango a cui lo lancia la creatura, tempo di lancio e descrizione', () => {
+    it('dettaglio dell\'incantesimo: nome, grado a cui lo lancia la creatura, tempo di lancio e descrizione', () => {
         const spell = getSpells().find(candidate => candidate.name === 'Lightning Bolt')!;
         expect(spell).toBeDefined();
         const html = renderToStaticMarkup(<SpellDetail spell={spell} rank={5} onClose={() => undefined} />);
@@ -347,7 +347,7 @@ describe('GMMonsterStatBlock - creatura dell\'archivio', () => {
         expect(html).not.toMatch(/@UUID|@Damage|@Check|undefined|null/);
     });
 
-    it('dettaglio di un trucchetto: il sottotitolo mostra anche il rango al quale la creatura lo lancia', () => {
+    it('dettaglio di un trucchetto: il sottotitolo mostra anche il grado al quale la creatura lo lancia', () => {
         const spell = getSpells().find(candidate => candidate.traits.includes('cantrip'))!;
         const html = renderToStaticMarkup(<SpellDetail spell={spell} rank={4} onClose={() => undefined} />);
         expect(html).toContain('label.cantrip');
@@ -756,7 +756,7 @@ describe('GMMonsterStatBlock - glossario delle abilità (L17-3)', () => {
         ],
     };
 
-    it('«plus improved grab» mostra il chip, chiuso: niente riquadro, niente CD di Fuga', () => {
+    it('«plus improved grab» mostra il chip, chiuso: niente riquadro, niente CD per Sfuggire', () => {
         const html = renderToStaticMarkup(<GMMonsterStatBlock monster={monster} />);
         expect(html).toContain('class="gm-glossary-chip"');
         expect(html).toContain('>Improved Grab</button>');
@@ -776,7 +776,7 @@ describe('GMMonsterStatBlock - glossario delle abilità (L17-3)', () => {
         expect(html).not.toContain('>Breath Weapon</button>');
     });
 
-    it('aperto: testo, azione gratuita, Atletica contro Tempra, nessuna penalità multi-attacco e CD di Fuga = 10 + Atletica', () => {
+    it('aperto: testo, azione gratuita, Atletica contro Tempra, nessuna penalità multi-attacco e CD per Sfuggire = 10 + Atletica', () => {
         const html = renderToStaticMarkup(<GlossaryChips escapeDc={24}
             items={[{ entry: getGlossaryEntry('improved-grab')!, label: 'Improved Grab' }]} initialOpen="improved-grab" />);
         expect(html).toContain('aria-expanded="true"');
@@ -785,7 +785,7 @@ describe('GMMonsterStatBlock - glossario delle abilità (L17-3)', () => {
         expect(html).toContain('Escape DC 24 (the monster&#x27;s Athletics DC)');
     });
 
-    it('CD di Fuga con le condizioni: spaventato 2 con l\'interruttore acceso abbassa Atletica +9 a +7 (CD 17), spento resta 19', () => {
+    it('CD per Sfuggire con le condizioni: spaventato 2 con l\'interruttore acceso abbassa Atletica +9 a +7 (CD 17), spento resta 19', () => {
         const grabber = { ...monster, skills: 'Acrobatics +8, Athletics +9' };
         const frightened = [{ id: 'frightened', value: 2 }];
         const on = renderToStaticMarkup(<GMMonsterStatBlock monster={grabber} conditions={frightened} initialGlossaryOpen="improved-grab" />);
@@ -796,14 +796,14 @@ describe('GMMonsterStatBlock - glossario delle abilità (L17-3)', () => {
         expect(none).toContain('Escape DC 19 ');
     });
 
-    it('aperto senza Atletica: «CD di Fuga: non indicata»', () => {
+    it('aperto senza Atletica: «CD per Sfuggire: non indicata»', () => {
         const html = renderToStaticMarkup(<GlossaryChips escapeDc={escapeDcFromSkills('Stealth +7')}
             items={[{ entry: getGlossaryEntry('grab')!, label: 'Grab' }]} initialOpen="grab" />);
         expect(html).toContain('Escape DC: not listed');
         expect(html).toContain('1 action · Athletics against the target&#x27;s Fortitude DC');
     });
 
-    it('Knockdown: prova di Atletica contro Riflessi, nessuna CD di Fuga', () => {
+    it('Knockdown: prova di Atletica contro Riflessi, nessuna CD per Sfuggire', () => {
         const html = renderToStaticMarkup(<GlossaryChips escapeDc={24}
             items={[{ entry: getGlossaryEntry('knockdown')!, label: 'Knockdown' }]} initialOpen="knockdown" />);
         expect(html).toContain('Athletics against the target&#x27;s Reflex DC');
@@ -818,7 +818,7 @@ describe('GMMonsterStatBlock - glossario delle abilità (L17-3)', () => {
         expect(html).not.toMatch(/\((?:Improved )?Grab\)/);
         const open = renderToStaticMarkup(<GlossaryChips escapeDc={24} items={[{ entry: getGlossaryEntry('grab')!, label: 'Afferrare' }]} initialOpen="grab" />);
         expect(open).toContain('1 azione · Atletica contro la CD su Tempra del bersaglio · non subisce né aumenta la penalità per attacchi multipli');
-        expect(open).toContain('CD di Fuga 24');
+        expect(open).toContain('CD per Sfuggire 24');
         const fallback = renderToStaticMarkup(<GlossaryChips escapeDc={null}
             items={[{ entry: getGlossaryEntry('knockdown')!, label: 'Sgambettare' }]} initialOpen="knockdown" />);
         expect(fallback).toContain('attempts to Trip');
@@ -936,7 +936,7 @@ describe('GMMonsterStatBlock - revisione L17-8', () => {
         const it = chipsFor('push', fakeRoll(22, 12), '18', 'push 10 feet');
         expect(it).toContain('spinto di 3 m, la distanza scritta sul Colpo');
         expect(it).not.toMatch(/\bfeet\b/);
-        expect(it).toContain('Muoversi dietro di lui');
+        expect(it).toContain('Avanzare dietro di lui');
         expect(it).not.toContain('con un Passo');
     });
 
@@ -1024,14 +1024,14 @@ describe('GMMonsterStatBlock - nomi italiani di Colpi e capacità (evocazioni)',
         ...createGMMonster(), id: 'test-evoc-it', name: 'Test Wolf', skills: 'Athletics +9',
         attacks: [{ name: 'Jaws', nameIt: 'Fauci', bonus: 9, damage: '1d8+3 piercing plus Grab', traits: '' }],
         actions: [
-            { name: 'Pack Attack', nameIt: 'Attacco di Branco', cost: 'free' as const, text: 'extra damage' },
+            { name: 'Pack Attack', nameIt: 'Attacco in Branco', cost: 'free' as const, text: 'extra damage' },
             { name: 'Grab', nameIt: 'Afferrare', cost: 'free' as const, text: 'grab text' },
         ],
     };
 
-    it('in italiano mostra «Attacco di Branco» e non «Pack Attack»; il Colpo si chiama «Fauci»', () => {
+    it('in italiano mostra «Attacco in Branco» e non «Pack Attack»; il Colpo si chiama «Fauci»', () => {
         const html = renderToStaticMarkup(<GMMonsterStatBlock monster={monster} />);
-        expect(html).toContain('Attacco di Branco');
+        expect(html).toContain('Attacco in Branco');
         expect(html).not.toContain('Pack Attack');
         expect(html).toContain('Fauci');
         expect(html).not.toContain('>Jaws<');
@@ -1041,7 +1041,7 @@ describe('GMMonsterStatBlock - nomi italiani di Colpi e capacità (evocazioni)',
         currentLanguage = 'en';
         const html = renderToStaticMarkup(<GMMonsterStatBlock monster={monster} />);
         expect(html).toContain('Pack Attack');
-        expect(html).not.toContain('Attacco di Branco');
+        expect(html).not.toContain('Attacco in Branco');
         expect(html).toContain('Jaws');
     });
 

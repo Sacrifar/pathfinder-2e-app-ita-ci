@@ -19,11 +19,10 @@ import type { LoadedSpell } from '../data/pf2e-loader';
 import { getSpellById, getSpells } from '../data/pf2e-loader';
 import { getClassIdByName } from '../data/classMetadata';
 import type { OptionalRollModifier } from './situationalEffects';
-import { getAutoHeightenedSpellData, getHeightenedSpellData } from './spellHeightening';
+import { getAutoHeightenedSpellData, getAutoHeightenRank, getHeightenedSpellData } from './spellHeightening';
 import { getSpellVariant, hasActionVariants } from './spellVariants';
 import { getMagusStudyData } from './magusSpellcasting';
 import { hasOverwhelmingSpellstrike, hasRapidRecharge, hasRechargingFlurry, hasRunningRecharge, hasSpellRetaliation } from './magusSimpleFeats';
-import { getAbilityModifier } from './pf2e-math';
 import { getBuffBonus } from './conditionModifiers';
 import type { ConditionPenaltyParts } from './conditionModifiers';
 import { getSpellDCConditionParts } from './spellRollModifiers';
@@ -75,8 +74,8 @@ export function getOverwhelmingResistanceIgnored(character: Character, damageTyp
 /** Feats that recharge the Spellstrike as part of their action (the table confirms the action; the button recharges). */
 export function getSpellstrikeRechargeSources(character: Character): Array<{ id: string; name: string; nameIt: string }> {
     const out: Array<{ id: string; name: string; nameIt: string }> = [];
-    if (hasRechargingFlurry(character)) out.push({ id: 'recharging-flurry', name: 'Recharging Flurry', nameIt: 'Raffica Ricaricante' });
-    if (hasRunningRecharge(character)) out.push({ id: 'running-recharge', name: 'Running Recharge', nameIt: 'Ricarica in Corsa' });
+    if (hasRechargingFlurry(character)) out.push({ id: 'recharging-flurry', name: 'Recharging Flurry', nameIt: 'Raffica di Ricarica' });
+    if (hasRunningRecharge(character)) out.push({ id: 'running-recharge', name: 'Running Recharge', nameIt: 'Riattivazione in Corsa' });
     if (hasSpellRetaliation(character)) out.push({ id: 'spell-retaliation', name: 'Spell Retaliation', nameIt: 'Ritorsione Magica' });
     if (hasRapidRecharge(character)) out.push({ id: 'rapid-recharge', name: 'Rapid Recharge', nameIt: 'Ricarica Rapida' });
     return out;
@@ -101,12 +100,9 @@ export function isSpellstrikeEligible(spell: LoadedSpell): boolean {
  * Also used for the Eidolon's DC (PetsPanel): a separate creature, the Summoner's Frightened / Stupefied do not lower it.
  */
 export function getMagusSpellDC(character: Character, condition?: ConditionPenaltyParts): number | undefined {
-    const sc = character.spellcasting;
-    if (!sc) return undefined;
+    if (!character.spellcasting) return undefined;
     // the effective rank (the one base spell statistic can be above the stored block: spellStats.ts), not the stored field
-    const bonus = { trained: 2, expert: 4, master: 6, legendary: 8 }[getSpellcastingStats(character).proficiency as string] ?? 0;
-    const prof = bonus ? bonus + (character.level || 1) : 0;
-    return 10 + getAbilityModifier(character.abilityScores[sc.keyAbility]) + prof + getBuffBonus(character.buffs, 'spell-dc', undefined, condition);
+    return getSpellcastingStats(character).baseSpellDC + getBuffBonus(character.buffs, 'spell-dc', undefined, condition);
 }
 
 /**
@@ -132,7 +128,7 @@ export function getSpellstrikeOptions(character: Character): SpellstrikeOption[]
         const key = spellstrikeOptionKey(spell.id, rank);
         if (!out.has(key)) out.set(key, { spellId: spell.id, rank, spell, key });
     };
-    const autoRank = Math.max(1, Math.ceil((character.level || 1) / 2));
+    const autoRank = getAutoHeightenRank(character.level);
     for (const id of sc.knownSpells || []) {
         const spell = getSpellById(id);
         if (spell && (spell.rank === 0 || spell.traits.includes('cantrip'))) add(id, autoRank);

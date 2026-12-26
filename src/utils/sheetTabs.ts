@@ -13,6 +13,8 @@ import { getInnateSummonLaunch, getSummonRuleForSpell } from './summonRules';
 import { hasItemSummonSource } from './summonSources';
 import { COMPANION_FIELDS, COMPANION_SOURCES } from './companionIds';
 import { classViews } from './classFeatureOf';
+import { getMaxSlotRank, learnedSpellRank } from './spellRanks';
+import { archetypeRepertoire, bardView, getEffectiveRepertoire, polymathPreparation } from './esotericPolymath';
 
 export type FeatNameLookup = (featId: string) => string | undefined;
 
@@ -61,6 +63,8 @@ const defaultSpellLookup: SpellLookup = spellId => {
 export function hasSummonSpell(character: Character, spellLookup: SpellLookup = defaultSpellLookup): boolean {
     const casting = character.spellcasting;
     if (!casting) return false;
+    const bard = bardView(character);
+    if (bard !== character && hasSummonSpell(bard, spellLookup)) return true;
     const isSummon = (spellId: string | null | undefined): boolean => {
         const spell = spellId ? spellLookup(spellId) : undefined;
         return !!spell && !!getSummonRuleForSpell(spell);
@@ -70,16 +74,28 @@ export function hasSummonSpell(character: Character, spellLookup: SpellLookup = 
         return !!spell && !!getInnateSummonLaunch({ spell, heightenedRank: row.heightenedRank, source: row.source });
     })) return true;
     const slotRanks = Object.entries(casting.spellSlots ?? {}).filter(([, slot]) => (slot?.max ?? 0) > 0).map(([rank]) => Number(rank));
-    const maxSlotRank = slotRanks.length > 0 ? Math.max(...slotRanks) : 0;
+    const maxSlotRank = getMaxSlotRank(character);
+    const prep = polymathPreparation(character);
     // Spontaneo: solo gli incantesimi del repertorio lanciabili al livello attuale (rango <= massimo con slot); la lista non si accorcia scendendo di livello
     const castableFromRepertoire = (spellId: string, rank?: number): boolean => {
         const spell = spellLookup(spellId);
-        return !!spell && !!getSummonRuleForSpell(spell) && (rank ?? spell.rank) <= maxSlotRank;
+        return !!spell && !!getSummonRuleForSpell(spell) && (rank ?? learnedSpellRank(casting, { id: spellId, rank: spell.rank }, prep?.id)) <= maxSlotRank;
     };
     if (casting.spellcastingType === 'spontaneous' && (
-        (casting.knownSpells ?? []).some(id => castableFromRepertoire(id))
-        || (casting.heightenedSpells ?? []).some(h => castableFromRepertoire(h.spellId, h.heightenedLevel))
+        getEffectiveRepertoire(character, prep).some(id => castableFromRepertoire(id))
+        || (casting.heightenedSpells ?? []).some(h => !h._esotericPolymath && castableFromRepertoire(h.spellId, h.heightenedLevel))
     )) return true;
+    if (casting.spellcastingType === 'prepared' && casting.archetypeCasting && casting.knownSpells.some(id =>
+        !casting.itemGrantedSpells?.includes(id) && castableFromRepertoire(id))) return true;
+    for (const entry of [casting.archetypeEntry, ...(casting.archetypeEntries ?? [])]) {
+        if (entry?.archetypeSlug !== 'bard') continue;
+        const max = getMaxSlotRank({ spellcasting: entry });
+        const { ids, prep } = archetypeRepertoire(character, entry);
+        if (ids.some(id => {
+            const spell = spellLookup(id);
+            return spell && getSummonRuleForSpell(spell) && learnedSpellRank(entry, { id, rank: spell.rank }, prep?.id) <= max;
+        })) return true;
+    }
     // Preparato: solo gli slot visibili (i primi `max` di ogni rango); preparedSlots grezzo resta lungo dopo un calo di livello
     for (const rank of slotRanks) {
         if (getVisiblePreparedSlots(character, rank).some(slot => isSummon(slot.spellId) || isSummon(slot.altSpellId))) return true;

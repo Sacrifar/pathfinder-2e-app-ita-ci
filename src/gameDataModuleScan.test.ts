@@ -99,9 +99,6 @@ const SAFE: Record<string, string> = {
     'i18n/dictionaries.ts -> i18n/it.ts': 'dizionario UI: solo stringhe, nessun dato di gioco',
     'i18n/dictionaries.ts -> i18n/en.ts': 'dizionario UI: solo stringhe, nessun dato di gioco',
     'contexts/AuthContext.tsx -> services/firebaseSync.ts': 'Firebase su richiesta: l\'accesso e la sincronizzazione non leggono i dati di gioco all\'avvio',
-    'contexts/AuthContext.tsx -> services/gmItemLibraryCloud.ts': 'caricato solo all\'uscita dall\'account (pulizia delle librerie locali del GM)',
-    'contexts/AuthContext.tsx -> services/gmMonstersCloud.ts': 'caricato solo all\'uscita dall\'account (pulizia delle librerie locali del GM)',
-    'contexts/AuthContext.tsx -> services/gmEncounterLibrary.ts': 'caricato solo all\'uscita dall\'account (pulizia delle librerie locali del GM)',
     'services/sessionLazy.ts -> services/gmSession.ts': 'sessione remota su richiesta, solo con una sessione salvata',
     'services/sessionLazy.ts -> services/firebase.ts': 'attesa dell\'auth dopo il caricamento di gmSession',
     'components/desktop/SessionQueueGate.tsx -> components/desktop/SessionQueue.tsx': 'caricato solo con una sessione salvata; SessionQueue aspetta i dati di gioco da se\' (dataReady)',
@@ -118,6 +115,13 @@ beforeAll(() => { saved = getGameData('test'); clearGameData(); });
 afterAll(() => { setGameData(saved); });
 
 describe('import dinamici delle radici non protette', () => {
+    it('Firebase e la sincronizzazione delle raccolte GM restano fuori dagli import statici di avvio', () => {
+        const files = staticClosure(ROOTS.concat(resolve(SRC, 'App.tsx')));
+        for (const service of ['firebase', 'firebaseSync', 'gmItemLibraryCloud', 'gmMonstersCloud', 'gmEncounterLibrary']) {
+            expect(files).not.toContain(resolve(SRC, 'services', service + '.ts'));
+        }
+    });
+
     it('ogni import dinamico e\' dietro GameDataGate o ha una ragione scritta', () => {
         const dyn = dynamicImports(staticClosure(ROOTS.concat(resolve(SRC, 'App.tsx'))));
         expect(dyn.length).toBeGreaterThan(5); // ~16: se e' 0 il parser e' rotto

@@ -41,8 +41,8 @@ export const ANIMAL_FEATURE_TOGGLES: Record<AnimalFeatureKind, string> = {
 };
 
 const ANIMAL_FEATURE_STRIKES: Record<AnimalFeatureKind, Pick<LoadedWeapon, 'id' | 'name' | 'nameIt' | 'damage' | 'damageType' | 'traits'>> = {
-    claws: { id: 'animal-feature-claw', name: 'Claw (Animal Feature)', nameIt: 'Artiglio (Tratto Animale)', damage: '1d6', damageType: 'slashing', traits: ['agile', 'finesse', 'unarmed'] },
-    jaws: { id: 'animal-feature-jaws', name: 'Jaws (Animal Feature)', nameIt: 'Mascelle (Tratto Animale)', damage: '1d8', damageType: 'piercing', traits: ['unarmed'] },
+    claws: { id: 'animal-feature-claw', name: 'Claw (Animal Feature)', nameIt: 'Artiglio (Aspetto Animalesco)', damage: '1d6', damageType: 'slashing', traits: ['agile', 'finesse', 'unarmed'] },
+    jaws: { id: 'animal-feature-jaws', name: 'Jaws (Animal Feature)', nameIt: 'Mascelle (Aspetto Animalesco)', damage: '1d8', damageType: 'piercing', traits: ['unarmed'] },
 };
 
 export function isAnimalFeatureOn(character: Character, kind: AnimalFeatureKind): boolean {
@@ -150,7 +150,7 @@ export function getMasterMonsterHunterModifiers(character: Character): OptionalR
     return [{
         id: 'ranger:master-monster-hunter:recall-knowledge', name: 'Master Monster Hunter', bonus: 0, bonusType: 'untyped',
         selectors: ['skill-nature'], conditions: ['master-monster-hunter-recall'], source: 'Master Monster Hunter',
-        sourceIt: 'Maestro Cacciatore di Mostri',
+        sourceIt: 'Cacciatore di Mostri Magistrale',
     }];
 }
 

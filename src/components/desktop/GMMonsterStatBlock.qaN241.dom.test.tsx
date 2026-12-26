@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * QA n241, fuori lista 5, 6, 10, 11: lo statblock in italiano (archivio GM, anteprima delle evocazioni) con i dati veri.
- * Erinni: niente tratti di allineamento, «True Seeing» costante = Vista Verace; Kanker: Colpi-oggetto con il grado;
+ * Erinni: niente tratti di allineamento, «True Seeing» costante = Visione del Vero; Kanker: Colpi-oggetto con il grado;
  * Folla di Leshy del Mais: danni dell'anteprima Élite in italiano.
  */
 import { act } from 'react';
@@ -49,7 +49,7 @@ async function renderArchive(id: string) {
 }
 
 describe('QA n241: statblock in italiano', () => {
-    it('Erinni (FL5): niente Malvagio/Legale tra i tratti e nei Colpi; Vista Verace al posto di True Seeing', async () => {
+    it('Erinni (FL5): niente Malvagio/Legale tra i tratti e nei Colpi; Visione del Vero al posto di True Seeing', async () => {
         const original = await renderArchive('erinys');
         // I dati restano quelli: l'allineamento c'è nella creatura salvata
         expect(original.traits).toMatch(/evil/);
@@ -59,7 +59,7 @@ describe('QA n241: statblock in italiano', () => {
         const strikeTraits = Array.from(container.querySelectorAll('.gm-attack-traits')).map(s => s.textContent ?? '').join(' ');
         expect(strikeTraits).not.toMatch(/Malvagio|Legale|evil|lawful/i);
         const spells = container.querySelector('.gm-spellcasting')!.textContent ?? '';
-        expect(spells).toContain('Vista Verace');
+        expect(spells).toContain('Visione del Vero');
         // Il rituale Infernal Pact è il Patto Diabolico del Remaster (stesso testo)
         expect(spells).toContain('Patto Diabolico');
         expect(spells).not.toMatch(/True Seeing|Infernal Pact/);
@@ -70,7 +70,7 @@ describe('QA n241: statblock in italiano', () => {
         await renderArchive('kanker-seven-dooms-for-sandpoint');
         const text = container.textContent ?? '';
         expect(text).toContain('Pietra Tonante (Superiore)');
-        expect(text).toContain('Fiala di Acido (Superiore)');
+        expect(text).toContain('Ampolla d\'Acido (Superiore)');
         expect(text).toContain("Fuoco dell'Alchimista (Superiore)");
         expect(text).not.toMatch(/Greater (Thunderstone|Acid Flask|Alchemist's Fire)/);
     });

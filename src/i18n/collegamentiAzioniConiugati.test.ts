@@ -3,9 +3,9 @@ import { loadJsonStrings } from './glossarioLib';
 
 /**
  * QA n246: un collegamento a un'azione senza etichetta (`@UUID[…actionspf2e.Item.Tumble Through]`) a schermo diventa il nome
- * italiano dell'azione, all'infinito («Rotolare Attraverso»). Dopo «Quando», «Ogni volta che», «Mentre», «finché non»… la frase
- * vuole il verbo coniugato: «Quando Rotoli Attraverso con successo». Il collegamento deve allora avere l'etichetta
- * (`@UUID[…]{Rotoli Attraverso}`).
+ * italiano dell'azione, all'infinito («Destreggiarsi»). Dopo «Quando», «Ogni volta che», «Mentre», «finché non»… la frase
+ * vuole il verbo coniugato: «Quando ti Destreggi con successo». Il collegamento deve allora avere l'etichetta
+ * (`@UUID[…]{ti Destreggi}`).
  *
  * Solo le azioni (`actionspf2e`): un talento o un incantesimo dopo «Quando» può essere il soggetto della frase
  * («Quando Blocco col Ventaglio impedisce…», «Finché Resilienza della Quercia dura…»). «se» minuscolo resta fuori:
@@ -26,7 +26,7 @@ describe('azioni collegate dopo una congiunzione (QA n246)', () => {
         expect(hasUnlabeledActionAfterConjunction(`quando ti ${link('Take Cover')} dietro di esso`)).toBe(true);
         expect(hasUnlabeledActionAfterConjunction(`Ogni volta che ${link('Refocus')}, riempi`)).toBe(true);
         expect(hasUnlabeledActionAfterConjunction(`finché non ${link('Dismiss')} l'effetto`)).toBe(true);
-        expect(hasUnlabeledActionAfterConjunction(`Quando ${link('Tumble Through')}{Rotoli Attraverso} con successo`)).toBe(false);
+        expect(hasUnlabeledActionAfterConjunction(`Quando ${link('Tumble Through')}{ti Destreggi} con successo`)).toBe(false);
         expect(hasUnlabeledActionAfterConjunction(`scegli se ${link('Shove')} o ${link('Trip')} tutti e tre`)).toBe(false);
         expect(hasUnlabeledActionAfterConjunction(`puoi ${link('Stride')} due volte`)).toBe(false);
         expect(hasUnlabeledActionAfterConjunction('Quando @UUID[Compendium.pf2e.feats-srd.Item.Sweeping Fan Block] impedisce')).toBe(false);

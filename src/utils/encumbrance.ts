@@ -4,7 +4,7 @@
  */
 
 import type { Character, EquippedItem } from '../types';
-import { getArmor, getGear } from '../data/pf2e-loader';
+import { getArmor, getGearById, isInventoryContainer, type LoadedGear } from '../data/pf2e-loader';
 import { getEffectiveEquippedArmor } from './inventorArmor';
 import { getEquippedArmorEntry } from './equippedDefense';
 import { isFortified } from '../data/armorRuneEffects';
@@ -13,11 +13,18 @@ import { getBulkLimitAddends, getHeavyArmorBulkReduction, getWornArmorBulkReduct
 import { isInContainer } from './equipmentInstance';
 import { getToggledBulk } from './itemToggleStats';
 import { activeEquipment } from './grantedItemsActive';
+import { getAbilityModifier } from './abilityModifier';
+
+function gearUnitBulk(item: EquippedItem, gear: LoadedGear | undefined): number {
+    if (gear?.category === 'kit' && !item.bulk && !item.custom) return gear.bulk;
+    if (gear?.heldOrStowed !== undefined && !(item.worn || item.invested)) return gear.heldOrStowed;
+    return item.bulk || 0;
+}
 
 /** Inventory quantities count projectiles individually; common ammunition has Light Bulk per ten. */
 export function getEquipmentItemBulk(item: EquippedItem): number {
-    const per = getGear().find(g => g.id === item.id)?.bulkPer ?? 1;
-    return (item.bulk || 0) * Math.floor((item.quantity ?? 1) / per);
+    const gear = getGearById(item.id);
+    return gearUnitBulk(item, gear) * Math.floor((item.quantity ?? 1) / (gear?.bulkPer ?? 1));
 }
 
 /** Armor carried instead of worn (Player Core, Armor Statistics; Foundry `Bulk.increment`): negligible → Light, Light → 1, else +1. */
@@ -31,7 +38,7 @@ function carriedArmorBulk(bulk: number): number {
  * print, text export and armor options. `item.bulk` stays the listed value (for armor: the worn one): nothing here is saved.
  * `unit`: one piece; `total`: the whole stack.
  */
-export function getBulkReader(character: Character): { unit: (item: EquippedItem) => number; total: (item: EquippedItem) => number } {
+export function getBulkReader(character: Character) {
     const armorById = new Map(getArmor().map(a => [a.id, a]));
     // The worn armor is the entry in the Defense slot (as for AC), whatever the entry's `worn` flag says. An older sheet
     // with no entry for it counts the one it is given.
@@ -62,7 +69,7 @@ export function getBulkReader(character: Character): { unit: (item: EquippedItem
         const toggled = getToggledBulk(character, item);
         if (toggled !== undefined) return toggled;
         const armor = armorById.get(item.id);
-        return armor ? armorBulk(item, armor.category, isWornArmor(item)) : item.bulk || 0;
+        return armor ? armorBulk(item, armor.category, isWornArmor(item)) : gearUnitBulk(item, getGearById(item.id));
     };
     const total = (item: EquippedItem): number => {
         const quantity = item.quantity ?? 1;
@@ -74,7 +81,9 @@ export function getBulkReader(character: Character): { unit: (item: EquippedItem
         // Only one piece of the stack is worn
         return sumBulk([armorBulk(item, armor.category, true), armorBulk(item, armor.category, false) * (quantity - 1)]);
     };
-    return { unit, total };
+    // A row normally shows one copy. Projectiles have a Bulk only in complete bundles.
+    const row = (item: EquippedItem) => getGearById(item.id)?.bulkPer ? total(item) : unit(item);
+    return { unit, total, row };
 }
 
 export interface BulkStatus {
@@ -87,36 +96,71 @@ export interface BulkStatus {
     isOverloaded: boolean;
 }
 
-export function getBulkStatus(character: Character): BulkStatus {
-    const allGear = getGear();
+/** Accumulate from leaves up, in Light units. An unprocessed edge belongs to a
+ * cycle: count each member's own weight once, without passing it around the loop. */
+function containerLoads(equipment: EquippedItem[], weights: number[]) {
+    if (!equipment.some(item => item.containerId)) return { used: () => 0, reduction: 0 };
+    // Exact instance links take precedence over a legacy link to the first copy.
+    const owners = new Map<string, number>();
+    equipment.forEach((item, i) => { if (!owners.has(item.id)) owners.set(item.id, i); });
+    equipment.forEach((item, i) => { if (item.instanceId) owners.set(item.instanceId, i); });
+    const pending = equipment.map(() => 0);
+    const parents = equipment.map(item => {
+        if (!item.containerId) return;
+        const index = owners.get(item.containerId);
+        if (index === undefined) return;
+        const parent = equipment[index];
+        if (!isInventoryContainer(parent) || !isInContainer(item, parent, equipment)) return;
+        pending[index]++;
+        return index;
+    });
+    const loads = new Map<EquippedItem, number>();
+    const leaves: number[] = [];
+    pending.forEach((count, i) => { if (!count) leaves.push(i); });
+    let reduction = 0;
+    let backpackReduction = 0;
+    while (leaves.length) {
+        const index = leaves.pop()!;
+        const item = equipment[index];
+        const inside = loads.get(item) ?? 0;
+        const gear = inside ? getGearById(item.id) : undefined;
+        let ignored = 0;
+        if (gear?.isContainer) {
+            if (gear.traits.includes('extradimensional')) ignored = inside;
+            else if (item.worn || item.invested) {
+                ignored = Math.min(inside, bulkToLight(gear.bulkReduction));
+                if (gear.sharesBackpackLimit) {
+                    ignored = Math.min(ignored, bulkToLight(2) - backpackReduction);
+                    backpackReduction += ignored;
+                }
+            }
+        }
+        reduction += ignored;
+        const parentIndex = parents[index];
+        if (parentIndex === undefined) continue;
+        const parent = equipment[parentIndex];
+        loads.set(parent, (loads.get(parent) ?? 0) + bulkToLight(weights[index]) + inside - ignored);
+        if (--pending[parentIndex] === 0) leaves.push(parentIndex);
+    }
+    return { used: (item: EquippedItem) => (loads.get(item) ?? 0) / 10, reduction: reduction / 10 };
+}
+
+export function getInventoryBulk(character: Character) {
     const bulkOf = getBulkReader(character);
     // A granted item whose source is below the level / invalid stays in the inventory but weighs nothing
     const equipment: EquippedItem[] = activeEquipment(character.equipment);
-    const strMod = Math.floor(((character.abilityScores?.str ?? 10) - 10) / 2);
+    const strMod = getAbilityModifier(character.abilityScores?.str ?? 10);
     const addends = getBulkLimitAddends(character);
     const maxBulk = 10 + strMod + addends.max;
     const encumberedBulk = 5 + strMod + addends.encumberedAfter;
 
-    // Worn containers with bulk reduction (backpack: worn; magical ones always work)
-    let totalBulkReduction = 0;
-    for (const container of equipment) {
-        const gearData = allGear.find(g => g.id === container.id);
-        if (!gearData?.bulkReduction || gearData.bulkReduction <= 0) continue;
-        const isContainer = gearData.isContainer || container.isContainer ||
-            container.name?.toLowerCase().includes('backpack') ||
-            container.name?.toLowerCase().includes('pouch') ||
-            container.name?.toLowerCase().includes('bag of');
-        if (!isContainer) continue;
-        if (!(gearData.bulkReduction >= 10 || container.worn)) continue;
-        const inside = equipment.filter(item => isInContainer(item, container));
-        const bulkInside = sumBulk(inside.map(bulkOf.total));
-        totalBulkReduction += Math.min(gearData.bulkReduction, bulkInside);
-    }
-
-    const rawBulk = sumBulk(equipment.map(bulkOf.total));
+    const weights = equipment.map(bulkOf.total);
+    const loads = containerLoads(equipment, weights);
+    const totalBulkReduction = loads.reduction;
+    const rawBulk = sumBulk(weights);
     // Subtract in Light units: sumBulk() clamps negative values to 0, so it can't take a negative addend
     const currentBulk = Math.max(0, bulkToLight(rawBulk) - bulkToLight(totalBulkReduction)) / 10;
-    return {
+    const status: BulkStatus = {
         currentBulk,
         totalBulkReduction,
         encumberedBulk,
@@ -125,6 +169,11 @@ export function getBulkStatus(character: Character): BulkStatus {
         isEncumbered: totalBulkValue(currentBulk) > encumberedBulk,
         isOverloaded: totalBulkValue(currentBulk) > maxBulk,
     };
+    return { status, bulkOf, used: loads.used };
+}
+
+export function getBulkStatus(character: Character): BulkStatus {
+    return getInventoryBulk(character).status;
 }
 
 /** Encumbered (also when Overloaded) because of the carried Bulk. */

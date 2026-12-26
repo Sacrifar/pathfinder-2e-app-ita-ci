@@ -5,6 +5,7 @@
  * explicit confirmation adds the character to the local ones and opens its sheet. Cancelling saves nothing.
  * The parameter is removed from the address bar when the dialog is closed, so a reload does not import again.
  */
+import { formatMessage } from '../../utils/formatMessage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
@@ -204,10 +205,11 @@ export function ShareLinkImport() {
         const { character, existing } = state;
         const ancestry = names?.ancestries.find(a => a.id === character.ancestryId);
         const cls = names?.classes.find(c => c.id === character.classId);
-        const details = t('share.import.details')
-            .replace('{level}', String(character.level))
-            .replace('{ancestry}', ancestry ? getName(ancestry) : (names ? '—' : '…'))
-            .replace('{class}', cls ? getName(cls) : (names ? '—' : '…'));
+        const details = formatMessage(t('share.import.details'), {
+            level: character.level,
+            ancestry: ancestry ? getName(ancestry) : (names ? '—' : '…'),
+            class: cls ? getName(cls) : (names ? '—' : '…'),
+        });
         const displayName = character.name || t('share.import.unnamed');
         body = (
             <>
@@ -218,12 +220,12 @@ export function ShareLinkImport() {
                 </div>
                 {existing && (
                     <p className="share-import-text share-import-warning" role="note">
-                        {t('share.import.exists').replace('{name}', existing.name || t('share.import.unnamed')).replace('{level}', String(existing.level))}
+                        {formatMessage(t('share.import.exists'), { name: existing.name || t('share.import.unnamed'), level: existing.level })}
                     </p>
                 )}
                 {existing && confirmingReplace && (
                     <p className="share-import-text share-import-warning" role="alert">
-                        {t('share.import.replaceConfirm').replace('{name}', existing.name || t('share.import.unnamed'))}
+                        {formatMessage(t('share.import.replaceConfirm'), { name: existing.name || t('share.import.unnamed') })}
                     </p>
                 )}
             </>

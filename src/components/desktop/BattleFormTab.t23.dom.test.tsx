@@ -41,13 +41,13 @@ const STRIKES: Array<[string, string | undefined, string]> = [
     ['beard', undefined, 'Barba'],
     ['bone-shard', undefined, 'Scheggia d\'Osso'],
     ['fire-mote', undefined, 'Granello di Fuoco'],
-    ['glaive', 'PF2E.Weapon.Base.glaive', 'Glaive'],
+    ['glaive', 'PF2E.Weapon.Base.glaive', 'Falcione'],
     ['lightning-lash', undefined, 'Frusta di Fulmini'],
-    ['moonbeam', undefined, 'Raggio di Luna'],
+    ['moonbeam', undefined, 'Raggio Lunare'],
     ['rock', undefined, 'Roccia'],
     ['seed', undefined, 'Seme'],
-    // La spada lunga vera (Erinni) non e' la Spada Fiammeggiante
-    ['longsword', 'PF2E.Weapon.Base.longsword', 'Spada Lunga'],
+    // La spada d'arme vera (Erinni) non e' la Spada Fiammeggiante
+    ['longsword', 'PF2E.Weapon.Base.longsword', 'Spada d\'Arme'],
 ];
 
 /** Ogni forma con ogni opzione di ogni scelta, al rango massimo: i tipi che la scheda puo' mostrare */

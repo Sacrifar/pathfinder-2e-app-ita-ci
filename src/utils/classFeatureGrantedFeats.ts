@@ -2,7 +2,7 @@
  * Talenti che il testo di un privilegio di classe concede (GrantItem di Foundry) e che nessun modulo dedicato scrive.
  * Elenco dichiarato, non un lettore generico delle regole: un lettore darebbe anche le concessioni che dipendono dalla divinita'
  * (Deadly Simplicity) o che l'app mostra altrove (il talento Pet del famiglio), e riscriverebbe le voci dei moduli che gia' ci
- * sono (Blocco con lo Scudo di Comandante, Druido, Esemplare, Inventore, Forgiarune, Taumaturgo e Chierico Warpriest).
+ * sono (Parare con lo Scudo di Comandante, Druido, Esemplare, Inventore, Forgiarune, Taumaturgo e Chierico Warpriest).
  * Le voci sono 'bonus' con la loro fonte, ricostruite a ogni ricalcolo con ensureGrantedFeats. Ci sono anche sopra il livello
  * del personaggio (come per il Forgiarune): non valgono finche' non ci si arriva, e abbassando il livello non si perde niente.
  * Puro: restituisce lo stesso oggetto se non cambia niente.

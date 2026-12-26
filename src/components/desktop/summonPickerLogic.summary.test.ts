@@ -13,9 +13,9 @@ const tEn = tOf(en as Record<string, string>);
 
 describe('N7: riepilogo delle creature non evocabili al singolare', () => {
     it('italiano: una creatura = «un\'altra creatura», più creature = «altre N creature»', () => {
-        expect(lockedSummaryText(tIt, 'more', 1)).toBe('…e un\'altra creatura non ancora evocabile (serve un rango più alto dell\'incantesimo)');
+        expect(lockedSummaryText(tIt, 'more', 1)).toBe('…e un\'altra creatura non ancora evocabile (serve un grado più alto dell\'incantesimo)');
         expect(lockedSummaryText(tIt, 'tooHigh', 1)).toBe('…e un\'altra creatura con livello troppo alto per questo incantesimo');
-        expect(lockedSummaryText(tIt, 'more', 331)).toBe('…e altre 331 creature non ancora evocabili (serve un rango più alto dell\'incantesimo)');
+        expect(lockedSummaryText(tIt, 'more', 331)).toBe('…e altre 331 creature non ancora evocabili (serve un grado più alto dell\'incantesimo)');
         expect(lockedSummaryText(tIt, 'tooHigh', 4)).toBe('…e altre 4 creature con livello troppo alto per questo incantesimo');
     });
     it('inglese: «one more creature» (singolare, senza segnaposto come l\'italiano) e «N more creatures»', () => {

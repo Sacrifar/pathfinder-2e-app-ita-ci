@@ -12,18 +12,18 @@ const runes = [...Object.values(ARMOR_PROPERTY_RUNES), ...Object.values(PROPERTY
 
 /** Forme coniugate accettate; senza voce si cerca il nome italiano per intero */
 const FORMS: Record<string, RegExp> = {
-    'Strike': /\bColp(o|i|ire|isci|isce)\b/, 'Stride': /\bMuov/, 'Step': /\bPasso\b/, 'Interact': /\bInterag/,
-    'Dismiss': /\bConged/, 'Escape': /\bFugg/, 'Squeeze': /\bInfil/, 'Release': /\bRilasc/,
-    'Fly': /\bVol(a|i)/, 'Climb': /\bScal/, 'Swim': /\bNuot/, 'Burrow': /\bScav/, 'Sustain': /\bSosten/,
-    'Trip': /\bSgambett/, 'Grapple': /\bAfferr/, 'Force Open': /\bForz/, 'Steal': /\bRub/, 'Disarm': /\bDisarm/,
-    'Coerce': /\bCostring/, 'Request': /\bRichie/, 'Craft': /\bFabbric/, 'Recall Knowledge': /\bRicord\w* Conoscenza/,
+    'Strike': /\bColp(o|i|ire|isci|isce)\b/, 'Stride': /\bAvanz/, 'Step': /\bPasso\b/, 'Interact': /\bInterag/,
+    'Dismiss': /\bInterromp/, 'Escape': /\bSfugg/, 'Squeeze': /\b(ti String|String)/, 'Release': /\bLasci/,
+    'Fly': /\bVol(a|i)/, 'Climb': /\bScal/, 'Swim': /\bNuot/, 'Burrow': /\bScav/, 'Sustain': /\bManten|\bMantien/,
+    'Trip': /\bSbilanc/, 'Grapple': /\bLott/, 'Force Open': /\bForz/, 'Steal': /\bRub/, 'Disarm': /\bDisarm/,
+    'Coerce': /\bCostring/, 'Request': /\bRichie/, 'Craft': /\bFabbric/, 'Recall Knowledge': /\bRicord\w* Conoscenze/,
     'Conduct Energy': /\bCondu\w+ l'Energia/,
 };
 
-/** Rese sbagliate viste nelle rune */
+/** Rese sbagliate viste nelle rune e nomi di prima dei manuali italiani (2026-12-22) */
 const WRONG: Record<string, RegExp> = {
-    'Escape': /\b(Sfugg|Liberart|Liberarsi)/, 'Squeeze': /\b(Stringert|Stringersi)/, 'Dismiss': /\bInterromp/,
-    'Stride': /\bAvanz/, 'Release': /\bLasci\w* andare/,
+    'Escape': /\b(Fugg|Liberart|Liberarsi)/, 'Squeeze': /\bInfil/, 'Dismiss': /\bConged/,
+    'Stride': /\bMuov\w*(?! Furtiv)/, 'Release': /\bRilasc|\bLasci\w* andare/,
 };
 
 /** Parole che nell'inglese sono nomi di attivazione, non azioni: «Channeled Release», «Safe Release», «Set Free» */

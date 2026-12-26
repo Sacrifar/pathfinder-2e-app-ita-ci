@@ -15,6 +15,7 @@ Pathfinder 2e (Remaster) character builder + sheet, bilingual English/Italian. R
 - [docs/COMANDI.md](docs/COMANDI.md): prima di comandi oltre i test mirati, CI o deploy (test isolati, CI pubblica)
 - [docs/QA-PLAYBOOK.md](docs/QA-PLAYBOOK.md): QA nel browser
 - [docs/CSS-MAPPA.md](docs/CSS-MAPPA.md): prima di ogni modifica di aspetto
+- [docs/DECISIONI-UTENTE.md](docs/DECISIONI-UTENTE.md): comportamenti voluti e regole di design decise dall'utente, da non segnalare né cambiare (prima di QA, revisioni e fix di comportamento)
 - [docs/LEZIONI-AGENTI.md](docs/LEZIONI-AGENTI.md): lezioni operative per tutti (comandi che falliscono, ambiente), aggiornate da chi le scopre
 - [docs/BUG-REGISTRO.md](docs/BUG-REGISTRO.md) (bug), [ANALISI-BUCHI-AUDIT-2.md](docs/audit/ANALISI-BUCHI-AUDIT-2.md) (limiti degli audit), [docs/CODEX.md](docs/CODEX.md) (Codex CLI)
 - [MODULARITY.md](MODULARITY.md): esempi di migrazione (progressioni, errata, formule, validatori)
@@ -85,7 +86,7 @@ The sheet is also the builder: level goes up and down freely.
 - **Git**: niente commit, push, stash, reset o cambio branch senza autorizzazione esplicita dell'utente; commit solo sul branch di lavoro. Eccezioni:
   - il coordinatore (autorizzazione permanente in [docs/COORDINATORE.md](docs/COORDINATORE.md));
   - le sessioni delegate nel proprio worktree: committano sul branch del brief e possono fare **push solo del proprio branch** e aprire una **PR in bozza** verso il branch base del brief, per far girare la CI (mai merge, mai push su altri branch).
-- **Controlli pesanti non sul PC**: suite completa, `test:isolated`, audit, build, `tsc -b` completo e giro intero del banco (`GIRO=banco`) vanno in CI. In locale file di test pertinenti (`--poolOptions.forks.maxForks=2`) e `check:delegato` **senza** `--audit`; `test:guardie` è l'eccezione ammessa. Mai due comandi pesanti insieme. Dettagli in [docs/COMANDI.md](docs/COMANDI.md).
+- **Controlli pesanti non sul PC**: suite completa, `test:isolated`, audit, build, `tsc -b` completo e giro intero del banco (`GIRO=banco`) vanno in CI. I `*.cert.test.ts` che costruiscono PG interi sono pesanti: sul PC un solo processo per volta, su uno o due PG, il resto in CI (utente 2026-12-22). In locale file di test pertinenti (`--poolOptions.forks.maxForks=2`) e `check:delegato` **senza** `--audit`; `test:guardie` è l'eccezione ammessa. Mai due comandi pesanti insieme. Dettagli in [docs/COMANDI.md](docs/COMANDI.md).
 - **Lavoro preesistente**: non annullare, inglobare o attribuirsi modifiche altrui non committate; segnala le sovrapposizioni. Stesso worktree non vuol dire proprietà condivisa dei file.
 - **Decisioni di design in conflitto** (es. test che si contraddicono): confronta requisito corrente, decisione documentata e test; se resta ambiguo chiedi (delegato → coordinatore → utente). Mai riscrivere test solo per ottenere verde.
 - **Effetti situazionali**: toggle nel pannello situazionale o modificatore opzionale sul tiro; mai solo testo, mai sempre attivi. Nel pannello solo voci che lì si attivano davvero e non stanno altrove: niente righe informative, rimandi o duplicati di una spunta che vive altrove (decisione utente 2026-11-13).

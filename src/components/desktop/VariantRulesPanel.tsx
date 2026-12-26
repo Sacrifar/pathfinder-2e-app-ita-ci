@@ -34,9 +34,9 @@ const VARIANT_RULES: VariantRuleOption[] = [
     {
         key: 'gradualAbilityBoosts',
         name: 'Gradual Ability Boosts',
-        nameIt: 'Aumenti Graduali delle Caratteristiche',
+        nameIt: 'Aumenti Graduali degli Attributi',
         description: 'Gain 1 ability boost per level (2-20, except 6/11/16). The 4 boosts of each set of levels (2-5, 7-10, 12-15, 17-20) must go to different abilities: you cannot boost the same ability again until 3 others have been boosted.',
-        descriptionIt: 'Ottieni 1 aumento caratteristica per livello (2-20, eccetto 6/11/16). I 4 aumenti di ogni gruppo di livelli (2-5, 7-10, 12-15, 17-20) vanno a caratteristiche diverse: non puoi aumentare di nuovo la stessa finché non ne hai aumentate altre 3.',
+        descriptionIt: 'Ottieni 1 aumento di attributo per livello (2-20, eccetto 6/11/16). I 4 aumenti di ogni gruppo di livelli (2-5, 7-10, 12-15, 17-20) vanno ad attributi diversi: non puoi aumentare di nuovo lo stesso finché non ne hai aumentati altri 3.',
         level: 'basic',
     },
     {
@@ -52,7 +52,7 @@ const VARIANT_RULES: VariantRuleOption[] = [
         name: 'Proficiency Without Level',
         nameIt: 'Competenza Senza Livello',
         description: 'Proficiency bonus is 0/2/4/6/8 based on rank, without adding level.',
-        descriptionIt: 'Il bonus di competenza è 0/2/4/6/8 basato sul rango, senza aggiungere il livello.',
+        descriptionIt: 'Il bonus di competenza è 0/2/4/6/8 basato sul grado, senza aggiungere il livello.',
         level: 'advanced',
     },
     {

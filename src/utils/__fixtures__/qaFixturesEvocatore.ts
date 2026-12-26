@@ -14,7 +14,7 @@ export const QA_SPECS_EVOCATORE: QaSpec[] = [
     {
         file: 'EVF1-evocatore-firma-L5', no: 710, name: 'Evocatore Firma L5', cls: 'Summoner', level: 5, classKey: 'cha', boosts: ['cha', 'dex', 'con', 'wis'],
         spells: { known: ['Summon Animal', 'Force Barrage'] },
-        note: 'Evocatore L5 con Evoca Animale e Sbarramento di Forza nel repertorio, nessuna firma',
+        note: 'Evocatore L5 con Evoca Animale e Raffica di Forza nel repertorio, nessuna firma',
         check: c => {
             expect(c.spellcasting?.spellcastingType).toBe('spontaneous');
             expect(Object.values(c.spellcasting!.spellSlots).map(s => s.max)).toEqual([2, 2, 1]);
@@ -27,7 +27,7 @@ export const QA_SPECS_EVOCATORE: QaSpec[] = [
         patch: { masterSummonerRank: 4 },
         spells: { known: ['Summon Animal', 'Force Barrage'] },
         effective: ['Master Summoner'],
-        note: 'Evocatore L7 con Master Summoner sull\'unico slot di rango 4, nessuna firma',
+        note: 'Evocatore L7 con Master Summoner sull\'unico slot di grado 4, nessuna firma',
         check: async c => {
             expect(c.spellcasting!.spellSlots[4].max).toBe(0);
             expect(c.spellcasting!.restrictedSlots).toMatchObject([{ source: 'master-summoner', rank: 4, max: 2 }]);

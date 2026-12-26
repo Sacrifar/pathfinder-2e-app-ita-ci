@@ -42,7 +42,7 @@ const rankLines = (c: Character, rank: number) => {
 describe('stampa del repertorio spontaneo: le potenziate in automatico non occupano posti', () => {
     it('Sacred Spells: il sacro innalzato da sé è stampato al 2° ma il repertorio resta 0', () => {
         const withPick = { ...feat('Sacred Spells', 4), choiceMap: { sacredSpell0: named('Infuse Vitality') } } as CharacterFeat;
-        const { header, printed, blanks, limit } = rankLines(sorcerer([withPick], []), 2);
+        const { header, printed, blanks, limit } = rankLines(sorcerer([feat('Hallowed Necromancer Dedication', 2), withPick], []), 2);
         expect(printed).toBe(1);
         expect(header.known).toBe(`0/${limit}`);
         expect(blanks).toBe(limit);

@@ -8,7 +8,7 @@ import * as compagni from '../../utils/printCompanions';
 import { getClassIdByName } from '../../data/classMetadata';
 import { initializeSpellcastingForClass } from '../../utils/spellcastingInitializer';
 import { getSignatureSpellState } from '../../utils/signatureSpellRules';
-import { createEmptyCharacter } from '../../types/character';
+import { createEmptyCharacter, type Character } from '../../types/character';
 import { _resetCharacterStorageForTests } from '../../utils/characterStorage';
 import { loadSummonTexts } from '../../utils/summonTexts';
 import { createAnimalCompanion, getActions, getFeatById, getSpells } from '../../data';
@@ -16,7 +16,8 @@ import { buildPrintPage1 } from '../../utils/printSheet';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import registro from '../eccezioni.json';
 import { progresso } from '../progresso';
-import { azzeraLessico, campionePer, esiti, firmaVista, parte, pianoIntero, repertorioAtteso, verificaScheda, Verifica, type Caso } from './scheda';
+import { righeMagie } from './paginaMagie';
+import { azzeraLessico, campionePer, casiDelPiano, esiti, firmaVista, parte, pianoIntero, repertorioAtteso, verificaScheda, Verifica } from './scheda';
 
 const archivio = Object.entries(localStorage);
 afterAll(() => {
@@ -71,7 +72,7 @@ it('D1 Viking richiede una voce della classe e del controllo corretti per entram
             const viste = (['it', 'en'] as const).map(lingua => {
                 const v = new Verifica(lingua);
                 const categorie = buildPrintPage1(pg, lingua).weaponProficiencies.map(p => p.category);
-                expect(categorie).toContain(lingua === 'it' ? 'Spada Lunga' : 'Longsword');
+                expect(categorie).toContain(lingua === 'it' ? "Spada d'Arme" : 'Longsword');
                 for (const categoria of categorie) v.testo('stampa 1', categoria);
                 return { livello: 1, v };
             });
@@ -120,10 +121,55 @@ it('Ultimate Polymath firma anche la magia della musa aggiunta al repertorio', (
     const sc = pg.spellcasting!;
     const bardo = { ...pg, spellcasting: { ...sc, knownSpells: [] } };
     expect(getSignatureSpellState(bardo).all).toBe(true);
-    const righe = magie.buildPrintPage4(bardo, 'en')!.columns.columns.flat();
+    const righe = righeMagie(magie.buildPrintPage4(bardo, 'en'));
     const magia = righe.find(r => r.kind === 'spell' && r.name === 'Phantasmal Minion');
     expect(magia?.kind === 'spell' && magia.signature).toBe(true);
     expect(getSignatureSpellState({ ...bardo, level: 19 }).all).toBe(false);
+});
+
+it('legge tutte le facciate degli incantesimi e la forma compatta del repertorio distintivo', async () => {
+    await loadSummonTexts();
+    const bardo = (level: number) => {
+        const pg = initializeSpellcastingForClass({
+            ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, classSpecializationId: 'muse_polymath', level,
+            feats: [{ source: 'class', featId: 'ultimate-polymath', level: 20 }],
+        });
+        const occulti = (rango: number) => getSpells().filter(s => s.rank === rango && s.traditions.includes('occult') && !s.isRitual && s.name !== 'Phantasmal Minion');
+        return recalculateCharacter({ ...pg, spellcasting: { ...pg.spellcasting!, knownSpells: [1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap(r => occulti(r).slice(0, 3).map(s => s.id)) } });
+    };
+    const errori = (pg: Character) => {
+        const v = new Verifica('it');
+        verificaScheda(v, pg, []);
+        return v.errori;
+    };
+    // `altera` riceve le righe della prima facciata e rende la stampa da leggere
+    function prova(pg: Character, altera: (righe: magie.SpellPageLine[], p: magie.PrintPage4) => magie.PrintPage4) {
+        const prima = errori(pg);
+        const p = magie.buildPrintPage4(pg, 'it')!;
+        try {
+            vi.spyOn(magie, 'buildPrintPage4').mockReturnValue(altera(righeMagie(p), p));
+            return [...errori(pg)].filter(e => !prima.has(e));
+        } finally { vi.restoreAllMocks(); }
+    }
+    const una = (righe: magie.SpellPageLine[]) => ({ columns: [righe, []], hidden: 0 }) as magie.SpellColumns;
+    const pg = bardo(20);
+    const righe = righeMagie(magie.buildPrintPage4(pg, 'it'));
+    expect(righe.filter(r => r.kind === 'all-signature')).toHaveLength(1);
+    expect([...errori(pg)].filter(e => /stampa incantesimi|tutto distintivo/.test(e))).toEqual([]);
+
+    // Le stesse righe su due facciate: nessuna differenza. Senza la seconda mancano.
+    const meta = Math.floor(righe.length / 2);
+    expect.soft(prova(pg, (r, p) => ({ ...p, columns: una(r.slice(0, meta)), additionalPages: [una(r.slice(meta))] }))).toEqual([]);
+    expect.soft(prova(pg, (r, p) => ({ ...p, columns: una(r.slice(0, meta)), additionalPages: [] })).length).toBeGreaterThan(5);
+    // Un solo incantesimo perso, uno stampato due volte, la nota che manca e una stella che manca
+    const ultimo = righe.findLastIndex(r => r.kind === 'spell' && r.signature);
+    expect.soft(prova(pg, (r, p) => ({ ...p, columns: una(r.toSpliced(ultimo, 1)), additionalPages: [] }))).toHaveLength(1);
+    expect.soft(prova(pg, (r, p) => ({ ...p, columns: una(r.toSpliced(ultimo, 0, r[ultimo])), additionalPages: [] }))).toHaveLength(1);
+    expect.soft(prova(pg, (r, p) => ({ ...p, columns: una(r.filter(x => x.kind !== 'all-signature')), additionalPages: [] })).length).toBeGreaterThan(5);
+    expect.soft(prova(pg, (r, p) => ({ ...p, columns: una(r.with(ultimo, { ...r[ultimo], signature: false } as magie.SpellPageLine)), additionalPages: [] }))).toHaveLength(2);
+    // Al 19° Supremo Eclettismo non c'è ancora: la nota sarebbe falsa
+    expect(prova(bardo(19), (r, p) => ({ ...p, columns: una([r[0], { kind: 'all-signature' }, ...r.slice(1)]), additionalPages: [] })))
+        .toEqual(['nota tutto distintivo: true ≠ false']);
 });
 
 it('D1 la voce di stampa della musa da sola non giustifica il difetto nei pannelli', () => {
@@ -147,9 +193,6 @@ it('D1 la voce di stampa della musa da sola non giustifica il difetto nei pannel
         expect(esamina()).toHaveLength(1);
     } finally { registro.eccezioni = originali; }
 });
-
-let campione: Caso[];
-const personaggi = () => campione ??= campionePer('scheda');
 
 it('le azioni di Stamina stampano una sola voce dal catalogo', () => {
     for (const slug of ['steel-your-resolve', 'encouraging-words']) {
@@ -189,12 +232,13 @@ it('la Dedizione dell’Alchimista stampa il nome delle bombe in entrambe le lin
     }
 });
 
-it('R14–21 rifiuta singole omissioni e scambi nelle cinque pagine', async () => {
+// Le due coppie per nome, non dalla parte: ognuna è una prova, e se ne manca una prove.json dà rosso
+it.each([['rogue-01', 'bard-02'], ['rogue-02', 'bard-01']])('R14–21 rifiuta singole omissioni e scambi nelle cinque pagine di %s e %s', async (...coppia) => {
     await loadSummonTexts();
-    const casi = personaggi();
-    const ladro = casi.find(c => c.classe === 'rogue')?.livelli[5];
-    const bardo = casi.find(c => c.classe === 'bard')?.livelli[5];
-    function prova(n: string, caso: NonNullable<typeof ladro>, altera: () => void) {
+    const casi = casiDelPiano(...coppia);
+    expect(casi.map(c => c.id)).toEqual(coppia);
+    const [ladro, bardo] = casi.map(c => c.livelli[5]);
+    function prova(n: string, caso: typeof ladro, altera: () => void) {
         const leggi = () => {
             const v = new Verifica('it');
             verificaScheda(v, caso.pg, caso.azioni);
@@ -206,57 +250,53 @@ it('R14–21 rifiuta singole omissioni e scambi nelle cinque pagine', async () =
             expect.soft([...leggi()].filter(e => !prima.has(e)), n).not.toEqual([]);
         } finally { vi.restoreAllMocks(); }
     }
-    if (ladro) {
-        const uno = () => stampa.buildPrintPage1(ladro.pg, 'it');
-        prova('R18 Volontà', ladro, () => {
-            const p = uno();
-            vi.spyOn(stampa, 'buildPrintPage1').mockReturnValue({ ...p, saves: p.saves.filter(s => s.key !== 'will') });
-        });
-        const lore = { ...ladro, pg: { ...ladro.pg, skills: [...ladro.pg.skills, { name: 'Undead Lore', ability: 'int' as const, proficiency: 'trained' as const }] } };
-        prova('R19 Sapienza', lore, () => {
-            const p = stampa.buildPrintPage1(lore.pg, 'it');
-            expect(p.skills.some(s => s.isLore)).toBe(true);
-            vi.spyOn(stampa, 'buildPrintPage1').mockReturnValue({ ...p, skills: p.skills.filter(s => !s.isLore) });
-        });
-        for (const scambio of [false, true]) prova(scambio ? 'R20 posti' : 'R20 aumento', ladro, () => {
-            const p = pagine.buildPrintPage2(ladro.pg, 'it');
-            const livello = p.levels.find(l => l.slots.some(s => s.type === 'class' && s.name) && l.slots.some(s => s.type === 'skill' && s.name))!;
-            if (scambio) {
-                const a = livello.slots.find(s => s.type === 'class')!;
-                const b = livello.slots.find(s => s.type === 'skill')!;
-                [a.name, b.name] = [b.name, a.name];
-            } else delete p.levels.find(l => l.skillIncrease)!.skillIncrease;
-            vi.spyOn(pagine, 'buildPrintPage2').mockReturnValue(p);
-        });
-        prova('R21 azione rinominata', ladro, () => {
-            const p = pagine.buildPrintPage3(ladro.pg, 'it');
-            p.actions[0].name = 'Nome errato';
-            vi.spyOn(pagine, 'buildPrintPage3').mockReturnValue(p);
-        });
-    }
-    if (bardo) {
-        prova('R15 focus perso dal produttore', bardo, () => {
-            const d = dati.getSpellPrintDataOrNull(bardo.pg)!;
-            expect(d.focus.groups.length).toBeGreaterThan(0);
-            vi.spyOn(dati, 'getSpellPrintDataOrNull').mockReturnValue({ ...d, focus: { ...d.focus, groups: [] } });
-        });
-        prova('R16 rango errato', bardo, () => {
-            const p = magie.buildPrintPage4(bardo.pg, 'it')!;
-            const r = p.columns.columns.flat().find(x => x.kind === 'rank' && x.rank === 1);
-            if (r?.kind === 'rank') r.rank = 8;
-            vi.spyOn(magie, 'buildPrintPage4').mockReturnValue(p);
-        });
-        prova('R14 firma indebita', bardo, () => {
-            const p = magie.buildPrintPage4(bardo.pg, 'it')!;
-            const r = p.columns.columns.flat().find(x => x.kind === 'spell' && !x.signature);
-            if (r?.kind === 'spell') r.signature = true;
-            vi.spyOn(magie, 'buildPrintPage4').mockReturnValue(p);
-        });
-        const conPet = { ...bardo, pg: { ...bardo.pg, pets: [createAnimalCompanion('Lupo', 'wolf', 6)] } };
-        prova('R17 pagina 5 assente', conPet, () => {
-            vi.spyOn(compagni, 'buildPrintPage5').mockReturnValue(null);
-        });
-    }
+    const uno = () => stampa.buildPrintPage1(ladro.pg, 'it');
+    prova('R18 Volontà', ladro, () => {
+        const p = uno();
+        vi.spyOn(stampa, 'buildPrintPage1').mockReturnValue({ ...p, saves: p.saves.filter(s => s.key !== 'will') });
+    });
+    const lore = { ...ladro, pg: { ...ladro.pg, skills: [...ladro.pg.skills, { name: 'Undead Lore', ability: 'int' as const, proficiency: 'trained' as const }] } };
+    prova('R19 Sapienza', lore, () => {
+        const p = stampa.buildPrintPage1(lore.pg, 'it');
+        expect(p.skills.some(s => s.isLore)).toBe(true);
+        vi.spyOn(stampa, 'buildPrintPage1').mockReturnValue({ ...p, skills: p.skills.filter(s => !s.isLore) });
+    });
+    for (const scambio of [false, true]) prova(scambio ? 'R20 posti' : 'R20 aumento', ladro, () => {
+        const p = pagine.buildPrintPage2(ladro.pg, 'it');
+        const livello = p.levels.find(l => l.slots.some(s => s.type === 'class' && s.name) && l.slots.some(s => s.type === 'skill' && s.name))!;
+        if (scambio) {
+            const a = livello.slots.find(s => s.type === 'class')!;
+            const b = livello.slots.find(s => s.type === 'skill')!;
+            [a.name, b.name] = [b.name, a.name];
+        } else delete p.levels.find(l => l.skillIncrease)!.skillIncrease;
+        vi.spyOn(pagine, 'buildPrintPage2').mockReturnValue(p);
+    });
+    prova('R21 azione rinominata', ladro, () => {
+        const p = pagine.buildPrintPage3(ladro.pg, 'it');
+        p.actions[0].name = 'Nome errato';
+        vi.spyOn(pagine, 'buildPrintPage3').mockReturnValue(p);
+    });
+    prova('R15 focus perso dal produttore', bardo, () => {
+        const d = dati.getSpellPrintDataOrNull(bardo.pg)!;
+        expect(d.focus.groups.length).toBeGreaterThan(0);
+        vi.spyOn(dati, 'getSpellPrintDataOrNull').mockReturnValue({ ...d, focus: { ...d.focus, groups: [] } });
+    });
+    prova('R16 rango errato', bardo, () => {
+        const p = magie.buildPrintPage4(bardo.pg, 'it')!;
+        const r = righeMagie(p).find(x => x.kind === 'rank' && x.rank === 1);
+        if (r?.kind === 'rank') r.rank = 8;
+        vi.spyOn(magie, 'buildPrintPage4').mockReturnValue(p);
+    });
+    prova('R14 firma indebita', bardo, () => {
+        const p = magie.buildPrintPage4(bardo.pg, 'it')!;
+        const r = righeMagie(p).find(x => x.kind === 'spell' && !x.signature);
+        if (r?.kind === 'spell') r.signature = true;
+        vi.spyOn(magie, 'buildPrintPage4').mockReturnValue(p);
+    });
+    const conPet = { ...bardo, pg: { ...bardo.pg, pets: [createAnimalCompanion('Lupo', 'wolf', 6)] } };
+    prova('R17 pagina 5 assente', conPet, () => {
+        vi.spyOn(compagni, 'buildPrintPage5').mockReturnValue(null);
+    });
 }, 600_000);
 
 it('riconosce segnaposto, slug, inglese e nomi discordanti o ambigui', () => {
@@ -278,7 +318,7 @@ it('riconosce segnaposto, slug, inglese e nomi discordanti o ambigui', () => {
 it('verifica la scelta di Viking Shieldbearer e il nome nelle competenze stampate oltre a nomi e numeri di ogni livello', async () => {
     await loadSummonTexts();
     const risultati = [];
-    const casi = personaggi();
+    const casi = campionePer('scheda');
     const finito = progresso('scheda', casi.length);
     for (const caso of casi) {
         const inizio = performance.now();
@@ -294,7 +334,7 @@ it('verifica la scelta di Viking Shieldbearer e il nome nelle competenze stampat
                     const categorie = buildPrintPage1(pg, lingua).weaponProficiencies.map(p => p.category);
                     expect(categorie).not.toContain('weapon-base-{item|flags.system.rulesSelections.weapon}');
                     if (voce) expect(categorie).toContain(voce.choices?.[0] === 'longsword'
-                        ? (lingua === 'it' ? 'Spada Lunga' : 'Longsword')
+                        ? (lingua === 'it' ? "Spada d'Arme" : 'Longsword')
                         : (lingua === 'it' ? 'Ascia da Battaglia' : 'Battle Axe'));
                 }
                 voci.push({ livello: pg.level, v });

@@ -49,6 +49,7 @@ export const PetAddModal: React.FC<PetAddModalProps> = ({
     abilityChoices, onAbilityChoicesChange,
 }) => {
     const { t, language } = useLanguage();
+    const proficiencyWithoutLevel = character.variantRules?.proficiencyWithoutLevel;
     const getLocalizedSize = (size: string) => t(`pets.size.${size}`) || size;
     return (
         <div
@@ -336,7 +337,7 @@ export const PetAddModal: React.FC<PetAddModalProps> = ({
                                                 color: 'var(--text-secondary, #888)',
                                                 marginTop: '4px',
                                             }}>
-                                                {getLocalizedSize(template.size)} • {t('pets.hp')}: {template.startingHP} • {t('pets.ac')}: {computeAnimalCompanionCombat(template, character.level).armorClass}
+                                                {getLocalizedSize(template.size)} • {t('pets.hp')}: {template.startingHP} • {t('pets.ac')}: {computeAnimalCompanionCombat(template, character.level, 'young', undefined, { proficiencyWithoutLevel }).armorClass}
                                             </div>
                                         </div>
                                     ))}
@@ -394,7 +395,7 @@ export const PetAddModal: React.FC<PetAddModalProps> = ({
                                                 color: 'var(--text-secondary, #888)',
                                                 marginTop: '4px',
                                             }}>
-                                                {getLocalizedSize(template.size)} • {t('pets.ac')}: {computeEidolonCombat(template, character.level, {}, { keyAttribute: newKeyAttribute, archetype: getArchetypeEidolon(character) }).armorClass}
+                                                {getLocalizedSize(template.size)} • {t('pets.ac')}: {computeEidolonCombat(template, character.level, {}, { keyAttribute: newKeyAttribute, archetype: getArchetypeEidolon(character), proficiencyWithoutLevel }).armorClass}
                                             </div>
                                         </div>
                                     ))}

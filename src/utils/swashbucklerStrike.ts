@@ -11,7 +11,8 @@ import { hasClassFeatureOf } from './classFeatureOf';
 import type { WeaponRunes } from '../types';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import type { OptionalRollModifier } from './situationalEffects';
-import { calculateWeaponDamage, isRangedWeapon } from './pf2e-math';
+import { getAbilityModifier, getStrikingDice, isRangedWeapon } from './pf2e-math';
+import { countStrikeRuleDice } from './strikeRuleDice';
 import { getSwashbucklerStyle, getPreciseStrikeFinisherDice } from './swashbucklerPanache';
 import { characterHasEffectiveFeatId } from './featIdMatch';
 import { FIRST_INCREMENT_ATOM } from './rangeToggles';
@@ -32,7 +33,7 @@ const hasFeat = (character: Character, slug: string) => characterHasEffectiveFea
 export function getSwashbucklerStrikeModifiers(character: Character, weapon: LoadedWeapon, weaponRunes?: WeaponRunes): OptionalRollModifier[] {
     if (!isSwashbuckler(character)) return [];
     const mods: OptionalRollModifier[] = [];
-    const diceCount = Number(calculateWeaponDamage(character, weapon, false, { runes: weaponRunes }).match(/^(\d+)d/)?.[1] ?? 0);
+    const diceCount = countStrikeRuleDice(weapon, getStrikingDice(character, weapon, weaponRunes?.strikingRune));
     const melee = !isRangedWeapon(weapon);
     if (character.level >= 9 && getSwashbucklerStyle(character)?.id === 'gymnast' && diceCount) {
         mods.push({
@@ -208,7 +209,7 @@ function getFinisherFailureModifiers(character: Character, kind: 'melee' | 'thro
 
 /** Temporary HP of Vivacious Bravado: level + Charisma modifier, until the start of your next turn. */
 export function getVivaciousBravadoTempHp(character: Character): number {
-    return Math.max(0, character.level + Math.floor((character.abilityScores.cha - 10) / 2));
+    return Math.max(0, character.level + getAbilityModifier(character.abilityScores.cha));
 }
 
 /** Temporary HP of Revitalizing Finisher: half your level. */

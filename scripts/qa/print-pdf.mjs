@@ -144,9 +144,9 @@ const KNOWN = {
   'G-chierico-L5.json': ['17', 'tempra', '+9', 'riflessi', '+7', 'volontà', '+10', 'percezione', 'pugno', '+7/+3/-1', '1d4 contundente'],
 };
 
-// PG con incantesimi, focus, innati, oggetti con incantesimi o rituali: la pagina 4 c'e'. Gli altri hanno 3 pagine (nessuna pagina 4 vuota).
+// Le fixture predefinite con incantesimi entrano ancora in una facciata. PRINT_PAGES conta le facciate fisiche per altri PG.
 const WITH_SPELLS = new Set(['G-chierico-L5.json', 'utente-test1-investigator-L5.json', 'stampa-incantesimi-L9.json', 'G-bardo-composizioni-L5.json', 'D-strega-famiglio-L5.json',
-  // la cineticista non incanta, ma indossa oggetti che concedono incantesimi (Vischio Primevo, Attenuatore del Portale): pagina 4 solo con la sezione oggetti
+  // la cineticista non incanta, ma indossa oggetti che concedono incantesimi (Vischio Primordiale, Attenuatore del Portale): pagina 4 solo con la sezione oggetti
   'G-cineta-scudi-frantumati-L12.json', 'stampa-biografia-azioni-L5.json']);
 
 // PG con compagni (animale, famiglio, eidolon, costrutto, evocazioni): una pagina in piu', la 5 (utils/printCompanions.ts)
@@ -214,12 +214,15 @@ async function runRouteMode() {
           bio: [...document.querySelectorAll('.ps-text-box .ps-clamp')].map(e => e.textContent.trim().slice(0, 30)).filter(Boolean),
           // testo che esce dal suo riquadro a righe fisse (la stima di printLayoutPages.ts non basta)
           clampOverflow: [...document.querySelectorAll('.ps-clamp')].filter(e => e.scrollHeight > e.clientHeight + 1).map(e => `${e.className}: ${e.scrollHeight}>${e.clientHeight}`),
-          // pagina 4: righe di incantesimo non accorciate (si cercano nel PDF), conteggi, colonne che non contengono le loro righe
-          spells: [...document.querySelectorAll('.ps-sp-spell .ps-sp-name')].filter(e => e.textContent.trim() && e.scrollWidth <= e.clientWidth).map(e => e.textContent.trim()),
+          // Ogni riga non accorciata deve essere sulla sua facciata fisica, anche dopo la quarta.
+          spellPages: pages.flatMap((p, i) => p.matches('.ps-page-4') ? [{
+            number: i + 1,
+            spells: [...p.querySelectorAll('.ps-sp-name')].filter(e => e.textContent.trim() && e.scrollWidth <= e.clientWidth).map(e => e.textContent.trim()),
+            entries: [...p.querySelectorAll('.ps-sp-entry-title')].map(e => e.textContent.trim()),
+            attack: [...p.querySelectorAll('.ps-sp-stats, .ps-sp-entry-stats')].some(e => /attacco|attack/i.test(e.textContent)),
+          }] : []),
           spellCount: document.querySelectorAll('.ps-sp-spell:not(.ps-sp-empty)').length,
           spellSlotsEmpty: document.querySelectorAll('.ps-sp-spell.ps-sp-empty').length,
-          spellStats: document.querySelectorAll('.ps-sp-stats, .ps-sp-entry-stats').length,
-          spellEntries: [...document.querySelectorAll('.ps-sp-entry-title')].map(e => e.textContent.trim()),
           spellTruncated: [...document.querySelectorAll('.ps-sp-name, .ps-sp-entry-title, .ps-sp-entry-stats, .ps-sp-stats')].filter(e => e.scrollWidth > e.clientWidth).length,
           spellColOverflow: [...document.querySelectorAll('.ps-sp-col')].filter(e => e.scrollHeight > e.clientHeight + 1).length,
           spellColBottom: [...document.querySelectorAll('.ps-sp-col')].map(c => Math.max(0, ...[...c.children].map(e => e.getBoundingClientRect().bottom)) - c.getBoundingClientRect().bottom),
@@ -321,14 +324,14 @@ async function runRouteMode() {
       for (const n of r.dom.actions) if (!page(3).includes(norm(n))) problems.push(`pagina 3: azione «${n}» assente`);
       for (const n of r.dom.bio) if (!page(3).includes(norm(n))) problems.push(`pagina 3: testo «${n}» assente`);
     }
-    // pagina 4 (solo se il PG ha incantesimi): ogni voce, ogni incantesimo non accorciato dal CSS, attacco e CD scritti
-    if (r.dom.nPages >= 4) {
-      for (const n of r.dom.spellEntries) if (!page(4).includes(norm(n))) problems.push(`pagina 4: voce «${n}» assente`);
-      for (const n of r.dom.spells) if (!page(4).includes(norm(n))) problems.push(`pagina 4: incantesimo «${n}» assente`);
-      // la cineticista ha solo la sezione degli oggetti (nessun attacco): l'attacco si controlla dove c'e' una voce o una riga di numeri
-      if (r.dom.spellStats > 0 && !/(attacco|attack) [+-]\d+/.test(page(4))) problems.push('pagina 4 senza attacco incantesimo');
-      if (r.dom.spellCount + r.dom.spellSlotsEmpty === 0) problems.push('pagina 4 senza nessuna riga di incantesimo');
+    if (WITH_SPELLS.has(r.fx) && !r.dom.spellPages.length) problems.push('sezione incantesimi assente');
+    for (const { number, entries, spells, attack } of r.dom.spellPages) {
+      const printed = page(number);
+      for (const n of entries) if (!printed.includes(norm(n))) problems.push(`pagina ${number}: voce «${n}» assente`);
+      for (const n of spells) if (!printed.includes(norm(n))) problems.push(`pagina ${number}: incantesimo «${n}» assente`);
+      if (attack && !/(attacco|attack) [+-]\d+/.test(printed)) problems.push(`pagina ${number} senza attacco incantesimo`);
     }
+    if (r.dom.spellPages.length && r.dom.spellCount + r.dom.spellSlotsEmpty === 0) problems.push('sezione incantesimi senza righe');
     const expected = [r.dom.name, r.dom.ac, r.dom.hp, ...r.dom.skills.flatMap(s => [s.name, s.total]), ...r.dom.strikes.flatMap(s => [s.name, s.attack, s.damage]), ...(KNOWN[r.fx] || [])]
       .map(norm).filter(Boolean);
     const missing = [...new Set(expected.filter(e => !all.includes(e)))];

@@ -18,6 +18,7 @@ import type { Character, EquippedItem, Pet } from '../types/character';
 import { compareCreatures } from '../services/creatureSearch';
 import { buildSpellSlugIndex, resolveSpellSlug, type SpellSlugIndex } from './spellListData';
 import { getVisiblePreparedSlots } from './preparedSlots';
+import { innateRowKey } from './innateRows';
 import { getRestrictedSlotSpells } from './restrictedSlotSpells';
 import { getItemGrantedSpellEntries, spendItemGrantedSpell, type ItemGrantedSpellEntry } from './itemGrantedSpellList';
 import { consumeArmedSpellshape } from './spellshapeBar';
@@ -25,10 +26,11 @@ import { itemKey } from './equipmentInstance';
 import { affixRuleOf, getAffix } from './spellheartAffix';
 import { dedupeByName, filterSummonCandidates, getInnateSummonLaunch, getSummonRuleForSpell, getSummonSpellRule, isBaseCommon, maxSummonLevel, SUMMON_SPELL_RULES, type SummonElement } from './summonRules';
 import { getSummonStatus, isSummonPet } from './summonedCreatures';
-import { getActiveFeats } from './featSlotUsage';
-import { hasUltimatePolymath } from './ultimatePolymath';
-import { getSummoningSlotRanks } from './spellHeightening';
-import { isReanimatorArchetypeSignature, isReanimatorSignature } from './reanimatorFeats';
+import { getEffectiveFeats } from './featSlotUsage';
+import { archetypeRepertoire, bardView } from './esotericPolymath';
+import { getAutoHeightenRank, getMaxSlotRank, getSummoningSlotRanks, repertoireSpellRanks } from './spellHeightening';
+import { learnedSpellRank } from './spellRanks';
+import { isReanimatorArchetypeSignature } from './reanimatorFeats';
 
 /** Fearsome Familiar: slug (usato in `SummonData.sourceId`) e `_id` Foundry (`feats[].featId` puo' avere l'uno o l'altro). */
 export const FEARSOME_FAMILIAR_ID = { slug: 'fearsome-familiar', rawId: 'PkQo8tb0Yby1pFU0' } as const;
@@ -131,7 +133,7 @@ export function getSummonItemSources(character: Pick<Character, 'equipment'> & P
 /**
  * Consumabili e pergamene che lanciano un incantesimo di evocazione a scelta libera (Frammenti Elementali, bulbi): una fonte per riga, che
  * l'evocazione consuma. Sono le righe senza il loro tasto (`useFromSummonPicker`), tolte quelle con le creature dell'oggetto (sopra) e
- * quelle che questo personaggio non può lanciare (pergamena fuori lista, senza il successo di Ingannare un Oggetto Magico).
+ * quelle che questo personaggio non può lanciare (pergamena fuori lista, senza il successo di Ingannare Oggetti Magici).
  */
 function getConsumableSpellSources(rows: ItemGrantedSpellEntry[]): SummonExtraSource[] {
     return rows.flatMap(entry => {
@@ -196,7 +198,7 @@ export function fearsomeFamiliarMaxLevel(characterLevel: number): number {
 
 /** Il personaggio ha Fearsome Familiar al suo livello (builder: un talento sopra il livello corrente non conta). */
 export function hasFearsomeFamiliar(character: Pick<Character, 'feats' | 'level'> & Partial<Pick<Character, 'variantRules'>>): boolean {
-    return getActiveFeats(character).some(f =>
+    return getEffectiveFeats(character).some(f =>
         f.level <= character.level &&
         (f.featId === FEARSOME_FAMILIAR_ID.slug || f.featId === FEARSOME_FAMILIAR_ID.rawId || getFeatById(f.featId)?.id === FEARSOME_FAMILIAR_ID.slug),
     );
@@ -344,7 +346,6 @@ function getCastingSummonSources(character: Character, spellLookup: (spellId: st
     const slotRanks = (spellSlots: Record<number, { max: number } | undefined> | undefined) =>
         Object.entries(spellSlots ?? {}).filter(([, slot]) => (slot?.max ?? 0) > 0).map(([rank]) => Number(rank));
     const mainSlotRanks = slotRanks(casting.spellSlots);
-    const maxSlotRank = mainSlotRanks.length > 0 ? Math.max(...mainSlotRanks) : 0;
     /** Ranghi gia' raccolti per (origine, slug): uno stesso incantesimo da piu' righe resta una fonte. */
     const grouped = new Map<string, { slug: string; origin: SummonSpellSource['origin']; ranks: Set<number> }>();
     const add = (origin: SummonSpellSource['origin'], slug: string, rank: number, minRank: number) => {
@@ -356,12 +357,12 @@ function getCastingSummonSources(character: Character, spellLookup: (spellId: st
     };
 
     // innati
-    (casting.innateSpells ?? []).forEach((row, i) => {
+    (casting.innateSpells ?? []).forEach(row => {
         const spell = spellLookup(row.spellId);
         const launch = spell && getInnateSummonLaunch({ spell, heightenedRank: row.heightenedRank, source: row.source });
         if (!launch) return;
         out.push({
-            key: `innate:${row.itemGrantKey ?? row.spellId}:${i}`, slug: launch.rule.slug, ranks: [launch.rank],
+            key: `innate:${innateRowKey(row)}`, slug: launch.rule.slug, ranks: [launch.rank],
             ...(launch.element ? { element: launch.element } : {}), ...(launch.requiredTraits ? { requiredTraits: launch.requiredTraits } : {}),
             origin: 'innate', label: row.source, ...(row.itemGrantKey ? { fromItem: true as const } : {}),
         });
@@ -375,42 +376,43 @@ function getCastingSummonSources(character: Character, spellLookup: (spellId: st
                 if (slot.expended) continue;
                 for (const id of [slot.spellId, slot.altSpellId]) {
                     const found = rulesOf(id);
-                    if (found) add('prepared', found.rule.slug, rank, found.rule.minRank);
+                    if (found && !(casting.archetypeCasting && casting.knownSpells?.includes(found.spell.id))) {
+                        add('prepared', found.rule.slug, rank, found.rule.minRank);
+                    }
                 }
             }
         }
     }
 
-    // repertorio spontaneo
-    if (casting.spellcastingType === 'spontaneous') {
-        // Ultimate Polymath: tutto il repertorio è distintivo
-        const signature = new Set(hasUltimatePolymath(character) ? casting.knownSpells ?? [] : casting.signatureSpells ?? []);
+    // Repertorio spontaneo o Dedizione nel blocco principale.
+    const addRepertoire = (character: Character) => {
+        const casting = character.spellcasting;
+        if (!casting || (casting.spellcastingType !== 'spontaneous' && !casting.archetypeCasting)) return;
+        const maxSlotRank = getMaxSlotRank(character);
         // Gli incantesimi che un oggetto investito aggiunge a `knownSpells` contano solo come fonte-oggetto, al rango dell'oggetto
         const fromItems = new Set(casting.itemGrantedSpells ?? []);
         // Master / Legendary Summoner: gli slot d'evocazione valgono come slot del loro rango per i summon
         const summoningRanks = getSummoningSlotRanks(character);
-        const castRanks = sortedUnique([...mainSlotRanks, ...summoningRanks]);
-        const addRepertoire = (spellId: string, rank: number) => {
-            const found = rulesOf(spellId);
-            if (!found || fromItems.has(spellId)) return;
-            if (rank <= maxSlotRank || summoningRanks.includes(rank)) add('repertoire', found.rule.slug, rank, found.rule.minRank);
-        };
-        for (const id of casting.knownSpells ?? []) {
-            const found = rulesOf(id);
-            if (!found) continue;
-            addRepertoire(id, found.spell.rank);
-            if (signature.has(id) || isReanimatorSignature(character, id)) castRanks.filter(r => r >= found.spell.rank).forEach(r => addRepertoire(id, r));
-            // Legendary Summoner: i suoi slot lanciano le evocazioni «heightened to 10th rank», anche senza firma
-            if (summoningRanks.includes(10)) addRepertoire(id, 10);
-        }
-        for (const h of casting.heightenedSpells ?? []) addRepertoire(h.spellId, h.heightenedLevel);
-        for (const id of signature) {
-            if (!(casting.knownSpells ?? []).includes(id)) {
-                const found = rulesOf(id);
-                if (found) castRanks.filter(r => r >= found.spell.rank).forEach(r => addRepertoire(id, r));
+        const castRanks = sortedUnique([...slotRanks(casting.spellSlots), ...summoningRanks]);
+        for (const { spell, placed, learned, signature } of repertoireSpellRanks(character, id => rulesOf(id)?.spell).values()) {
+            const rule = getSummonRuleForSpell(spell);
+            if (!rule || fromItems.has(spell.id)) continue;
+            if (casting.spellcastingType === 'prepared') {
+                if (placed === undefined) continue;
+                const slot = casting.spellSlots[placed];
+                if (slot && slot.used < slot.max) add('prepared', rule.slug, placed, rule.minRank);
+                continue;
             }
+            const addRank = (rank: number) => add('repertoire', rule.slug, rank, rule.minRank);
+            for (const rank of learned) if (rank <= maxSlotRank || summoningRanks.includes(rank)) addRank(rank);
+            if (signature) castRanks.filter(r => r >= spell.rank).forEach(addRank);
+            // Legendary Summoner: i suoi slot lanciano le evocazioni «heightened to 10th rank», anche senza firma
+            if (summoningRanks.includes(10)) addRank(10);
         }
-    }
+    };
+    addRepertoire(character);
+    const bard = bardView(character);
+    if (bard !== character) addRepertoire(bard);
 
     // slot ristretti (Primal Evolution, Conjurer of Corpses, Master Summoner...) finche' ne resta uno, al rango dello slot
     for (const slot of casting.restrictedSlots ?? []) {
@@ -422,7 +424,7 @@ function getCastingSummonSources(character: Character, spellLookup: (spellId: st
     }
 
     // focus: si potenzia da sola al rango pari a meta' del livello
-    const focusRank = Math.ceil(Math.max(1, Math.floor(character.level || 1)) / 2);
+    const focusRank = getAutoHeightenRank(character.level);
     for (const id of casting.focusSpells ?? []) {
         const found = rulesOf(id);
         if (found) add('focus', found.rule.slug, focusRank, found.rule.minRank);
@@ -433,11 +435,18 @@ function getCastingSummonSources(character: Character, spellLookup: (spellId: st
     const archetypes = [casting.archetypeEntry, ...(casting.archetypeEntries ?? [])].filter((e): e is NonNullable<typeof e> => !!e);
     for (const archetype of archetypes) {
         const ranks = slotRanks(archetype.spellSlots);
-        const top = ranks.length > 0 ? Math.max(...ranks) : 0;
-        for (const id of archetype.knownSpells ?? []) {
+        const top = getMaxSlotRank({ spellcasting: archetype });
+        const { ids, prep } = archetypeRepertoire(character, archetype);
+        for (const id of ids) {
             const found = rulesOf(id);
             if (!found) continue;
-            const base = archetype.spellRanks?.[id] ?? found.spell.rank;
+            if (prep?.id === id) {
+                for (const rank of ranks) if (rank === found.spell.rank || (prep.signature && rank > found.spell.rank)) {
+                    add('archetype', found.rule.slug, rank, found.rule.minRank);
+                }
+                continue;
+            }
+            const base = learnedSpellRank(archetype, found.spell);
             if (archetype.spellcastingType === 'spontaneous' && !archetype.signature && !isReanimatorArchetypeSignature(character, archetype, id)) {
                 if (base <= top) add('archetype', found.rule.slug, base, found.rule.minRank);
             } else {

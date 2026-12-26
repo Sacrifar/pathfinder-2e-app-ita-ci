@@ -27,7 +27,7 @@ export default {
     const scena = { ...scenaGiocatore(bestiario, personaggio.id), mutabile: true };
     const tiriIniziali = scena.tiri.length;
 
-    const carta = () => page.locator('.weapon-card').filter({ has: page.locator('.weapon-name', { hasText: /^Spada Lunga$/ }) }).filter({ visible: true }).first();
+    const carta = () => page.locator('.weapon-card').filter({ has: page.locator('.weapon-name', { hasText: /^Spada d'Arme$/ }) }).filter({ visible: true }).first();
     const spunta = (testo) => carta().locator('label.optional-tick', { hasText: testo }).locator('input');
     const accese = async () => [await spunta(APERTURA).isChecked(), await spunta(BERSAGLIO).isChecked()];
     const attacco = async () => {
@@ -79,7 +79,7 @@ export default {
     await t.passo('tiro per colpire con la spunta', async () => {
       await spunta(APERTURA).check(T);
       const r = await tira('button.weapon-action-btn.attack-btn');
-      t.uguale('il titolo nomina la spunta', r.titolo, `Attacco: Spada Lunga (+2 ${APERTURA})`);
+      t.uguale('il titolo nomina la spunta', r.titolo, `Attacco: Spada d'Arme (+2 ${APERTURA})`);
       t.uguale('la formula somma i 2 della spunta al bonus della carta', r.modificatore, base + 2);
       t.uguale('la spunta vale per un tiro solo', await accese(), [false, false]);
     });
@@ -88,7 +88,7 @@ export default {
       await spunta(APERTURA).check(T);
       await spunta(BERSAGLIO).check(T);
       const r = await tira('button.weapon-action-btn.damage-btn:not(.crit-btn)');
-      t.vero('il titolo del danno dice arma e nota del bersaglio', r.titolo.startsWith('Tiro del danno: Spada Lunga') && r.titolo.includes(`(${BERSAGLIO}:`), `titolo: «${r.titolo.slice(0, 120)}»`);
+      t.vero('il titolo del danno dice arma e nota del bersaglio', r.titolo.startsWith("Tiro del danno: Spada d'Arme") && r.titolo.includes(`(${BERSAGLIO}:`), `titolo: «${r.titolo.slice(0, 120)}»`);
       t.vero('il titolo del danno non riporta la spunta del tiro per colpire', !r.titolo.includes(APERTURA), `titolo: «${r.titolo.slice(0, 120)}»`);
       t.uguale('il tipo di danno è l\'icona col nome italiano', r.icone, ['tagliente']);
       t.uguale('il danno consuma la sua spunta e lascia quella del tiro per colpire', await accese(), [true, false]);
@@ -98,7 +98,7 @@ export default {
     await t.passo('secondo attacco (−5) senza spunte', async () => {
       const r = await tira('button.weapon-action-btn.attack-btn:nth-of-type(2)');
       t.uguale('la formula è il bonus della carta meno 5', r.modificatore, base - 5);
-      t.vero('il titolo non porta spunte dei tiri precedenti', r.titolo.includes('Spada Lunga') && !r.titolo.includes(APERTURA) && !r.titolo.includes(BERSAGLIO), `titolo: «${r.titolo.slice(0, 120)}»`);
+      t.vero('il titolo non porta spunte dei tiri precedenti', r.titolo.includes("Spada d'Arme") && !r.titolo.includes(APERTURA) && !r.titolo.includes(BERSAGLIO), `titolo: «${r.titolo.slice(0, 120)}»`);
     });
 
     await t.passo('il registro della sessione', async () => {

@@ -42,8 +42,10 @@ describe('frequenza dei talenti cambiata da un altro talento', () => {
 
     it('Crimson Shroud: regola propria con livello 10 («at 10th level, once per hour instead of once per day»)', () => {
         const shroud = entry('Crimson Shroud');
-        expect(featFrequencyOverride(build([shroud], 9), shroud)).toBeUndefined();
-        expect(featFrequencyOverride(build([shroud], 10), shroud)).toMatchObject({ per: 'PT1H', sources: ['Crimson Shroud'] });
+        const feats = [entry('Red Mantis Assassin Dedication'), shroud];
+        expect(featFrequencyOverride(build([shroud], 10), shroud)).toBeUndefined();
+        expect(featFrequencyOverride(build(feats, 9), shroud)).toBeUndefined();
+        expect(featFrequencyOverride(build(feats, 10), shroud)).toMatchObject({ per: 'PT1H', sources: ['Crimson Shroud'] });
     });
 
     it('piu\' fonti sullo stesso bersaglio: l\'intervallo piu\' corto vince', () => {

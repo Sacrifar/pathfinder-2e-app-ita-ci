@@ -3,8 +3,11 @@
 const LINGUE = ['it', 'en'];
 const DIMENSIONI = [{ w: 375, h: 812, mobile: true }, { w: 375, h: 667, mobile: true }, { w: 768, h: 1024 }, { w: 1440, h: 900 }];
 
-/** Un blocco per lingua e dimensione. Con una sola larghezza chiesta (`--vp`) solo le sue; con tutte e due anche il 768. */
+/** Un blocco per lingua e dimensione, due sul telefono. I nomi storici restano alla classica. */
 export function blocchiAvvisi(larghezze) {
   const scelte = DIMENSIONI.filter((d) => larghezze.length > 1 || larghezze.includes(d.w));
-  return LINGUE.flatMap((lang) => scelte.map((d) => ({ lang, ...d, nome: `avvisi-${lang}-h${d.h}@${d.w}` })));
+  return LINGUE.flatMap(lang => scelte.flatMap(d => {
+    const blocco = { lang, ...d, nome: `avvisi-${lang}-h${d.h}@${d.w}` };
+    return d.mobile ? [blocco, { ...blocco, nuova: true, nome: `avvisi-nuova-${lang}-h${d.h}@${d.w}` }] : [blocco];
+  }));
 }

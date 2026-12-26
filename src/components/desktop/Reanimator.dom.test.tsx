@@ -307,7 +307,7 @@ describe('interfaccia', () => {
         await render(<SpellsPanel character={wizard()} onCharacterUpdate={onUpdate} />);
         const rows = await openRank(3);
         const select = rows.querySelector<HTMLSelectElement>('[data-testid="reanimator-swap-3"]')!;
-        expect([...select.options].map(o => o.textContent)).toEqual(['Scegli un incantesimo preparato…', '1. Sbarramento di Forza', '2. Sbarramento di Forza']);
+        expect([...select.options].map(o => o.textContent)).toEqual(['Scegli un incantesimo preparato…', '1. Raffica di Forza', '2. Raffica di Forza']);
         await act(async () => { select.value = '0'; select.dispatchEvent(new Event('change', { bubbles: true })); });
         expect(onUpdate.mock.calls[0][0].spellcasting.preparedSlots[3][0].spellId).toBe(undead());
     });
@@ -318,7 +318,7 @@ describe('interfaccia', () => {
         const onUpdate = vi.fn();
         await render(<PetsPanel character={addSummon(addSummon(base, idle('a')), idle('b'))} onCharacterUpdate={onUpdate} />);
         const button = container.querySelector<HTMLButtonElement>('[data-testid="reanimator-bonds"]')!;
-        expect(button.textContent).toBe('Legami di Morte: Sostieni entrambi');
+        expect(button.textContent).toBe('Legami di Morte: Mantieni entrambi');
         await act(async () => { button.click(); });
         expect(getSummons(onUpdate.mock.calls[0][0]).map(p => p.data.sustained)).toEqual([true, true]);
     });

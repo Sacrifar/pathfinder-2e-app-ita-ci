@@ -5,6 +5,7 @@ import { afterAll, afterEach, vi } from 'vitest';
 import { loadContentTranslations } from './data/i18n';
 // 0. Dati di gioco (fase 8): impostati in modo sincrono, vedi src/gameDataTestSetup.ts
 import './gameDataTestSetup';
+import { primaDelFile } from './testSetupSpie';
 import { _resetActionNoticeForTests } from './utils/actionNotice';
 import { setActiveLanguage } from './utils/defaultLanguage';
 import { refreshSessionSlotsFromStorage } from './utils/sessionMemberStorage';
@@ -95,7 +96,9 @@ afterEach(() => {
         if (typeof perTab?.removeItem === 'function') perTab.removeItem('pf2e-pending-rolls');
     } catch { /* storage bloccato dal test: nulla da pulire */ }
 });
-afterAll(() => { vi.unstubAllGlobals(); });
+// Spie (vi.spyOn), tempi finti e timer si chiudono insieme agli stub: vedi src/testSetupSpie.ts. Gli afterAll girano al contrario, quindi dopo
+// quelli del file.
+afterAll(primaDelFile());
 // Con isolate:false il worker conserva le promesse dei moduli, ma il canale RPC cambia a ogni file.
 // Un import dinamico (es. React.lazy) può chiedere altre dipendenze dopo l'ultimo test: se il canale
 // cambia nel frattempo, il file successivo eredita un fetch senza risposta e va in timeout dopo 60 s.

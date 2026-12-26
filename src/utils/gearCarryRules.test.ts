@@ -43,7 +43,7 @@ describe('«mentre lo porti»: vale anche trasportato e non indossato', () => {
         expect(ticks(sheet([stowed('Lucky Keepsake')], leshy), 'Lucky Keepsake').map(m => m.bonus)).toEqual([1]);
     });
 
-    it('Standard of the Primeval Howl: +1 a Intimidire e all’iniziativa anche solo trasportato, una volta sola', () => {
+    it('Standard of the Primeval Howl: +1 a Intimidazione e all’iniziativa anche solo trasportato, una volta sola', () => {
         for (const where of [ready('Standard of the Primeval Howl'), stowed('Standard of the Primeval Howl'), entry('Standard of the Primeval Howl', { worn: true })]) {
             const character = sheet([where]);
             expect(bonus(character, 'skill-intimidation')).toBe(1);

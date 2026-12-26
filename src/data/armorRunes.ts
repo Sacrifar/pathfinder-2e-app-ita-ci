@@ -24,11 +24,11 @@ export interface ArmorPropertyRuneData {
 // Fundamental Armor Runes (Potency & Resilient)
 export const ARMOR_FUNDAMENTAL_RUNES = {
     potency: [
-        { value: 1, level: 5, price: 160, name: '+1 Armor Potency Rune', nameIt: 'Runa Potenza Armatura +1' },
-        { value: 2, level: 11, price: 1060, name: '+2 Armor Potency Rune', nameIt: 'Runa Potenza Armatura +2' },
-        { value: 3, level: 18, price: 20560, name: '+3 Armor Potency Rune', nameIt: 'Runa Potenza Armatura +3' },
+        { value: 1, level: 5, price: 160, name: '+1 Armor Potency Rune', nameIt: 'Runa di Potenziamento dell\'Armatura +1' },
+        { value: 2, level: 11, price: 1060, name: '+2 Armor Potency Rune', nameIt: 'Runa di Potenziamento dell\'Armatura +2' },
+        { value: 3, level: 18, price: 20560, name: '+3 Armor Potency Rune', nameIt: 'Runa di Potenziamento dell\'Armatura +3' },
         // equipment/mythic-armor-potency.json (War of Immortals)
-        { value: 4, level: 20, price: 70000, rarity: 'rare', name: 'Mythic Armor Potency Rune', nameIt: 'Runa Potenza Armatura +4' },
+        { value: 4, level: 20, price: 70000, rarity: 'rare', name: 'Mythic Armor Potency Rune', nameIt: 'Runa di Potenziamento dell\'Armatura +4' },
     ],
     resilient: [
         { value: 1, level: 8, price: 340, name: 'Resilient Rune', nameIt: 'Runa Resiliente' },
@@ -176,35 +176,35 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
     slick: {
         id: 'slick',
         name: 'Slick',
-        nameIt: 'Scivolosità',
+        nameIt: 'Scivolosa',
         level: 5,
         price: 45,
         rarity: 'common',
         traits: ['magical'],
         description: 'You gain a +1 item bonus to Acrobatics checks to Escape and Squeeze.',
-        descriptionIt: 'Ottieni un bonus di oggetto di +1 alle prove di Acrobazia per Fuggire e Infilarsi.',
+        descriptionIt: 'Ottieni un bonus di oggetto di +1 alle prove di Acrobazia per Sfuggire e Stringersi.',
     },
     greaterSlick: {
         id: 'greaterSlick',
         name: 'Greater Slick',
-        nameIt: 'Scivolosità (Superiore)',
+        nameIt: 'Scivolosa (Superiore)',
         level: 8,
         price: 450,
         rarity: 'common',
         traits: ['magical'],
         description: 'You gain a +2 item bonus to Acrobatics checks to Escape and Squeeze.',
-        descriptionIt: 'Ottieni un bonus di oggetto di +2 alle prove di Acrobazia per Fuggire e Infilarsi.',
+        descriptionIt: 'Ottieni un bonus di oggetto di +2 alle prove di Acrobazia per Sfuggire e Stringersi.',
     },
     majorSlick: {
         id: 'majorSlick',
         name: 'Major Slick',
-        nameIt: 'Scivolosità (Maggiore)',
+        nameIt: 'Scivolosa (Maggiore)',
         level: 16,
         price: 9000,
         rarity: 'common',
         traits: ['magical'],
         description: 'You gain a +3 item bonus to Acrobatics checks to Escape and Squeeze.',
-        descriptionIt: 'Ottieni un bonus di oggetto di +3 alle prove di Acrobazia per Fuggire e Infilarsi.',
+        descriptionIt: 'Ottieni un bonus di oggetto di +3 alle prove di Acrobazia per Sfuggire e Stringersi.',
     },
     // Invisibility and Stealth
     invisibility: {
@@ -216,7 +216,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['illusion', 'magical'],
         description: 'Activate [1 action] (concentrate), once per day: you become invisible for 1 minute (2nd-rank Invisibility).',
-        descriptionIt: 'Attivazione: 1 azione (concentrazione), una volta al giorno. Diventi Invisibile per 1 minuto (Invisibilità di 2° rango).',
+        descriptionIt: 'Attivazione: 1 azione (concentrazione), una volta al giorno. Diventi Invisibile per 1 minuto (Invisibilità di 2° grado).',
     },
     greaterInvisibility: {
         id: 'greaterInvisibility',
@@ -227,7 +227,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['illusion', 'magical'],
         description: 'Activate [1 action] (concentrate), three times per day: you become invisible for 1 minute (2nd-rank Invisibility).',
-        descriptionIt: 'Attivazione: 1 azione (concentrazione), tre volte al giorno. Diventi Invisibile per 1 minuto (Invisibilità di 2° rango).',
+        descriptionIt: 'Attivazione: 1 azione (concentrazione), tre volte al giorno. Diventi Invisibile per 1 minuto (Invisibilità di 2° grado).',
     },
     glamered: {
         id: 'glamered',
@@ -252,7 +252,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'Each time you\'re critically hit, attempt a DC 17 flat check; on a success it becomes a normal hit. The armor\'s Bulk and the Strength needed to reduce its penalties each increase by 1.',
-        descriptionIt: 'Ogni volta che subisci un colpo critico, tenta una prova semplice CD 17: con un successo diventa un colpo normale. L\'Ingombro dell\'armatura e la Forza richiesta per ridurne le penalità aumentano di 1.',
+        descriptionIt: 'Ogni volta che subisci un colpo critico, tenta una prova semplice CD 17: con un successo diventa un colpo normale. Il Volume dell\'armatura e la Forza richiesta per ridurne le penalità aumentano di 1.',
     },
     greaterFortification: {
         id: 'greaterFortification',
@@ -263,7 +263,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'Each time you\'re critically hit, attempt a DC 14 flat check; on a success it becomes a normal hit. The armor\'s Bulk and the Strength needed to reduce its penalties each increase by 1.',
-        descriptionIt: 'Ogni volta che subisci un colpo critico, tenta una prova semplice CD 14: con un successo diventa un colpo normale. L\'Ingombro dell\'armatura e la Forza richiesta per ridurne le penalità aumentano di 1.',
+        descriptionIt: 'Ogni volta che subisci un colpo critico, tenta una prova semplice CD 14: con un successo diventa un colpo normale. Il Volume dell\'armatura e la Forza richiesta per ridurne le penalità aumentano di 1.',
     },
     // Quenching (anti-fire)
     quenching: {
@@ -337,7 +337,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
     ready: {
         id: 'ready',
         name: 'Ready',
-        nameIt: 'Pronto',
+        nameIt: 'Prontezza',
         level: 6,
         price: 200,
         rarity: 'common',
@@ -348,7 +348,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
     greaterReady: {
         id: 'greaterReady',
         name: 'Greater Ready',
-        nameIt: 'Pronto (Superiore)',
+        nameIt: 'Prontezza (Superiore)',
         level: 11,
         price: 1200,
         rarity: 'common',
@@ -359,24 +359,24 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
     winged: {
         id: 'winged',
         name: 'Winged',
-        nameIt: 'Alato',
+        nameIt: 'Alata',
         level: 13,
         price: 2500,
         rarity: 'common',
         traits: ['magical'],
         description: 'Activate [2 actions] (concentrate, manipulate), once per hour: you gain a fly Speed of 25 feet or your land Speed, whichever is slower, for 5 minutes or until you Dismiss it.',
-        descriptionIt: 'Attivazione: 2 azioni (concentrazione, maneggiare), una volta all\'ora. Ottieni Velocità di volo pari a 7,5 metri o alla tua Velocità sul terreno, la minore, per 5 minuti o finché non la Congedi.',
+        descriptionIt: 'Attivazione: 2 azioni (concentrazione, maneggiare), una volta all\'ora. Ottieni Velocità di volo pari a 7,5 metri o alla tua Velocità sul terreno, la minore, per 5 minuti o finché non la Interrompi.',
     },
     greaterWinged: {
         id: 'greaterWinged',
         name: 'Greater Winged',
-        nameIt: 'Alato (Superiore)',
+        nameIt: 'Alata (Superiore)',
         level: 19,
         price: 35000,
         rarity: 'common',
         traits: ['magical'],
         description: 'Activate [2 actions] (concentrate, manipulate): you gain a fly Speed of 25 feet or your land Speed, whichever is slower. The wings remain indefinitely; you can Dismiss them and activate again at any time.',
-        descriptionIt: 'Attivazione: 2 azioni (concentrazione, maneggiare). Ottieni Velocità di volo pari a 7,5 metri o alla tua Velocità sul terreno, la minore. Le ali restano a tempo indeterminato; puoi Congedarle e riattivarle senza attese.',
+        descriptionIt: 'Attivazione: 2 azioni (concentrazione, maneggiare). Ottieni Velocità di volo pari a 7,5 metri o alla tua Velocità sul terreno, la minore. Le ali restano a tempo indeterminato; puoi Interromperle e riattivarle senza attese.',
     },
     gliding: {
         id: 'gliding',
@@ -398,7 +398,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
         rarity: 'common',
         traits: ['magical'],
         description: 'You gain a +10-foot item bonus to your fly Speed, if you have one. Activate [reaction] (command), when you or a creature within 60 feet is falling: you cast Gentle Landing on that creature.',
-        descriptionIt: 'Ottieni un bonus di oggetto di 3 metri alla Velocità di volo, se ne hai una. Attivazione: reazione (comando), quando tu o una creatura entro 18 metri state cadendo: lanci Atterraggio Dolce su quella creatura.',
+        descriptionIt: 'Ottieni un bonus di oggetto di 3 metri alla Velocità di volo, se ne hai una. Attivazione: reazione (comando), quando tu o una creatura entro 18 metri state cadendo: lanci Atterraggio Morbido su quella creatura.',
     },
     // Property rune catalog completed from the bundled pf2e equipment descriptions.
     advancing: {
@@ -412,7 +412,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This rune charges up as you defeat your foes, driving you forward across the battlefield with every victory. ActivateF (concentrate) Requirements Your last action or activity reduced an enemy to 0 Hit Points Effect You Stride up to 15 feet. This movement doesn't trigger reactions. You can Burrow, Climb, Fly, or Swim instead of Striding if you have the corresponding movement type.",
-        "descriptionIt": "La runa si carica quando sconfiggi i nemici. Attivazione: azione gratuita (concentrazione). Requisiti: la tua ultima azione o attività ha ridotto un nemico a 0 PF. Ti Muovi fino a 4,5 metri senza innescare reazioni. Puoi invece Scavare, Scalare, Volare o Nuotare se possiedi il tipo di movimento corrispondente."
+        "descriptionIt": "La runa si carica quando sconfiggi i nemici. Attivazione: azione gratuita (concentrazione). Requisiti: la tua ultima azione o attività ha ridotto un nemico a 0 PF. Avanzi fino a 4,5 metri senza innescare reazioni. Puoi invece Scavare, Scalare, Volare o Nuotare se possiedi il tipo di movimento corrispondente."
     },
     advancingGreater: {
         "id": "advancingGreater",
@@ -425,7 +425,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This rune charges up as you defeat your foes, driving you forward across the battlefield with every victory. ActivateF (concentrate) Requirements Your last action or activity reduced an enemy to 0 Hit Points Effect You Stride up to your Speed. This movement doesn't trigger reactions. You can Burrow, Climb, Fly, or Swim instead of Striding if you have the corresponding movement type.",
-        "descriptionIt": "La runa si carica quando sconfiggi i nemici. Attivazione: azione gratuita (concentrazione). Requisiti: la tua ultima azione o attività ha ridotto un nemico a 0 PF. Ti Muovi fino alla tua Velocità senza innescare reazioni. Puoi invece Scavare, Scalare, Volare o Nuotare se possiedi il tipo di movimento corrispondente."
+        "descriptionIt": "La runa si carica quando sconfiggi i nemici. Attivazione: azione gratuita (concentrazione). Requisiti: la tua ultima azione o attività ha ridotto un nemico a 0 PF. Avanzi fino alla tua Velocità senza innescare reazioni. Puoi invece Scavare, Scalare, Volare o Nuotare se possiedi il tipo di movimento corrispondente."
     },
     aimAiding: {
         "id": "aimAiding",
@@ -451,7 +451,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This intricate rune displaces spell energy, granting you a +1 status bonus to saving throws against magical effects. Activate—Antimagic Armor R (concentrate) Frequency once per day Trigger A spell targets you or includes you in its area Effect The armor attempts to counteract the triggering spell with the effect of a 7th-rank Dispel Magic spell and a counteract modifier of +26. Craft Requirements Supply one casting of dispel magic.",
-        "descriptionIt": "La runa devia l'energia degli incantesimi, conferendo bonus di stato +1 ai tiri salvezza contro effetti magici. Attivazione—Armatura Antimagia: reazione (concentrazione), una volta al giorno. Innesco: un incantesimo ti bersaglia o ti include nella sua area. L'armatura tenta di controbilanciarlo con Dissolvi Magia di 7° rango e modificatore di controbilanciamento +26. Requisiti di Fabbricazione: fornire un lancio di Dissolvi Magia."
+        "descriptionIt": "La runa devia l'energia degli incantesimi, conferendo bonus di status +1 ai tiri salvezza contro effetti magici. Attivazione—Armatura Antimagia: reazione (concentrazione), una volta al giorno. Innesco: un incantesimo ti bersaglia o ti include nella sua area. L'armatura tenta di contrastarlo con Dissolvi Magie di 7° grado e modificatore di contrasto +26. Requisiti di Fabbricazione: fornire un lancio di Dissolvi Magie."
     },
     assisting: {
         "id": "assisting",
@@ -464,7 +464,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "Your armor provides support for your joints or advanced prostheses for missing limbs, holding your body in place and easing physical symptoms. This replicates the benefits of any number of splints, supports, and prostheses. When you invest the armor, you determine how many such supports you want, and where on your body they assist you. In addition, the extra support and structure provided by the armor allows you to transport more than you would otherwise normally be able to. You can carry Bulk equal to 6 + your Strength modifier before becoming encumbered, and you can hold and carry a total Bulk of up to 11 + your Strength modifier.",
-        "descriptionIt": "L'armatura sostiene le articolazioni o fornisce protesi per arti mancanti, mantenendo il corpo in posizione e alleviando i sintomi fisici. Replica i benefici di un qualsiasi numero di stecche, supporti e protesi: quando la investi scegli quanti supporti vuoi e dove assistono il corpo. Puoi trasportare Ingombro pari a 6 + il modificatore di Forza prima di diventare Sovraccarico, fino a un massimo di 11 + il modificatore di Forza."
+        "descriptionIt": "L'armatura sostiene le articolazioni o fornisce protesi per arti mancanti, mantenendo il corpo in posizione e alleviando i sintomi fisici. Replica i benefici di un qualsiasi numero di stecche, supporti e protesi: quando la investi scegli quanti supporti vuoi e dove assistono il corpo. Puoi trasportare Volume pari a 6 + il modificatore di Forza prima di essere Ingombrato, fino a un massimo di 11 + il modificatore di Forza."
     },
     bitter: {
         "id": "bitter",
@@ -478,7 +478,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "poison"
         ],
         "description": "While you wear this acrid armor, any creature that Engulfs you or Swallows you Whole is Sickened 1; if it spends an action retching to reduce the sickened condition, you can attempt to Escape as a reaction.",
-        "descriptionIt": "Mentre indossi quest'armatura acre, una creatura che ti Ingloba o ti Inghiotte Intero è Nauseata 1. Se spende un'azione per vomitare e ridurre la condizione, puoi tentare di Fuggire come reazione."
+        "descriptionIt": "Mentre indossi quest'armatura acre, una creatura che ti Ingloba o ti Inghiotte Intero è Nauseata 1. Se spende un'azione per vomitare e ridurre la condizione, puoi tentare di Sfuggire come reazione."
     },
     cavernsHeart: {
         "id": "cavernsHeart",
@@ -505,7 +505,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "A convincing rune blends in with your armor's decorative elements, such as embossed patterns and colorful ornaments. While wearing the armor, you gain a +1 item bonus to Diplomacy checks to Make an Impression and Request.",
-        "descriptionIt": "La runa si integra nelle decorazioni dell'armatura. Mentre la indossi ottieni un bonus di oggetto di +1 alle prove di Diplomazia per Fare Buona Impressione e Richiedere."
+        "descriptionIt": "La runa si integra nelle decorazioni dell'armatura. Mentre la indossi ottieni un bonus di oggetto di +1 alle prove di Diplomazia per Impressionare e Richiedere."
     },
     convincingGreater: {
         "id": "convincingGreater",
@@ -518,7 +518,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "A convincing rune blends in with your armor's decorative elements, such as embossed patterns and colorful ornaments. While wearing the armor, you gain a +2 item bonus to Diplomacy checks to Make an Impression and Request.",
-        "descriptionIt": "La runa si integra nelle decorazioni dell'armatura. Mentre la indossi ottieni un bonus di oggetto di +2 alle prove di Diplomazia per Fare Buona Impressione e Richiedere."
+        "descriptionIt": "La runa si integra nelle decorazioni dell'armatura. Mentre la indossi ottieni un bonus di oggetto di +2 alle prove di Diplomazia per Impressionare e Richiedere."
     },
     convincingMajor: {
         "id": "convincingMajor",
@@ -531,7 +531,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "A convincing rune blends in with your armor's decorative elements, such as embossed patterns and colorful ornaments. While wearing the armor, you gain a +3 item bonus to Diplomacy checks to Make an Impression and Request.",
-        "descriptionIt": "La runa si integra nelle decorazioni dell'armatura. Mentre la indossi ottieni un bonus di oggetto di +3 alle prove di Diplomazia per Fare Buona Impressione e Richiedere."
+        "descriptionIt": "La runa si integra nelle decorazioni dell'armatura. Mentre la indossi ottieni un bonus di oggetto di +3 alle prove di Diplomazia per Impressionare e Richiedere."
     },
     deathless: {
         "id": "deathless",
@@ -609,7 +609,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
     energyResistant: {
         "id": "energyResistant",
         "name": "Energy-Resistant",
-        "nameIt": "Resistente all’Energia",
+        "nameIt": "Resistenza all’Energia",
         "level": 8,
         "price": 420,
         "rarity": "common",
@@ -617,12 +617,12 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "These symbols convey protective forces from the Elemental Planes. You gain resistance 5 to acid, cold, electricity, or fire. The crafter chooses the damage type when creating the rune. Multiple energy-resistant runes can be etched onto a suit of armor; rather than using only the strongest effect, each must provide resistance to a different damage type. For instance, a +2 acid-resistant greater fire-resistant breastplate would give you acid resistance 5 and fire resistance 10.",
-        "descriptionIt": "I simboli convogliano forze protettive dai Piani Elementali. Ottieni resistenza 5 ad acido, freddo, elettricità o fuoco, scelto dal creatore della runa. Puoi incidere più rune resistenti all'energia sull'armatura; ciascuna deve fornire resistenza a un tipo di danno diverso, applicandole tutte invece della sola più forte. Per esempio, una corazza di piastre +2 resistente all'acido e resistente al fuoco maggiore conferisce resistenza 5 all'acido e 10 al fuoco."
+        "descriptionIt": "I simboli convogliano forze protettive dai Piani Elementali. Ottieni resistenza 5 ad acido, freddo, elettricità o fuoco, scelto dal creatore della runa. Puoi incidere più rune di resistenza all'energia sull'armatura; ciascuna deve fornire resistenza a un tipo di danno diverso, applicandole tutte invece della sola più forte. Per esempio, un corsaletto +2 resistente all'acido e resistente al fuoco superiore conferisce resistenza 5 all'acido e 10 al fuoco."
     },
     energyResistantGreater: {
         "id": "energyResistantGreater",
         "name": "Greater Energy-Resistant",
-        "nameIt": "Resistente all’Energia (Superiore)",
+        "nameIt": "Resistenza all’Energia (Superiore)",
         "level": 12,
         "price": 1650,
         "rarity": "common",
@@ -630,7 +630,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "These symbols convey protective forces from the Elemental Planes. You gain resistance 10 to acid, cold, electricity, or fire. The crafter chooses the damage type when creating the rune. Multiple energy-resistant runes can be etched onto a suit of armor; rather than using only the strongest effect, each must provide resistance to a different damage type. For instance, a +2 acid-resistant greater fire-resistant breastplate would give you acid resistance 5 and fire resistance 10.",
-        "descriptionIt": "I simboli convogliano forze protettive dai Piani Elementali. Ottieni resistenza 10 ad acido, freddo, elettricità o fuoco, scelto dal creatore della runa. Puoi incidere più rune resistenti all'energia sull'armatura; ciascuna deve fornire resistenza a un tipo di danno diverso, applicandole tutte invece della sola più forte. Per esempio, una corazza di piastre +2 resistente all'acido e resistente al fuoco maggiore conferisce resistenza 5 all'acido e 10 al fuoco."
+        "descriptionIt": "I simboli convogliano forze protettive dai Piani Elementali. Ottieni resistenza 10 ad acido, freddo, elettricità o fuoco, scelto dal creatore della runa. Puoi incidere più rune di resistenza all'energia sull'armatura; ciascuna deve fornire resistenza a un tipo di danno diverso, applicandole tutte invece della sola più forte. Per esempio, un corsaletto +2 resistente all'acido e resistente al fuoco superiore conferisce resistenza 5 all'acido e 10 al fuoco."
     },
     ethereal: {
         "id": "ethereal",
@@ -643,7 +643,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "An ethereal rune replicates armor on the Ethereal Plane. Activate A command Frequency once per day Effect You gain the effects of an Ethereal Jaunt spell. This doesn't require concentration and lasts for 10 minutes or until you choose to return to material form as a free action. Craft Requirements Supply a casting of 9th rank ethereal jaunt.",
-        "descriptionIt": "La runa replica l'armatura sul Piano Etereo. Attivazione: 1 azione, comando, una volta al giorno. Ottieni gli effetti di Transizione Eterea senza concentrazione per 10 minuti o finché scegli di tornare materiale come azione gratuita. Requisiti di Fabbricazione: fornire un lancio di Transizione Eterea di 9° rango."
+        "descriptionIt": "La runa replica l'armatura sul Piano Etereo. Attivazione: 1 azione, comando, una volta al giorno. Ottieni gli effetti di Balzo Etereo senza concentrazione per 10 minuti o finché scegli di tornare materiale come azione gratuita. Requisiti di Fabbricazione: fornire un lancio di Balzo Etereo di 9° grado."
     },
     immovable: {
         "id": "immovable",
@@ -656,7 +656,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This rune utilizes magical principles to manipulate gravity and turn you into an immovable object. Activate1 (manipulate) Frequency once per day Effect Your armor anchors you in place, even defying gravity, rendering you Immobilized until you Dismiss the Activation. While you're immobilized in this way, you can be moved only if a creature succeeds at a DC 40 athletics check to Force Open your armor. You can also be moved if 8,000 pounds of pressure are placed upon you, though this is likely fatal.",
-        "descriptionIt": "La runa manipola la gravità. Attivazione: 1 azione (maneggiare), una volta al giorno. L'armatura ti ancora sul posto anche contro la gravità, rendendoti Immobilizzato finché Congedi l'attivazione. Una creatura può spostarti solo superando una prova di Atletica CD 40 per Forzare l'armatura. Anche una pressione di 4.000 kg può spostarti, ma probabilmente ti uccide."
+        "descriptionIt": "La runa manipola la gravità. Attivazione: 1 azione (maneggiare), una volta al giorno. L'armatura ti ancora sul posto anche contro la gravità, rendendoti Immobilizzato finché Interrompi l'attivazione. Una creatura può spostarti solo superando una prova di Atletica CD 40 per Forzare l'armatura. Anche una pressione di 4.000 kg può spostarti, ma probabilmente ti uccide."
     },
     implacable: {
         "id": "implacable",
@@ -669,7 +669,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This substantial rune makes you difficult to hold back. Whenever you are affected by an effect that lasts until you Escape (for instance, from the Grapple action or a tanglefoot bag), you become Quickened. You can use the extra action each round only to Step or Escape.",
-        "descriptionIt": "Quando subisci un effetto che dura finché non riesci a Fuggire, come Afferrare o una borsa dell'impedimento, diventi Velocizzato. Puoi usare l'azione aggiuntiva di ogni round solo per Fare un Passo o Fuggire."
+        "descriptionIt": "Quando subisci un effetto che dura finché non riesci a Sfuggire, come l'azione Lottare o una borsa dell'impedimento, diventi Accelerato. Puoi usare l'azione aggiuntiva di ogni round solo per Fare un Passo o Sfuggire."
     },
     magnetizing: {
         "id": "magnetizing",
@@ -775,7 +775,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This enables armor to collapse into a disguised, portable form. Activate3 (concentrate, manipulate) Effect You doff your armor, which folds into another wearable object, such as a bangle or amulet with light Bulk. This wearable object has features that hint at the armor it hides. You aren't wearing the armor while it's in this form, but at the GM's discretion, you can still activate properties that might feasibly come from the wearable item the armor has become. If the armor is in its portable form, you can use this activation to revert it to armor, which you can don in 1 minute.",
-        "descriptionIt": "Attivazione: 3 azioni (concentrazione, maneggiare). Ti togli l'armatura, che si ripiega in un oggetto indossabile di Ingombro leggero, come un bracciale o amuleto, con dettagli che ne suggeriscono la natura. In questa forma non stai indossando l'armatura, ma il GM può consentire di attivare proprietà compatibili con l'oggetto. Puoi riattivarla per ripristinare l'armatura, che puoi indossare in 1 minuto."
+        "descriptionIt": "Attivazione: 3 azioni (concentrazione, maneggiare). Ti togli l'armatura, che si ripiega in un oggetto indossabile di Volume leggero, come un bracciale o amuleto, con dettagli che ne suggeriscono la natura. In questa forma non stai indossando l'armatura, ma il GM può consentire di attivare proprietà compatibili con l'oggetto. Puoi riattivarla per ripristinare l'armatura, che puoi indossare in 1 minuto."
     },
     quenchingTrue: {
         "id": "quenchingTrue",
@@ -793,7 +793,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
     raiment: {
         "id": "raiment",
         "name": "Raiment",
-        "nameIt": "Veste",
+        "nameIt": "Mascheramento",
         "level": 5,
         "price": 140,
         "rarity": "common",
@@ -846,7 +846,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
     sizeChanging: {
         "id": "sizeChanging",
         "name": "Size-Changing",
-        "nameIt": "Cambio di Taglia",
+        "nameIt": "Cambia-Taglia",
         "level": 7,
         "price": 350,
         "rarity": "common",
@@ -854,7 +854,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "This armor can make itself and its wearer quickly change size. Activate—Change Size 1 (concentrate) Frequency once per day Effect The armor casts your choice of Enlarge or Shrink on you.",
-        "descriptionIt": "Attivazione—Cambia Taglia: 1 azione (concentrazione), una volta al giorno. L'armatura lancia su di te Ingrandire o Rimpicciolire, a tua scelta."
+        "descriptionIt": "Attivazione—Cambia Taglia: 1 azione (concentrazione), una volta al giorno. L'armatura lancia su di te Ingrandire o Restringere, a tua scelta."
     },
     spellwatch: {
         "id": "spellwatch",
@@ -1013,7 +1013,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "Sinister knight armor shrouds the wearer's identity in secrecy, allowing Crimson Reclaimers to pass among foes without being immediately unmasked. The wearer gains a +1 item bonus to Deception checks. Activate A envision Effect With a thought, the wearer activates a disguise. While the sinister knight armor's disguise is active, any identifying insignia or aesthetic of the armor is replaced by generic malevolent aesthetics such as spikes or demonic faces. While in the disguise, the wearer is always considered to be taking precautions against lifesense, and even a creature that successfully notices the wearer with its lifesense mistakes the wearer for an undead unless it critically succeeds at its Perception check or the wearer critically fails a Deception or Stealth check. Finally, while in the disguise, the rune attempts to counteract any effects that would reveal your alignment; on a successful counteract check, rather than negate the effect, the rune causes the effect to perceive your alignment as evil (maintaining any lawful or chaotic component of your alignment). The wearer can Dismiss the disguise, and if the wearer's armor is removed, the disguise deactivates automatically.",
-        "descriptionIt": "L'armatura cela l'identità di chi la indossa e conferisce un bonus di oggetto di +1 alle prove di Inganno. Attivazione: 1 azione, immaginare. Le insegne e gli elementi identificativi vengono sostituiti da decorazioni genericamente malevole, come spine o volti demoniaci. Sei sempre considerato intento a prendere precauzioni contro il senso vitale; una creatura che ti rileva con quel senso ti scambia per un non morto, salvo un successo critico alla sua prova di Percezione o un tuo fallimento critico a Inganno o Furtività. La runa tenta inoltre di controbilanciare gli effetti che rivelano l'allineamento: con un successo lo fa apparire malvagio, mantenendo le componenti legale o caotica. Puoi Congedare il travestimento, che termina automaticamente se l'armatura viene rimossa."
+        "descriptionIt": "L'armatura cela l'identità di chi la indossa e conferisce un bonus di oggetto di +1 alle prove di Inganno. Attivazione: 1 azione, immaginare. Le insegne e gli elementi identificativi vengono sostituiti da decorazioni genericamente malevole, come spine o volti demoniaci. Sei sempre considerato intento a prendere precauzioni contro il senso vitale; una creatura che ti rileva con quel senso ti scambia per un non morto, salvo un successo critico alla sua prova di Percezione o un tuo fallimento critico a Inganno o Furtività. La runa tenta inoltre di contrastare gli effetti che rivelano l'allineamento: con un successo lo fa apparire malvagio, mantenendo le componenti legale o caotica. Puoi Interrompere il travestimento, che termina automaticamente se l'armatura viene rimossa."
     },
     // Artifact rune, given by the GM (no price). It fills two property slots and adds 1 to the AC of light and medium
     // armor: both are left to the player (the note says so)

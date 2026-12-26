@@ -48,6 +48,7 @@ export const QA_SPECS_D: QaSpec[] = [
     {
         file: 'Q21d-psichico-L14', no: 33, name: 'Psichico QA L14', cls: 'Psychic', level: 14, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
         note: 'PG-21: Psichico L14 con Signature Spell Expansion (>=10) e Deep Roots (>=14)',
+        patch: { psychicSubconsciousMind: 'gathered-lore' },
         // F-10: il talento dello Psichico si chiama «Signature Spell Expansion (Psychic)» (slug `signature-spell-expansion-psychic`, `_id` C6BIHPqYiWM0wlvv); «Signature Spell Expansion» e' quello dello Stregone
         feats: [{ feat: 'Signature Spell Expansion (Psychic)' }, { feat: 'Deep Roots' }],
         effective: ['Signature Spell Expansion (Psychic)', 'Deep Roots'],
@@ -63,7 +64,7 @@ export const QA_SPECS_D: QaSpec[] = [
     {
         // 22-11 (Magus Laughing Shadow): come Q22a ma Magus con lo Studio ibrido Laughing Shadow; la spada e' impugnata a una mano, scudo e spadone nello zaino
         file: 'Q22p-magus-laughing-shadow-L5', no: 218, name: 'Magus Laughing Shadow QA L5', cls: 'Magus', level: 5, classKey: 'str', boosts: ['str', 'dex', 'con', 'int'], ancestry: 'Ratfolk', heritage: 'Desert Rat', specialization: 'Laughing Shadow',
-        note: '22-11: Magus Ratfolk Desert Rat con Laughing Shadow (Cascata Arcana 3/5/7 a bersaglio impreparato con una mano libera): spada lunga a una mano; Scudo d\'acciaio e Spadone nello zaino per provare spada + scudo e due mani',
+        note: '22-11: Magus Ratfolk Desert Rat con Laughing Shadow (Cascata Arcana 3/5/7 a bersaglio impreparato con una mano libera): spada d\'arme a una mano; Scudo d\'acciaio e Spadone nello zaino per provare spada + scudo e due mani',
         items: [{ name: 'Longsword', kind: 'weapon', hands: 1 }, { name: 'Greatsword', kind: 'weapon' }, { name: 'Steel Shield', kind: 'shield' }],
         check: c => {
             expect(getMagusStudyData(c)?.slug, 'Studio ibrido').toBe('laughing-shadow');
@@ -102,14 +103,14 @@ export const QA_SPECS_D: QaSpec[] = [
         file: 'Q22d-nano-protective-sheath-L5', no: 37, name: 'Nano QA L5', cls: 'Fighter', level: 5, ancestry: 'Dwarf', freeArchetype: true,
         note: 'PG-22: Nano con Clan\'s Edge e Protective Sheath; Scout Dedication per l\'iniziativa con Esplorare',
         feats: [{ feat: "Clan's Edge", slot: 'ancestry' }, { feat: 'Protective Sheath', slot: 'ancestry' }, { feat: 'Scout Dedication' }],
-        // F-09: la spunta Guaina Protettiva compare solo con Parata attiva: arma con tratto Parata (Stocco) impugnata
+        // F-09: la spunta Guaina Protettiva compare solo con Parata attiva: arma con tratto Parata (Spada da Lato) impugnata
         items: [{ name: 'Rapier', kind: 'weapon', hands: 1 }],
         effective: ["Clan's Edge", 'Protective Sheath', 'Scout Dedication'],
         check: c => { expect(c.level).toBe(5); expect(c.equipment.find(i => i.name === 'Rapier')?.wielded).toEqual({ hands: 1 }); },
     },
     {
         file: 'Q22e-elfo-antico-L1', no: 38, name: 'Elfo Antico QA L1', cls: 'Fighter', level: 1, ancestry: 'Elf', heritage: 'Ancient Elf',
-        note: 'PG-22: Elfo Antico L1 (Int/Car 14): scegliere la Dedizione multiclasse di livello 2 dal picker del retaggio',
+        note: 'PG-22: Elfo Antico L1 (Int/Car 14): scegliere la Dedizione multiclasse di livello 2 dal picker del lignaggio',
         check: c => { expect(c.level).toBe(1); expect(c.heritageId).toBeTruthy(); },
     },
     {
@@ -282,7 +283,7 @@ export const QA_SPECS_D: QaSpec[] = [
     },
     {
         file: 'QLV-17-spadaccino-fuori-livello-L5', no: 130, name: 'Spadaccino LV L5', cls: 'Swashbuckler', level: 5, classKey: 'dex', boosts: ['dex', 'cha', 'con', 'wis'],
-        note: 'LV-06 (variante Spadaccino): Stocco impugnato; Flamboyant Cruelty (L8) e Deadly Grace (L16) presi sopra il livello della scheda: inattivi finche\' non si sale',
+        note: 'LV-06 (variante Spadaccino): Spada da Lato impugnata; Flamboyant Cruelty (L8) e Deadly Grace (L16) presi sopra il livello della scheda: inattivi finche\' non si sale',
         feats: [{ feat: 'Flamboyant Cruelty', level: 8 }, { feat: 'Deadly Grace', level: 16 }],
         items: [{ name: 'Rapier', kind: 'weapon', hands: 1 }],
         inactive: ['Flamboyant Cruelty', 'Deadly Grace'],

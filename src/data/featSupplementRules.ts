@@ -14,7 +14,29 @@ import { HELLKNIGHT_ORDER_WEAPONS } from './hellknightOrders';
 
 type Rule = Record<string, unknown>;
 
+const additionalLore = (lore: string): Rule => ({
+    key: 'GrantItem', uuid: 'Compendium.pf2e.feats-srd.Item.Additional Lore', preselectChoices: { lore },
+});
+
 export const FEAT_SUPPLEMENT_RULES: Record<string, Rule[]> = {
+    'greater-spell-runes': [{
+        key: 'ChoiceSet', flag: 'spell4', prompt: 'Choose 4th-rank arcane spell',
+        choices: { itemType: 'spell', filter: ['item:level:4', 'item:tradition:arcane'] },
+    }],
+    'runescarred-dedication': [{
+        key: 'ChoiceSet', flag: 'cantrip1', prompt: 'Choose an arcane cantrip',
+        choices: { itemType: 'spell', filter: ['item:level:1', 'item:tradition:arcane', 'item:trait:cantrip'] },
+    }],
+    // Ghost Hunter uses the same legacy schools as Spirit Spells (Foundry maps enchantment to mental).
+    'ghost-hunter-dedication': ['first', 'second'].map((ordinal, i) => ({
+        key: 'ChoiceSet', flag: 'cantrip' + (i + 1), distinctFromFlags: ['cantrip' + (2 - i)],
+        prompt: `Choose ${ordinal} occult cantrip (divination/enchantment/necromancy)`,
+        choices: { itemType: 'spell', filter: ['item:level:1', 'item:tradition:occult', 'item:trait:cantrip',
+            { or: ['item:trait:divination', 'item:trait:enchantment', 'item:trait:mental', 'item:trait:necromancy'] }] },
+    })),
+    'automaton-lore': [additionalLore('Automaton')],
+    'gladiator-dedication': [additionalLore('Gladiatorial')],
+    'viking-dedication': [additionalLore('Sailing'), additionalLore('Warfare')],
     // --- Bloodrager (Barbarian class archetype) ---
     // Harvest Blood (action of the Dedication): +1 circumstance to saving throws against the spells of the creature whose blood you drank, 1 minute or until you Harvest Blood again (the action button turns the toggle on)
     'bloodrager-dedication': [{ key: 'FlatModifier', selector: 'saving-throw', type: 'circumstance', value: 1, slug: 'harvest-blood', predicate: ['self:effect:harvest-blood'] }],
@@ -269,10 +291,10 @@ export const FEAT_SUPPLEMENT_RULES: Record<string, Rule[]> = {
     ],
     // Come and Get Me (10): you are off-guard until the Rage ends (-2 circumstance to AC); damage rolls against you +2 and the temp HP on a hit back are at the table
     'come-and-get-me': [{ key: 'FlatModifier', selector: 'ac', type: 'circumstance', value: -2, slug: 'off-guard', predicate: ['self:effect:come-and-get-me'] }],
-    // Giant's Stature (6, 1 action, you are Medium or smaller): Large until the Rage ends, Clumsy 1 (status -1 to Dex-based AC, Reflex, Acrobatics, Stealth, Thievery)
+    // Giant's Stature (6, 1 action, you are Medium or smaller): Large and Clumsy 1 until the Rage ends.
     "giant's-stature": [
         { key: 'CreatureSize', value: 'large', predicate: ['self:effect:giants-stature'] },
-        { key: 'FlatModifier', selector: ['ac', 'reflex', 'skill-acrobatics', 'skill-stealth', 'skill-thievery'], type: 'status', value: -1, slug: 'clumsy', predicate: ['self:effect:giants-stature'] },
+        { key: 'GrantItem', uuid: 'Compendium.pf2e.conditionitems.Item.Clumsy', predicate: ['self:effect:giants-stature'] },
     ],
     // Titan's Stature (12): Huge instead (tick this one in addition to Giant's Stature)
     "titan's-stature": [{ key: 'CreatureSize', value: 'huge', predicate: ['self:effect:giants-stature', 'self:effect:titans-stature'] }],
@@ -297,7 +319,7 @@ export const FEAT_SUPPLEMENT_RULES: Record<string, Rule[]> = {
     'faun-lore': [
         { key: 'ActiveEffectLike', mode: 'upgrade', path: 'system.skills.acrobatics.rank', value: 1 },
         { key: 'ActiveEffectLike', mode: 'upgrade', path: 'system.skills.performance.rank', value: 1 },
-        { key: 'GrantItem', uuid: 'Compendium.pf2e.feats-srd.Item.Additional Lore' },
+        additionalLore('Faun'),
         {
             key: 'ActiveEffectLike', mode: 'override', path: 'system.skills.faun-lore',
             value: {
@@ -327,8 +349,7 @@ export const FEAT_SUPPLEMENT_RULES: Record<string, Rule[]> = {
  * Advanced Trickery and, via the supplement above, Advanced Muse's Whispers have one), so no feat slot was offered.
  * The generated rules mirror Advanced Muse's Whispers: a class feat of the class up to half the character level, granted as a bonus feat.
  * Keyed by the feat slug (name lower-cased, spaces -> hyphens); value = the class trait. Animist's Power also forbids
- * the wandering trait (ADVANCED_MULTICLASS_EXCLUDED_TRAITS). Necromancer's Advanced Death Dealing grants an archetype
- * feat, not a class feat: its rules are written below the loop.
+ * the wandering trait (ADVANCED_MULTICLASS_EXCLUDED_TRAITS).
  */
 const ADVANCED_MULTICLASS_FEATS: Array<[featName: string, classTrait: string]> = [
     ['Advanced Concoction', 'alchemist'],
@@ -347,6 +368,7 @@ const ADVANCED_MULTICLASS_FEATS: Array<[featName: string, classTrait: string]> =
     ['Advanced Element Control', 'kineticist'],
     ['Advanced Martial Magic', 'magus'],
     ['Advanced Kata', 'monk'],
+    ['Advanced Death Dealing', 'necromancer'],
     ['Advanced Mysteries', 'oracle'],
     ['Advanced Thoughtform', 'psychic'],
     ["Advanced Hunter's Trick", 'ranger'],
@@ -383,6 +405,8 @@ function advancedMulticlassRules(featName: string, classTrait: string): Rule[] {
                 filter: [
                     'item:category:class', `item:trait:${classTrait}`, { lte: ['item:level', 'half-character-level'] },
                     ...(excluded ? [{ not: `item:trait:${excluded}` }] : []),
+                    // Advanced Element Control: «Your options include impulse feats for your kinetic element»
+                    ...(classTrait === 'kineticist' ? ['item:own-impulse'] : []),
                 ],
             },
         },
@@ -394,25 +418,13 @@ for (const [name, trait] of ADVANCED_MULTICLASS_FEATS) {
     FEAT_SUPPLEMENT_RULES[name.toLowerCase().replace(/\s+/g, '-')] = advancedMulticlassRules(name, trait);
 }
 
-// Advanced Death Dealing (Necromancer archetype): "You gain one necromancer feat. For the purpose of meeting its prerequisites,
-// your necromancer level is equal to half your character level." The necromancer feats are archetype feats (no class trait):
-// the `item:archetype:` atom (custom, see featChoiceParsing) picks the feats of that archetype, Dedication excluded.
-FEAT_SUPPLEMENT_RULES['advanced-death-dealing'] = [
-    {
-        key: 'ChoiceSet',
-        flag: 'advancedDeathDealing',
-        prompt: 'Necromancer feat (up to half your character level)',
-        choices: { itemType: 'feat', filter: ['item:archetype:necromancer', { lte: ['item:level', 'half-character-level'] }] },
-    },
-    { key: 'GrantItem', uuid: '{item|flags.system.rulesSelections.advancedDeathDealing}' },
-];
-
 // Signature Synergy (Summoner archetype, L14): "You gain one evolution feat from the following list: Airborne Form, Burrowing Form,
 // Ever-Vigilant Senses, Hulking Size." The Foundry rules are empty, so the fixed list is a ChoiceSet of feat uuids (as Molten Wit) + GrantItem.
 FEAT_SUPPLEMENT_RULES['signature-synergy'] = [
     {
         key: 'ChoiceSet',
         flag: 'signatureSynergy',
+        featLevelOffset: -4,
         prompt: 'Evolution feat',
         choices: ['Airborne Form', 'Burrowing Form', 'Ever-Vigilant Senses', 'Hulking Size']
             .map(name => ({ value: `Compendium.pf2e.feats-srd.Item.${name}` })),
@@ -440,16 +452,17 @@ FEAT_SUPPLEMENT_RULES['elemental-overlap'] = [
 ];
 
 // Spell Trickster Dedication: "Choose up to two 4th-level spell trickster archetype feats for which you meet the spell-casting
-// prerequisite. You gain those feats, ignoring their level prerequisite." (the spell-casting prerequisite is not checked here)
-// "Up to two": the second pick is optional and cannot repeat the first (optional / distinctFromFlags are read by parseFeatChoices
-// and getChoiceOptions); an empty pick grants nothing.
-FEAT_SUPPLEMENT_RULES['spell-trickster-dedication'] = ['spellTricksterFeatA', 'spellTricksterFeatB'].map(flag => [
+// prerequisite. You gain those feats, ignoring their level prerequisite." Either box can be answered first.
+const tricksterFlags = ['spellTricksterFeatA', 'spellTricksterFeatB'];
+FEAT_SUPPLEMENT_RULES['spell-trickster-dedication'] = tricksterFlags.map(flag => [
     {
         key: 'ChoiceSet',
         flag,
         prompt: 'Spell Trickster feat (4th level)',
-        ...(flag === 'spellTricksterFeatB' ? { optional: true, distinctFromFlags: ['spellTricksterFeatA'] } : {}),
-        choices: { itemType: 'feat', filter: ['item:archetype:spell trickster', { lte: ['item:level', 4] }] },
+        optional: true,
+        distinctFromFlags: tricksterFlags.filter(other => other !== flag),
+        ignoreFeatLevel: true,
+        choices: { itemType: 'feat', filter: ['item:archetype:spell trickster', 'item:level:4'] },
     },
     { key: 'GrantItem', uuid: `{item|flags.system.rulesSelections.${flag}}` },
 ]).flat();

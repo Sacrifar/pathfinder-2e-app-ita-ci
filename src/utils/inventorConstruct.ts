@@ -9,6 +9,7 @@
  */
 import type { Character } from '../types/character';
 import { characterHasEffectiveFeatId } from './featIdMatch';
+import { getProficiencyBonusForRank } from './proficiencyBonus';
 import { getActiveWeaponModifications, getOffensiveBoostDice } from './inventorWeapon';
 import { addModificationTraits } from './inventorWeaponAlterations';
 import { getInventorInnovation, hasRevolutionaryInnovation } from './inventorInnovation';
@@ -80,8 +81,6 @@ const FEAT_IDS = {
     incredible: '58LYCoLrCzG2Ll8b',  // incredible-construct-companion, level 8
     paragon: 'R5hdEbfKdIVAQs24',     // paragon-companion, level 14
 };
-
-const RANK_BONUS: Record<ConstructRank, number> = { untrained: 0, trained: 2, expert: 4, master: 6, legendary: 8 };
 
 /** Miracle Gears: the Intelligence- and Charisma-based skills (the character's Lore skills are added to them) */
 const MIRACLE_SKILLS = ['Arcana', 'Crafting', 'Deception', 'Diplomacy', 'Intimidation', 'Occultism', 'Performance', 'Society'];
@@ -218,7 +217,7 @@ export function calculateConstructStats(character: Character): ConstructStats | 
 
     const rank = (adv: ConstructRank, inc: ConstructRank, par: ConstructRank, base: ConstructRank = 'trained'): ConstructRank =>
         atLeast(stage, 'paragon') ? par : atLeast(stage, 'incredible') ? inc : atLeast(stage, 'advanced') ? adv : base;
-    const prof = (r: ConstructRank) => level + RANK_BONUS[r];
+    const prof = (r: ConstructRank) => getProficiencyBonusForRank(r, level, character.variantRules?.proficiencyWithoutLevel);
 
     const saveRank = rank('expert', 'expert', 'master');
     const perceptionRank = rank('expert', 'expert', 'master');
@@ -264,7 +263,7 @@ export function calculateConstructStats(character: Character): ConstructStats | 
     const situationActive = !!effect?.situation && !!state.runicSituational;
     const runeBonus = (target: string) => effect?.skill === target && (!effect.situation || situationActive) ? effect.value : 0;
     const magicBonus = situationActive && effect?.situation === 'magic' ? effect.value : 0;
-    const skills = skillRows.map(s => ({ name: s.name, rank: s.rank, bonus: s.ability + (s.rank === 'untrained' ? 0 : prof(s.rank)) + runeBonus(s.name) }));
+    const skills = skillRows.map(s => ({ name: s.name, rank: s.rank, bonus: s.ability + prof(s.rank) + runeBonus(s.name) }));
     const energyValue = armorRune ? ENERGY_RUNES[armorRune.id] : undefined;
     const energyType = energyValue && RUNE_ENERGY_TYPES.includes(state.runicEnergy || '') ? state.runicEnergy : undefined;
 

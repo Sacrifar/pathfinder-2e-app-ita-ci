@@ -11,6 +11,18 @@ import {
 const packFiles = import.meta.glob('./pf2e/bestiary-ability-glossary-srd/*.json', { eager: true, import: 'default' }) as Record<string, { name: string }>;
 const packSlugs = Object.keys(packFiles).map(path => /([^/]+)\.json$/.exec(path)![1]);
 
+it('ogni effetto di Colpo ha la stessa spiegazione anche scritto in italiano', () => {
+    for (const entry of GLOSSARY_ENTRIES) {
+        if (!entry.strike) continue;
+        const name = entry.strike.nameIt;
+        expect.soft(parseAttackEffects('1d8 tagliente più ' + name).map(e => e.entry.textKey)).toEqual([entry.textKey]);
+        expect.soft(explainAttackEffect(name)).toBe(entry.textKey);
+    }
+    expect(parseAttackEffects('1d6 più Spingere o Tirare 3 m').map(e => e.entry.slug)).toEqual(['push', 'pull']);
+    expect(strikeDistanceFeet(parseAttackEffects('1d6 più Spingere Migliorato 1,5 m')[0].token)).toBe(5);
+    expect(parseAttackEffects('1d6 più Afferrare plus grab')).toHaveLength(1);
+});
+
 describe('copertura del pack bestiary-ability-glossary-srd', () => {
     it('il pack è stato letto', () => {
         expect(packSlugs.length).toBeGreaterThan(40);
@@ -41,11 +53,11 @@ describe('copertura del pack bestiary-ability-glossary-srd', () => {
             expect(english, `${item.slug} en`).toBeTruthy();
             expect(italian, `${item.slug} it`).toBeTruthy();
             expect(italian, `${item.slug} it ft`).not.toMatch(/\b(ft|feet|foot)\b/i);
-            expect(italian, `${item.slug} it Sbilanciare`).not.toMatch(/Sbilanciare|accerchiamento/i);
+            expect(italian, `${item.slug} it accerchiamento`).not.toMatch(/accerchiamento/i);
         }
     });
 
-    it('le chiavi di contorno (costo, prova, CD di Fuga) esistono in entrambe le lingue', () => {
+    it('le chiavi di contorno (costo, prova, CD per Sfuggire) esistono in entrambe le lingue', () => {
         const keys = ['gm.glossary.show', 'gm.glossary.cost.one', 'gm.glossary.cost.free', 'gm.glossary.check.none', 'gm.glossary.check.athletics-fortitude',
             'gm.glossary.check.athletics-reflex', 'gm.glossary.noMap', 'gm.glossary.escapeDc', 'gm.glossary.escapeDcMissing'];
         for (const key of keys) {
@@ -116,14 +128,14 @@ describe('parseAttackEffects', () => {
 });
 
 describe('voci con effetto sul Colpo', () => {
-    it('Grab e Improved Grab (Remaster): azione (gratuita se Improved), Atletica contro Tempra, CD di Fuga', () => {
+    it('Grab e Improved Grab (Remaster): azione (gratuita se Improved), Atletica contro Tempra, CD per Sfuggire', () => {
         expect(getGlossaryEntry('grab')?.strike).toMatchObject({ improved: false, check: 'athletics-fortitude', escape: true, nameIt: 'Afferrare' });
         expect(getGlossaryEntry('improved-grab')?.strike).toMatchObject({ improved: true, check: 'athletics-fortitude', escape: true, nameIt: 'Afferrare Migliorato' });
         expect(getGlossaryEntry('improved-knockdown')?.strike?.nameIt).toBe('Sgambettare Migliorato');
         expect(getGlossaryEntry('improved-push')?.strike?.nameIt).toBe('Spingere Migliorato');
     });
 
-    it('Knockdown, Push e Pull: prova di Atletica contro Riflessi o Tempra, senza CD di Fuga', () => {
+    it('Knockdown, Push e Pull: prova di Atletica contro Riflessi o Tempra, senza CD per Sfuggire', () => {
         expect(getGlossaryEntry('knockdown')?.strike).toMatchObject({ check: 'athletics-reflex', escape: false, nameIt: 'Sgambettare' });
         expect(getGlossaryEntry('push')?.strike).toMatchObject({ check: 'athletics-fortitude', nameIt: 'Spingere' });
         expect(getGlossaryEntry('pull')?.strike).toMatchObject({ check: 'athletics-fortitude', nameIt: 'Tirare' });

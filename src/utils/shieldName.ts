@@ -12,7 +12,7 @@ import { shieldRunesBeyondBase } from './baseRunes';
 /**
  * Generate an enhanced shield name with runes and materials
  *
- * Format: Arrow Catching Mithral Steel Shield (Moderate Reinforcing) / "Scudo d'Acciaio (..., Mithral, Rinforzo Moderato)". Shields have no
+ * Format: Arrow Catching Mithral Steel Shield (Moderate Reinforcing) / "Scudo d'Acciaio (..., Mithral, Rinforzante Moderata)". Shields have no
  * potency rune, so the reinforcing rune is written as its grade, never as "+N" (user decision 2026-11-27)
  *
  * @param baseName - The base shield name (e.g., "Steel Shield")
@@ -52,7 +52,7 @@ export function getEnhancedShieldName(
 
     // Italian: base name first, everything else after it (italianItemName)
     if (language === 'it') {
-        if (reinforcing) parts.push(`Rinforzo ${reinforcing.gradeIt}`);
+        if (reinforcing) parts.push(`Rinforzante ${reinforcing.gradeIt}`);
         return italianItemName(baseName, undefined, parts);
     }
     parts.push(baseName);

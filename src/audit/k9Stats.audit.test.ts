@@ -176,8 +176,11 @@ async function readDesktop(character: Character, subject: string, variant: strin
 }
 
 async function readMobile(character: Character, subject: string, variant: string, situational: string): Promise<Shown> {
+    // La parità dei valori e dei tiri qui legge le righe delle linguette classiche.
+    localStorage.setItem('pf2e-mobile-ui', 'attuale');
     const view = await mount('it', layout(character, true), createElement(GlobalDiceDisplay));
     try {
+        await act(async () => { await vi.dynamicImportSettled(); });
         const el = view.el;
         const id = { subject, variant };
         const openTab = async (tab: string, ready: string) => {

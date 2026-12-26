@@ -23,9 +23,9 @@ const titleOf = (tick: OptionalRollModifier) => {
 describe('titolo del tiro con le spunte dei tratti delle armi', () => {
     const ticks = getWeaponTraitTicks(createEmptyCharacter() as Character, ['backstabber', 'backswing', 'forceful', 'jousting-d8'], 3, 3);
 
-    // Anche il nome del Colpo nel titolo: la Furia dello Spirito vi aggiunge il Tocco Spettrale (era «(Ghost Touch)» in tutte e due le lingue)
+    // Anche il nome del Colpo nel titolo: la Furia dello Spirito vi aggiunge il Tocco Fantasma (era «(Ghost Touch)» in tutte e due le lingue)
     it('la runa aggiunta dalla Furia dello Spirito ha il nome italiano della runa', () => {
-        expect(GHOST_TOUCH_NAME_SUFFIX).toEqual({ en: ' (Ghost Touch)', it: ' (Tocco Spettrale)' });
+        expect(GHOST_TOUCH_NAME_SUFFIX).toEqual({ en: ' (Ghost Touch)', it: ' (Tocco Fantasma)' });
         expect(readFileSync(join(__dirname, '../components/desktop/WeaponsPanel.tsx'), 'utf8')).not.toMatch(/\(Ghost Touch\)/);
     });
 

@@ -4,6 +4,7 @@
  * picker show the numbers the sheet really uses, for the chosen rank and picks.
  */
 
+import { formatMessage } from './formatMessage';
 import type { ActiveEffect, Character } from '../types';
 import { skills as skillsData } from '../data';
 import { getAllyBuffEntry } from '../data/allyBuffCatalog';
@@ -18,7 +19,7 @@ import { adjustEffectValue, listEffectAdjustments } from './featAdjustModifiers'
 import { formatSelectors } from './selectorLabel';
 import { rollTwiceNote } from './rollTwice';
 import { degreeRollSelector } from './situationalEffects';
-import { isMeleeExtraDamageRule, isSingleRollRule, trainedProficiencyValue } from './recalcEffects';
+import { effectProficiencyValue, isMeleeExtraDamageRule, isSingleRollRule } from './recalcEffects';
 import { weaponPickLabel } from './weaponChoiceEffects';
 import { effectShieldHardness } from './effectShieldHardness';
 import { effectLevelOnSheet, substituteFormula } from './effectInstances';
@@ -113,7 +114,7 @@ export function describeActiveEffect(character: Character, effect: ActiveEffect,
             case 'FlatModifier': {
                 // The number the sheet really applies: the AdjustModifier of the character's feats / items that point at this modifier's slug come first
                 // (Parry +1 -> +2 with Defensive Armaments and its «yes»; Scout +1 -> +2), as processEffectBonuses does
-                const value = trainedProficiencyValue(rule, character) ?? adjustEffectValue(rawValue ?? 0, rule, adjustments);
+                const value = effectProficiencyValue(rule, character, selections) ?? adjustEffectValue(rawValue ?? 0, rule, adjustments);
                 if (!value) break;
                 if (isMeleeExtraDamageRule(rule)) {
                     lines.push(`${t('effects.meleeExtraDamage').replace('{value}', String(value)).replace('{type}', t(`damage.${String(rule.damageType)}`).toLowerCase())}${suffix}`);
@@ -199,13 +200,12 @@ export function describeActiveEffect(character: Character, effect: ActiveEffect,
         if (energy && def) {
             const { level, active } = effectLevelOnSheet(def, effect, character);
             const resistance = active ? shieldEnergyResistance(def, effect, level, character) : 0;
-            lines.push(t(resistance ? 'effects.onShieldEnergyResistance' : 'effects.onShieldEnergy')
-                .replace('{name}', name).replace('{type}', t(`damage.${energy}`).toLowerCase()).replace('{value}', String(resistance)));
+            lines.push(formatMessage(t(resistance ? 'effects.onShieldEnergyResistance' : 'effects.onShieldEnergy'), { name, type: t(`damage.${energy}`).toLowerCase(), value: resistance }));
             continue;
         }
         lines.push(hardness > 0
-            ? t('effects.onShield').replace('{name}', name).replace('{value}', String(hardness))
-            : t(shield ? 'effects.onShieldSaves' : 'effects.onWeapon').replace('{name}', name));
+            ? formatMessage(t('effects.onShield'), { name, value: hardness })
+            : formatMessage(t(shield ? 'effects.onShieldSaves' : 'effects.onWeapon'), { name }));
     }
     // A shield spell is no item of the inventory: what Shield Block does with it is written here, with the numbers of the picked rank
     const magic = def?.rules.find(r => r.key === 'SpellShield');

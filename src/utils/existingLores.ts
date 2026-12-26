@@ -19,7 +19,7 @@ const EXTRA_LORES = ['Esoteric Lore', UNDEAD_LORE_NAME];
 export interface ExistingLore {
     /** Normalized English name, the one stored on the character */
     name: string;
-    /** Italian name when the data has one (the ancestry Lore feats: "Conoscenza Nanica") */
+    /** Italian name when the data has one (the ancestry Lore feats: "Sapienza Nanica") */
     nameIt?: string;
 }
 

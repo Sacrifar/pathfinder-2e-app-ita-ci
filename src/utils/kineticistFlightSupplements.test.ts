@@ -68,12 +68,20 @@ describe('Volo attivato da spunta (Lotto 5)', () => {
         expect(on.resistances.find(r => r.type === 'precision')?.value).toBe(10);
     });
     it('Rise Up!: volo = max(terra, 20)', () => {
-        const c = buildAny([feat('Rise Up!', 12)], 12);
+        const c = buildAny([feat('Rose Warden Dedication', 2), feat('Rise Up!', 12)], 12);
         check(c, 'self:effect:rise-up', Math.max(20, land(c)));
     });
     it('Klingegeist: volo 30', () => {
-        const c = buildAny([feat('Klingegeist', 10)], 10);
-        check(c, 'self:effect:klingegeist', 30);
+        // La Dedizione del Fantasma dà già un volo pari alla Velocità: a spunta spenta il talento non deve aggiungere niente a quello
+        const chain = [feat('Ghost Dedication', 2), feat('Headless Haunt', 4)];
+        const c = buildAny([...chain, feat('Klingegeist', 10)], 10);
+        const atom = 'self:effect:klingegeist';
+        const without = fly(buildAny(chain, 10));
+        expect(without).toBe(land(c));
+        expect(fly(c)).toBe(without);
+        expect(atoms(c)).toContain(atom);
+        expect(fly(toggle(c, atom))).toBe(30);
+        expect(fly(toggle(toggle(c, atom), atom, false))).toBe(without);
     });
     it('Sanguine Evasion: volo = terra', () => {
         const c = buildAny([feat('Sanguine Evasion', 18)], 18, cls('Rogue'));

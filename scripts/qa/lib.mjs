@@ -272,7 +272,8 @@ export const curLevel = (page) => page.evaluate(() => {
 /** Porta il livello a `n` (desktop: .level-btn; mobile: pulsanti «Diminuisci/Aumenta: Livello» della tab Creazione, dove `setLevel` NON funziona). Uso: `await setLevelAny(page, 9, { mobile })` */
 export async function setLevelAny(page, n, { mobile = false } = {}) {
   if (!mobile) { await setLevel(page, n); return curLevel(page); }
-  await page.getByText(/^(Creazione|Build)$/).first().click().catch(() => {});
+  if (await page.locator('.phone-dock').count()) await altroTelefono(page);
+  else await page.getByText(/^(Creazione|Build)$/).first().click().catch(() => {});
   for (let i = 0; i < 40; i++) {
     const cur = await curLevel(page);
     if (cur === n) return cur;
@@ -340,7 +341,8 @@ export async function closeAllModals(page) {
 export async function openClassModal(page, { name, mobile = false } = {}) {
   await closeAllModals(page);
   if (mobile) {
-    await page.getByText(/^(Creazione|Build)$/).first().click().catch(() => {});
+    if (await page.locator('.phone-dock').count()) await altroTelefono(page);
+    else await page.getByText(/^(Creazione|Build)$/).first().click().catch(() => {});
     await page.waitForTimeout(400);
     await page.getByText(/Privilegi e scelte di classe|Class features and choices/i).first().click();
   } else {
@@ -382,7 +384,7 @@ export async function stanceChip(page, nameRe, on = true) {
   return pressed();
 }
 /** Guerriero (e modali con `.stance-card`): la posizione si attiva da `div.stance-action` dentro la carta («Entra nella Posizione»), non da un <button>; i nomi sono quelli IT
- *  (es. «Posizione della Difesa Eterna»). Va chiamata con la tab Posizioni del modale aperta. Ritorna true se la carta ora mostra «Esci dalla Posizione». Uso: `await enterStance(page, /Difesa Eterna/)` */
+ *  (es. «Posizione Incrollabile»). Va chiamata con la tab Posizioni del modale aperta. Ritorna true se la carta ora mostra «Esci dalla Posizione». Uso: `await enterStance(page, /Posizione Incrollabile/)` */
 export async function enterStance(page, nameRe) {
   const card = modal(page).locator('.stance-card', { hasText: nameRe }).first();
   await card.locator('.stance-action', { hasText: /Entra nella Posizione|Enter Stance/i }).first().click();
@@ -441,7 +443,7 @@ export async function expandRanks(page) {
 export const diceTitles = (page) => page.evaluate(() => [...document.querySelectorAll('.attack-btn, .damage-btn, [class*=dice] button')].map(b => b.title || b.getAttribute('aria-label') || '').filter(Boolean));
 /** Tira «Attacco» dalla card arma (`.weapon-card` che contiene `nameRe`), apre `.dice-box-panel`, digita la CA DOPO il tiro (`.save-outcome-dc input`, aria-label «CA»)
  *  e legge totale e note di esito (`.total-value`, `.save-outcome-notes`). Le note si leggono anche senza forzare l'esito; Math.random NON governa i dadi.
- *  Uso: `const r = await roll(page, /Stocco/, { ac: 25 })` -> { total, notes } */
+ *  Uso: `const r = await roll(page, /Spada da Lato/, { ac: 25 })` -> { total, notes } */
 export async function roll(page, nameRe, { ac } = {}) {
   const card = page.locator('.weapon-card', { hasText: nameRe }).first();
   await card.locator('.attack-btn.main-attack').first().click();           // apre il pannello dadi (non tira)
@@ -470,9 +472,56 @@ export const pageText = (page, n = 4000) => page.evaluate(n => document.body.inn
 export const zoneText = (page, sel, n = 3000) => page.evaluate(([s, n]) => [...document.querySelectorAll(s)].map(e => e.innerText).join('\n---\n').slice(0, n), [sel, n]);
 /** Overflow orizzontale: { sw, iw } (scrollWidth > innerWidth = difetto). Uso: `await overflowX(page)` */
 export const overflowX = (page) => page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+export const altroTelefono = page => page.locator('.phone-dock').getByRole('button', { name: /^(Altro|More)$/ }).click();
+
+/** Visita tutte le pagine disponibili per il PG, anche quelle dietro Altro. Riposo apre una finestra. */
+export async function* pagineTelefono(page) {
+  const dock = page.locator('.phone-dock button');
+  await dock.first().waitFor();
+  for (const button of await dock.all()) {
+    await button.click();
+    const label = (await button.innerText()).trim();
+    if (!await page.locator('.phone-strike-tabs').count()) {
+      yield label;
+      continue;
+    }
+    const selected = await page.locator('.phone-strike-tabs [aria-selected="true"]').getAttribute('id');
+    const select = async key => {
+      const tab = page.locator(`#strike-tab-${key}`);
+      await tab.click();
+      const panel = key === 'impulses' ? '.impulse-panel' : '.weapons-panel';
+      await page.locator(`#strike-panel-${key} ${panel}`).waitFor();
+      return (await tab.innerText()).trim();
+    };
+    try {
+      for (const key of ['impulses', 'weapons']) yield `${label} · ${await select(key)}`;
+    } finally {
+      await page.locator(`#${selected}`).click();
+    }
+  }
+  await altroTelefono(page);
+  const links = page.locator('.phone-links button:not([aria-haspopup])');
+  await links.first().waitFor();
+  for (const link of await links.all()) {
+    await altroTelefono(page);
+    const label = (await link.innerText()).trim();
+    await link.click();
+    await page.locator('.phone-back').waitFor();
+    yield label;
+  }
+}
+
 /** Testo di ogni tab della scheda (+ del modale di classe se `modal`): { 'Difesa': '...', ... } per confrontare due stati. Uso: `const a = await dumpTabs(page)` */
 export async function dumpTabs(page, { modal: withModal = false } = {}) {
   const out = {};
+  if (await page.locator('.phone-dock').count()) {
+    for await (const label of pagineTelefono(page)) {
+      await page.locator('.mobile-sheet-content > [role=status]').waitFor({ state: 'hidden' });
+      out[label] = await page.locator('body').innerText();
+    }
+    if (withModal && await openClassModal(page, { mobile: true })) { out['(modale di classe)'] = await modalText(page, 8000); await closeAllModals(page); }
+    return out;
+  }
   const sel = (await page.locator('.mobile-sheet-tabs [role=tab]').count()) ? '.mobile-sheet-tabs [role=tab]' : '.character-tab'; // mobile / desktop
   const n = await page.locator(sel).count();
   for (let i = 0; i < n; i++) {

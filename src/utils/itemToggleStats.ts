@@ -1,6 +1,6 @@
 /**
  * Interruttori dell'oggetto che cambiano i suoi numeri (lotto H2, L8): lo Scudo di Virgulto (Sapling Shield: espanso diventa uno scudo torre,
- * +1 alla CA dello scudo, Durezza +2, Ingombro 4) e il Calderone Ambulante (Walking Cauldron: che cammina pesa Ingombro 0).
+ * +1 alla CA dello scudo, Durezza +2, Ingombro 4) e il Calderone Semovente (Walking Cauldron: che cammina pesa Ingombro 0).
  * Sono `ItemAlteration` su CA dello scudo, Durezza o Ingombro dell'oggetto stesso, il cui predicato nomina un interruttore dell'oggetto
  * (RollOption `toggleable`). Si leggono dai dati dell'oggetto e si calcolano a OGNI lettura, senza salvare nulla nell'inventario:
  * spento l'interruttore (o tolto l'oggetto) tutto torna come prima e un secondo ricalcolo non somma due volte.
@@ -103,7 +103,7 @@ export interface ItemToggleRow { atom: string; source: { kind: 'item'; name: str
 
 /**
  * Prefisso di un interruttore SPENTO apposta (`off:<atomo>` in `activeToggles`): serve solo agli interruttori che i dati accendono di default
- * (RollOption `value: true`, Calderone Ambulante «cammina»). Senza stato salvato vale il default dei dati; spegnere salva `off:`, riaccendere lo toglie.
+ * (RollOption `value: true`, Calderone Semovente «cammina»). Senza stato salvato vale il default dei dati; spegnere salva `off:`, riaccendere lo toglie.
  */
 export const TOGGLE_OFF_PREFIX = 'off:';
 
@@ -198,10 +198,10 @@ export function getShieldAcBonus(character: Character, shield: { acBonus?: numbe
     return (shield?.acBonus || 2) + (getShieldToggleChanges(character).acBonus ?? 0);
 }
 
-/** Interruttore del pannello situazionale: «Mettersi al Riparo» con uno scudo torre alzato (Player Core: «Getting the higher bonus for a tower shield requires using the Take Cover action while the shield is raised»). */
+/** Interruttore del pannello situazionale: «Andare in Copertura» con uno scudo torre alzato (Player Core: «Getting the higher bonus for a tower shield requires using the Take Cover action while the shield is raised»). */
 export const TAKE_COVER_TOGGLE = 'take-cover';
 
-/** Mettersi al Riparo vale finché lo scudo resta alzato: abbassato (o tolto) la spunta si spegne, al prossimo «Alzare uno Scudo» serve una nuova azione. */
+/** Andare in Copertura vale finché lo scudo resta alzato: abbassato (o tolto) la spunta si spegne, al prossimo «Alzare lo Scudo» serve una nuova azione. */
 export function dropTakeCoverWhenLowered<T extends Pick<Character, 'activeToggles' | 'shieldState' | 'equippedShield'>>(character: T): T {
     if (!(character.activeToggles ?? []).includes(TAKE_COVER_TOGGLE)) return character;
     if (character.equippedShield && character.shieldState?.raised) return character;
@@ -209,7 +209,7 @@ export function dropTakeCoverWhenLowered<T extends Pick<Character, 'activeToggle
 }
 
 /**
- * Bonus alla CA dello scudo con Mettersi al Riparo («AC increases to +4 if you are using the Take Cover action»), 0 se lo scudo non ne ha.
+ * Bonus alla CA dello scudo con Andare in Copertura («AC increases to +4 if you are using the Take Cover action»), 0 se lo scudo non ne ha.
  * Scudi torre veri: dal testo (lo Scudo Fortezza non dà il numero: +4, tabella Treasure Vault). Scudo di Virgulto espanso («becomes a tower shield, gaining the corresponding
  * AC bonus, Speed penalty, and ability to Take Cover»): quello dello scudo torre vero.
  */
@@ -223,7 +223,7 @@ export function getShieldCoverBonus(character: Character, shield: { name?: strin
     return Number(tower?.rawDescription?.match(/AC increases to \+(\d+)/i)?.[1]) || 4;
 }
 
-/** Cosa cambiano gli interruttori accesi di un oggetto dell'inventario (Calderone Ambulante: Ingombro 0). Vuoto se l'oggetto non è attivo. */
+/** Cosa cambiano gli interruttori accesi di un oggetto dell'inventario (Calderone Semovente: Ingombro 0). Vuoto se l'oggetto non è attivo. */
 export function getGearToggleChanges(character: Character, item: Pick<EquippedItem, 'id' | 'worn' | 'invested'>): ItemStatChanges {
     const gear = getGear().find(g => g.id === item.id);
     if (!gear?.rules?.length || !isItemActive(item, gear.traits)) return {};

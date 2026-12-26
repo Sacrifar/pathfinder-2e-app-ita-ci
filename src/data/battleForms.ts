@@ -455,7 +455,7 @@ export function getBattleFormsByFamily(family: string): BattleFormDef[] {
     return forms.length > 0 ? forms : getItemBattleForms().filter(f => f.family === family);
 }
 
-/** Variant names of the forms ("Animal Form (Bear)" -> "Forma Animale (Orso)"); creature names of the outer planes stay as they are (Babau, Vrock...) */
+/** Variant names of the forms ("Animal Form (Bear)" -> "Forma di Animale (Orso)"); creature names of the outer planes stay as they are (Babau, Vrock...) */
 const VARIANT_IT: Record<string, string> = {
     Ape: 'Scimmia', Bear: 'Orso', Bull: 'Toro', Canine: 'Canide', Cat: 'Gatto', Crab: 'Granchio', Crocodile: 'Coccodrillo', Deer: 'Cervo',
     Frog: 'Rana', Orca: 'Orca', Seal: 'Foca', Shark: 'Squalo', Snake: 'Serpente',
@@ -478,7 +478,7 @@ const NAME_IT: Record<string, string> = {
 
 /**
  * Italian name of a form: the whole name when the content translations have it ("Elephant Form"), otherwise the translated
- * family plus the translated variant in brackets ("Forma Animale (Orso)"). Unknown variants keep their English name.
+ * family plus the translated variant in brackets ("Forma di Animale (Orso)"). Unknown variants keep their English name.
  * Read on demand: the Italian bulk translations load after module start-up.
  */
 export function getBattleFormNameIt(def: Pick<BattleFormDef, 'name' | 'family' | 'variant'>): string {

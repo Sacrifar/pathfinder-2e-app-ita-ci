@@ -5,7 +5,7 @@
  * situational panel (`kind: 'option'`): no pick = the initiative is rolled normally, so nothing here is always on.
  */
 import type { Character } from '../types';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatById } from '../data/pf2e-loader';
 import { rollOptionPickValues, setFeatDailyPick } from './featDailyPicks';
 import { camelFlag } from './itemRuleChoices';
@@ -23,7 +23,7 @@ export interface InitiativeSubstitution {
 
 /** The substitution the character has picked for its initiative, if any (the first feat that has one). */
 export function getInitiativeSubstitution(character: Character): InitiativeSubstitution | undefined {
-    for (const cf of getActiveFeats(character)) {
+    for (const cf of getEffectiveFeats(character)) {
         if (cf.level > character.level) continue;
         const feat = getFeatById(cf.featId);
         if (!feat || !Array.isArray(feat.rules)) continue;

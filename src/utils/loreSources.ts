@@ -4,8 +4,9 @@
  */
 
 import { backgrounds, classes } from '../data';
+import { backgroundDataId } from './backgroundBoostRule';
 import type { Character, CharacterFeat } from '../types';
-import { ADDITIONAL_LORE_FEAT_IDS, backgroundHasFreeLoreChoice, normalizeLoreName, resolveLoreSkills, type LoreContext } from './ancestryBackgroundEffects';
+import { ADDITIONAL_LORE_FEAT_IDS, backgroundHasFreeLoreChoice, normalizeLoreName, resolveLoreSkills, savedSkillName, type LoreContext } from './ancestryBackgroundEffects';
 import { getBackgroundPickedLore, getBackgroundPersonaLore, getBackgroundRuleLores } from './backgroundPickedSkills';
 import { getApparitionLoreProficiencies } from './animistApparitionCasting';
 import { activeSecondClassView } from './classFeatureOf';
@@ -17,10 +18,18 @@ export function getSecondClassLore(character: Character): string | undefined {
 }
 
 /** One key for a Lore however it is written («Devil», «Devil Lore», «Lore: Devil») */
-export const loreKey = (name: string): string => normalizeLoreName(name.replace(/^lore:\s*/i, '')).toLowerCase();
+export const loreKey = (name: string): string => normalizeLoreName(name).toLowerCase();
+
+/** The row a saved increase raises: the skill of that name, and for a Lore also under another spelling («Lore: Devil», «Devil Lore») */
+export function increasedRow<T extends { name: string }>(rows: T[], saved: string): T | undefined {
+    const key = savedSkillName(saved).toLowerCase();
+    return rows.find(s => s.name.toLowerCase() === key)
+        ?? (/^\s*(?:lore|sapienza|conoscenza)\s*[:(]|\slore$/.test(key) ? rows.find(s => /\blore$/i.test(s.name) && loreKey(s.name) === loreKey(key)) : undefined);
+}
 
 export function getLoreContext(character: Character): LoreContext {
-    const background = backgrounds.find(b => b.id === character.backgroundId) as
+    const id = backgroundDataId(character.backgroundId);
+    const background = backgrounds.find(b => b.id === id) as
         { featIds?: string[]; loreOptions?: string[]; description?: string } | undefined;
     return {
         // Brevic Noble, Child Of Notoriety: the choice decides the Lore (none while it is not made)

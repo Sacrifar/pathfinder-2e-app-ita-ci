@@ -108,7 +108,7 @@ describe('S15: la riga di un talento con prerequisito mancante dice il motivo, s
         lang.value = 'it';
         const rowIt = rowOf(render('Furious Focus', 10)).replace(/ title="[^"]*"/g, '');
         expect(rowIt).toContain('Manca: ');
-        expect(rowIt).toContain('Manca: Colpo Vizioso'); // nome del talento richiesto tradotto
+        expect(rowIt).toContain('Manca: Colpo Violento'); // nome del talento richiesto tradotto
         expect(rowIt).not.toContain('Vicious Swing');
         expect(rowIt).not.toContain('Missing');
     });

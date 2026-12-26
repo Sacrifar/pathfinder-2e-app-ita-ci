@@ -23,7 +23,7 @@ export interface SummonCardProps {
     pet: SummonPet;
     /** Applica una modifica pura alla creatura (il pannello la porta sul personaggio corrente). */
     onChange: (update: (pet: SummonPet) => SummonPet) => void;
-    /** Congeda: toglie la creatura dall'elenco. */
+    /** Interrompi: toglie la creatura dall'elenco. */
     onDismiss: () => void;
     /** Il personaggio che evoca: dalle sue fonti (oggetti, talenti) dipendono gli interruttori dei modificatori. Senza, nessun interruttore. */
     character?: Pick<Character, 'equipment' | 'feats' | 'level'>;
@@ -80,7 +80,7 @@ const ITEM_RULES_KEYS: Readonly<Record<string, string>> = {
     'wand-of-the-ash-puppet': 'summon.card.rules.ashPuppet',
 };
 
-/** Scheda di una creatura evocata (Pet `summon`): PF, round, Sostieni, regole del servitore e statblock completo. */
+/** Scheda di una creatura evocata (Pet `summon`): PF, round, Mantieni, regole del servitore e statblock completo. */
 export function SummonCard({ pet, onChange, onDismiss, character, owner }: SummonCardProps) {
     const { t, language } = useLanguage();
     useCreatureTexts(); // the Italian texts of abilities and descriptions load on demand: draw again when they arrive

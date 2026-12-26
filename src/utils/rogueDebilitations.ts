@@ -30,9 +30,9 @@ export interface RogueDebilitation {
 }
 
 export const ROGUE_DEBILITATIONS: RogueDebilitation[] = [
-    { id: 'enfeebled', en: 'Enfeebled 1', it: 'Infiacchito 1' },
-    { id: 'speed-penalty', en: '-10 ft status penalty to Speeds', it: 'Penalità di stato di -3 m alle Velocità' },
-    { id: 'stupefied', en: 'Stupefied 1', it: 'Stupefatto 1', feat: { slug: 'eldritch-debilitations', rawId: 'kUv9eiP8Zhck70WZ' } },
+    { id: 'enfeebled', en: 'Enfeebled 1', it: 'Indebolito 1' },
+    { id: 'speed-penalty', en: '-10 ft status penalty to Speeds', it: 'Penalità di status di -3 m alle Velocità' },
+    { id: 'stupefied', en: 'Stupefied 1', it: 'Sbigottito 1', feat: { slug: 'eldritch-debilitations', rawId: 'kUv9eiP8Zhck70WZ' } },
     { id: 'prevent-step', en: "Can't Step", it: 'Non può fare Passo', feat: { slug: 'eldritch-debilitations', rawId: 'kUv9eiP8Zhck70WZ' } },
     { id: 'frightened', en: 'Frightened 1', it: 'Spaventato 1', feat: { slug: 'heartless-debilitations', rawId: '30iI5riJ2E2UHyhL' } },
     { id: 'weakness-heartless', en: 'Weakness 5 to bleed and poison', it: 'Debolezza 5 a sanguinamento e veleno', feat: { slug: 'heartless-debilitations', rawId: '30iI5riJ2E2UHyhL' } },

@@ -28,7 +28,7 @@ describe('Dettaglio di un\'azione di abilità: il nome dell\'abilità è localiz
         act(() => root.unmount()); root = createRoot(container);
         expect(await mount('en', skill)).toBe(en_);
     });
-    it('un\'abilità che non è nell\'elenco (una Conoscenza) resta com\'è', async () => {
+    it('un\'abilità che non è nell\'elenco (una Sapienza) resta com\'è', async () => {
         expect(await mount('it', 'Fireworks Lore')).toBe('Fireworks Lore');
     });
 });

@@ -260,7 +260,7 @@ export const AnimistModal: React.FC<AnimistModalProps> = ({
                         </h2>
                         <p className="class-description">
                             {language === 'it'
-                                ? 'Sei l\'interlocutore tra il visto e l\'invisibile, la voce che collega il mortale e lo spiritico. Ti leghi agli spiriti, manifestando la loro magia distintiva e lasciando che le loro conoscenze fluiscano attraverso di te. Ogni giorno scegli due o più apparizioni a cui sintonizzarti, ottenendo abilità di Conoscenza e incantesimi da ciascuna.'
+                                ? 'Sei l\'interlocutore tra il visto e l\'invisibile, la voce che collega il mortale e lo spiritico. Ti leghi agli spiriti, manifestando la loro magia distintiva e lasciando che le loro conoscenze fluiscano attraverso di te. Ogni giorno scegli due o più apparizioni a cui sintonizzarti, ottenendo abilità di Sapienza e incantesimi da ciascuna.'
                                 : 'You are the interlocutor between the seen and unseen, the voice that connects the mortal and the spiritual. You bond with spirits, manifesting their distinct magic and allowing their knowledge to flow through you. Each day you attune to two or more apparitions, gaining Lore skills and spells from each.'
                             }
                         </p>
@@ -424,7 +424,7 @@ export const AnimistModal: React.FC<AnimistModalProps> = ({
                                             {language === 'it' ? apparition.descriptionIt : apparition.description}
                                         </p>
                                         <div className="apparition-lore">
-                                            <strong>{language === 'it' ? 'Abilità di Conoscenza:' : 'Lore Skills:'}</strong>
+                                            <strong>{language === 'it' ? 'Abilità di Sapienza:' : 'Lore Skills:'}</strong>
                                             {apparition.loreSkills.map(skill => (
                                                 <span key={skill} className="lore-badge">{language === 'it' ? getLoreNameIt(skill) || skill : skill}</span>
                                             ))}
@@ -563,7 +563,7 @@ export const AnimistModal: React.FC<AnimistModalProps> = ({
                                 </h4>
                                 <p className="section-description">
                                     {language === 'it'
-                                        ? 'La tua apparizione prende il sopravvento e ti protegge da influenze esterne. +4 bonus di stato ai tiri salvezza contro effetti che ti danno la condizione Controllato.'
+                                        ? 'La tua apparizione prende il sopravvento e ti protegge da influenze esterne. +4 bonus di status ai tiri salvezza contro effetti che ti danno la condizione Controllato.'
                                         : 'Your apparition takes over and shields you from outside influence. +4 status bonus to saves against effects that give you the Controlled condition.'
                                     }
                                 </p>
@@ -666,7 +666,7 @@ export const AnimistModal: React.FC<AnimistModalProps> = ({
 
                         {/* Lore Skills */}
                         <div className="feat-category">
-                            <h4>{language === 'it' ? 'Abilità di Conoscenza dalle Apparizioni' : 'Lore Skills from Apparitions'}</h4>
+                            <h4>{language === 'it' ? 'Abilità di Sapienza dalle Apparizioni' : 'Lore Skills from Apparitions'}</h4>
                             {loreSkills.length > 0 ? (
                                 <div className="lore-skills-grid">
                                     {loreSkills.map(skill => (
@@ -676,7 +676,7 @@ export const AnimistModal: React.FC<AnimistModalProps> = ({
                             ) : (
                                 <p className="no-lore">
                                     {language === 'it'
-                                        ? 'Nessuna abilità di Conoscenza. Lega almeno un\'apparizione.'
+                                        ? 'Nessuna abilità di Sapienza. Lega almeno un\'apparizione.'
                                         : 'No Lore skills. Bind at least one apparition.'}
                                 </p>
                             )}

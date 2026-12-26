@@ -147,7 +147,7 @@ describe('dati reali: kinds dei danni degli incantesimi', () => {
     const byName = (n: string) => getSpells().find(s => s.name === n)!;
     const withBuff = caster([], [buff('dmg', 'damage', 'status', 1)]);
 
-    it('Guarigione (kinds damage + healing): la parte di danno riceve +1', () => {
+    it('Guarire (kinds damage + healing): la parte di danno riceve +1', () => {
         const heal = byName('Heal');
         expect(heal.healingOnly).toBeUndefined();
         expect(applyCharacterSpellDamageBonus(withBuff, heal, heal.damage)).toMatch(/^1d8\+1 vitality/);
@@ -209,7 +209,7 @@ describe('danni degli incantesimi: buff ai danni', () => {
     it('riga incantesimo: il buff del personaggio entra nella formula mostrata; la cura pura e i personaggi senza buff no', () => {
         const withBuff = caster([], [buff('dmg', 'damage', 'status', 1)]);
         expect(applyCharacterSpellDamageBonus(withBuff, {}, '2d6 fire')).toBe('2d6+1 fire');
-        // Guarigione / Infliggere ferite (kinds damage + healing): la parte di danno riceve il bonus (healingOnly non è impostato)
+        // Guarire / Infliggere ferite (kinds damage + healing): la parte di danno riceve il bonus (healingOnly non è impostato)
         expect(applyCharacterSpellDamageBonus(withBuff, { healingOnly: undefined }, '1d8 vitality')).toBe('1d8+1 vitality');
         // incantesimo di sola cura (kinds healing): invariato
         expect(applyCharacterSpellDamageBonus(withBuff, { healingOnly: true }, '1d8 vitality')).toBe('1d8 vitality');
@@ -314,11 +314,11 @@ describe('lotto S punto 1: Psiche scatenata nella stessa funzione di riga, detta
     });
 });
 
-describe('lotto S punto 2: Guarigione usata come cura', () => {
+describe('lotto S punto 2: Guarire usato come cura', () => {
     const byName = (n: string) => getSpells().find(s => s.name === n)!;
     const withBuff = caster([], [buff('dmg', 'damage', 'status', 1)]);
 
-    it('buff +1 di stato ai danni, Guarigione rango 1: cura "1d8" senza +1, danno ai non morti "1d8+1"', () => {
+    it('buff +1 di stato ai danni, Guarire rango 1: cura "1d8" senza +1, danno ai non morti "1d8+1"', () => {
         const heal = byName('Heal');
         const r = resolveSpellDamage(withBuff, heal, heal.damage, 1);
         expect(r.healing).toBe('1d8 vitality');
@@ -338,7 +338,7 @@ describe('lotto S punto 2: Guarigione usata come cura', () => {
         expect(formatResolvedSpellDamage(r, f => f, 'Damage')).toBe('1d8 vitality · Damage: 1d8+1 vitality');
     });
 
-    it('Guarigione a 2 azioni rango 3: la Cura tira 3d8+24 (+8 per rango), il Danno ai non morti senza il +8', () => {
+    it('Guarire a 2 azioni rango 3: la Cura tira 3d8+24 (+8 per rango), il Danno ai non morti senza il +8', () => {
         const heal = byName('Heal');
         const v = getSpellVariant(heal, 2, 3);
         expect(v.damage).toBe('3d8 vitality');
@@ -438,7 +438,7 @@ describe('lotto S punto 3: Potenza stregonesca ridotta solo se il bonus di stato
         expect(getSpellPotencyModifiers(caster(), 3, resolveSpellDamage(caster(), {}, '3d6 fire', 3))).toEqual([]);
     });
 
-    it('Guarigione di uno stregone: la cura riceve Potenza intera, il danno ai non morti quella ridotta dal buff', () => {
+    it('Guarire di uno stregone: la cura riceve Potenza intera, il danno ai non morti quella ridotta dal buff', () => {
         const heal = getSpells().find(s => s.name === 'Heal')!;
         const c = sorcerer([buff('inno', 'damage', 'status', 1)]);
         const mods = getSpellPotencyModifiers(c, 2, resolveSpellDamage(c, heal, heal.damage, 2));

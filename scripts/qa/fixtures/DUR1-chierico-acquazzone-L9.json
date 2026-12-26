@@ -259,8 +259,8 @@
     "knownSpells": [],
     "preparedSlots": {},
     "focusPool": {
-      "current": 2,
-      "max": 2
+      "max": 2,
+      "current": 2
     },
     "focusSpells": [
       "iAnpxrLaBU4V6Sej",

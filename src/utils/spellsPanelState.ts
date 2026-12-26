@@ -18,6 +18,7 @@ import { getSpells, type LoadedSpell } from '../data/pf2e-loader';
 import { dirgeCantrips, updateArchetypeEntryOf, getSpellsKnownLimits, getValidKnownSpellIds, repertoireView } from './spellListData';
 import { hasDeepLore, reservedDeepLoreSlot, versionsAfterLearningBase } from './deepLore';
 import { getSpellByStoredId } from './spellSlug';
+import { getFacelessTricksterSpells } from './facelessTrickster';
 import { getMaxCastRank, getMaxSlotRank, getSpontaneousHeightenedSpells } from './spellHeightening';
 
 /**
@@ -56,7 +57,7 @@ export function writeRankChoices(characterId: string, choices: RankOpenChoices):
 }
 
 /**
- * Azioni scelte per incantesimo (Guarigione, Danno, Raffica di Forza: 1-3 azioni, QA giro H riga 10). Su mobile il pannello Incantesimi si smonta
+ * Azioni scelte per incantesimo (Guarire, Ferire, Raffica di Forza: 1-3 azioni, QA giro H riga 10). Su mobile il pannello Incantesimi si smonta
  * cambiando tab: senza memoria la scelta «3 az.» tornava a 1. Per personaggio, come le altre scelte di interfaccia (stessa scrittura senza avviso).
  */
 export const VARIANT_ACTIONS_KEY = 'pf2e-spell-variant-actions';
@@ -211,14 +212,14 @@ type BrowserSpell = Pick<LoadedSpell, 'id' | 'name' | 'rank' | 'isRitual'>;
 export function repertoireFilter(character: Character, target: 'class' | 'archetype', slug: string | null) {
     const entry = target === 'archetype' ? findArchetypeEntry(character, slug) : undefined;
     const caster = entry ?? character.spellcasting;
-    const max = entry
-        ? Math.max(0, ...Object.entries(entry.spellSlots).filter(([, s]) => s.max > 0).map(([rank]) => Number(rank)))
-        : getMaxSlotRank(character);
+    const max = getMaxSlotRank(entry ? { spellcasting: entry } : character);
     const dirge = dirgeCantrips(character, entry);
     const fullBook = dirge && dirge.known.length >= dirge.bookLimit;
     // Also protect the general Add button, which can bypass an empty row.
     const fullRanks = entry ? new Set<number>() : fullDeepLoreRanks(character);
+    const forms = entry || character.spellcasting?.archetypeCasting ? getFacelessTricksterSpells(character, entry) : [];
     return (spell: BrowserSpell | LoadedSpell) => !spell.isRitual && !(fullBook && spell.rank === 0)
+        && !forms.some(s => s.id === spell.id)
         && !fullRanks.has(spell.rank) && (caster?.spellcastingType !== 'spontaneous'
         || spell.rank <= max || (!entry && 'traits' in spell && spell.rank <= getMaxCastRank(character, spell)));
 }
@@ -260,9 +261,12 @@ export function addBrowserSpellTo(character: Character, spell: BrowserSpell, ctx
     // Add to knownSpells; never learn the same spell twice (cantrips included)
     const currentKnown = character.spellcasting?.knownSpells || [];
     const updatedKnownSpells = currentKnown.includes(spell.id) ? currentKnown : [...currentKnown, spell.id];
+    // Learning a spell already supplied by an item makes it independent of the item.
+    const items = character.spellcasting?.itemGrantedSpells;
     const versions = versionsAfterLearningBase(character, spell.id);
     return { ...character, spellcasting: {
         ...character.spellcasting!, knownSpells: updatedKnownSpells,
+        ...(items?.includes(spell.id) && { itemGrantedSpells: items.filter(id => id !== spell.id) }),
         ...(versions && { heightenedSpells: versions }),
     } };
 }
@@ -339,12 +343,23 @@ export function toggleArchetypeSlotOf(character: Character, entry: ArchetypeSpel
     return free && slot.used < slot.max ? consumeArmedSpellshape(updated) : updated;
 }
 
+/** Explicit removal from either book also removes its learned versions and signature, which could otherwise grant a summon. */
+export function withoutDedicationSpell(entry: ArchetypeSpellcastingEntry | NonNullable<Character['spellcasting']>, spellId: string) {
+    const matches = (id: string) => id === spellId || getSpellByStoredId(id)?.id === spellId;
+    const { [spellId]: _gone, ...spellRanks } = entry.spellRanks ?? {};
+    return {
+        knownSpells: entry.knownSpells.filter(id => !matches(id)),
+        ...(entry.spellRanks && { spellRanks }),
+        ...(entry.signatureSpells && { signatureSpells: entry.signatureSpells.filter(id => !matches(id)) }),
+        ...(entry.heightenedSpells && { heightenedSpells: entry.heightenedSpells.filter(h => !matches(h.spellId)) }),
+    };
+}
+
 export function removeArchetypeSpellOf(character: Character, entry: ArchetypeSpellcastingEntry, spellId: string): Character {
     return updateArchetypeEntryOf(character, entry.archetypeSlug, e => {
-        const { [spellId]: _gone, ...restRanks } = e.spellRanks ?? {};
         const prepared = e.preparedSlots?.[0];
         const matches = (id: string | null) => id === spellId || getSpellByStoredId(id)?.id === spellId;
-        return { ...e, knownSpells: e.knownSpells.filter(id => !matches(id)), spellRanks: restRanks,
+        return { ...e, ...withoutDedicationSpell(e, spellId),
             ...(prepared && { preparedSlots: { ...e.preparedSlots, 0: prepared.map(s => matches(s.spellId) ? { spellId: null } : s) } }) };
     });
 }

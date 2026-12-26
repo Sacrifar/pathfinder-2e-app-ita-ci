@@ -56,7 +56,7 @@ function withFearsome(level: number, featId: string = FEARSOME_FAMILIAR_ID.slug,
 }
 
 describe('fonti-oggetto (E5 punto 1)', () => {
-    it('Viper Arrow: la fonte offre solo la Viper e non e\' un incantesimo sostenuto', () => {
+    it('Viper Arrow: la fonte offre solo la Viper e non e\' un incantesimo mantenuto', () => {
         const sources = getSummonItemSources(withItems(item(ITEM_IDS.viperArrow, 'Viper Arrow', { quantity: 3 })));
         expect(sources).toHaveLength(1);
         const [source] = sources;
@@ -169,7 +169,7 @@ describe('fonti-oggetto (E5 punto 1)', () => {
         expect(new Set(keys).size).toBe(2);
     });
 
-    it('evocare dalla Viper Arrow: Pet `summon` con la Viper (livello -1), non sostenuta, 10 round, e una freccia consumata', async () => {
+    it('evocare dalla Viper Arrow: Pet `summon` con la Viper (livello -1), non mantenuta, 10 round, e una freccia consumata', async () => {
         const character = withItems(item(ITEM_IDS.viperArrow, 'Viper Arrow', { quantity: 3 }));
         const [source] = getExtraSummonSources(character);
         const [entry] = getSourceCandidates(source, index);
@@ -248,7 +248,7 @@ describe('Fearsome Familiar (E5 punto 2)', () => {
         expect(feat?.rawId).toBe(FEARSOME_FAMILIAR_ID.rawId);
     });
 
-    it('la fonte e\' sostenuta per 1 minuto, senza rango, con l\'avviso del limite giornaliero e senza consumare oggetti', () => {
+    it('la fonte e\' mantenuta per 1 minuto, senza rango, con l\'avviso del limite giornaliero e senza consumare oggetti', () => {
         const source = getFearsomeFamiliarSource(withFearsome(8))!;
         expect(source.kind).toBe('feat');
         expect(source.requiresSustain).toBe(true);
@@ -281,7 +281,7 @@ describe('Fearsome Familiar (E5 punto 2)', () => {
         expect(getVisiblePets(back).map(p => p.id)).toEqual(['fam1']);
     });
 
-    it('a evocazione finita (0 PF, scaduta, non sostenuta) il famiglio riappare senza congedo', async () => {
+    it('a evocazione finita (0 PF, scaduta, non mantenuta) il famiglio riappare senza congedo', async () => {
         const character = withFearsome(8);
         const source = getFearsomeFamiliarSource(character)!;
         const entry = getSourceCandidates(source, index)[0];

@@ -65,13 +65,14 @@ describe('1) getGripWeaponDamage: il dado del danno base nella presa, con tutti 
         expect(getGripWeaponDamage(magus, weapon('Staff'), false)).toBe('1d6');
         expect(getGripWeaponDamage(magus, weapon('Staff'), true)).toBe('1d8');
     });
-    it('Shield Warfare e Everstand Stance sul Boss dello scudo: d6, d8 con la posizione, d10 con entrambi', () => {
+    // Player Core, Increasing Die Size: «You can't increase your weapon damage die size more than once» (prima d10 con entrambi)
+    it('Shield Warfare e Everstand Stance sul Boss dello scudo: d6, d8 con la posizione, d8 anche con entrambi', () => {
         const boss = weapon('Shield Boss');
         const shieldId = getShields()[0].id;
         const plain = build('Fighter', 1, [], { equippedShield: shieldId });
         const stance = build('Fighter', 1, ['Everstand Stance'], { equippedShield: shieldId, activeFighterStance: 'everstand-stance' });
         const both = build('Fighter', 1, ['Shield Warfare', 'Everstand Stance'], { equippedShield: shieldId, activeFighterStance: 'everstand-stance' });
-        expect([plain, stance, both].map(c => getGripWeaponDamage(c, boss, false))).toEqual(['1d6', '1d8', '1d10']);
+        expect([plain, stance, both].map(c => getGripWeaponDamage(c, boss, false))).toEqual(['1d6', '1d8', '1d8']);
     });
     it('end to end: Vicious Swing con il Boss dello scudo in Everstand Stance tira dadi d8 (il dado mostrato), non d6', () => {
         const boss = weapon('Shield Boss');

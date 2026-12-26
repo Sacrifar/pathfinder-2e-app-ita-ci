@@ -144,7 +144,7 @@ export const HPManageModal: React.FC<HPManageModalProps> = ({ hp, temporaryHP, o
 
         if (value < 0) {
             handleDamage(Math.abs(value));
-        } else {
+        } else if (value > 0) {
             handleHeal(value);
         }
         setCustomHPValue('');

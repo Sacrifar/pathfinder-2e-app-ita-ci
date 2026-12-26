@@ -12,12 +12,15 @@
  * Le risorse sono in `customResources` (pannello Risorse), ricostruite a ogni ricalcolo mantenendo l'uso corrente.
  */
 
-import type { Character, CustomResource } from '../types/character';
+import type { Character } from '../types/character';
 import { getClassNameById } from '../data/classMetadata';
+import { applyClassResources, type ClassResource, type SourcePlan } from './classResources';
 import { getCharacterArcaneSchoolId, getArcaneSchoolById } from './wizardArcaneSchool';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getSpellcastingStats } from './spellStats';
-import { hasClassFeatureOf } from './classFeatureOf';
+import { classViewOf, hasClassFeatureOf, viewForClass } from './classFeatureOf';
+import { getMaxSlotRank } from './spellRanks';
+import { withFocusPoints } from './focusRecovery';
 
 export const DRAIN_RESOURCE_ID = 'wizard-drain-bonded-item';
 export const LINKED_FOCUS_RESOURCE_ID = 'wizard-linked-focus';
@@ -37,7 +40,7 @@ const IDS = {
 
 /** Il talento conta solo se scelto a un livello <= al livello attuale (invariante builder-mode). */
 function hasActive(character: Character, ids: string[]): boolean {
-    return getActiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 0) <= (character.level || 1));
+    return getEffectiveFeats(character).some(f => ids.includes(f.featId) && (f.level ?? 0) <= (character.level || 1));
 }
 
 export function isWizardClass(character: Character): boolean {
@@ -54,16 +57,9 @@ export function isUnifiedMagicalTheory(character: Character): boolean {
     return school?.name === 'School of Unified Magical Theory';
 }
 
-function highestSlotRank(character: Character): number {
-    const slots = character.spellcasting?.spellSlots || {};
-    let top = 0;
-    for (const [r, s] of Object.entries(slots)) if (Number(r) >= 1 && (s?.max ?? 0) > 0) top = Math.max(top, Number(r));
-    return top;
-}
-
 /** Usi giornalieri di Drain Bonded Item: 1; con la Teoria Magica Unificata uno per rango lanciabile; +1 con Superior Bond. */
 export function getDrainBondedItemUses(character: Character): number {
-    const base = isUnifiedMagicalTheory(character) ? Math.max(1, highestSlotRank(character)) : 1;
+    const base = isUnifiedMagicalTheory(character) ? Math.max(1, getMaxSlotRank(character)) : 1;
     return base + (hasActive(character, IDS.superiorBond) ? 1 : 0);
 }
 
@@ -73,66 +69,56 @@ export function getScrollAdeptCount(character: Character): number {
     return p === 'legendary' ? 4 : p === 'master' ? 3 : 2;
 }
 
-function upsert(resources: CustomResource[], res: CustomResource | null, id: string): CustomResource[] {
-    const existing = resources.find(r => r.id === id);
-    if (!res) return existing ? resources.filter(r => r.id !== id) : resources;
-    const next = { ...res, current: Math.min(existing?.current ?? res.max, res.max) };
-    if (existing && existing.max === next.max && existing.current === next.current && existing.description === next.description) return resources;
-    return existing ? resources.map(r => (r.id === id ? next : r)) : [...resources, next];
-}
+/**
+ * Il massimo letto sul Mago, prima o seconda classe (Classe Doppia): scuola, ranghi e competenza sono quelli del suo blocco.
+ * The recalculation runs on the whole character, so the class must be looked for in both places.
+ */
+const ofWizard = (max: (wizard: Character) => number) => (c: Character) => {
+    const wizard = classViewOf(c, 'Wizard');
+    return wizard ? max(wizard) : 0;
+};
+/** Una risorsa che un talento del Mago dà per intero. */
+const fromFeat = (ids: string[], max: (wizard: Character) => number) => ofWizard(w => hasActive(w, ids) ? max(w) : 0);
 
-/** Ricostruisce le risorse del Mago (per le altre classi toglie quelle residue). */
-export function applyWizardBondResources(character: Character): Character {
-    const before = character.customResources || [];
-    let resources = before;
-    const wizard = isWizardClass(character);
-    const drainMax = getDrainBondedItemUses(character);
-    const umt = isUnifiedMagicalTheory(character);
-
-    resources = upsert(resources, wizard ? {
+const WIZARD_RESOURCES: ClassResource[] = [
+    {
         id: DRAIN_RESOURCE_ID,
         name: 'Drain Bonded Item',
-        max: drainMax,
-        current: drainMax,
         frequency: 'daily',
-        description: [
+        max: ofWizard(getDrainBondedItemUses),
+        description: c => [
             "Azione: oggetto legato su di te; in questo turno lanci senza slot un incantesimo preparato oggi e gia lanciato. / Bonded item on you: this turn, cast one spell you prepared today and already cast, without a slot.",
-            umt ? "Teoria Magica Unificata: un uso per ogni rango lanciabile, recuperando un incantesimo di quel rango. / Unified Magical Theory: one use per spell rank you can cast, recalling a spell of that rank." : '',
-            hasActive(character, IDS.superiorBond) ? "Superior Bond: un uso extra, solo per incantesimi di rango <= rango massimo - 2. / Superior Bond: one extra use, only for spells 2+ ranks below your highest rank." : '',
-            hasActive(character, IDS.bondConservation) ? "Bond Conservation (dopo un Drain): uso extra per un incantesimo di rango <= precedente - 2, entro la fine del turno successivo; non e un uso giornaliero. / Bond Conservation: extra use for a spell 2+ ranks lower, before the end of your next turn; not a daily use." : '',
+            isUnifiedMagicalTheory(viewForClass(c, 'Wizard')) ? "Teoria Magica Unificata: un uso per ogni grado lanciabile, recuperando un incantesimo di quel grado. / Unified Magical Theory: one use per spell rank you can cast, recalling a spell of that rank." : '',
+            hasActive(c, IDS.superiorBond) ? "Superior Bond: un uso extra, solo per incantesimi di grado <= grado massimo - 2. / Superior Bond: one extra use, only for spells 2+ ranks below your highest rank." : '',
+            hasActive(c, IDS.bondConservation) ? "Bond Conservation (dopo un Drain): uso extra per un incantesimo di grado <= precedente - 2, entro la fine del turno successivo; non e un uso giornaliero. / Bond Conservation: extra use for a spell 2+ ranks lower, before the end of your next turn; not a daily use." : '',
         ].filter(Boolean).join(' '),
-    } : null, DRAIN_RESOURCE_ID);
-
-    resources = upsert(resources, wizard && hasActive(character, IDS.linkedFocus) ? {
+    },
+    {
         id: LINKED_FOCUS_RESOURCE_ID,
         name: 'Linked Focus',
-        max: 1,
-        current: 1,
         frequency: 'daily',
-        description: "Una volta al giorno, se con Drain Bonded Item lanci un incantesimo di curriculum, recuperi 1 Punto Focalizzazione (pulsante nel modale Mago). / Once per day, when Drain Bonded Item casts a curriculum spell, regain 1 Focus Point.",
-    } : null, LINKED_FOCUS_RESOURCE_ID);
-
-    resources = upsert(resources, wizard && hasActive(character, IDS.infinitePossibilities) ? {
+        max: fromFeat(IDS.linkedFocus, () => 1),
+        description: () => "Una volta al giorno, se con Drain Bonded Item lanci un incantesimo di curriculum, recuperi 1 Punto Focalizzazione (pulsante nel modale Mago). / Once per day, when Drain Bonded Item casts a curriculum spell, regain 1 Focus Point.",
+    },
+    {
         id: INFINITE_RESOURCE_ID,
         name: 'Infinite Possibilities',
-        max: 1,
-        current: 1,
         frequency: 'daily',
-        description: "Nella preparazione giornaliera uno slot resta aperto: lancia qualsiasi incantesimo del libro di almeno 2 ranghi inferiori (come incantesimo di quel rango). Segna l'uso quando lo lanci. / At daily preparation one slot stays open: cast any spellbook spell at least 2 ranks lower (as that rank).",
-    } : null, INFINITE_RESOURCE_ID);
-
-    const scrolls = getScrollAdeptCount(character);
-    resources = upsert(resources, wizard && hasActive(character, IDS.scrollAdept) ? {
+        max: fromFeat(IDS.infinitePossibilities, () => 1),
+        description: () => "Nella preparazione giornaliera uno slot resta aperto: lancia qualsiasi incantesimo del libro di almeno 2 gradi inferiori (come incantesimo di quel grado). Segna l'uso quando lo lanci. / At daily preparation one slot stays open: cast any spellbook spell at least 2 ranks lower (as that rank).",
+    },
+    {
         id: SCROLL_ADEPT_RESOURCE_ID,
         name: 'Scroll Adept',
-        max: scrolls,
-        current: scrolls,
         frequency: 'daily',
-        description: "Pergamene temporanee create alla preparazione giornaliera (ranghi diversi, almeno 2 sotto il massimo); 3 con competenza maestra, 4 leggendaria. Segna quelle usate. / Temporary scrolls made at daily prep (different ranks, 2+ below your highest); 3 at master, 4 at legendary.",
-    } : null, SCROLL_ADEPT_RESOURCE_ID);
+        max: fromFeat(IDS.scrollAdept, getScrollAdeptCount),
+        description: () => "Pergamene temporanee create alla preparazione giornaliera (gradi diversi, almeno 2 sotto il massimo); 3 con competenza maestra, 4 leggendaria. Segna quelle usate. / Temporary scrolls made at daily prep (different ranks, 2+ below your highest); 3 at master, 4 at legendary.",
+    },
+];
 
-    if (resources === before) return character;
-    return { ...character, customResources: resources };
+/** Ricostruisce le risorse del Mago (per le altre classi toglie quelle residue). */
+export function applyWizardBondResources(character: Character, sourcePlan?: SourcePlan): Character {
+    return applyClassResources(character, WIZARD_RESOURCES, sourcePlan);
 }
 
 export function hasBondConservation(character: Character): boolean {
@@ -152,18 +138,19 @@ export function spendDrainBondedItem(character: Character, curriculumSpell: bool
     const drain = resources.find(r => r.id === DRAIN_RESOURCE_ID);
     if (!drain || drain.current <= 0) return null;
     let next = resources.map(r => (r.id === DRAIN_RESOURCE_ID ? { ...r, current: r.current - 1 } : r));
-    let focusPool = character.spellcasting?.focusPool;
+    let spellcasting = character.spellcasting;
+    const focusPool = spellcasting?.focusPool;
     const linked = next.find(r => r.id === LINKED_FOCUS_RESOURCE_ID);
-    if (curriculumSpell && linked && linked.current > 0 && focusPool && focusPool.current < focusPool.max) {
+    if (curriculumSpell && linked && linked.current > 0 && spellcasting && focusPool && focusPool.current < focusPool.max) {
         next = next.map(r => (r.id === LINKED_FOCUS_RESOURCE_ID ? { ...r, current: r.current - 1 } : r));
-        focusPool = { ...focusPool, current: focusPool.current + 1 };
+        spellcasting = withFocusPoints(spellcasting, focusPool.current + 1);
     }
     return {
         ...character,
         customResources: next,
         // Bond Conservation: a Drain just happened, the extra use (spell 2+ ranks lower) is now available
         ...(hasBondConservation(character) ? { wizardBondConservation: true } : {}),
-        ...(character.spellcasting && focusPool ? { spellcasting: { ...character.spellcasting, focusPool } } : {}),
+        ...(spellcasting ? { spellcasting } : {}),
     };
 }
 
@@ -177,7 +164,7 @@ export type SecondSpellMode = 'split' | 'combination';
  */
 export function getSecondSpellMode(character: Character, rank: number, index: number): SecondSpellMode | null {
     if (!isWizardClass(character)) return null;
-    const top = highestSlotRank(character);
+    const top = getMaxSlotRank(character);
     if (hasActive(character, IDS.spellCombination) && rank >= 3 && rank <= top && index === 0) return 'combination';
     if (hasActive(character, IDS.splitSlot) && rank >= 1 && rank < top) {
         // Only one slot can be split: the others are offered only while no other slot holds a split pair

@@ -165,7 +165,8 @@ it('invalida la parte verde precedente prima di eseguire un nuovo giro', () => {
     }
 });
 
-const tipi: Record<Azione['a'], true> = {
+// «spendi» è del solo contratto K5, «equipaggia» del solo K7: nessun copione del piano le contiene.
+const tipi: Record<Exclude<Azione['a'], 'spendi' | 'equipaggia'>, true> = {
     nuovo: true, stirpe: true, background: true, classe: true, retaggio: true, 'talento retaggio': true,
     specializzazione: true, 'aumenti iniziali': true, aumenti: true, addestramento: true, abilità: true,
     talento: true, concessione: true, sostituzioni: true, scelta: true, intelligenza: true, lingue: true,

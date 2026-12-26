@@ -1,4 +1,4 @@
-// Percorso 6: Creatura Mutaforma. Tipo scelto dal suo slot, forma accesa dalla spunta del pannello situazionale e dalla finestra
+// Percorso 6: Mannaro. Tipo scelto dal suo slot, forma accesa dalla spunta del pannello situazionale e dalla finestra
 // (stato unico), ricaricamento, Dedizione tolta e ripresa. Attese: docs/report/qa-e1-9.md punti 6-7 (superano il «menù della
 // forma» di E1-8, tolto da #333), qa-e1-8.md punti 7-8 e fix-qa-e1-8-mutaforma.md; Velocità dello squalo dal manuale (Howl of
 // the Wild, «Werecreature Types»): in forma animale niente terra (0) e Nuoto 35 piedi; ibrido 15 e 25. Bug: B739.
@@ -9,7 +9,7 @@ const FORME = { animale: { terra: 0, nuoto: 35, titolo: /\(Animale\)/i }, ibrida
 
 export default {
   nome: 'mutaforma',
-  titolo: 'Creatura Mutaforma: tipo, forma dalla spunta e dalla finestra, ricaricamento, Dedizione tolta e ripresa',
+  titolo: 'Mannaro: tipo, forma dalla spunta e dalla finestra, ricaricamento, Dedizione tolta e ripresa',
   vps: ['desktop'], // il piano a lato e le sue carte sono la strada desktop provata dal QA
   async esegui(t) {
     const { page } = t;
@@ -28,7 +28,7 @@ export default {
     const clicSpunta = async (nome) => { await spunta(nome).first().click(T); await t.aspetta(900); };
     const finestra = async () => {
       await t.clic('[role="button"][title="Meccaniche di classe"]');
-      await t.clic('.modal-overlay button.btn-primary', /Creatura Mutaforma/);
+      await t.clic('.modal-overlay button.btn-primary', /Mannaro/);
       await t.clic('.modal-overlay button.werecreature-archetype-tab', /Trasformazione/);
     };
     const chiudi = async () => { await t.clic('.modal-overlay button.modal-close'); };
@@ -117,7 +117,7 @@ export default {
 
     await t.passo('Dedizione tolta con la forma accesa e ripresa', async () => {
       await clicSpunta('animale');
-      await page.locator('.choice-card').filter({ hasText: /Dedizione della Creatura Mutaforma/i }).filter({ hasNotText: /Scelta/i }).first().click(T);
+      await page.locator('.choice-card').filter({ hasText: /Dedizione del Mannaro/i }).filter({ hasNotText: /Scelta/i }).first().click(T);
       await t.aspetta(900);
       t.dialogoPrevisto(/Svuota rimuove/); // la conferma prevista
       await t.clic('.modal-overlay button', /Svuota/);
@@ -148,7 +148,7 @@ const BEASTKIN = 'GAn2cdhBE9Bqa85s';
 
 export const tipiMutaforma = {
   nome: 'mutaforma-tipi',
-  titolo: 'Creatura Mutaforma: i tipi (tutti e nove con AUDIT_FULL=1), il Beastkin e un solo comando per ogni scelta di forma',
+  titolo: 'Mannaro: i tipi (tutti e nove con AUDIT_FULL=1), il Beastkin e un solo comando per ogni scelta di forma',
   vps: ['desktop'],
   perModo: true, // i casi dipendono da quanti tipi si aprono: nell'elenco noto `n` è {normale, completa}
   async esegui(t) {

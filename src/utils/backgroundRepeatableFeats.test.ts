@@ -15,7 +15,7 @@ import { applyArmedModifiers, clearArmedModifiers, setArmedModifier } from './op
 import { getLanguageChoices } from './recalcMovementSenses';
 import { buildLevelSections } from '../components/desktop/levelSections';
 
-/* QA E1-4, M: un Dendrologo restava senza «Esperienza del Terreno» se il talento c'era già da un'altra fonte. Il talento è ripetibile
+/* QA E1-4, M: un Dendrologo restava senza «Conoscenza del Terreno» se il talento c'era già da un'altra fonte. Il talento è ripetibile
  * («più volte, con un terreno diverso»): ogni fonte dà la sua copia, e cambiando una fonte se ne va solo la sua. */
 beforeAll(async () => { await loadContentTranslations(); }, 60000);
 
@@ -123,7 +123,7 @@ describe('talento ripetibile dato dal background quando c’è già', () => {
         expect(terrains(applyAncestrySelection(orc, ancestry('Dwarf')))).toEqual(['mountain@bonus']);
     });
 
-    it('Returned: la Conoscenza Aggiuntiva del background parte dalla sua Conoscenza', () => {
+    it('Returned: la Sapienza Aggiuntiva del background parte dalla sua Sapienza', () => {
         const returned = backgrounds.find(b => b.name === 'Returned')!;
         const entry = background(sheet(), 'Returned').feats.find(f => slugOf(f) === 'additional-lore')!;
         expect(entry.choices).toEqual([returned.loreOptions![0]]);
@@ -183,12 +183,12 @@ describe('piano dei livelli: ogni concessione ha la sua riga', () => {
         expect(new Set(rows(character).map(r => r.id)).size).toBe(rows(character).length);
     });
 
-    it('Orco delle Profondità + Nobile Brevico che ottiene Esperienza del Terreno: due concessioni, id diversi', () => {
+    it('Orco delle Profondità + Nobile Brevico che ottiene Conoscenza del Terreno: due concessioni, id diversi', () => {
         const noble = backgroundId('Brevic Noble');
         const withTerrain = getOriginChoices('background', noble).flatMap(choice => choice.options.map(o => ({ [choice.flag]: o.value })))
             .map(picks => recalculateCharacter({ ...heritage(background(sheet('Orc'), 'Brevic Noble'), 'Deep Orc'), backgroundChoices: picks }))
             .find(c => c.feats.filter(f => slugOf(f) === 'terrain-expertise').length === 2)!;
-        expect(withTerrain, 'una scelta del Nobile Brevico dà Esperienza del Terreno').toBeTruthy();
+        expect(withTerrain, 'una scelta del Nobile Brevico dà Conoscenza del Terreno').toBeTruthy();
         expect(terrainRows(withTerrain)).toHaveLength(2);
         expect(new Set(rows(withTerrain).map(r => r.id)).size).toBe(rows(withTerrain).length);
     });

@@ -4,6 +4,7 @@
  */
 
 import type { Character } from '@/types/character';
+import { getAbilityModifier } from '../utils/abilityModifier';
 
 export interface ClassResourceTemplate {
     name: string;
@@ -32,7 +33,7 @@ export const classResourceTemplates: ClassResourceTemplate[] = [
         nameIt: 'Fiale Versatili',
         maxUses: (_level: number, character?: Character) => {
             // Player Core: 2 + Int modifier (also the maximum number of vials)
-            const intMod = character ? Math.floor((character.abilityScores.int - 10) / 2) : 0;
+            const intMod = character ? getAbilityModifier(character.abilityScores.int) : 0;
             return Math.max(1, 2 + intMod);
         },
         frequency: 'daily',

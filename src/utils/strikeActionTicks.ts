@@ -37,10 +37,10 @@ function getFirstRoundOffGuardTicks(character: Character, offGuard: OffGuardMake
     const notActed = (skill: string, skillIt: string) => ({ en: `First round of combat, if you rolled ${skill} for initiative: against a creature that has not acted yet`, it: `Primo round di combattimento, se hai tirato ${skillIt} per l'iniziativa: contro una creatura che non ha ancora agito` });
     const out: OptionalRollModifier[] = [];
     for (const [owns, id, name, nameIt, text] of [
-        [hasSurpriseAttack(character), 'surprise-attack', 'Surprise Attack', 'Attacco a Sorpresa', notActed('Deception or Stealth', 'Inganno o Furtività')],
+        [hasSurpriseAttack(character), 'surprise-attack', 'Surprise Attack', 'Attacco Improvviso', notActed('Deception or Stealth', 'Inganno o Furtività')],
         // Solo Dancer rolls Performance for initiative (its own feat), the creatures that act after you are the ones off-guard: no skill to confirm
         [hasFeatNamed(character, 'Solo Dancer'), 'solo-dancer', 'Solo Dancer', 'Danzatore Solista', { en: 'First round of combat: against a creature that acts after you in the initiative order', it: 'Primo round di combattimento: contro una creatura che agisce dopo di te nell\'iniziativa' }],
-        [hasFeatNamed(character, 'Voice of Authority'), 'voice-of-authority', 'Voice of Authority', 'Voce dell\'Autorità', notActed('Intimidation', 'Intimidire')],
+        [hasFeatNamed(character, 'Voice of Authority'), 'voice-of-authority', 'Voice of Authority', 'Voce dell\'Autorità', notActed('Intimidation', 'Intimidazione')],
         [hasFeatNamed(character, 'Eagle Knight Dedication'), 'eagle-knight-dedication', 'Eagle Knight Dedication', 'Dedizione del Cavaliere Aquila', notActed('Diplomacy', 'Diplomazia')],
         [hasFeatNamed(character, 'Callow May'), 'callow-may', 'Callow May', 'Callow May', notActed('Deception', 'Inganno')],
     ] as const) {
@@ -94,7 +94,7 @@ export function getStrikeActionTicks(
     }
     // The next attack of the turn after a successful Tumble Through (Strike or not, melee or ranged)
     if (hasFeatNamed(character, 'Tumble Behind (Rogue)')) {
-        out.push(offGuard('tumble-behind', 'Tumble Behind (Rogue)', 'Capriola alle Spalle (Ladro)', 'Against the foe whose space you passed through, on your next attack this turn', 'Contro il nemico nel cui spazio sei passato, al prossimo attacco di questo turno'));
+        out.push(offGuard('tumble-behind', 'Tumble Behind (Rogue)', 'Capriola alle Spalle (Canaglia)', 'Against the foe whose space you passed through, on your next attack this turn', 'Contro il nemico nel cui spazio sei passato, al prossimo attacco di questo turno'));
     }
     // The first Strike each round made while sharing a space with the united companion
     if (hasFeatNamed(character, 'We Are One')) {
@@ -140,7 +140,7 @@ export function getStrikeActionTicks(
     if (!ctx.ranged && weapon.id === grantedStrikeId('horns-minotaur', 'horns') && hasFeatNamed(character, 'goring-charge')) {
         out.push({
             id: 'strike-goring-charge', name: 'Goring Charge', bonus: 0, bonusType: 'untyped', selectors: ['damage'], conditions: [],
-            source: 'Goring Charge (moved 20+ feet)', sourceIt: 'Carica Cornuta (mosso di almeno 6 m)',
+            source: 'Goring Charge (moved 20+ feet)', sourceIt: 'Incornata in Carica (mosso di almeno 6 m)',
             persistentRoll: { base: '1d6', multiplies: true, damageType: 'bleed', criticalOnly: false, nonCriticalOnly: false },
         });
     }
@@ -196,7 +196,7 @@ export function getStrikeActionTicks(
         out.push({
             id: 'strike-cutthroat-grapple', name: 'Cutthroat Grapple', bonus: 0, bonusType: 'untyped', selectors: ['damage'], conditions: [],
             degreeNote: 'On a hit: +1d6 persistent bleed damage (2d6 on a critical hit), taken at the end of the target\'s turns (not part of this roll\'s total), and the creature takes a -4 circumstance penalty to its Escape attempt',
-            degreeNoteIt: 'Se colpisci: +1d6 danni persistenti da sanguinamento (2d6 con un colpo critico), subiti a fine turno del bersaglio (non fanno parte del totale di questo tiro), e la creatura subisce una penalità di circostanza di -4 al suo tentativo di Fuggire',
+            degreeNoteIt: 'Se colpisci: +1d6 danni persistenti da sanguinamento (2d6 con un colpo critico), subiti a fine turno del bersaglio (non fanno parte del totale di questo tiro), e la creatura subisce una penalità di circostanza di -4 al suo tentativo di Sfuggire',
             source: 'Cutthroat Grapple', sourceIt: 'Lotta alla Gola',
         });
         out.push({

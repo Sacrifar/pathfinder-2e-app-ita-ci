@@ -1,3 +1,4 @@
+import { formatMessage } from '../../../utils/formatMessage';
 import React from 'react';
 import type { Character } from '../../../types';
 import type { LoadedShield } from '../../../data';
@@ -59,7 +60,7 @@ export const HardlightBarrier: React.FC<HardlightBarrierProps> = ({
                     </span>
                 </div>
                 {status.up && <span className="custom-item-hint">{t('hardlight.upHint')}</span>}
-                {!status.up && previous && <span className="custom-item-hint">{t('hardlight.replacesHint').replace('{shield}', previousName)}</span>}
+                {!status.up && previous && <span className="custom-item-hint">{formatMessage(t('hardlight.replacesHint'), { shield: previousName })}</span>}
                 {!status.up && !bracelet.invested && <span className="custom-item-hint">{t('hardlight.needsInvest')}</span>}
                 {status.destroyed && <span className="custom-item-hint">{t('hardlight.destroyedHint')}</span>}
                 {fail && <span className="custom-item-hint" role="alert">{fail}</span>}

@@ -42,8 +42,8 @@ describe('Fabbro delle Rune: invocazioni delle rune in italiano (B422)', () => {
         expect(RUNE_INVOCATION_IT.jurroz).toContain('18 m');
     });
 
-    it('SR1b: tratto subtle = «celato»', () => {
-        expect(RUNE_INVOCATION_IT.oraloq).toContain('non celato');
+    it('SR1b: tratto subtle = «inavvertibile»', () => {
+        expect(RUNE_INVOCATION_IT.oraloq).toContain('senza il tratto inavvertibile');
         expect(RUNE_INVOCATION_IT.oraloq).not.toMatch(/sottile/);
     });
 
@@ -58,12 +58,12 @@ describe('Fabbro delle Rune: invocazioni delle rune in italiano (B422)', () => {
         expect(RUNE_INVOCATION_IT.trolistri).toContain('nemici');
         expect(RUNE_INVOCATION_IT.rovan).toContain('per 1 round');
         expect(RUNE_INVOCATION_IT.rovan).toContain('Rallentato 2');
-        expect(RUNE_INVOCATION_IT.holtrik).toContain('Alzare uno Scudo');
+        expect(RUNE_INVOCATION_IT.holtrik).toContain('Alzare lo Scudo');
         expect(RUNE_INVOCATION_IT.marssyl).toContain('prossimo turno di chi impugna');
     });
 
     it('le traduzioni non contengono termini di gioco rimasti in inglese', () => {
-        const english = /\b(basic|damage|dazzled|crit fail|Fortitude|Reflex|Will save|class DC|difficult|emanation|slowed|drained|enfeebled|doomed|quickened|persistent|nonlethal|status|bearer|Strike|Step|Stride|Fly|Teleport|Hardness|temp HP)\b/;
+        const english = /\b(basic|damage|dazzled|crit fail|Fortitude|Reflex|Will save|class DC|difficult|emanation|slowed|drained|enfeebled|doomed|quickened|persistent|nonlethal|(?<!di )status|bearer|Strike|Step|Stride|Fly|Teleport|Hardness|temp HP)\b/;
         for (const rune of withInvocation) {
             expect(RUNE_INVOCATION_IT[rune.id], rune.id).not.toMatch(english);
         }

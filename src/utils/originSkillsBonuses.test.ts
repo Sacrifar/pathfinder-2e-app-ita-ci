@@ -1,4 +1,4 @@
-/* Lotto 1F (docs/report/fix-1f-background.md): abilità e Conoscenze che dipendono da una scelta del background o dell'eredità (N14: BE-01, BE-02,
+/* Lotto 1F (docs/report/fix-1f-background.md): abilità e Sapienze che dipendono da una scelta del background o dell'eredità (N14: BE-01, BE-02,
  * BE-03, BE-10) e bonus sempre attivi di background ed eredità (N17: BE-27). Le frasi citate sono delle description dei dati. */
 import { describe, expect, it } from 'vitest';
 import { createEmptyCharacter } from '../types';
@@ -32,7 +32,7 @@ const LINEAGES: Array<[string, string, string]> = [
     ['surtova', 'Deception', 'Politics Lore'],
 ];
 
-describe('BE-01 Nobile Brevic: abilità e Conoscenza seguono il casato', () => {
+describe('BE-01 Nobile Brevic: abilità e Sapienza seguono il casato', () => {
     const noble = (lineage?: string, extra: Partial<Character> = {}) => sheet({ backgroundId: background('Brevic Noble'), backgroundChoices: lineage ? { lineage } : undefined, ...extra });
 
     it.each(LINEAGES)('%s: %s e %s, e nessun’altra del casato', (lineage, skill, lore) => {
@@ -43,14 +43,14 @@ describe('BE-01 Nobile Brevic: abilità e Conoscenza seguono il casato', () => {
         expect(trainedLores(recalculateCharacter(c))).toEqual([lore]);
     });
 
-    it('senza casato: nessuna abilità e nessuna Conoscenza, anche con una Conoscenza salvata da prima', () => {
+    it('senza casato: nessuna abilità e nessuna Sapienza, anche con una Sapienza salvata da prima', () => {
         for (const c of [noble(), noble(undefined, { backgroundLoreChoice: 'Architecture Lore' })]) {
             expect(trainedLores(c)).toEqual([]);
             for (const [, skill] of LINEAGES) expect(rank(c, skill), skill).toBe('untrained');
         }
     });
 
-    it('nessuna seconda casella per la Conoscenza: la decide il casato', () => {
+    it('nessuna seconda casella per la Sapienza: la decide il casato', () => {
         expect(planBoxes(noble('surtova'))).toContain('background-lineage');
         expect(planBoxes(noble('surtova'))).not.toContain('background-lore');
         expect(planBoxes(noble())).not.toContain('background-lore');
@@ -70,16 +70,16 @@ describe('BE-01 Nobile Brevic: abilità e Conoscenza seguono il casato', () => {
     });
 });
 
-describe('Conoscenze delle scelte in italiano', () => {
+describe('Sapienze delle scelte in italiano', () => {
     // «Brevoy» è un nome proprio: resta tra parentesi
-    it('ognuna ha il nome «Conoscenza (…)»', () => {
-        for (const lore of [...LINEAGES.map(l => l[2]), 'Genealogy Lore', 'Underworld Lore']) expect(getLoreLabel(lore, 'it'), lore).toMatch(/^Conoscenza \(.+\)$/);
-        expect(getLoreLabel('Politics Lore', 'it')).toBe('Conoscenza (Politica)');
-        expect(getLoreLabel('Brevoy Lore', 'it')).toBe('Conoscenza (Brevoy)');
+    it('ognuna ha il nome «Sapienza (…)»', () => {
+        for (const lore of [...LINEAGES.map(l => l[2]), 'Genealogy Lore', 'Underworld Lore']) expect(getLoreLabel(lore, 'it'), lore).toMatch(/^Sapienza \(.+\)$/);
+        expect(getLoreLabel('Politics Lore', 'it')).toBe('Sapienza (Politica)');
+        expect(getLoreLabel('Brevoy Lore', 'it')).toBe('Sapienza (Brevoy)');
     });
 });
 
-describe('BE-03 Figlio della Notorietà: la Conoscenza segue la scelta', () => {
+describe('BE-03 Figlio della Notorietà: la Sapienza segue la scelta', () => {
     // «For the former, you're trained in the Diplomacy skill and the Genealogy Lore skill […] For the latter […] Intimidation […] Underworld Lore»
     const child = (skill?: 'diplomacy' | 'intimidation') => {
         const id = background('Child Of Notoriety');

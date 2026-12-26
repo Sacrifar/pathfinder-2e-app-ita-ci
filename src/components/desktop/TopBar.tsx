@@ -7,8 +7,9 @@ import { SessionLink } from './SessionLink';
 import { FreeDiceRoller } from '../common/FreeDiceRoller';
 import { Icon } from '../common/Icon';
 import { formatDistance } from '../../utils/formatDistance';
-import { formatSpeedLine, formatTypedSpeed } from '../../utils/speedLabel';
+import { formatSpeedLine, formatTypedSpeed, hinderingSpeedLabel } from '../../utils/speedLabel';
 import { localizeSourceName } from '../../utils/sourceNameLabel';
+import { getAbilityModifier } from '../../utils/abilityModifier';
 
 interface TopBarProps {
     characterName: string;
@@ -20,6 +21,7 @@ interface TopBarProps {
     /** Swim/climb/fly/burrow speeds shown after the land Speed */
     otherSpeeds?: Omit<Speed, 'land'>;
     conditionalSpeeds?: ConditionalSpeed[];
+    hinderingPenalty?: number;
     senses?: string[];
     /** Senses with acuity/range (and situational ones); preferred over `senses` when present */
     senseDetails?: SenseDetail[];
@@ -52,6 +54,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     speed = 25,
     otherSpeeds,
     conditionalSpeeds,
+    hinderingPenalty,
     senses,
     senseDetails,
     sizeOptions,
@@ -75,6 +78,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     const situationalSpeeds = (conditionalSpeeds || []).length > 0
         ? `${t('stats.situational')}: ${conditionalSpeeds!.map(c => `${formatTypedSpeed(c.type, c.value, t, language)} (${localizeSourceName(c.source, language)})`).join(', ')}`
         : '';
+    const speedDetails = [hinderingSpeedLabel(hinderingPenalty, language), situationalSpeeds].filter(Boolean).join(' · ');
     const senseText = (d: SenseDetail) => {
         const extra = [d.acuity ? tr(`senses.acuity.${d.acuity}`, d.acuity) : '', d.range ? dist(d.range) : ''].filter(Boolean).join(' ');
         return `${tr(`senses.${d.type}`, d.type)}${extra ? ` (${extra})` : ''}`;
@@ -191,11 +195,11 @@ export const TopBar: React.FC<TopBarProps> = ({
                         )}
                     </div>
                     {/* Situational Speeds in plain sight (as on mobile): the block shrinks with an ellipsis like senses, the full text stays in `title` */}
-                    <div className={`physical-stat${situationalSpeeds ? ' physical-stat-optional' : ''}`} title={situationalSpeeds ? `${speedText}. ${situationalSpeeds}` : undefined}>
+                    <div className={`physical-stat${speedDetails ? ' physical-stat-optional' : ''}`} title={speedDetails ? `${speedText}. ${speedDetails}` : undefined}>
                         <span className="physical-label">{t('stats.speed') || 'Speed'}</span>
                         <span className="physical-value">
                             {speedText}
-                            {situationalSpeeds && <small>{' · '}{situationalSpeeds}</small>}
+                            {speedDetails && <small>{' · '}{speedDetails}</small>}
                         </span>
                     </div>
                     {(visibleSenses.length > 0 || conditionalSenses.length > 0) && (
@@ -218,7 +222,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 {abilityScores && (
                     <div className="ability-scores-bar">
                         {Object.entries(abilityScores).map(([key, value]) => {
-                            const modifier = Math.floor((value - 10) / 2);
+                            const modifier = getAbilityModifier(value);
                             const modStr = modifier >= 0 ? `+${modifier}` : `${modifier}`;
                             return (
                                 <div key={key} className="ability-score-mini">

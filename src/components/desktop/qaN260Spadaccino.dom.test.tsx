@@ -111,7 +111,7 @@ describe('QA n260: Archetipo Spadaccino, linguetta Talenti', () => {
             'Estro Avanzato | Livello 6',
             'Risposta dello Spadaccino | Livello 6',
             'Velocità dello Spadaccino | Livello 8',
-            'Elusività | Livello 12',
+            'Elusione | Livello 12',
             'Dopo di Te | Livello 2',
             `${getFeatDisplayName('dastardly-dash', 'it')} | Livello 4`,
         ]);

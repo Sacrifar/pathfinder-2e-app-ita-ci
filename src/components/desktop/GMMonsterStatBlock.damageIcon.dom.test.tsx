@@ -7,6 +7,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadCreature } from '../../data/creatureIndex';
+import { createGMMonster } from '../../data/gmMonsters';
 import { foundryCreatureToGMMonster } from '../../utils/foundryCreatureToGMMonster';
 import { it as itDict } from '../../i18n/it';
 
@@ -34,6 +35,7 @@ import { GMMonsterStatBlock } from './GMMonsterStatBlock';
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
+    rolled.list.length = 0;
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -43,6 +45,59 @@ afterEach(() => {
     container.remove();
     document.body.innerHTML = '';
 });
+
+const notes = [
+    ['bleed on crit', 'sanguinamento sul critico'],
+    ['plus bleed', 'più sanguinamento'],
+    ['and bleed', 'e sanguinamento'],
+    ['causes bleed', 'causa sanguinamento'],
+    ['magical, bleed', 'magico, sanguinamento'],
+    ['bleed; magical', 'sanguinamento; magico'],
+    ['crit: bleed', 'crit: sanguinamento'],
+    ['target takes persistent damage', 'il bersaglio subisce danni persistenti'],
+    ['vs targets with persistent damage', 'vs bersagli con danno persistente'],
+    ['not persistent', 'non persistente'],
+    ['no splash damage', 'senza danni a spargimento'],
+];
+
+for (const [en, itNote] of notes) {
+    for (const damage of [`2d6+3 slashing (${en})`, `2d6+3 tagliente (${itNote})`]) {
+        it('la nota non disattiva il Colpo e il critico, ' + damage, async () => {
+            const monster = { ...createGMMonster(), name: 'Orco', attacks: [{ name: 'Ascia', traits: '', bonus: 2, damage }] };
+            await act(async () => { root.render(<GMMonsterStatBlock monster={monster} />); });
+            const buttons = container.querySelectorAll<HTMLButtonElement>('.gm-damage-button, .gm-crit-button');
+            expect(buttons).toHaveLength(3);
+            for (const button of buttons) await act(async () => button.click());
+            expect(rolled.list.map(d => d.roll.formula)).toEqual(['2d6+3', '2d6+3', '2d6+3']);
+            for (const d of rolled.list) expect(d.parts).toContainEqual({ en: 'slashing', it: 'tagliente' });
+        });
+    }
+}
+
+for (const damage of [
+    '2d6+3 tagliente e 1d6 sanguinamento, 1d4 fuoco a spargimento',
+    '1d6 persistent bleed plus 2d6+3 slashing plus 1d4 splash fire',
+    '1d4 splash fire and 2d6+3 slashing, 1d6 bleed',
+    '2d6+3 tagliente più 1d6 fuoco (persistente) più 1d4 acido (a spargimento)',
+    '2d6+3 slashing plus 1d6 (bleed) plus 1d4 acid (splash)',
+    '(2d6+3) tagliente più 1d6 (persistent fire) più 1d4 (splash acid)',
+    '(2d6+3 tagliente) con 1d6 fuoco (persistente, TS CD 15) più 1d4 (danni da acido a spargimento)',
+    '2d6+3 slashing and an additional 1d6 (bleed damage) plus 1d4 acid (splash damage)',
+    '2d6+3 tagliente più (1d6 fuoco persistente) più 1d4 acido a spargimento',
+]) {
+    it('il Colpo tira e mostra il tipo del danno iniziale, anche sul critico e sul triplo, ' + damage, async () => {
+        const monster = { ...createGMMonster(), name: 'Orco', attacks: [{ name: 'Ascia', traits: '', bonus: 2, damage }] };
+        await act(async () => { root.render(<GMMonsterStatBlock monster={monster} />); });
+        for (const button of container.querySelectorAll<HTMLButtonElement>('.gm-damage-button, .gm-crit-button')) {
+            await act(async () => button.click());
+        }
+        expect(rolled.list.map(d => d.roll.formula)).toEqual(['2d6+3', '2d6+3', '2d6+3', '1d6', '1d6', '1d6', '1d4']);
+        for (const d of rolled.list.slice(0, 3)) {
+            expect(d.label).toContain('(tagliente)');
+            expect(d.parts).toContainEqual({ en: 'slashing', it: 'tagliente' });
+        }
+    });
+}
 
 describe('Scheda mostro GM: i tiri di danno sono marcati `damage: true` e portano il tipo tra parentesi', () => {
     it('Tira danno: tiro marcato, etichetta e parti col tipo; un tiro non di danno (prova di Percezione) NON è marcato', async () => {

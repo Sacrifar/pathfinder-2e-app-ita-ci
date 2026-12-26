@@ -77,7 +77,7 @@ export const TAUNT_TRANSLATIONS = {
     },
     bodyguardCharge: {
         en: "Bodyguard's Charge",
-        it: 'Protetto del Guardiacorpi'
+        it: 'Protetto della Guardia del Corpo'
     },
     noChargeSelected: {
         en: 'No charge selected',
@@ -107,19 +107,19 @@ export const TAUNT_TRANSLATIONS = {
     },
     activeStance: {
         en: 'Active Stance',
-        it: 'Stanza Attiva'
+        it: 'Posizione Attiva'
     },
     noActiveStance: {
         en: 'No active stance',
-        it: 'Nessuna stanza attiva'
+        it: 'Nessuna posizione attiva'
     },
     coveringStance: {
         en: 'Covering Stance',
-        it: 'Stanza Protettiva'
+        it: 'Posizione Protettiva'
     },
     hamperingStance: {
         en: 'Hampering Stance',
-        it: 'Stanza Intralcianti'
+        it: 'Posizione Intralciante'
     },
 
     // Shield abilities
@@ -137,7 +137,7 @@ export const TAUNT_TRANSLATIONS = {
     },
     armorBreak: {
         en: 'Armor Break',
-        it: 'Rottura dell\'Armatura'
+        it: 'Spezzare l\'Armatura'
     },
     armorBreakActive: {
         en: 'Armor armor is broken (retain bulwark bonus -1)',
@@ -173,7 +173,7 @@ export const TAUNT_TRANSLATIONS = {
     // Descriptions
     tauntDescription: {
         en: 'Taunt draws enemy focus, imposing penalties against your allies. With Bodyguard, the penalty increases to -2 against your charge.',
-        it: 'La Provocazione attira l\'attenzione dei nemici, imponendo penalità contro i tuoi alleati. Con Guardiacorpi, la penalità aumenta a -2 contro il tuo protetto.'
+        it: 'La Provocazione attira l\'attenzione dei nemici, imponendo penalità contro i tuoi alleati. Con Guardia del Corpo, la penalità aumenta a -2 contro il tuo protetto.'
     },
     aegisDescription: {
         en: 'Guardian\'s Aegis provides protective bonuses through shield and armor abilities.',
@@ -236,9 +236,16 @@ export function isCreatureTaunted(character: Character, targetId: string): boole
     return tauntState.activeTaunts.some(t => t.targetId === targetId);
 }
 
-/**
- * Add a new taunted enemy
- */
+/** Keep the chosen target, even on a timestamp tie. The first of equally old enemies leaves first. */
+export function oldestOtherTaunt(taunts: TauntedEnemy[], targetId: string): TauntedEnemy | undefined {
+    let oldest: TauntedEnemy | undefined;
+    for (const taunt of taunts) {
+        if (taunt.targetId !== targetId && (!oldest || Date.parse(taunt.startedAt) < Date.parse(oldest.startedAt))) oldest = taunt;
+    }
+    return oldest;
+}
+
+/** Add a new taunted enemy */
 export function addTaunt(
     character: Character,
     targetId: string,
@@ -254,37 +261,27 @@ export function addTaunt(
         armorBreakActive: false,
     };
 
-    // Check if already at max
-    if (tauntState.activeTaunts && tauntState.activeTaunts.length >= maxTaunts) {
-        // Remove oldest taunt
-        tauntState.activeTaunts.shift();
+    const activeTaunts = [...(tauntState.activeTaunts ?? [])];
+    const index = activeTaunts.findIndex(t => t.targetId === targetId);
+    const startedAt = new Date().toISOString();
+    if (index >= 0) {
+        const previous = activeTaunts[index];
+        activeTaunts[index] = { ...previous, targetName: targetName || previous.targetName, startedAt };
     }
+    else activeTaunts.push({ targetId, targetName: targetName || targetId, penalty: -1, startedAt });
 
-    // Check if already taunting this target
-    const existingIndex = tauntState.activeTaunts?.findIndex(t => t.targetId === targetId);
-    if (existingIndex !== undefined && existingIndex >= 0) {
-        // Update existing taunt timestamp
-        if (tauntState.activeTaunts) {
-            tauntState.activeTaunts[existingIndex].startedAt = new Date().toISOString();
-        }
-    } else {
-        // Add new taunt
-        if (!tauntState.activeTaunts) {
-            tauntState.activeTaunts = [];
-        }
-        tauntState.activeTaunts.push({
-            targetId,
-            targetName: targetName || targetId,
-            penalty: -1,
-            startedAt: new Date().toISOString(),
-        });
+    // The limit may have dropped since the last action.
+    while (activeTaunts.length > maxTaunts) {
+        const oldest = oldestOtherTaunt(activeTaunts, targetId);
+        activeTaunts.splice(oldest ? activeTaunts.indexOf(oldest) : -1, 1);
     }
 
     return {
         ...character,
         guardianTaunt: {
             ...tauntState,
-            activeTaunts: [...(tauntState.activeTaunts || [])],
+            maxTaunts,
+            activeTaunts,
         },
     };
 }
@@ -310,7 +307,7 @@ export function removeTaunt(character: Character, targetId: string): Character {
  */
 export function clearAllTaunts(character: Character): Character {
     const tauntState = character.guardianTaunt;
-    if (!tauntState) return character;
+    if (!tauntState?.activeTaunts?.length) return character;
 
     return {
         ...character,
@@ -537,9 +534,9 @@ export function getCoveringStanceDetails() {
     return {
         id: 'covering-stance',
         name: 'Covering Stance',
-        nameIt: 'Stanza Protettiva',
+        nameIt: 'Posizione Protettiva',
         description: 'At the end of each of your turns while in this stance, choose one adjacent ally to gain lesser cover until the start of your next turn.',
-        descriptionIt: 'Alla fine di ognuno dei tuoi turni mentre sei in questa stanza, scegli un alleato adiacente per concedergli copertura minore fino all\'inizio del tuo prossimo turno.',
+        descriptionIt: 'Alla fine di ognuno dei tuoi turni mentre sei in questa posizione, scegli un alleato adiacente per concedergli copertura minore fino all\'inizio del tuo prossimo turno.',
         level: 2,
         traits: ['stance', 'guardian'],
     };
@@ -552,9 +549,9 @@ export function getHamperingStanceDetails() {
     return {
         id: 'hampering-stance',
         name: 'Hampering Stance',
-        nameIt: 'Stanza Intralcianti',
+        nameIt: 'Posizione Intralciante',
         description: 'While in this stance, squares in a 5-foot emanation are difficult terrain for your enemies.',
-        descriptionIt: 'Mentre sei in questa stanza, i quadrati in un\'emanazione di 1,5 m sono terreno difficile per i tuoi nemici.',
+        descriptionIt: 'Mentre sei in questa posizione, i quadrati in un\'emanazione di 1,5 m sono terreno difficile per i tuoi nemici.',
         level: 2,
         traits: ['stance', 'aura', 'guardian'],
     };

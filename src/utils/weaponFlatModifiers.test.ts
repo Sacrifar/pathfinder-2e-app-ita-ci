@@ -251,12 +251,12 @@ describe('3. «In tuo possesso» / «mentre la porti»: vale anche per l’arma 
     });
 });
 
-describe('4. Bastone delle Terre dei Sogni: +1 per Ricordare Conoscenza sulle creature con il tratto sogno', () => {
+describe('4. Bastone delle Terre dei Sogni: +1 per Ricordare Conoscenze sulle creature con il tratto sogno', () => {
     it.each(['Staff of the Dreamlands', 'Staff of the Dreamlands (Greater)', 'Staff of the Dreamlands (Major)'])('%s impugnato: spunta sul tiro, senza la riga delle Terre dei Sogni', name => {
         const character = sheet([entry(name, 'wielded')]);
         const ticks = getOptionalRollModifiers(character, 'skill-occultism').filter(m => m.source === name);
         expect(ticks.map(m => [m.bonus, m.bonusType, m.conditions])).toEqual([[1, 'circumstance', ['action:recall-knowledge', 'target:trait:dream']]]);
-        expect(italian(character, name, ticks[0].conditions)).toMatch(/Ricordare Conoscenza.*Sogno/i);
+        expect(italian(character, name, ticks[0].conditions)).toMatch(/Ricordare Conoscenze.*Sogno/i);
         expect(bonus(character, 'skill-occultism')).toBe(0);
         expect(bonus(character, 'skill-survival')).toBe(0);
         expect(ticksOf(sheet([entry(name, 'stowed')]), name)).toEqual([]);
@@ -282,7 +282,7 @@ describe('il nome approvato dall’utente il 2026-11-27: «Bastone delle Terre d
     });
 });
 
-describe('Shadowpiercer: Prosciugato 4 e Infiacchito 4 al fedele di Zon-Kuthon, impugnata o trasportata', () => {
+describe('Shadowpiercer: Risucchiato 4 e Indebolito 4 al fedele di Zon-Kuthon, impugnata o trasportata', () => {
     const faithful = (name: string) => ({ deityId: getDeities().find(d => d.name === name)!.id });
     const holder = (deity: string, carry: Carry) => recalculateCharacter({ ...sheet([entry('Shadowpiercer', carry)]), ...faithful(deity) } as Character);
     const conditions = (character: Character) => getEffectiveConditions(character).map(c => `${c.id} ${c.value}`).sort();
@@ -300,8 +300,8 @@ describe('Shadowpiercer: Prosciugato 4 e Infiacchito 4 al fedele di Zon-Kuthon, 
 });
 
 describe('«Doppio Colpo Velenoso» (approvato dall’utente il 2026-11-27)', () => {
-    it('la riga e il «solo se:» delle Fasce dell’Anfisbena hanno il nome approvato', () => {
-        expect(rollOptionToggleName('twin-venom-strike', 'it')).toBe('Fasce alle Mani dell\'Anfisbena – Doppio Colpo Velenoso');
+    it('la riga e il «solo se:» delle Fasciature di Anfesibena hanno il nome approvato', () => {
+        expect(rollOptionToggleName('twin-venom-strike', 'it')).toBe('Fasciature di Anfesibena – Doppio Colpo Velenoso');
         expect(rollOptionToggleName('twin-venom-strike', 'en')).toBe('Amphisbaena Handwraps - Twin Venom Strike');
         const t = (key: string) => (itDict as Record<string, string>)[key] ?? key;
         expect(formatRollAtoms(['twin-venom-strike'], { t, language: 'it', entityName: (kind, slug) => resolveAtomEntityName(kind, slug, 'it', t) })).toBe('Doppio Colpo Velenoso');
@@ -325,7 +325,7 @@ describe('5. Armi indossate e non impugnate', () => {
         expect(ticks.map(m => [m.bonus, m.conditions])).toEqual([[4, ['action:grapple', 'action:shove']]]);
     });
 
-    it('Fasce dell’Anfisbena indossate e investite: la riga del Doppio Colpo Velenoso', () => {
+    it('Fasciature di Anfesibena indossate e investite: la riga del Doppio Colpo Velenoso', () => {
         expect(groupsOf(worn('Amphisbaena Handwraps'))).toContain('twin-venom-strike');
     });
 

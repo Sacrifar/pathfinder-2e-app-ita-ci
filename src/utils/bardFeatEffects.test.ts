@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import type { Character } from '../types';
+import { getClassIdByName } from '../data/classMetadata';
 import {
     applyBardStudiousCapacity, hasInspirationalFocus, hasEnigmasKnowledge, STUDIOUS_CAPACITY_RESOURCE_ID,
 } from './bardFeatEffects';
 
 const make = (featId: string, level = 20, featLevel = 12): Character => ({
+    classId: getClassIdByName('Bard'),
     level,
     feats: [{ featId, level: featLevel }],
     customResources: [],

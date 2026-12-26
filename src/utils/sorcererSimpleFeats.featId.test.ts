@@ -17,7 +17,8 @@ const DETECTORS: Array<[keyof typeof sorcerer, string]> = [...SOURCE.matchAll(/e
 /** Slug che NON sono talenti dei dati: nessuno (i badge Familiar Spell e Wild Magic sono stati tolti). */
 const SLUG_NOT_IN_DATA: string[] = [];
 
-const withFeat = (featId: string): Character => ({ ...createEmptyCharacter(), level: 20, feats: [{ featId, level: 1, source: 'class' as const }] }) as Character;
+/** Sempre con Wizard Dedication, che Arcane School Spell (archetipo Mago) richiede: da sola non accende nessun rilevatore (vedi «un altro talento»). */
+const withFeat = (featId: string): Character => ({ ...createEmptyCharacter(), level: 20, feats: [{ featId: 'wizard-dedication', level: 2, source: 'class' as const }, { featId, level: 1, source: 'class' as const }] }) as Character;
 
 describe('sorcererSimpleFeats: i rilevatori riconoscono slug e _id Foundry', () => {
     it('la tabella ricavata dal sorgente copre tutti i rilevatori has* esportati', () => {

@@ -3,6 +3,8 @@ import { getShields } from '../data/pf2e-loader';
 import { generateInstanceId, itemKey, matchesItemKey } from './equipmentInstance';
 import { equipShieldFromInventory, withShieldCurrentHp } from './defenseEquip';
 import { getEquippedShieldEntry } from './equippedDefense';
+import { getHardlightVersion, isHardlightBarrierShield, type HardlightVersion } from './hardlightVersions';
+export { HARDLIGHT_VERSIONS, getHardlightVersion, isHardlightBarrierShield, type HardlightVersion } from './hardlightVersions';
 
 /**
  * Hardlight Buckler (bracelet, 3 versions). The item stays worn/invested gear; its activation "Hardlight Barrier" CREATES a temporary
@@ -14,25 +16,6 @@ import { getEquippedShieldEntry } from './equippedDefense';
  *  - Left to the player (text): Sustain to keep it up, +3/+5/+7 HP per round below the BT, 24 hours of repair if destroyed,
  *    the resummon after 3 rounds with full HP of the greater/major versions, the Reflex/force aura of the major one.
  */
-
-export interface HardlightVersion {
-    /** Foundry `_id` of the bracelet */
-    gearId: string;
-    /** id of the temporary shield definition (pf2e-loader HARDLIGHT_BARRIER_SHIELDS) */
-    shieldId: string;
-    /** HP regained per round while below the Broken Threshold (text only) */
-    regen: number;
-}
-
-export const HARDLIGHT_VERSIONS: readonly HardlightVersion[] = [
-    { gearId: 'PXFOaYTT9Bus9uKC', shieldId: 'hardlight-barrier', regen: 3 }, // hardlight-buckler
-    { gearId: 'Rmo4WxhwjghNVJTg', shieldId: 'hardlight-barrier-greater', regen: 5 }, // hardlight-buckler-greater
-    { gearId: '0MB5XY480pufw1VM', shieldId: 'hardlight-barrier-major', regen: 7 }, // hardlight-buckler-major
-];
-
-export const getHardlightVersion = (gearId: string): HardlightVersion | undefined => HARDLIGHT_VERSIONS.find(v => v.gearId === gearId);
-
-export const isHardlightBarrierShield = (shieldId: string | undefined): boolean => !!shieldId && HARDLIGHT_VERSIONS.some(v => v.shieldId === shieldId);
 
 const shieldDef = (id: string) => getShields().find(s => s.id === id);
 
@@ -64,8 +47,9 @@ export function getBarrierStatus(character: Character, bracelet: EquippedItem): 
     const def = version ? shieldDef(version.shieldId) : undefined;
     if (!version || !def) return undefined;
     const up = isBarrierUp(character, bracelet);
-    const hp = up ? Math.max(0, character.shieldState?.currentHp ?? def.maxHp) : bracelet.hardlight?.hp ?? def.maxHp;
-    return { version, up, maxHp: def.maxHp, hp, destroyed: hp <= 0 };
+    const maxHp = def.maxHp;
+    const hp = Math.min(maxHp, up ? Math.max(0, character.shieldState?.currentHp ?? maxHp) : bracelet.hardlight?.hp ?? maxHp);
+    return { version, up, maxHp, hp, destroyed: hp <= 0 };
 }
 
 const withBracelet = (equipment: EquippedItem[], key: string, change: (b: EquippedItem) => EquippedItem): EquippedItem[] =>
@@ -74,6 +58,33 @@ const withBracelet = (equipment: EquippedItem[], key: string, change: (b: Equipp
 export type HardlightActivationResult =
     | { ok: true; character: Character }
     | { ok: false; reason: 'not-invested' | 'destroyed' | 'already-up' | 'unknown' };
+
+/** Old saves could include a Champion rune in both the temporary shield and the bracelet's stored HP. */
+export function restoreHardlightHp(character: Character): Character {
+    let updated = character;
+    const state = character.shieldState;
+    const held = character.equippedShield;
+    if (state && held && isHardlightBarrierShield(held)) {
+        const def = shieldDef(held);
+        if (def && (state.currentHp > def.maxHp || state.dormantShieldDamage !== undefined)) {
+            updated = { ...updated, shieldState: { ...state, currentHp: Math.min(state.currentHp, def.maxHp), dormantShieldDamage: undefined } };
+        }
+    }
+    const equipment = character.equipment?.map(entry => {
+        const version = getHardlightVersion(entry.id);
+        const id = version?.shieldId ?? (isHardlightBarrierShield(entry.id) ? entry.id : undefined);
+        const def = id && shieldDef(id);
+        if (!def) return entry;
+        const hp = entry.hardlight?.hp;
+        const custom = entry.customization;
+        if (hp !== undefined && hp > def.maxHp) return { ...entry, hardlight: { ...entry.hardlight, hp: def.maxHp }, dormantShieldDamage: undefined };
+        if (custom && 'currentHP' in custom && typeof custom.currentHP === 'number' && custom.currentHP > def.maxHp) {
+            return { ...entry, customization: { ...custom, currentHP: def.maxHp }, dormantShieldDamage: undefined };
+        }
+        return entry.dormantShieldDamage !== undefined ? { ...entry, dormantShieldDamage: undefined } : entry;
+    });
+    return equipment?.some((e, i) => e !== character.equipment[i]) ? { ...updated, equipment } : updated;
+}
 
 /** Raise the barrier: temporary shield into the slot, the previous shield (if any) to the inventory and remembered. */
 export function activateHardlightBarrier(character: Character, braceletKey: string): HardlightActivationResult {
@@ -84,7 +95,7 @@ export function activateHardlightBarrier(character: Character, braceletKey: stri
     if (!bracelet || !version || !def) return { ok: false, reason: 'unknown' };
     if (isBarrierUp(character, bracelet)) return { ok: false, reason: 'already-up' };
     if (!bracelet.invested) return { ok: false, reason: 'not-invested' };
-    const hp = bracelet.hardlight?.hp ?? def.maxHp;
+    const hp = getBarrierStatus(character, bracelet)!.hp;
     if (hp <= 0) return { ok: false, reason: 'destroyed' };
 
     // A leftover entry of an earlier barrier never stays next to the new one
@@ -146,6 +157,7 @@ function endBarrier(character: Character, braceletKey: string, restorePrevious: 
 
     const equipment = withBracelet(equipment0.filter(e => e.temporaryOf !== braceletKey), braceletKey, b => ({
         ...b,
+        dormantShieldDamage: inSlot ? character.shieldState?.dormantShieldDamage : temp?.dormantShieldDamage,
         hardlight: { ...(typeof hp === 'number' ? { hp } : {}) },
     }));
     let next: Character = { ...character, equipment };
@@ -184,7 +196,7 @@ export function restoreHardlightBarrierHp(character: Character, braceletKey: str
             equipment: (character.equipment ?? []).map(e => (e.temporaryOf === braceletKey ? { ...e, customization: { ...(e.customization as object | undefined), currentHP: status.maxHp } } : e)),
         };
     }
-    return { ...character, equipment: withBracelet(character.equipment ?? [], braceletKey, b => ({ ...b, hardlight: { ...b.hardlight, hp: status.maxHp } })) };
+    return { ...character, equipment: withBracelet(character.equipment ?? [], braceletKey, b => ({ ...b, dormantShieldDamage: undefined, hardlight: { ...b.hardlight, hp: status.maxHp } })) };
 }
 
 /**

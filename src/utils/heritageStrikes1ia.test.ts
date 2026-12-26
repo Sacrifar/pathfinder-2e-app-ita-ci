@@ -39,7 +39,7 @@ describe('BE-14: Attacco Animale delle eredità dell\'Animale Risvegliato', () =
         expect(box.options.map(o => o.label)).toEqual(['Ala', 'Artiglio', 'Becco', 'Coda', 'Corno', 'Fauci', 'Lingua', 'Palco', 'Pugno', 'Sperone', 'Zanne']);
     });
 
-    it('scelto l\'artiglio compare il Colpo (1d4 taglienti, agile, accurata, senz\'armi) e il Pugno sparisce', () => {
+    it('scelto l\'artiglio compare il Colpo (1d4 taglienti, agile, accurata, disarmato) e il Pugno sparisce', () => {
         const base = sheetOf('Awakened Animal', 'Climbing Animal');
         expect(strikeRows(base).map(s => s.name)).toContain('Pugno');
         const claw = pick(base, 'heritage-animalAttack', 'claw');
@@ -96,7 +96,7 @@ describe('BE-19: Animale Nuotatore e Combattimento Acquatico', () => {
     it('un acquatico non ha il −2 con i Colpi senz\'armi taglienti, ma lo ha con la spada lunga', () => {
         const c = swimmer('aquatic', 'claw');
         expect(penalized(c)).not.toContain('Artiglio');
-        expect(penalized(c)).toContain('Spada Lunga');
+        expect(penalized(c)).toContain('Spada d\'Arme');
     });
 
     it('un legato all\'acqua ha il −2 anche con l\'artiglio', () => {

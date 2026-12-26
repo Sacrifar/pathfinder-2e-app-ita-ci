@@ -14,9 +14,9 @@ const label = (lang: 'it' | 'en') => {
 };
 
 describe('atomo nudo che nomina un incantesimo (Courageous Anthem)', () => {
-    it('in italiano mostra il nome IT (Inno Coraggioso), non quello inglese', () => {
+    it('in italiano mostra il nome IT (Inno di Coraggio), non quello inglese', () => {
         const text = label('it');
-        expect(text).toBe('Inno Coraggioso');
+        expect(text).toBe('Inno di Coraggio');
         expect(text).not.toContain('Courageous Anthem');
     });
     it('in inglese resta Courageous Anthem', () => {

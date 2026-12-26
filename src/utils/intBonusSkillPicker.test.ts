@@ -42,7 +42,11 @@ describe('countPreviousIntBonusPicks', () => {
 
 describe('getIntBonusUnavailableSkills', () => {
     it('excludes already trained skills, the generic Lore and picks of other levels, but not this level\'s own picks', () => {
-        const base = recalculateCharacter({ ...withInt({ 5: ['int'], 7: ['int'] }, 7), intBonusSkills: { 5: ['Arcana'], 7: ['Crafting'] } });
+        // (il 7° ha un aumento solo con gli aumenti graduali: senza, la sua scelta è dormiente e non dà il grado, ma la sua abilità
+        // resta riservata nelle altre caselle di Intelligenza, R14 della #824)
+        const empty = createEmptyCharacter();
+        const base = recalculateCharacter({ ...withInt({ 5: ['int'], 7: ['int'] }, 7), intBonusSkills: { 5: ['Arcana'], 7: ['Crafting'] },
+            variantRules: { ...empty.variantRules!, gradualAbilityBoosts: true } });
         const unavailable = getIntBonusUnavailableSkills(base, 7);
         expect(unavailable.has('lore')).toBe(true);
         expect(unavailable.has('perception')).toBe(true);

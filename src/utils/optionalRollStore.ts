@@ -10,8 +10,8 @@ import { rollTwiceCancelled, rollTwiceCancelNote } from './rollTwice';
 import { findTickAgain } from './tickIdentity';
 import { DAMAGE_TYPE_IT_MAP } from '../data/damageTypes';
 
-/** Bonuses already in the rolled value (the character's buffs); typed optional bonuses don't stack with them */
-export type ExistingBonuses = (Pick<Buff, 'type' | 'bonus' | 'selector'> & Partial<Pick<Buff, 'condition'>>)[];
+/** Bonuses already in the rolled value (the character's buffs, the level as proficiency of an untrained weapon); typed optional bonuses don't stack with them */
+export type ExistingBonuses = (Pick<Buff, 'bonus' | 'selector'> & { type: Buff['type'] | 'proficiency' } & Partial<Pick<Buff, 'condition'>>)[];
 
 const STACKING_TYPES = ['circumstance', 'status', 'item', 'proficiency'];
 
@@ -30,7 +30,9 @@ export function optionalBonusFor(m: OptionalRollModifier, bonusSelector: string 
  */
 export function stackOptionalBonus(used: OptionalRollModifier[], bonusSelector: string | string[], allExisting: ExistingBonuses = []): number {
     // Conditional buffs are never in the rolled value (they are the optional modifiers themselves): they must not cancel their own tick
-    const existing = allExisting.filter(b => !b.condition);
+    const replacement = used.find(m => m.replacementAttackBonuses)?.replacementAttackBonuses
+        ?? used.find(m => m.replacementSkillBonuses)?.replacementSkillBonuses;
+    const existing = (replacement ?? allExisting).filter(b => !b.condition);
     let total = 0;
     const bestByType = new Map<string, number>();
     const worstByType = new Map<string, number>();
@@ -449,15 +451,29 @@ export function previewArmedToFormula(bonusSelector: string, formula: string, ex
     return applyArmedToFormula(bonusSelector, formula, existing, scope, critical, extraAccept, false, ownType, wouldArm);
 }
 
+function missModifiers(bonusSelector: string, scope?: string, criticalFailure = false) {
+    const matching = getArmedForScope(scope).filter(m => (m.halfOnMiss || m.fullOnMiss) && m.dice && m.selectors.some(s => selectorMatches(s, bonusSelector)));
+    // Effects restricted to a failure are spent on critical failure but give no dice.
+    const lost = criticalFailure ? matching.filter(m => m.onFailureOnly) : [];
+    return { matching, lost, found: matching.find(m => !lost.includes(m)) };
+}
+
+function failureDiceModifier(bonusSelector: string, scope?: string) {
+    return getArmedForScope(scope).find(m => m.failureDice && m.dice && m.selectors.some(s => selectorMatches(s, bonusSelector)));
+}
+
+/** Same priority as the Damage button, without spending any ticks. */
+export function previewMissDamageModifier(bonusSelector: string, scope: string | undefined, criticalFailure: boolean) {
+    return (!criticalFailure ? failureDiceModifier(bonusSelector, scope) : undefined)
+        ?? missModifiers(bonusSelector, scope, criticalFailure).found;
+}
+
 /**
  * A ticked "miss" modifier (Certain Stratagem) for a damage roll: consumed and returned. The roll is then just its
  * dice, halved, instead of the weapon damage.
  */
 export function takeHalfOnMissModifier(bonusSelector: string, scope?: string, spendAll = false, criticalFailure = false): OptionalRollModifier | undefined {
-    const matching = getArmedForScope(scope).filter(m => (m.halfOnMiss || m.fullOnMiss) && m.dice && m.selectors.some(s => selectorMatches(s, bonusSelector)));
-    // A Strike known to be a critical failure: the effects «on a failure» (`onFailureOnly`) are spent and give nothing; a «miss» one (Certain Stratagem) still does
-    const lost = criticalFailure ? matching.filter(m => m.onFailureOnly) : [];
-    const found = matching.find(m => !lost.includes(m));
+    const { matching, lost, found } = missModifiers(bonusSelector, scope, criticalFailure);
     // `spendAll`: the Strike is resolved (a known hit) and every on-miss tick armed for it is spent, not only the first (Certain Stratagem + Precise Finisher)
     const taken = spendAll ? matching : found ? [...lost, found] : lost;
     if (taken.length === 0) return undefined;
@@ -472,7 +488,7 @@ export function takeHalfOnMissModifier(bonusSelector: string, scope?: string, sp
  * effect: one weapon damage die), no weapon damage and no other tick. Undefined when no such tick is armed for the scope.
  */
 export function takeFailureDiceModifier(bonusSelector: string, scope?: string): OptionalRollModifier | undefined {
-    const found = getArmedForScope(scope).find(m => m.failureDice && m.dice && m.selectors.some(s => selectorMatches(s, bonusSelector)));
+    const found = failureDiceModifier(bonusSelector, scope);
     if (!found) return undefined;
     armed = armed.filter(m => m !== found);
     emit();

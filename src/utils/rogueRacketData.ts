@@ -53,7 +53,7 @@ export const ROGUE_RACKETS: Record<string, RogueRacket> = {
         name: 'Avenger',
         nameIt: 'Vendicatore',
         description: "You follow a deity and are trained in Intimidation, Religion, your deity's divine skill (another skill of your choice if you already have it) and medium armor. You are trained in your deity's favored weapon, and whenever you gain expert or greater proficiency with simple or martial weapons, you gain it with that weapon too. You can deal sneak attack damage to your prey with your deity's favored weapon, and when you critically succeed with it against an off-guard target, you apply its critical specialization effect. You don't gain Surprise Attack; you gain the Hunt Prey action. Avenger Dedication is your 2nd-level class feat. You can choose Strength as your key attribute. When you gain light armor expertise or mastery, you gain the same proficiency in medium armor.",
-        descriptionIt: "Segui una divinità e sei addestrato in Intimidire, Religione, nell'abilità divina della tua divinità (un'altra abilità a scelta se l'hai già) e in armatura media. Sei addestrato nell'arma preferita della tua divinità e, ogni volta che ottieni competenza esperta o superiore con le armi semplici o marziali, la ottieni anche con quell'arma. Puoi infliggere danno da Attacco Furtivo alla tua preda con l'arma preferita della divinità e, quando ottieni un successo critico con essa contro un bersaglio Impreparato, applichi il suo effetto di specializzazione critica. Non ottieni Attacco a sorpresa; ottieni l'azione Preda. Dedizione del Vendicatore è il tuo talento di classe di 2 livello. Puoi scegliere Forza come attributo chiave. Quando ottieni Maestria con armature leggere (esperta o maestra), ottieni la stessa competenza con l'armatura media.",
+        descriptionIt: "Segui una divinità e sei addestrato in Intimidazione, Religione, nell'abilità divina della tua divinità (un'altra abilità a scelta se l'hai già) e in armatura media. Sei addestrato nell'arma preferita della tua divinità e, ogni volta che ottieni competenza esperta o superiore con le armi semplici o marziali, la ottieni anche con quell'arma. Puoi infliggere danno da Attacco Furtivo alla tua preda con l'arma preferita della divinità e, quando ottieni un successo critico con essa contro un bersaglio Impreparato, applichi il suo effetto di specializzazione critica. Non ottieni Attacco Improvviso; ottieni l'azione Preda. Dedizione del Vendicatore è il tuo talento di classe di 2 livello. Puoi scegliere Forza come attributo chiave. Quando ottieni Maestria con armature leggere (esperta o maestra), ottieni la stessa competenza con l'armatura media.",
         source: 'War of Immortals',
         grantedSkills: ['intimidation', 'religion'],
         armorProficiencies: { light: true, medium: true },
@@ -81,9 +81,9 @@ export const ROGUE_RACKETS: Record<string, RogueRacket> = {
     mastermind: {
         id: 'racket_mastermind',
         name: 'Mastermind',
-        nameIt: 'Mente Criminale',
+        nameIt: 'Stratega',
         description: 'You are trained in Society and one additional skill chosen from Arcana, Nature, Occultism, or Religion. When you successfully Recall Knowledge about a creature, that creature is off-guard against your attacks until the start of your next turn. If you critically succeed, it\'s off-guard against your melee attacks for 1 minute.',
-        descriptionIt: 'Sei addestrato in Società e in un\'abilità aggiuntiva scelta tra Arcana, Natura, Occultismo o Religione. Quando riesci a Ricordare Conoscenza su una creatura, quella creatura è Impreparata contro i tuoi attacchi fino all\'inizio del tuo prossimo turno. Se ottieni un successo critico, è Impreparata contro i tuoi attacchi in mischia per 1 minuto.',
+        descriptionIt: 'Sei addestrato in Società e in un\'abilità aggiuntiva scelta tra Arcana, Natura, Occultismo o Religione. Quando riesci a Ricordare Conoscenze su una creatura, quella creatura è Impreparata contro i tuoi attacchi fino all\'inizio del tuo prossimo turno. Se ottieni un successo critico, è Impreparata contro i tuoi attacchi in mischia per 1 minuto.',
         source: 'Player Core',
         grantedSkills: ['society'],
         additionalSkills: ['arcana', 'nature', 'occultism', 'religion'],
@@ -96,9 +96,9 @@ export const ROGUE_RACKETS: Record<string, RogueRacket> = {
     ruffian: {
         id: 'racket_ruffian',
         name: 'Ruffian',
-        nameIt: 'Rissoso',
+        nameIt: 'Picchiatore',
         description: 'You can deal sneak attack damage with any weapon, not just agile or finesse weapons. However, you can\'t use a simple weapon with a weapon damage die larger than d8 or a martial or advanced weapon with a damage die larger than d6 for this purpose. You are trained in Intimidation and medium armor. When you become a master in light armor, you also become trained in medium armor. When you become a master in light armor, you also become an expert in medium armor.',
-        descriptionIt: 'Puoi infliggere danno da Attacco Furtivo con qualsiasi arma, non solo armi agili o accurate. Tuttavia, non puoi usare un\'arma semplice con un dado di danno maggiore di d8 o un\'arma marziale/avanzata con un dado di danno maggiore di d6 per questo scopo. Sei addestrato in Intimidire e armatura media. Quando diventi maestro in armatura leggera, diventi anche addestrato in armatura media. Quando diventi maestro in armatura leggera, diventi anche esperto in armatura media.',
+        descriptionIt: 'Puoi infliggere danno da Attacco Furtivo con qualsiasi arma, non solo armi agili o accurate. Tuttavia, non puoi usare un\'arma semplice con un dado di danno maggiore di d8 o un\'arma marziale/avanzata con un dado di danno maggiore di d6 per questo scopo. Sei addestrato in Intimidazione e armatura media. Quando diventi maestro in armatura leggera, diventi anche addestrato in armatura media. Quando diventi maestro in armatura leggera, diventi anche esperto in armatura media.',
         source: 'Player Core',
         grantedSkills: ['intimidation'],
         armorProficiencies: {
@@ -115,7 +115,7 @@ export const ROGUE_RACKETS: Record<string, RogueRacket> = {
     scoundrel: {
         id: 'racket_scoundrel',
         name: 'Scoundrel',
-        nameIt: 'Canaglia',
+        nameIt: 'Furfante',
         description: 'You are trained in Deception and Diplomacy. When you successfully Feint, the target is off-guard against your melee attacks until the start of your next turn. If you critically succeed, it\'s off-guard against ALL your melee attacks until the start of your next turn. If you\'re wielding an agile or finesse melee weapon and you Feint, you can Step as a free action after the Feint.',
         descriptionIt: 'Sei addestrato in Inganno e Diplomazia. Quando riesci in un Inganno, il bersaglio è Impreparato contro i tuoi attacchi in mischia fino all\'inizio del tuo prossimo turno. Se ottieni un successo critico, è Impreparato contro TUTTI i tuoi attacchi in mischia fino all\'inizio del tuo prossimo turno. Se impugni un\'arma agile o accurata in mischia e usi Inganno, puoi fare un Passo come azione gratuita dopo l\'Inganno.',
         source: 'Player Core',
@@ -159,7 +159,7 @@ export const ELDRITCH_TRICKSTER_ARCHETYPES: { id: string; en: string; it: string
     { id: 'oracle', en: 'Oracle', it: 'Oracolo' },
     { id: 'psychic', en: 'Psychic', it: 'Psichico' },
     { id: 'sorcerer', en: 'Sorcerer', it: 'Stregone' },
-    { id: 'summoner', en: 'Summoner', it: 'Evocatore' },
-    { id: 'witch', en: 'Witch', it: 'Strega' },
+    { id: 'summoner', en: 'Summoner', it: 'Convocatore' },
+    { id: 'witch', en: 'Witch', it: 'Fattucchiere' },
     { id: 'wizard', en: 'Wizard', it: 'Mago' },
 ];

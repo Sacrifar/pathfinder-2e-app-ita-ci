@@ -21,6 +21,7 @@ import type { AnimalCompanionPet, PetCombatStats } from './petStats';
 import { getCompanionSpecializationSlots, getCompanionStepFromFeats, toggleCompanionSpecialization } from './companionStage';
 import { COMPANION_FEAT_IDS, COMPANION_FIELDS, normalizeCompanionTypeId, type CompanionSource } from './companionIds';
 import { characterHasEffectiveFeatId } from './featIdMatch';
+import { healedMinionConditions } from './minionStateUpdate';
 
 export { COMPANION_FEAT_IDS, normalizeCompanionTypeId, type CompanionSource } from './companionIds';
 
@@ -166,12 +167,15 @@ export function chooseIncredibleAdvancement(character: Character, source: Compan
 }
 
 /** Add (or, if negative, remove) hit points, within 0 and the derived maximum */
-export function healCompanion(character: Character, source: CompanionSource, amount: number): Partial<Character> {
+export function healCompanion(character: Character, source: CompanionSource, amount: number, resting = false): Partial<Character> {
     const state = getState(character, source);
     const resolved = resolveCompanion(character, source);
     if (!state || !resolved) return {};
     const current = Math.max(0, Math.min(resolved.hitPoints.max, resolved.hitPoints.current + amount));
-    return withState(source, { ...state, hitPoints: { current, max: resolved.hitPoints.max } });
+    const hitPoints = { current, max: resolved.hitPoints.max };
+    const patch = withState(source, { ...state, hitPoints });
+    if (!resting && (resolved.hitPoints.current > 0 || current === 0)) return patch;
+    return { ...patch, ...healedMinionConditions(character, `class-companion-${source}`, resolved.hitPoints.current, hitPoints, resting) };
 }
 
 export function fullRestoreCompanion(character: Character, source: CompanionSource): Partial<Character> {

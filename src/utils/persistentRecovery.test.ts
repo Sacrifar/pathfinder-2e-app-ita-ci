@@ -1,6 +1,6 @@
 /**
  * Lotto F2 (ItemAlteration `pd-recovery-dc`): CD della prova semplice che termina i danni persistenti.
- * Player Core (condizione Danni Persistenti): «DC 15 flat check; DC 10 with appropriate assistance» (aiuto = -5); i talenti che la abbassano
+ * Player Core (condizione Danno Persistente): «DC 15 flat check; DC 10 with appropriate assistance» (aiuto = -5); i talenti che la abbassano
  * dicono «reduced from 15 to 10, or from 10 to 5 after receiving especially appropriate assistance». Casi limite: più fonti (vince la più bassa),
  * tipo diverso (fuoco non toglie nulla al sanguinamento), predicato `or` (Cindersoul), categoria (Steelskin Hobgoblin), featId slug e `_id`.
  */

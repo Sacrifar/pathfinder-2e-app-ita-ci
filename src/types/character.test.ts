@@ -78,10 +78,13 @@ describe('background boosts saved by the window', () => {
                     for (const a of abilities) {
                         if (a !== option) check(toggleBoostSource(first, a, 1), [option, a]);
                     }
-                    // Reverse click order can produce an illegal duplicate. It grants only one boost.
                     if (!forced.length) {
-                        const duplicate = toggleBoostSource(toggleBoostSource(source, option, 1), option, 0);
-                        checkSaved(boostsFromSources([duplicate], {}).background, [option], [option]);
+                        // Reverse click order: the same option in the first slot empties the free one (rilievo L2-2).
+                        const reverse = boostsFromSources([toggleBoostSource(toggleBoostSource(source, option, 1), option, 0)], {}).background;
+                        expect(reverse, bg.name).toEqual([option, '']);
+                        checkSaved(reverse, [option]);
+                        // A duplicate imported from an older save still grants only one boost.
+                        checkSaved([option, option], [option], [option]);
                     }
                 }
             });

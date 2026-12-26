@@ -28,7 +28,7 @@ export function getWeaponTraitTicks(character: Character, traits: string[], weap
     if (traits.includes('backstabber')) {
         out.push({
             id: 'trait-backstabber', name: 'Backstabber', bonus: potency >= 3 ? 2 : 1, bonusType: 'precision', selectors: ['damage'], conditions: ['off-guard'],
-            source: 'Backstabber', sourceIt: 'Pugnalata alle spalle',
+            source: 'Backstabber', sourceIt: 'Vile',
         });
     }
     if (traits.includes('backswing')) {
@@ -38,7 +38,7 @@ export function getWeaponTraitTicks(character: Character, traits: string[], weap
             reminderTextIt: 'Dopo un Colpo mancato con quest\'arma in questo turno',
             // Follow-Up Assault requires a Strike that just missed: its Strike always has the bonus
             ...(isStrikeTraitToggleOn(character, 'follow-up-assault') ? { armOnAttack: true } : {}),
-            source: 'Backswing', sourceIt: 'Colpo di ritorno',
+            source: 'Backswing', sourceIt: 'Recupero',
         });
     }
     if (traits.includes('forceful') && weaponDice > 0) {
@@ -47,12 +47,12 @@ export function getWeaponTraitTicks(character: Character, traits: string[], weap
             {
                 id: ids[0], name: 'Forceful (2nd attack)', bonus: weaponDice, bonusType: 'circumstance', selectors: ['damage'], conditions: [],
                 exclusiveWith: [ids[1]],
-                source: 'Forceful (2nd attack)', sourceIt: 'Vigorosa (2° attacco)',
+                source: 'Forceful (2nd attack)', sourceIt: 'Impeto (2° attacco)',
             },
             {
                 id: ids[1], name: 'Forceful (3rd attack)', bonus: 2 * weaponDice, bonusType: 'circumstance', selectors: ['damage'], conditions: [],
                 exclusiveWith: [ids[0]],
-                source: 'Forceful (3rd attack)', sourceIt: 'Vigorosa (3° attacco)',
+                source: 'Forceful (3rd attack)', sourceIt: 'Impeto (3° attacco)',
             },
         );
     }

@@ -41,10 +41,12 @@ const KEY_OWNER: Record<keyof SpellcastingBlock, 'class' | 'shared'> = {
     dormantSlotsFor: 'class',
     dormantRestrictedUsed: 'class',
     knownSpells: 'class',
+    spellRanks: 'class',
     preparedSpells: 'class',
     preparedSlots: 'class',
     lastPreparedSlots: 'class',
     focusPool: 'shared',
+    focusSpentSources: 'shared',
     focusSpells: 'shared',
     archetypeFocusSpells: 'shared',
     devotionFocusSpells: 'shared',
@@ -53,6 +55,7 @@ const KEY_OWNER: Record<keyof SpellcastingBlock, 'class' | 'shared'> = {
     rituals: 'shared',
     reanimatorRitual: 'shared', // segno del rituale di Virtuoso Macabro: sta con `rituals`
     innateSpells: 'shared',
+    dormantInnateSpells: 'shared',
     customFocusSpells: 'shared',
     heightenedSpells: 'class',
     signatureSpells: 'class',
@@ -129,8 +132,8 @@ export function secondaryClassView(character: Character): Character | undefined 
 
 /**
  * What a write-back takes from the changed projection: every field, without the projection mark, with the projection's identity
- * (classes and specializations) back to the character's own and the class key attribute boost kept: it is the first class's (the
- * Psychic's subconscious mind, chosen in the second class's modal, would suggest its own key attribute as the class boost).
+ * (classes and specializations) back to the character's own and the class key attribute boost kept: it is the first class's, and
+ * nothing changed in the second class's modal may replace it.
  */
 function fromProjection(character: Character, updatedView: Character): Character {
     const view = dropProjectionMark(updatedView);

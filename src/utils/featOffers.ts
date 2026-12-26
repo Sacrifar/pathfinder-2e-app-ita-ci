@@ -9,15 +9,17 @@ import type { LoadedFeat } from '../data/pf2e-loader';
 import type { Character, CharacterFeat } from '../types/character';
 import { getActiveDedicationConstraint, isFeatOfArchetype } from './archetypeDedication';
 import { characterAtLevel } from './characterAtLevel';
+import { isMonkFormLock } from './dedicationRequirements';
 import { viewForClass } from './classFeatureOf';
 import { getCustomClassById, isCustomId } from './customPack';
 import { isArchetypeFeat, isFeatAvailableForCharacter, isRepeatableFeat } from './featAvailability';
 import { findOpenSlotFeatIndex } from './featSelection';
 import { foundrySlug } from './foundrySlug';
 import { isGeneralSlotFeat } from './generalSlotFeat';
-import { getKineticistElements } from './kineticistElements';
+import { getKineticistElements, hasImpulseElements } from './kineticistElements';
 import { getCountedAncestrySlugs } from './originGrants';
 import { checkPrerequisites, type PrereqResult } from './prereqValidator';
+import { withPermanentSkillRanks } from './recalcAbilitiesSkills';
 import { getEffectiveFeatLevel } from './rogueEldritchTrickster';
 
 export type FeatCategory = 'all' | 'ancestry' | 'class' | 'skill' | 'general' | 'archetype';
@@ -73,6 +75,11 @@ function atCustomLimit(character: Character | undefined, feat: LoadedFeat, level
         && isFeatAvailableForCharacter(character, feat, level).reason === 'taken';
 }
 
+export function classSlotVersion(f: LoadedFeat, character?: Character, classId?: string): LoadedFeat {
+    if (!character || !classId || !isMonkFormLock(f.id, character, classId)) return f;
+    return { ...f, traits: f.traits.filter(t => t !== 'archetype'), prerequisites: [], archetypeFolder: undefined };
+}
+
 /** I talenti del posto (categoria, classe o stirpe, disponibilità degli archetipi), prima di ricerca e filtri di vista */
 export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): LoadedFeat[] {
     const { character, category, slotCategory, level, ancestryId, heritageId, classId, archetypeOnly, allowedFeatIds } = query;
@@ -93,6 +100,7 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
         : getPrerequisiteCharacter(character, level, allowedFeatIds, occupant);
     const nativeTraits = cls ? [cls.name.toLowerCase(), ...(getCustomClassById(cls.id)?.additionalFeatTraits ?? [])] : [];
     const candidates = category === 'class' && (cls || archetypeOnly) && !allowedFeatIds ? allFeats.map(f => {
+        if (!archetypeOnly) f = classSlotVersion(f, character, classId);
         const offer = additionalOfferFor(offerCharacter, f, level);
         if (!offer || (!archetypeOnly && f.category === 'class' && f.traits.some(t => nativeTraits.includes(t.toLowerCase()))
             && getEffectiveFeatLevel(character, f) <= offer.level)) return f;
@@ -107,7 +115,7 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
         // When there's an active dedication constraint, allow showing all feats from that archetype
         // even if they're above character level (so user can see what's available for future levels)
         if (activeDedicationConstraint) {
-            if (isFeatOfArchetype(f, activeDedicationConstraint.archetypeName)) {
+            if (isFeatOfArchetype(f, activeDedicationConstraint.archetypeName, { character: offerCharacter, level })) {
                 return true;
             }
         }
@@ -119,7 +127,8 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
     // Filter by category (the general slot also takes any feat with the General trait)
     if (category !== 'all' && !allowedFeatIds) {
         // Additional Feats can come from the skill category (Mammoth Lord's Quick Mount).
-        feats = feats.filter(f => category === 'general' ? isGeneralSlotFeat(f) : f.category === category);
+        feats = feats.filter(f => category === 'general' ? isGeneralSlotFeat(f) : f.category === category
+            || (category === 'class' && f.category === 'archetype' && isCustomId(f.id) && isArchetypeFeat(f)));
     }
 
     // Additional filtering for ancestry/class specific feats
@@ -191,8 +200,6 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
                 // Filter impulse feats to only show those matching the character's elements
                 if (elements.length > 0) {
                     feats = feats.filter(f => {
-                        const hasImpulse = f.traits.some(t => t.toLowerCase() === 'impulse');
-
                         // Check for "two or more kinetic elements" prerequisite
                         const hasMultiElementPrereq = f.prerequisites.some(p =>
                             p.toLowerCase().includes('two or more kinetic elements') ||
@@ -204,25 +211,8 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
                             return false;
                         }
 
-                        // If it's an impulse feat, check element requirements
-                        if (hasImpulse) {
-                            // Define all possible Kineticist elements
-                            const kineticistElements = ['air', 'earth', 'fire', 'metal', 'water', 'wood'];
-
-                            // Find which elemental traits this feat has
-                            const featElements = f.traits.filter(t => kineticistElements.includes(t));
-
-                            // If feat has no elemental traits, show it (generic impulse)
-                            if (featElements.length === 0) {
-                                return true;
-                            }
-
-                            // If feat has elemental traits, character must have ALL of them
-                            // For example: if feat requires ["air", "fire"], character must have both
-                            return featElements.every(elem => elements.includes(elem));
-                        }
-                        // Non-impulse class feats are still shown (unless they have multi-element prereq)
-                        return true;
+                        // An impulse needs all its elements; the other class feats are still shown (unless they have multi-element prereq)
+                        return hasImpulseElements(f.traits, elements);
                     });
                 }
             }
@@ -244,7 +234,7 @@ export function getSlotFeats(allFeats: LoadedFeat[], query: FeatSlotQuery): Load
     if (atSlot && ((category === 'class' && (classId || archetypeOnly)) || isSkillSlot)) {
         feats = feats.filter(f => {
             if (!isArchetypeFeat(f)) return true;
-            const res = isFeatAvailableForCharacter(atSlot, f, level);
+            const res = isFeatAvailableForCharacter(atSlot, f, level, archetypeOnly ? null : classId);
             return res.available || res.reason === 'taken';
         });
     }
@@ -263,7 +253,9 @@ export function getPrerequisiteCharacter(
     allowedFeatIds?: string[],
     openSlotFeatIndex?: number,
 ): Character | undefined {
-    return character && slotLevel !== undefined && !allowedFeatIds ? characterAtLevel(character, slotLevel, openSlotFeatIndex) : character;
+    const view = character && slotLevel !== undefined && !allowedFeatIds ? characterAtLevel(character, slotLevel, openSlotFeatIndex) : character;
+    // A daily preparation's temporary rank (Flexible Studies, the Tome) is no feat prerequisite: the view has the permanent one
+    return view && withPermanentSkillRanks(view);
 }
 
 /** Prerequisiti di un talento nel posto: un Additional Feat in un posto d'archetipo vale al livello dell'archetipo */
@@ -271,7 +263,7 @@ export function checkSlotFeatPrerequisites(
     feat: LoadedFeat,
     character: Character | undefined,
     prerequisiteCharacter: Character,
-    options: { archetypeOnly?: boolean; ignoreFeatLevelPrerequisite?: boolean } = {},
+    options: { archetypeOnly?: boolean; ignoreFeatLevelPrerequisite?: boolean; classId?: string } = {},
 ): PrereqResult {
     // Anche la preselezione del dettaglio, che non passa da getSlotFeats.
     if (atCustomLimit(character, feat, prerequisiteCharacter.level)) return { met: false, reasons: [] };
@@ -287,7 +279,8 @@ export function checkSlotFeatPrerequisites(
     }
     if (checkOffer && !remaining && original.category !== 'class') return { met: false, reasons: [] };
     const effective = options.ignoreFeatLevelPrerequisite ? 0 : remaining ? remaining.level : getEffectiveFeatLevel(prerequisiteCharacter, original);
-    return checkPrerequisites(effective !== feat.level ? { ...feat, level: effective } : feat, prerequisiteCharacter);
+    return checkPrerequisites(effective !== feat.level ? { ...feat, level: effective } : feat, prerequisiteCharacter,
+        options.archetypeOnly ? null : options.classId);
 }
 
 /**
@@ -305,7 +298,9 @@ export function isSlotFeatSelectable(
 export function getPickedFeatSource(feat: LoadedFeat, slotCategory: FeatSlotCategory | undefined): CharacterFeat['source'] {
     if (slotCategory === 'general') return 'general';
     if (feat.category === 'ancestry') return 'ancestry';
-    if (feat.category === 'class') return 'class';
+    // Un talento personale di tipo «archetipo» è offerto anche dai posti di classe (getSlotFeats) e lì riempie il posto.
+    // Scelto da «tutti» non ha un posto e resta un talento in più.
+    if (feat.category === 'class' || (feat.category === 'archetype' && slotCategory === 'class')) return 'class';
     if (feat.category === 'general') return 'general';
     if (feat.category === 'skill') return 'skill';
     return 'bonus';

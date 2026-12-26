@@ -17,10 +17,12 @@ import { calculateClassDCWithConditions } from './classProficiency';
 import type { ExistingBonuses } from './optionalRollStore';
 import { isClericArchetype, isTraditionMismatch } from './archetypeSpellFlags';
 import { isSacredListSpell } from './sacredSpells';
+import { isFacelessTricksterSpell } from './facelessTrickster';
 import { getFocusSpellSource, type SpellSourceStats, type SpellTradition } from './spellSources';
 import { getSpellcastingStats, type SpellcastingStats } from './spellStats';
 import { getSpellAttackExistingBonuses } from './spellRollModifiers';
-import { getSpellById, getWeapons } from '../data/pf2e-loader';
+import { getArmor, getGear, getShields, getSpellById, getWeapons } from '../data/pf2e-loader';
+import { readInnateCast, type ItemInnateCast } from '../data/itemSpells/innateText';
 import { getEquippedStrikeItems, getStrikeLine } from './strikeData';
 
 export interface FocusSpellStats extends SpellcastingStats {
@@ -143,7 +145,7 @@ export function spellRowTraditionMismatch(
 ): boolean {
     const sc = character.spellcasting;
     const archetype = entry?.archetype ?? sc?.archetypeCasting;
-    if (!archetype || isSacredListSpell(character, spell.id)) return false;
+    if (!archetype || isSacredListSpell(character, spell.id) || (!isFocus && isFacelessTricksterSpell(character, spell.id, entry))) return false;
     const tradition = entry?.tradition ?? (isFocus ? getFocusSpellSource(character, spell.id)?.tradition : undefined) ?? sc?.tradition;
     return isTraditionMismatch(spell.traditions, tradition, isClericArchetype(archetype))
         && (isFocus || !bondedSpellIds(character, entry).has(spell.id));
@@ -155,6 +157,22 @@ export interface ItemRowStats {
     dc: number;
     /** I bonus tipizzati già dentro `attack`: nessuno per il numero stampato */
     existingAttackBonuses: ExistingBonuses;
+    /** Solo per un incantesimo che l'oggetto chiama innato: la sua caratteristica, che vale anche per il danno */
+    keyAbility?: AbilityName;
+    keyMod?: number;
+}
+
+/** «oggetto|incantesimo» → come il testo dell'oggetto lo dà (i dati non cambiano: si legge una volta) */
+const innateCasts = new Map<string, ItemInnateCast | undefined>();
+
+function innateCastOf(itemId: string, spellId: string): ItemInnateCast | undefined {
+    const key = `${itemId}|${spellId}`;
+    if (!innateCasts.has(key)) {
+        const spell = getSpellGrantingItem(itemId) && getSpellById(spellId);
+        const text = spell && [getGear, getWeapons, getShields, getArmor].map(list => list().find(i => i.id === itemId)).find(i => !!i)?.rawDescription;
+        innateCasts.set(key, spell && text ? readInnateCast(text, spell.name) : undefined);
+    }
+    return innateCasts.get(key);
 }
 
 /** Il modificatore d'attacco del Colpo con questa arma impugnata, come lo scrive la linguetta Armi (senza penalità multipla) */
@@ -168,8 +186,18 @@ function getItemStrikeAttack(character: Character, itemId: string): number | und
  * finestra dei dadi li tira. `undefined` = nessun numero proprio: valgono attacco e CD dell'incantatore (GM Core, «Casting Spells from a Wand»:
  * «use your spell attack modifier and spell DC»). Gate Attenuator: «If you're a kineticist and the spell's element matches one of your kinetic
  * elements, you can use your impulse attack modifier instead of the spell attack modifier or your impulse DC instead of the spell DC»: vale il più alto.
+ * Un incantesimo che il testo dell'oggetto chiama innato (Hunter's Brooch) ha i numeri degli innati, non quelli della classe (Player Core p. 298-299):
+ * Carisma, addestrato, esperto dal 12°. Vale il numero stampato, se l'oggetto ne ha uno per quell'incantesimo.
  */
 export function getItemRowStats(character: Character, itemId: string, spellId: string): ItemRowStats | undefined {
+    const printed = getPrintedRowStats(character, itemId, spellId);
+    const innate = printed ? undefined : innateCastOf(itemId, spellId);
+    if (!innate) return printed;
+    const { spellAttack, spellDC, keyAbility, keyMod } = getSpellcastingStats(character, { kind: 'innate', tradition: innate.tradition });
+    return { attack: spellAttack, dc: spellDC, existingAttackBonuses: getSpellAttackExistingBonuses(character, keyAbility), keyAbility, keyMod };
+}
+
+function getPrintedRowStats(character: Character, itemId: string, spellId: string): ItemRowStats | undefined {
     const printed = getSpellGrantingItem(itemId)?.printedStats;
     if (!printed) return undefined;
     if (printed.fromStrike) {

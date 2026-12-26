@@ -785,6 +785,14 @@
     min-width: 0;
 }
 
+.skill-item.clickable { cursor: pointer; }
+.skill-item > button.skill-name {
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+}
+
 .skill-dice-btn {
     padding: 4px 6px;
     background: var(--desktop-bg-tertiary);
@@ -4011,7 +4019,8 @@
     margin-bottom: 8px;
 }
 
-.inventory-section .section-header h4 {
+.inventory-section .section-header h4,
+.inventory-section .gear-section-title {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -4019,6 +4028,56 @@
     font-size: 13px;
     font-weight: 600;
     color: var(--desktop-text);
+}
+
+.inventory-section h4.gear-section-heading {
+    margin: 0;
+}
+
+.inventory-section .gear-section-toggle {
+    width: 100%;
+    text-align: left;
+    line-height: inherit;
+}
+
+.gear-section-title {
+    text-transform: uppercase;
+}
+
+.gear-section-toggle[aria-expanded="false"] {
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+.gear-section-toggle.drag-over,
+.container-header.drag-over {
+    outline: 2px dashed var(--desktop-accent-blue);
+    outline-offset: -2px;
+}
+
+.gear-panel .invested-tracker,
+.gear-stow-choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.gear-toggle-all {
+    margin-left: auto;
+    color: var(--desktop-accent-blue);
+    font-size: 13px;
+    min-height: 24px;
+}
+
+.gear-section-toggle:hover .gear-section-title,
+.gear-toggle-all:hover {
+    color: var(--desktop-accent-gold);
+}
+
+.gear-stow-choice > span {
+    width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .section-count {
@@ -4084,6 +4143,11 @@
 
 .container-info {
     display: flex;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
     align-items: center;
     gap: 8px;
 }
@@ -5072,7 +5136,7 @@
 }
 
 /* Colonna Danni delle righe (SF2 B06): la formula completa («7d6 fuoco + 6 fuoco persistente») va a capo invece di finire in «…»
-   (il nome lungo, «Trance del Domatore di Bestie», NON è qui: è .spell-row-name, che tiene l'ellissi e ha il nome intero nel title);
+   (il nome lungo, «Trance del Signore delle Bestie», NON è qui: è .spell-row-name, che tiene l'ellissi e ha il nome intero nel title);
    la riga cresce in altezza, le altre celle restano centrate (align-items: center della griglia). Solo le righe, non l'intestazione. */
 .spell-row .spell-row-damage {
     white-space: normal;
@@ -5203,6 +5267,8 @@
 
 /* <label> (S04): tutta l'area attiva la casella da 16 px (la testata della colonna e la riga vuota sono <span>: restano come prima) */
 label.spell-row-signature {
+    /* Penultima colonna anche quando la concessione non ha la ✕. */
+    grid-column: -3;
     min-width: 24px;
     min-height: 24px;
     cursor: pointer;
@@ -5227,6 +5293,7 @@ label.spell-row-signature {
 
 /* Heightened Versions */
 .spell-row-heightened {
+    grid-column: -2;
     display: flex;
     align-items: center;
 }
@@ -11873,9 +11940,16 @@ h4.rich-description-heading { font-size: 0.95em; color: var(--desktop-text); tex
     }
 
     .gear-sell-buttons button,
-    .gear-sell-add button,
-    .gear-sell-toggle {
+    .gear-sell-add button {
         min-height: 40px;
+    }
+
+    .gear-sell-toggle,
+    .gear-section-toggle,
+    .gear-toggle-all,
+    .gear-stow-choice button,
+    .container-header .container-info {
+        min-height: 44px;
     }
 
     .gear-sell-line .quantity-btn {

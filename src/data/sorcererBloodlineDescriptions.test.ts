@@ -12,7 +12,7 @@ import { getBloodlineTradition } from '../utils/sorcererBloodlineInfo';
 import { en as enDict } from '../i18n/en';
 import { it as itDict } from '../i18n/it';
 
-const TRADITION_IT: Record<string, string> = { arcane: 'arcana', divine: 'divina', occult: 'occulta', primal: 'primordiale' };
+const TRADITION_IT: Record<string, string> = { arcane: 'arcana', divine: 'divina', occult: 'occulta', primal: 'primeva' };
 
 /** Testo semplice della description Foundry del privilegio «Bloodline: <Nome>» */
 function foundryText(key: string): string {
@@ -46,14 +46,14 @@ describe('descrizioni brevi delle stirpi dello Stregone', () => {
 
         // EN e IT dicono la stessa tradizione e le stesse abilità
         expect(spec.description).toMatch(new RegExp(`^Tradition: ${tradition}\\. Bloodline skills: ${skills.map(s => skillName(enDict, s)).join(', ')}\\. `));
-        expect(spec.descriptionIt).toMatch(new RegExp(`^Tradizione: ${TRADITION_IT[tradition]}\\. Abilità della stirpe: ${skills.map(s => skillName(itDict, s)).join(', ')}\\. `));
+        expect(spec.descriptionIt).toMatch(new RegExp(`^Tradizione: ${TRADITION_IT[tradition]}\\. Abilità della linea di sangue: ${skills.map(s => skillName(itDict, s)).join(', ')}\\. `));
     });
 
     it('draconica: tradizione e seconda abilità dipendono dall\'esemplare, come nei dati', () => {
         const spec = getSpecializationById('bloodline_draconic')!;
         expect(foundryText('draconic')).toContain('Tradition variable');
         expect(spec.description).toContain('Tradition: that of your dragon exemplar (arcane, divine, occult or primal). Bloodline skills: Intimidation and');
-        expect(spec.descriptionIt).toContain('Tradizione: quella del tuo esemplare di drago (arcana, divina, occulta o primordiale). Abilità della stirpe: Intimidire e');
+        expect(spec.descriptionIt).toContain('Tradizione: quella del tuo esemplare di drago (arcana, divina, occulta o primeva). Abilità della linea di sangue: Intimidazione e');
         for (const exemplar of ['arcane', 'divine', 'occult', 'primal']) {
             expect(getBloodlineTradition('draconic', exemplar)).toBe(exemplar);
             expect(getBloodlineSkillIds('draconic', exemplar)).toHaveLength(2);
@@ -70,7 +70,7 @@ describe('descrizioni brevi delle stirpi dello Stregone', () => {
         const numbers = (text: string) => (text.match(/[+–-]\d+ status (?:bonus|penalty)/g) ?? []).map(n => n.replace('-', '–'));
         for (const n of numbers(spec.description)) expect(numbers(bloodMagic), `${key}: ${n}`).toContain(n);
         // Le stesse cifre in italiano
-        const it = (spec.descriptionIt ?? '').match(/(?:bonus|penalità) di stato di [+–-]\d+/g) ?? [];
+        const it = (spec.descriptionIt ?? '').match(/(?:bonus|penalità) di status di [+–-]\d+/g) ?? [];
         expect(it.length, key).toBe(numbers(spec.description).length);
     });
 

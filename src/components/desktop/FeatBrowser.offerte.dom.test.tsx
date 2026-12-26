@@ -14,7 +14,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { migrateCharacter, type Character } from '../../types/character';
+import { createEmptyCharacter, migrateCharacter, type Character } from '../../types/character';
+import { getClassIdByName } from '../../data/classMetadata';
+import { isFeatAvailableForCharacter } from '../../utils/featAvailability';
+import { ELDRITCH_TRICKSTER_ARCHETYPES } from '../../utils/rogueRacketData';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { getFeats, type LoadedFeat } from '../../data/pf2e-loader';
 import * as languageModule from '../../hooks/useLanguage';
@@ -28,7 +31,7 @@ const rileva = (value?: string) => value === '1';
 const ATTESI: Record<string, string> = {
     'classe, Truffatore Mistico': '256 righe, 121 senza prerequisiti, 0 sopra · d57ad87175',
     'abilità, Truffatore Mistico': '154 righe, 140 senza prerequisiti, 0 sopra · bc151749c1',
-    'classe, Bardo': '272 righe, 135 senza prerequisiti, 0 sopra · edb041bcab',
+    'classe, Bardo': '272 righe, 136 senza prerequisiti, 0 sopra · ee37d91870',
     'stirpe, Bardo': '25 righe, 3 senza prerequisiti, 0 sopra · ca3b6b7b80',
     'generale, Ladro': '175 righe, 136 senza prerequisiti, 0 sopra · 284cb2a320',
     'archetipo, Ladro senza dedizione': '219 righe, 119 senza prerequisiti, 0 sopra · 5427189579',
@@ -39,7 +42,7 @@ const ATTESI: Record<string, string> = {
 const CAMPIONI: Record<string, Array<[number, string, string]>> = {
     'classe, Truffatore Mistico': [[1, 'Nimble Dodge', 'class'], [1, 'Overextending Feint', 'spento'], [2, 'Wizard Dedication', 'spento']],
     'abilità, Truffatore Mistico': [[1, 'Additional Lore', 'skill'], [1, 'Student of the Canon', 'spento'], [1, 'Acrobatic Performer', 'spento']],
-    'classe, Bardo': [[1, 'Bardic Lore', 'spento'], [1, 'Hymn of Healing', 'class'], [1, 'Bamboozling Performance', 'spento']],
+    'classe, Bardo': [[1, 'Bardic Lore', 'spento'], [1, 'Hymn of Healing', 'class'], [1, 'Bamboozling Performance', 'spento'], [6, 'Necrologist Dedication', 'spento']],
     'stirpe, Bardo': [[1, 'Adapted Cantrip', 'ancestry'], [5, 'Adaptive Adept', 'spento']],
     'generale, Ladro': [[1, 'Additional Lore', 'general'], [1, 'Student of the Canon', 'spento'], [1, 'Acrobatic Performer', 'spento']],
     'archetipo, Ladro senza dedizione': [[2, 'Alchemist Dedication', 'class'], [2, 'Acrobat Dedication', 'spento']],
@@ -123,6 +126,36 @@ const seleziona = async (character: Character, p: Posto, livello: number, nome: 
 const livelliOfferti = (options: HTMLOptionElement[]) => options.filter(o => o.value !== '').map(o => Number(o.value));
 
 describe('vincoli del selettore', () => {
+    it('Classe Doppia spenta lascia scegliere la Dedizione sospesa del racket nel posto da Guerriero', async () => {
+        const base = createEmptyCharacter();
+        const slot = { ...POSTI[0], livello: 10 };
+        for (const { id } of ELDRITCH_TRICKSTER_ARCHETYPES) {
+            const feat = getFeats().find(f => f.id === id + '-dedication')!;
+            const on = recalculateCharacter({ ...base, level: 10, abilityBaseScores: { wis: 14 },
+                classId: getClassIdByName('Fighter')!, secondaryClassId: getClassIdByName('Rogue')!,
+                secondaryClassSpecializationId: 'racket_eldritch_trickster', eldritchTricksterArchetype: id,
+                variantRules: { ...base.variantRules, dualClass: true } });
+            expect(isFeatAvailableForCharacter(on, feat, 10).reason, id).toBe('taken');
+            for (const featId of [feat.id, feat.rawId!]) {
+                const off = recalculateCharacter({ ...on, variantRules: { ...on.variantRules, dualClass: false, freeArchetype: false },
+                    feats: on.feats.map(f => f.featId === feat.id ? { ...f, featId } : f) });
+                expect(off.feats.some(f => f.featId === featId && f.grantedBy === 'second-class:eldritch-trickster')).toBe(true);
+                expect.soft(isFeatAvailableForCharacter(off, feat, 10), featId).toEqual({ available: true });
+                if (id !== 'druid') continue;
+                expect.soft(await seleziona(off, slot, 2, feat.name), featId).toBe('class');
+                const picked = recalculateCharacter({ ...off, feats: [...off.feats,
+                    { featId, level: 10, source: 'class', slotType: 'class' }] });
+                expect(isFeatAvailableForCharacter(picked, feat, 10).reason).toBe('taken');
+                const back = recalculateCharacter({ ...picked, variantRules: on.variantRules });
+                expect(back.feats.filter(f => f.featId === featId)).toHaveLength(2);
+                const manual = recalculateCharacter({ ...off, feats: [...off.feats,
+                    { featId, level: 10, source: 'class', slotType: 'archetype' }] });
+                expect(isFeatAvailableForCharacter(manual, feat, 10).reason).toBe('taken');
+                expect(await seleziona(manual, slot, 2, feat.name)).toBe('spento');
+            }
+        }
+    });
+
     it('livello zero distinto da tutti', () => {
         expect(livelliOfferti(['', '0', '1'].map(value => Object.assign(document.createElement('option'), { value })))).toEqual([0, 1]);
     });

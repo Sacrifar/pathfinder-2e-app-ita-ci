@@ -56,7 +56,7 @@ describe('Uno con gli Spiriti nelle forme di battaglia', () => {
         expect(extrasOf(spiritOn(withEffect('One with the Spirits')))).toEqual(extrasOf(build()));
     });
 
-    it('la forma ha il Tocco Spettrale mentre l\'effetto è acceso, con o senza l\'interruttore', () => {
+    it('la forma ha il Tocco Fantasma mentre l\'effetto è acceso, con o senza l\'interruttore', () => {
         const c = withEffect('One with the Spirits');
         for (const strike of strikes(c, ANIMAL_BEAR)) expect(strike.properties).toContain('ghost-touch');
         for (const strike of strikes(build(), ANIMAL_BEAR)) expect(strike.properties).not.toContain('ghost-touch');
@@ -84,7 +84,7 @@ describe('Uno con gli Spiriti nelle forme di battaglia', () => {
     });
 
     // I numeri della ricetta «Da ricontrollare nel browser» di docs/report/fix-innati-6.md
-    it('fixture O3S1-druido-forma-L12, Forma Animale (Scimmia): Pugno +20, 2d6+1, spirituale con l\'interruttore', async () => {
+    it('fixture O3S1-druido-forma-L12, Forma di Animale (Scimmia): Pugno +20, 2d6+1, spirituale con l\'interruttore', async () => {
         const { readFileSync } = await import('node:fs');
         const { join } = await import('node:path');
         const { getBattleFormFamilyOptions } = await import('./battleFormTab');

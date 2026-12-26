@@ -5,6 +5,7 @@ import { getWeapons } from '../data/pf2e-loader';
 import { en } from '../i18n/en';
 import { it as itDictionary } from '../i18n/it';
 import { getStrikingDice, isRangedWeapon } from './pf2e-math';
+import { countStrikeRuleDice, hasNoDirectDamage } from './strikeRuleDice';
 import { getEquippedStrikeItems, getStrikeLine } from './strikeData';
 import { activeRunesOf } from './conditionalDamage';
 import { itemKey } from './equipmentInstance';
@@ -23,6 +24,11 @@ export interface PrintStrikeRow {
     attackBonus: number;
     /** Damage text as the Weapons panel shows it, e.g. "1d4 + 3 bludgeoning". */
     damage: string;
+    /** Raw flat damage if the minimum changed it, and whether it came from a custom amount on a hit. */
+    beforeMinimum?: number;
+    /** Precision is folded into the displayed 1 when the minimum applies. */
+    hiddenPrecision?: number;
+    onHitOnly?: boolean;
     /** Trait labels, already localised, in the panel's order. */
     traits: string[];
     /** Critical-specialization effect text, when a source grants it. */
@@ -47,6 +53,8 @@ export function getStrikeRows(character: Character, opts: PrintStrikeOptions): P
     const t = (key: string): string => dictionary[key] || key;
     return getEquippedStrikeItems(character, getWeapons()).map((item, index) => {
         const line = getStrikeLine(character, item, { language, t });
+        const hiddenPrecision = line.damageBreakdown.beforeMinimum === undefined ? 0
+            : line.damageBreakdown.buffs.reduce((n, b) => b.bonusType === 'precision' ? n + Number(b.value) : n, 0);
         return {
             key: (item as { instanceId?: string }).instanceId ?? `${item.id}-${index}`,
             id: item.id,
@@ -55,6 +63,9 @@ export function getStrikeRows(character: Character, opts: PrintStrikeOptions): P
             attackWithMAP: line.attackWithMAP,
             attackBonus: line.baseAttackBonus,
             damage: line.damageText,
+            ...(line.damageBreakdown.beforeMinimum !== undefined ? { beforeMinimum: line.damageBreakdown.beforeMinimum } : {}),
+            ...(hiddenPrecision ? { hiddenPrecision } : {}),
+            ...(line.damageText && hasNoDirectDamage(line.weapon.damage) ? { onHitOnly: true } : {}),
             traits: line.traitBadges.map(b => b.label),
             critSpecEffect: line.critSpecEffect,
             critSpecEnabled: line.critSpecEnabled,
@@ -62,7 +73,7 @@ export function getStrikeRows(character: Character, opts: PrintStrikeOptions): P
             persistentNotes: runePersistentNotes(runePersistentModifiers(
                 line.weaponRunes?.propertyRunes ?? [], activeRunesOf(character.activeConditionalDamage, itemKey(item)),
                 // The weapon damage dice of the Strike: the weapon's own, the loaded ammunition's and the striking rune's
-                parseInt(/^(\d+)/.exec(String(line.weapon.damage))?.[1] ?? '1', 10) + (line.weapon.ammoExtraDice ?? 0) + getStrikingDice(character, line.weapon, line.weaponRunes?.strikingRune),
+                countStrikeRuleDice(line.weapon, getStrikingDice(character, line.weapon, line.weaponRunes?.strikingRune)),
             ), language, t),
         };
     });

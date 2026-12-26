@@ -10,9 +10,12 @@ import { flushSessionRolls, activeSession, heartbeatSession, publishSessionChara
 import { receiveSessionGift } from '../../services/sessionGiftDelivery';
 import { isCoinGift, isEffectGift, resolveEffectGift, validCoinGiftCopper, type SessionGift } from '../../utils/sessionGift';
 import { effectNameIt } from '../../data/effectLibrary';
+import { getGearById } from '../../data/pf2e-loader';
 import { cpToCoins } from '../../utils/coinPurse';
 import { getCharacter } from '../../utils/characterStorage';
+import { archiveGuard } from '../../utils/archiveSession';
 import { getInventoryItemName } from '../../utils/inventoryData';
+import { stackQuantity } from '../../utils/containerCopies';
 import { getSessionCharacterStats } from '../../services/gmSessionCharacter';
 import { loadGameData } from '../../data/gameDataLoader';
 import { isGameDataReady, onGameDataSet } from '../../data/gameDataStore';
@@ -78,7 +81,9 @@ export function SessionQueue() {
     useEffect(() => {
         if (!active || active.gm || active.uid !== user?.uid || !dataReady) return;
         let timer: ReturnType<typeof setTimeout> | undefined;
+        const current = archiveGuard();
         const publish = () => {
+            if (!current()) return;
             try {
                 const member = JSON.parse(sessionMemberSlot().read() || 'null') as Member | null;
                 if (!member || member.uid !== active.uid) return;
@@ -104,8 +109,9 @@ export function SessionQueue() {
         const deleting = new Set<string>();
         const failed = new Set<string>();
         let listenerFailed = false;
+        const current = archiveGuard();
         const receive = () => {
-            if (stopped) return;
+            if (stopped || !current()) return;
             for (const gift of pending) {
                 if (deleting.has(gift.id)) continue;
                 try {
@@ -113,10 +119,13 @@ export function SessionQueue() {
                     if (!member || member.uid !== active.uid) continue;
                     const character = receiveSessionGift(member.characterId, gift);
                     const effectDef = isEffectGift(gift) ? resolveEffectGift(gift) : undefined;
+                    const copies = gift.item && (gift.item.isContainer || (getGearById(gift.item.id)?.qty ?? 1) > 1)
+                        ? stackQuantity(gift.item) : 1;
                     if (character) setGiftNotices(notices => [...notices, {
                         id: gift.id, fromName: gift.fromName, characterName: character.name,
                         // UX-07: the item carries the English data name; the notice shows the name of the inventory (localized through the item id, game data ready here)
-                        itemName: effectDef ? (languageRef.current === 'it' ? effectNameIt(effectDef) ?? effectDef.name : effectDef.name) : isCoinGift(gift) ? '' : gift.item ? getInventoryItemName(gift.item, languageRef.current === 'it' ? 'it' : 'en') : '',
+                        itemName: effectDef ? (languageRef.current === 'it' ? effectNameIt(effectDef) ?? effectDef.name : effectDef.name)
+                            : gift.item ? getInventoryItemName(gift.item, languageRef.current === 'it' ? 'it' : 'en') + (copies > 1 ? ` ×${copies}` : '') : '',
                         coinCp: isCoinGift(gift) ? validCoinGiftCopper(gift.copper) : undefined,
                         isEffect: effectDef !== undefined,
                     }]);

@@ -22,7 +22,7 @@ import { inactiveFeatNoteKey, isInactiveArchetypeFeat } from '../../utils/featSl
 import { getFeatPlanChoicesCached, isSameFeatEntry } from '../../utils/featPlanCache';
 import { useWarmPlanCharacter } from '../../hooks/useWarmPlanCharacter';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
-import { isRepeatableFeat } from '../../utils/repeatableFeat';
+import { isFeatTaken, isRepeatableFeat } from '../../utils/featAvailability';
 import { makeDetailKey, resolveDetailFeat, type DetailKey } from '../../utils/featDetailKey';
 
 
@@ -141,7 +141,7 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
     };
 
     // Feats whose dedication is gone (kept, but flagged)
-    const unmetFeats = useMemo(() => getUnmetDedicationFeats(character), [character.feats, character.variantRules]);
+    const unmetFeats = useMemo(() => getUnmetDedicationFeats(character), [character]);
     /** Dedication names of the warning (Foundry names) in the sheet's language */
     const missingNames = (names: string[]): string =>
         names.map(n => (language === 'it' && getContentNameIt('feat', n)) || n).join(', ');
@@ -237,7 +237,7 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
 
     /** A feat that can be taken only once and is already on the sheet (by slug or Foundry `_id`) cannot be added again */
     const alreadyTaken = (feat: LoadedFeat): boolean =>
-        !isRepeatableFeat(feat) && character.feats.some(f => f.featId === feat.id || f.featId === feat.rawId);
+        !isRepeatableFeat(feat) && isFeatTaken(character, feat);
 
     const handleAddFeat = (feat: LoadedFeat) => {
         if (onAddFeat) {

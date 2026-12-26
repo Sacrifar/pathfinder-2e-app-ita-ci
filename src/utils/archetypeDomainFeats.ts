@@ -23,7 +23,7 @@ import { getFeatById, getFeats, getSpellById } from '../data/pf2e-loader';
 import { DOMAINS, getSelectedDomains } from './clericDomainSystem';
 import { getDeityById } from '../data/deities';
 import { getFeatChoiceValue } from './featChoiceParsing';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats, getOwnedFeatEntries } from './featSlotUsage';
 import type { LoadedFeat } from '../data/pf2e-loader';
 import { ARCHETYPE_SPELL_PICKS, ARCHETYPE_SPELL_PICK_FLAG } from './archetypeSpellPicks';
 
@@ -96,12 +96,13 @@ function storedDomain(cf: StoredFeat, lf: LoadedFeat, flag: string): string | un
 
 /** The character's ACTIVE copies (at or below its level; archetype-slot copies with Free Archetype off do not count) of the feat named `featName`. */
 function copiesOf(character: Character, featName: string): Array<{ cf: StoredFeat; lf: LoadedFeat }> {
-    const lf = getFeats().find(f => f.name === featName);
-    if (!lf) return [];
-    const level = character.level || 1;
-    return getActiveFeats(character)
-        .filter(cf => (cf.level ?? 1) <= level && (cf.featId === lf.id || cf.featId === lf.rawId))
-        .map(cf => ({ cf, lf }));
+    // Called repeatedly for focus spells. Only visit the sheet, not the entire catalog.
+    const copies = [];
+    for (const cf of getEffectiveFeats(character)) {
+        const lf = getFeatById(cf.featId);
+        if (lf?.name === featName) copies.push({ cf, lf });
+    }
+    return copies;
 }
 
 /** Domains picked on every copy of `featName` (flag-keyed). */
@@ -120,12 +121,15 @@ function seekerDomains(character: Character): string[] {
     return copiesOf(character, 'Seeker of Truths').map(({ cf, lf }) => seekerDomain(cf, lf)).filter((d): d is string => !!d);
 }
 
-const domainInitiateSources = (): LoadedFeat[] => getFeats().filter(f => DOMAIN_INITIATE_FEATS.includes(f.name));
+function domainInitiateSource(id: string): LoadedFeat | undefined {
+    const feat = getFeatById(id);
+    return feat && DOMAIN_INITIATE_FEATS.includes(feat.name) ? feat : undefined;
+}
 
 /** A Domain Initiate that one of the DOMAIN_INITIATE_FEATS gave (`grantedBy` is that feat): its domain is picked on that feat */
 export function isDomainInitiateFromFeat(entry: StoredFeat): boolean {
     if (!entry.grantedBy || entry.featId !== 'domain-initiate' && entry.featId !== getFeatById('domain-initiate')?.rawId) return false;
-    return domainInitiateSources().some(f => f.id === entry.grantedBy || f.rawId === entry.grantedBy);
+    return !!domainInitiateSource(entry.grantedBy);
 }
 
 /**
@@ -135,11 +139,10 @@ export function isDomainInitiateFromFeat(entry: StoredFeat): boolean {
  */
 export function ensureDomainInitiateGrants(character: Character): Character {
     const feats = character.feats ?? [];
-    const sources = domainInitiateSources();
     const wanted: StoredFeat[] = [];
-    // feats-grezzo: ricostruisce le voci concesse sulla lista completa, anche sopra il livello (come ensureGrantedFeats)
-    for (const cf of feats) {
-        const lf = sources.find(f => cf.featId === f.id || cf.featId === f.rawId);
+    // Include future sources, but not suspended ones. Retain the full list for the write.
+    for (const cf of getOwnedFeatEntries(character)) {
+        const lf = domainInitiateSource(cf.featId);
         if (!lf) continue;
         const def = getArchetypeDomainDef(lf.name);
         const stored = def ? storedDomain(cf, lf, def.flag) : seekerDomain(cf, lf);

@@ -182,7 +182,7 @@ const spec: ReferenceSpec = {
     // (B387 e B388 corretti: tutte le known di L5-7b dello Psichico sono state tolte)
     known: [],
     skillAnchors: {
-        // Nessuna armatura: nessuna penalità. Occultismo addestrato dalla classe; Inganno, Diplomazia e Intimidire dalle tre abilità libere.
+        // Nessuna armatura: nessuna penalità. Occultismo addestrato dalla classe; Inganno, Diplomazia e Intimidazione dalle tre abilità libere.
         1: { occultism: 0 + (1 + 2), deception: 3 + (1 + 2), diplomacy: 3 + (1 + 2), intimidation: 3 + (1 + 2), arcana: 0, medicine: 1, stealth: 2 },
         5: { occultism: 0 + (5 + 4), deception: 4 + (5 + 4), diplomacy: 4 + (5 + 2), intimidation: 4 + (5 + 2), arcana: 0, medicine: 2, stealth: 3 },
         10: { occultism: 0 + (10 + 6), deception: 4 + (10 + 4), diplomacy: 4 + (10 + 4), intimidation: 4 + (10 + 2), arcana: 0, medicine: 3, stealth: 4 },

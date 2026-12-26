@@ -129,8 +129,8 @@ describe('cura fissa con una spunta sulla guarigione', () => {
 describe('cure scritte solo nel testo: un pulsante «Guarigione» col rango risolto', () => {
     it.each([
         ['Divinity Leech', 17, '6d6', 'Sanguisuga Divina'],
-        ["Scrounger's Glee", 5, '2d4', 'Gioia del Rovistatore'],
-        ["Scrounger's Glee", 15, '4d4', 'Gioia del Rovistatore'],
+        ["Scrounger's Glee", 5, '2d4', 'Gioia del Parassita'],
+        ["Scrounger's Glee", 15, '4d4', 'Gioia del Parassita'],
         ['Unblinking Flame Aura', 10, '15', 'Aura della Fiamma Vigile'],
         ['Unblinking Flame Aura', 15, '24', 'Aura della Fiamma Vigile'],
     ])('%s al livello %i: %s', async (name, level, formula, nameIt) => {

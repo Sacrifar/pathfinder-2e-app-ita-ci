@@ -26,7 +26,7 @@ describe('Allievo della Perfezione in italiano', () => {
     const { descriptions } = files[0];
 
     it('la dedizione fa scegliere l\'incantesimo come il talento Incantesimi del Qi', () => {
-        expect(descriptions.eHjqNXgylSuvA887).toContain('a tua scelta @UUID[Compendium.pf2e.spells-srd.Item.Inner Upheaval], @UUID[Compendium.pf2e.spells-srd.Item.Qi Rush] o un altro incantesimo qi da monaco di 1° rango a cui hai accesso');
+        expect(descriptions.eHjqNXgylSuvA887).toContain('a tua scelta @UUID[Compendium.pf2e.spells-srd.Item.Inner Upheaval], @UUID[Compendium.pf2e.spells-srd.Item.Qi Rush] o un altro incantesimo qi da monaco di 1° grado a cui hai accesso');
     });
 
     it('Resistenza Perfetta non lascia il nome dell\'archetipo in inglese', () => {

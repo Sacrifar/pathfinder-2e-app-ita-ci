@@ -31,7 +31,7 @@ const buff = (over: Partial<Buff> & Pick<Buff, 'bonus' | 'type' | 'selector'>): 
     ...over,
 });
 
-/** Bardo di livello 18 (con Dedica del Cineticista l'Inno Coraggioso offre la spunta sugli impulsi). */
+/** Bardo di livello 18 (con Dedica del Cineticista l'Inno di Coraggio offre la spunta sugli impulsi). */
 const bardL18 = (): Character => ({ ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 18 });
 
 describe('getImpulseAttackModifier (condizioni e buff sull\'attacco d\'impulso)', () => {
@@ -41,10 +41,10 @@ describe('getImpulseAttackModifier (condizioni e buff sull\'attacco d\'impulso)'
     it('Maldestro 2 → invariato (Des, non Cos)', () => {
         expect(getImpulseAttackModifier({ conditions: [{ id: 'clumsy', value: 2 }], buffs: [] })).toBe(0);
     });
-    it('Prosciugato 2 → −2 (l\'attacco d\'impulso usa Cos)', () => {
+    it('Risucchiato 2 → −2 (l\'attacco d\'impulso usa Cos)', () => {
         expect(getImpulseAttackModifier({ conditions: [{ id: 'drained', value: 2 }], buffs: [] })).toBe(-2);
     });
-    it('Spaventato 2 + Prosciugato 1 → −2 (stesse penalità di stato: vale la peggiore)', () => {
+    it('Spaventato 2 + Risucchiato 1 → −2 (stesse penalità di stato: vale la peggiore)', () => {
         expect(getImpulseAttackModifier({
             conditions: [{ id: 'frightened', value: 2 }, { id: 'drained', value: 1 }], buffs: [],
         })).toBe(-2);
@@ -488,7 +488,7 @@ describe('danni aggiuntivi di altri (lotto V3 punto 2): non sono il danno dell\'
     });
 });
 
-describe('Inno Coraggioso armato su un impulso con persistente, cura e terreno: solo il danno iniziale', () => {
+describe('Inno di Coraggio armato su un impulso con persistente, cura e terreno: solo il danno iniziale', () => {
     const anthem: OptionalRollModifier = { id: 'anthem', name: 'Courageous Anthem', bonus: 1, bonusType: 'status', selectors: ['impulse-damage'], conditions: [], source: 'Courageous Anthem' };
     afterEach(() => clearArmedModifiers());
     const persistentDesc = 'Deals @Damage[2d6[fire]] damage and the target takes @Damage[1d4[persistent,fire]] damage.';
@@ -583,7 +583,7 @@ describe('Inno Coraggioso armato su un impulso con persistente, cura e terreno: 
     });
 
     it('con il buff sempre attivo (+1 di stato) il persistente resta senza bonus e la spunta non si somma (stesso tipo)', () => {
-        // Come ImpulsePanel.handleOpenImpulseDiceBox: buff di stato +1 ai danni già nel flat, Inno Coraggioso offerto sullo stesso pool
+        // Come ImpulsePanel.handleOpenImpulseDiceBox: buff di stato +1 ai danni già nel flat, Inno di Coraggio offerto sullo stesso pool
         const withBuff: Character = { ...bardL18(), buffs: [buff({ selector: 'damage', type: 'status', bonus: 1 })] };
         const flat = getImpulseDamageBuffs(withBuff);
         expect(flat).toBe(1);
@@ -597,7 +597,7 @@ describe('Inno Coraggioso armato su un impulso con persistente, cura e terreno: 
     });
 });
 
-describe('Retch Rust (danno iniziale + persistente reali): il +1 dell\'Inno Coraggioso solo sull\'iniziale', () => {
+describe('Retch Rust (danno iniziale + persistente reali): il +1 dell\'Inno di Coraggio solo sull\'iniziale', () => {
     afterEach(() => clearArmedModifiers());
 
     // Stessi passi di ImpulsePanel.handleOpenImpulseDiceBox (righe 612-632): parti dalla description, formule valutate sul PG,

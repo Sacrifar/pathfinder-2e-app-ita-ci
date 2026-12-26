@@ -1,4 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as forms from '../data/battleForms';
+import { ancestries, getArmor } from '../data';
+import { getClassIdByName } from '../data/classMetadata';
+import { recalculateCharacter } from './characterRecalculator';
+import { activateBattleForm } from './battleFormState';
 import { createEmptyCharacter, type Character } from '../types/character';
 import { getBattleForms, type BattleFormSelection } from '../data/battleForms';
 import { computeBattleFormView } from './battleFormView';
@@ -25,6 +30,34 @@ function wizard(overrides: Partial<Character> = {}): Character {
 }
 
 const bear = (rank: number, source: BattleFormSelection['source'] = 'spell'): BattleFormSelection => ({ formId: ANIMAL_BEAR, rank, source });
+
+describe('Hindering in forma da battaglia', () => {
+    const armor = () => getArmor().find(a => a.name === 'Lamellar Breastplate')!.id;
+    it('sottrae solo i 5 piedi del tratto alla Velocità dell’orso, indipendente dalla testata', () => {
+        const ch = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Druid')!, level: 5,
+            ancestryId: ancestries.find(a => a.name === 'Human')!.id, equippedArmor: armor() });
+        expect(ch.speed.land).toBe(15);
+        const active = recalculateCharacter(activateBattleForm(ch, bear(2)));
+        expect(active.speed.land).toBe(20);
+        expect(computeBattleFormView(active, bear(2))!.speeds).toEqual({ land: 25 });
+        expect(computeBattleFormView({ ...active, equippedArmor: undefined }, bear(2))!.speeds).toEqual({ land: 30 });
+    });
+
+    it('riduce tutte le Velocità presenti una sola volta e si ferma a 5', () => {
+        const ch = wizard({ equippedArmor: armor() });
+        const dragon: BattleFormSelection = { formId: DRAGON_FORM, rank: 6, choices: { dragonForm: 'magma' }, source: 'spell' };
+        expect.soft(computeBattleFormView(ch, dragon)!.speeds).toEqual({ land: 35, fly: 95, burrow: 15 });
+        const snake = getBattleForms().find(f => f.name === 'Animal Form (Snake)')!;
+        const selection: BattleFormSelection = { formId: snake.id, rank: 2, source: 'spell' };
+        expect.soft(computeBattleFormView(ch, selection)!.speeds).toEqual({ land: 15, swim: 15, climb: 15 });
+        const slow = { ...forms.getBattleFormAtRank(snake, 2), speeds: { land: 5, swim: 10 } };
+        const spy = vi.spyOn(forms, 'getBattleFormAtRank').mockReturnValue(slow);
+        try {
+            expect(computeBattleFormView(ch, selection)!.speeds).toEqual({ land: 5, swim: 5 });
+            expect(slow.speeds).toEqual({ land: 5, swim: 10 });
+        } finally { spy.mockRestore(); }
+    });
+});
 
 describe('computeBattleFormView: Animal Form (Bear) rango 2, Mago livello 5', () => {
     it('Pietrificato sostituisce la CA della forma', () => {

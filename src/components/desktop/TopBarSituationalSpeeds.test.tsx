@@ -34,6 +34,14 @@ afterEach(() => {
 describe('TopBar: velocità situazionali visibili', () => {
     const conditional = [{ type: 'fly' as const, value: 30, source: 'Arcane Propulsion' }];
 
+    it('Hindering is a separate speed detail, localized even with no situational speeds', () => {
+        expect(render({ speed: 20, hinderingPenalty: -5 })).toContain('20 ft. Hindering -5 ft');
+        lang = 'it';
+        const html = render({ speed: 20, hinderingPenalty: -5 });
+        expect(html).toContain('6 m. Ingombrante -1,5 m');
+        expect(html).toContain('<small> · Ingombrante -1,5 m</small>');
+    });
+
     it('con la sola lingua italiana salvata il render non carica la sessione GM', async () => {
         lang = 'it';
         render({ conditionalSpeeds: conditional });

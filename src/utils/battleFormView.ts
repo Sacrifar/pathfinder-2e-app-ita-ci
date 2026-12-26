@@ -28,6 +28,7 @@ import {
     type BattleFormDef, type BattleFormOwnStrikeRule, type BattleFormSelection, type BattleFormSense, type BattleFormStrike, type BattleFormTypeValue, type ResolvedBattleForm,
 } from '../data/battleForms';
 import type { LoadedWeapon } from '../data/pf2e-loader';
+import { getEquippedArmorPenalties } from './inventorArmor';
 import { getSacredFormWeaponPick, getSacredWeaponStrikes, SACRED_ARMAMENT_SLUG, type SacredWeaponStrike } from './battleFormSacredWeapon';
 import { hasClassFeatureOf } from './classFeatureOf';
 import { evaluateFormulaWithCharacter } from './formulaEvaluator';
@@ -166,6 +167,8 @@ export interface BattleFormView {
     needsSpace: boolean;
     traits: string[];
     speeds: Record<string, number>;
+    speedToggles: NonNullable<BattleFormDef['toggles']>;
+    hinderingPenalty?: number;
     senses: Record<string, BattleFormSense>;
     resistances: BattleFormTypeValue[];
     weaknesses: BattleFormTypeValue[];
@@ -457,6 +460,16 @@ export function computeBattleFormView(character: Character, selection: BattleFor
         resolved.strikes[rule.slug] = { traits: rule.traits, ownIfHigher: false };
     }
 
+    // Battle forms ignore the armor's Speed reduction, but Hindering is a separate
+    // penalty to all Speeds, including those switched on after transforming.
+    const hinderingPenalty = getEquippedArmorPenalties(character).hinderingPenalty;
+    const adjusted = (base: Record<string, number>) => hinderingPenalty
+        ? Object.fromEntries(Object.entries(base).map(([type, feet]) => [type, Math.max(Math.min(feet, 5), feet + hinderingPenalty)]))
+        : base;
+    const speeds = { ...resolved.speeds };
+    // Dragon Transformation at 18th level: «a +20-foot status bonus to your fly Speed»
+    if (upgrade?.flySpeedBonus && speeds.fly !== undefined) speeds.fly += upgrade.flySpeedBonus;
+
     return {
         def,
         selection,
@@ -475,8 +488,9 @@ export function computeBattleFormView(character: Character, selection: BattleFor
         ...(size ? { size } : {}),
         needsSpace: !!size && SIZE_ORDER.indexOf(size) > SIZE_ORDER.indexOf(ownSize),
         traits: resolved.traits,
-        // Dragon Transformation at 18th level: «a +20-foot status bonus to your fly Speed»
-        speeds: upgrade?.flySpeedBonus && resolved.speeds.fly !== undefined ? { ...resolved.speeds, fly: resolved.speeds.fly + upgrade.flySpeedBonus } : resolved.speeds,
+        speeds: adjusted(speeds),
+        speedToggles: (def.toggles ?? []).map(t => ({ ...t, speeds: adjusted(t.speeds) })),
+        hinderingPenalty,
         senses: resolved.senses,
         resistances: resolved.resistances,
         weaknesses: resolved.weaknesses,

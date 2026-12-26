@@ -32,7 +32,8 @@ const sorcerer = (over: Partial<Character> = {}): Character => {
     const base = createEmptyCharacter();
     return recalculateCharacter({
         ...base, id: 'pg-frequenza-plasmaggi', level: 16, classId: getClassIdByName('Sorcerer')!,
-        feats: [feat('quickened-casting', 10), feat('heraldic-proclamation', 16), feat('seneschal-spell', 4), feat('spiritual-secret', 6), feat('grasping-spirits-spell', 2), feat('widen-spell', 2)],
+        // le due Dedizioni che i plasmaggi d'archetipo richiedono: senza, non hanno effetto
+        feats: [feat('seneschal-witch-dedication', 2), feat('mortal-herald-dedication', 12), feat('quickened-casting', 10), feat('heraldic-proclamation', 16), feat('seneschal-spell', 4), feat('spiritual-secret', 6), feat('grasping-spirits-spell', 2), feat('widen-spell', 2)],
         spellcasting: {
             ...base.spellcasting!, spellcastingType: 'spontaneous', keyAbility: 'cha', proficiency: 'trained', tradition: 'arcane',
             spellSlots: { 1: { max: 3, used: 0 }, 2: { max: 3, used: 0 }, 3: { max: 3, used: 0 }, 4: { max: 2, used: 0 }, 5: { max: 2, used: 0 } },

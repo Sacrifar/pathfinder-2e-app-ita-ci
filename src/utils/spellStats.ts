@@ -11,6 +11,8 @@ import type { AbilityName, Character, Proficiency } from '../types/character';
 import { getInnateEntryStats, type InnateKeyAbility } from './innateSpellStats';
 import { getSpellBaseProficiency } from './spellSources';
 import { calculateSpellAttackModifier, calculateSpellDCValue } from './spellRollModifiers';
+import { getAbilityModifier } from './abilityModifier';
+import { getProficiencyBonusForRank, PROFICIENCY_RANK_VALUE } from './proficiencyBonus';
 
 export type SpellStatsSource =
     /** Blocco `character.spellcasting` (incantatore di classe, o intestazione di chi ha solo focus). */
@@ -38,16 +40,6 @@ export interface SpellcastingStats {
     spellDC: number;
 }
 
-const RANK_BONUS: Record<Proficiency, number> = { untrained: 0, trained: 2, expert: 4, master: 6, legendary: 8 };
-
-function abilityMod(character: Character, ability: AbilityName): number {
-    return Math.floor(((character.abilityScores?.[ability] ?? 10) - 10) / 2);
-}
-
-export function getProficiencyBonusForRank(proficiency: Proficiency, level: number): number {
-    return proficiency === 'untrained' ? 0 : level + (RANK_BONUS[proficiency] ?? 0);
-}
-
 export function getSpellcastingStats(character: Character, source: SpellStatsSource = { kind: 'class' }): SpellcastingStats {
     const level = character.level || 1;
     let keyAbility: AbilityName;
@@ -70,10 +62,10 @@ export function getSpellcastingStats(character: Character, source: SpellStatsSou
         // the base (Foundry spellcasting-entry/document.ts:167-171). A source of the registry already carries it.
         if (source.kind !== 'source') {
             const base = getSpellBaseProficiency(character);
-            if (RANK_BONUS[base] > RANK_BONUS[proficiency]) proficiency = base;
+            if (PROFICIENCY_RANK_VALUE[base] > PROFICIENCY_RANK_VALUE[proficiency]) proficiency = base;
         }
-        keyMod = abilityMod(character, keyAbility);
-        profBonus = getProficiencyBonusForRank(proficiency, level);
+        keyMod = getAbilityModifier(character.abilityScores?.[keyAbility] ?? 10);
+        profBonus = getProficiencyBonusForRank(proficiency, level, character.variantRules?.proficiencyWithoutLevel);
     }
 
     const baseSpellAttack = keyMod + profBonus;

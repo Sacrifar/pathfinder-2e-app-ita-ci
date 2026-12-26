@@ -1,18 +1,21 @@
 import { useRef, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
-import { MAX_ENCOUNTERS, type GMEncounter } from '../../utils/gmEncounterLibrary';
+import { MAX_ENCOUNTERS, readGMEncounters, saveGMEncounters, type GMEncounter } from '../../utils/gmEncounterLibrary';
 import {
-    applyImport, encountersOverLimit, exportLibrary, importLibrary, planImport, type ImportPlan, type LibraryContent, type LibraryImportError,
+    applyImport, encountersOverLimit, exportLibrary, importLibrary, planImport, saveLibraryPair, type ImportPlan, type LibraryContent, type LibraryImportError,
 } from '../../utils/gmEncounterLibraryBackup';
 import { countLabel, importButtons } from '../../utils/gmEnclibLabels';
 import { loadGMMonsters, saveGMMonsters } from '../../utils/gmMonsterStorage';
 import { GM_MONSTERS_SYNCED_EVENT } from '../../utils/gmMonsterSync';
-import { notifyGMMonstersChanged } from '../../services/gmMonstersCloud';
+import { monsterRecovery, notifyGMMonstersChanged } from '../../services/gmMonstersCloud';
+import { GMArchiveWarning } from './GMArchiveWarning';
 
 export interface GMEncounterLibraryBackupProps {
     encounters: readonly GMEncounter[];
-    /** Salva gli incontri (locale + cloud); `false` se non e' stato possibile. */
-    onEncountersChanged: (next: GMEncounter[]) => boolean;
+    signedIn: boolean;
+    onReadError: () => void;
+    /** Aggiorna pannello e cloud solo dopo il salvataggio locale completo. */
+    onEncountersChanged: (previous: GMEncounter[], next: GMEncounter[]) => void;
 }
 
 interface Preview {
@@ -27,19 +30,27 @@ interface Preview {
 type Problem = LibraryImportError | 'bestiary' | 'storage' | 'read';
 
 /** Copia di sicurezza: bestiario + incontri in un file JSON dell'app. L'importazione mostra prima cosa cambia e non sovrascrive senza conferma. */
-export function GMEncounterLibraryBackup({ encounters, onEncountersChanged }: GMEncounterLibraryBackupProps) {
+export function GMEncounterLibraryBackup({ encounters, onEncountersChanged, signedIn, onReadError }: GMEncounterLibraryBackupProps) {
     const { t } = useLanguage();
     const fileInput = useRef<HTMLInputElement>(null);
     const [preview, setPreview] = useState<Preview | null>(null);
     const [problem, setProblem] = useState<Problem | null>(null);
     const [done, setDone] = useState<{ added: number; replaced: number; dropped: number } | null>(null);
 
+    const readCurrent = () => {
+        const loaded = loadGMMonsters();
+        if (!loaded.ok) { setProblem('bestiary'); return; }
+        const saved = readGMEncounters();
+        if (!saved.ok) { onReadError(); return; }
+        return { monsters: loaded.monsters, encounters: saved.encounters };
+    };
+
     const exportFile = () => {
         setProblem(null);
         setDone(null);
-        const loaded = loadGMMonsters();
-        if (!loaded.ok) { setProblem('bestiary'); return; }
-        const blob = new Blob([exportLibrary({ monsters: loaded.monsters, encounters: [...encounters] })], { type: 'application/json' });
+        const current = readCurrent();
+        if (!current) return;
+        const blob = new Blob([exportLibrary(current)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -59,32 +70,33 @@ export function GMEncounterLibraryBackup({ encounters, onEncountersChanged }: GM
         try { text = await file.text(); } catch { setProblem('read'); return; }
         const result = importLibrary(text);
         if (!result.ok) { setProblem(result.error); return; }
-        const loaded = loadGMMonsters();
-        if (!loaded.ok) { setProblem('bestiary'); return; }
+        const current = readCurrent();
+        if (!current) return;
         const imported = { monsters: result.monsters, encounters: result.encounters };
         setPreview({
-            fileName: file.name, imported, plan: planImport({ monsters: loaded.monsters, encounters: [...encounters] }, imported),
+            fileName: file.name, imported, plan: planImport(current, imported),
             skipped: result.skipped, oversized: result.oversized ?? 0,
         });
     };
 
     const confirm = (overwrite: boolean) => {
         if (!preview) return;
-        const loaded = loadGMMonsters();
-        if (!loaded.ok) { setProblem('bestiary'); return; }
         // Il piano si ricalcola sullo stato di adesso: tra l'anteprima e il clic il bestiario puo' essere cambiato (sincronizzazione).
-        const current = { monsters: loaded.monsters, encounters: [...encounters] };
+        const current = readCurrent();
+        if (!current) return;
         const plan = planImport(current, preview.imported);
         const next = applyImport(current, preview.imported, overwrite);
         const monstersChanged = plan.monsters.added > 0 || (overwrite && plan.monsters.conflicts > 0);
+        const encountersChanged = plan.encounters.added > 0 || (overwrite && plan.encounters.conflicts > 0);
+        const saved = monstersChanged && encountersChanged ? saveLibraryPair(next)
+            : monstersChanged ? saveGMMonsters(next.monsters, false)
+                : !encountersChanged || saveGMEncounters(next.encounters, false);
+        if (!saved) { setProblem('storage'); return; }
+        if (encountersChanged) onEncountersChanged(current.encounters, next.encounters);
         if (monstersChanged) {
-            // an import that cannot be saved is abandoned: no notice whose retry would write the imported monsters
-            if (!saveGMMonsters(next.monsters, false)) { setProblem('storage'); return; }
-            notifyGMMonstersChanged(loaded.monsters, next.monsters);
+            notifyGMMonstersChanged(current.monsters, next.monsters);
             window.dispatchEvent(new CustomEvent(GM_MONSTERS_SYNCED_EVENT));
         }
-        const encountersChanged = plan.encounters.added > 0 || (overwrite && plan.encounters.conflicts > 0);
-        if (encountersChanged && !onEncountersChanged(next.encounters)) { setProblem('storage'); return; }
         setProblem(null);
         setPreview(null);
         setDone({
@@ -114,7 +126,10 @@ export function GMEncounterLibraryBackup({ encounters, onEncountersChanged }: GM
                         void chooseFile(file);
                     }} />
             </div>
-            {problem && <p className="gm-encounter-warning" role="alert">{t(`gm.enclib.backup.error.${problem}`)}</p>}
+            {problem === 'bestiary'
+                ? <GMArchiveWarning source={monsterRecovery} signedIn={signedIn} message={t('gm.enclib.backup.error.bestiary')}
+                    onRecovered={() => setProblem(null)} retry={() => { if (readCurrent()) setProblem(null); }} />
+                : problem && <p className="gm-encounter-warning" role="alert">{t(`gm.enclib.backup.error.${problem}`)}</p>}
             {done && (
                 <div role="status">
                     <p>{t('gm.enclib.backup.done').replace('{added}', String(done.added)).replace('{replaced}', String(done.replaced))}</p>

@@ -13,11 +13,13 @@
 
 import type { Character, CharacterFeat } from '../types/character';
 import { hasClassFeatureOf } from './classFeatureOf';
-import { getFeats } from '../data';
+import { getFeatById, getFeats } from '../data';
 import type { LoadedFeat } from '../data/pf2e-loader';
 import { checkPrerequisites } from './prereqValidator';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
-import { featIdMatches } from './featIdMatch';
+import { getEffectiveFeats } from './featSlotUsage';
+import { characterHasEffectiveFeatId, featIdMatches } from './featIdMatch';
+import { withValidFeats } from './ignoredFeats';
+import { recalculateProficiencies } from './recalcProficiencies';
 
 /** Marker (grantedBy) of the feat entries mirrored into character.feats by Combat Flexibility. */
 export const COMBAT_FLEXIBILITY_SOURCE = 'combat-flexibility';
@@ -68,7 +70,7 @@ export function hasUltimateFlexibility(character: Character): boolean {
 function findUltimateFlexibilityEntry(character: Character): CharacterFeat | undefined {
     const level = character.level || 1;
     // Il controllo di livello e' qui sotto (la voce del livello 20 resta nel piano): solo gli inattivi si escludono
-    return getActiveFeats(character).find(feat =>
+    return getEffectiveFeats(character).find(feat =>
         (feat.featId === 'ultimate-flexibility' || feat.featId === 'ultimateFlexibility' || feat.featId === 'sayRIHE2V6vuxr4r')
         && (feat.level ?? 20) <= level
     );
@@ -260,7 +262,7 @@ export function clearTemporaryFeats(character: Character): Character {
  * Only the first N slots allowed by the current level/feats are mirrored; the stored choices
  * are never deleted (builder-mode invariant).
  */
-export function syncTemporaryFeats(character: Character): Character {
+export function syncTemporaryFeats(character: Character, mode: 'active' | 'plan' = 'active'): Character {
     // feats-grezzo: rigenerazione delle voci concesse (specchio dei talenti temporanei): deve vedere tutte le voci, anche inattive
     const hadMirrored = (character.feats || []).some(f => f.grantedBy === COMBAT_FLEXIBILITY_SOURCE);
     // Nothing chosen and nothing mirrored: leave the character untouched (cheap path for every non-fighter recalculation)
@@ -269,14 +271,18 @@ export function syncTemporaryFeats(character: Character): Character {
     const slots = getFighterFlexibilityState(character).temporaryFeats.slice(0, count);
     // feats-grezzo: rigenerazione delle voci concesse: le voci non specchio (anche inattive) si conservano intatte
     const kept = (character.feats || []).filter(f => f.grantedBy !== COMBAT_FLEXIBILITY_SOURCE);
-    // Possesso = voci effettive (come canAddTemporaryFeat e ownedFeatKeys): un talento solo in slot archetype inattivo,
-    // o preso a un livello superiore a quello del PG, non e' posseduto e non impedisce lo specchio del temporaneo
-    const owned = getEffectiveFeats({ variantRules: character.variantRules, level: character.level, feats: kept }).map(f => f.featId);
-    const mirrored: CharacterFeat[] = slots
-        .map((tf, position) => ({ tf, position }))
-        // A feat the character also owns permanently is not mirrored twice (the stored choice is kept)
-        .filter(({ tf }) => !!tf.featId && !owned.some(id => featIdMatches(id, tf.featId)))
-        .map(({ tf, position }) => ({
+    // Rebuild in slot order: a stale mirror from the previous preparation must never satisfy a prerequisite.
+    // The resource plan still needs the saved choices, including the currently unavailable ones.
+    const mirrored: CharacterFeat[] = [];
+    for (const [position, tf] of slots.entries()) {
+        if (!tf.featId) continue;
+        if (mode === 'active') {
+            const feat = getFeatById(tf.featId);
+            const base = prerequisiteView({ ...character, feats: [...kept, ...mirrored] });
+            if (!feat || characterHasEffectiveFeatId(base, tf.featId)
+                || !eligibleForSlot(feat, getCombatFlexibilityMaxLevel(character, position), base)) continue;
+        }
+        mirrored.push({
             featId: tf.featId,
             level: getCombatFlexibilitySlotLevel(character, position), // level of the feature that grants the slot
             source: 'bonus' as const,
@@ -284,8 +290,21 @@ export function syncTemporaryFeats(character: Character): Character {
             slotType: 'bonus' as unknown as CharacterFeat['slotType'],
             choices: [],
             grantedBy: COMBAT_FLEXIBILITY_SOURCE,
-        }));
+        });
+    }
     return { ...character, feats: [...kept, ...mirrored] };
+}
+
+// Saved ranks may be reset on load or belong to another level. Derive them from the
+// permanent plan and accepted prefix only: a later slot cannot qualify an earlier one.
+function prerequisiteView(plan: Character): Character {
+    const view = recalculateProficiencies(withValidFeats(plan));
+    return { ...view, feats: getEffectiveFeats(view) };
+}
+
+function eligibleForSlot(feat: LoadedFeat, maxLevel: number, base: Character): boolean {
+    return feat.category === 'class' && feat.traits.includes('fighter') && feat.level <= maxLevel
+        && checkPrerequisites(feat, base).met;
 }
 
 function featKey(f: LoadedFeat): string {
@@ -308,19 +327,18 @@ export function getEligibleFlexibilityFeats(character: Character, position: numb
     const owned = ownedFeatKeys(character);
     const state = getFighterFlexibilityState(character);
     // Only earlier slots can satisfy prerequisites of this one
-    const earlier = state.temporaryFeats.slice(0, position).filter(tf => tf.featId);
-    const base = syncTemporaryFeats({
+    const earlier = state.temporaryFeats.slice(0, position);
+    const prepared = syncTemporaryFeats({
         ...character,
         fighterFlexibility: { ...state, temporaryFeats: earlier },
     });
+    // Daily preparations use today's level. The slot level only locates the choice in the plan.
+    const base = prerequisiteView(prepared);
     const ownedSlugs = new Set([...owned]);
     return getFeats()
-        .filter(f => f.category === 'class'
-            && f.traits.includes('fighter')
-            && f.level <= maxLevel
-            && !ownedSlugs.has(f.id) && !(f.rawId && ownedSlugs.has(f.rawId))
+        .filter(f => !ownedSlugs.has(f.id) && !(f.rawId && ownedSlugs.has(f.rawId))
             && !state.temporaryFeats.some((tf, i) => i !== position && (tf.featId === f.id || tf.featId === f.rawId))
-            && checkPrerequisites(f, base).met)
+            && eligibleForSlot(f, maxLevel, base))
         .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 }
 

@@ -13,15 +13,15 @@ describe('B20: opzioni numeriche delle scelte dei talenti', () => {
         expect(localizeFoundryOptionLabel(`${S}.Actions.TwoActions`, 'en', t, getName)).toBe('Two');
         expect(localizeFoundryOptionLabel(`${S}.Actions.ThreeActions`, 'en', t, getName)).toBe('Three');
     });
-    it('«Rango N»: tutti e dieci i ranghi, con il numero giusto in IT («Rango 1»…«Rango 10») e in EN («1st rank»…)', () => {
+    it('«Grado N»: tutti e dieci i gradi, con il numero giusto in IT («Grado 1»…«Grado 10») e in EN («1st rank»…)', () => {
         const names = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
         const en = ['1st rank', '2nd rank', '3rd rank', '4th rank', '5th rank', '6th rank', '7th rank', '8th rank', '9th rank', '10th rank'];
         names.forEach((n, i) => {
-            expect(localizeFoundryOptionLabel(`${S}.SpellRank.${n}`, 'it', t, getName), n).toBe(`Rango ${i + 1}`);
+            expect(localizeFoundryOptionLabel(`${S}.SpellRank.${n}`, 'it', t, getName), n).toBe(`Grado ${i + 1}`);
             expect(localizeFoundryOptionLabel(`${S}.SpellRank.${n}`, 'en', t, getName), n).toBe(en[i]);
         });
     });
-    it('numeri, bonus e ranghi degli incantesimi hanno testo in entrambe le lingue', () => {
+    it('numeri, bonus e gradi degli incantesimi hanno testo in entrambe le lingue', () => {
         const keys = ['Numbers.One', 'Numbers.Two', 'Numbers.Three', 'Numbers.Four', 'BonusLabel.PlusOne', 'BonusLabel.PlusTwo', 'BonusLabel.PlusThree',
             'SpellRank.First', 'SpellRank.Fourth', 'SpellRank.Tenth', 'Exemplar.MatedBirdsInPairedFlight.Single', 'Exemplar.MatedBirdsInPairedFlight.Pair'];
         for (const k of keys) {

@@ -1,6 +1,6 @@
 /**
  * Revisione del giro E: sulle carte dei Colpi (e quindi nella stampa, che legge `traitBadges`) i tratti con una distanza in piedi (thrown-N, volley-N) dicono
- * la distanza con l'unità della lingua: «Da lancio 3 m» / «Thrown 10 ft», «Raffica 9 m» / «Volley 30 ft» (stessa funzione della riga del pannello situazionale).
+ * la distanza con l'unità della lingua: «Lancio 3 m» / «Thrown 10 ft», «Parabola 9 m» / «Volley 30 ft» (stessa funzione della riga del pannello situazionale).
  */
 import { describe, expect, it } from 'vitest';
 import { createEmptyCharacter, type Character } from '../types';
@@ -22,10 +22,10 @@ const labels = (c: Character, language: 'it' | 'en') => {
 };
 
 describe('tratti con distanza sulle carte dei Colpi', () => {
-    it('Pugnale (thrown-10): «Da lancio 3 m» in italiano, «Thrown 10 ft» in inglese', () => {
+    it('Pugnale (thrown-10): «Lancio 3 m» in italiano, «Thrown 10 ft» in inglese', () => {
         const c = build('Dagger');
-        expect(labels(c, 'it')).toContain('Da lancio 3 m');
-        expect(labels(c, 'it').some(l => /Da lancio 10$/.test(l))).toBe(false);
+        expect(labels(c, 'it')).toContain('Lancio 3 m');
+        expect(labels(c, 'it').some(l => /Lancio 10$/.test(l))).toBe(false);
         expect(labels(c, 'en')).toContain('Thrown 10 ft');
     });
     it('Archibugio (scatter-10): «Dispersione 3 m» in italiano, «Scatter 10 ft» in inglese', () => {
@@ -34,9 +34,9 @@ describe('tratti con distanza sulle carte dei Colpi', () => {
         expect(labels(c, 'it').some(l => /Dispersione 10$/.test(l))).toBe(false);
         expect(labels(c, 'en')).toContain('Scatter 10 ft');
     });
-    it('Arco Lungo (volley-30): «Raffica 9 m» in italiano, «Volley 30 ft» in inglese', () => {
+    it('Arco Lungo (volley-30): «Parabola 9 m» in italiano, «Volley 30 ft» in inglese', () => {
         const c = build('Longbow');
-        expect(labels(c, 'it')).toContain('Raffica 9 m');
+        expect(labels(c, 'it')).toContain('Parabola 9 m');
         expect(labels(c, 'en')).toContain('Volley 30 ft');
     });
 });

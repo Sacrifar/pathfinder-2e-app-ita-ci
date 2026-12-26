@@ -63,10 +63,14 @@ describe('Panache e Werecreature: i rilevatori riconoscono slug e _id Foundry', 
     });
 
     it.each(DETECTORS.map(d => [`${d.file}:${d.name}`, d] as const))('%s: salvato per _id Foundry (dai dati) → true; per slug → true; assente / altro talento → false', (_n, d) => {
-        expect(call(d, withFeat(rawIdOf(d.slug!))), 'con l\'_id').toBe(true);
-        expect(call(d, withFeat(d.slug!)), 'con lo slug').toBe(true);
-        expect(call(d, base()), 'senza il talento').toBe(false);
-        expect(call(d, withFeat('altro-talento-inesistente')), 'con un altro talento').toBe(false);
+        // I talenti della Werecreature valgono solo con la Dedizione: c'è in ogni caso, così a decidere è solo il talento
+        const needsDedication = d.file === 'werecreatureArchetype.ts' && d.slug !== 'werecreature-dedication';
+        const withDedication = (c: Character): Character =>
+            (needsDedication ? { ...c, feats: [{ featId: 'werecreature-dedication', level: 1, source: 'class' as const }, ...c.feats] } : c) as Character;
+        expect(call(d, withDedication(withFeat(rawIdOf(d.slug!)))), 'con l\'_id').toBe(true);
+        expect(call(d, withDedication(withFeat(d.slug!))), 'con lo slug').toBe(true);
+        expect(call(d, withDedication(base())), 'senza il talento').toBe(false);
+        expect(call(d, withDedication(withFeat('altro-talento-inesistente'))), 'con un altro talento').toBe(false);
     });
 
     it('un talento sopra il livello del PG non conta (slug e _id); slot archetype con Archetipo Gratuito spento no, con acceso sì', () => {

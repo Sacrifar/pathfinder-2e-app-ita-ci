@@ -22,7 +22,9 @@ const featEntry = (name: string): CharacterFeat => {
     return { featId: f.rawId || f.id, level: Number(f.level) || 1, source: 'class', slotType: 'class' } as CharacterFeat;
 };
 const build = (name: string, level: number): Character => recalculateCharacter({
-    ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level, feats: [featEntry(name)],
+    ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level, feats: [featEntry(name),
+        ...(name === 'Death from Above' ? [featEntry('Verduran Shadow Dedication')] : []),
+        ...(name === 'Exude Demonic Corruption' ? [featEntry('Living Vessel Dedication')] : [])],
     equipment: [{ id: getWeapons().find(w => w.name === 'Longsword')!.id, name: 'Longsword', quantity: 1, bulk: 1, wielded: { hands: 1 } } as never],
 } as Character);
 const on = (c: Character, atom: string) => recalculateCharacter(setSituationToggle(c, atom, true));
@@ -92,7 +94,7 @@ describe('Death from Above: deadly d8 e dadi extra solo sul Colpo dopo il balzo,
 
 // Archives of Nethys, Skysunder: «divine retribution Strikes made with Skysunder gain the deadly d4 trait» (come Foundry); il dado in piu' a segno e' del dono generico
 // «Divine Retribution» (GM Core). Il dono e' un'azione: una riga del pannello situazionale, spesa dal Colpo
-describe('Skysunder: «Divine Retribution»: il tratto letale d4 dell\'oggetto e il dado in piu\' del dono', () => {
+describe('Skysunder: «Divine Retribution»: il tratto micidiale d4 dell\'oggetto e il dado in piu\' del dono', () => {
     const skyCase = (toggled: boolean) => {
         const sky = getWeapons().find(w => w.name === 'Skysunder')!;
         const base = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 5, equipment: [{ id: sky.id, name: 'Skysunder', quantity: 1, bulk: 1, wielded: { hands: 1 } } as never] } as Character);
@@ -101,7 +103,7 @@ describe('Skysunder: «Divine Retribution»: il tratto letale d4 dell\'oggetto e
         const wd = (item as unknown as { weaponData: Parameters<typeof getWeaponOptionalModifiers>[1] }).weaponData;
         return { traits: getStrikeLine(c, item, { language: 'en', t: k => k }).strikeTraits, tick: getWeaponOptionalModifiers(c, wd, undefined, undefined, 'k').find(m => m.source === 'Skysunder') };
     };
-    it('riga spenta: niente dado e niente letale; riga accesa: +1d4 armato dal Colpo e tratto letale d4', () => {
+    it('riga spenta: niente dado e niente letale; riga accesa: +1d4 armato dal Colpo e tratto micidiale d4', () => {
         const off = skyCase(false);
         expect(off.tick).toBeUndefined();
         expect(off.traits).not.toContain('deadly-d4');
@@ -141,7 +143,7 @@ describe('Piston Gauntlets: «an extra two dice of weapon damage» con l\'attiva
 
 describe('Artery Map: 1d6 sanguinamento persistente (1d10 da leggendario in Medicina) con un\'arma del gruppo coltelli', () => {
     const dagger = (): Character => recalculateCharacter({
-        ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 8, feats: [featEntry('Artery Map')],
+        ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 8, feats: [featEntry('Artery Map'), featEntry('Lepidstadt Surgeon Dedication')],
         equipment: [{ id: getWeapons().find(w => w.name === 'Dagger')!.id, name: 'Dagger', quantity: 1, bulk: 0, wielded: { hands: 1 } } as never],
     } as Character);
     const buttons = (c: Character) => {
@@ -166,7 +168,7 @@ describe('Exude Demonic Corruption: solo i Colpi in mischia («your melee Strike
     it('con la spunta accesa un arco lungo (Colpo a distanza) non prende il veleno', () => {
         const bow = getWeapons().find(w => w.name === 'Longbow')!;
         const c = recalculateCharacter({
-            ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 10, feats: [featEntry('Exude Demonic Corruption')],
+            ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 10, feats: [featEntry('Exude Demonic Corruption'), featEntry('Living Vessel Dedication')],
             equipment: [{ id: bow.id, name: 'Longbow', quantity: 1, bulk: 1, wielded: { hands: 2 } } as never],
         } as Character);
         const item = getEquippedStrikeItems(on(c, 'abyssal-corruption'), getWeapons()).find(i => (i as { id?: string }).id === bow.id)!;

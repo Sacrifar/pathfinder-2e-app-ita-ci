@@ -3,15 +3,16 @@
  * Calculates maximum Focus Points based on character feats and abilities
  */
 
-import { Character } from '../types/character';
+import type { Character, CharacterFeat } from '../types/character';
 import { getClassIdByName } from '../data/classSpecializations';
 import { getFeats } from '../data/pf2e-loader';
 import { DEVOTION_SPELL_SOURCES } from '../data/devotionSpellSources';
-import { getNecromancerFocusPoolMax } from './necromancerThralls';
-import { getMagusFocusPoolMax } from './magusSpellcasting';
+import { getGraveSpells } from './necromancerThralls';
+import { getConfluxSpellNames } from './magusSpellcasting';
 import { getCharacterArcaneSchoolId } from './wizardArcaneSchool';
 import { getArchetypeFeatFocusPoints, getQiFocusPoints } from './archetypeSpellFeats';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats, isRepeatableFeatId } from './featSlotUsage';
+import { innateFeatSlot } from './innateRows';
 import { getDomainSpells } from './clericDomainSystem';
 import { getDruidOrder, getOrderMagicSpellIds } from './druidOrderSystem';
 import { getSummonerLinkSpellIds } from './summonerSpells';
@@ -21,6 +22,7 @@ import { getWitchSpells } from './witchSpells';
 import { ANIMIST_APPARITIONS, getActivePrimaryApparition } from './animistApparitions';
 import { secondaryClassModalView } from './secondaryClassView';
 import { getChampionDevotionSpellNames } from './championDevotion';
+import { getCustomFocusPoints } from './customEffects';
 
 /**
  * List of classes that grant Focus Points through their class features
@@ -242,8 +244,8 @@ function classExtraFocusPoints(character: Character): number {
  * grave / conflux spells. Called for the first class and, with Dual Class, for the projection of the second (secondaryClassView.ts).
  */
 function classFocusContribution(character: Character): number {
-    if (character.classId && character.classId === getClassIdByName('Necromancer')) return getNecromancerFocusPoolMax(character);
-    if (character.classId && character.classId === getClassIdByName('Magus')) return getMagusFocusPoolMax(character);
+    if (character.classId && character.classId === getClassIdByName('Necromancer')) return getGraveSpells(character).focus.length;
+    if (character.classId && character.classId === getClassIdByName('Magus')) return getConfluxSpellNames(character).length;
     let points = 0;
     // Check if character's class grants Focus Points (Bard Muse, Champion Cause, etc.)
     if (classGrantsFocusPoints(character.classId, character)) points += 1 + classExtraFocusPoints(character);
@@ -254,7 +256,15 @@ function classFocusContribution(character: Character): number {
     return points;
 }
 
+/** Maximum of 3 Focus Points by default (Player Core p. 298) */
+const MAX_FOCUS_POINTS = 3;
+
 export function calculateMaxFocusPoints(character: Character): number {
+    return Math.min(countFocusPoints(character), MAX_FOCUS_POINTS);
+}
+
+/** The Focus Points of every source, before the maximum of the pool */
+function countFocusPoints(character: Character): number {
     // Dual Class (Gamemastery Guide p. 193): "Classes with focus pools get all the Focus Points granted by all of them. These share one
     // focus pool as normal, with the standard cap of 3 maximum Focus Points": the second class's points join the first's, cap 3 below
     // The modal view, not the caster one: the Champion has a focus pool without spell slots
@@ -265,14 +275,14 @@ export function calculateMaxFocusPoints(character: Character): number {
     const qiPoints = getQiFocusPoints(character);
     if (character.classId && (character.classId === getClassIdByName('Necromancer') || character.classId === getClassIdByName('Magus'))) {
         const pool = classFocusContribution(character) + secondClassPoints + qiPoints;
-        return Math.min(3, pool + getArchetypeFeatFocusPoints(character, pool));
+        return pool + getArchetypeFeatFocusPoints(character, pool) + getCustomFocusPoints(character);
     }
     let focusPoints = classFocusContribution(character) + secondClassPoints + qiPoints;
 
     // Count Focus feats from the character's feat list
     const focusFeatIds = new Set<string>();
 
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getEffectiveFeats(character)) {
         // Builder-mode invariant: the feat stays, but its effects only count from its own level
         if ((feat.level ?? 1) > (character.level ?? 1)) continue;
         // Check if this feat grants a focus point (by looking up its name)
@@ -292,11 +302,33 @@ export function calculateMaxFocusPoints(character: Character): number {
     // Archetype spell feats (Arcane School Spell, Order Spell, Counter Perform, ...): see archetypeSpellFeats.ts
     focusPoints += getArchetypeFeatFocusPoints(character, focusPoints);
 
-    // Maximum of 3 Focus Points by default (Core Rulebook)
-    // Some GM games may allow higher limits via house rules
-    const maxLimit = 3;
+    return focusPoints + getCustomFocusPoints(character);
+}
 
-    return Math.min(focusPoints, maxLimit);
+type FocusSources = NonNullable<NonNullable<Character['spellcasting']>['focusSpentSources']>;
+
+/** Copies of a feat that can be taken once are one source: one takes over from the other. The copies of a repeatable feat are told apart by their slot */
+function focusFeatKey(feat: CharacterFeat): string {
+    const id = buildFeatCache().get(feat.featId)?.id ?? feat.featId;
+    return isRepeatableFeatId(feat.featId) ? `${id}|${innateFeatSlot(feat)}` : id;
+}
+
+/** Where the Focus Points of this sheet come from: the feats that give one, and how many come from the rest (class, items) */
+export function getFocusSources(character: Character): FocusSources {
+    let feats = character.feats ?? []; // feats-grezzo: ogni voce si toglie per vedere se dà un punto, chi conta legge i talenti attivi
+    const points = countFocusPoints(character);
+    for (const feat of feats) {
+        const others = feats.filter(f => f !== feat);
+        if (countFocusPoints({ ...character, feats: others }) === points) feats = others;
+    }
+    return { feats: [...new Set(feats.map(focusFeatKey))].sort(), other: countFocusPoints({ ...character, feats: [] }) };
+}
+
+/** The Focus Points this sheet has from these sources */
+export function getFocusPointsFrom(character: Character, sources: FocusSources): number {
+    const feats = (character.feats ?? []).filter(f => sources.feats.includes(focusFeatKey(f))); // feats-grezzo: come in getFocusSources
+    const rest = countFocusPoints({ ...character, feats: [] });
+    return Math.min(countFocusPoints({ ...character, feats }) - rest + Math.min(rest, sources.other), MAX_FOCUS_POINTS);
 }
 
 /**

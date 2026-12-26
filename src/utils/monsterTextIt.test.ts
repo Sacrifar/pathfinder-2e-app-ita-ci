@@ -52,11 +52,11 @@ describe('monsterTextIt - creature reali', () => {
         expect(monsterSensesTextIt(wolf.senses)).toBe('visione crepuscolare, fiuto 9 m (impreciso)');
     });
 
-    it('spingere con distanza e danni persistenti/schizzo', () => {
+    it('spingere con distanza e danni persistenti/spargimento', () => {
         expect(monsterDamageTextIt('2d10+12 bludgeoning plus Push 10 feet')).toBe('2d10+12 contundente più Spingere 3 m');
         expect(monsterDamageTextIt('1d8 piercing plus improved grab, improved knockdown')).toBe('1d8 perforante più Afferrare Migliorato, Sgambettare Migliorato');
         expect(monsterDamageTextIt('3d12+14 piercing plus 3d6 persistent bleed')).toBe('3d12+14 perforante più 3d6 danni persistenti da sanguinamento');
-        expect(monsterDamageTextIt('1d6+2 fire plus 1d4 splash fire')).toBe('1d6+2 fuoco più 1d4 fuoco a schizzo');
+        expect(monsterDamageTextIt('1d6+2 fire plus 1d4 splash fire')).toBe('1d6+2 fuoco più 1d4 fuoco a spargimento');
         // effetti propri della creatura (veleni, malattie): il nome già tradotto altrove vale anche qui (creature N4, decisione del
         // coordinatore 2026-12-03: nome uguale = stessa capacità); un nome sconosciuto resta invariato, mai tradotto a meta'
         expect(monsterDamageTextIt('1d6+1 piercing plus ghoul fever')).toBe('1d6+1 perforante più Febbre del Ghoul');
@@ -80,7 +80,7 @@ describe('monsterTextIt - creature reali', () => {
 
     it('Angelic Chorus: debolezze e resistenze con valore', async () => {
         const chorus = await convert('angelic-chorus');
-        expect(monsterDefenseTextIt(chorus.weaknesses)).toBe('danni ad area 10, danni da schizzo 10, empio 10');
+        expect(monsterDefenseTextIt(chorus.weaknesses)).toBe('danni ad area 10, danni da spargimento 10, sacrilego 10');
         expect(monsterDefenseTextIt(chorus.resistances)).toBe('sonoro 15');
     });
 
@@ -88,7 +88,7 @@ describe('monsterTextIt - creature reali', () => {
         const aapoph = await convert('aapoph-granitescale');
         expect(monsterSensesTextIt(aapoph.senses)).toBe('scurovisione, fiuto 9 m (impreciso)');
         expect(monsterLanguagesTextIt(aapoph.languages)).toMatch(/^Aklo, Comune, Sakvroth \(Telepatia 30 m\)$/);
-        expect(monsterSkillsTextIt(aapoph.skills)).toBe('Acrobazia +14, Atletica +15, Intimidire +15');
+        expect(monsterSkillsTextIt(aapoph.skills)).toBe('Acrobazia +14, Atletica +15, Intimidazione +15');
     });
 });
 
@@ -100,10 +100,10 @@ describe('monsterTextIt - correttivo L12 lotto 2', () => {
         expect(monsterSensesTextIt('scent 30 ft (imprecise), darkvision; mist vision')).toBe('fiuto 9 m (impreciso), scurovisione; visione nella nebbia');
     });
 
-    it('Dybbuk: resistenze senza parole inglesi (tutti i danni, Tocco Spettrale, spirituale, non magico)', async () => {
+    it('Dybbuk: resistenze senza parole inglesi (tutti i danni, Tocco Fantasma, spirituale, non magico)', async () => {
         const dybbuk = await convert('dybbuk');
         const text = monsterDefenseTextIt(dybbuk.resistances);
-        expect(text).toBe('tutti i danni 10 (eccetto forza, Tocco Spettrale, spirituale, vitalità; doppio contro non magico)');
+        expect(text).toBe('tutti i danni 10 (eccetto forza, Tocco Fantasma, spirituale, vitalità; doppio contro non magico)');
         expect(text).not.toMatch(/\b(?:all|damage|ghost|touch|spirit|vitality|magical|except|double)\b/);
         expect(monsterDefenseTextIt('all damage 5 (double vs. non-magical)')).toBe('tutti i danni 5 (doppio contro non magico)');
     });
@@ -162,7 +162,7 @@ describe('monsterTextIt - L12 lotto 3a (improved-grab, N-foot, tipi a più parol
         // «1» al singolare, e la stessa forma del parser delle descrizioni (italianPersistentDamage)
         expect(monsterDamageTextIt('1d6 piercing plus 1 persistent bleed')).toBe('1d6 perforante più 1 danno persistente da sanguinamento');
         expect(monsterDamageTextIt('1d8 persistent fire')).toBe(parsePF2EAnnotations('@Damage[1d8[persistent,fire]] danni', 'it').trim());
-        expect(monsterDamageTextIt('1d4 splash fire')).toBe('1d4 fuoco a schizzo');
+        expect(monsterDamageTextIt('1d4 splash fire')).toBe('1d4 fuoco a spargimento');
         // negativo: una parola ignota lascia l'intera voce in inglese (niente «1d6 foo sanguinamento»)
         expect(monsterDamageTextIt('1d6 foo bleed')).toBe('1d6 foo bleed');
         expect(monsterDamageTextIt('1d6 piercing plus 1d6 foo bleed')).toBe('1d6 perforante più 1d6 foo bleed');
@@ -207,7 +207,7 @@ describe('monsterTextIt - casi limite', () => {
         expect(monsterDefenseTextIt('physical 5 (except silver; double vs. magical)')).toBe('fisico 5 (eccetto argento; doppio contro magico)');
         expect(monsterLanguagesTextIt('Klingon')).toBe('Klingon');
         expect(monsterLanguagesTextIt('')).toBe('');
-        expect(monsterSkillNameIt('Arcana Lore')).toBe('Conoscenza (Arcana)');
+        expect(monsterSkillNameIt('Arcana Lore')).toBe('Sapienza (Arcana)');
         expect(monsterSkillNameIt('Zorp')).toBe('Zorp');
     });
 
@@ -220,8 +220,8 @@ describe('monsterTextIt - casi limite', () => {
 
 describe('QA giro 2 (EF/G): note dei TS e delle lingue in italiano', () => {
     it('Seugathi e simili: «+1 status to all saves vs. magic» (testo esatto dei dati, 393 creature)', () => {
-        expect(monsterSaveNoteIt('+1 status to all saves vs. magic')).toBe('+1 di stato a tutti i tiri salvezza contro la magia');
-        expect(monsterSaveNoteIt('+2 status to all saves vs. magic; +1 circumstance to all saves vs. poison')).toBe('+2 di stato a tutti i tiri salvezza contro la magia; +1 di circostanza a tutti i tiri salvezza contro il veleno');
+        expect(monsterSaveNoteIt('+1 status to all saves vs. magic')).toBe('+1 di status a tutti i tiri salvezza contro la magia');
+        expect(monsterSaveNoteIt('+2 status to all saves vs. magic; +1 circumstance to all saves vs. poison')).toBe('+2 di status a tutti i tiri salvezza contro la magia; +1 di circostanza a tutti i tiri salvezza contro il veleno');
         expect(monsterSaveNoteIt('+1 to all saves vs. magic')).toBe('+1 a tutti i tiri salvezza contro la magia');
         expect(monsterSaveNoteIt('+2 status to all saves vs. sleep')).toBe('+2 status to all saves vs. sleep');
         expect(monsterSaveNoteIt('')).toBe('');

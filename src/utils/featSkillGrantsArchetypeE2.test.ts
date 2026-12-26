@@ -15,9 +15,10 @@ const cf = (name: string, level = 2, extra: Record<string, unknown> = {}) => ({ 
 
 describe('B3 (E2): abilita concesse solo dal testo, verificate a mano', () => {
     it('Ice Crafter: Artigianato addestrata, esperta se gia addestrata', () => {
-        expect(rank(recalculateCharacter(make('Fighter', 4, [cf('Ice Crafter', 4)])), 'Crafting')).toBe('trained');
-        expect(rank(recalculateCharacter(make('Wizard', 4, [cf('Ice Crafter', 4)])), 'Crafting')).toBe('trained');
-        const alch = recalculateCharacter(make('Alchemist', 4, [cf('Ice Crafter', 4)]));
+        const feats = [cf('Pactbound Dedication'), cf('Ice Crafter', 4)];
+        expect(rank(recalculateCharacter(make('Fighter', 4, feats)), 'Crafting')).toBe('trained');
+        expect(rank(recalculateCharacter(make('Wizard', 4, feats)), 'Crafting')).toBe('trained');
+        const alch = recalculateCharacter(make('Alchemist', 4, feats));
         expect(rank(alch, 'Crafting')).toBe('expert');
     });
 
@@ -28,7 +29,7 @@ describe('B3 (E2): abilita concesse solo dal testo, verificate a mano', () => {
     });
 
     it('Know the Beat: una delle quattro Lore scelta', () => {
-        const out = recalculateCharacter(make('Fighter', 4, [cf('Know the Beat', 4, { choices: ['Legal Lore'] })]));
+        const out = recalculateCharacter(make('Fighter', 4, [cf('Zephyr Guard Dedication'), cf('Know the Beat', 4, { choices: ['Legal Lore'] })]));
         expect(rank(out, 'Legal Lore')).toBe('trained');
         expect(rank(out, 'Guild Lore')).toBe('untrained');
     });

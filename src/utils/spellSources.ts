@@ -29,7 +29,7 @@ import { getFocusOnlyClassCasting } from '../data/focusOnlyClassCasting';
 import { getSpellcastingProficiencyAtLevel, proficiencyLevelToName } from '../data/classProgressions';
 import { ARCHETYPE_SPELL_FEATS, getArchetypeCasting, getArchetypeFeatFocusGrants, getFeatSpellcastingRank, getNonMonkQiTradition, getStudentOfPerfectionSpellIds, hasQiSpells, hasWardenSpells, withQiTraditionInUse, QI_SPELL_FEATS } from './archetypeSpellFeats';
 import { getInnateBaseProficiency, getInnateSpellProficiency } from './innateSpellStats';import { getCustomSpellRankForTradition } from './customEffects';
-import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getSecondaryCasterClassId } from './secondaryClassView';
 
 export type SpellTradition = 'arcane' | 'divine' | 'occult' | 'primal';
@@ -75,6 +75,15 @@ export function focusOnlyClassView(character: Character): Character | undefined 
     return second && hasFocusOnlyClassSource(second) ? second : undefined;
 }
 
+/** Class values for the shared block, its baseline and the class source beside a dedication. */
+export function focusOnlyCasting(character: Character) {
+    const owner = focusOnlyClassView(character);
+    if (!owner?.classId) return undefined;
+    const name = getClassNameById(owner.classId) ?? '';
+    const casting = getFocusOnlyClassCasting(withQiTraditionInUse(owner), name);
+    return casting && name === 'Ranger' && isVindicator(owner) ? { ...casting, tradition: 'divine' as const } : casting;
+}
+
 /**
  * Dual Class (Gamemastery Guide p. 193): a focus-only second class has no spell block of its own. Its source comes from the class tables
  * and owns the focus spells of that class (the spell's class trait; Vindicator's Mark has none), as the first class's block does.
@@ -84,8 +93,7 @@ function focusOnlySecondClassSource(character: Character): SpellSourceStats | un
     if (!view?.classId) return undefined;
     const own = focusOnlyClassSourceBesideDedication(view);
     if (!own) return undefined;
-    const vindicator = classTraitOf(view) === 'ranger' && isVindicator(view);
-    return { ...own, ...(vindicator ? { tradition: 'divine' as const } : {}), id: 'secondary-class', kind: 'secondary-class', focusSpellIds: secondClassFocusSpellIds(character, view) };
+    return { ...own, id: 'secondary-class', kind: 'secondary-class', focusSpellIds: secondClassFocusSpellIds(character, view) };
 }
 
 const classTraitOf = (view: Character | undefined): string => (view?.classId ? getClassNameById(view.classId)?.toLowerCase() : '') ?? '';
@@ -108,7 +116,7 @@ function secondClassFocusSpellIds(character: Character, view: Character): string
  */
 function focusOnlyClassSourceBesideDedication(character: Character): SpellSourceStats | undefined {
     if (!character.classId || !hasFocusOnlyClassSource(character)) return undefined;
-    const values = getFocusOnlyClassCasting(withQiTraditionInUse(character), getClassNameById(character.classId) ?? '');
+    const values = focusOnlyCasting(character);
     if (!values) return undefined;
     const rank = getSpellcastingProficiencyAtLevel(character.classId, character.level || 1, character.classSpecializationId as string | undefined);
     return { id: 'class', kind: 'class', ...values, proficiency: rank === undefined ? 'trained' : proficiencyLevelToName(rank) };
@@ -131,7 +139,7 @@ function devotionSourcesOf(character: Character, base: SpellSourceStats[]): Spel
     const out: SpellSourceStats[] = [];
     const level = character.level || 1;
     // A Dedication hand-picked in an archetype slot with Free Archetype off (or what it grants) is shown as "Inactive": no source
-    for (const feat of getActiveFeats(character)) {
+    for (const feat of getEffectiveFeats(character)) {
         if ((feat.level ?? 1) > level) continue;
         let source = DEVOTION_SPELL_SOURCES[feat.featId];
         if (!source) {
@@ -304,6 +312,9 @@ export function getSpellSources(character: Character): SpellSourceStats[] {
     }
     return sources;
 }
+
+/** Le tradizioni degli incantesimi che il personaggio lancia da una classe, una dedica o un'apparizione (non dagli innati) */
+export const getCastTraditions = (character: Character): SpellTradition[] => [...new Set(castingSourcesOf(character).map(s => s.tradition))];
 
 /** Grado di attacco/CD per tradizione: il più alto fra le fonti di quella tradizione (untrained se il personaggio non ne ha). */
 export function getTraditionProficiency(character: Character, tradition: SpellTradition): Proficiency {

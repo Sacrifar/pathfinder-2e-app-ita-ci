@@ -1,6 +1,6 @@
 /**
  * «Canale Energetico» (Channel Energy) è pre-Remaster: nel Remaster il Chierico ha la Fonte Divina (Divine Font) e i talenti
- * parlano di «Guarigione»/«Danno». Le righe brevi di translations.ts per i sei talenti del Chierico lo usavano ancora, ed erano
+ * parlano di «Guarire»/«Ferire». Le righe brevi di translations.ts per i sei talenti del Chierico lo usavano ancora, ed erano
  * righe morte (le descrizioni complete per id in feats.it.json vincono sempre). Il termine non deve tornare in nessun testo italiano.
  */
 import { describe, expect, it } from 'vitest';

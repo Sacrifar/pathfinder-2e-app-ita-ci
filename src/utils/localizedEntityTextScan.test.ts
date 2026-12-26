@@ -129,7 +129,7 @@ describe('Guardia: nome e descrizione di entità di gioco nei componenti passano
         expect(scanSource('X.tsx', '{traits.map(trait => <span>{trait}</span>)}')).toEqual([]);
         expect(scanSource('X.tsx', '<h3>{language === \'it\' ? \'Incantesimo Vessel\' : \'Vessel Spell\'}</h3>')).toEqual(['X.tsx:\'Incantesimo Vessel\' (parola inglese «Vessel» nel ramo italiano)']);
         expect(scanSource('X.tsx', '<h3>{language === \'it\' ? \'Competenze Lore\' : \'Lore Skills\'}</h3>')).toEqual(['X.tsx:\'Competenze Lore\' (parola inglese «Lore» nel ramo italiano)']);
-        expect(scanSource('X.tsx', '<h3>{language === \'it\' ? \'Abilità di Conoscenza\' : \'Lore Skills\'}</h3>')).toEqual([]);
+        expect(scanSource('X.tsx', '<h3>{language === \'it\' ? \'Abilità di Sapienza\' : \'Lore Skills\'}</h3>')).toEqual([]);
     });
 
     it('lotto L2: la guardia legge l\'AST, quindi vede anche i casi su più righe e con un segno di localizzazione altrove nella riga', () => {

@@ -3,7 +3,8 @@ import { useBackToClose } from '../../hooks/useBackToClose';
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Character, AbilityName } from '../../types';
-import { getLevelUpBoostRules, toggleLevelUpBoost } from '../../utils/boostActions';
+import { canApplyLevelUpBoosts, getLevelUpBoostRules, previewLevelUpBoostScores, toggleLevelUpBoost } from '../../utils/boostActions';
+import { getAbilityModifier } from '../../utils/abilityModifier';
 import '../../styles/desktop.css';
 
 interface LevelUpBoostModalProps {
@@ -41,44 +42,26 @@ export const LevelUpBoostModal: React.FC<LevelUpBoostModalProps> = ({
         return character.abilityBoosts?.levelUp?.[level] || [];
     });
 
-    // Calculate current scores (without this level's boosts applied)
-    const currentScores = useMemo(() => {
-        const scores = { ...character.abilityScores };
-        // Remove this level's boosts from the calculation to show "before" state
-        const existingBoosts = character.abilityBoosts?.levelUp?.[level] || [];
-        for (const ability of existingBoosts) {
-            if (scores[ability] >= 18) {
-                scores[ability] -= 1;
-            } else {
-                scores[ability] -= 2;
-            }
-        }
-        return scores;
-    }, [character.abilityScores, character.abilityBoosts?.levelUp, level]);
-
-    // Calculate preview scores with currently selected boosts
-    const previewScores = useMemo(() => {
-        const scores = { ...currentScores };
-        for (const ability of selectedBoosts) {
-            if (scores[ability] >= 18) {
-                scores[ability] += 1;
-            } else {
-                scores[ability] += 2;
-            }
-        }
-        return scores;
-    }, [currentScores, selectedBoosts]);
+    // Scores before this level's boosts and with the current picks: the same calculation the sheet runs, at this level
+    const { before: currentScores, after: previewScores } = useMemo(
+        () => previewLevelUpBoostScores(character, level, selectedBoosts),
+        [character, level, selectedBoosts]);
+    // What a single boost to each attribute gives (the label of its button)
+    const singleBoostScores = useMemo(
+        () => Object.fromEntries(ABILITIES.map(a => [a.key, previewLevelUpBoostScores(character, level, [a.key]).after[a.key]])) as Record<AbilityName, number>,
+        [character, level]);
 
     const toggleBoost = (ability: AbilityName) => {
         setSelectedBoosts(prev => toggleLevelUpBoost(prev, ability, requiredBoosts, usedAbilitiesInBlock));
     };
 
+    const canApply = canApplyLevelUpBoosts(selectedBoosts, requiredBoosts, usedAbilitiesInBlock);
     const handleApply = () => {
-        onApply(selectedBoosts);
+        if (canApply) onApply(selectedBoosts);
     };
 
     const getMod = (score: number) => {
-        const mod = Math.floor((score - 10) / 2);
+        const mod = getAbilityModifier(score);
         return mod >= 0 ? `+${mod}` : `${mod}`;
     };
 
@@ -135,18 +118,18 @@ export const LevelUpBoostModal: React.FC<LevelUpBoostModalProps> = ({
                         <p>
                             {gradualBoosts
                                 ? (language === 'it'
-                                    ? `Seleziona 1 caratteristica da incrementare. Ogni caratteristica sotto 18 ottiene +2, quelle a 18 o più ottengono +1.`
+                                    ? `Seleziona 1 attributo da incrementare. Ogni attributo sotto 18 ottiene +2, quelli a 18 o più ottengono +1.`
                                     : `Select 1 ability to boost. Each ability below 18 gains +2, those at 18 or above gain +1.`)
                                 : (language === 'it'
-                                    ? `Seleziona 4 caratteristiche da incrementare. Ogni caratteristica sotto 18 ottiene +2, quelle a 18 o più ottengono +1.`
+                                    ? `Seleziona 4 attributi da incrementare. Ogni attributo sotto 18 ottiene +2, quelli a 18 o più ottengono +1.`
                                     : `Select 4 abilities to boost. Each ability below 18 gains +2, those at 18 or above gain +1.`)
                             }
                         </p>
                         {gradualBoosts && usedAbilitiesInBlock.length > 0 && (
                             <p className="boost-rule-hint">
                                 {language === 'it'
-                                    ? `Regola Gradual: In questo blocco hai già usato: ${usedAbilitiesInBlock.map(a => getAbilityName(a)).join(', ')}. Non puoi selezionare la stessa caratteristica più di una volta per blocco.`
-                                    : `Gradual Rule: You already used: ${usedAbilitiesInBlock.map(a => getAbilityName(a)).join(', ')} in this block. You cannot select the same ability more than once per block.`
+                                    ? `Aumenti Graduali degli Attributi: in questo blocco hai già usato: ${usedAbilitiesInBlock.map(a => getAbilityName(a)).join(', ')}. Non puoi selezionare lo stesso attributo più di una volta per blocco.`
+                                    : `Gradual Ability Boosts: you already used: ${usedAbilitiesInBlock.map(a => getAbilityName(a)).join(', ')} in this block. You cannot select the same ability more than once per block.`
                                 }
                             </p>
                         )}
@@ -173,7 +156,7 @@ export const LevelUpBoostModal: React.FC<LevelUpBoostModalProps> = ({
                                             disabled={!canSelect && !isSelected}
                                             title={isUsedInBlock
                                                 ? (language === 'it'
-                                                    ? `Già selezionato in questo blocco. Non puoi selezionare la stessa caratteristica più di una volta per blocco.`
+                                                    ? `Già selezionato in questo blocco. Non puoi selezionare lo stesso attributo più di una volta per blocco.`
                                                     : `Already used in this block. You cannot select the same ability more than once per block.`)
                                                 : undefined
                                             }
@@ -185,11 +168,7 @@ export const LevelUpBoostModal: React.FC<LevelUpBoostModalProps> = ({
                                                 {t(`stats.${ability.key}`)}
                                             </span>
                                             <span className="boost-preview">
-                                                {currentScores[ability.key]} → {
-                                                    currentScores[ability.key] >= 18
-                                                        ? currentScores[ability.key] + 1
-                                                        : currentScores[ability.key] + 2
-                                                }
+                                                {currentScores[ability.key]} → {singleBoostScores[ability.key]}
                                             </span>
                                             {isUsedInBlock && (
                                                 <span className="recent-indicator" title={
@@ -213,7 +192,7 @@ export const LevelUpBoostModal: React.FC<LevelUpBoostModalProps> = ({
                     <button
                         className="modal-btn modal-btn-primary"
                         onClick={handleApply}
-                        disabled={selectedBoosts.length !== requiredBoosts}
+                        disabled={!canApply}
                     >
                         {t('actions.apply')}
                     </button>

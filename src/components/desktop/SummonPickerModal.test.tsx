@@ -39,14 +39,14 @@ function rowLevels(html: string): number[] {
 }
 
 describe('SummonPickerContent (selettore delle evocazioni)', () => {
-    it('Summon Animal al rango 1: le righe sono i candidati dell\'archivio, nessuna di livello > -1', () => {
+    it('Summon Animal al grado 1: le righe sono i candidati dell\'archivio, nessuna di livello > -1', () => {
         const expected = filterSummonCandidates(index, 'summon-animal', 1, {});
         const levels = rowLevels(content('summon-animal', 1));
         expect(expected.length).toBeGreaterThan(0);
         expect(levels).toHaveLength(expected.length);
         expect(Math.max(...levels)).toBe(-1);
     });
-    it('Summon Animal al rango 3: il livello massimo sale a 2 e l\'elenco cresce', () => {
+    it('Summon Animal al grado 3: il livello massimo sale a 2 e l\'elenco cresce', () => {
         const rank1 = filterSummonCandidates(index, 'summon-animal', 1, {}).length;
         const html = content('summon-animal', 3);
         const levels = rowLevels(html);
@@ -55,7 +55,7 @@ describe('SummonPickerContent (selettore delle evocazioni)', () => {
         expect(Math.max(...levels)).toBe(2);
         expect(html).toContain('max level 2');
     });
-    it('un rango sotto il minimo dell\'incantesimo si porta al minimo (Summon Dragon: 5)', () => {
+    it('un grado sotto il minimo dell\'incantesimo si porta al minimo (Summon Dragon: 5)', () => {
         const html = content('summon-dragon', 1);
         expect(html).toContain('max level 5');
         expect(rowLevels(html)).toHaveLength(filterSummonCandidates(index, 'summon-dragon', 5, {}).length);
@@ -130,7 +130,7 @@ describe('SummonPickerContent (selettore delle evocazioni)', () => {
         expect(content('summon-animal', 1, { initialSearch: 'giant rat' })).toContain('>Ratto Gigante<');
         expect(content('summon-animal', 1, { initialSearch: 'xyz-nessuno' })).not.toContain('>Ratto Gigante<');
     });
-    it('da riga innata del Silfo (rango 5, elemento aria fissati): solo elementali dell\'aria fino al livello 5 e menu bloccati', () => {
+    it('da riga innata del Silfo (grado 5, elemento aria fissati): solo elementali dell\'aria fino al livello 5 e menu bloccati', () => {
         const html = content('summon-elemental', 5, { fixedElement: 'air', lockRank: true, lockSpell: true });
         const expected = filterSummonCandidates(index, 'summon-elemental', 5, { element: 'air' });
         expect(expected.length).toBeGreaterThan(0);
@@ -163,7 +163,7 @@ describe('SummonPickerContent (selettore delle evocazioni)', () => {
 describe('creature non evocabili oggi (in grigio, con il motivo)', () => {
     const sources = [{ key: 'k', slug: 'summon-animal', ranks: [1], origin: 'prepared' }] as unknown as React.ComponentProps<typeof SummonPickerContent>['spellSources'];
 
-    it('al rango 1 le creature di rango superiore compaiono non selezionabili con «serve ... di rango N»', () => {
+    it('al grado 1 le creature di grado superiore compaiono non selezionabili con «serve ... di grado N»', () => {
         const html = content('summon-animal', 1, { spellSources: sources });
         const lockedCount = (html.match(/summon-picker-locked/g) ?? []).length;
         expect(lockedCount).toBeGreaterThan(0);
@@ -172,7 +172,7 @@ describe('creature non evocabili oggi (in grigio, con il motivo)', () => {
         // le righe selezionabili restano solo quelle del rango 1
         expect(rowLevels(html).every(l => l <= -1)).toBe(true);
     });
-    it('le righe grigie arrivano al massimo 2 ranghi sopra il piu\' alto lanciabile (rango 1 → fino al 3)', () => {
+    it('le righe grigie arrivano al massimo 2 gradi sopra il piu\' alto lanciabile (grado 1 → fino al 3)', () => {
         const html = content('summon-animal', 1, { spellSources: sources });
         const ranks = [...html.matchAll(/at rank (\d+)/g)].map(m => Number(m[1]));
         expect(ranks.length).toBeGreaterThan(0);
@@ -191,7 +191,7 @@ describe('creature non evocabili oggi (in grigio, con il motivo)', () => {
     it('in italiano il motivo e\' in italiano', () => {
         context.language = 'it';
         const html = content('summon-animal', 1, { spellSources: sources });
-        expect(html).toMatch(/Non disponibile: serve [^<]+ di rango 2/);
+        expect(html).toMatch(/Non disponibile: serve [^<]+ di grado 2/);
     });
     it('senza limite di fonti (solo test) non compare nulla in grigio', () => {
         expect(content('summon-animal', 1)).not.toContain('summon-picker-locked');
@@ -199,7 +199,7 @@ describe('creature non evocabili oggi (in grigio, con il motivo)', () => {
 });
 
 describe('conferma dell\'evocazione (summonCharacterFromChoice)', () => {
-    it('restituisce un personaggio nuovo con il Pet summon (rango, incantesimo) e non tocca l\'originale', async () => {
+    it('restituisce un personaggio nuovo con il Pet summon (grado, incantesimo) e non tocca l\'originale', async () => {
         const rat = index.find(e => e.name === 'Giant Rat')!;
         const original = { ...createEmptyCharacter(), pets: [] as Pet[] };
         const before = JSON.stringify(original);
@@ -259,7 +259,7 @@ describe('conferma con il personaggio cambiato durante il caricamento (confirmSu
 });
 
 describe('defaultSummonRank', () => {
-    it('il rango piu\' alto lanciabile, ma almeno il minimo dell\'incantesimo', () => {
+    it('il grado piu\' alto lanciabile, ma almeno il minimo dell\'incantesimo', () => {
         const c = { ...createEmptyCharacter(), spellcasting: { spellSlots: { 1: { max: 3, used: 0 }, 3: { max: 2, used: 0 } } } } as unknown as Character;
         expect(defaultSummonRank(c, 'summon-animal')).toBe(3);
         expect(defaultSummonRank(c, 'summon-dragon')).toBe(5);
@@ -306,7 +306,7 @@ describe('elenco delle evocazioni nella tab Pet', () => {
     );
     const withPets = (pets: Pet[]) => render(<PetsPanel character={{ ...createEmptyCharacter(), pets }} onCharacterUpdate={() => undefined} />);
 
-    it('con sola un\'evocazione: la tab non e\' vuota (nome, PF, PF temporanei, round, Congeda); senza fonti di evocazione niente «Aggiungi evocazione» (v. SummonPickerSources.test.tsx)', () => {
+    it('con sola un\'evocazione: la tab non e\' vuota (nome, PF, PF temporanei, round, Interrompi); senza fonti di evocazione niente «Aggiungi evocazione» (v. SummonPickerSources.test.tsx)', () => {
         const html = withPets([rat]);
         expect(html).toContain('Giant Rat');
         expect(html).toMatch(/id="summon-hp-s1"[^>]*value="8"/);

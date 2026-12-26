@@ -2,6 +2,7 @@
  * Righe figlie sotto un PG nel tracciato dell'iniziativa: compagni, famiglio, costrutto, evocazioni. Sono tirapiedi (Player Core
  * p. 301): agiscono nel turno del padrone, quindi niente turno, frecce o numero d'iniziativa. Dati già pubblicati dal giocatore.
  */
+import { formatMessage } from '../../utils/formatMessage';
 import '../../styles/initiative-minions.css';
 import { useLanguage } from '../../hooks/useLanguage';
 import { minionKey, shownMinionName, type MinionHiding, type PublishedMinion, type SessionMinionKind } from '../../utils/sessionMinionsRead';
@@ -30,7 +31,7 @@ export function InitiativeMinions({ minions, ownerId, owner, masterTurn, hiding 
     const isHidden = (minion: PublishedMinion) => !!hiding?.keys.includes(minionKey(ownerId, minion));
     const hiddenCount = minions.filter(isHidden).length;
     return (
-        <ul className="initiative-minions" aria-label={t('gm.minion.listOf').replace('{name}', owner)}>
+        <ul className="initiative-minions" aria-label={formatMessage(t('gm.minion.listOf'), { name: owner })}>
             {minions.filter(minion => !isHidden(minion)).map(minion => {
                 if (minion.kind === 'more') {
                     return (

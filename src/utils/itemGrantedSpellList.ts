@@ -87,6 +87,27 @@ export function getBrokenWandActions(character: Pick<Character, 'equipment'>): B
 }
 
 /**
+ * The keys of `grantedSpellCasts` that count for the row saved under `useKey`. A generic wand, or an item whose choices give one counted activation
+ * each, has that single activation whatever it holds now (GM Core p. 282, Gate Attenuator): the cast spent with the earlier choice counts.
+ * The activations of any other item are separate.
+ */
+function activationKeys(item: EquippedItem, useKey: string): string[] {
+    if (item.custom) return [useKey];
+    if (wandInfo(item.name)) return Object.keys(item.grantedSpellCasts ?? {});
+    const def = getSpellGrantingItem(item.id);
+    const byChoice = (def?.choices ?? []).map(choice => new Set([
+        ...[choice.spellId, ...(choice.extraSpellIds ?? [])].flatMap(id => id ? [{ key: id, use: choice.spellUses?.[id] }] : []),
+        ...(choice.moreRows ?? []).map(row => ({ key: row.spellId, use: row as ItemSpellUse })),
+    ].filter(({ use }) => !isUncountedFrequency(use?.frequency ?? def!.frequency)).map(({ key, use }) => use?.useKey ?? key)));
+    const keys = [...new Set(byChoice.flatMap(own => [...own]))];
+    return byChoice.every(own => own.size <= 1) && keys.includes(useKey) ? keys : [useKey];
+}
+
+/** Casts spent of the row saved under `useKey` */
+const spentCasts = (item: EquippedItem, useKey: string): number =>
+    activationKeys(item, useKey).reduce((sum, key) => sum + (item.grantedSpellCasts?.[key] ?? 0), 0);
+
+/**
  * Spells currently granted by invested spell-granting items (same rules as recalcSpells.processSpellGrantingItems),
  * for display in the Innate tab. Works for characters without any spellcasting.
  */
@@ -107,7 +128,7 @@ export function getItemGrantedSpellEntries(character: Pick<Character, 'equipment
         out.push({
             spellId: wand.spellId, itemId: item.id, itemName: item.name, itemNameIt: getContentNameIt('equipment', item.name),
             rank: info.rank, castItemKey: itemKey(item), frequency: 'daily', maxCasts: 1,
-            castsLeft: Math.max(0, 1 - (item.grantedSpellCasts?.[wand.spellId] ?? 0)),
+            castsLeft: Math.max(0, 1 - spentCasts(item, wand.spellId)),
             wand: { kind: info.kind, overcharged: !!wand.overcharged, checkPending: !!wand.checkPending },
         });
     }
@@ -213,7 +234,7 @@ export function getItemGrantedSpellEntries(character: Pick<Character, 'equipment
                     : {
                         frequency,
                         maxCasts: isUncountedFrequency(frequency) ? 999 : uses,
-                        castsLeft: isUncountedFrequency(frequency) ? 999 : Math.max(0, uses - (item.grantedSpellCasts?.[useKey] ?? 0)),
+                        castsLeft: isUncountedFrequency(frequency) ? 999 : Math.max(0, uses - spentCasts(item, useKey)),
                         ...(use?.rankPool ? { rankPool: true } : {}),
                     }),
                 ...(form ? { form } : {}),
@@ -343,8 +364,8 @@ export function restoreItemGrantedSpell(character: Character, castItemKey: strin
         ...character,
         equipment: character.equipment.map(item => {
             if (itemKey(item) !== castItemKey || !item.grantedSpellCasts) return item;
-            const { [useKey]: _spent, ...left } = item.grantedSpellCasts;
-            return { ...item, grantedSpellCasts: left };
+            const spent = activationKeys(item, useKey);
+            return { ...item, grantedSpellCasts: Object.fromEntries(Object.entries(item.grantedSpellCasts).filter(([key]) => !spent.includes(key))) };
         }),
     };
 }

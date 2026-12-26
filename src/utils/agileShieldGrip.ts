@@ -13,7 +13,7 @@
  */
 import type { Character } from '../types';
 import type { LoadedWeapon } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatById } from '../data/pf2e-loader';
 import { getEffectiveToggles } from './situationalToggles';
 
@@ -27,7 +27,7 @@ export function isShieldBossOrSpikes(weapon: Pick<LoadedWeapon, 'name'>): boolea
 
 /** The character has Agile Shield Grip at the current level and the entry is active (not an archetype slot with Free Archetype off). */
 export function hasAgileShieldGrip(character: Character): boolean {
-    return getActiveFeats(character).some(f => f.level <= (character.level || 1) && (f.featId === AGILE_SHIELD_GRIP_SLUG || getFeatById(f.featId)?.id === AGILE_SHIELD_GRIP_SLUG));
+    return getEffectiveFeats(character).some(f => f.level <= (character.level || 1) && (f.featId === AGILE_SHIELD_GRIP_SLUG || getFeatById(f.featId)?.id === AGILE_SHIELD_GRIP_SLUG));
 }
 
 /** The shield is gripped the agile way: the feat held and its toggle on. */

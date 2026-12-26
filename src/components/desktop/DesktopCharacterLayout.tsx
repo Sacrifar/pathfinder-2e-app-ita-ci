@@ -1,5 +1,4 @@
 import { Icon } from '../common/Icon';
-import { getEquippedArmorEntry } from '../../utils/equippedDefense';
 import { getEffectiveFeats } from '../../utils/featSlotUsage';
 import { PlanChoiceModal } from './PlanChoiceModal';
 import type { PlanChoice } from '../../utils/planChoiceTypes';
@@ -10,7 +9,7 @@ import { getSaveDegreeAdjustments, describeSaveAdjustment } from '../../utils/sa
 import { buildSaveRollDegree } from '../../utils/saveRollDegree';
 import { showSpellsTab } from '../../utils/spellsTabVisibility';
 import { TopBar } from './TopBar';
-import { MobileCharacterSheet } from '../mobile/MobileCharacterSheet';
+import { usePhoneInterface } from '../mobile-nuova/usePhoneInterface';
 import { LevelSidebar } from './LevelSidebar';
 import { MainMenu } from './MainMenu';
 import { CharacterTabs, TabId } from './CharacterTabs';
@@ -35,6 +34,7 @@ import {
 } from '../../utils/sheetCharacterActions';
 
 // Lazy load panels - caricate solo quando necessarie
+const MobileSheet = lazy(() => import('../mobile/MobileSheet'));
 const DetailModal = lazy(() => import('./DetailModal').then(m => ({ default: m.DetailModal })));
 const ActionDetailContent = lazy(() => import('./DetailModal').then(m => ({ default: m.ActionDetailContent })));
 const RestModal = lazy(() => import('./RestModal').then(m => ({ default: m.RestModal })));
@@ -62,9 +62,8 @@ import { hasBattleFormTab } from '../../utils/battleFormTab';
 import { RichTextEditor } from '../common/RichTextEditor';
 
 import type { Deity } from '../../types/deity';
-import { LoadedCondition, LoadedGear, LoadedArmor, LoadedShield, getArmor, getFeatById } from '../../data/pf2e-loader';
-import { getArmorPenalties } from '../../utils/armorPenalties';
-import { getEffectiveArmorPenalties } from '../../utils/inventorArmor';
+import { LoadedCondition, LoadedGear, LoadedArmor, LoadedShield, getFeatById } from '../../data/pf2e-loader';
+import { getEquippedArmorPenalties } from '../../utils/inventorArmor';
 import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
 import { Character, Proficiency, Buff, type ActiveEffect } from '../../types';
 import { removeLibraryEffect, setActiveEffectRounds } from '../../utils/compositionDuration';
@@ -73,7 +72,8 @@ import { useMutagenAction } from '../../hooks/useMutagenAction';
 import { activateDrunkEffect } from '../../utils/mutagenDrink';
 import { renewAllyTempHp } from '../../utils/allyEffects';
 import { setToughToKillUsed } from '../../utils/guardianToughToKill';
-import { ancestries, classes, backgrounds, heritages } from '../../data';
+import { ancestries, classes, heritages } from '../../data';
+import { getBoostBackground } from '../../utils/backgroundBoosts';
 import { calculateConditionPenalties, getEffectiveConditions } from '../../utils/conditionModifiers';
 import { type CustomItemFormValues } from '../../utils/customItems';
 import { calculateSavingThrow } from '../../utils/pf2e-math';
@@ -82,6 +82,7 @@ import { ActionNotice } from '../common/ActionNotice';
 import { ShareQrModal } from '../common/ShareQrModal';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { applyCustomBuffDef, appliedCustomBuffIdOfBuff, removeAppliedCustomBuff } from '../../utils/customBuffLibrary';
+import { updateCustomBuff } from '../../utils/mobileSheetUpdates';
 import type { CustomBuffDef } from '../../types/customPack';
 import { getAncestrySizeOptions, getCharacterSize } from '../../utils/recalcMovementSenses';
 const CharacterChoiceModal = lazy(() => import('./CharacterChoiceModal').then(m => ({ default: m.CharacterChoiceModal })));
@@ -92,7 +93,7 @@ import { buildLevelSections, selectInlinePlanChoice } from './levelSections';
 import { useWarmPlanCharacter } from '../../hooks/useWarmPlanCharacter';
 import { getMaxPreparedTactics, hasTactics } from '../../utils/commanderTactics';
 import { hasClassFeatureOf } from '../../utils/classFeatureOf';
-import { calculateSkills, getAC, getClassDC, getPerceptionMod } from '../../utils/sheetStats';
+import { calculateSkills, getSheetDefenses, getClassDC, getPerceptionMod } from '../../utils/sheetStats';
 
 interface ActionData {
     id: string;
@@ -183,7 +184,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
     // Lookup entity names
     const selectedAncestry = ancestries.find(a => a.id === character.ancestryId);
     const selectedClass = classes.find(c => c.id === character.classId);
-    const selectedBackground = backgrounds.find(b => b.id === character.backgroundId);
+    const selectedBackground = getBoostBackground(character.backgroundId);
     const selectedHeritage = heritages.find(h => h.id === character.heritageId);
     // Dual Class: the Rage switch belongs to the Barbarian, first or second class
     const hasBarbarian = useMemo(() => hasClassFeatureOf(character, 'Barbarian'), [character]);
@@ -214,24 +215,15 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
 
     // Calculate condition penalties once
     const conditionPenalties = useMemo(() => calculateConditionPenalties(getEffectiveConditions(character)), [character]);
-    const armorPenaltyInfo = useMemo(() => {
-        try {
-            const armorData = character.equippedArmor ? getArmor().find(a => a.id === character.equippedArmor) : null;
-            const armorItem = getEquippedArmorEntry(character);
-            const custom = armorItem?.customization as { checkPenaltyOverride?: number; speedPenaltyOverride?: number } | undefined;
-            return getEffectiveArmorPenalties(character, armorData ?? undefined, custom);
-        } catch {
-            return getArmorPenalties(0, null);
-        }
-    }, [character]);
+    const armorPenaltyInfo = useMemo(() => getEquippedArmorPenalties(character), [character]);
 
     // Sheet statistics (src/utils/sheetStats.ts), recomputed only when the character changes
     const calculatedSkills = useMemo(() => calculateSkills(character, conditionPenalties, armorPenaltyInfo), [character, conditionPenalties, armorPenaltyInfo]);
-    // modificatori per nome in minuscolo, per la variante «tramite Intrattenere» delle azioni di abilità (Versatile Performance)
+    // modificatori per nome in minuscolo, per la variante «tramite Esibizione» delle azioni di abilità (Versatile Performance)
     const skillModifiersByName = useMemo(() => Object.fromEntries(calculatedSkills.map(s => [s.name.toLowerCase(), s.modifier])), [calculatedSkills]);
     const classDC = useMemo(() => getClassDC(character, selectedClass, conditionPenalties), [character, selectedClass, conditionPenalties]);
     const perceptionMod = useMemo(() => getPerceptionMod(character, conditionPenalties), [character, conditionPenalties]);
-    const ac = useMemo(() => getAC(character, conditionPenalties), [character, conditionPenalties]);
+    const { ac, defenseBonuses } = useMemo(() => getSheetDefenses(character, conditionPenalties), [character, conditionPenalties]);
 
     // Build level sections for sidebar - NOW VARIANT-AWARE
     // The plan costs hundreds of ms (prerequisites + recalculations) and nothing else waits for it: it follows the character
@@ -403,17 +395,6 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
         setShowEquipmentBrowser(false);
     };
 
-    // Helper for proficiency bonus
-    const _getProficiencyBonus = (prof: Proficiency, level: number) => {
-        switch (prof) {
-            case 'trained': return 2 + level;
-            case 'expert': return 4 + level;
-            case 'master': return 6 + level;
-            case 'legendary': return 8 + level;
-            default: return 0;
-        }
-    };
-
     // Menu handlers for Export & Sharing
     const {
         handleExportJSON,
@@ -441,11 +422,38 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
         will: describeSaveAdjustment(saveAdjustments.will, t, language),
     };
 
+    const phone = usePhoneInterface(mobile);
+    const newPhoneSheet = phone.current === 'nuova';
+    const mobileImpulses = mobile && hasImpulses() && (
+        <ImpulsePanel character={character} onCharacterUpdate={onCharacterUpdate} blastsFirst={newPhoneSheet} />
+    );
+    const mobileConditions = mobile && <ActiveConditions
+        character={{ ...character, buffs: [] }}
+        onRemoveCondition={handleRemoveCondition}
+        onUpdateConditionValue={handleUpdateConditionValue}
+        onRemoveBuff={handleRemoveBuff}
+        onRemoveEffect={handleRemoveEffect}
+        onUpdateBuffDuration={handleUpdateBuffDuration}
+        onToughToKillChange={handleToughToKillChange}
+        onRenewAllyTempHp={handleRenewAllyTempHp}
+        onSetEffectRounds={handleSetEffectRounds}
+        onSetSpiritHp={handleSetSpiritHp}
+        onMutagenAction={handleMutagenAction}
+    />;
     return (
         <div className={mobile ? 'mobile-sheet-host' : 'desktop-layout'}>
             <ActionNotice />
             {mobile ? (
-                <MobileCharacterSheet
+                <Suspense resetKey={character.id} fallback={<p className="sheet-loading" role="status">{t('sheet.loadingPanel')}</p>}>
+                <MobileSheet
+                    variant={phone.current}
+                    impulses={newPhoneSheet && mobileImpulses}
+                    onHPChange={handleHPChange}
+                    classDC={classDC}
+                    acModifiers={acOptionalModifiers}
+                    defenseBonuses={defenseBonuses}
+                    activeConditions={mobileConditions}
+                    saveNotes={saveDegreeNotes}
                     character={character}
                     onCharacterUpdate={onCharacterUpdate}
                     onLevelChange={changeLevel}
@@ -474,25 +482,14 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                             />
                         </>,
                         defense: <>
-                            <TurnControls character={character} onCharacterUpdate={onCharacterUpdate} />
-                            <ActiveConditions
-                                character={{ ...character, buffs: [] }}
-                                onRemoveCondition={handleRemoveCondition}
-                                onUpdateConditionValue={handleUpdateConditionValue}
-                                onRemoveBuff={handleRemoveBuff}
-                                onRemoveEffect={handleRemoveEffect}
-                                onUpdateBuffDuration={handleUpdateBuffDuration}
-                                onToughToKillChange={handleToughToKillChange}
-                                onRenewAllyTempHp={handleRenewAllyTempHp}
-                                onSetEffectRounds={handleSetEffectRounds}
-                                onSetSpiritHp={handleSetSpiritHp}
-                                onMutagenAction={handleMutagenAction}
-                            />
-                            <SituationalEffectsPanel character={character} onCharacterUpdate={onCharacterUpdate} />
+                            {!newPhoneSheet && <TurnControls character={character} onCharacterUpdate={onCharacterUpdate} />}
+                            {!newPhoneSheet && mobileConditions}
+                            <SituationalEffectsPanel character={character} onCharacterUpdate={onCharacterUpdate}
+                                acModifiers={newPhoneSheet ? acOptionalModifiers : undefined} />
                             <DefensePanel character={character} ac={ac} onCharacterUpdate={onCharacterUpdate} />
                         </>,
                         offense: <>
-                            <CombatColumn
+                            {!newPhoneSheet && <CombatColumn
                                 heroPoints={character.heroPoints ?? 1}
                                 classDC={classDC}
                                 perception={perceptionMod}
@@ -502,10 +499,10 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                                 initiativeSkills={calculatedSkills}
                                 buffs={character.buffs}
                                 onHeroPointChange={heroPoints => onCharacterUpdate({ ...character, heroPoints })}
-                            />
-                            <WeaponsPanel character={character} onCharacterUpdate={onCharacterUpdate} touchControls />
+                            />}
+                            <WeaponsPanel character={character} onCharacterUpdate={onCharacterUpdate} touchControls editModeToggle={newPhoneSheet} />
                             <SheetInitiativePanel character={character} />
-                            {hasImpulses() && <ImpulsePanel character={character} onCharacterUpdate={onCharacterUpdate} />}
+                            {!newPhoneSheet && mobileImpulses}
                         </>,
                         gear: <>
                             <GearPanel
@@ -513,6 +510,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                                 onAddGear={() => setShowEquipmentBrowser(true)}
                                 onCharacterUpdate={onCharacterUpdate}
                                 touchControls
+                                compactTools={newPhoneSheet}
                             />
                             <ResourcesPanel character={character} onCharacterUpdate={onCharacterUpdate} />
                             {hasCraftingTab(character) && <details className="mobile-crafting-section">
@@ -526,10 +524,11 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                         // feats-grezzo: posizione della voce cliccata nella lista salvata
                         feats: <FeatsPanel character={character} hideBrowse detailFirst onFeatClick={feat => onOpenFeatBrowser?.(feat.featId, feat.level, character.feats.indexOf(feat))} />,
                         actions: <>
+                            {newPhoneSheet && <TurnControls character={character} onCharacterUpdate={onCharacterUpdate} />}
                             {hasBarbarian
                                 ? <RageToggle character={character} onCharacterUpdate={onCharacterUpdate} />
                                 : <ArchetypeRageNotice character={character} onCharacterUpdate={onCharacterUpdate} />}
-                            <ActionsPanel character={character} onActionClick={setSelectedAction} onCharacterUpdate={onCharacterUpdate} />
+                            <ActionsPanel character={character} onActionClick={setSelectedAction} onCharacterUpdate={onCharacterUpdate} collapsibleFilters={newPhoneSheet} />
                             {showTacticsPanel && <TacticsPanel character={character} onTogglePreparedTactic={handleTogglePreparedTactic} onCharacterUpdate={onCharacterUpdate} />}
                         </>,
                     }}
@@ -537,6 +536,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                     onAddBuff={() => setShowBuffBrowser(true)}
                     onSkillClick={skill => setSkillActionsModal({ skillName: skill.name, proficiency: skill.proficiency })}
                 />
+                </Suspense>
             ) : <>
             <TopBar
                 characterName={character.name || t('character.unnamed')}
@@ -549,6 +549,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                 onAncestrySizeChange={(size) => onCharacterUpdate(recalculateCharacter({ ...character, ancestrySize: size as Character['ancestrySize'] }))}
                 speed={character.speed.land}
                 otherSpeeds={character.speed}
+                hinderingPenalty={armorPenaltyInfo.hinderingPenalty}
                 conditionalSpeeds={character.conditionalSpeeds}
                 senses={character.senses}
                 senseDetails={character.senseDetails}
@@ -621,7 +622,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                     <SurvivalHeader
                         negativeHealing={character.generalStats?.negativeHealing}
                         magicalHealingPenalty={getOracleMagicalHealingPenalty(character)}
-                        buffs={character.buffs}
+                        buffs={defenseBonuses}
                         ac={ac}
                         acOptionalModifiers={acOptionalModifiers}
                         hp={{
@@ -650,6 +651,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                         onRemoveCondition={handleRemoveCondition}
                         onUpdateConditionValue={handleUpdateConditionValue}
                         onRemoveBuff={handleRemoveBuff}
+                        onToggleBuff={buff => onCharacterUpdate(updateCustomBuff(character, buff, 'toggle'))}
                         onRemoveEffect={handleRemoveEffect}
                         onUpdateBuffDuration={handleUpdateBuffDuration}
                         onToughToKillChange={handleToughToKillChange}
@@ -746,6 +748,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
                         <ConditionBrowser
                             onClose={() => setShowConditionBrowser(false)}
                             onAdd={handleAddCondition}
+                            canAdd={(condition, value) => addConditionToCharacter(character, condition, value) !== null}
                         />
                     </Suspense>
                 )
@@ -881,6 +884,7 @@ export const DesktopCharacterLayout = React.memo(function DesktopCharacterLayout
             {menuOpen && (
                 <MainMenu
                     mobile={mobile}
+                    phoneInterface={phone}
                     isOpen={menuOpen}
                     character={character}
                     onClose={() => setMenuOpen(false)}

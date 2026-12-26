@@ -981,7 +981,7 @@
       "dileJ0Yxqg76LMvu",
       "g8QqHpv2CWDwmIm1"
     ],
-    "proficiency": "expert",
+    "proficiency": "trained",
     "spellSlots": {},
     "focusSpells": [],
     "signatureSpells": [],
@@ -993,7 +993,7 @@
       "g8QqHpv2CWDwmIm1"
     ],
     "heightenedSpells": [],
-    "tradition": "primal"
+    "tradition": "arcane"
   },
   "archetypeDedications": {
     "herbalist": {

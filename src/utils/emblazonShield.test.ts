@@ -57,7 +57,7 @@ describe('Emblazon Antimagic on the held shield', () => {
     });
 
     it('the tick has the Italian name of the feat, and adds no switch or confirmation row to the situational panel', () => {
-        expect(localizeSourceName(saveTicks(on('s1'))[0].source, 'it')).toBe('Blasonare l\'Antimagia');
+        expect(localizeSourceName(saveTicks(on('s1'))[0].source, 'it')).toBe('Icona dell\'Antimagia');
         const rows = (c: Character) => {
             const { groups, unresolved } = collectSituationalEffects(c);
             return [groups.map(g => g.toggle).sort(), unresolved.length];
@@ -142,7 +142,7 @@ describe('Emblazon Energy: a library effect, for the cleric and for an ally with
         const ticks = saveTicks(c);
         expect(ticks).toHaveLength(1);
         expect(ticks[0]).toMatchObject({ bonus: 2, bonusType: 'circumstance', conditions: ['item:damage:type:fire'] });
-        expect(localizeSourceName(ticks[0].source, 'it')).toBe('Blasonare l\'Energia');
+        expect(localizeSourceName(ticks[0].source, 'it')).toBe('Icona dell\'Energia');
         expect(getShieldBlockNotes(c)).toEqual([{ key: 'defense.blockEnergy', damageType: 'fire' }]);
         expect(formatRollAtom('item:damage:type:fire', { t, language: 'it' })).toBe('Danni da fuoco');
     });
@@ -199,7 +199,7 @@ describe('Emblazon Energy: a library effect, for the cleric and for an ally with
         expect(effectChoiceOptions(def.choices[1], t, 'it').map(o => o.label)).toEqual(['Acido', 'Elettricità', 'Freddo', 'Fuoco', 'Sonoro']);
         expect(effectChoiceOptions(def.choices[2], t, 'it').map(o => o.label)).toEqual(['No', 'Sì']);
         expect(def).toMatchObject({ rankable: true, rankIsLevel: true, level: 8, maxRank: 20, levelLabelKey: 'effects.clericLevel' });
-        expect(effectNameIt(def)).toBe('Blasonare l\'Energia');
+        expect(effectNameIt(def)).toBe('Icona dell\'Energia');
     });
 
     it('the active effect says the shield, the energy and the resistance, with no raw formula', () => {

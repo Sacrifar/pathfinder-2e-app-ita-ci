@@ -79,7 +79,7 @@ describe('ranghi e usi', () => {
     });
 
     // La Raffica Dissolvente non è un incantesimo lanciato: il rango di controbilanciamento è metà del livello dell'oggetto (17), per eccesso (Player Core p. 431)
-    it('la Spezzaincantesimi di Leydroth controbilancia al 9° rango, non al rango base di Dissolvi Magia', () => {
+    it('la Spezzaincantesimi di Leydroth controbilancia al 9° rango, non al rango base di Dissolvi Magie', () => {
         expect(rows(build([held('Leydroth Spellbreaker')]))).toEqual(['Leydroth Spellbreaker: Dispel Magic 9']);
     });
 

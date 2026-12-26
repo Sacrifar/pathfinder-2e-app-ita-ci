@@ -22,7 +22,7 @@ const render = (character: Character) => {
 };
 /** The <select> that follows a label text in the picker */
 const selectAfter = (html: string, label: string) => html.split(`<span>${label}</span>`)[1]?.split('</select>')[0] ?? '';
-/** Il selettore della scelta di una forma (Natura Incarnata), che ha lo stesso titolo del selettore della forma: il secondo */
+/** Il selettore della scelta di una forma (Incarnare Natura), che ha lo stesso titolo del selettore della forma: il secondo */
 const incarnations = (html: string, label: string) => html.split(`<span>${label}</span>`)[2]?.split('</select>')[0] ?? '';
 
 beforeAll(async () => {
@@ -66,12 +66,12 @@ describe('BattleFormTab: forma da talento senza incantesimo', () => {
         expect(it).not.toContain('battleForm.');
     });
 
-    it('Form of the Bat (13°): Forma di Parassita al 4° rango, rango fisso', () => {
+    it('Form of the Bat (13°): Forma Minuscola al 4° grado, grado fisso', () => {
         const html = render(m.pc(13, 'form-of-the-bat', 13));
         expect(selectAfter(html, 'Form')).toMatch(/^<select[^>]*><option[^>]*>Pest Form<\/option>$/);
         expect(selectAfter(html, 'Rank')).toMatch(/^<select[^>]*disabled[^>]*><option value="4"[^>]*>4<\/option>$/);
         context.language = 'it';
-        expect(render(m.pc(13, 'form-of-the-bat', 13))).toContain('>Forma di Parassita</option>');
+        expect(render(m.pc(13, 'form-of-the-bat', 13))).toContain('>Forma Minuscola</option>');
     });
 
     // «You become Tiny … and you can't make Strikes … AC = 20 + your level»
@@ -109,7 +109,7 @@ describe('BattleFormTab: forma da talento senza incantesimo', () => {
 
     // True Shapeshifter (Druido, 20°): «Once per day you can cast nature incarnate, even if you don't have it prepared, to transform into a
     // kaiju. If you have Plant Shape, you can choose to transform into a green man instead»
-    it('True Shapeshifter (slug e _id): Natura Incarnata al 10° rango, solo Kaiju, una volta al giorno; non al 19°', () => {
+    it('True Shapeshifter (slug e _id): Incarnare Natura al 10° grado, solo Kaiju, una volta al giorno; non al 19°', () => {
         for (const id of ['true-shapeshifter', 'mGzPR7M9H733j2wN']) {
             const c = m.pc(20, id, 20);
             expect(m.hasBattleFormTab(c), id).toBe(true);
@@ -125,8 +125,8 @@ describe('BattleFormTab: forma da talento senza incantesimo', () => {
             expect(html).not.toContain('data-strike="vine"');
             context.language = 'it';
             const it = render(c);
-            expect(selectAfter(it, 'Forma')).toMatch(/^<select[^>]*><option[^>]*>Natura Incarnata<\/option>$/);
-            expect(it).toContain('Da: Vero Mutaforma · Frequenza: una volta al giorno');
+            expect(selectAfter(it, 'Forma')).toMatch(/^<select[^>]*><option[^>]*>Incarnare Natura<\/option>$/);
+            expect(it).toContain('Da: Mutaforma Puro · Frequenza: una volta al giorno');
             expect(it).not.toContain('battleForm.');
         }
     });
@@ -176,7 +176,7 @@ describe('BattleFormTab: forma da talento senza incantesimo', () => {
         expect(angry).not.toContain('data-section="strikes"');
         expect(angry).not.toContain('data-section="skills"');
         expect(angry).not.toContain('data-stat="temp-hp"');
-        expect(selectAfter(angry, 'Forma')).toMatch(/^<select[^>]*><option[^>]*>Forma Animale<\/option>$/);
+        expect(selectAfter(angry, 'Forma')).toMatch(/^<select[^>]*><option[^>]*>Forma di Animale<\/option>$/);
     });
 
     it('Trasformazione in Drago (18°) in Furia: soffio con la CD di classe e +14, danno della Furia nei Colpi, PF sommati, una volta ogni 10 minuti', async () => {
@@ -190,7 +190,7 @@ describe('BattleFormTab: forma da talento senza incantesimo', () => {
         const html = render(c);
         expect(html).not.toContain('data-needs-rage');
         expect(html).toContain('data-dragon-breath="true"');
-        expect(html).toMatch(/Soffio di Drago: usa la tua CD di classe \(\d+\)\. Bonus di stato \+14 ai danni del Soffio di Drago\./);
+        expect(html).toMatch(/Soffio di Drago: usa la tua CD di classe \(\d+\)\. Bonus di status \+14 ai danni del Soffio di Drago\./);
         expect(html).toContain('Comprende il danno della Furia (+2)');
         expect(html).toContain('Si sommano ai PF temporanei della Furia');
         expect(html).toContain('La tua CA, come dice il talento');
@@ -223,12 +223,12 @@ describe('BattleFormTab: forma da talento senza incantesimo', () => {
         expect(render(on)).toContain('Frequency: once per day');
     });
 
-    it('Kitsune dei Campi Oscuri senza talenti: la volpe come Forma di Parassita al 1°, «Da:» l\'eredità, nessuna frequenza', async () => {
+    it('Kitsune dei Campi Oscuri senza talenti: la volpe come Forma Minuscola al 1°, «Da:» l\'eredità, nessuna frequenza', async () => {
         const { getHeritages } = await import('../../data/pf2e-loader');
         const c = { ...m.pc(1, 'none', 99), feats: [], heritageId: getHeritages().find(h => h.name === 'Dark Fields Kitsune')!.id } as Character;
         context.language = 'it';
         const html = render(c);
-        expect(selectAfter(html, 'Forma')).toMatch(/^<select[^>]*><option[^>]*>Forma di Parassita<\/option>$/);
+        expect(selectAfter(html, 'Forma')).toMatch(/^<select[^>]*><option[^>]*>Forma Minuscola<\/option>$/);
         expect(html).toMatch(/data-granted-by="Dark Fields Kitsune"[^>]*>Da: Kitsune [^<]+</);
         expect(html).not.toContain('Frequenza:');
     });

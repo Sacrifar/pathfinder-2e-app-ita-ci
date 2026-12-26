@@ -366,7 +366,7 @@ describe('tiro dei danni dei compagni nella scheda', () => {
             expect((document.querySelector('select[data-construct-choice="advanced-mod"]') as HTMLSelectElement).value).toBe('Entangling Form');
             expect((document.querySelector('select[data-construct-choice="rune"]') as HTMLSelectElement).value).toBe('weapon:flaming');
             const slam = [...document.querySelectorAll('.inventor-construct li')].find(li => li.textContent!.startsWith('Schianto +'))!.textContent!;
-            expect(slam).toContain('Lotta, Sgambetto, Disarmo');
+            expect(slam).toContain('Lotta, Sbilanciare, Disarmare');
             expect((await press(damageRows()[0], 0)).formula).toContain('+1d6');
         });
 
@@ -376,7 +376,7 @@ describe('tiro dei danni dei compagni nella scheda', () => {
             const updates: Character[] = [];
             await mount(<InventorModal isOpen onClose={() => undefined} character={at15({ runicRune: 'armor:slick' })} onCharacterUpdate={c => updates.push(c)} initialTab="innovation" />);
             const box = document.querySelector('input[data-construct-choice="rune-situation"]') as HTMLInputElement;
-            expect(box.parentElement!.textContent).toContain('Scivolosità: per Fuggire e Infilarsi (bonus di oggetto +1 ad Acrobazia)');
+            expect(box.parentElement!.textContent).toContain('Scivolosa: per Sfuggire e Stringersi (bonus di oggetto +1 ad Acrobazia)');
             await act(async () => { box.click(); });
             expect(updates.at(-1)!.inventorConstruct).toMatchObject({ runicRune: 'armor:slick', runicSituational: true });
             await unmount();

@@ -39,6 +39,8 @@ import { getConditionSlug } from './conditionModifiers';
 import { getShields } from '../data/pf2e-loader';
 import { isArmorSuppressedByForm } from './armorSuppressionCore';
 import { isProjection } from './projectionMark';
+import { getAbilityModifier } from './abilityModifier';
+import { getProficiencyBonusForRank } from './proficiencyBonus';
 
 // ============================================================================
 // CONTEXT TYPES
@@ -338,14 +340,6 @@ function evaluateArithmetic(expr: string): number {
 // ============================================================================
 
 /**
- * Calculate ability modifier from ability score
- * PF2e rule: mod = floor((score - 10) / 2)
- */
-function calculateModifier(score: number): number {
-    return Math.floor((score - 10) / 2);
-}
-
-/**
  * Build formula context from Character object
  */
 export interface CharacterFormulaOptions {
@@ -443,10 +437,9 @@ export function buildCharacterContext(character: Character, options: CharacterFo
     // inline-dc): the class DC of the sheet as derived by the recalculation (key attribute modifier + proficiency, no item bonuses)
     // Dual Class: the character reads the higher of its class DCs (the first class's own and the second class's `dedicated` entry);
     // the second class's view (a projection: its classKeyAbility / classDCProficiency are the second class's own) reads only its own.
-    const classDCTotalOf = (ability: keyof Character['abilityScores'] | undefined, proficiency: string | undefined): number => {
-        const proficiencyRank = rank(proficiency ?? 'untrained');
-        return (ability ? calculateModifier(character.abilityScores[ability]) : 0) + (proficiencyRank > 0 ? character.level + proficiencyRank * 2 : 0);
-    };
+    const classDCTotalOf = (ability: keyof Character['abilityScores'] | undefined, proficiency: string | undefined): number =>
+        (ability ? getAbilityModifier(character.abilityScores[ability]) : 0)
+        + getProficiencyBonusForRank(proficiency, character.level, character.variantRules?.proficiencyWithoutLevel);
     const classDCTotal = Math.max(
         classDCTotalOf(character.classKeyAbility, character.classDCProficiency),
         ...(isProjection(character) ? [] : (character.classDCs ?? []).filter(entry => entry.dedicated).map(entry => classDCTotalOf(entry.ability, entry.proficiency))),
@@ -470,27 +463,27 @@ export function buildCharacterContext(character: Character, options: CharacterFo
             },
             abilities: {
                 str: {
-                    mod: calculateModifier(character.abilityScores.str),
+                    mod: getAbilityModifier(character.abilityScores.str),
                     value: character.abilityScores.str,
                 },
                 dex: {
-                    mod: calculateModifier(character.abilityScores.dex),
+                    mod: getAbilityModifier(character.abilityScores.dex),
                     value: character.abilityScores.dex,
                 },
                 con: {
-                    mod: calculateModifier(character.abilityScores.con),
+                    mod: getAbilityModifier(character.abilityScores.con),
                     value: character.abilityScores.con,
                 },
                 int: {
-                    mod: calculateModifier(character.abilityScores.int),
+                    mod: getAbilityModifier(character.abilityScores.int),
                     value: character.abilityScores.int,
                 },
                 wis: {
-                    mod: calculateModifier(character.abilityScores.wis),
+                    mod: getAbilityModifier(character.abilityScores.wis),
                     value: character.abilityScores.wis,
                 },
                 cha: {
-                    mod: calculateModifier(character.abilityScores.cha),
+                    mod: getAbilityModifier(character.abilityScores.cha),
                     value: character.abilityScores.cha,
                 },
             },

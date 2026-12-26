@@ -233,11 +233,12 @@ describe('Kineticist gate rules and saved choices', () => {
             kineticistJunctions: { 5: { choice: 'expand_the_portal', junctionIds: ['air_gate_skill_junction'] } } }));
         ch = slot(ch, 'kinetic-threshold-5-skill').select(ch, 'Lore');
         ch = slot(ch, 'kinetic-threshold-5-lore').select(ch, 'Elemental Planes');
-        expect(ch.skills.find(s => s.name === 'Lore: Elemental Planes')?.proficiency).toBe('trained');
+        // The row is named as every other Lore («Lore: X», only the saved form of the junction, was never shown on the sheet)
+        expect(ch.skills.find(s => s.name === 'Elemental Planes Lore')?.proficiency).toBe('trained');
         expect(ch.skills.some(s => s.name === 'Lore')).toBe(false);
         expect(slot(ch, 'kinetic-threshold-5-skill').select(ch, 'Lore')).toBe(ch);
         const down = recalculateCharacter({ ...ch, level: 1 });
-        expect(down.skills.some(s => s.name === 'Lore: Elemental Planes')).toBe(false);
+        expect(down.skills.some(s => /elemental planes/i.test(s.name))).toBe(false);
         expect(slot(down, 'kinetic-threshold-5-lore').value).toBe('Elemental Planes');
     });
 
@@ -293,7 +294,7 @@ describe('Kineticist junction previews in Italian (QA giro I, 11b)', () => {
     it('la giunzione aura dell\'aria mostra +3 m (non +10-foot) e l\'inglese resta invariato', () => {
         const ch = make({ level: 5, kineticistGateMode: 'single', classSpecializationId: gate('air'), kineticistJunctions: { 5: { choice: 'expand_the_portal' } } });
         const aura = getKineticistPlanChoices(ch, itLabels).find(s => s.id === 'kinetic-threshold-5-junction')!.options.find(o => o.value === 'air_gate_aura_junction')!;
-        expect(aura.description).toContain('bonus di stato di +3 m');
+        expect(aura.description).toContain('bonus di status di +3 m');
         expect(slot(ch, 'kinetic-threshold-5-junction').options.find(o => o.value === 'air_gate_aura_junction')!.description).toContain('When you gain a gate junction');
     });
 });

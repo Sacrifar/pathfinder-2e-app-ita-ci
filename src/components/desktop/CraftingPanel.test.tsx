@@ -127,6 +127,16 @@ function render(character: Character, language = 'en') {
 }
 
 const { confirmAlchemicalCraftingFormula, getAlchemicalCraftingFormulaOptions } = formulaUtils;
+it.each([[false, 14], [true, 4]] as const)('Progetti mostra la competenza di Artigianato (senza livello: %s)', (withoutLevel, bonus) => {
+    const c = createEmptyCharacter();
+    const panel = render({
+        ...c, level: 10, variantRules: { ...c.variantRules, proficiencyWithoutLevel: withoutLevel },
+        skills: [{ name: 'Crafting', proficiency: 'expert', ability: 'int' }],
+    }, 'it');
+    panel.click(panel.button('crafting-projects-tab'));
+    expect(panel.markup.includes(`Bonus competenza: +${bonus} |`)).toBe(true);
+});
+
 const character = (): Character => ({
     ...createEmptyCharacter(), feats: [{ featId: 'is3Oz9wt11lNq62K', level: 1, source: 'skill' }],
 });
@@ -167,10 +177,10 @@ describe('Libro delle formule', () => {
         expect(panel.current.formulas).toEqual([catalog[50].id]);
     });
 
-    it.each(['Buone', 'Superiori'])('distingue le Manette (%s) per rarità e prezzo', grade => {
+    it.each(['Buone', 'Superiori'])('distingue le Manette %s per rarità e prezzo', grade => {
         const panel = render(technician('graft-technician'), 'it');
         openBook(panel);
-        panel.filter('book-search', `Manette (${grade})`);
+        panel.filter('book-search', `Manette ${grade}`);
         expect(panel.options()).toHaveLength(2);
         for (const row of panel.options()) {
             const id = row['data-formula-id'];
@@ -255,7 +265,8 @@ describe('CraftingPanel Alchemical Crafting modal', () => {
         expect(view.markup).toContain(strings['crafting.selectFormulaHint']);
         expect(view.confirmation().disabled).toBe(true);
         const item = bomb();
-        const name = language === 'it' && item.nameIt ? item.nameIt : item.name;
+        // nel testo generato l'apostrofo («Ampolla d'Acido») è un'entità HTML
+        const name = (language === 'it' && item.nameIt ? item.nameIt : item.name).replace(/'/g, '&#x27;');
         expect(view.markup).toContain(`${name} (${strings['crafting.formulaLevelShort']} ${item.level})`);
     });
 
@@ -391,7 +402,8 @@ describe('CraftingPanel Alchemical Crafting modal', () => {
         ch.feats.push({ featId: 'herbalist-dedication', level: 2, source: 'class' });
         const view = render(ch, language);
         const strings = language === 'en' ? en : italian;
-        const name = language === 'it' && item.nameIt ? item.nameIt : item.name;
+        // nel testo generato l'apostrofo («Ampolla d'Acido») è un'entità HTML
+        const name = (language === 'it' && item.nameIt ? item.nameIt : item.name).replace(/'/g, '&#x27;');
         expect(view.markup).toContain(`${name} (${strings['crafting.formulaLevelShort']} ${item.level}) (${strings['crafting.formulaPreviouslySelected']})`);
         view.open(0);
         expect(view.markup).toContain('class="crafting-formula-previous"');

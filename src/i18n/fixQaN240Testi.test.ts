@@ -6,8 +6,8 @@ import { contentTranslationFiles, loadContentTranslations } from '../data/i18n';
 describe('QA n240: testi', () => {
     beforeAll(async () => { await loadContentTranslations(); });
 
-    it('FL11, Fabbro delle Rune: «(colpo potente / maggiore / superiore)», minuscolo come la regola «+N colpo potente»', () => {
-        expect(itDict['runesmith.runicOpt']).toBe('Danno di Ottimizzazione Runica (colpo potente / maggiore / superiore)');
+    it('FL11, Fabbro delle Rune: «(poderosa / superiore / maggiore)», minuscolo come nella prosa, i gradi nell\'ordine striking / greater / major', () => {
+        expect(itDict['runesmith.runicOpt']).toBe('Danno di Ottimizzazione Runica (poderosa / superiore / maggiore)');
     });
 
     it('FL8, Il Sangue Si Gela: la condizione Rallentato è maiuscola in tutti gli esiti', () => {

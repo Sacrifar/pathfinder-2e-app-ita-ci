@@ -1,3 +1,4 @@
+import { formatMessage } from '../../utils/formatMessage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import type { ActiveEffect, Character } from '../../types';
@@ -79,7 +80,7 @@ export const EffectLibraryPicker: React.FC<EffectLibraryPickerProps> = ({ charac
             }
             return n;
         });
-        return t(`effects.suggestedFrom.${s.sourceType}`).replace('{name}', names.join(', '));
+        return formatMessage(t(`effects.suggestedFrom.${s.sourceType}`), { name: names.join(', ') });
     };
 
     // The detail sits below the long list: bring it into view when an effect is picked
@@ -239,7 +240,7 @@ export const EffectLibraryPicker: React.FC<EffectLibraryPickerProps> = ({ charac
                             type="button"
                             className="add-btn"
                             disabled={!complete || itemSpent}
-                            aria-label={t('effects.activateNamed').replace('{name}', displayName(selected))}
+                            aria-label={formatMessage(t('effects.activateNamed'), { name: displayName(selected) })}
                             onClick={handleActivate}
                         >
                             {t('effects.activate')}

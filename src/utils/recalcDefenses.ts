@@ -3,7 +3,7 @@
  * Moved out of characterRecalculator.ts (see the builder-mode notes there).
  */
 
-import { getCustomMaxHpBonus, getCustomTempHp } from './customEffects';
+import { getCustomMaxHpBonus } from './customEffects';
 import { getRagingResistanceEntries } from './barbarianRagingResistance';
 import { getEquippedArmorEntry } from './equippedDefense';
 import { getWornArmorRunes } from './armorSuppressionCore';
@@ -15,7 +15,7 @@ import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
 import { Character, Resistance, Immunity, Weakness, FastHealingEntry, RegenerationEntry, DefenseEntrySource } from '../types';
 import { ancestries, classes } from '../data';
 import { getArmor, getHeritageById, getFeatById } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
 import { ancestryTranslations, ancestryFeatureTranslations, heritageTranslations, getContentNameIt } from '../data/translations';
 import { resolveHeritageWeaponRanks, rankToProficiency, maxProficiency, type FoundryRule } from './ancestryBackgroundEffects';
@@ -24,6 +24,8 @@ import { applyPsychicMindKeyAbility } from './characterChoices';
 import { getArmorProficiencyAtLevel, getSavingThrowAtLevel, getPerceptionAtLevel, getHitPointsPerLevel, proficiencyLevelToName, getSpellcastingProficiencyAtLevel, getMonkPathToPerfectionRank, DEFAULT_MONK_PATH_TO_PERFECTION } from '../data/classProgressions';
 import { buildClassWeaponProficiencies, getCharacterClassDCRank, normalizeKeyAbilityOptions, resolveClassKeyAbility } from './classProficiency';
 import { getDrainedMaxHpReduction, withDerivedConditions } from './conditionModifiers';
+import { settleHitPoints } from './drainedHitPoints';
+import { withValidFeats } from './ignoredFeats';
 import { getArmorSpecializationResistances } from './armorSpecialization';
 import { isArmorSuppressedByForm } from './acSuppression';
 import { getExemplarImmanenceResistances } from './exemplarImmanence';
@@ -37,6 +39,7 @@ import { applyWornArmorAlterations } from './armorAlterations';
 import { getArmorRuleProficiency, highestProficiency } from './armorItemProficiency';
 import { getActiveSecondaryClassId } from './secondaryClassView';
 import { hasStealDeathRider, stealDeathFastHealing } from './companionStage';
+import { getAbilityModifier } from './abilityModifier';
 
 /**
  * Ranks a heritage upgrades on a save or on an armor category (Warden Human: «You become an expert in Fortitude saving throws» / «trained in
@@ -83,17 +86,78 @@ export function resolveAncestryHitPoints(character: Character, rules: ActiveRule
 }
 
 /**
+ * `FlatModifier hp` rules of the active sources, as the sheet would have them with Drained at a value (0: without it). Untyped ones add up,
+ * typed ones (item, status...) keep the highest per type. Fighter/Barbarian Resiliency read archetype feat counters from actor flags;
+ * Ghostly Resistance is negative; Sanguine Tenacity / Svetocher hold only while Drained, so they are no part of the maximum without it.
+ */
+function hitPointRules(character: Character, rules: ActiveRule[]): (drained: number) => number {
+    const hpRules = rules.filter(({ rule }) => rule.key === 'FlatModifier' && rule.selector === 'hp');
+    const facts = buildSheetFacts(character);
+    const flags = buildRuleFlags(character, rules);
+    return drained => {
+        const conditions = new Set(facts.conditions);
+        if (drained > 0) conditions.add('drained');
+        else conditions.delete('drained');
+        const asDrained: SheetFacts = { ...facts, conditions, conditionValues: { ...facts.conditionValues, drained } };
+        let untyped = 0;
+        const typedBonus: Record<string, number> = {};
+        const typedPenalty: Record<string, number> = {};
+        for (const { rule, selections } of hpRules) {
+            if (evaluateSheetPredicate(rule.predicate, asDrained) !== 'pass') continue;
+            const hpBonus = evaluateRuleNumber(rule.value, character, selections, { flags });
+            if (!hpBonus) continue;
+            const type = typeof rule.type === 'string' && rule.type !== 'untyped' ? rule.type : undefined;
+            if (!type) untyped += hpBonus;
+            else if (hpBonus > 0) typedBonus[type] = Math.max(typedBonus[type] ?? 0, hpBonus);
+            else typedPenalty[type] = Math.min(typedPenalty[type] ?? 0, hpBonus);
+        }
+        return [...Object.values(typedBonus), ...Object.values(typedPenalty)].reduce((a, b) => a + b, untyped);
+    };
+}
+
+/** HP that Drained takes at a value: level x value, less what the rules that hold only while Drained give back (never a gain) */
+const hitPointsLostToDrained = (value: number, level: number, hpRules: (drained: number) => number) =>
+    (value > 0 ? Math.max(0, Math.max(1, level) * value - hpRules(value) + hpRules(0)) : 0);
+
+/**
+ * Maximum HP before Drained: the sheet's max plus what Drained cuts, counting the Drained an item or a feat imposes (derived conditions, lotto F3), not only the stored one.
+ * The «base max HP» field of the mobile sheet shows and edits this number: the override is the max before Drained, which recalculateHP then reduces once.
+ */
+export function getMaxHpBeforeDrained(character: Character): number {
+    const drained = getDrainedMaxHpReduction(withDerivedConditions(character, character.conditions || []), character.level) / Math.max(1, character.level);
+    if (!drained) return character.hitPoints.max;
+    return character.hitPoints.max + hitPointsLostToDrained(drained, character.level, hitPointRules(character, getActiveRules(character, ['ActiveEffectLike', 'FlatModifier'])));
+}
+
+/**
+ * A sheet saved when a manual maximum ignored the feats that lower what Drained takes (Sanguine Tenacity, Svetocher): only the saved maximum
+ * is put right, the current HP stay as they are. Only when a stored sheet is opened, before any recalculation: there the level is the one it was
+ * saved at. After a change of level the right maximum of the old level can equal the wrong one of the new level (Drained 2, 12 → 6).
+ */
+export function fixStoredManualMaxHp(character: Character): Character {
+    const { maxOverride, drainedValue: paid = 0, max } = character.hitPoints;
+    if (!paid || typeof maxOverride !== 'number' || !Number.isFinite(maxOverride)) return character;
+    const baseMax = Math.max(1, Math.trunc(maxOverride));
+    const valid = withValidFeats(character); // the feats the recalculation counts
+    const lost = hitPointsLostToDrained(paid, character.level, hitPointRules(valid, getActiveRules(valid, ['ActiveEffectLike', 'FlatModifier'])));
+    const full = Math.max(1, character.level) * paid;
+    if (full === lost || max !== Math.max(1, baseMax - full)) return character;
+    return { ...character, hitPoints: { ...character.hitPoints, max: Math.max(1, baseMax - lost) } };
+}
+
+/**
  * Recalculate HP: ancestry HP (once) + (class HP + CON mod) x level, plus `FlatModifier hp` rules of every
  * active source (Toughness, Stonebound Dedication, Belt of Good Health, Warden Human's HP choice).
+ * The caller settles temporary HP with the full plan. Rank calculations must not import resource planning.
  */
-export function recalculateHP(character: Character): Character {
+export function recalculateHP(character: Character, settleTemporary: (updated: Character) => Character): Character {
     const updated = { ...character };
     const classData = classes.find((c) => c.id === character.classId);
     const override = character.hitPoints?.maxOverride;
     if (!classData && !(typeof override === 'number' && Number.isFinite(override))) return updated;
 
     // Calculate CON modifier
-    const conMod = Math.floor((updated.abilityScores.con - 10) / 2);
+    const conMod = getAbilityModifier(updated.abilityScores.con);
 
     const rules = getActiveRules(character, ['ActiveEffectLike', 'FlatModifier']);
     const ancestryHP = resolveAncestryHitPoints(character, rules);
@@ -106,66 +170,24 @@ export function recalculateHP(character: Character): Character {
     // Total HP = Ancestry HP (once) + (Class HP + CON mod) × Level
     let maxHP = ancestryHP + (hpPerLevel + conMod) * character.level;
 
-    // FlatModifier hp: untyped ones add up; typed ones (item, status...) keep the highest per type
-    // (Fighter/Barbarian Resiliency read archetype feat counters from actor flags; Ghostly Resistance is negative;
-    // Sanguine Tenacity / Svetocher apply only while drained)
-    const facts = buildSheetFacts(character);
-    const flags = buildRuleFlags(character, rules);
-    const typedBonus: Record<string, number> = {};
-    const typedPenalty: Record<string, number> = {};
-    for (const { rule, selections } of rules) {
-        if (rule.key !== 'FlatModifier' || rule.selector !== 'hp') continue;
-        if (evaluateSheetPredicate(rule.predicate, facts) !== 'pass') continue;
-        const hpBonus = evaluateRuleNumber(rule.value, character, selections, { flags });
-        if (!hpBonus) continue;
-        const type = typeof rule.type === 'string' && rule.type !== 'untyped' ? rule.type : undefined;
-        if (!type) maxHP += hpBonus;
-        else if (hpBonus > 0) typedBonus[type] = Math.max(typedBonus[type] ?? 0, hpBonus);
-        else typedPenalty[type] = Math.min(typedPenalty[type] ?? 0, hpBonus);
-    }
-    maxHP += [...Object.values(typedBonus), ...Object.values(typedPenalty)].reduce((a, b) => a + b, 0);
+    const hpRules = hitPointRules(character, rules);
+    maxHP += hpRules(0);
 
     maxHP += getCustomMaxHpBonus(character); // Custom Pack: max HP bonus effects
 
-    if (typeof override === 'number' && Number.isFinite(override)) maxHP = Math.max(1, Math.trunc(override));
-
-    // Drained: maximum HP is reduced by level x drained value
-    const maxHPBeforeDrained = maxHP; // dormantCurrent below is for the level going down, not for Drained (which cuts the max and gives it back)
-    maxHP = Math.max(1, maxHP - getDrainedMaxHpReduction(withDerivedConditions(character, character.conditions || []), character.level));
-
-    // 0 is a valid current HP (dying), so don't use `||` here.
-    // Uninitialized (max 0) or full HP follows the new max; otherwise keep damage, clamped.
+    // Drained: maximum and current HP drop by level x drained value (settleHitPoints), less what a feat gives back
+    const reduction = getDrainedMaxHpReduction(withDerivedConditions(character, character.conditions || []), character.level);
+    const drained = reduction / Math.max(1, character.level);
+    const lostAt = (value: number) => hitPointsLostToDrained(value, character.level, hpRules);
     const prevHP = updated.hitPoints;
-    const wasUninitializedOrFull = !prevHP || !prevHP.max || prevHP.current >= prevHP.max;
-    // Custom Pack temp HP: raised when the grant grows; when the grant shrinks/disappears, the unspent part of it is taken back
-    const grant = getCustomTempHp(character);
-    const prevGrant = prevHP?.customTempHpGrant ?? 0;
-    let temporary = prevHP?.temporary || 0;
-    if (grant > prevGrant) temporary = Math.max(temporary, grant);
-    else if (grant < prevGrant) temporary = Math.max(0, temporary - (prevGrant - grant));
-    // Builder invariant: going down a level does not heal. When the new max clamps damaged HP, the HP they had are kept aside
-    // (dormantCurrent) and come back with the max, as long as the HP were not changed meanwhile (cf. focusPool.dormantCurrent).
-    const prevDormant = prevHP?.dormantCurrent;
-    const dormantStillValid = typeof prevDormant === 'number' && prevHP.current === Math.min(prevDormant, prevHP.max);
-    let current: number;
-    let dormantCurrent: number | undefined;
-    if (dormantStillValid) {
-        current = Math.max(0, Math.min(prevDormant, maxHP));
-        dormantCurrent = prevDormant > maxHP ? prevDormant : undefined;
-    } else {
-        current = wasUninitializedOrFull ? maxHP : Math.max(0, Math.min(prevHP.current ?? maxHP, maxHP));
-        dormantCurrent = !wasUninitializedOrFull && prevHP.current > Math.max(1, maxHPBeforeDrained) ? prevHP.current : undefined;
-    }
+    if (typeof override === 'number' && Number.isFinite(override)) maxHP = Math.max(1, Math.trunc(override));
     updated.hitPoints = {
         ...prevHP,
-        current,
-        max: maxHP,
-        temporary,
-        customTempHpGrant: grant || undefined,
-        dormantCurrent,
+        ...settleHitPoints(prevHP, { baseMax: maxHP, level: character.level, drained, lostAt }),
+        temporary: prevHP?.temporary || 0,
     };
 
-    return updated;
+    return settleTemporary(updated);
 }
 
 // ---------------------------------------------------------------------------
@@ -595,7 +617,7 @@ export function recalculateSavesAndPerception(character: Character): Character {
     let perceptionRank = profLevelToRank(perceptionProfLevel);
 
     // Now apply feat effects (like Canny Acumen)
-    const activeFeats = getActiveFeats(character);
+    const activeFeats = getEffectiveFeats(character);
     if (activeFeats.length > 0) {
 
         for (const charFeat of activeFeats) {

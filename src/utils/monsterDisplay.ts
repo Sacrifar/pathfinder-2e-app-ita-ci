@@ -2,30 +2,113 @@
  * Resa dello statblock GM (fase 6 L8a): funzioni pure e leggere, usate da GMMonsterStatBlock.
  * Stanno qui e non nel convertitore per non portare il parser delle annotazioni nel bundle della pagina principale.
  */
+import { formatMessage as fill } from './formatMessage';
 import type { MonsterSpellcasting } from '../data/gmMonsters';
 import { localizeTrait } from './traitLabel';
 import { convertFeetInItalianText, formatDistance } from './formatDistance';
+import { DAMAGE_TYPES, OTHER_DAMAGE_TYPE_IT, TYPED_DAMAGE_WORDS } from '../data/damageTypes';
 
-const FLAT_DAMAGE = /^(\d+)\s+(?:bludgeoning|piercing|slashing|fire|cold|electricity|acid|sonic|force|vitality|void|spirit|mental|poison|bleed|precision|holy|unholy|untyped)\b/i;
+const damageNames = [...DAMAGE_TYPES.flatMap(type => [type.en, type.it]), ...['holy', 'unholy'].flatMap(slug => [slug, OTHER_DAMAGE_TYPE_IT[slug]])];
+const FLAT_DAMAGE = new RegExp('^(\\d+)\\s+(?:' + damageNames.join('|') + ')(?=\\s|$|[,.(])', 'i');
+const CONJUNCTION = 'and(?:\\s+an\\s+additional)?|e(?:\\s+altri)?|ed|con';
+const NEXT_DAMAGE = new RegExp('(?:,\\s*|\\s+(?:' + CONJUNCTION + ')\\s+)(?=\\d+(?:d\\d+\\b|\\s+(?:'
+    + damageNames.join('|') + '|persistent[ei]?|splash|spargimento|dann[oi]\\s+(?:persistent[ei]?|da spargimento))(?=\\s|$|[,.(])))', 'gi');
+const typeSlugs = new Map(DAMAGE_TYPES.filter(type => type.icon && type.slug !== 'untyped' && type.slug !== 'precision')
+    .flatMap(type => [[type.en, type.slug], [type.it, type.slug]] as const));
+const TYPE_WORD = new RegExp('\\b(' + [...typeSlugs.keys()].join('|') + ')(?!\\p{L})', 'iu');
+
+const TERM_START = new RegExp('(?:^|,|\\s(?:plus|più|\\+|' + CONJUNCTION + '))\\s*$', 'i');
+const PERSISTENT = /\b(?:persistent[ei]?|bleed|sanguinamento)\b/i;
+const SPLASH = /\b(?:splash|spargimento)\b/i;
+// Include Italian plurals such as «danni spirituali persistenti».
+const labelTypes = new Set(TYPED_DAMAGE_WORDS.filter(([, slug]) => damageNames.includes(slug)).map(([word]) => word));
+const DAMAGE_WORD = '(?:' + [...labelTypes].join('|') + '|damage|dann[oi]|persistent[ei]?|splash|spargimento|a|da|di)';
+const DAMAGE_LABEL = new RegExp('^' + DAMAGE_WORD + '(?:\\s+' + DAMAGE_WORD + ')*$', 'i');
+
+function damagePieces(text: string): string[] {
+    // Keep a spaced modifier with its die before splitting « + » between damage types.
+    const compact = text.replace(/(\b\d+d\d+)\s*([+-])\s*(\d+)\b/gi, '$1$2$3')
+        .replace(NEXT_DAMAGE, ' plus ');
+    return compact.split(/\s+(?:plus|più|\+)\s+/i).map(piece => piece.trim()).filter(Boolean);
+}
+
+function hasDamage(piece: string): boolean {
+    return /\b\d+d\d+\b/i.test(piece) || FLAT_DAMAGE.test(piece);
+}
+
+function parenthesizedDamage(part: string, before: string): string {
+    const die = part.match(/^\d+d\d+(?:\s*[+-]\s*\d+)?\b/)?.[0] ?? '';
+    if (die && !TERM_START.test(before)) return '';
+    const label = part.slice(die.length).trim();
+    if (/[()]|\d+d\d+/i.test(label)) return '';
+    if (die) {
+        // A roll of its own must not be a distance, an alternative or a conditional note.
+        if (/\b(?:or|oppure|o|feet|ft|metri|m|if|se|quando|when|only|solo|critical|critico|failure|fallimento|success|successo)\b/i.test(label)) return '';
+        const category = label.match(PERSISTENT) ?? label.match(SPLASH);
+        if (category) return die + ' ' + category[0];
+        return !label || DAMAGE_LABEL.test(label) ? part : '';
+    }
+
+    // Only a complete damage label can change the preceding roll. Other clauses are notes.
+    const clauses = label.split(/[,;]/).map(value => value.trim()).filter(Boolean);
+    const labels = clauses.filter(value => {
+        if (!DAMAGE_LABEL.test(value)) return false;
+        // «(magical, bleed)» is ambiguous on the first hit. «(bleed)» alone is a type.
+        if (clauses.length > 1 && /^(?:bleed|sanguinamento)$/i.test(value)) {
+            return damagePieces(before).filter(hasDamage).length > 1;
+        }
+        return true;
+    });
+    return labels.find(value => PERSISTENT.test(value)) ?? labels.find(value => SPLASH.test(value))
+        ?? (DAMAGE_LABEL.test(label) ? label : '');
+}
+
+// Only unwrap a damage label or a die at the beginning of a damage term.
+// Other parentheses can contain distances, conditions and alternative dice.
+function outsideNotes(text: string): string {
+    let depth = 0;
+    let start = 0;
+    let result = '';
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '(') {
+            if (depth++ === 0) start = i + 1;
+        } else if (ch === ')' && depth) {
+            if (--depth) continue;
+            const part = text.slice(start, i).trim();
+            const term = parenthesizedDamage(part, result);
+            if (term) result += ' ' + term + ' ';
+        } else if (!depth) result += ch;
+    }
+    return result;
+}
 
 /**
  * Formule di tiro di un danno d'attacco ("3d12+14 piercing plus 3d6 persistent bleed"): il colpo iniziale NON somma
  * il danno persistente ne' lo splash, che hanno un tiro a parte. Stringa vuota = nessun dado da tirare.
  */
 export function attackDamageRolls(damage: string): { initial: string; persistent: string; splash: string } {
+    return attackDamage(damage).rolls;
+}
+
+/** The label and the dice must come from the same part of the Strike. */
+export function attackDamage(damage: string) {
     const dice = (pieces: string[]) => {
         const matches = pieces.join(' ').match(/\b\d+d\d+(?:[+-]\d+)?\b/g);
         return matches && matches.length > 0 ? matches.join('+') : '';
     };
-    const pieces = damage.split(/\s+plus\s+/i).map(piece => piece.trim()).filter(Boolean);
-    const persistent = pieces.filter(piece => /\bpersistent\b/i.test(piece));
-    const splash = pieces.filter(piece => /\bsplash\b/i.test(piece) && !persistent.includes(piece));
+    const pieces = damagePieces(outsideNotes(damage));
+    const persistent = pieces.filter(piece => PERSISTENT.test(piece));
+    const splash = pieces.filter(piece => SPLASH.test(piece) && !persistent.includes(piece));
     const initial = pieces.filter(piece => !persistent.includes(piece) && !splash.includes(piece));
     // A flat damage beside the dice of the first hit («1d8 piercing plus 1 spirit») is rolled with them: a term of its own at the end
     const rolled = dice(initial);
     // Only with a damage type after the number: a GM writes free text («plus 2 rounds of slowed» is not damage)
     const flat = rolled ? initial.map(piece => FLAT_DAMAGE.exec(piece)?.[1]).filter(Boolean).map(value => `+${value}`).join('') : '';
-    return { initial: `${rolled}${flat}`, persistent: dice(persistent), splash: dice(splash) };
+    const rolls = { initial: rolled + flat, persistent: dice(persistent), splash: dice(splash) };
+    const hit = initial.filter(hasDamage);
+    const type = hit.join(' ').match(TYPE_WORD)?.[1];
+    return { rolls, typeSlug: type ? typeSlugs.get(type.toLowerCase()) : undefined };
 }
 
 /** Rango incantesimo: "4th" in inglese, "4°" in italiano. */
@@ -59,8 +142,6 @@ export function describeSpellcasting(
     /** Resa della nota di un incantesimo («Self Only» = «solo su sé stesso», creature N4): la passa chi mostra lo statblock. */
     spellNote: (note: string) => string = note => note,
 ): SpellcastingView {
-    const fill = (template: string, values: Record<string, string | number>) =>
-        Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, String(value)), template);
     const tradition = casting.tradition ? t(`gm.spellcasting.tradition.${casting.tradition}`) : '';
     const stats = [
         casting.dc !== undefined ? fill(t('gm.spellcasting.dc'), { n: casting.dc }) : '',

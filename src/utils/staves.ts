@@ -18,6 +18,7 @@ import type { Character, EquippedItem } from '../types/character';
 import { getWeapons, getGear, getSpells, type LoadedGear, type LoadedSpell, type LoadedWeapon } from '../data/pf2e-loader';
 import { isSpellcasterClass } from '../data/spellSlotProgression';
 import { fixKnownStaffList } from '../data/errataSystem';
+import { getMaxSlotRank } from './spellRanks';
 import { getSpellBySlug } from './spellSlug';
 import { itemKey } from './equipmentInstance';
 import { isSacredListSpell } from './sacredSpells';
@@ -160,7 +161,7 @@ const QUALIFIERS_IT: Record<string, string> = {
     'creates what appears to be a large eye made of fire': 'crea quello che sembra un grande occhio di fuoco',
     'resembles giant mushroom, not a tree': 'somiglia a un fungo gigante, non a un albero',
     'resembles wall of fungus; deals poison damage': 'somiglia a un muro di funghi e infligge danni da veleno',
-    'resemble giant fungus instead of plant, gain fungus trait instead of plant trait; arboreal type only': 'somigliano a funghi giganti anziché a piante e hanno il tratto fungo anziché pianta; solo tipo arboreo',
+    'resemble giant fungus instead of plant, gain fungus trait instead of plant trait; arboreal type only': 'somigliano a funghi giganti anziché a piante e hanno il tratto fungo anziché vegetale; solo tipo arboreo',
 };
 
 /** La nota di un incantesimo del bastone nella lingua della scheda (in italiano solo da questa tabella chiusa: `staves.test.ts` controlla che copra il catalogo) */
@@ -185,8 +186,7 @@ export function getStaffCaster(character: Pick<Character, 'spellcasting' | 'clas
     const sc = character.spellcasting;
     if (!sc || !sc.tradition) return undefined;
     if (!((character.classId && isSpellcasterClass(character.classId)) || sc.archetypeCasting)) return undefined;
-    const ranks = Object.entries(sc.spellSlots ?? {}).filter(([, s]) => s && s.max > 0).map(([r]) => Number(r));
-    const maxRank = ranks.length ? Math.max(...ranks) : 0;
+    const maxRank = getMaxSlotRank(character);
     return maxRank > 0 ? { tradition: sc.tradition, type: sc.spellcastingType, maxRank } : undefined;
 }
 
@@ -201,7 +201,7 @@ export type StaffRowStatus =
     | 'not-on-list' // l'incantesimo non è nella lista del personaggio
     | 'rank-too-high' // il personaggio non lancia incantesimi di quel rango
     | 'no-caster' // nessun blocco di incantesimi con slot
-    | 'external-no-trick' // preparato da un altro: senza Ingannare un Oggetto Magico (addestrato) lo usa solo il preparatore
+    | 'external-no-trick' // preparato da un altro: senza Ingannare Oggetti Magici (addestrato) lo usa solo il preparatore
     | 'trick-needed' // fuori lista o rango troppo alto, ma con Trick Magic Item: serve la prova
     | 'trick-failed' // la prova è fallita in questo turno
     | 'trick-locked'; // fallimento critico: niente fino alla prossima preparazione giornaliera

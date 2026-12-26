@@ -23,7 +23,8 @@ const entry = (slug: string, level: number) => {
 const hero = (feats: Array<ReturnType<typeof entry>>, level = 16, over: Partial<Character> = {}): Character =>
     ({ ...createEmptyCharacter(), classId: getClassIdByName('Sorcerer')!, level, feats, ...over }) as Character;
 const ALL = ['quickened-casting', 'heraldic-proclamation', 'seneschal-spell', 'spiritual-secret', 'grasping-spirits-spell'];
-const withAll = () => hero([entry('quickened-casting', 10), entry('heraldic-proclamation', 16), entry('seneschal-spell', 4), entry('spiritual-secret', 6), entry('grasping-spirits-spell', 2), entry('widen-spell', 2)]);
+/** Con le Dedizioni richieste: Mortal Herald (12°) per Heraldic Proclamation, Seneschal Witch (2°) per Seneschal Spell e Spiritual Secret */
+const withAll = () => hero([entry('mortal-herald-dedication', 12), entry('seneschal-witch-dedication', 2), entry('quickened-casting', 10), entry('heraldic-proclamation', 16), entry('seneschal-spell', 4), entry('spiritual-secret', 6), entry('grasping-spirits-spell', 2), entry('widen-spell', 2)]);
 const cast = (c: Character, slug: string): Character => consumeArmedSpellshape(armBarSpellshape(c, slug));
 
 /** i nomi dei file dei 42 plasmaggi (41 + Ostentatious Arrival): lo slug del talento senza l'apostrofo (`familiar's-resolve` → `familiars-resolve.json`) */

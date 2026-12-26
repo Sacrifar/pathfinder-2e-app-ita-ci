@@ -4,6 +4,7 @@
 #   bash scripts/ci-pubblica.sh <ref> [nome]
 #   ATTENDI=1 bash scripts/ci-pubblica.sh <ref>   (aspetta la fine del run: lanciarlo in background)
 #   GIRO=banco ATTENDI=1 bash scripts/ci-pubblica.sh <ref> [nome]   (solo il banco su ci-banco/**)
+#   GIRO=copertura RIFERIMENTO=<run verde della CI> bash scripts/ci-pubblica.sh <ref> [nome]   (copertura dei test su copertura/**)
 #   es.  bash scripts/ci-pubblica.sh origin/claude/fix-innati-7
 #        bash scripts/ci-pubblica.sh origin/lavoro/migliorie-6 lavoro
 #
@@ -21,6 +22,8 @@ MINUTI=100
 if [ "${GIRO:-}" = banco ]; then
     BRANCH="ci-banco/${NAME}"
     MINUTI=180
+elif [ "${GIRO:-}" = copertura ] || [ "${GIRO:-}" = copertura-prova ]; then
+    BRANCH="${GIRO}/${NAME}"
 fi
 
 SHA="$(git rev-parse --verify "${REF}^{commit}")"
@@ -66,6 +69,7 @@ else
     MESSAGGIO+=$'\n\n'"CI-Punta: $SHA"
     MESSAGGIO+=$'\n'"CI-Base: $CI_BASE"
     MESSAGGIO+=$'\n'"CI-Strumenti: $STRUMENTI"
+    if [ -n "${RIFERIMENTO:-}" ]; then MESSAGGIO+=$'\n'"Copertura-Riferimento: $RIFERIMENTO"; fi
 fi
 TREE="$(GIT_INDEX_FILE="$INDEX" git write-tree)"
 

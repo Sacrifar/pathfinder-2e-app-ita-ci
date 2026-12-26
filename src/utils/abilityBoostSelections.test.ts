@@ -72,10 +72,11 @@ describe('B: class change validates the saved class boost', () => {
 });
 
 describe('C: Psychic key attribute options', () => {
-    it('the Foundry data lists none, the helper offers Intelligence or Charisma', () => {
+    it('the Foundry data lists none, only a chosen subconscious mind supplies a key', () => {
         const psychic = classes.find(c => c.name === 'Psychic')!;
         expect(psychic.keyAbility).toEqual([]);
-        expect(getClassKeyAbilityOptions(psychic.id, psychic.keyAbility)).toEqual(['int', 'cha']);
+        expect(getClassKeyAbilityOptions(psychic.id, psychic.keyAbility)).toEqual([]);
+        expect(getClassKeyAbilityOptions(psychic.id, psychic.keyAbility, { psychicSubconsciousMind: 'gathered-lore' })).toEqual(['int']);
     });
     it('other classes keep their own list', () => {
         const fighter = classes.find(c => c.name === 'Fighter')!;

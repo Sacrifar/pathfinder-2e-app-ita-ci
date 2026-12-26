@@ -7,6 +7,7 @@ import { getFeatPlanChoices, setFeatPlanChoice } from '../../utils/featPlanChoic
 import { createEmptyCharacter } from '../../types';
 import type { Character } from '../../types';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
+import { prepareStoredCharacter } from '../../utils/prepareStoredCharacter';
 import { isFeatOfArchetype, getOpenDedicationConstraints } from '../../utils/archetypeDedication';
 import { parseGrantedItems } from '../../utils/featChoiceParsing';
 import { applyFeatSelection } from '../../utils/featSelection';
@@ -25,6 +26,52 @@ const sectionsFor = (ch: Character) => buildLevelSections({
     backgroundName: '', heritageName: '', selectedAncestry: ancestries.find(a => a.id === ch.ancestryId),
     selectedBackground: backgrounds.find(b => b.id === ch.backgroundId), selectedClass: classes.find(c => c.id === ch.classId),
     onOpenSelection: () => {}, openChoiceModal: () => {},
+});
+
+it('la sostitutiva già data da Leaf conta come una casella vuota solo dal livello della Dedizione', () => {
+    const sheet = (answer: string) => recalculateCharacter({ ...createEmptyCharacter(), level: 2, classId: cls('Fighter').id,
+        manualSkillTraining: ['Nature'], feats: [{ featId: 'druid-dedication', level: 2, source: 'class', slotType: 'class',
+            choices: ['leaf-order', answer] }] });
+    const pending = (answer: string, level = 2) => countPendingChoices(sectionsFor(sheet(answer)).map(s => ({
+        ...s, choices: s.choices.filter(row => row.id.endsWith('-grantPick_0')),
+    })), level);
+    expect(pending('')).toBe(1);
+    expect(pending('Diplomacy')).toBe(1);
+    expect(pending('Diplomacy', 1)).toBe(0);
+    expect(pending('Thievery')).toBe(0);
+});
+
+it('ABP: il piano mostra la Sapienza salvata al 3° e al 9° finché esiste sulla scheda', () => {
+    const base = createEmptyCharacter();
+    const ch: Character = { ...base, level: 9, classId: cls('Fighter').id,
+        skills: [...base.skills, { name: 'Warfare Lore', ability: 'int', proficiency: 'trained' }],
+        variantRules: { ...base.variantRules, automaticBonusProgression: true },
+        abpSkillChoices: { 3: ['Warfare Lore'], 6: ['athletics'], 9: ['warfare lore'] } };
+    const rows = (c: Character) => sectionsFor(c).flatMap(s => s.choices.filter(row => row.id.startsWith('choice-abpSkill-') && s.level <= 9));
+    expect(rows(ch).map(row => row.value)).toEqual(['Warfare Lore', 'Athletics', 'Warfare Lore']);
+    expect(rows({ ...ch, skills: base.skills }).filter(isChoicePending).map(row => row.id))
+        .toEqual(['choice-abpSkill-3-0', 'choice-abpSkill-9-0']);
+});
+
+it('ABP: nel piano sono da completare solo le caselle scartate, anche nello stesso livello', () => {
+    const base = createEmptyCharacter();
+    const ch = { ...base, level: 20, classId: cls('Fighter').id,
+        variantRules: { ...base.variantRules, automaticBonusProgression: true },
+        abpSkillChoices: { 3: ['nature'], 6: ['athletics'], 9: ['acrobatics'], 13: ['arcana'], 15: ['stealth'],
+            17: ['athletics', 'society'], 20: ['athletics', 'society', 'society'] } };
+    const rows = (character: Character) => sectionsFor(character).map(section => ({
+        level: section.level, choices: section.choices.filter(c => c.id.startsWith('choice-abpSkill-')),
+    }));
+    const plan = rows(ch);
+    expect(plan.flatMap(s => s.choices).filter(isChoicePending).map(c => c.id)).toEqual([
+        'choice-abpSkill-9-0', 'choice-abpSkill-17-0', 'choice-abpSkill-20-0', 'choice-abpSkill-20-2',
+    ]);
+    expect(countPendingChoices(plan, 8)).toBe(0);
+    expect(countPendingChoices(plan, 9)).toBe(1);
+    const restored = rows({ ...ch, abpSkillChoices: { ...ch.abpSkillChoices, 3: ['acrobatics'] } });
+    expect(restored.find(s => s.level === 9)!.choices[0].value).toBe('Acrobatics');
+    expect(restored.find(s => s.level === 20)!.choices.map(c => c.value)).toEqual(['', 'Society', '']);
+    expect(countPendingChoices(restored, 20)).toBe(2);
 });
 
 describe('archetype feats that need another archetype feat', () => {
@@ -99,6 +146,24 @@ describe('feat added outside the plan slots (Browse feats with the slot already 
 describe('actions granted by a class feature or a feat', () => {
     const human = ancestries.find(a => a.name === 'Human')!.id;
     const rowsAt = (ch: Character, level: number) => sectionsFor(ch).filter(s => s.level === level).flatMap(s => s.choices);
+
+    it('Reactive Striker senza Dedizione conserva solo il talento segnalato', () => {
+        for (const featId of ['reactive-striker', feat('Reactive Striker').rawId!]) {
+            const pick = { featId, level: 6, source: 'class' as const, slotType: 'class' as const };
+            const ded = { ...pick, featId: 'fighter-dedication', level: 2, slotType: 'archetype' as const };
+            const base = createEmptyCharacter();
+            const c = { ...base, level: 20, classId: cls('Rogue').id, feats: [pick], variantRules: { ...base.variantRules, freeArchetype: true } };
+            const actions = (sheet: Character) => rowsAt(sheet, 6).filter(r => r.id.startsWith('grantedAction-') && r.label === 'Reactive Strike');
+            expect(actions(c)).toEqual([]);
+            expect(actions(prepareStoredCharacter(c))).toEqual([]);
+            expect(rowsAt(c, 6).find(r => r.value?.includes('Reactive Striker'))?.valueFlags).toContain('warning');
+            for (const feats of [[ded, pick], [pick, ded]]) {
+                expect(actions({ ...c, feats, level: 1 })).toHaveLength(1);
+                expect(actions({ ...c, feats, variantRules: { ...c.variantRules, freeArchetype: false } })).toEqual([]);
+                expect(actions(prepareStoredCharacter({ ...c, feats }))).toHaveLength(1);
+            }
+        }
+    });
 
     it('On the Case lists Clue In (reaction) and Pursue a Lead as read-only rows', () => {
         // Esoterica: its methodology grants no action of its own (Empiricism adds Expeditious Inspection, see below)
@@ -231,7 +296,8 @@ describe('Battle Creed Dedication in the planner after a doctrine change (QA-A2 
         expect(lock[0].value).toContain('Battle Harbinger Dedication');
         // the lock is metadata: the text value carries no emoji prefix
         expect(lock[0].value).toMatch(/^Battle Harbinger Dedication/);
-        expect(l2Rows(back).filter(r => /toughness/i.test(r.value))).toHaveLength(0);
+        expect(l2Rows(back).filter(r => /toughness/i.test(r.value))).toHaveLength(1);
+        expect(back.feats.filter(f => f.featId === 'toughness')).toMatchObject([{ grantedBy: 'battle-harbinger-dedication' }]);
     });
 
     it('the locked Dedication row says who granted it (hint for the tap with no effect)', () => {

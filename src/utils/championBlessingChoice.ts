@@ -56,6 +56,10 @@ export function getBlessedShieldReinforcingValue(level: number): number {
     return 1;
 }
 
+export function grantedShieldRune(character: Character): number {
+    return getSelectedBlessings(character).includes('blessed-shield') ? getBlessedShieldReinforcingValue(character.level || 1) : 0;
+}
+
 /**
  * Statistiche dello scudo in mano al campione con Blessed Shield.
  * ownRune: runa Reinforcing reale dello scudo (0 se assente). Se lo scudo ha gia' la runa adatta al livello
@@ -65,10 +69,10 @@ export function getBlessedShieldReinforcingValue(level: number): number {
 export function getBlessedShieldStats(
     character: Character,
     base: { hardness: number; maxHp: number },
-    ownRune: number = 0
+    ownRune: number = 0,
+    granted = grantedShieldRune(character),
 ): { hardness: number; maxHp: number; rune: number; bonusHardness: number } | null {
-    if (!getSelectedBlessings(character).includes('blessed-shield')) return null;
-    const granted = getBlessedShieldReinforcingValue(character.level || 1);
+    if (!granted) return null;
     const rune = Math.max(granted, ownRune);
     const stats = getShieldStatsWithReinforcing(base.hardness, base.maxHp, rune);
     const bonusHardness = ownRune === granted ? 1 : 0;

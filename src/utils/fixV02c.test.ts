@@ -43,7 +43,7 @@ describe('Forma Ancestrale: lo spirito è fra le eccezioni', () => {
         expect(def.description).toMatch(/force, spirit,? and damage from Strikes with the ghost touch/i);
     });
 
-    it('sulla scheda: resistenza 10 a ogni danno tranne forza, spirito e Tocco Spettrale; il raddoppio resta com\'era', () => {
+    it('sulla scheda: resistenza 10 a ogni danno tranne forza, spirito e Tocco Fantasma; il raddoppio resta com\'era', () => {
         const c = withEffect('Ancestral Form', 6);
         const entry = c.resistances.find(r => r.type === 'all-damage')!;
         expect(entry.value).toBe(10);
@@ -54,6 +54,8 @@ describe('Forma Ancestrale: lo spirito è fra le eccezioni', () => {
 
 describe('Adozione di Stirpe di Elemental Existence', () => {
     const feat = () => getFeats().find(f => f.name === 'Elemental Existence')!;
+    /** La Dedizione che Elemental Existence richiede: senza, il talento non ha effetto */
+    const stonebound = () => ({ featId: 'stonebound-dedication', level: 2, source: 'class', slotType: 'class' }) as Character['feats'][number];
 
     it('il dato col refuso arriva con la stirpe oread già scelta', () => {
         expect(parseGrantedItems(feat()).map(g => g.preselectChoices)).toContainEqual({ ancestry: 'oread' });
@@ -61,7 +63,7 @@ describe('Adozione di Stirpe di Elemental Existence', () => {
 
     it('scegliendo il talento, Adozione di Stirpe entra con oread e i talenti oread contano per la stirpe', () => {
         const f = feat();
-        let ch = fighter();
+        let ch = fighter({ feats: [stonebound()] });
         const choices: Record<string, string> = {};
         parseFeatChoices(f).forEach((c, i) => {
             const opts = getChoiceOptions(c, ch, choices) as Array<string | { value: string }>;
@@ -84,6 +86,7 @@ describe('Adozione di Stirpe di Elemental Existence', () => {
             feats: [
                 { featId: f.rawId || f.id, level: 2, source: 'class', slotType: 'class' },
                 { featId: adoptedFeat.rawId || adoptedFeat.id, level: 2, source: 'bonus', slotType: 'class', grantedBy: f.id },
+                stonebound(),
             ] as Character['feats'],
         });
         expect(getCountedAncestrySlugs(stored)).toContain('oread');

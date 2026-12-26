@@ -5,6 +5,7 @@
  * Pure functions: the panels only render what these return.
  */
 
+import { formatMessage } from './formatMessage';
 import type { Character, EquippedItem } from '../types';
 import { ancestries, backgrounds, getFeatById, getHeritageById } from '../data';
 import { isGrantedInventoryItem, isInactiveGrantedItem } from './grantedItems';
@@ -88,7 +89,7 @@ export function confirmGrantedRemoval<T extends Pick<EquippedItem, 'grantedBy' |
         const source = grantedSourceName(i, language);
         return source ? `${nameOf(i)} (${source})` : nameOf(i);
     }).join(', ');
-    return ask(t(key).replace('{items}', names));
+    return ask(formatMessage(t(key), { items: names }));
 }
 
 /**

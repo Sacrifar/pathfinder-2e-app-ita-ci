@@ -104,7 +104,7 @@ export const INVENTOR_INNOVATIONS: Record<InventorInnovation, InventorInnovation
         name: 'Light Mortar Innovation',
         nameIt: 'Innovazione Mortaio Leggero',
         description: 'Munitions Master adjustment: your innovation is a mounted siege weapon, a light mortar (2 Bulk) you deploy with an Interact action, then Aim, Load and Launch. You must take Munitions Master Dedication as your 2nd-level class feat. Inventive Expertise comes at 7th level and Inventive Mastery at 15th.',
-        descriptionIt: "Variante Maestro di Munizioni: la tua innovazione è un'arma d'assedio montata, un mortaio leggero (2 Ingombro) che schieri con un'azione Interagire, poi Mira, Carica e Lancia. Devi prendere la Dedizione del Maestro di Munizioni come talento di classe di 2° livello. Esperienza Inventiva arriva al 7° livello e Maestria Inventiva al 15°.",
+        descriptionIt: "Variante Maestro di Munizioni: la tua innovazione è un'arma d'assedio montata, un mortaio leggero (2 Volume) che schieri con un'azione Interagire, poi Mira, Carica e Lancia. Devi prendere la Dedizione del Maestro di Munizioni come talento di classe di 2° livello. Esperienza Inventiva arriva al 7° livello e Maestria Inventiva al 15°.",
         modifications: [
             'Contained Shrapnel',
             'Enhanced Shrapnel',

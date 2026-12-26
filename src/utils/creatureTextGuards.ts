@@ -36,7 +36,7 @@ const CAPITAL_AFTER_OUTCOME = /(?:Successo|Fallimento)(?: critico)?: (?:(?:Il|Lo
 const TRAIT_LIST = /\(([^()]*)\)/gu;
 const ALIGNMENT_TRAIT = /^(?:Buono|Malvagio|Legale|Caotico|Neutrale|Male|Bene)$/u;
 // forme femminili e plurali: solo nelle liste di almeno due voci, così «Manipolare la Fortuna (Buona)» resta buona
-// («Legge» da solo no: c'è «Conoscenza (Legge)»)
+// («Legge» da solo no: c'è «Sapienza (Legge)»)
 const ALIGNMENT_TRAIT_INFLECTED = /^(?:Buon[aie]|Malvagi[ae]?|Legali|Caotic(?:a|i|he)|Neutrali)$/u;
 const TRAIT_WORD = /^\p{Lu}[\p{L}' -]*$/u;
 

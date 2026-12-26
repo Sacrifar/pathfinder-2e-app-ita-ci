@@ -56,9 +56,14 @@ describe('carta del famiglio', () => {
 });
 
 describe('specializzazione del compagno animale', () => {
-    it.each([['reincarnated-companion'], ['z74e0oQxRSiviC91'], ['specialized-spirit-companion'], ['lffwKBOaUgWUC9KJ']])(
-        '%s: una specializzazione dal 14°, nessuna sotto', featId => {
-            const character = owner(14, [[featId, 14]]);
+    // Compagno Spirituale Specializzato è un talento d'archetipo: senza la sua Dedizione non ha effetto
+    const RIVETHUN: [string, number] = ['rivethun-involutionist-dedication', 2];
+
+    it.each<[string, Array<[string, number]>]>([
+        ['reincarnated-companion', []], ['z74e0oQxRSiviC91', []], ['specialized-spirit-companion', [RIVETHUN]], ['lffwKBOaUgWUC9KJ', [RIVETHUN]],
+    ])(
+        '%s: una specializzazione dal 14°, nessuna sotto', (featId, dedication) => {
+            const character = owner(14, [...dedication, [featId, 14]]);
             expect(getCompanionSpecializationSlots(character)).toBe(1);
             expect(getCompanionSpecializationSlots({ ...character, level: 13 })).toBe(0);
         });
@@ -70,28 +75,28 @@ describe('specializzazione del compagno animale', () => {
     });
 
     it('Compagno Spirituale Specializzato: la prima è spirit-blessed anche senza spunta, e dà i benefici generali', () => {
-        const character = owner(14, [['specialized-spirit-companion', 14]]);
+        const character = owner(14, [RIVETHUN, ['specialized-spirit-companion', 14]]);
         expect(resolveCompanionSpecializations(character, [])).toEqual(['spirit-blessed']);
         expect(resolveCompanionSpecializations(character, ['wrecker'])).toEqual(['spirit-blessed']);
         const stats = calculateCompanionStats(wolf(), character)!;
         expect(stats.abilities.map(a => a.id)).toEqual(expect.arrayContaining(['ac-specialized', 'ac-spec-spirit-blessed']));
         expect(stats.perception.rank).toBe('master');
         // senza il talento la scelta salvata non vale (e non si cancella)
-        expect(resolveCompanionSpecializations(owner(14, []), ['spirit-blessed'])).toEqual([]);
+        expect(resolveCompanionSpecializations(owner(14, [RIVETHUN]), ['spirit-blessed'])).toEqual([]);
     });
 
     it('con un secondo talento di specializzazione si aggiunge quella scelta', () => {
-        const twice = owner(16, [['specialized-spirit-companion', 14], ['specialized-spirit-companion', 16]]);
+        const twice = owner(16, [RIVETHUN, ['specialized-spirit-companion', 14], ['specialized-spirit-companion', 16]]);
         expect(resolveCompanionSpecializations(twice, ['wrecker'])).toEqual(['wrecker', 'spirit-blessed']);
-        const druid = owner(14, [['specialized-companion-druid', 14], ['specialized-spirit-companion', 14]]);
+        const druid = owner(14, [RIVETHUN, ['specialized-companion-druid', 14], ['specialized-spirit-companion', 14]]);
         expect(resolveCompanionSpecializations(druid, ['racer', 'wrecker'])).toEqual(['racer', 'spirit-blessed']);
     });
 
     it('la scheda Compagni la mostra in italiano, attiva e non disattivabile', () => {
-        const markup = render({ ...owner(14, [['specialized-spirit-companion', 14]]), pets: [wolf()] as Pet[] }, 'it');
+        const markup = render({ ...owner(14, [RIVETHUN, ['specialized-spirit-companion', 14]]), pets: [wolf()] as Pet[] }, 'it');
         const button = /<button[^>]*>Benedetto dagli Spiriti<\/button>/.exec(markup)?.[0] ?? '';
         expect(button).toContain('aria-pressed="true"');
         expect(button).toContain('disabled=""');
-        expect(visible(markup)).toContain('tocco spettrale');
+        expect(visible(markup)).toContain('tocco fantasma');
     });
 });

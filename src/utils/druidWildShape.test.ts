@@ -10,7 +10,7 @@ const druid = (extra: Partial<Character> = {}): Character => ({
     feats: [{ featId: 'untamed-form', level: 1, source: 'class', slotType: 'class' }], ...extra,
 }) as unknown as Character;
 
-describe('Forma Selvaggia del Druido e forme di battaglia (un solo polimorfismo)', () => {
+describe('Forma Selvaggia del Druido e forme di battaglia (una sola metamorfosi)', () => {
     it('senza forma di battaglia attiva Forma Selvaggia si attiva', () => {
         const c = druid();
         expect(canActivateWildShape(c)).toBe(true);

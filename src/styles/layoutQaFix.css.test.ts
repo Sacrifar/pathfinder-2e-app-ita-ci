@@ -24,7 +24,7 @@ const regola = (css: string, selettore: string) => {
     return i < 0 ? '' : css.slice(css.indexOf('{', i) + 1, css.indexOf('}', i));
 };
 
-describe('Polimata Esoterico, «Aggiungi» sul telefono', () => {
+describe('Cultore dell\'Esoterismo, «Aggiungi» sul telefono', () => {
     const MODALE = 'html body:has(.mobile-sheet-host) .modal-overlay .spell-browser-panel';
 
     it('la zona dei filtri è alta quanto il contenuto: niente striscia di 55 px con «Filtri» e la spunta nascosti', () => {

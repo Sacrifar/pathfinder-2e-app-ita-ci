@@ -132,7 +132,7 @@ export const FighterModal: React.FC<FighterModalProps> = ({
                 : activeTab === 'stances'
                     ? language === 'it' ? 'Posizioni di Combattimento' : 'Combat Stances'
                     : activeTab === 'flexibility'
-                        ? language === 'it' ? 'Flessibilità in Combattimento' : 'Combat Flexibility'
+                        ? language === 'it' ? 'Versatilità in Combattimento' : 'Combat Flexibility'
                         : language === 'it' ? 'Specializzazione Armi' : 'Weapon Specialization'
             }
             actions={
@@ -166,7 +166,7 @@ export const FighterModal: React.FC<FighterModalProps> = ({
                         onClick={() => setActiveTab('flexibility')}
                         disabled={!fighterInfo.hasFlexibility}
                     >
-                        <Icon name="combat-flexibility" /> {language === 'it' ? 'Flessibilità' : 'Flexibility'}
+                        <Icon name="combat-flexibility" /> {language === 'it' ? 'Versatilità' : 'Flexibility'}
                         {fighterInfo.hasFlexibility && (
                             <span className="badge">({temporaryFeatsInfo.length}/{flexibilityInfo.featCount})</span>
                         )}
@@ -267,7 +267,7 @@ export const FighterModal: React.FC<FighterModalProps> = ({
                                     <div className="feature-card">
                                         <div className="feature-icon"><Icon name="combat-flexibility" /></div>
                                         <div className="feature-name">
-                                            {language === 'it' ? 'Flessibilità in Combattimento' : 'Combat Flexibility'}
+                                            {language === 'it' ? 'Versatilità in Combattimento' : 'Combat Flexibility'}
                                         </div>
                                         <div className="feature-value">{temporaryFeatsInfo.length}/{flexibilityInfo.featCount}</div>
                                         <div className="feature-description">
@@ -284,7 +284,7 @@ export const FighterModal: React.FC<FighterModalProps> = ({
                                     <div className="feature-card">
                                         <div className="feature-icon"><Icon name="weapon-supremacy" /></div>
                                         <div className="feature-name">
-                                            {language === 'it' ? 'Supremazia Armi' : 'Weapon Supremacy'}
+                                            {language === 'it' ? 'Supremazia con le Armi' : 'Weapon Supremacy'}
                                         </div>
                                         <div className="feature-value">{t('ui.levelAbbr')} 20</div>
                                         <div className="feature-description">
@@ -387,13 +387,13 @@ export const FighterModal: React.FC<FighterModalProps> = ({
                                 <div className="empty-state-icon"><Icon name="combat-flexibility" /></div>
                                 <p className="empty-state-text">
                                     {language === 'it'
-                                        ? 'Flessibilità in Combattimento non disponibile'
+                                        ? 'Versatilità in Combattimento non disponibile'
                                         : 'Combat Flexibility Not Available'
                                     }
                                 </p>
                                 <p className="empty-state-hint">
                                     {language === 'it'
-                                        ? 'La Flessibilità in Combattimento viene ottenuta al livello 9'
+                                        ? 'La Versatilità in Combattimento viene ottenuta al livello 9'
                                         : 'Combat Flexibility is gained at level 9'
                                     }
                                 </p>
@@ -403,7 +403,7 @@ export const FighterModal: React.FC<FighterModalProps> = ({
                                 {/* Flexibility Info */}
                                 <div className="flexibility-info">
                                     <h3 className="section-title">
-                                        {language === 'it' ? 'Informazioni Flessibilità' : 'Flexibility Info'}
+                                        {language === 'it' ? 'Informazioni Versatilità' : 'Flexibility Info'}
                                     </h3>
                                     <div className="flexibility-stats">
                                         <div className="flex-stat">
@@ -448,7 +448,7 @@ export const FighterModal: React.FC<FighterModalProps> = ({
                                     </h3>
                                     <p className="empty-state-hint">
                                         {language === 'it'
-                                            ? 'Scegli un talento da guerriero per slot, di livello fino al massimo indicato e di cui soddisfi i prerequisiti. Vale fino ai prossimi preparativi giornalieri; con Flessibilità Suprema puoi riselezionarli dopo 1 ora di addestramento.'
+                                            ? 'Scegli un talento da guerriero per slot, di livello fino al massimo indicato e di cui soddisfi i prerequisiti. Vale fino ai prossimi preparativi giornalieri; con Versatilità Suprema puoi riselezionarli dopo 1 ora di addestramento.'
                                             : 'Choose one fighter feat per slot, up to the listed maximum level, whose prerequisites you meet. It lasts until your next daily preparations; with Ultimate Flexibility you can reselect them after 1 hour of training.'}
                                     </p>
                                     <div className="temp-feats-grid">
@@ -465,12 +465,12 @@ export const FighterModal: React.FC<FighterModalProps> = ({
                                                     <select
                                                         className="temp-feat-select"
                                                         aria-label={`${language === 'it' ? 'Talento temporaneo' : 'Temporary feat'} ${idx + 1}`}
-                                                        value={current}
+                                                        value={currentFeat && options.some(o => o.id === currentFeat.id) ? currentFeat.rawId || currentFeat.id : current}
                                                         onChange={e => onCharacterUpdate(recalculateCharacter(setTemporaryFeat(character, idx, e.target.value || null)))}
                                                     >
                                                         <option value="">{language === 'it' ? '— nessuno —' : '— none —'}</option>
                                                         {currentFeat && !options.some(o => o.id === currentFeat.id) && (
-                                                            <option value={current}>{getName(currentFeat)} ({currentFeat.level})</option>
+                                                            <option value={current} disabled>{t('featChoice.staleUnavailable').replace('{name}', getName(currentFeat))}</option>
                                                         )}
                                                         {options.map(f => (
                                                             <option key={f.id} value={f.rawId || f.id}>{getName(f)} ({f.level})</option>

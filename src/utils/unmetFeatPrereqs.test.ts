@@ -17,6 +17,10 @@ const f = (featId: string, extra: Partial<CharacterFeat> = {}): CharacterFeat =>
 describe('getRequiredDedications', () => {
     it('reads every dedication named in the prerequisites', () => {
         expect(getRequiredDedications(DB['multi'])).toEqual(['Wizard Dedication', 'Sorcerer Dedication']);
+        expect(getRequiredDedications({ ...DB.multi, prerequisites: ['Acrobat, Celebrity, Dandy, or Gladiator Dedication'] }))
+            .toEqual(['Acrobat Dedication', 'Celebrity Dedication', 'Dandy Dedication', 'Gladiator Dedication']);
+        expect(getRequiredDedications({ ...DB.multi, prerequisites: ['Guardian or Sentinel Dedication'] }))
+            .toEqual(['Guardian Dedication', 'Sentinel Dedication']);
         expect(getRequiredDedications(DB['double-slice'])).toEqual([]);
     });
 });

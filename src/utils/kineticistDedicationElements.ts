@@ -8,7 +8,7 @@ import type { Character } from '../types';
 import { getKineticistElementFromGateId } from '../data/classSpecializations';
 import { getFeats } from '../data/pf2e-loader';
 import { getFeatChoiceValue } from './featChoiceParsing';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 const DEDICATION_SLUG = 'kineticist-dedication';
 const DEDICATION_RAW_ID = 'CbfszeYw3cf99kdv'; // slug
@@ -19,7 +19,7 @@ const DEDICATION_RAW_ID = 'CbfszeYw3cf99kdv'; // slug
  */
 export function getKineticistDedicationElements(character: Character, level = character.level || 1): string[] {
     // Early exit (called on every buildSheetFacts): no feat of the character is the Dedication, slug or Foundry _id
-    const activeFeats = getActiveFeats(character);
+    const activeFeats = getEffectiveFeats({ ...character, level });
     if (!activeFeats.some(cf => cf.featId === DEDICATION_SLUG || cf.featId === DEDICATION_RAW_ID)) return [];
     const dedication = getFeats().find(f => f.id === DEDICATION_SLUG);
     if (!dedication) return [];

@@ -1,4 +1,16 @@
-import type { BonusSelector, BonusType, Buff } from '../types';
+import type { BonusSelector, BonusType, Buff, Character } from '../types';
+
+/** Record the starting duration only on creation, never on a countdown or resume. */
+export function addBuffToCharacter(character: Character, buff: Buff): Character {
+    const added = buff.duration === undefined ? buff : { ...buff, initialDuration: buff.duration };
+    // A class action renews the same id, even if its previous card was paused on mobile.
+    const other = (b: Buff) => b.id !== buff.id;
+    return {
+        ...character,
+        buffs: [...(character.buffs || []).filter(other), added],
+        ...(character.pausedBuffs && { pausedBuffs: character.pausedBuffs.filter(other) }),
+    };
+}
 
 /**
  * Damage types offered by the custom buff form when the buff grants a resistance. Same lowercase/slug form the

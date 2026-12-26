@@ -1,9 +1,11 @@
+import { formatMessage } from '../../utils/formatMessage';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Icon } from '../common/Icon';
 import { DamageLabel, isDamageRoll, TypedExtras } from '../common/DamageFormula';
 import type { InitiativeEntry, SessionRoll } from '../../services/gmSession';
-import { isMonsterInitiativeRoll, monsterRollStatus, nextTurn, prevTurn, type MonsterRollStatus } from '../../services/gmSessionLogic';
+import { isMonsterInitiativeRoll, monsterRollStatus, type MonsterRollStatus, type PendingTurn } from '../../services/gmSessionLogic';
+import { rollTimeAfterClear } from '../../services/gmRollTime';
 import { InitiativeMoveButtons } from './InitiativeMoveButtons';
 import { getInitiativeSkillName } from '../../utils/initiativeSkill';
 import { localizedRollLabel } from '../../utils/rollLabel';
@@ -18,10 +20,9 @@ import { CombatantStatsEditor } from './CombatantStatsEditor';
 import { isDowned, type Cooldowns, type StatsOp } from '../../services/gmCombatantStats';
 import { newlyReadyActions, trackerRechargeChips } from '../../utils/monsterRechargeUi';
 import { countLabel } from '../../utils/gmEnclibLabels';
-import { sanitizeConditions, type ConditionOp, type PlayerConditions } from '../../services/gmCombatantConditions';
+import { type ConditionOp, type PlayerConditions } from '../../services/gmCombatantConditions';
 import { CombatantConditions } from './CombatantConditions';
-import { PersistentDamageReminder } from './PersistentDamageReminder';
-import { END_OF_TURN_DROP, persistentDamageItems, persistentEndOp, planTurnEndDrop, planTurnEndUndo, recordTurnEndTick, takeTurnEndTick, turnEndMark, type TurnEndTick } from '../../utils/gmTurnEnd';
+import { useSessionTurns } from './useSessionTurns';
 import { CombatantHealthBadge } from './CombatantHealthBadge';
 import { effectiveTrackerColumns, TRACKER_COLUMN_KEYS, readTrackerColumns, writeTrackerColumns, type TrackerColumns } from '../../utils/gmTrackerColumns';
 import { localizeSpellDamage } from '../../utils/spellText';
@@ -36,9 +37,11 @@ export const TRACKER_ARROWS_MIN_WIDTH = 624;
 interface SessionPanelProps {
     entries: InitiativeEntry[];
     currentTurn: string;
+    pendingTurn?: PendingTurn;
     round?: number;
     /** When «Reset initiative» was last pressed (`session.initiativeClearedAt`): the fight ended there */
     initiativeClearedAt?: number;
+    initiativeClearedAtServer?: number | null;
     gm: boolean;
     onTurn: (id: string, round?: number) => void;
     onRoundChange?: (round: number) => void;
@@ -46,9 +49,10 @@ interface SessionPanelProps {
     secretRollIds: string[];
     onMonsterRoll: (roll: SessionRoll, action: 'show' | 'secret') => void;
     manualOrder: boolean;
+    manualIds?: string[];
     onMove: (id: string, delta: -1 | 1) => void;
     onResetOrder: () => void;
-    onRemoveMonster?: (id: string) => void;
+    onRemoveMonster?: (id: string) => void | Promise<unknown>;
     /** GM: rename a monster combatant (players take their name from their sheet) */
     onRename?: (id: string, name: string) => void;
     /** GM: change the hit points, AC or comment of a monster combatant (F6 L2; GM-only data, never shown to players) */
@@ -86,8 +90,10 @@ interface SessionPanelProps {
 export function SessionPanel({
     entries,
     currentTurn,
+    pendingTurn,
     round,
     initiativeClearedAt,
+    initiativeClearedAtServer,
     gm,
     onTurn,
     onRoundChange,
@@ -95,6 +101,7 @@ export function SessionPanel({
     secretRollIds,
     onMonsterRoll,
     manualOrder,
+    manualIds,
     onMove,
     onResetOrder,
     onRemoveMonster,
@@ -126,6 +133,7 @@ export function SessionPanel({
     const [rollsOpen, setRollsOpen] = useState<boolean>(() => readRollsOpen());
     const [rollsLimit, setRollsLimit] = useState<number>(ROLLS_PAGE_SIZE);
     const [editingScoreId, setEditingScoreId] = useState<string | null>(null);
+    const [removing, setRemoving] = useState<string[]>([]);
     const [editScoreVal, setEditScoreVal] = useState<string>('');
     const [renamingId, setRenamingId] = useState<string | null>(null);
     const [renameVal, setRenameVal] = useState<string>('');
@@ -184,56 +192,10 @@ export function SessionPanel({
     }, [entries, currentTurn, turnKey, gm]);
     const readyNames = readyNotice && readyNotice.turnKey === turnKey ? readyNotice.names : [];
     const curIdx = entries.findIndex(e => e.id === currentTurn);
-    const nextIdx = curIdx >= 0 ? (curIdx + 1) % entries.length : 0;
-    const nextCombatant = entries.length > 0 ? entries[nextIdx] : null;
-
-    // B475/B476: what the end of a turn does to the combatant whose turn it was. Frightened goes down by 1: the drop is an op evaluated by the writer
-    // on the list it reads, and it leaves a marker of that turn on the condition (so a turn never lowers it twice, whatever the reload or device, and
-    // going back one turn gives the point back only for that turn). The ref only remembers «Frightened 1 → gone» for this session (no entry to mark).
-    // Persistent Damage raises a reminder with a roll and a flat check.
-    const turnEndTicks = useRef<TurnEndTick[]>([]);
-    // «Reset initiative»: the history of the fight that ended must not reach the next one (round 1 and the same ids again).
-    // An empty current turn is not the sign: removing the combatant whose turn it is leaves one too, in the same fight
-    useEffect(() => { turnEndTicks.current = []; }, [initiativeClearedAt]);
-    const [persistentFor, setPersistentFor] = useState<string | null>(null);
-    const conditionsOf = (entry: InitiativeEntry) => sanitizeConditions(entry.isMonster ? entry.conditions : playerConditions?.[entry.id]);
-    const conditionWriter = (entry: InitiativeEntry) => (entry.isMonster ? onConditions : onPlayerConditions);
-    const handleNextTurn = () => {
-        const ended = gm ? entries.find(e => e.id === currentTurn) : undefined;
-        if (ended) {
-            const conditions = conditionsOf(ended);
-            const plan = planTurnEndDrop(conditions, turnEndMark(currentRound, ended.id));
-            const write = conditionWriter(ended);
-            if (write && plan.ops.length > 0) {
-                plan.ops.forEach(op => write(ended.id, op));
-                turnEndTicks.current = recordTurnEndTick(turnEndTicks.current, { id: ended.id, round: currentRound, dropped: plan.dropped });
-            }
-            setPersistentFor(persistentDamageItems(conditions).length > 0 ? ended.id : null);
-        } else {
-            setPersistentFor(null);
-        }
-        const res = nextTurn(entries, currentTurn, currentRound);
-        onTurn(res.nextTurnId, res.round);
-    };
-    const handlePrevTurn = () => {
-        const res = prevTurn(entries, currentTurn, currentRound);
-        setPersistentFor(null);
-        // Back to the turn that had just ended: what its end dropped comes back (only a condition that still has that turn's marker)
-        const back = gm ? entries.find(e => e.id === res.prevTurnId) : undefined;
-        if (back) {
-            const turn = turnEndMark(res.round, back.id);
-            const { tick, rest } = takeTurnEndTick(turnEndTicks.current, back.id, res.round);
-            turnEndTicks.current = rest;
-            const write = conditionWriter(back);
-            // Worth a write only when this turn's drop is visible (marker) or was made from here (tick): any other Back changes nothing
-            if (write && (tick || conditionsOf(back).some(c => END_OF_TURN_DROP.has(c.id) && c.droppedAt === turn))) {
-                planTurnEndUndo(tick?.dropped, turn).forEach(op => write(back.id, op));
-            }
-        }
-        onTurn(res.prevTurnId, res.round);
-    };
-    const persistentEntry = gm && persistentFor ? entries.find(e => e.id === persistentFor) : undefined;
-    const persistentItems = persistentEntry ? persistentDamageItems(conditionsOf(persistentEntry)) : [];
+    const { nextCombatant, handleNextTurn, handlePrevTurn, reminder } = useSessionTurns({
+        entries, currentTurn, currentRound, pendingTurn, manualIds, initiativeClearedAt, gm, nameOf,
+        onTurn, onStats, onConditions, playerConditions, onPlayerConditions,
+    });
     // Nothing to go back to before the first turn, or from the first combatant of round 1
     const prevDisabled = curIdx < 0 || (curIdx === 0 && currentRound <= 1);
     const commitRename = (id: string) => {
@@ -339,21 +301,11 @@ export function SessionPanel({
 
                 {gm && readyNames.length > 0 && (
                     <p className="gm-session-hint gm-session-hint-box gm-recharge-notice" role="status">
-                        <Icon name="lightning" /> {readyNames.map(name => t('gm.recharge.available').replace('{name}', name)).join(' · ')}
+                        <Icon name="lightning" /> {readyNames.map(name => formatMessage(t('gm.recharge.available'), { name })).join(' · ')}
                     </p>
                 )}
 
-                {persistentEntry && persistentItems.length > 0 && (
-                    <PersistentDamageReminder
-                        name={persistentEntry.name}
-                        shownName={nameOf(persistentEntry)}
-                        monsterId={persistentEntry.isMonster ? persistentEntry.monsterId : undefined}
-                        items={persistentItems}
-                        onEnd={item => conditionWriter(persistentEntry)?.(persistentEntry.id, persistentEndOp(item))}
-                        onApplyDamage={persistentEntry.isMonster && onStats ? total => { void onStats(persistentEntry.id, { kind: 'hp', expression: { kind: 'damage', amount: total } }); } : undefined}
-                        onDismiss={() => setPersistentFor(null)}
-                    />
-                )}
+                {reminder}
 
                 {entries.length === 0 ? (
                     <p className="gm-session-hint gm-session-hint-box">
@@ -474,8 +426,8 @@ export function SessionPanel({
                                                             <button
                                                                 type="button"
                                                                 className={`gm-recharge-chip${chip.ready ? ' gm-recharge-chip-ready' : ''}`}
-                                                                title={t('gm.recharge.chipOpen').replace('{name}', nameOf(e))}
-                                                                aria-label={`${chip.name}: ${chip.ready ? t('gm.recharge.ready') : countLabel(t, 'gm.recharge.waiting', chip.left)} (${t('gm.recharge.chipOpen').replace('{name}', nameOf(e))})`}
+                                                                title={formatMessage(t('gm.recharge.chipOpen'), { name: nameOf(e) })}
+                                                                aria-label={`${chip.name}: ${chip.ready ? t('gm.recharge.ready') : countLabel(t, 'gm.recharge.waiting', chip.left)} (${formatMessage(t('gm.recharge.chipOpen'), { name: nameOf(e) })})`}
                                                                 onClick={() => onOpenStatBlock(e)}
                                                             >
                                                                 {chip.name} {chip.ready ? '✓' : chip.left}
@@ -623,10 +575,15 @@ export function SessionPanel({
                                                         type="button"
                                                         className="gm-remove-entry-btn"
                                                         title={t('gm.remove')}
-                                                        aria-label={`${t('gm.remove')}: ${nameOf(e)}`}
-                                                        onClick={() => onRemoveMonster(e.id)}
+                                                        disabled={removing.includes(e.id)}
+                                                        aria-label={`${t(removing.includes(e.id) ? 'gm.removing' : 'gm.remove')}: ${nameOf(e)}`}
+                                                        onClick={async () => {
+                                                            setRemoving(ids => [...ids, e.id]);
+                                                            try { await onRemoveMonster(e.id); }
+                                                            finally { setRemoving(ids => ids.filter(id => id !== e.id)); }
+                                                        }}
                                                     >
-                                                        <Icon name="close" /> {t('gm.remove')}
+                                                        <Icon name="close" /> {t(removing.includes(e.id) ? 'gm.removing' : 'gm.remove')}
                                                     </button>
                                                 )}
                                             </div>
@@ -781,7 +738,7 @@ export function SessionPanel({
                                         </div>
                                         <code className="gm-roll-formula" title={diceText}>{diceText}</code>
 
-                                        {gm && isMonsterInitiativeRoll(r) && (
+                                        {gm && isMonsterInitiativeRoll(r) && rollTimeAfterClear(r, initiativeClearedAt, initiativeClearedAtServer) !== undefined && (
                                             <div className="gm-roll-choice">
                                                 <MonsterRollChoice
                                                     isSecret={isSecret}

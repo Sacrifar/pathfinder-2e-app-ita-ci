@@ -14,5 +14,5 @@ export interface KnownBug {
 /** Vuoto: K10-01 e K10-02 corretti nel lotto 2A (docs/report/fix-2a-dadi-tiri.md) */
 export const KNOWN_BUGS: KnownBug[] = [];
 
-/** Celle note per modalita' (confronto con `!==`): una cella in piu' o in meno si vede anche se qualcuno aggiorna solo `cells` */
+/** Celle note per modalità. Anche il −1 all'attacco del Pugnale è previsto dalla regola 2 in GRID, quindi zero eccezioni. */
 export const KNOWN_CASES = { normale: 0, completa: 0 };

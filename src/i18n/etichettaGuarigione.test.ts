@@ -23,11 +23,10 @@ describe('etichetta dei tiri di guarigione', () => {
 
     it.each([
         [{ en: 'Soothe', it: 'Lenire' }, 'Healing: Soothe', 'Guarigione: Lenire'],
-        // Heal in italiano è «Guarigione»: nel registro la parola non si ripete
-        [{ en: 'Heal', it: 'Guarigione' }, 'Healing: Heal', 'Guarigione'],
+        [{ en: 'Heal', it: 'Guarire' }, 'Healing: Heal', 'Guarigione: Guarire'],
     ])('registro dei tiri degli incantesimi: %o', (name, english, italian) => {
         const t = (key: string) => key;
-        const parts = spellHealingRollParts([name], '', t);
+        const parts = spellHealingRollParts([name], '');
         expect(renderRollLabel(parts, t, 'en')).toBe(english);
         expect(renderRollLabel(parts, t, 'it')).toBe(italian);
     });

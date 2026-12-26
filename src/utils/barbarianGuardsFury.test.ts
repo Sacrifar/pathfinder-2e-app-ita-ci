@@ -21,15 +21,17 @@ const feat = (name: string, level: number): CharacterFeat => {
 };
 const build = (withFeat: boolean): Character => recalculateCharacter({
     ...createEmptyCharacter(), classId: barbarian.id, level: 4, ancestryId: human,
-    feats: withFeat ? [feat('Guard\'s Fury', 4)] : [],
+    // la Dedizione che il talento richiede c'è sempre: la differenza è il solo talento
+    feats: [feat('Ulfen Guard Dedication', 2), ...(withFeat ? [feat('Guard\'s Fury', 4)] : [])],
 } as Character);
 const melee = { isRanged: false, isThrown: false, isAgile: false };
 
 describe('Furia della Guardia (Guard\'s Fury): +4 al danno dell\'ira vicino all\'alleato', () => {
     it('lo slug del talento e il suo _id sono riconosciuti', () => {
         const f = getFeats().find(x => x.name === 'Guard\'s Fury')!;
-        expect(hasGuardsFury({ ...createEmptyCharacter(), level: 4, feats: [{ featId: f.id, level: 4, source: 'class' }] } as Character)).toBe(true);
-        expect(hasGuardsFury({ ...createEmptyCharacter(), level: 4, feats: [{ featId: f.rawId!, level: 4, source: 'class' }] } as Character)).toBe(true);
+        const ulfen = feat('Ulfen Guard Dedication', 2);
+        expect(hasGuardsFury({ ...createEmptyCharacter(), level: 4, feats: [ulfen, { featId: f.id, level: 4, source: 'class' }] } as Character)).toBe(true);
+        expect(hasGuardsFury({ ...createEmptyCharacter(), level: 4, feats: [ulfen, { featId: f.rawId!, level: 4, source: 'class' }] } as Character)).toBe(true);
         expect(hasGuardsFury(build(false))).toBe(false);
     });
 
@@ -42,7 +44,7 @@ describe('Furia della Guardia (Guard\'s Fury): +4 al danno dell\'ira vicino all\
         expect(getRageStrikeDamage(down, melee)).toBe(2);
         expect(collectSituationalEffects(down).groups.some(g => g.toggle === GUARDS_FURY_TOGGLE)).toBe(false);
         // il talento resta nella scheda: risalendo al 4° tutto riappare
-        expect(down.feats).toHaveLength(1);
+        expect(down.feats.filter(f => f.featId === feat('Guard\'s Fury', 4).featId)).toHaveLength(1);
         const up = recalculateCharacter({ ...down, level: 4 } as Character);
         expect(hasGuardsFury(up)).toBe(true);
         expect(collectSituationalEffects(up).groups.some(g => g.toggle === GUARDS_FURY_TOGGLE)).toBe(true);
@@ -51,7 +53,7 @@ describe('Furia della Guardia (Guard\'s Fury): +4 al danno dell\'ira vicino all\
 
     it('voce senza livello: come il resto del file, non attiva', () => {
         const f = getFeats().find(x => x.name === 'Guard\'s Fury')!;
-        const noLevel = { ...createEmptyCharacter(), level: 4, feats: [{ featId: f.id, source: 'class' }] } as unknown as Character;
+        const noLevel = { ...createEmptyCharacter(), level: 4, feats: [feat('Ulfen Guard Dedication', 2), { featId: f.id, source: 'class' }] } as unknown as Character;
         expect(hasGuardsFury(noLevel)).toBe(false);
     });
 

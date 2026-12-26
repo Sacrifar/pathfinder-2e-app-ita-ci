@@ -65,8 +65,8 @@ afterEach(() => {
     localStorage.clear();
 });
 
-describe('SpellsPanel: ranghi comprimibili (S11)', () => {
-    it('livello 10: tutti i ranghi aperti; il clic sul rango 3 nasconde le sue righe e solo quelle', async () => {
+describe('SpellsPanel: gradi comprimibili (S11)', () => {
+    it('livello 10: tutti i gradi aperti; il clic sul grado 3 nasconde le sue righe e solo quelle', async () => {
         await mount(bard(10, 5));
         for (let r = 1; r <= 5; r++) {
             expect(toggleOf(r)?.getAttribute('aria-expanded')).toBe('true');
@@ -96,13 +96,13 @@ describe('SpellsPanel: ranghi comprimibili (S11)', () => {
         localStorage.setItem('pf2e-language', 'it');
         await mount(bard(10, 5));
         const btn = Array.from(container.querySelectorAll<HTMLButtonElement>('.spell-rank-toggle')).find(b => (b.textContent ?? '').includes('3'))!;
-        expect(btn.textContent).toContain('Rango');
-        expect(btn.getAttribute('title')).toBe('Comprimi questo rango');
+        expect(btn.textContent).toContain('Grado');
+        expect(btn.getAttribute('title')).toBe('Comprimi questo grado');
         await act(async () => { btn.click(); });
-        expect(btn.getAttribute('title')).toBe('Espandi questo rango');
+        expect(btn.getAttribute('title')).toBe('Espandi questo grado');
     });
 
-    it('livello 20 (ranghi 1-10): di partenza sono aperti il 10 e il 9; un clic apre quello scelto senza chiudere gli altri', async () => {
+    it('livello 20 (gradi 1-10): di partenza sono aperti il 10 e il 9; un clic apre quello scelto senza chiudere gli altri', async () => {
         await mount(bard(20, 10));
         expect(toggleOf(10)!.getAttribute('aria-expanded')).toBe('true');
         expect(toggleOf(9)!.getAttribute('aria-expanded')).toBe('true');
@@ -121,7 +121,7 @@ describe('SpellsPanel: ranghi comprimibili (S11)', () => {
         expect(toggleOf(4)!.getAttribute('aria-expanded')).toBe('false');
     });
 
-    it('livello 18 (rango più alto 9): è aperto solo il 9', async () => {
+    it('livello 18 (grado più alto 9): è aperto solo il 9', async () => {
         await mount(bard(18, 9));
         expect(toggleOf(9)!.getAttribute('aria-expanded')).toBe('true');
         expect(toggleOf(8)!.getAttribute('aria-expanded')).toBe('false');
@@ -139,7 +139,7 @@ describe('SpellsPanel: ranghi comprimibili (S11)', () => {
         expect(rowsOf(2)).not.toBeNull();
     });
 
-    it('voce archetipo (chiave a:<slug>:<rango>): comprimibile, il rango più alto della voce è aperto da L11', async () => {
+    it('voce archetipo (chiave a:<slug>:<rango>): comprimibile, il grado più alto della voce è aperto da L11', async () => {
         const base = bard(11, 6);
         const entry: ArchetypeSpellcastingEntry = {
             archetype: 'Wizard', archetypeSlug: 'wizard-dedication', tradition: 'arcane', spellcastingType: 'prepared',
@@ -173,7 +173,7 @@ describe('SpellsPanel: ranghi comprimibili (S11)', () => {
         expect(toggleOf(1)!.getAttribute('aria-expanded')).toBe('false');
     });
 
-    it('lo storage dei ranghi non viene riletto a ogni render dello stesso personaggio', async () => {
+    it('lo storage dei gradi non viene riletto a ogni render dello stesso personaggio', async () => {
         // La spia sta su `localStorage` (l'istanza): in happy-dom `Storage.prototype.getItem` non intercetta e il test passava sempre
         const spy = vi.spyOn(localStorage, 'getItem');
         const reads = () => spy.mock.calls.filter(c => c[0] === 'pf2e-spell-rank-open').length;
@@ -193,7 +193,7 @@ describe('SpellsPanel: ranghi comprimibili (S11)', () => {
         }
     });
 
-    it('al primo mount lo storage dei ranghi viene letto una sola volta', async () => {
+    it('al primo mount lo storage dei gradi viene letto una sola volta', async () => {
         const spy = vi.spyOn(localStorage, 'getItem');
         try {
             await mount(bard(11, 6, 'pg-unico'));

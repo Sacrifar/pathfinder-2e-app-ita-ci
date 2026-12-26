@@ -5,8 +5,10 @@ import type { Character } from '../types';
 import { getFeatById } from '../data/pf2e-loader';
 import { ancestries, classes, skills as skillsData } from '../data';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
-import { getLoreLabel } from './knownLore';
+import { savedLoreLabel } from './knownLore';
 import { savedSkillName } from './ancestryBackgroundEffects';
+import { getExtraSkillIncreaseCount } from './customSlots';
+import { getCountedSkillIncrease } from './skillActions';
 import { COMBAT_FLEXIBILITY_SOURCE } from './fighterCombatFlexibility';
 import { getCharacterSkillIncreaseLevels, hasAbilityBoostAtLevel } from './levelingSchedule';
 import { getFeatSlotRows, getFeatSlotsByLevel, getGrantedClassFeatures, isFeatWithoutSlot } from './featSlotRows';
@@ -38,6 +40,8 @@ export interface PrintLevelRow {
     abilityBoost: boolean;
     /** Skill increase of this level: the skill's localized name, '' while unchosen, undefined when the level has none */
     skillIncrease?: string;
+    /** Skill increases added by hand at this level (Custom Skill Increases), as `skillIncrease` one by one; absent when none */
+    extraSkillIncreases?: string[];
     slots: PrintLevelSlot[];
     /** Free feats granted by heritage, background or a class specialization (they do not use a slot) */
     freeFeats: string[];
@@ -69,9 +73,11 @@ export function getFeatsByLevel(character: Character, language: 'en' | 'it'): Pr
     const unmetFeats = getUnmetDedicationFeats(character);
     const skillLevels = getCharacterSkillIncreaseLevels(character);
     const grantedClassFeatures = getGrantedClassFeatures(character, new Set((selectedClass?.features || []).map(f => f.name)));
-    const skillName = (raw: string): string => {
+    // What the sidebar writes for the slot (levelSections.ts), '' while it is to be filled
+    const increaseLabel = (level: number, extraIndex?: number): string => {
+        const raw = getCountedSkillIncrease(character, level, extraIndex);
         const def = skillsData.find(s => s.name.toLowerCase() === raw.toLowerCase());
-        return def ? (language === 'it' && def.nameIt ? def.nameIt : def.name) : getLoreLabel(savedSkillName(raw), language);
+        return !raw ? '' : def ? (language === 'it' && def.nameIt ? def.nameIt : def.name) : savedLoreLabel(savedSkillName(raw), language);
     };
 
     return Array.from({ length: 20 }, (_, i) => i + 1).map(level => {
@@ -116,10 +122,12 @@ export function getFeatsByLevel(character: Character, language: 'en' | 'it'): Pr
             // Ancestry features of level 0 are gained at level 1
             ...(selectedAncestry?.levelFeatures || []).filter(f => Math.max(1, f.level) === level).map(f => (language === 'it' && f.nameIt ? f.nameIt : f.name)),
         ];
+        const extraIncreases = Array.from({ length: getExtraSkillIncreaseCount(character, level) }, (_, i) => increaseLabel(level, i));
         return {
             level,
             abilityBoost: level > 1 && hasAbilityBoostAtLevel(level, variantRules.gradualAbilityBoosts),
-            ...(skillLevels.includes(level) ? { skillIncrease: character.skillIncreases?.[level] ? skillName(character.skillIncreases[level]) : '' } : {}),
+            ...(skillLevels.includes(level) ? { skillIncrease: increaseLabel(level) } : {}),
+            ...(extraIncreases.length > 0 ? { extraSkillIncreases: extraIncreases } : {}),
             slots,
             freeFeats,
             ...(leftFreeFeats.length > 0 ? { leftFreeFeats } : {}),

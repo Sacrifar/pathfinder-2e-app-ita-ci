@@ -21,7 +21,7 @@ const statusOf = (c: Parameters<typeof getItemGrantedSpellEntries>[0], spell: st
 export const QA_SPECS_H: QaSpec[] = [
     {
         file: 'BP1-mago-bacchette-lista-L5', no: 231, name: 'Mago Bacchette QA L5', cls: 'Wizard', level: 5, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
-        note: 'Bacchette (fix-bacchette-pergamene): Mago arcano L5 con due Magic Wand di 1° rango: Force Barrage (nella sua lista: «Lancia» attivo) e Phantom Pain (solo occulta: «Lancia» spento col motivo «non è nella tua lista di incantesimi», nessun «Sovraccarica»)',
+        note: 'Bacchette (fix-bacchette-pergamene): Mago arcano L5 con due Magic Wand di 1° grado: Force Barrage (nella sua lista: «Lancia» attivo) e Phantom Pain (solo occulta: «Lancia» spento col motivo «non è nella tua lista di incantesimi», nessun «Sovraccarica»)',
         items: [
             { name: WAND, kind: 'gear', heldSpell: 'Force Barrage' },
             { name: WAND, kind: 'gear', heldSpell: 'Phantom Pain' },
@@ -36,7 +36,7 @@ export const QA_SPECS_H: QaSpec[] = [
     },
     {
         file: 'BP2-mago-pergamene-L5', no: 232, name: 'Mago Pergamene QA L5', cls: 'Wizard', level: 5, classKey: 'int', boosts: ['int', 'dex', 'con', 'wis'],
-        note: 'Pergamene (fix-bacchette-pergamene): Mago arcano L5 con 2 pergamene uguali di Force Barrage (1° rango; ogni lancio ne consuma una: 2 → 1 → nessuna) e una pergamena di Phantom Pain (solo occulta: «Lancia e consuma» spento col motivo, la pergamena non si consuma)',
+        note: 'Pergamene (fix-bacchette-pergamene): Mago arcano L5 con 2 pergamene uguali di Force Barrage (1° grado; ogni lancio ne consuma una: 2 → 1 → nessuna) e una pergamena di Phantom Pain (solo occulta: «Lancia e consuma» spento col motivo, la pergamena non si consuma)',
         items: [
             { name: SCROLL, kind: 'gear', heldSpell: 'Force Barrage', quantity: 2 },
             { name: SCROLL, kind: 'gear', heldSpell: 'Phantom Pain' },

@@ -113,7 +113,7 @@ describe('activateBattleForm', () => {
         expect(battleFormTempHp({ formId: DRAGON_FORM, rank: 8, choices: { dragonType: 'cinder' } })).toBe(15);
     });
 
-    it('una seconda forma sostituisce la prima (un solo polimorfismo) e un id sconosciuto non cambia nulla', () => {
+    it('una seconda forma sostituisce la prima (una sola metamorfosi) e un id sconosciuto non cambia nulla', () => {
         const a = activateBattleForm(wizard(), { formId: ANIMAL_BEAR, rank: 2 });
         const b = activateBattleForm(a, { formId: PEST_FORM });
         expect(b.battleForm?.formId).toBe(PEST_FORM);

@@ -6,7 +6,7 @@
 import { LoadedSpell, SpellHeightening } from '@/data/pf2e-loader';
 import { Character } from '@/types/character';
 import { getClassIdByName } from '../data/classMetadata';
-import { canCastAsSignatureFromEsotericPolymath } from './esotericPolymath';
+import { getEffectiveRepertoire, polymathPreparation } from './esotericPolymath';
 import { isArcaneEvolutionSignature } from './sorcererEvolutions';
 import { getDedicationSpellcastingList } from './dedicationSpellcasting';
 import { getSpellById } from '../data/pf2e-loader';
@@ -17,6 +17,7 @@ import { getEffectiveFeats } from './featSlotUsage';
 import { hasUltimatePolymath } from './ultimatePolymath';
 import { getBardMuseSpell } from '../data/classGrantedSpells';
 import { getSpellByStoredId } from './spellSlug';
+import { getAutoHeightenRank, getMaxSlotRank, learnedSpellRank } from './spellRanks';
 import { getSummonRuleForSpell } from './summonSpellTable'; // non da summonRules: questo modulo e' nell'avvio
 
 /**
@@ -48,14 +49,7 @@ export function getSummoningSlotRanks(character: Character): number[] {
         .map(s => s.rank);
 }
 
-/**
- * Highest spell rank the character has slots for (0 if none).
- */
-export function getMaxSlotRank(character: Character): number {
-    const slots = character.spellcasting?.spellSlots || {};
-    return Object.entries(slots).reduce(
-        (max, [rank, s]) => (s && s.max > 0 && Number(rank) > max ? Number(rank) : max), 0);
-}
+export { getAutoHeightenRank, getMaxSlotRank };
 
 /** Incantesimo che si può lanciare dagli slot d'evocazione di Master Summoner. */
 const fitsSummoningSlot = (spell: LoadedSpell): boolean => spell.traits.some(t => t === 'summon' || t === 'incarnate');
@@ -64,6 +58,17 @@ const fitsSummoningSlot = (spell: LoadedSpell): boolean => spell.traits.some(t =
 export function getMaxCastRank(character: Character, spell: LoadedSpell): number {
     const summoning = fitsSummoningSlot(spell) ? getSummoningSlotRanks(character).filter(rank => rank < 10) : [];
     return Math.max(getMaxSlotRank(character), ...summoning);
+}
+
+/** A restricted summoning slot can replace the last ordinary slot even below the highest rank. */
+export function hasRepertoireSlot(character: Character, spell: LoadedSpell, rank: number): boolean {
+    return (character.spellcasting?.spellSlots[rank]?.max ?? 0) > 0
+        || (rank < 10 && fitsSummoningSlot(spell) && getSummoningSlotRanks(character).includes(rank));
+}
+
+/** Player Core p. 297: a higher slot raises the rank even without an additional effect. */
+function isSlotSpell(spell: LoadedSpell): boolean {
+    return spell.rank > 0 && !spell.isRitual && !spell.traits?.includes('focus') && !spell.traits?.includes('cantrip');
 }
 
 /**
@@ -76,7 +81,6 @@ export function getAvailableHeightenedLevels(
     knownHeightenedLevels: number[],
     maxSlotRank?: number
 ): number[] {
-    const heightening = getEffectiveHeightening(spell);
     const baseRank = spell.rank;
     // A spell can only be heightened to a rank the caster actually has slots for
     const cap = maxSlotRank !== undefined ? Math.min(characterLevel, maxSlotRank) : characterLevel;
@@ -84,6 +88,7 @@ export function getAvailableHeightenedLevels(
 
     // Cantrips can be heightened starting from level 3 (typically)
     if (baseRank === 0) {
+        const heightening = getEffectiveHeightening(spell);
         // Cantrips heighten at specific levels based on their heightening data
         if (heightening?.type === 'fixed') {
             Object.keys(heightening.levels || {}).forEach(level => {
@@ -103,23 +108,12 @@ export function getAvailableHeightenedLevels(
             }
         }
     } else {
-        // Ranked spells can be heightened to any level above base rank
-        // up to character level, if they have heightening data
-        if (heightening) {
-            for (let level = baseRank + 1; level <= cap; level++) {
-                // Check if this level is not already known as heightened
-                if (!knownHeightenedLevels.includes(level)) {
-                    // For fixed heightening, only allow levels that are defined
-                    if (heightening.type === 'fixed') {
-                        if (heightening.levels && heightening.levels[level.toString()]) {
-                            availableLevels.push(level);
-                        }
-                    } else {
-                        // For interval heightening, allow any level above base
-                        availableLevels.push(level);
-                    }
-                }
-            }
+        // Fixed thresholds change the effect, not which slot ranks can be learned.
+        const slot = isSlotSpell(spell);
+        const heightening = slot ? undefined : getEffectiveHeightening(spell);
+        for (let level = baseRank + 1; level <= cap; level++) {
+            if (knownHeightenedLevels.includes(level)) continue;
+            if (slot || heightening?.type === 'interval' || heightening?.levels?.[level]) availableLevels.push(level);
         }
     }
 
@@ -248,11 +242,10 @@ export function getHeightenedSpellData(
 }
 
 /**
- * Check if a spell can be heightened (has heightening data)
+ * Eligibility for a higher rank is independent of the data used to calculate its effects.
  */
 export function canSpellBeHeightened(spell: LoadedSpell): boolean {
-    const h = getEffectiveHeightening(spell);
-    return h !== undefined && h !== null;
+    return isSlotSpell(spell) || !!getEffectiveHeightening(spell);
 }
 
 /**
@@ -260,6 +253,11 @@ export function canSpellBeHeightened(spell: LoadedSpell): boolean {
  * Includes Esoteric Polymath daily preparation if applicable
  */
 export function isSignatureSpell(character: Character, spellId: string): boolean {
+    if (character.spellcasting?.spellcastingType === 'prepared' && character.spellcasting.archetypeCasting) return false;
+    // A saved choice for a forgotten spell cannot turn a loan into a signature spell.
+    const prep = polymathPreparation(character, spellId);
+    if (prep) return prep.signature;
+
     // Check base signature spells
     const isBaseSignature = character.spellcasting?.signatureSpells?.includes(spellId) || false;
     if (isBaseSignature) return true;
@@ -280,24 +278,64 @@ export function isSignatureSpell(character: Character, spellId: string): boolean
     if (isReanimatorSignature(character, spellId)) return true;
 
     // Arcane Evolution (Stregone): firma del giorno
-    if (isArcaneEvolutionSignature(character, spellId)) return true;
-
-    // Check Esoteric Polymath daily preparation
-    return canCastAsSignatureFromEsotericPolymath(character, spellId);
+    return isArcaneEvolutionSignature(character, spellId);
 }
 
-/** Display learned heightened versions and signature spells at their casting rank. */
-export function getSpontaneousHeightenedSpells(character: Character, knownSpells: LoadedSpell[], rank: number): LoadedSpell[] {
+/** Learned ranks occupy places. A signature adds free casts down to the original minimum
+ * only while at least one of its learned ranks is accessible. A book loan ignores old choices. */
+interface RepertoireSpell {
+    spell: LoadedSpell;
+    placed?: number;
+    learned: Set<number>;
+    signature: boolean;
+}
+
+export function repertoireSpellRanks(character: Character, resolve: (id: string) => LoadedSpell | undefined = getSpellByStoredId, knownSpells?: LoadedSpell[]) {
+    const sc = character.spellcasting;
+    const entries = new Map<string, RepertoireSpell>();
+    if (!sc || (sc.spellcastingType !== 'spontaneous' && !sc.archetypeCasting)) return entries;
+    const prep = sc.spellcastingType === 'spontaneous' ? polymathPreparation(character) : undefined;
+    const loan = prep?.isInRepertoire ? undefined : prep?.id;
+    for (const spell of knownSpells ?? getEffectiveRepertoire(character, prep).map(resolve)) {
+        if (!spell || spell.rank < 1) continue;
+        const placed = learnedSpellRank(sc, spell, loan);
+        entries.set(spell.id, { spell, placed, learned: new Set([placed]), signature: false });
+    }
+    // A prepared dedication has one placed row per known spell, with no extra versions or signatures.
+    if (sc.spellcastingType !== 'spontaneous') return entries;
+    for (const h of sc.heightenedSpells ?? []) {
+        if (h._esotericPolymath) continue;
+        const spell = entries.get(h.spellId)?.spell ?? resolve(h.spellId);
+        if (!spell || spell.id === loan || spell.rank < 1 || h.heightenedLevel <= spell.rank) continue;
+        const entry = entries.get(spell.id) ?? { spell, learned: new Set<number>(), signature: false };
+        entry.learned.add(h.heightenedLevel);
+        entries.set(spell.id, entry);
+    }
+    const maxRank = getMaxSlotRank(character);
+    for (const entry of entries.values()) {
+        const { spell, learned } = entry;
+        const minimum = Math.min(...learned);
+        if (minimum > maxRank && minimum > getMaxCastRank(character, spell)) entries.delete(spell.id);
+        else entry.signature = isSignatureSpell(character, spell.id)
+            && (spell.id === prep?.id || canSpellBeHeightened(spell) || Math.max(...learned) > spell.rank);
+    }
+    return entries;
+}
+
+export function offersRepertoireRank(entry: RepertoireSpell, rank: number): boolean {
+    return entry.learned.has(rank) || (entry.signature && rank >= entry.spell.rank);
+}
+
+/** Rows in addition to the placed spell, always calculated from the original. */
+export function getSpontaneousHeightenedSpells(character: Character, known: LoadedSpell[] | Map<string, RepertoireSpell>, rank: number): LoadedSpell[] {
     if (character.spellcasting?.spellcastingType !== 'spontaneous') return [];
     const hasSlot = !!character.spellcasting.spellSlots[rank]?.max;
     if (!hasSlot && !getSummoningSlotRanks(character).includes(rank)) return [];
-    return knownSpells.filter((spell, index) => spell.rank > 0 && spell.rank < rank
-        && (hasSlot || fitsSummoningSlot(spell))
-        && knownSpells.findIndex(s => s.id === spell.id) === index
-        && !knownSpells.some(s => s.id === spell.id && s.rank === rank)
-        && ((isSignatureSpell(character, spell.id) && canSpellBeHeightened(spell))
-            || character.spellcasting?.heightenedSpells?.some(h => h.spellId === spell.id && h.heightenedLevel === rank)))
-        .map(spell => ({ ...spell, ...getHeightenedSpellData(spell, rank), baseRank: spell.rank, rank, heightenedLevel: rank }));
+    const entries = Array.isArray(known) ? repertoireSpellRanks(character, getSpellByStoredId, known) : known;
+    return [...entries.values()].filter(entry => entry.placed !== rank && (hasSlot || fitsSummoningSlot(entry.spell))
+        && offersRepertoireRank(entry, rank))
+        .map(({ spell }) => rank === spell.rank ? spell
+            : { ...spell, ...getHeightenedSpellData(spell, rank), baseRank: spell.rank, rank, heightenedLevel: rank });
 }
 
 /**
@@ -337,7 +375,7 @@ export function canCastAtLevel(
     // Check if the heightened version is in the repertoire
     const knownHeightened = character.spellcasting?.heightenedSpells || [];
     const hasHeightenedVersion = knownHeightened.some(
-        h => h.spellId === spellId && h.heightenedLevel === targetLevel
+        h => !h._esotericPolymath && h.spellId === spellId && h.heightenedLevel === targetLevel
     );
 
     return hasHeightenedVersion;
@@ -378,7 +416,7 @@ export function getEffectiveCastLevel(
 
     // Check known heightened versions
     const knownHeightened = character.spellcasting?.heightenedSpells || [];
-    const heightenedEntry = knownHeightened.find(h => h.spellId === spellId);
+    const heightenedEntry = knownHeightened.find(h => !h._esotericPolymath && h.spellId === spellId);
 
     if (heightenedEntry) {
         return heightenedEntry.heightenedLevel;
@@ -443,15 +481,6 @@ export function getExtraSignatureSpells(character: Character): number {
     // getEffectiveFeats: il `>= 10` non basta, la voce può stare in uno slot più alto (invariante del builder)
     if (!ids || (character.level || 1) < 10) return 0;
     return getEffectiveFeats(character).some(f => ids.includes(f.featId)) ? 2 : 0;
-}
-
-
-/**
- * Cantrips and focus spells are automatically heightened to a rank equal to
- * half the character's level rounded up (minimum 1).
- */
-export function getAutoHeightenRank(characterLevel: number): number {
-    return Math.max(1, Math.ceil((characterLevel || 1) / 2));
 }
 
 /**

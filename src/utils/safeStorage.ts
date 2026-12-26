@@ -13,6 +13,7 @@ export interface CustomSaveError {
 
 interface FailedKey {
     reason: CustomSaveError['reason'];
+    canRetry?: () => boolean;
     /** Gives the CURRENT value to write (the in-memory library), never a snapshot taken when the write failed. */
     current: () => string;
 }
@@ -47,7 +48,7 @@ function publish(): void {
  * storage). On failure it logs, remembers the key in the custom-save-error store and returns false. `current` (optional)
  * gives the value to write again on an explicit retry; without it the last value passed here is used.
  */
-export function safeSetItem(key: string, value: string, current?: () => string): boolean {
+export function safeSetItem(key: string, value: string, current?: () => string, canRetry?: () => boolean): boolean {
     try {
         localStorage.setItem(key, value);
         if (failed.delete(key)) publish();
@@ -58,7 +59,7 @@ export function safeSetItem(key: string, value: string, current?: () => string):
         } catch {
             // nothing else to do
         }
-        failed.set(key, { reason: isQuota(error) ? 'quota' : 'unavailable', current: current ?? (() => value) });
+        failed.set(key, { reason: isQuota(error) ? 'quota' : 'unavailable', current: current ?? (() => value), canRetry });
         publish();
         return false;
     }
@@ -69,16 +70,37 @@ export function safeSetItem(key: string, value: string, current?: () => string):
  * previous state, so a notice whose retry would write the rejected value is wrong) and for sync merges (a stale merge must not
  * replace the pending value of a page edit). Returns false when the write did not happen.
  */
-export function setItemNoRetry(key: string, value: string): boolean {
+export function setItemNoRetry(key: string, value: string, staged = false): boolean {
+    return writeWithoutRetry(key, value, staged) === 'ok';
+}
+
+/** An unavailable store permits a memory-only session. A full, writable store needs rollback. */
+export function writeWithoutRetry(key: string, value: string, staged = false): 'ok' | 'quota' | 'unavailable' {
     try {
         localStorage.setItem(key, value);
         // B607: a successful write is the newest state of the key: the failed value waiting for a retry is obsolete (a retry would
         // write it over this one, e.g. over a newer import or sync merge).
-        if (failed.delete(key)) publish();
-        return true;
-    } catch {
-        return false;
+        if (!staged && failed.delete(key)) publish();
+        return 'ok';
+    } catch (error) {
+        return isQuota(error) ? 'quota' : 'unavailable';
     }
+}
+
+/** Synchronous two-key import. Do not clear pending edits or notify subscribers between writes. */
+export function savePairNoRetry(first: [string, string], second: [string, string]): boolean {
+    try {
+        const before = localStorage.getItem(first[0]);
+        if (!setItemNoRetry(...first, true)) return false;
+        if (!setItemNoRetry(...second, true)) {
+            if (before === null) localStorage.removeItem(first[0]);
+            else setItemNoRetry(first[0], before, true);
+            return false;
+        }
+        const hadFirst = failed.delete(first[0]);
+        if (failed.delete(second[0]) || hadFirst) publish();
+        return true;
+    } catch { return false; }
 }
 
 /**
@@ -127,14 +149,15 @@ export function subscribeCustomSaveError(listener: () => void): () => void {
  * language reload (flushAllSaves, before reloading), never on page hide / tab switch.
  */
 export function retryCustomSaves(): void {
-    for (const [key, { current }] of Array.from(failed.entries())) {
+    for (const [key, { current, canRetry }] of Array.from(failed.entries())) {
         let value: string;
         try {
+            if (canRetry && !canRetry()) continue;
             value = current();
         } catch {
             continue;
         }
-        safeSetItem(key, value, current);
+        safeSetItem(key, value, current, canRetry);
     }
 }
 

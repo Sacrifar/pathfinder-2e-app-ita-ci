@@ -129,7 +129,7 @@ describe('the feat in the open slot (B271 LOW-1)', () => {
 
     it('the feats the occupant granted leave the view with it; other slots are memoized apart', () => {
         const c = fighter([dedication, { featId: 'basic-arcana', level: 8, source: 'bonus', grantedBy: 'wizard-dedication' }]);
-        // il Blocco con lo Scudo che il Guerriero riceve dalla classe non dipende dallo slot aperto: resta nella vista
+        // il Parare con lo Scudo che il Guerriero riceve dalla classe non dipende dallo slot aperto: resta nella vista
         const chosen = (view: Character) => view.feats.filter(f => !f.grantedBy?.startsWith(CLASS_FEATURE_FEAT_GRANT_PREFIX));
         const withExclusion = characterAtLevel(c, 8, 0);
         expect(chosen(withExclusion)).toEqual([]);

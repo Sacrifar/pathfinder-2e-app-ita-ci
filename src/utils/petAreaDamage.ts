@@ -7,6 +7,7 @@
  * and the free text of a Custom Pack companion.
  */
 import { getAnimalCompanionById } from '../data/pets';
+import { getProficiencyBonusForRank } from './proficiencyBonus';
 import { getClasses, getFeats } from '../data/pf2e-loader';
 import type { AnimalCompanionData, Character, CharacterFeat, EidolonData, Pet, PetAttack } from '../types/character';
 import { calculateClassDCWithConditions, normalizeKeyAbilityOptions } from './classProficiency';
@@ -109,7 +110,7 @@ function eidolonAreas(character: Character, data: EidolonData, stats: PetCombatS
             formula: `${4 + Math.max(0, Math.ceil((level - 8) / 2))}d6`, damageType: 'mental', save: 'will', basic: true,
             detail: {
                 en: 'the creature whose mental effect your eidolon saved against; nonlethal; failure: stupefied 1, critical failure: stupefied 2',
-                it: 'la creatura del cui effetto mentale l\'eidolon ha superato il tiro salvezza; non letale; fallimento: Stupito 1, fallimento critico: Stupito 2',
+                it: 'la creatura del cui effetto mentale l\'eidolon ha superato il tiro salvezza; non letale; fallimento: Sbigottito 1, fallimento critico: Sbigottito 2',
             },
         });
     }
@@ -131,7 +132,7 @@ function eidolonAreas(character: Character, data: EidolonData, stats: PetCombatS
             formula: secondary.damage, damageType: 'bludgeoning', save: 'reflex', basic: true,
             detail: {
                 en: 'Strides up to double its Speed through creatures at least one size smaller, each one once',
-                it: 'si Muove fino al doppio della Velocità attraverso creature più piccole di almeno una taglia, ognuna una volta',
+                it: 'Avanza fino al doppio della Velocità attraverso creature più piccole di almeno una taglia, ognuna una volta',
             },
         });
     }
@@ -151,7 +152,7 @@ function companionAreas(character: Character, data: AnimalCompanionData, stats: 
 
     if (has('ac-riding-drake-fire-breath')) {
         // «a trained DC using the drake's Constitution modifier, or an expert DC if the drake is specialized»
-        const proficiency = (has('ac-specialized') ? 4 : 2) + level;
+        const proficiency = getProficiencyBonusForRank(has('ac-specialized') ? 'expert' : 'trained', level, character.variantRules?.proficiencyWithoutLevel);
         out.push({
             id: 'drake-fire-breath', name: { en: 'Fire Breath', it: 'Soffio di Fuoco' },
             formula: `${Math.floor(level / 2)}d6`, damageType: 'fire', save: 'reflex', basic: true, dc: 10 + (stats.attributes.con ?? 0) + proficiency,
@@ -189,7 +190,7 @@ function companionAreas(character: Character, data: AnimalCompanionData, stats: 
     if (findFeat(character, TO_WAR) && getApocalypseMountPerks(character, data).apocalypseMount) {
         perStrike('to-war', { en: 'To War!', it: 'Alla Guerra!' }, {
             en: 'once per 10 minutes, riding it; critical failure: also off-guard until the end of your next turn. Allies who witnessed it gain temporary HP equal to your level and +2 status to damage against the creatures hit',
-            it: 'una volta ogni 10 minuti, in sella; fallimento critico: anche Impreparato fino alla fine del tuo prossimo turno. Gli alleati che vi assistono ottengono PF temporanei pari al tuo livello e +2 di stato ai danni contro le creature travolte',
+            it: 'una volta ogni 10 minuti, in sella; fallimento critico: anche Impreparato fino alla fine del tuo prossimo turno. Gli alleati che vi assistono ottengono PF temporanei pari al tuo livello e +2 di status ai danni contro le creature travolte',
         }, melee);
     }
 

@@ -6,7 +6,7 @@
 import type { Character } from '../types/character';
 import { getFeats } from '../data/pf2e-loader';
 import { hasRevolutionaryInnovation } from './inventorInnovation';
-import { getActiveFeats } from './featSlotUsage';
+import { getEffectiveFeats } from './featSlotUsage';
 
 export interface DamagePart { dice: string; type: string }
 export interface InventorActionDamage {
@@ -30,8 +30,8 @@ const part = (dice: string, type: string): DamagePart => ({ dice, type });
 function owns(character: Character, name: string): boolean {
     const feat = getFeats().find(f => f.name === name);
     if (!feat) return false;
-    // getActiveFeats (not getEffectiveFeats): the level check below is this function's own
-    return getActiveFeats(character).some(f => f.level <= character.level && (f.featId === feat.id || f.featId === feat.rawId));
+    // getEffectiveFeats (not getEffectiveFeats): the level check below is this function's own
+    return getEffectiveFeats(character).some(f => f.level <= character.level && (f.featId === feat.id || f.featId === feat.rawId));
 }
 
 export function getInventorActionDamage(character: Character): InventorActionDamage[] {

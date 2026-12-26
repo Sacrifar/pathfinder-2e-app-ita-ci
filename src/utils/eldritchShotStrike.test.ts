@@ -2,6 +2,13 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { createEmptyCharacter } from '../types';
 import type { ArchetypeSpellcastingEntry, Character } from '../types';
 import { getSpells, getWeapons } from '../data/pf2e-loader';
+import { getGear } from '../data';
+import { personaggio, talento } from '../pages/personaggioTestUtils';
+import { prepareCharacterUpdate } from './characterUpdate';
+import { getSpellPrintData } from './printSpells';
+import { getRestrictedSlotSpells } from './restrictedSlotSpells';
+import { getSpellByStoredId } from './spellSlug';
+import { addBrowserSpellTo } from './spellsPanelState';
 import { applyArmedToFormula, clearArmedModifiers, setArmedModifier, subscribeConsumedModifiers } from './optionalRollStore';
 import { getWeaponOptionalModifiers } from './weaponOptionalModifiers';
 import {
@@ -29,6 +36,54 @@ function archer(level = 6): Character {
 }
 
 afterEach(() => clearArmedModifiers());
+
+describe('Colpo Mistico e Attenuatore del Portale (acqua)', () => {
+    function guerriero(classe: 'Wizard' | 'Sorcerer') {
+        const item = getGear().find(i => i.name === 'Gate Attenuator')!;
+        return personaggio('Fighter', { level: 14, feats: [
+            talento(`${classe} Dedication`, 2), talento(`Basic ${classe} Spellcasting`, 4), talento('Eldritch Archer Dedication', 6),
+        ], equipment: [{ id: item.id, name: item.name, bulk: 0, invested: true, spellGrant: { selectedChoice: 'water' } }] });
+    }
+
+    for (const classe of ['Wizard', 'Sorcerer'] as const) {
+        it(`${classe}: Snowball del solo oggetto non occupa posti né spende lo slot di una vecchia selezione`, () => {
+            const id = spell('Snowball').id;
+            const pg = setSelectedEldritchShot(guerriero(classe), `main|${id}@1`);
+            expect(pg.spellcasting).toMatchObject({ archetypeCasting: `${classe} Archetype`, itemGrantedSpells: [id] });
+            expect.soft(getEldritchShotOptions(pg).map(o => o.key)).toEqual([]);
+            expect.soft(spendEldritchShot(pg).spellcasting!.spellSlots[1].used).toBe(0);
+            const stampa = getSpellPrintData(pg);
+            expect.soft(stampa.entries[0].ranks[0]).toMatchObject({ spells: [], knownCount: 0 });
+            expect(stampa.itemSpells).toMatchObject([{ spell: { id }, left: 1 }]);
+        });
+    }
+
+    it('lo Stregone che ha imparato solo il 2° mantiene solo quel grado anche togliendo l’oggetto', () => {
+        const id = spell('Snowball').id;
+        const base = guerriero('Sorcerer');
+        const pg = prepareCharacterUpdate({ ...base, spellcasting: { ...base.spellcasting!,
+            heightenedSpells: [{ spellId: id, heightenedLevel: 2 }],
+        } });
+        const slot = { source: 'conscious-spell-specialization' as const, rank: 1, max: 1, used: 0, allowed: [id] };
+        expect.soft(getRestrictedSlotSpells(pg, slot, getSpellByStoredId).map(s => s.id)).toEqual([]);
+        for (const c of [pg, prepareCharacterUpdate({ ...pg, equipment: [] })]) {
+            expect.soft(getEldritchShotOptions(c).map(o => o.key)).toEqual([`main|${id}@2`]);
+        }
+    });
+
+    it('il Mago impara Snowball con l’oggetto investito e può ancora usarlo dopo averlo tolto', () => {
+        const snow = spell('Snowball');
+        const pg = prepareCharacterUpdate(addBrowserSpellTo(guerriero('Wizard'), snow, {
+            activeSubTab: 'class', browserTarget: 'class', browserArchetypeSlug: null, slotMode: false,
+            browserMiraculous: false, browserSlotRank: null, browserSlotIndex: null, browserSlotAlt: false, altMode: null,
+        }));
+        const key = `main|${snow.id}@1`;
+        for (const c of [pg, prepareCharacterUpdate({ ...pg, equipment: [] })]) {
+            expect.soft(getEldritchShotOptions(c).map(o => o.key)).toEqual([key]);
+            expect.soft(spendEldritchShot(setSelectedEldritchShot(c, key)).spellcasting!.spellSlots[1].used).toBe(1);
+        }
+    });
+});
 
 describe('Eldritch Shot spell options', () => {
     it('needs the Eldritch Archer Dedication at the current level', () => {
@@ -84,6 +139,10 @@ describe('Eldritch Shot spell options', () => {
 
 describe('Eldritch Shot spell DC and conditions', () => {
     const dcOf = (c: Character) => getEldritchShotOptions(c).find(o => o.spell.name === 'Ray of Frost')!.dc;
+    it('senza livello usa la CD ridotta anche per la dedica', () => {
+        const c = archer(10);
+        expect(dcOf({ ...c, variantRules: { ...c.variantRules, proficiencyWithoutLevel: true } })).toBe(12);
+    });
     const withConditions = (conditions: { id: string; value?: number }[]): Character => ({ ...archer(), conditions }) as Character;
 
     it('Frightened 2 lowers the DC by 2; Clumsy 2 leaves it unchanged', () => {

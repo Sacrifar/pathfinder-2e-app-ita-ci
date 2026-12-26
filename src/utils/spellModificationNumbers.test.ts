@@ -2,7 +2,7 @@
  * Lotto 3a di sf2-spellshape: i NUMERI delle modifiche Spell Trickster.
  *  - i dadi di Choking Smoke (rango ≥ 6) e di Lingering Flames sulla Palla di Fuoco, con il persistente di Lingering scritto a mano (solo il testo del talento lo
  *    dice: «2 persistent fire damage to creatures that fail their save, doubled as normal on a critical failure», +2 per rango);
- *  - il tiro per colpire che Forceful Push (Telekinetic Hand) e Animate Net (Animate Rope) aggiungono: Toppling Tentacles no, Black Tentacles ha già il tratto `attack`;
+ *  - il tiro per colpire che Forceful Push, Animate Net e Toppling Tentacles aggiungono (per quest'ultimo solo su Slither);
  *  - il rango minimo si applica al lancio (rango del lancio), non nella riga senza rango.
  * Aggancio unico del danno: resolveSpellDamage (riga, finestra, dettaglio).
  */
@@ -12,6 +12,8 @@ import { getFeats, getSpells } from '../data/pf2e-loader';
 import { getClassIdByName } from '../data/classMetadata';
 import { recalculateCharacter } from './characterRecalculator';
 import { resolveSpellDamage } from './spellRollModifiers';
+import { getHeightenedSpellData } from './spellHeightening';
+import { getSpellBySlug } from './spellSlug';
 import { parseDiceFormula } from './rollFrom3DResults';
 import {
     SPELL_MODIFICATIONS, getActiveSpellModification, getModificationDiceCount, getSpellModificationsFor, setSpellModification, spellHasAttackRoll,
@@ -22,11 +24,30 @@ const featEntry = (slug: string, level = 4) => {
     return { featId: f.rawId || f.id, level, source: 'class' as const, slotType: 'class' as const };
 };
 const build = (slugs: string[], level = 14): Character =>
-    recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Wizard')!, level, feats: slugs.map(s => featEntry(s, Math.min(level, 12))) } as Character);
+    recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Wizard')!, level, feats: [featEntry('spell-trickster-dedication', 2), ...slugs.map(s => featEntry(s, Math.min(level, 12)))] } as Character);
 const spell = (name: string) => getSpells().find(s => s.name === name)!;
 const chosen = (slugs: string[], name: string, feat: string, level = 14) => setSpellModification(build(slugs, level), spell(name), feat);
 /** the base damage of a Fireball cast at `rank` (6d6 + 2d6 per rank above 3): what the row / window hand to the resolver */
 const fireballAt = (rank: number) => `${2 * rank}d6 fire`;
+
+it('Toppling Tentacles sostituisce anche il veleno intensificato solo su Slither attivo', () => {
+    const slither = spell('Slither');
+    const legacy = spell('Black Tentacles');
+    const bard = { ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 14,
+        feats: [{ featId: 'spell-trickster-dedication', level: 2, source: 'class' as const }, { featId: 'toppling-tentacles', level: 10, source: 'class' as const }] };
+    const c = setSpellModification(setSpellModification(bard, slither, 'toppling-tentacles'), legacy, 'toppling-tentacles');
+    const normal = setSpellModification(c, slither, undefined);
+    expect(normal.spellModification).toEqual({ 'black-tentacles': 'toppling-tentacles' });
+    for (let rank = 5; rank <= 10; rank++) {
+        const base = getHeightenedSpellData(slither, rank).damage;
+        expect(resolveSpellDamage(normal, slither, base, rank).damage).toBe(base);
+        expect(resolveSpellDamage({ ...c, level: 9 }, slither, base, rank).damage).toBe(base);
+        expect(resolveSpellDamage(c, legacy, legacy.damage, rank).damage).toBe('3d6 bludgeoning');
+        expect(resolveSpellDamage(c, slither, base, rank).damage).toBe('3d6 bludgeoning');
+    }
+    const boosted: Character = { ...c, buffs: [{ id: 'b', name: 'b', selector: 'damage', type: 'status', bonus: 2 }] };
+    expect(resolveSpellDamage(boosted, slither, slither.damage, 5).damage).toBe('3d6+2 bludgeoning');
+});
 
 describe('dadi: Choking Smoke e Lingering Flames sulla Palla di Fuoco', () => {
     it('il numero di dadi viene dalla DamageAlteration `dice-number` dei dati (@spell.rank valutato): Choking Smoke 2×(rango−3), Lingering Flames 2+rango', () => {
@@ -87,15 +108,17 @@ describe('dadi: Choking Smoke e Lingering Flames sulla Palla di Fuoco', () => {
 });
 
 describe('tiro per colpire aggiunto: Forceful Push (Telekinetic Hand) e Animate Net (Animate Rope)', () => {
-    it('l\'elenco delle modifiche che lo aggiungono è derivato dai dati: «spell attack roll» nel testo e l\'incantesimo NON ha il tratto `attack` (Toppling Tentacles no: Black Tentacles ce l\'ha già)', () => {
+    it('aggiunge un tiro se il testo dice «spell attack roll» e manca il tratto `attack`, anche su Slither', () => {
         const withAttackText = SPELL_MODIFICATIONS.filter(m => /spell attack roll/i.test(getFeats().find(f => f.id === m.feat)!.description));
         expect(withAttackText.map(m => m.feat).sort()).toEqual(['animate-net', 'forceful-push', 'toppling-tentacles']);
-        const adds = withAttackText.filter(m => !spell(m.spell === 'telekinetic-hand' ? 'Telekinetic Hand' : m.spell === 'animate-rope' ? 'Animate Rope' : 'Black Tentacles').traits.includes('attack'));
-        expect(adds.map(m => m.feat).sort()).toEqual(['animate-net', 'forceful-push']);
+        const adds = withAttackText.filter(m => !getSpellBySlug(m.spell)!.traits.includes('attack'));
+        expect(adds.map(m => m.feat).sort()).toEqual(['animate-net', 'forceful-push', 'toppling-tentacles']);
         const flagged = (c: Character, name: string) => getSpellModificationsFor(c, spell(name)).filter(m => m.addsAttackRoll).map(m => m.feat);
         expect(flagged(build(['forceful-push', 'agile-hand', 'larcenous-hand']), 'Telekinetic Hand')).toEqual(['forceful-push']);
         expect(flagged(build(['animate-net']), 'Animate Rope')).toEqual(['animate-net']);
         expect(flagged(build(['toppling-tentacles'], 14), 'Black Tentacles'), 'Black Tentacles ha già il tratto').toEqual([]);
+        expect(spellHasAttackRoll(build(['toppling-tentacles'], 14), spell('Slither'))).toBe(false);
+        expect(spellHasAttackRoll(chosen(['toppling-tentacles'], 'Slither', 'toppling-tentacles', 14), spell('Slither'))).toBe(true);
     });
     it('con Forceful Push scelto Telekinetic Hand ha il tiro per colpire; con Normale, Agile Hand o Larcenous Hand no', () => {
         const feats = ['forceful-push', 'agile-hand', 'larcenous-hand'];

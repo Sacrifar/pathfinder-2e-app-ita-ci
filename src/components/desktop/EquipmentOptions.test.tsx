@@ -26,8 +26,8 @@ describe('equipment option catalogs', () => {
                 runes: { potencyRune: 4, strikingRune: 'mythicStriking', propertyRunes: saved ? ['axiomatic'] : [] },
                 customization: saved ? { material: 'gold' } : undefined }} onClose={noop} onSave={noop} />);
         const fresh = render();
-        expect(fresh).toContain('Runa Potenza +4 (');
-        expect(fresh).toContain('Runa Colpo Potente (Mitico) (');
+        expect(fresh).toContain('Runa di Potenziamento +4 (');
+        expect(fresh).toContain('Runa Poderosa (Mitica) (');
         expect(fresh).not.toContain('Colpitore');
         expect(fresh).not.toContain('Assiomatico');
         expect(fresh).not.toContain('value="gold"');
@@ -41,7 +41,7 @@ describe('equipment option catalogs', () => {
         const markup = renderToStaticMarkup(<ArmorOptionsModal character={character()} armor={armor}
             equippedArmor={{ id: armor.id, name: armor.name, bulk: 1, runes: { potencyRune: 4, resilientRune: 4 } }}
             onClose={noop} onSave={noop} />);
-        expect(markup).toContain('Runa Potenza Armatura +4 (');
+        expect(markup).toMatch(/Runa di Potenziamento dell(?:'|&#x27;)Armatura \+4 \(/);
         expect(markup).toContain('Runa Resiliente (Mitico) (');
         expect(markup).toContain('0/4');
     });

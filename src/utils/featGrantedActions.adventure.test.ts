@@ -9,6 +9,7 @@ import { getActions, getBackgrounds, getFeats } from '../data/pf2e-loader';
 import { loadContentTranslations } from '../data/i18n';
 import { getContentNameIt } from '../data/translations';
 import { getActionNamesGrantedByRules, getGrantedActionRows } from './featGrantedActions';
+import { getRequiredDedications } from './dedicationRequirements';
 
 const owned = (name: string, level: number): CharacterFeat => {
     const f = getFeats().find(x => x.name === name)!;
@@ -20,7 +21,8 @@ const rows = (feats: CharacterFeat[], level: number) => getGrantedActionRows(she
 
 describe('azioni dell\'avventura concesse da un talento', () => {
     it('Iron Lung (14°): Exhale Poison, 2 azioni, con il suo testo (frequenza, requisito, cono di 4,5 m)', () => {
-        const row = rows([owned('Iron Lung', 14)], 14).find(r => r.action.name === 'Exhale Poison');
+        expect(rows([owned('Iron Lung', 14)], 14)).toEqual([]);
+        const row = rows([owned('Golem Grafter Dedication', 8), owned('Iron Lung', 14)], 14).find(r => r.action.name === 'Exhale Poison');
         expect(row, 'riga Exhale Poison').toBeDefined();
         expect(row!.level).toBe(14);
         expect(String(row!.action.cost)).toBe('2');
@@ -28,7 +30,8 @@ describe('azioni dell\'avventura concesse da un talento', () => {
     });
 
     it('Protective Spirit Mask (20°): Protector\'s Interdiction, reazione, con il suo testo', () => {
-        const row = rows([owned('Protective Spirit Mask', 20)], 20).find(r => r.action.name === "Protector's Interdiction");
+        expect(rows([owned('Protective Spirit Mask', 20)], 20)).toEqual([]);
+        const row = rows([owned('Wizard Dedication', 2), owned('Protective Spirit Mask', 20)], 20).find(r => r.action.name === "Protector's Interdiction");
         expect(row, 'riga Protector\'s Interdiction').toBeDefined();
         expect(row!.action.cost).toBe('reaction');
         expect(row!.action.description).toMatch(/adjacent ally is hit/i);
@@ -46,6 +49,27 @@ describe('azioni dell\'avventura concesse da un talento', () => {
         expect(rows([], 20).some(r => r.action.name === 'Exhale Poison' || r.action.name === "Protector's Interdiction")).toBe(false);
     });
 
+    it('le azioni concesse dai talenti di archetipo seguono la Dedizione in entrambi gli ordini', () => {
+        const catalog = getFeats();
+        const granting = catalog.filter(f => f.traits.includes('archetype') && !f.traits.includes('dedication')
+            && getActionNamesGrantedByRules(f.rules).length);
+        expect(granting.length).toBeGreaterThanOrEqual(48);
+        for (const f of granting) {
+            const required = getRequiredDedications(f);
+            const d = catalog.find(x => required.includes(x.name));
+            expect(d, f.name).toBeDefined();
+            const ded = owned(d!.name, d!.level);
+            for (const featId of [f.id, f.rawId!]) {
+                const pick: CharacterFeat = { featId, level: f.level, source: 'class', slotType: 'class' };
+                expect(rows([pick], 20), f.name).toEqual([]);
+                for (const plan of [[ded, pick], [pick, ded]]) {
+                    const names = rows(plan, 20).filter(r => r.level === f.level).map(r => r.action.name.toLowerCase());
+                    for (const action of getActionNamesGrantedByRules(f.rules)) expect(names, f.name).toContain(action.toLowerCase());
+                }
+            }
+        }
+    });
+
     it('guardia: anche ogni azione d\'avventura concessa da un background è nei dati caricati (elenco del generatore, lotto 1K)', () => {
         const loaded = new Set(getActions().map(a => a.name));
         const granted = getBackgrounds()
@@ -59,7 +83,9 @@ describe('azioni dell\'avventura concesse da un talento', () => {
         const missing: string[] = [];
         for (const feat of getFeats()) {
             for (const name of getActionNamesGrantedByRules(feat.rules)) {
-                const row = getGrantedActionRows(sheet([{ featId: feat.rawId || feat.id, level: 1, source: 'class', slotType: 'class' } as CharacterFeat], 20))
+                const prerequisites = feat.id === 'iron-lung' ? [owned('Golem Grafter Dedication', 8)]
+                    : feat.id === 'protective-spirit-mask' ? [owned('Wizard Dedication', 2)] : [];
+                const row = rows([...prerequisites, { featId: feat.rawId || feat.id, level: feat.level, source: 'class', slotType: 'class' }], 20)
                     .find(r => r.action.name.toLowerCase() === name.toLowerCase());
                 if (!row && JSON.stringify(feat.rules).includes('adventure-specific-actions')) missing.push(`${feat.name} → ${name}`);
             }

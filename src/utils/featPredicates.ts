@@ -4,7 +4,7 @@
  */
 
 import { getFeatById } from '../data/pf2e-loader';
-import { getActiveFeats } from './featSlotUsage';
+import { getActiveFeats, getEffectiveFeats } from './featSlotUsage';
 import type { Character } from '../types';
 import { parseFeatChoices } from './featChoiceParsing';
 
@@ -149,13 +149,13 @@ export function checkDefensePredicate(character: Character, value: string): bool
  * These set flags that can be used by other rules as predicates
  * Also processes rollOption field from ChoiceSet rules (e.g., Champion Dedication)
  */
-export function processRollOptions(character: Character): Record<string, unknown> {
+export function processRollOptions(character: Character, planning = false): Record<string, unknown> {
     const rollOptions: Record<string, unknown> = {};
 
     if (!character.feats) return rollOptions;
 
 
-    for (const charFeat of getActiveFeats(character)) {
+    for (const charFeat of planning ? getActiveFeats(character) : getEffectiveFeats(character)) {
         // Look up by both id and rawId (UUID)
         const feat = getFeatById(charFeat.featId);
         if (!feat?.rules) continue;

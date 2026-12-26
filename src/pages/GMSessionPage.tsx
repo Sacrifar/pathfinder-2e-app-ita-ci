@@ -1,13 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../hooks/useLanguage';
 import { Icon } from '../components/common/Icon';
-import { useDiceRoller } from '../hooks/useDiceRoller';
+import { useInitiativeRoll } from '../hooks/useInitiativeRoll';
+import type { Character } from '../types/character';
+import { statContext } from '../utils/defenseDCs';
+import { calculateSkills, getPerceptionMod } from '../utils/sheetStats';
+import { prepareStoredCharacter } from '../utils/prepareStoredCharacter';
+import { saveSessionCharacter } from '../services/sessionGiftDelivery';
 import { loadCharacters } from '../utils/characterStorage';
 import { getSessionCharacterStats } from '../services/gmSessionCharacter';
 import {
     activeSession,
+    isReportedMonsterEdit,
     createSession,
     joinSession,
     joinSessionAsGM,
@@ -23,7 +29,7 @@ import type { Session, Member, SessionRoll } from '../services/gmSession';
 import {
     applyManualOrder,
     initiativeOrder,
-    moveInitiativeEntry,
+    moveVisibleEntry,
     visibleRolls
 } from '../services/gmSessionLogic';
 import { SharedInitiativeTable } from '../components/desktop/SharedInitiativeTable';
@@ -36,11 +42,33 @@ import { joinWithSessionMember, lastSessionCodeSlot } from '../utils/sessionMemb
 import '../styles/gm-session.css';
 import { SessionClosedNotice } from '../components/common/SessionClosedNotice';
 
+function watchCharacters(refresh: () => void) {
+    window.addEventListener('pf2e-characters-changed', refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+        window.removeEventListener('pf2e-characters-changed', refresh);
+        window.removeEventListener('storage', refresh);
+    };
+}
+
+// This lazy page is under GameDataGate. Only prepare the sheet linked to this member.
+function JoinInitiative({ stored }: { stored: Character }) {
+    const { t } = useLanguage();
+    const { character, perception, skills } = useMemo(() => {
+        const character = prepareStoredCharacter(stored);
+        const { penalties, armor } = statContext(character);
+        return { character, perception: getPerceptionMod(character, penalties), skills: calculateSkills(character, penalties, armor) };
+    }, [stored]);
+    const initiative = useInitiativeRoll(character, perception, skills, saveSessionCharacter);
+    return <button type="button" className="btn btn-secondary" disabled={!initiative.canRoll} onClick={initiative.roll}>
+        <Icon name="dice-d20" /> {t('gm.sessionInitiative')}
+    </button>;
+}
+
 export function GMSessionPage() {
     const location = useLocation();
     const { user, login, loading: authLoading } = useAuth();
     const { t } = useLanguage();
-    const { rollDice } = useDiceRoller();
 
     const [activeTab, setActiveTab] = useState<'player' | 'gm'>(
         location.pathname.startsWith('/gm') ? 'gm' : 'player'
@@ -53,7 +81,10 @@ export function GMSessionPage() {
     const [rolls, setRolls] = useState<SessionRoll[]>([]);
     const [manualIds, setManualIds] = useState<string[]>([]);
 
-    const [code, setCode] = useState('');
+    const rawInvite = new URLSearchParams(location.search).get('code') ?? '';
+    const invite = /^[a-fA-F0-9]{8}$/.test(rawInvite) ? rawInvite.toUpperCase() : '';
+    const [code, setCode] = useState(invite);
+    useEffect(() => { setCode(invite); }, [invite]);
     const [gmCode, setGmCode] = useState('');
     /** The complete code typed in the GM tab, and whether its session is being deleted right now */
     const typedGmCode = /^[A-F0-9]{8}$/.test(gmCode) ? gmCode : undefined;
@@ -62,7 +93,7 @@ export function GMSessionPage() {
     const [error, setError] = useState(false);
     const [copyState, copyCode] = useClipboardCopy();
 
-    const characters = loadCharacters();
+    const characters = useSyncExternalStore(watchCharacters, loadCharacters);
 
     // Auto-select first character for player if available
     useEffect(() => {
@@ -75,7 +106,7 @@ export function GMSessionPage() {
         setError(false);
         void work.catch(err => {
             console.error('GM Session operation failed:', err);
-            setError(true);
+            if (!isReportedMonsterEdit(err)) setError(true);
         });
     };
 
@@ -109,8 +140,8 @@ export function GMSessionPage() {
         return () => stops.forEach(stop => stop());
     }, [active]);
 
-    const sorted = applyManualOrder(initiativeOrder(members, rolls, session?.monsters || [], session?.manualPlayerInitiatives, session?.initiativeClearedAt), manualIds);
-    const moveEntry = (id: string, delta: -1 | 1) => run(saveManualOrder(active!.code, moveInitiativeEntry(sorted.map(e => e.id), id, delta)));
+    const sorted = applyManualOrder(initiativeOrder(members, rolls, session?.monsters || [], session?.manualPlayerInitiatives, session?.initiativeClearedAt, session?.rolledPlayerInitiatives, session?.initiativeClearedAtServer), manualIds);
+    const moveEntry = (id: string, delta: -1 | 1) => run(saveManualOrder(active!.code, moveVisibleEntry(sorted, id, delta)));
     const resetOrder = () => run(saveManualOrder(active!.code, []));
 
 
@@ -148,8 +179,8 @@ export function GMSessionPage() {
     const myMember = members.find(m => m.uid === user?.uid);
     // FL-F2: «Apri scheda» only towards a character that is on this device (the same lookup as the sheet's 404). Members not arrived yet: no
     // button and no notice; character deleted: a notice and the choice of another character (same session and code, like «Use this sheet»)
-    const linkedCharacterExists = !!myMember && characters.some(c => c.id === myMember.characterId);
-    const linkedCharacterMissing = !!myMember && !linkedCharacterExists;
+    const linkedCharacter = myMember && characters.find(c => c.id === myMember.characterId);
+    const linkedCharacterMissing = !!myMember && !linkedCharacter;
     const handleSwitchCharacter = () => {
         const member = buildMember();
         if (!member || !active) return;
@@ -165,6 +196,9 @@ export function GMSessionPage() {
                 </Link>
             </div>
 
+            {active && invite && invite !== active.code && (
+                <p className="gm-card-desc" role="status">{t('gm.otherTableInvite').replace('{code}', invite)}</p>
+            )}
             {!user && authLoading ? (
                 <div className="gm-session-card" role="status" aria-live="polite"><p className="gm-card-desc">{t('gm.authLoading')}</p></div>
             ) : !user ? (
@@ -401,7 +435,7 @@ export function GMSessionPage() {
                         )}
 
                         <div className="gm-actions-row">
-                            {linkedCharacterExists && (
+                            {linkedCharacter && (
                                 <Link
                                     to={`/sheet/${myMember?.characterId}`}
                                     className="btn btn-primary gm-btn-sheet"
@@ -409,21 +443,7 @@ export function GMSessionPage() {
                                     <Icon name="scroll" /> {t('gm.sessionSheet')}
                                 </Link>
                             )}
-                            <button
-                                type="button"
-                                className="btn btn-secondary"
-                                onClick={() => {
-                                    if (myMember) {
-                                        rollDice(
-                                            `1d20${myMember.perception >= 0 ? '+' : ''}${myMember.perception}`,
-                                            t('gm.sessionInitiative'),
-                                            { kind: 'initiative' }
-                                        );
-                                    }
-                                }}
-                            >
-                                <Icon name="dice-d20" /> {t('gm.sessionInitiative')}
-                            </button>
+                            {linkedCharacter && <JoinInitiative stored={linkedCharacter} />}
                             <button
                                 type="button"
                                 className="btn btn-secondary"
@@ -443,8 +463,9 @@ export function GMSessionPage() {
                                 code={active.code}
                                 session={session}
                                 entries={sorted}
-                                rolls={visibleRolls(rolls, false, session.showRolls, session.hiddenPlayers, session.rollsClearedAt)}
+                                rolls={visibleRolls(rolls, false, session.showRolls, session.hiddenPlayers, session.rollsClearedAt, session.rollsClearedAtServer)}
                                 manualOrder={manualIds.length > 0}
+                                manualIds={manualIds}
                                 onMove={moveEntry}
                                 onResetOrder={resetOrder}
                                 run={run}

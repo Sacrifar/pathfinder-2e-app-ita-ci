@@ -8,9 +8,9 @@
  */
 
 import type { AbilityName, Character, Proficiency } from '../types/character';
-import { getPsychicClassKeyAbility } from './characterChoices';
+import { psychicClassBoost } from './psychicKeyBoost';
 import { rogueClassKey } from './classKeyAbility';
-import { getWarriorOfLegendType, WARRIOR_OF_LEGEND_WEAPON_GROUPS } from './fighterWarriorOfLegend';
+import { getFighterWeaponGroups } from './fighterWarriorOfLegend';
 import {
     FIGHTER_WEAPON_LEGEND_GROUP,
     FIGHTER_WEAPON_MASTERY_GROUP,
@@ -21,6 +21,8 @@ import {
 } from '../data/classProgressions';
 
 import { calculateConditionPenalties, getDCPenalty, getEffectiveConditions } from './conditionModifiers';
+import { getAbilityModifier } from './abilityModifier';
+import { getProficiencyBonusForRank } from './proficiencyBonus';
 
 const ABILITIES: AbilityName[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 
@@ -43,21 +45,21 @@ export function normalizeKeyAbilityOptions(keyAbility: unknown): AbilityName[] {
         .filter((a): a is AbilityName => (ABILITIES as string[]).includes(a));
 }
 
-const mod = (score: number | undefined) => Math.floor(((score ?? 10) - 10) / 2);
+const mod = (score: number | undefined) => getAbilityModifier(score ?? 10);
 
 /**
  * The attribute a character's class DC uses.
  * - single key attribute: that attribute
  * - several options (e.g. Fighter STR/DEX): the class key boost the player chose (abilityBoosts.class) when it is
  *   one of the options, otherwise the option with the best modifier
- * - no options listed (e.g. Psychic): the spellcasting key attribute, then the class boost
+ * - no options listed (Psychic): the chosen subconscious mind's attribute; without a mind the spellcasting key attribute (so the
+ *   class DC agrees with the spell DC, also for the second class), then the class boost
  */
 export function resolveClassKeyAbility(character: Character, options: AbilityName[]): AbilityName | undefined {
     const fromRacket = rogueClassKey(character);
     if (fromRacket) return fromRacket;
-    // Psychic: the chosen subconscious mind dictates the key attribute (Foundry lists ['int','cha'] as options)
-    const fromMind = getPsychicClassKeyAbility(character);
-    if (fromMind && (options.length === 0 || options.includes(fromMind))) return fromMind;
+    const fromMind = psychicClassBoost(character);
+    if (fromMind) return fromMind;
     if (options.length === 1) return options[0];
     if (options.length === 0) {
         const fromSpells = character.spellcasting?.keyAbility;
@@ -91,12 +93,9 @@ export function calculateClassDC(
 ): { value: number; rank: Proficiency; keyAbility: AbilityName } | undefined {
     if (!character.classId) return undefined;
     // Psychic: the subconscious mind always wins over a stored (possibly stale) key attribute
-    const keyAbility = getPsychicClassKeyAbility(character) ?? character.classKeyAbility ?? resolveClassKeyAbility(character, keyOptions) ?? 'str';
+    const keyAbility = (psychicClassBoost(character) || character.classKeyAbility) ?? resolveClassKeyAbility(character, keyOptions) ?? 'str';
     const rank = character.classDCProficiency ?? getCharacterClassDCRank(character);
-    const rankValue = proficiencyIndex(rank) * 2; // trained 2, expert 4, master 6, legendary 8
-    const level = rank === 'untrained' ? 0 : character.level || 1;
-    const withoutLevel = character.variantRules?.proficiencyWithoutLevel;
-    const profBonus = rank === 'untrained' ? 0 : (withoutLevel ? 0 : level) + rankValue;
+    const profBonus = getProficiencyBonusForRank(rank, character.level || 1, character.variantRules?.proficiencyWithoutLevel);
     return {
         value: 10 + mod(character.abilityScores?.[keyAbility]) + profBonus + (options.itemBonus ?? 0),
         rank,
@@ -161,18 +160,15 @@ export function buildClassWeaponProficiencies(character: Character): WeaponProfi
         push(weaponGroupCategory(g.group, true), g.advanced[idx]);
     }
 
-    // Fighter Weapon Mastery (L5) and Weapon Legend (L13): rank in a single chosen weapon group
+    // Apply the Fighter's groups only to its own progression, also in Dual Class.
     const isFighter = getClassProgression(character.classId) === getClassProgression('fighter');
-    // Warrior of Legend: both features apply to spears and polearms only (no other group can be chosen)
-    const warrior = isFighter && !!getWarriorOfLegendType(character);
-    const masteryGroups: string[] = warrior ? [...WARRIOR_OF_LEGEND_WEAPON_GROUPS] : character.fighterWeaponGroup ? [character.fighterWeaponGroup] : [];
-    const legendGroups: string[] = warrior ? [...WARRIOR_OF_LEGEND_WEAPON_GROUPS] : (character.fighterWeaponLegendGroup || character.fighterWeaponGroup) ? [(character.fighterWeaponLegendGroup || character.fighterWeaponGroup)!] : [];
     if (isFighter) {
-        for (const g of masteryGroups) {
+        const groups = getFighterWeaponGroups(character);
+        for (const g of groups.fighterWeaponGroup) {
             push(weaponGroupCategory(g), FIGHTER_WEAPON_MASTERY_GROUP.nonAdvanced[idx]);
             push(weaponGroupCategory(g, true), FIGHTER_WEAPON_MASTERY_GROUP.advanced[idx]);
         }
-        for (const g of legendGroups) {
+        for (const g of groups.fighterWeaponLegend) {
             push(weaponGroupCategory(g), FIGHTER_WEAPON_LEGEND_GROUP.nonAdvanced[idx]);
             push(weaponGroupCategory(g, true), FIGHTER_WEAPON_LEGEND_GROUP.advanced[idx]);
         }

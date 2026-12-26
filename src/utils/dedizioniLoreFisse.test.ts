@@ -13,6 +13,7 @@ import { getFeats, getHeritages } from '../data/pf2e-loader';
 import { getSpecializationsForClass, getKineticistElementFromGateId } from '../data/classSpecializations';
 import { getLoreNameIt } from '../data/translations';
 import { recalculateCharacter } from './characterRecalculator';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
 import { getFeatPlanChoices } from './featPlanChoices';
 import { resetPlanRecalcMemo } from './planRecalc';
 import { applyFeatSkillGrants } from './featSkillEffects';
@@ -47,7 +48,8 @@ const LORES: Record<string, Case & { rank?: number }> = {
     'Eagle Knight': { skills: ['Politics Lore'] },
     'Firework Technician': { skills: ['Fireworks Lore'] },
     'Gladiator': { skills: ['Gladiatorial Lore'] },
-    'Golden Legionnaire': { skills: ['Warfare Lore'] },
+    // Golden Legionnaire (4th), Twilight Talon (4th) and Wild Hunter (8th) grant Additional Lore, which rises by itself at 3rd, 7th and 15th
+    'Golden Legionnaire': { skills: ['Warfare Lore'], rank: 2 },
     'Harrower': { skills: ['Fortune-Telling Lore'] },
     'Hellbreaker': { skills: ['Devil Lore', 'Hellknight Lore'] },
     'Hellknight': { skills: ['Hell Lore'] },
@@ -67,11 +69,11 @@ const LORES: Record<string, Case & { rank?: number }> = {
     'Student of Perfection': { skills: ['Warfare Lore'] },
     'Trick Driver': { skills: ['Driving Lore'], rank: 2 },
     'Turpin Rowe Lumberjack': { skills: ['Milling Lore', 'Forest Lore'] },
-    'Twilight Talon': { skills: ['Espionage Lore'] },
+    'Twilight Talon': { skills: ['Espionage Lore'], rank: 2 },
     'Ulfen Guard': { skills: ['Warfare Lore'] },
     'Viking': { skills: ['Sailing Lore', 'Warfare Lore'] },
     'War Mage': { skills: ['Warfare Lore'] },
-    'Wild Hunter': { skills: ['Hunting Lore'] },
+    'Wild Hunter': { skills: ['Hunting Lore'], rank: 3 },
     'Wild Mimic': { skills: ['Wild Mimic Lore'] },
     'Wylderheart': { skills: ['Demon Lore'] },
     'Zephyr Guard': { skills: ['Katapesh Lore'] },
@@ -173,7 +175,7 @@ describe('Lore fisse delle Dedizioni', () => {
         const c = sheet(name, [], spec.pick);
         for (const lore of spec.skills) {
             expect(rankOf(c, lore), lore).toBe(spec.rank ?? 1);
-            expect(getLoreNameIt(lore), `${lore}: nome italiano`).toMatch(/^Conoscenza \(/);
+            expect(getLoreNameIt(lore), `${lore}: nome italiano`).toMatch(/^Sapienza \(/);
         }
     });
 
@@ -232,14 +234,17 @@ describe('«addestrato, o esperto se lo eri già»', () => {
 
     // Not a dedication, the same pattern: the last rank box of the feats
     it('Animal Actor: Natura e la Lore dell\'animale scelto, esperto se le avevi già; nessuna casella del grado', () => {
+        // The Dedication Animal Actor requires (without it the feat does nothing): it trains Society and Theater Lore, not what is measured here
+        const kitharodian = { featId: 'kitharodian-actor-dedication', level: 2, slotType: 'class', source: 'class' } as CharacterFeat;
         const actor = (lore: string, known: string[] = []) => migrateCharacter(fighter(4, { manualSkillTraining: known }, [
             { featId: 'animal-actor', level: 4, slotType: 'class', source: 'class', choices: ['2', lore], choiceMap: { 'animal-actor_rank_0': '2' } },
+            kitharodian,
         ]));
         const fresh = recalculateCharacter(actor('Canine Lore'));
         expect([rankOf(fresh, 'Nature'), rankOf(fresh, 'Canine Lore')]).toEqual([1, 1]);
         expect(rankOf(recalculateCharacter(actor('Canine Lore', ['Nature'])), 'Nature')).toBe(2);
 
-        const empty = fighter(4, {}, [{ featId: 'animal-actor', level: 4, slotType: 'class', source: 'class' }]);
+        const empty = fighter(4, {}, [{ featId: 'animal-actor', level: 4, slotType: 'class', source: 'class' }, kitharodian]);
         const boxes = getFeatPlanChoices(empty, labels, 0);
         expect(boxes).toHaveLength(1);
         expect(rankOf(recalculateCharacter(choose(boxes[0], empty, 'Ursine Lore')), 'Ursine Lore')).toBe(1);
@@ -314,7 +319,7 @@ describe('«addestrato, o esperto se lo eri già»', () => {
         expect(getFeatPlanChoices(sheet('Guerrilla', ['Deception', 'Thievery']), labels, 0)).toHaveLength(1);
     });
 
-    it('Stellar Dancer: esperto in Intrattenere; se lo eri già, Natura o Conoscenza (Fate)', () => {
+    it('Stellar Dancer: esperto in Esibizione; se lo eri già, Natura o Sapienza (Fate)', () => {
         const fresh = sheet('Stellar Dancer');
         expect(rankOf(fresh, 'Performance')).toBe(2);
         expect(getFeatPlanChoices(fresh, labels, 0)).toEqual([]);
@@ -382,7 +387,7 @@ it('Ladro, Lama del Leone al 2° e aumento del 2° su Spionaggio: nessuna casell
 // The copy is on the sheet, and the same Lore arrives later from something that is not an Additional Lore feat: it is «already
 // trained» all the same, so the replacement pick is offered and counts
 // The data writes «imtimidation-trained»: the option is corrected, and a pick saved with the typo is renamed at load
-it('Maresciallo: la scelta salvata col refuso addestra Intimidire', () => {
+it('Maresciallo: la scelta salvata col refuso addestra Intimidazione', () => {
     const feat = dedication('Marshal');
     const c = migrateCharacter({
         ...createEmptyCharacter(), classId: getClassIdByName('Fighter')!, level: 2,
@@ -439,7 +444,7 @@ describe('Lore della copia data anche da un’altra fonte: compare la sostitutiv
 
     // A Lore of a LATER level is not held yet at the level of the feat: no box in the plan, and the stored pick does nothing
     it.each([
-        ['Conoscenza Aggiuntiva', { featId: 'additional-lore', level: 4, source: 'skill', slotType: 'skill', choices: ['Espionage Lore'] }],
+        ['Sapienza Aggiuntiva', { featId: 'additional-lore', level: 4, source: 'skill', slotType: 'skill', choices: ['Espionage Lore'] }],
         ['Dedizione dell’Artiglio del Crepuscolo', undefined],
     ])('presa a un livello successivo (%s): niente sostitutiva, né nel piano né sulla scheda', (_label, entry) => {
         const rogue = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 4 } as Character);
@@ -455,7 +460,7 @@ describe('Lore della copia data anche da un’altra fonte: compare la sostitutiv
 
     // The other order: the later Lore is on the sheet first, so the feat gets no copy of its own
     it.each([
-        ['Conoscenza Aggiuntiva', { featId: 'additional-lore', level: 4, source: 'skill', slotType: 'skill', choices: ['Espionage Lore'] }],
+        ['Sapienza Aggiuntiva', { featId: 'additional-lore', level: 4, source: 'skill', slotType: 'skill', choices: ['Espionage Lore'] }],
         ['Dedizione dell’Artiglio del Crepuscolo', undefined],
     ])('già presa a un livello successivo (%s), poi il talento al 2°: niente sostitutiva nascosta', (_label, entry) => {
         const rogue = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 4 } as Character);
@@ -552,7 +557,7 @@ describe('Lore della copia data anche da un’altra fonte: compare la sostitutiv
 
     // The saved pick stays on the entry (builder rule): the feat list says it is not active
     it.each([
-        ['en', 'not active', 'Fishing Lore, not active'], ['it', 'non attiva', 'Conoscenza (Pesca), non attiva'],
+        ['en', 'not active', 'Fishing Lore, not active'], ['it', 'non attiva', 'Sapienza (Pesca), non attiva'],
     ] as const)('sostitutiva salvata che non vale più, %s («%s»): la lista dei talenti la dice intera', (language, note, whole) => {
         const dictionary = language === 'it' ? itDict : en;
         const l = { t: (key: string) => dictionary[key] || key, language, getName: (e: { name: string }) => e.name };
@@ -630,7 +635,7 @@ describe('Lore della copia data anche da un’altra fonte: compare la sostitutiv
         const commander = entryOf('Commander Dedication', 6, ['Dueling Lore'], 'archetype');
         const aldori = entryOf('Aldori Duelist Dedication', 10, ['acrobatics', 'Fishing Lore'], 'archetype');
         const c = recalculateCharacter({ ...freeFighter(12), feats: [lion, extra, commander, aldori] });
-        expect([rankOf(c, 'Dueling Lore'), rankOf(c, 'Fishing Lore')]).toEqual([1, 0]); // Dueling is Aldori's own Lore
+        expect([rankOf(c, 'Dueling Lore'), rankOf(c, 'Fishing Lore')]).toEqual([3, 0]); // Dueling is Aldori's own Lore: its Additional Lore is master from 7th
         expect([lion, commander, aldori].map(entry => grantBoxes(c, entry))).toEqual([0, 0, 0]);
     });
 
@@ -722,7 +727,7 @@ describe('Lore della copia data anche da un’altra fonte: compare la sostitutiv
         }
     });
 
-    it('retaggio con la Conoscenza a scelta', () => {
+    it('retaggio con la Sapienza a scelta', () => {
         const rogue = recalculateCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 2 } as Character);
         const taken = take(rogue, 'Lion Blade', 2);
         const heritage = getHeritages().find(h => h.name === 'Born of Item')!;
@@ -766,6 +771,45 @@ describe('i talenti Lore Aggiuntiva concessi portano la loro Lore', () => {
         let n = 0;
         const old = recalculateCharacter({ ...c, feats: c.feats.map(f => (f.featId === 'additional-lore' && n++ === 0 ? { ...f, choices: ['Demon Lore'], choiceMap: { lore: 'Demon Lore' } } : f)) });
         expect(getFeatPlanChoices(old, labels).filter(r => r.prompt === 'featChoice.loreSubcategory').map(r => r.value)).toEqual(['Demon Lore']);
+    });
+
+    it.each([
+        ['Hellbreaker', ['Demon Lore', '']],
+        ['Hellbreaker', ['', 'Demon Lore']],
+        ['Hellbreaker', ['Demon Lore', 'Fishing Lore']],
+        ['Sister of the Golden Erinys', ['Demon Lore']],
+    ] as const)('%s mantiene le risposte scritte a mano %j finché il giocatore le corregge', (name, answers) => {
+        const feat = dedication(name);
+        const lore = getFeats().find(f => f.id === 'additional-lore')!;
+        const c = applyFeatSelection(fighter(2), { feat, source: 'class', slotType: 'class', level: 2, grantedItems: parseGrantedItems(feat) }, 0)!;
+        const boxes = (sheet: Character) => getFeatPlanChoices(sheet, labels).filter(r => r.prompt === 'featChoice.loreSubcategory');
+        const copies = (sheet: Character) => sheet.feats.filter(f => f.featId === lore.id || f.featId === lore.rawId);
+        const presets = copies(c).map(f => f.choices![0]);
+        expect(presets).toHaveLength(answers.length);
+        for (const raw of [false, true]) {
+            let i = 0;
+            const feats = c.feats.map(f => {
+                if (f.featId === feat.id || f.featId === feat.rawId) return { ...f, featId: raw ? feat.rawId! : feat.id };
+                if (f.featId !== lore.id) return f;
+                const value = answers[i++] || f.choices![0];
+                return { ...f, featId: raw ? lore.rawId! : lore.id, grantedBy: raw ? feat.rawId! : feat.id,
+                    choices: [value], choiceMap: { lore: value } };
+            });
+            let saved = recalculateCharacter({ ...c, feats });
+            for (const level of [2, 1, 3, 2]) {
+                saved = prepareStoredCharacter(structuredClone({ ...saved, level }));
+                const expected = answers.map((a, j) => a || presets[j]);
+                expect(copies(saved).map(f => f.choices?.[0])).toEqual(expected);
+                expect(copies(saved).map(f => f.choiceMap?.lore)).toEqual(expected);
+                expect(boxes(saved).map(r => r.value)).toEqual(answers.filter(Boolean));
+                expect(rankOf(saved, 'Demon Lore')).toBe(level === 1 ? 0 : level === 2 ? 1 : 2);
+            }
+            answers.forEach((value, j) => {
+                if (value) saved = recalculateCharacter(boxes(saved).find(r => r.value === value)!.select(saved, presets[j]));
+            });
+            expect(boxes(prepareStoredCharacter(structuredClone(saved)))).toEqual([]);
+            expect(copies(saved).map(f => f.choices?.[0])).toEqual(presets);
+        }
     });
 
     it('Hellbreaker ripreso su una scheda con le due copie vecchie vuote: prendono Devil Lore e Hellknight Lore', () => {

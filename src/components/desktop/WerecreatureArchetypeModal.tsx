@@ -114,14 +114,14 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
         <DetailModal
             isOpen={isOpen}
             onClose={onClose}
-            title={language === 'it' ? 'Archetipo Creatura Mutaforma' : 'Werecreature Archetype'}
+            title={language === 'it' ? 'Archetipo Mannaro' : 'Werecreature Archetype'}
             subtitle={
                 activeTab === 'overview'
                     ? (hasDedication
                         ? language === 'it' ? 'Dedizione acquisita' : 'Dedication Taken'
                         : language === 'it' ? 'Nessuna Dedizione' : 'No Dedication')
                     : activeTab === 'type'
-                        ? language === 'it' ? 'Tipo di Creatura Mutaforma' : 'Werecreature Type'
+                        ? language === 'it' ? 'Tipo di Mannaro' : 'Werecreature Type'
                         : activeTab === 'transformation'
                             ? language === 'it' ? 'Trasformazione' : 'Transformation'
                             : `${language === 'it' ? 'Talenti Archetipo' : 'Archetype Feats'} (${archetypeFeatCount})`
@@ -171,11 +171,11 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                 {activeTab === 'overview' && (
                     <div className="archetype-info">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Archetipo Creatura Mutaforma' : 'Werecreature Archetype'}
+                            {language === 'it' ? 'Archetipo Mannaro' : 'Werecreature Archetype'}
                         </h2>
                         <p className="archetype-description">
                             {language === 'it'
-                                ? 'L\'archetipo Creatura Mutaforma permette ai personaggi di trasformarsi in bestie, con tre forme (umanoide, animale, ibrido), una debolezza all\'argento, e abilità uniche per tipo.'
+                                ? 'L\'archetipo Mannaro permette ai personaggi di trasformarsi in bestie, con tre forme (umanoide, animale, ibrido), una debolezza all\'argento, e abilità uniche per tipo.'
                                 : 'The Werecreature archetype allows characters to transform into beasts, with three forms (humanoid, animal, hybrid), a silver weakness, and unique abilities by type.'
                             }
                         </p>
@@ -233,7 +233,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                             <div className="no-dedication">
                                 <p>
                                     {language === 'it'
-                                        ? 'Non hai preso il talento Dedizione della Creatura Mutaforma. Prendi quel talento per sbloccare le abilità dell\'archetipo.'
+                                        ? 'Non hai preso il talento Dedizione del Mannaro. Prendi quel talento per sbloccare le abilità dell\'archetipo.'
                                         : 'You have not taken the Werecreature Dedication feat. Take that feat to unlock archetype abilities.'
                                     }
                                 </p>
@@ -246,7 +246,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                 {activeTab === 'type' && (
                     <div className="type-selection">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Selezione Tipo di Creatura Mutaforma' : 'Werecreature Type Selection'}
+                            {language === 'it' ? 'Selezione Tipo di Mannaro' : 'Werecreature Type Selection'}
                         </h2>
 
                         {hasDedication ? (
@@ -307,7 +307,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                         ) : (
                             <p className="no-dedication">
                                 {language === 'it'
-                                    ? 'Devi prima prendere il talento Dedizione della Creatura Mutaforma per selezionare un tipo.'
+                                    ? 'Devi prima prendere il talento Dedizione del Mannaro per selezionare un tipo.'
                                     : 'You must take the Werecreature Dedication feat first to select a type.'
                                 }
                             </p>
@@ -398,7 +398,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                                     </h3>
                                     <p>
                                         {language === 'it'
-                                            ? 'Usando Cambiare Forma, puoi trasformarti tra umanoide, animale e forma ibrida. Nella forma animale e ibrida, guadagni Velocità, attacchi a mani nude e altri benefici del tuo tipo di creatura mutaforma.'
+                                            ? 'Usando Cambiare Forma, puoi trasformarti tra umanoide, animale e forma ibrida. Nella forma animale e ibrida, guadagni Velocità, attacchi a mani nude e altri benefici del tuo tipo di mannaro.'
                                             : 'Using Change Shape, you can transform between humanoid, animal, and hybrid forms. In animal and hybrid forms, you gain speed, unarmed attacks, and other benefits of your werecreature type.'
                                         }
                                     </p>
@@ -410,7 +410,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                         ) : (
                             <p className="no-dedication">
                                 {language === 'it'
-                                    ? 'Devi prima prendere il talento Dedizione della Creatura Mutaforma per usare Cambiare Forma.'
+                                    ? 'Devi prima prendere il talento Dedizione del Mannaro per usare Cambiare Forma.'
                                     : 'You must take the Werecreature Dedication feat first to use Change Shape.'
                                 }
                             </p>
@@ -422,7 +422,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                 {activeTab === 'feats' && (
                     <div className="feats-tab">
                         <h2 className="section-title">
-                            {language === 'it' ? 'Talenti Archetipo Creatura Mutaforma' : 'Werecreature Archetype Feats'}
+                            {language === 'it' ? 'Talenti Archetipo Mannaro' : 'Werecreature Archetype Feats'}
                             <span className="feat-count">({archetypeFeatCount})</span>
                         </h2>
 
@@ -436,7 +436,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                                         </div>
                                         <p className="feat-description">
                                             {language === 'it'
-                                                ? 'Scegli un tipo di creatura mutaforma. Ottieni Cambiare Forma, il talento Robustezza, e una debolezza all\'argento.'
+                                                ? 'Scegli un tipo di mannaro. Ottieni Cambiare Forma, il talento Robustezza, e una debolezza all\'argento.'
                                                 : 'Choose a werecreature type. Gain Change Shape, the Toughness feat, and a silver weakness.'
                                             }
                                         </p>
@@ -530,7 +530,7 @@ export const WerecreatureArchetypeModal: React.FC<WerecreatureArchetypeModalProp
                         ) : (
                             <p className="no-feats">
                                 {language === 'it'
-                                    ? 'Nessun talento archetipo Creatura Mutaforma selezionato.'
+                                    ? 'Nessun talento archetipo Mannaro selezionato.'
                                     : 'No Werecreature archetype feats selected.'
                                 }
                             </p>
