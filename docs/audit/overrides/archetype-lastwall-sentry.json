@@ -1,0 +1,117 @@
+{
+ "Always Ready": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier iniziativa con predicato; attributes.flanking non letto"
+ },
+ "Bless Shield": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cenotaph Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Eye of Ozem": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier iniziativa con predicato (opzionale)"
+ },
+ "Familiar Foe": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Final Rest": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Flashing Shield": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Grave Sense": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Lastwall Sentry Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Atletica (ActiveEffectLike) + GrantItem; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Lastwall Warden": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Necromantic Bulwark": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Necromantic Tenacity": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustDegreeOfSuccess non letta"
+ },
+ "No Stranger to Death": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato; AdjustModifier non letta"
+ },
+ "Nonlethal Takedown": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Practiced Opposition": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Repulse the Wicked": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rescuer's Press": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Resolute Defender": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sacred Armaments": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustStrike non letta"
+ },
+ "Spirit of Vigil": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActiveEffectLike attributes.dying.max non letta (dyingMax dai talenti generali)"
+ },
+ "Thwart Evil": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Uncanny Vitae": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Withstand Death": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
