@@ -1,0 +1,27 @@
+{
+ "Communal Tale": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Folklorist Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "GrantItem (azione) non risolto; nessun riferimento; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Folktales Lore": {
+  "status": "P",
+  "priority": "L",
+  "note": "ActiveEffectLike skills.folktales-lore (Lore): lettura non verificata"
+ },
+ "Narrative Conduit": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rule of Three": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
