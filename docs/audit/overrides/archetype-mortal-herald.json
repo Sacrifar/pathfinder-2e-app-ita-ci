@@ -1,0 +1,147 @@
+{
+ "Chastise": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Declare Anathema": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Deific Font": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Dive of the Divine": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Divine Presence": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Domain Embodiment": {
+  "status": "D",
+  "priority": "L",
+  "note": "competenza di lancio senza incantesimi"
+ },
+ "Ease the Burden": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Enter Divine Realm": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Eyes of God": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Percezione con predicato (opzionale)"
+ },
+ "Fear of God": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Flash of Omnipotence": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Flash of Omnipresence": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Flash of Omniscience": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Following Smite": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Free from Bonds": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Glory on High": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Guiding Words": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Healing Sanctuary": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Heraldic Proclamation": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Herald's Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Herald's Weapon": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Invisible Hand": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Marked for Rebuke": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Moment of Apotheosis": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mortal Ascension": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed fly letta da recalcMovementSenses"
+ },
+ "Mortal Herald Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "livello 12 mitico: ChoiceSet/GrantItem/ActorTraits non letti; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Shield the Faithful": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spark of Immortality": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stand for the Fallen": {
+  "status": "C",
+  "priority": "L",
+  "note": "Resistance con RollOption: situazionale, non verificato"
+ }
+}

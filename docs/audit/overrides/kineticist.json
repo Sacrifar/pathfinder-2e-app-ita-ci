@@ -1,0 +1,807 @@
+{
+ "Impulses": {
+  "status": "C",
+  "priority": "L",
+  "note": "Elemental Blast e Base Kinesis in ImpulsePanel, impulsi scelti listati per elemento; bonus di attacco con il grado della CD di classe (getImpulseProficiencyRank: 7/15/19); SpecialStatistic impulse non modellata come statistica a se'."
+ },
+ "Kinetic Aura": {
+  "status": "C",
+  "priority": "H",
+  "note": "toggle self:effect:kinetic-aura (pannello situazionale, da regole delle Gate) che attiva resistenze e bonus abilita' delle junction; azione Channel Elements solo scheda; nessuno stato aura/overflow/Dismiss, nessun vincolo 'serve aura attiva e una mano libera' sugli impulsi, GrantItem/ItemAlteration non lette"
+ },
+ "Kinetic Gate": {
+  "status": "C",
+  "priority": "L",
+  "note": "scelta Gate singola/doppia + elementi + 2 impulsi di livello 1 via piano scelte (kineticistPlanChoices, con test). Junction di impulso, aura e critical blast: promemoria per elemento in KineticistModal (kineticistReminders.ts, con numeri da livello); nessun effetto automatico (dipendono da bersagli/alleati/aura a tavolo)."
+ },
+ "Extract Element": {
+  "status": "C",
+  "priority": "M",
+  "note": "scheda azione in ImpulsePanel (testo, danno ceil(liv/2)d4 dal testo) ora mostrata dal livello 3; nessun effetto su bersaglio (penalita' -1, bypass immunita'/resistenze)"
+ },
+ "Will Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions Kineticist: Volonta' esperto liv 3"
+ },
+ "Gate Junction": {
+  "status": "C",
+  "priority": "L",
+  "note": "junction di resistenza (ActiveEffectLike/Resistance con aura attiva) e di abilita' (grado + bonus status) calcolati dalle regole delle Gate. Junction di impulso, aura e critical blast: promemoria per elemento in KineticistModal (kineticistReminders.ts, con numeri da livello); nessun effetto automatico (dipendono da bersagli/alleati/aura a tavolo)."
+ },
+ "Gate's Threshold": {
+  "status": "C",
+  "priority": "L",
+  "note": "scelta Espandi il portale/Biforca il sentiero con nuovo elemento, impulso e junction (kineticistPlanChoices + test, elementi via getKineticistElements); junction di resistenza (ActiveEffectLike/Resistance con aura attiva) e di abilita' (grado + bonus status) calcolati dalle regole delle Gate. Junction di impulso, aura e critical blast: promemoria per elemento in KineticistModal (kineticistReminders.ts, con numeri da livello); nessun effetto automatico (dipendono da bersagli/alleati/aura a tavolo)."
+ },
+ "Kinetic Durability": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra maestro liv 7 da classProgressions; successo -> critico via saveDegreeUpgrades (generico per grado, con nome della feature e test)"
+ },
+ "Kinetic Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe esperta liv 7 (classProgressions, calculateClassDC mostrato in KineticistModal)"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: Percezione esperta liv 9"
+ },
+ "Second Gate's Threshold": {
+  "status": "C",
+  "priority": "L",
+  "note": "stesso flusso di Gate's Threshold (liv 9, KINETICIST_GATES_THRESHOLD_LEVELS). Junction di impulso, aura e critical blast: promemoria per elemento in KineticistModal (kineticistReminders.ts, con numeri da livello); nessun effetto automatico (dipendono da bersagli/alleati/aura a tavolo)."
+ },
+ "Kinetic Quickness": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi maestro liv 11; successo -> critico via saveDegreeUpgrades (con test)"
+ },
+ "Reflow Elements": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (riaddestramento giornaliero di un impulso: si fa a mano nel piano scelte)"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici e senz'armi esperte liv 11 (classProgressions); la specializzazione critica della regola Foundry vale solo per lo Spadaccino"
+ },
+ "Light Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armatura leggera/senza armatura esperte liv 13 da classProgressions (rogueSimpleFeats e' solo detector)"
+ },
+ "Third Gate's Threshold": {
+  "status": "C",
+  "priority": "L",
+  "note": "stesso flusso di Gate's Threshold (liv 13). Junction di impulso, aura e critical blast: promemoria per elemento in KineticistModal (kineticistReminders.ts, con numeri da livello); nessun effetto automatico (dipendono da bersagli/alleati/aura a tavolo)."
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts: +2/+3/+4 a danno armi/senz'armi da liv 13 per grado (Kineticist in CASTER_LEVELS), usato in damageBreakdown; non si applica al danno di Elemental Blast (corretto: impulso)"
+ },
+ "Greater Kinetic Durability": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra leggendaria liv 15; successo -> critico, critico fallimento -> fallimento e dimezzamento danno su fallimento via saveDegreeUpgrades (con test)"
+ },
+ "Kinetic Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe maestra liv 15 (classProgressions)"
+ },
+ "Double Reflow": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (riaddestramento)"
+ },
+ "Fourth Gate's Threshold": {
+  "status": "C",
+  "priority": "L",
+  "note": "stesso flusso di Gate's Threshold (liv 17). Junction di impulso, aura e critical blast: promemoria per elemento in KineticistModal (kineticistReminders.ts, con numeri da livello); nessun effetto automatico (dipendono da bersagli/alleati/aura a tavolo)."
+ },
+ "Final Gate": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Channel Elements gratuito automatico a inizio turno: nessuna automazione)"
+ },
+ "Kinetic Legend": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe leggendaria liv 19 (classProgressions)"
+ },
+ "Light Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armatura leggera/senza armatura maestre liv 19 da classProgressions (rogueSimpleFeats e' solo detector)"
+ },
+ "Base Kinesis": {
+  "status": "C",
+  "priority": "L",
+  "note": "scheda azione in ImpulsePanel (testo); nessun effetto"
+ },
+ "Channel Elements": {
+  "status": "C",
+  "priority": "M",
+  "note": "scheda azione in ImpulsePanel; non attiva l'aura (il toggle aura e' separato nel pannello situazionale) ne' fa la Esplosione gratuita"
+ },
+ "Elemental Blast": {
+  "status": "C",
+  "priority": "L",
+  "note": "ImpulsePanel: attacco CON+grado CD di classe (7/15/19), dadi 1+floor((liv-1)/4), danno con modificatore negativo di FOR; d6 aria/fuoco, d8 altri; tipo di danno scelto sulla card (kineticistBlast.ts, Versatile Blasts); stance con toggle; critical blast come promemoria in KineticistModal."
+ },
+ "Pacifying Infusion": {
+  "status": "C",
+  "priority": "L",
+  "note": "scheda azione mostrata se si ha Safe Elements; nessun effetto (tratto nonlethal)"
+ },
+ "Deflecting Wave": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance da scelta giornaliera (situazionale) verificata end-to-end con test: livello per contundente/tagliente, doppio per acido/fuoco; corretto il predicato deflecting-wave:<tipo> che prima restava condizionale"
+ },
+ "Consume Power": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance pari al livello al tipo scelto (test); toggle in ImpulsePanel con bonus di stato meta' livello al danno dell'Esplosione di metallo"
+ },
+ "Nourishing Gate": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier +2 status TS contro veleno/sonno/paralisi come modificatore opzionale sul tiro (situationalEffects); niente respirare/mangiare/dormire (testo)"
+ },
+ "Voice of Elements": {
+  "status": "P",
+  "priority": "L",
+  "note": "lingue degli elementi (una per Gate) calcolate in recalcMovementSenses con test; comunicazione con elementali e bonus Diplomazia solo testo, non limitati all'aura attiva"
+ },
+ "Elemental Familiar (Kineticist)": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria con modificatore di Costituzione per Percezione/Acrobazia/Furtivita' del familiare; nessuna scheda familiare elementale ne' +2 abilita' calcolate. Promemoria in KineticistModal (kineticistReminders.ts, con test); gestito al tavolo."
+ },
+ "Versatile Blasts": {
+  "status": "C",
+  "priority": "L",
+  "note": "selettore del tipo di danno per elemento sulla card della Esplosione (tipi base + extra di Versatile Blasts, kineticistBlast.ts con test); il tipo scelto e' nel nome del tiro; il tratto del tipo non e' applicato"
+ },
+ "Weapon Infusion": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun effetto calcolato (la regola inventata sull'attributo dell'arma in ImpulsePanel e' stata rimossa); solo testo"
+ },
+ "Extended Kinesis": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo aggiunto a Base Kinesis"
+ },
+ "Kinetic Activation": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria: attivare oggetti che Lanciano un Incantesimo di un elemento, usare attacco/CD impulso e cariche dei bastoni; nessuna SpecialStatistic calcolata. Promemoria in KineticistModal (kineticistReminders.ts, con test); gestito al tavolo."
+ },
+ "Safe Elements": {
+  "status": "C",
+  "priority": "L",
+  "note": "sblocca la scheda Pacifying Infusion in ImpulsePanel; designazione creature solo testo"
+ },
+ "Elemental Apotheosis": {
+  "status": "C",
+  "priority": "L",
+  "note": "velocita' per elemento (volo/scavo/nuoto/scalata/terra) verificate con test (kineticistApotheosis.test.ts); scurovisione e tratti (ActorTraits) non tracciati, indicati nel promemoria in KineticistModal."
+ },
+ "Kinetic Pinnacle": {
+  "status": "B",
+  "priority": "L",
+  "note": "promemoria: Quickened permanente e uso limitato dell'azione extra; la condizione non e' applicata alla scheda. Promemoria in KineticistModal (kineticistReminders.ts, con test); gestito al tavolo."
+ },
+ "Crowned in Tempest's Fury": {
+  "status": "P",
+  "priority": "L",
+  "note": "toggle stance in ImpulsePanel: +1d12 elettricita' alle Esplosioni d'aria; +10 ft a tutte le velocita' come effetto situazionale (supplemento regole, test); volo 20 ft e danno aura a tavolo"
+ },
+ "Ignite the Sun": {
+  "status": "C",
+  "priority": "L",
+  "note": "toggle in ImpulsePanel: +1d6 fuoco alle Esplosioni di fuoco; danno ad area e bonus agli alleati a tavolo (promemoria in KineticistModal)."
+ },
+ "Furnace Form": {
+  "status": "C",
+  "priority": "L",
+  "note": "toggle in ImpulsePanel: +1 dado alle Esplosioni di fuoco; Fiery Body, volo e tratti a tavolo (promemoria in KineticistModal)."
+ },
+ "Rebirth in Living Stone": {
+  "status": "C",
+  "priority": "L",
+  "note": "toggle in ImpulsePanel: +1d10 alle Esplosioni di terra; PF temporanei 40/50 (50 dal liv. 20) e immunita' indicati nel promemoria in KineticistModal, da applicare a mano."
+ },
+ "Alloy Flesh and Steel": {
+  "status": "C",
+  "priority": "L",
+  "note": "toggle in ImpulsePanel: +1 dado alle Esplosioni di metallo; Ferrous Form, resistenza (15 dal liv. 16) e sospensione condizioni a tavolo (promemoria in KineticistModal)."
+ },
+ "Living Bonfire": {
+  "status": "P",
+  "priority": "L",
+  "note": "toggle in ImpulsePanel: +(floor((liv-4)/5)+1)d6 fuoco solo alla Esplosione di legno a distanza (non in mischia); falo' non tracciato"
+ },
+ "Aerial Boomerang": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Air Cushion": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Armor in Earth": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Burning Jet": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Eternal Torch": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Flashforge": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Flying Flame": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Four Winds": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Fresh Produce": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Geologic Attunement": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Hail of Splinters": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Hardwood Armor": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Magnetic Pinions": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Metal Carapace": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Ocean's Balm": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Scorching Column": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Shard Strike": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Stepping Stones": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Tidal Hands": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Timber Sentinel": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Tremor": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Whisper on the Wind": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Winter's Clutch": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Aura Shaping": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Chain Infusion": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Elemental Transformation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Architect of Flame": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Burning Demand": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Drowning Mist": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Effortless Impulse": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Ghosts in the Storm": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Glacial Prison": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Hedge Maze": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Rain of Razors": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Rattle the Earth": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Rock Rampart": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Sea Glass Guardians": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Shattershields": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Wiles on the Wind": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Witchwood Seed": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Assume Earth's Mantle": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Barrier of Boreal Frost": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Body of Air": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Liberating Dive": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Orchard's Endurance": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Rapid Reattunement": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Walk Through the Conflagration": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Imperious Aura": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "All Shall End in Flames": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Beasts of Slumbering Steel": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Hell of 1,000,000 Needles": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Infinite Expanse of Bluest Heaven": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Ride the Tsunami": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Rouse the Forest's Fury": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "The Shattered Mountain Weeps": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "The Thousand Lashes of the Weeping Willow": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Turn the Wheel of Seasons": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Usurp the Lunar Reins": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Omnikinesis": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Air Shroud": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Ambush Bladderwort": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Blazing Wave": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Born to the Trees": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Calcifying Sand": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Command Elemental": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Igneogenesis": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Lava Leap": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Lightning Dash": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Magnetic Field": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Plate in Treasure": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Rain of Rust": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Ravel of Thorns": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Return to the Sea": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Thermal Nimbus": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Tumbling Lumber": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Whirling Grindstone": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Winter Sleet": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Ash Strider": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Clear as Air": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Counter Element": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Crawling Fire": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Dash of Herbs": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Desert Wind": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Driving Rain": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Elemental Artillery": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Fearsome Familiar": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Flinging Updraft": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Jagged Berms": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Lightning Rod": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Molten Wire": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Rising Hurricane": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Roiling Mudslide": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Sand Snatcher": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Scrap Barricade": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Steam Knight": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Torrent in the Blood": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Tree of Duality": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Two-Element Infusion": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Volcanic Escape": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Weight of Stone": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Wooden Palisade": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Call the Hurricane": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Conductive Sphere": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Cyclonic Ascent": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Drifting Pollen": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Elemental Overlap": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Impenetrable Fog": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Kindle Inner Flames": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Purify Element": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ },
+ "Retch Rust": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Sanguivolent Roots": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Solar Detonation": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Spike Skin": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Storm Spiral": {
+  "status": "C",
+  "priority": "L",
+  "note": "impulso: scheda in ImpulsePanel con tiro attacco/danno ricavato dal testo (@Damage) e bonus d'attacco di getBlastAttackBonus (vedi Elemental Blast); CD, bersagli, durata ed effetti secondari non calcolati"
+ },
+ "Swim Through Earth": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scheda in ImpulsePanel se impulso): nessun effetto calcolato"
+ }
+}

@@ -1,0 +1,571 @@
+/* ===================================
+   GLOBAL STYLES & RESET
+   =================================== */
+
+/* Google Fonts (Cinzel, Inter): caricati da index.html in modo non bloccante, non con @import. */
+@import './design-tokens.css';
+@import './layout.css';
+@import './components.css';
+@import './esoteric-polymath.css';
+
+/* === CSS Reset === */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-normal);
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Background gradient for a more premium feel */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+        radial-gradient(ellipse at top left, rgba(139, 0, 0, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* === Typography === */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-family-display);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    color: var(--text-primary);
+}
+
+h1 {
+    font-size: var(--font-size-4xl);
+}
+
+h2 {
+    font-size: var(--font-size-3xl);
+}
+
+h3 {
+    font-size: var(--font-size-2xl);
+}
+
+h4 {
+    font-size: var(--font-size-xl);
+}
+
+h5 {
+    font-size: var(--font-size-lg);
+}
+
+h6 {
+    font-size: var(--font-size-base);
+}
+
+p {
+    margin-bottom: var(--space-4);
+}
+
+a {
+    color: var(--accent-text);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+a:hover {
+    color: var(--color-secondary-400);
+}
+
+/* === Lists === */
+ul,
+ol {
+    list-style: none;
+}
+
+/* === Images === */
+img,
+svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+/* === Buttons === */
+button {
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* === Inputs === */
+/* Native checkboxes/radios are excluded: padding, transition and the focus scale below resize them between
+   mousedown and mouseup, so the click lands on the label and nothing toggles. :where() keeps specificity at 0,0,1. */
+input:where(:not([type="checkbox"], [type="radio"])),
+textarea,
+select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    transition: all var(--transition-fast);
+}
+
+input:where(:not([type="checkbox"], [type="radio"])):focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.2);
+}
+
+/* Select: grigio neutro dell'app (non lo slate blu-grigio dei token --bg-tertiary/--border-primary). */
+select {
+    color-scheme: dark;
+    background: var(--desktop-bg-tertiary);
+    border-color: var(--desktop-border-light);
+}
+
+select:focus {
+    border-color: var(--accent);
+}
+
+/* Voci della lista a tendina aperta: sfondo scuro leggibile, mai bianco/rosso. */
+select option,
+select optgroup {
+    background-color: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+}
+
+/* === Scrollbar === */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-neutral-600);
+    border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-neutral-500);
+}
+
+/* === Selection === */
+::selection {
+    background: var(--accent);
+    color: white;
+}
+
+/* === Focus Visible === */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ===================================
+   TRANSITIONS & MICRO-INTERACTIONS
+   =================================== */
+
+/* Theme transition */
+body,
+body::before,
+* {
+    transition-property: background-color, border-color, color;
+    transition-timing-function: ease-in-out;
+    transition-duration: 0.3s;
+}
+
+/* Skip transitions for theme switching */
+body.theme-switching,
+body.theme-switching *,
+body.theme-switching *::before,
+body.theme-switching *::after {
+    transition: none !important;
+}
+
+/* Enhanced button interactions */
+button {
+    position: relative;
+    overflow: hidden;
+}
+
+button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    transition: width 0.4s ease, height 0.4s ease;
+    pointer-events: none;
+}
+
+button:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+button:hover {
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Un tasto spento non si muove sotto il mouse, neanche col `:hover` della sua classe (`.btn-primary`, `.attack-btn`…: 0,2,0).
+   Chi ha un `:hover` più specifico lo esclude da sé con `:where(:not(:disabled))`. */
+button:is(:disabled, [aria-disabled="true"]):hover {
+    transform: none;
+}
+
+/* Card hover effects */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Stat box hover effects */
+.stat-box {
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.stat-box:hover {
+    transform: scale(1.02);
+    background: var(--bg-hover);
+}
+
+/* Skill item hover */
+.skill-item {
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.skill-item:hover {
+    transform: translateX(4px);
+}
+
+/* Input focus enhancement */
+input:where(:not([type="checkbox"], [type="radio"])):focus,
+textarea:focus,
+select:focus {
+    transform: scale(1.01);
+    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.2);
+}
+
+/* Icon button hover */
+.icon-btn,
+.btn-icon {
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.icon-btn:hover,
+.btn-icon:hover {
+    transform: scale(1.15) rotate(5deg);
+}
+
+/* Tab indicator animation */
+.tab-indicator {
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Tooltip animation */
+.tooltip {
+    animation: tooltipFadeIn 0.2s ease;
+}
+
+@keyframes tooltipFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+/* Modal backdrop animation */
+.modal-backdrop {
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Modal content animation */
+.modal-content {
+    animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Sidebar animation */
+.sidebar {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Badge pulse for active modifiers */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.badge-active {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* ===================================
+   PRINT STYLES
+   =================================== */
+/* Outside @media on purpose: an @page rule inside @media is ignored by Chromium. */
+@page {
+    size: A4;
+    margin: 1cm;
+}
+
+@media print {
+    /* Hide UI elements. Window.print() runs from the Menu button while the menu is still open, so its drawer and overlay are
+       in the printed document. The plan (level sidebar), the top bar's controls (menu, session link, right-hand buttons),
+       tab strip, situational panel and the dice window are on-screen controls and never print. The top bar's centre
+       (name, class, level, size/speed/senses/languages, ability scores) is the sheet's header and stays, as a static block. */
+    .topbar-left,
+    .topbar-right,
+    .topbar-menu-btn,
+    .level-selector-header-new,
+    .level-sidebar-new,
+    .main-menu-sidebar,
+    .main-menu-overlay,
+    .character-tabs,
+    .situational-panel,
+    .dice-box-overlay,
+    .panel-header-actions,
+    .header-btn,
+    .btn,
+    button,
+    .modal-overlay,
+    .modal-content {
+        display: none !important;
+    }
+
+    /* The sheet is a full-screen app: html, body, #root and the three columns have height 100vh/calc(100vh - 48px) and
+       scroll inside (overflow hidden/auto), so on paper the document was ONE page tall and everything else was cut off
+       (and the third column spilled out of the page on the right). Print lets the document grow: the columns stack
+       (stats and skills, then the active tab) and the browser paginates. Print always uses the desktop layout (see
+       SHEET_MOBILE_MEDIA_QUERY), whatever the paper margins. */
+    html,
+    body,
+    #root,
+    .app-container,
+    .app-fullscreen,
+    .desktop-layout,
+    .combat-column,
+    .desktop-content,
+    .tab-content,
+    .main-content-area {
+        display: block !important;
+        position: static !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .combat-column,
+    .desktop-content,
+    .main-content-area {
+        padding: 0 !important;
+        margin-bottom: 12px !important;
+    }
+
+    /* stacked columns, vitals first: AC / HP / saves / conditions / active tab (third column), then abilities and skills */
+    .desktop-main {
+        display: flex !important;
+        flex-direction: column !important;
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .desktop-main > .desktop-content {
+        order: -1;
+    }
+
+    /* the name and class are single-line with an ellipsis on screen: on paper they print whole */
+    .character-identity .character-name,
+    .character-identity .character-class {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        max-width: none !important;
+    }
+
+    .desktop-topbar {
+        position: static !important;
+        height: auto !important;
+        padding: 0 0 8px !important;
+        overflow: visible !important;
+    }
+
+    .topbar-center {
+        flex-wrap: wrap !important;
+        overflow: visible !important;
+        max-width: none !important;
+        gap: 4px 16px !important;
+    }
+
+    /* small blocks stay whole on one page; large panels may split between pages (a whole-panel avoid leaves blank gaps) */
+    .survival-header,
+    .stat-box,
+    .card,
+    .skill-row {
+        break-inside: avoid;
+    }
+
+    /* Reset background for printing */
+    html,
+    body,
+    .app-container,
+    .desktop-layout,
+    .desktop-main {
+        background: white !important;
+        color: black !important;
+    }
+
+    /* index.html sets `color-scheme: dark` inline on <html> (and :root does too): the canvas, i.e. the page margin and everything
+       past the content, then prints dark (18,18,18) in the PDF. A print-only override wins over the inline style with !important. */
+    :root,
+    html {
+        color-scheme: light !important;
+        background-color: white !important;
+    }
+
+    /* Ensure content is visible */
+    .desktop-content,
+    .stat-box,
+    .card {
+        background: white !important;
+        border: 1px solid #ccc !important;
+        color: black !important;
+    }
+
+    /* Text colors. The app is dark-only: its panels paint dark backgrounds (tokens and hard-coded colors) that the
+       black text above would sit on (B029). Printing drops every background so the sheet is black on white. */
+    * {
+        color: black !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        /* the theme transition (0.3s on color/background) would otherwise be captured mid-way: grey text in the PDF */
+        transition: none !important;
+        animation: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Indicators drawn only with a background (hero points, charges, HP bar, focus gems/pips) would vanish with the reset above:
+       empty = outlined, filled = solid black. The !important is needed because the `*` reset is itself !important (an
+       important declaration beats any normal one whatever the specificity, so only a more specific !important rule wins;
+       it also beats the inline backgroundColor of .hp-bar-fill). */
+    .hero-point-icon,
+    .charge-pip,
+    .focus-pip,
+    .hp-bar-container {
+        border: 1px solid black !important;
+    }
+
+    .hero-point-icon.filled,
+    .charge-pip.filled,
+    .focus-pip:not(.empty),
+    .hp-bar-container .hp-bar-fill {
+        background-color: black !important;
+    }
+
+    /* temporary HP: grey, to tell it from the real HP bar */
+    .hp-bar-container .hp-temp-fill {
+        background-color: #888 !important;
+    }
+
+    body::before {
+        display: none !important;
+    }
+
+    /* Hide empty elements */
+    .empty-state {
+        display: none !important;
+    }
+}
