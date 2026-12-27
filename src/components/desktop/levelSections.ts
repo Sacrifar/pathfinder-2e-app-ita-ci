@@ -57,6 +57,7 @@ import { getFighterWeaponGroups, getOwnedClassFeatures, getWarriorOfLegendType }
 import { isSpecializationGrantTag } from '../../utils/grantTags';
 import { getFeatsInPlay, getRedundantFeats, inactiveFeatNoteKey, isInactiveArchetypeFeat } from '../../utils/featSlotUsage';
 import type { CharacterChoiceKind, useChoiceSummary } from './CharacterChoiceModal';
+import { psychicMindLabel } from './psychicMindLabel';
 
 export interface LevelSectionsContext {
     character: Character;
@@ -393,6 +394,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
                             featEntryIndex: feats.indexOf(f),
                             type: 'generalFeat',
                             label: 'builder.freeFeat',
+                            ...inactiveRowOf(f),
                             value: getFeatName(f.featId),
                             featAction: featActionOf(f.featId),
                             required: false,
@@ -739,7 +741,12 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
         }
 
         // One editable child row for every option, including unanswered, granted and future-level choices.
-        featPlanChoices.filter(slot => slot.level === level && slot.parentId !== 'class-skill-training').forEach(slot => {
+        featPlanChoices.filter(slot => slot.level === level && slot.parentId !== 'class-skill-training').forEach(choice => {
+            // Both the inline picker and the dialog read this slot. Keep the key visible in either view.
+            const slot = choice.id === 'second-psychic-subconscious' ? {
+                ...choice, prompt: t('choice.keyAttribute'),
+                options: choice.options.map(o => ({ ...o, label: psychicMindLabel(o.value, language, t) ?? o.label })),
+            } : choice;
             const entryIndex = slot.parentId.startsWith('feat-') ? Number(slot.parentId.slice('feat-'.length)) : -1;
             // A pick that gives a feat and names one the character gets anyway (featSelection then grants nothing here)
             const grantedPick = slot.grantsFeat && slot.value ? alreadyGrantedNote(ctx, grants, slot.value, slot.level) : undefined;

@@ -52,7 +52,7 @@ import { calculateDamageBreakdown, formatDamageInline, getElementalRuneDisplays 
 import { recalculateCharacter } from '../../utils/characterRecalculator';
 import { isMindWeapon } from '../../utils/mindSmithWeapon';
 import { FOURBERIE_STANCE, getAvailableStrikeStances, getActiveStrikeStance, setStrikeStance, stanceHintKey } from '../../utils/grantedUnarmedStrikes';
-import { getFourberie } from '../../utils/strikeData';
+import { getFourberie, strikeDisplayName, type EquippedStrikeItem } from '../../utils/strikeData';
 import { setFeatPlanChoice } from '../../utils/featPlanChoices';
 import { hasBespellStrikes, getBespellDamageType, BESPELL_DAMAGE_TYPES } from '../../utils/bespellStrikes';
 import { applyWeaponCustomOptions, hasLargeWeaponClumsy, LARGE_WEAPON_NO_CLUMSY_TOGGLE } from '../../utils/weaponCustomOptions';
@@ -71,6 +71,9 @@ import { confirmGrantedRemoval, inactiveUseButtonProps, wieldActiveWeaponCopy } 
 import { isInactiveGrantedItem, isShelvedSeed } from '../../utils/grantedItemsActive';
 import { GrantedItemBadge } from './GrantedItemBadge';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
+import { searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import { CustomGearModal } from './CustomGearModal';
 import { getCustomGearRevision, missingCustomGear } from '../../utils/customGear';
 import { InvestToggle } from './InvestToggle';
@@ -123,6 +126,7 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
     const [searchQuery, setSearchQuery] = useState('');
     const [categoryFilter, setCategoryFilter] = useState<'all' | 'simple' | 'martial' | 'advanced'>('all');
     const [selectedWeapon, setSelectedWeapon] = useState<LoadedWeapon | null>(null);
+    const useOwned = selectedWeapon && character.equipment.some(e => e.id === selectedWeapon.id && !isInactiveGrantedItem(e));
 
     // Weapon Options Modal state
     const [showOptionsModal, setShowOptionsModal] = useState(false);
@@ -143,6 +147,7 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
     // Filter weapons based on search and category (optimized with search normalization)
     const searchQueryNormalized = useMemo(() => searchQuery.toLowerCase().trim(), [searchQuery]);
 
+    const findFormer = useFormerNames();
     const filteredWeapons = useMemo(() => {
         // Shield Bash is shown as a virtual attack when a shield is equipped, not as a purchasable weapon
         let weapons = allWeapons.filter(w => w.name !== SHIELD_BASH_NAME);
@@ -154,17 +159,16 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
 
         // Filter by search (optimized with pre-lowercased query)
         if (searchQueryNormalized) {
-            weapons = weapons.filter(w =>
+            weapons = searchWithFormerNames(weapons, searchQueryNormalized, w =>
                 w.name.toLowerCase().includes(searchQueryNormalized) ||
                 (w.nameIt || '').toLowerCase().includes(searchQueryNormalized) ||
                 matchesRemasterAlias('equipment', w.name, searchQueryNormalized) ||
                 w.traits.some(t => t.toLowerCase().includes(searchQueryNormalized)) ||
-                w.group.toLowerCase().includes(searchQueryNormalized)
-            );
+                w.group.toLowerCase().includes(searchQueryNormalized), 'equipment', findFormer);
         }
 
         return weapons.slice(0, 50); // Limit for performance
-    }, [allWeapons, categoryFilter, searchQueryNormalized]);
+    }, [allWeapons, categoryFilter, searchQueryNormalized, findFormer]);
 
     // Toggle handlers - optimized with useCallback to prevent unnecessary re-renders
     // The grip lives on the equipment entry (wielded.hands) so other calculations (Magus Inexorable Iron) can read it
@@ -200,7 +204,8 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
         activeElementalTypes(weaponRunes, character.activeConditionalDamage, weaponKey), [character.activeConditionalDamage]);
 
     // Handle opening dicebox with weapon data (including active elemental damage)
-    const handleOpenWeaponDiceBox = useCallback((baseWeapon: LoadedWeapon, equippedItem: EquippedItem, isTwoHanded: boolean) => {
+    const handleOpenWeaponDiceBox = useCallback((baseWeapon: LoadedWeapon, item: EquippedStrikeItem, isTwoHanded: boolean) => {
+        const equippedItem = item as EquippedItem;
         const weaponCustomization = equippedItem.customization as WeaponCustomization | undefined;
         // The Strike's numbers (attack, damage, ticks, degree rules): one builder (weaponStrikeView.ts), called twice for a melee weapon that can be thrown
         // The thrown Strike of a melee weapon that can be thrown is a ranged Strike (Dexterity, ranged-attack and ranged-damage selectors, item:ranged...): the same builder on the weapon as it is when thrown
@@ -210,14 +215,15 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
         // Get active elemental types for dice coloring
         const activeElementalTypes = getActiveElementalTypes(weaponRunes, itemKey(equippedItem));
 
+        const name = { en: strikeDisplayName(item, weaponRunes, { language: 'en', t }), it: strikeDisplayName(item, weaponRunes, { language: 'it', t }) };
         const weaponData: WeaponRollData = {
             weaponId: weapon.id,
             scopeKey: itemKey(equippedItem),
             nameParts: [
-                weaponCustomization?.customName ? { s: weaponCustomization.customName } : baseWeapon.id === FIST_WEAPON_ID ? { k: 'weapons.fist' } : { en: baseWeapon.name, it: baseWeapon.nameIt || baseWeapon.name },
+                weaponCustomization?.customName ? { s: weaponCustomization.customName } : baseWeapon.id === FIST_WEAPON_ID ? { k: 'weapons.fist' } : name,
                 ...(hasSpiritRageGhostTouch(character) ? [GHOST_TOUCH_NAME_SUFFIX] : []),
             ],
-            weaponName: `${weaponCustomization?.customName || (baseWeapon.id === FIST_WEAPON_ID ? t('weapons.fist') || ln(baseWeapon) : ln(baseWeapon))}${hasSpiritRageGhostTouch(character) ? GHOST_TOUCH_NAME_SUFFIX[language === 'it' ? 'it' : 'en'] : ''}`,
+            weaponName: `${name[language]}${hasSpiritRageGhostTouch(character) ? GHOST_TOUCH_NAME_SUFFIX[language] : ''}`,
             damageType: weaponStrikeDamageType(weapon, weaponCustomization?.customDamageType),
             ...view, // attack bonus, the FULL damage (elemental runes included), ticks, typed bonuses, degree rules, critical data: the melee (or ranged) Strike
             isTwoHanded: isTwoHanded,
@@ -239,7 +245,7 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
         // (the Rage and the Wolf Stance stay)
         const afterStrike = spendSingleUseStrikeToggles(character, weapon);
         if (afterStrike) onCharacterUpdate(afterStrike);
-    }, [character, onCharacterUpdate, getElementalDamage, getActiveElementalTypes, openDiceBoxWithWeapon, ln, t, language]);
+    }, [character, onCharacterUpdate, getElementalDamage, getActiveElementalTypes, openDiceBoxWithWeapon, t, language]);
 
     // Add weapon to character's inventory (Give - free)
     const handleGiveWeapon = (weapon: LoadedWeapon) => {
@@ -856,7 +862,7 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                                                     return (
                                                         <>
                                                             <OptionalModifierTicks compact mods={strikeMods} />
-                                                            <PersistentStrikeButtons compact mods={strikeMods} strikeName={`${weaponCustomization?.customName || (weapon.id === FIST_WEAPON_ID ? t('weapons.fist') || ln(weapon) : ln(weapon))}${hasSpiritRageGhostTouch(character) ? GHOST_TOUCH_NAME_SUFFIX[language === 'it' ? 'it' : 'en'] : ''}`} />
+                                                            <PersistentStrikeButtons compact mods={strikeMods} strikeName={`${displayName}${hasSpiritRageGhostTouch(character) ? GHOST_TOUCH_NAME_SUFFIX[language === 'it' ? 'it' : 'en'] : ''}`} />
                                                         </>
                                                     );
                                                 })()}
@@ -991,7 +997,7 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                                         className={`weapon-list-item ${selectedWeapon?.id === weapon.id ? 'selected' : ''}`}
                                         onClick={() => setSelectedWeapon(weapon)}
                                     >
-                                        <span className="weapon-item-name">{ln(weapon)}</span>
+                                        <span className="weapon-item-name">{ln(weapon)}<FormerNameNote find={findFormer} category="equipment" item={weapon} query={searchQuery} /></span>
                                         <span className="weapon-item-category">{categoryLabel(weapon.category)}</span>
                                         <span className="weapon-item-damage">{weapon.damage}</span>
                                     </div>
@@ -1064,9 +1070,9 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
                                         <button
                                             className="give-weapon-btn"
                                             onClick={() => handleGiveWeapon(selectedWeapon)}
-                                            title={t('actions.giveHint')}
+                                            title={useOwned ? undefined : t('actions.giveHint')}
                                         >
-                                            <Icon name="gift" /> {t('actions.give') || 'Add for free'}
+                                            <Icon name={useOwned ? 'check' : 'gift'} /> {useOwned ? t('actions.useOwned') : t('actions.give')}
                                         </button>
                                     </div>
                                 </div>

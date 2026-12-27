@@ -11,7 +11,7 @@ import { moduloFirestore, rete } from '../services/firestoreFintoTestUtils';
 import { rememberClears, rollClears } from '../services/gmRollTime';
 import { activeSession, changeSession, OUTBOX, showSessionMonsterRoll, watchSession, type Session, type SessionRoll } from '../services/gmSession';
 import { upsertCharacter } from '../utils/characterStorage';
-import { pendingRollsSlot } from '../utils/sessionMemberStorage';
+import { ACTIVE_SESSION_KEY, activeSessionSlot, pendingRollsSlot, sessionMemberSlot } from '../utils/sessionMemberStorage';
 import { altroBrowser, apriApp, assesta, chiudiPagina, conTesto, guerriero, preparaPagina, premi, pulsante, riapri, scadono, scrivi, testoPagina, tutti, uno } from './schedaVeraTestUtils';
 import {
     apreCreature, apreIlGiocatore, apreIlGm, CODICE, iniziativaAMano, invio, leggeUnGiocatore, preparaTavolo, registro, riga, siede, tabella, TAVOLO, tiraIniziativa,
@@ -49,6 +49,684 @@ beforeEach(() => {
     siede('kyra', 'Kyra');
 });
 afterEach(chiudiPagina);
+
+it('QA28: la testata e il round seguono cambio e uscita in un’altra scheda', async () => {
+    preparaTavolo({ round: 6 });
+    await apreIlGiocatore('io', 'PG', '/sheet/pg-io');
+    expect(uno('.session-link').textContent).toContain(CODICE);
+    expect(uno('.sheet-initiative')).toBeTruthy();
+    const changed = async () => {
+        await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: ACTIVE_SESSION_KEY })); });
+        await assesta();
+    };
+    const code = 'FF001122';
+    rete.scrivi(`gmSessions/${code}`, { gmUid: 'gm', showRolls: true, hiddenPlayers: [], currentTurn: '', round: 2, monsters: [] });
+    rete.scrivi(`gmSessions/${code}/members/io`, { uid: 'io', characterId: 'pg-io', characterName: 'PG' });
+    activeSessionSlot().write(JSON.stringify({ code, uid: 'io', gm: false }));
+    await changed();
+    expect(uno('.session-link').textContent).toContain(code);
+    if (tutti('.sheet-initiative-minimized').length) await premi('.sheet-initiative-toggle-btn');
+    expect(uno('.sheet-initiative-round-pill').textContent).toContain('2');
+    activeSessionSlot().remove();
+    await changed();
+    expect(tutti('.session-link, .sheet-initiative')).toHaveLength(0);
+    expect(testoPagina()).not.toMatch(/ti ha rimosso|sessione è stata eliminata/);
+});
+
+it.each([
+    ['removed', rimosso],
+    ['deleted', 'La sessione è stata eliminata: non sei più collegato.'],
+])('QA28 bis: due schede, %s prima o dopo la notifica di uscita', async (reason, message) => {
+    for (const storageFirst of [true, false]) {
+        preparaTavolo({ round: 6 });
+        siede('io', 'Valeros');
+        await apreIlGiocatore('io', 'Valeros', '/sheet/pg-io');
+        expect(uno('.session-link').textContent).toContain(CODICE);
+        const signal = () => window.dispatchEvent(new StorageEvent('storage', {
+            key: 'pf2e-session-end', newValue: JSON.stringify({ code: CODICE, uid: 'io', reason }),
+        }));
+        const clear = () => {
+            activeSessionSlot().remove();
+            window.dispatchEvent(new StorageEvent('storage', { key: ACTIVE_SESSION_KEY }));
+        };
+        await act(async () => {
+            if (storageFirst) clear();
+            else {
+                rete.togli(`${TAVOLO}/members/io`);
+                if (reason === 'deleted') rete.togli(TAVOLO);
+            }
+        });
+        await assesta();
+        await act(async () => { signal(); if (!storageFirst) clear(); });
+        await assesta();
+        expect(testoPagina()).toContain(message);
+        expect(tutti('.session-link, .sheet-initiative')).toHaveLength(0);
+        await premi(uno('[role="status"] button[aria-label="Chiudi"]'));
+        await act(async () => { signal(); });
+        expect(testoPagina()).not.toContain(message);
+        await riapri();
+        expect(testoPagina()).not.toContain(message);
+    }
+});
+
+it('QA28 bis: il motivo arriva prima di storage e non segue il giocatore al tavolo successivo', async () => {
+    await apreIlGiocatore('io', 'Valeros', '/sheet/pg-io');
+    const changed = () => window.dispatchEvent(new StorageEvent('storage', { key: ACTIVE_SESSION_KEY }));
+    const signal = (uid: string) => window.dispatchEvent(new StorageEvent('storage', {
+        key: 'pf2e-session-end', newValue: JSON.stringify({ code: CODICE, uid, reason: 'removed' }),
+    }));
+    activeSessionSlot().remove();
+    await act(async () => { signal('altro'); });
+    expect(testoPagina()).not.toContain(rimosso);
+    await act(async () => { signal('io'); changed(); });
+    await assesta();
+    expect(testoPagina()).toContain(rimosso);
+    const code = 'FF001122';
+    rete.scrivi(`gmSessions/${code}`, { gmUid: 'gm', monsters: [], round: 2 });
+    rete.scrivi(`gmSessions/${code}/members/io`, { uid: 'io', characterId: 'pg-io', characterName: 'Valeros' });
+    activeSessionSlot().write(JSON.stringify({ code, uid: 'io', gm: false }));
+    await act(async () => { changed(); signal('io'); });
+    await assesta();
+    expect(uno('.session-link').textContent).toContain(code);
+    expect(testoPagina()).not.toContain(rimosso);
+});
+
+it('QA28 ter: eliminazione dal GM, la seconda scheda spiega una volta sola perché è uscita', async () => {
+    await apreIlGm();
+    const write = vi.spyOn(localStorage, 'setItem');
+    await premi(pulsante('Elimina sessione'));
+    await premi(pulsante('Sì, elimina per sempre'));
+    expect(testoPagina()).toContain(`Sessione ${CODICE} eliminata.`);
+    const signals = write.mock.calls.filter(([key]) => key === 'pf2e-session-end');
+    expect(signals).toHaveLength(1);
+    preparaTavolo();
+    await apreIlGm();
+    const signal = () => window.dispatchEvent(new StorageEvent('storage', { key: signals[0][0], newValue: signals[0][1] }));
+    await act(async () => {
+        activeSessionSlot().remove();
+        window.dispatchEvent(new StorageEvent('storage', { key: ACTIVE_SESSION_KEY }));
+        signal();
+    });
+    const message = 'La sessione è stata eliminata: non sei più collegato.';
+    expect(testoPagina()).toContain(message);
+    await premi(uno('[role="status"] button[aria-label="Chiudi"]'));
+    await act(async () => { signal(); rete.togli(TAVOLO); });
+    await assesta();
+    expect(testoPagina()).not.toContain(message);
+});
+
+async function openJoin() {
+    rete.entra('io');
+    writeAuthHint(true, 'io');
+    upsertCharacter(guerriero({ id: 'pg-io', name: 'PG' }), { immediate: true });
+    await apriApp('/join');
+}
+
+const localMember = () => JSON.parse(sessionMemberSlot().read()!);
+const playerPath = `${TAVOLO}/members/io`;
+const ingresso = 'Sei entrato nella sessione.';
+const avvisiIngresso = () => tutti('[role="status"] div').filter(e => e.childElementCount === 0 && e.textContent === ingresso);
+
+async function ingressoDalMenu() {
+    rete.togliInSilenzio(playerPath);
+    rete.entra('io');
+    writeAuthHint(true, 'io');
+    upsertCharacter(guerriero({ id: 'pg-io', name: 'PG' }), { immediate: true });
+    await apriApp('/sheet/pg-io');
+    await premi('.topbar-menu-btn');
+    await scrivi(uno<HTMLInputElement>('.menu-session-entry input'), CODICE);
+    rete.guasta('set', 'appeso');
+    await premi('.menu-session-entry button');
+    await scadono();
+    expect(testoPagina()).toContain('Errore di connessione alla sessione');
+}
+
+async function confermaIngresso() {
+    await act(async () => { rete.sblocca(); });
+    await assesta();
+}
+
+describe('QA28 G: avviso ingresso', () => {
+    it('dopo aver lasciato /join, un altro codice nel Menu annulla anche la conferma tardiva', async () => {
+        rete.togliInSilenzio(playerPath);
+        await openJoin();
+        await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+        rete.guasta('set', 'appeso');
+        await premi(pulsante('Entra nella sessione'));
+        await scadono();
+        await premi('a[href="/characters"]');
+        await premi('[data-testid="open-character"]');
+        await premi('.topbar-menu-btn');
+        await scrivi(uno<HTMLInputElement>('.menu-session-entry input'), 'FF001122');
+        await premi(pulsante('Torna alla home'));
+        await confermaIngresso();
+        expect(avvisiIngresso()).toHaveLength(0);
+        expect(activeSession()).toBeNull();
+    });
+
+    it('dopo aver lasciato il Menu, un altro codice su /join annulla anche la conferma tardiva', async () => {
+        await ingressoDalMenu();
+        await premi(pulsante('Torna alla home'));
+        await premi(pulsante('Entra nella sessione'));
+        await scrivi(uno<HTMLInputElement>('.gm-code-input'), 'FF001122');
+        await premi('a[href="/"]');
+        await confermaIngresso();
+        expect(avvisiIngresso()).toHaveLength(0);
+        expect(activeSession()).toBeNull();
+    });
+
+    it('se torna su /join prima della conferma la pagina mostra già l’ingresso', async () => {
+        rete.togliInSilenzio(playerPath);
+        await openJoin();
+        await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+        rete.guasta('set', 'appeso');
+        await premi(pulsante('Entra nella sessione'));
+        await scadono();
+        await premi('a[href="/"]');
+        await premi(pulsante('Entra nella sessione'));
+        expect(uno('.gm-join-form')).toBeTruthy();
+        await confermaIngresso();
+        expect(tabella()).toContain('PG 0');
+        expect(avvisiIngresso()).toHaveLength(0);
+    });
+
+    it('dal Menu alla home, un solo avviso anche con dono, chiusura e riconnessione', async () => {
+        await ingressoDalMenu();
+        await premi(pulsante('Torna alla home'));
+        expect(avvisiIngresso()).toHaveLength(0);
+        await confermaIngresso();
+        expect(activeSession()?.code).toBe(CODICE);
+        await act(async () => {
+            rete.scrivi(`${playerPath}/gifts/coin_sale-0001`, { id: 'coin_sale-0001', copper: 250, fromUid: 'kyra', fromName: 'Kyra' });
+            window.dispatchEvent(new Event('pf2e-session'));
+        });
+        await assesta();
+        expect(uno('.gift-notice').textContent).toContain('Monete ricevute');
+        expect(avvisiIngresso()).toHaveLength(1);
+        await premi('.gift-notice-close');
+        await act(async () => { rete.stacca(); rete.riattacca(); window.dispatchEvent(new Event('online')); });
+        await assesta();
+        expect(avvisiIngresso()).toHaveLength(0);
+        await riapri();
+        expect(activeSession()?.code).toBe(CODICE);
+        expect(avvisiIngresso()).toHaveLength(0);
+    });
+
+    it('da /join a un’altra pagina, anche dopo un secondo tentativo, scade dopo 8 s', async () => {
+        rete.togliInSilenzio(playerPath);
+        await openJoin();
+        await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+        rete.guasta('set', 'appeso');
+        await premi(pulsante('Entra nella sessione'));
+        await scadono();
+        await premi(pulsante('Entra nella sessione'));
+        await premi('a[href="/characters"]');
+        const timer = vi.spyOn(window, 'setTimeout');
+        await confermaIngresso();
+        expect(activeSession()?.code).toBe(CODICE);
+        expect(avvisiIngresso()).toHaveLength(1);
+        const scadenza = timer.mock.calls.filter(([, ms]) => ms === 8000);
+        expect(scadenza).toHaveLength(1);
+        await act(async () => { (scadenza[0][0] as () => void)(); });
+        expect(avvisiIngresso()).toHaveLength(0);
+    });
+
+    it.each(['uscita', 'espulsione', 'eliminazione', 'account', 'tavolo', 'ricarica'])('sparisce subito per %s', async caso => {
+        await ingressoDalMenu();
+        await premi(pulsante('Torna alla home'));
+        await confermaIngresso();
+        expect(activeSession()?.code).toBe(CODICE);
+        expect(avvisiIngresso()).toHaveLength(1);
+        if (caso === 'account') await altraSchedaAccede('bruno');
+        else if (caso === 'ricarica') await riapri();
+        else await act(async () => {
+            if (caso === 'uscita') await (await import('../services/gmSession')).leaveSession();
+            if (caso === 'tavolo') {
+                const code = 'FF001122';
+                rete.scrivi(`gmSessions/${code}`, { gmUid: 'gm', monsters: [] });
+                rete.scrivi(`gmSessions/${code}/members/io`, localMember());
+                activeSessionSlot().write(JSON.stringify({ code, uid: 'io', gm: false }));
+                window.dispatchEvent(new StorageEvent('storage', { key: ACTIVE_SESSION_KEY }));
+            }
+            if (caso === 'espulsione' || caso === 'eliminazione') rete.togli(playerPath);
+            if (caso === 'eliminazione') rete.togli(TAVOLO);
+        });
+        await assesta();
+        expect(avvisiIngresso()).toHaveLength(0);
+    });
+
+    it.each(['normale', 'GM', 'codice', 'personaggio', 'uscita', 'account'])('nessun avviso per %s, poi un ingresso valido', async caso => {
+        rete.togliInSilenzio(playerPath);
+        await openJoin();
+        if (caso === 'personaggio') {
+            await act(async () => { upsertCharacter(guerriero({ id: 'b', name: 'Ezren' }), { immediate: true }); });
+            await riapri();
+            await scrivi(uno<HTMLSelectElement>('.gm-join-form select'), 'pg-io');
+        }
+        await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+        if (caso === 'GM') preparaTavolo({ gmUid: 'io' });
+        if (caso !== 'normale' && caso !== 'GM') rete.guasta('set', 'appeso');
+        await premi(pulsante('Entra nella sessione'));
+        await scadono();
+        if (caso === 'codice') await scrivi(uno<HTMLInputElement>('.gm-code-input'), 'FF001122');
+        if (caso === 'personaggio') await scrivi(uno<HTMLSelectElement>('.gm-join-form select'), 'b');
+        if (caso === 'uscita') await act(async () => { await (await import('../services/gmSession')).leaveSession(); });
+        if (caso === 'account') await altraSchedaAccede('bruno');
+        await premi('a[href="/"]');
+        await confermaIngresso();
+        expect(avvisiIngresso()).toHaveLength(0);
+        if (caso === 'normale' || caso === 'GM') expect(activeSession()?.gm).toBe(caso === 'GM');
+        else expect(activeSession()).toBeNull();
+        await altroBrowser();
+        preparaTavolo();
+        await ingressoDalMenu();
+        await premi(pulsante('Torna alla home'));
+        await confermaIngresso();
+        expect(avvisiIngresso()).toHaveLength(1);
+    });
+});
+
+it.each(['Entra nella sessione', 'Crea sessione senza GM', 'Crea sessione', 'Entra come GM'])('QA28 D: %s senza rete anche al secondo tentativo', async label => {
+    await openJoin();
+    if (label === 'Crea sessione' || label === 'Entra come GM') await premi(pulsante('Pannello Game Master'));
+    await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+    rete.stacca();
+    for (let i = 0; i < 2; i++) {
+        await premi(pulsante(label));
+        expect(testoPagina()).toContain('Errore di connessione alla sessione');
+        expect(testoPagina()).not.toContain('Operazione fallita.');
+        expect(pulsante(label).nextElementSibling?.getAttribute('role')).toBe('alert');
+    }
+});
+
+it('QA28 D: transazione scaduta dal lato SDK', async () => {
+    await openJoin();
+    const tx = vi.spyOn(moduloFirestore, 'runTransaction').mockRejectedValueOnce(Object.assign(new Error('Request time out'), { code: 'deadline-exceeded' }));
+    try {
+        await premi(pulsante('Crea sessione senza GM'));
+        expect(testoPagina()).toContain('Errore di connessione alla sessione');
+    } finally { tx.mockRestore(); }
+});
+
+it.each(['conferma', 'altro tavolo', 'altro account', 'uscita', 'ritenta', 'cambia PG', 'cambia codice'] as const)('QA28 D: registrazione scaduta, %s', async caso => {
+    rete.togliInSilenzio(playerPath);
+    await openJoin();
+    if (caso === 'cambia PG') {
+        await act(async () => { upsertCharacter(guerriero({ id: 'b', name: 'Ezren' }), { immediate: true }); });
+        await riapri();
+        await scrivi(uno<HTMLSelectElement>('.gm-join-form select'), 'pg-io');
+    }
+    await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+    rete.guasta('set', 'appeso');
+    await premi(pulsante('Entra nella sessione'));
+    try {
+        await scadono();
+        expect(testoPagina()).toContain('Errore di connessione alla sessione');
+        if (caso === 'altro tavolo') {
+            rete.scrivi('gmSessions/FF001122', { gmUid: 'io', monsters: [], round: 1 });
+            await scrivi(uno<HTMLInputElement>('.gm-code-input'), 'FF001122');
+            await premi(pulsante('Entra nella sessione'));
+        }
+        if (caso === 'altro account') await altraSchedaAccede('bruno');
+        if (caso === 'cambia PG') await scrivi(uno<HTMLSelectElement>('.gm-join-form select'), 'b');
+        if (caso === 'cambia codice') await scrivi(uno<HTMLInputElement>('.gm-code-input'), 'FF001122');
+        if (caso === 'uscita') await act(async () => { await (await import('../services/gmSession')).leaveSession(); });
+        if (caso === 'ritenta') await premi(pulsante('Entra nella sessione'));
+    } finally { await act(async () => { rete.sblocca(); }); await assesta(); }
+    if (caso === 'conferma' || caso === 'ritenta') {
+        expect(avvisiIngresso()).toHaveLength(0);
+        expect(activeSession()?.code).toBe(CODICE);
+        expect(testoPagina()).not.toContain('Errore di connessione alla sessione');
+        expect(tabella()).toContain('PG 0');
+        expect(rete.leggi(playerPath)?.connected).toBe(true);
+    } else {
+        expect(activeSession()?.code).toBe(caso === 'altro tavolo' ? 'FF001122' : undefined);
+        expect(rete.leggi(playerPath)?.connected).not.toBe(true);
+        await apreIlGm();
+        expect(tabella()).toEqual(['Kyra 0']);
+    }
+    expect(rete.tentativiDi('set').filter(t => t.percorsi.includes(playerPath))).toHaveLength(1);
+});
+
+it('QA28 D: il secondo tentativo identico senza rete conserva la conferma in coda', async () => {
+    rete.togliInSilenzio(playerPath);
+    await openJoin();
+    await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+    rete.guasta('set', 'appeso');
+    await premi(pulsante('Entra nella sessione'));
+    try {
+        await scadono();
+        rete.stacca();
+        await premi(pulsante('Entra nella sessione'));
+        await scadono();
+    } finally { await act(async () => { rete.riattacca(); rete.sblocca(); }); await assesta(); }
+    expect(activeSession()?.code).toBe(CODICE);
+    expect(tabella()).toContain('PG 0');
+    expect(rete.tentativiDi('set').filter(t => t.percorsi.includes(playerPath))).toHaveLength(1);
+});
+
+it('QA28 D: un tentativo superato non cancella dal tavolo il PG disconnesso', async () => {
+    rete.scrivi(playerPath, { ...rete.leggi(playerPath), connected: false });
+    await openJoin();
+    await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+    rete.guasta('set', 'appeso');
+    await premi(pulsante('Entra nella sessione'));
+    try {
+        await scadono();
+        await altraSchedaAccede('bruno');
+        await altraSchedaAccede('io');
+    } finally { await act(async () => { rete.sblocca(); }); await assesta(); }
+    expect(activeSession()).toBeNull();
+    expect(rete.leggi(playerPath)).toMatchObject({ characterName: 'Valeros', connected: false });
+    expect(rete.leggi(playerPath)?.left).not.toBe(true);
+});
+
+it('QA28 quarto: una pubblicazione ordinaria corregge anche un identificativo rimasto indietro', async () => {
+    rete.scrivi(playerPath, { ...rete.leggi(playerPath), characterId: 'old', characterName: 'Kyra' });
+    await apreIlGiocatore('io', 'Valeros');
+    expect(rete.leggi(playerPath)).toMatchObject({ characterId: 'pg-io', characterName: 'Valeros' });
+});
+
+it.each(['/sheet/kyra', '/join'])('QA28 quarto: cambio senza rete da %s, alla riconnessione resta Kyra anche dopo una modifica', async path => {
+    rete.scrivi(playerPath, { ...rete.leggi(playerPath), perceptionDC: 31 });
+    await apreIlGiocatore('io', 'Valeros', path, { id: 'kyra', name: 'Kyra' });
+    const menu = path !== '/join';
+    if (menu) await premi('.topbar-menu-btn');
+    await act(async () => { rete.stacca(); });
+    await premi(pulsante(menu ? 'Usa questa scheda in sessione' : 'Usa questo personaggio'));
+    await scadono();
+    await act(async () => { rete.riattacca(); });
+    await assesta();
+    const kyra = { characterId: 'kyra', characterName: 'Kyra' };
+    expect.soft(localMember()).toMatchObject(kyra);
+    expect(rete.leggi(playerPath)).toMatchObject(kyra);
+    expect(rete.leggi(playerPath)).not.toHaveProperty('perceptionDC');
+    if (menu) expect(testoPagina()).not.toContain('Usa questa scheda in sessione');
+    else expect(uno('a[href="/sheet/kyra"]')).toBeTruthy();
+    await act(async () => {
+        upsertCharacter(guerriero({ id: 'pg-io', name: 'Valeros' }), { immediate: true });
+        upsertCharacter(guerriero({ id: 'kyra', name: 'Kyra II' }), { immediate: true });
+        window.dispatchEvent(new Event('pf2e-characters-changed'));
+        await new Promise(resolve => setTimeout(resolve, 250));
+    });
+    await assesta();
+    expect(rete.leggi(playerPath)).toMatchObject({ characterId: 'kyra', characterName: 'Kyra II' });
+});
+
+it.each([false, true])('QA28 quarto: A, B, A senza rete, uscita prima della conferma %s', async leave => {
+    await apreIlGiocatore('io', 'Valeros');
+    const { joinSession } = await import('../services/gmSession');
+    const initial = localMember();
+    await act(async () => { rete.stacca(); });
+    for (const [characterId, characterName] of [['a', 'Kyra'], ['b', 'Ezren'], ['a', 'Kyra']]) {
+        await act(async () => { void joinSession(CODICE, { ...initial, characterId, characterName }).catch(() => undefined); });
+        await assesta();
+        await scadono();
+    }
+    if (leave) await premi(pulsante('Disconnetti'));
+    await act(async () => { rete.riattacca(); });
+    await assesta();
+    expect.soft(rete.leggi(playerPath)).toMatchObject({ characterId: 'a', characterName: 'Kyra', connected: !leave });
+    expect(activeSession()?.code).toBe(leave ? undefined : CODICE);
+    if (!leave) expect(localMember()).toMatchObject({ characterId: 'a', characterName: 'Kyra' });
+});
+
+it('QA28 quarto: dopo Disconnetti resta il codice digitato, al cambio di account sparisce', async () => {
+    await openJoin();
+    await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+    await premi(pulsante('Entra nella sessione'));
+    await premi(pulsante('Disconnetti'));
+    expect.soft(uno<HTMLInputElement>('.gm-code-input').value).toBe(CODICE);
+    await act(async () => { rete.accede('kyra'); });
+    await assesta();
+    await act(async () => { upsertCharacter(guerriero({ id: 'kyra', name: 'Kyra' }), { immediate: true }); });
+    await assesta();
+    expect(testoPagina()).not.toContain(CODICE);
+    expect(uno<HTMLInputElement>('.gm-code-input').value).toBe('');
+});
+
+it('QA28 quarto: creare un altro tavolo e uscire conserva il codice digitato prima', async () => {
+    await openJoin();
+    await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+    await premi(pulsante('Crea sessione senza GM'));
+    await premi(pulsante('Disconnetti'));
+    expect(uno<HTMLInputElement>('.gm-code-input').value).toBe(CODICE);
+});
+
+it('QA28 quarto: senza risposta dal server il codice in sospeso resta e non nasce un secondo tavolo', async () => {
+    await openJoin();
+    rete.rifiuta('set', 'io');
+    await premi(pulsante('Crea sessione senza GM'));
+    const saved = uno<HTMLInputElement>('.gm-code-input').value;
+    rete.accetta();
+    await act(async () => { rete.stacca(); });
+    await premi(pulsante('Crea sessione senza GM'));
+    expect(testoPagina()).toContain(saved);
+    expect(uno<HTMLInputElement>('.gm-code-input').value).toBe(saved);
+    await act(async () => { rete.riattacca(); });
+    await premi(pulsante('Crea sessione senza GM'));
+    expect(activeSession()?.code).toBe(saved);
+    expect(rete.tentativiDi('transazione')).toHaveLength(1);
+});
+
+it.each(['ricarica', 'crea', 'entra'])('QA28 quarto: tavolo in sospeso sparito dal server, %s scarta il vecchio codice', async action => {
+    await openJoin();
+    rete.rifiuta('set', 'io');
+    await premi(pulsante('Crea sessione senza GM'));
+    const old = uno<HTMLInputElement>('.gm-code-input').value;
+    expect(old).toMatch(/^[A-F0-9]{8}$/);
+    rete.accetta();
+    await act(async () => { rete.togli(`gmSessions/${old}`); });
+    if (action !== 'crea') {
+        if (action === 'ricarica') await riapri();
+        else await premi(pulsante('Entra nella sessione'));
+        expect.soft(testoPagina()).not.toContain(old);
+        expect.soft(uno<HTMLInputElement>('.gm-code-input').value).toBe('');
+    }
+    await premi(pulsante('Crea sessione senza GM'));
+    expect(rete.tentativiDi('transazione')).toHaveLength(2);
+    expect(activeSession()?.code).toBe(rete.tentativiDi('transazione')[1].percorsi[0].split('/')[1]);
+    expect(activeSession()?.code).not.toBe(old);
+});
+
+it.each(['Crea sessione senza GM', 'Crea sessione', 'Entra nella sessione'])('QA28 bis: %s blocca il doppio clic fino alla risposta', async label => {
+    await openJoin();
+    const join = label.startsWith('Entra');
+    if (label === 'Crea sessione') await premi(pulsante('Pannello Game Master'));
+    if (join) await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+    rete.guasta(join ? 'set' : 'transazione', 'appeso');
+    const button = pulsante(label);
+    try {
+        await act(async () => { button.click(); button.click(); });
+        await assesta();
+        expect.soft(button.disabled).toBe(true);
+        expect.soft(button.textContent).toContain(join ? 'Ingresso in corso…' : 'Creazione in corso…');
+        expect(activeSession()).toBeNull();
+    } finally { await act(async () => { rete.sblocca(); }); await assesta(); }
+    expect(activeSession()?.gm).toBe(label === 'Crea sessione');
+    expect(join ? rete.tentativiDi('set').filter(t => t.percorsi.includes(`${TAVOLO}/members/io`))
+        : rete.tentativiDi('transazione')).toHaveLength(1);
+});
+
+it('QA28 ter: ingresso sospeso, cambio pannello immediato e nuovo tentativo dopo 20 secondi', async () => {
+    await openJoin();
+    await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+    rete.guasta('set', 'appeso');
+    await premi(pulsante('Entra nella sessione'));
+    try {
+        expect.soft(pulsante('Pannello Game Master').disabled).toBe(false);
+        expect.soft(pulsante(/Sei il Game Master/).disabled).toBe(false);
+        await premi(pulsante('Pannello Game Master'));
+        expect.soft(testoPagina()).toContain('Sei un giocatore?');
+        await premi(pulsante('Partecipa come Giocatore'));
+        await scadono();
+        expect(testoPagina()).toContain('Errore di connessione alla sessione');
+        expect(uno<HTMLInputElement>('.gm-code-input').disabled).toBe(false);
+        expect(uno<HTMLSelectElement>('.gm-join-form select').disabled).toBe(false);
+        await premi(pulsante('Entra nella sessione'));
+    } finally { await act(async () => { rete.sblocca(); }); await assesta(); }
+    expect(activeSession()?.code).toBe(CODICE);
+    expect(rete.tentativiDi('set').filter(t => t.percorsi.includes(`${TAVOLO}/members/io`))).toHaveLength(1);
+});
+
+it('QA28 ter: cambiare tavolo e uscire prima della risposta impedisce il rientro tardivo', async () => {
+    await openJoin();
+    await scrivi(uno<HTMLInputElement>('.gm-code-input'), CODICE);
+    rete.guasta('set', 'appeso');
+    await premi(pulsante('Entra nella sessione'));
+    const { activateSession, leaveSession } = await import('../services/gmSession');
+    await act(async () => {
+        activateSession({ code: 'FF001122', uid: 'io', gm: true });
+        await leaveSession();
+        rete.sblocca();
+    });
+    await assesta();
+    expect(activeSession()).toBeNull();
+    expect(pulsante('Entra nella sessione').disabled).toBe(false);
+});
+
+it.each(['Crea sessione senza GM', 'Crea sessione'])('QA28 ter: %s con transazione lenta, il secondo tentativo aspetta la prima conferma', async label => {
+    await openJoin();
+    if (label === 'Crea sessione') await premi(pulsante('Pannello Game Master'));
+    rete.guasta('transazione', 'appeso');
+    await premi(pulsante(label));
+    try {
+        await scadono();
+        expect(testoPagina()).toContain('Errore di connessione alla sessione');
+        await premi(pulsante(label));
+    } finally { await act(async () => { rete.sblocca(); }); await assesta(); }
+    expect(rete.tentativiDi('transazione')).toHaveLength(1);
+    expect(activeSession()?.code).toBe(rete.tentativiDi('transazione')[0].percorsi[0].split('/')[1]);
+});
+
+it('QA28 ter: senza GM mostra subito il codice e lo recupera dopo la ricarica fino alla chiusura', async () => {
+    await openJoin();
+    rete.guasta('set', 'appeso');
+    await premi(pulsante('Crea sessione senza GM'));
+    const code = rete.tentativiDi('transazione')[0].percorsi[0].split('/')[1];
+    expect(testoPagina()).toContain(code);
+    expect(testoPagina()).not.toContain('Non sei riuscito');
+    await riapri();
+    expect(uno<HTMLInputElement>('.gm-code-input').value).toBe(code);
+    expect(testoPagina()).toContain(code);
+    expect(testoPagina()).toContain('Hai creato questa sessione ma non sei ancora entrato.');
+    await premi(pulsante('Scarta il codice', uno('.gm-session-card')));
+    await riapri();
+    expect(testoPagina()).not.toContain(code);
+    expect(uno<HTMLInputElement>('.gm-code-input').value).toBe('');
+});
+
+it.each(['appeso', 'scrive-e-tace'] as const)('QA28 ter: ingresso %s, dopo la ricarica il codice recuperato permette di entrare', async fault => {
+    await openJoin();
+    rete.guasta('set', fault);
+    await premi(pulsante('Crea sessione senza GM'));
+    const code = rete.tentativiDi('transazione')[0].percorsi[0].split('/')[1];
+    await riapri();
+    await premi(pulsante('Entra nella sessione'));
+    expect(activeSession()?.code).toBe(code);
+    expect(rete.raccolta(`gmSessions/${code}/members`)).toHaveLength(1);
+    expect(rete.tentativiDi('transazione')).toHaveLength(1);
+});
+
+it('QA28 ter: Scarta il codice durante la registrazione impedisce di entrare alla conferma tardiva', async () => {
+    await openJoin();
+    rete.guasta('set', 'appeso');
+    await premi(pulsante('Crea sessione senza GM'));
+    await premi(pulsante('Scarta il codice', uno('.gm-session-card')));
+    await act(async () => { rete.sblocca(); });
+    await assesta();
+    expect(activeSession()).toBeNull();
+    expect(uno<HTMLInputElement>('.gm-code-input').value).toBe('');
+});
+
+it('QA28 ter: senza GM riprovare dopo la scadenza usa lo stesso tavolo e un solo membro', async () => {
+    await openJoin();
+    rete.guasta('set', 'appeso');
+    await premi(pulsante('Crea sessione senza GM'));
+    const code = rete.tentativiDi('transazione')[0].percorsi[0].split('/')[1];
+    try {
+        await scadono();
+        expect(testoPagina()).toContain('Errore di connessione alla sessione');
+        await premi(pulsante('Crea sessione senza GM'));
+    } finally { await act(async () => { rete.sblocca(); }); await assesta(); }
+    expect(activeSession()?.code).toBe(code);
+    expect(rete.tentativiDi('transazione')).toHaveLength(1);
+    expect(rete.tentativiDi('set').filter(t => t.percorsi.includes(`gmSessions/${code}/members/io`))).toHaveLength(1);
+    await premi(pulsante('Disconnetti'));
+    expect(uno<HTMLInputElement>('.gm-code-input').value).toBe('');
+    await riapri();
+    expect(testoPagina()).not.toContain(code);
+    expect(uno<HTMLInputElement>('.gm-code-input').value).toBe('');
+});
+
+it('QA28 ter: il rifiuto dopo la creazione resta al giocatore e registra la causa', async () => {
+    await openJoin();
+    rete.rifiuta('set', 'io');
+    await premi(pulsante('Crea sessione senza GM'));
+    expect(testoPagina()).toContain('Non sei riuscito a entrare');
+    expect.soft(console.error).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ code: 'permission-denied' }));
+    await premi(pulsante('Pannello Game Master'));
+    expect(testoPagina()).not.toContain('Non sei riuscito a entrare');
+    await premi(pulsante('Partecipa come Giocatore'));
+    expect(testoPagina()).toContain('Non sei riuscito a entrare');
+});
+
+it('QA28 bis: senza GM, se il primo ingresso fallisce il codice creato permette di riprovare', async () => {
+    await openJoin();
+    rete.rifiuta('set', 'io');
+    await premi(pulsante('Crea sessione senza GM'));
+    const code = rete.tentativiDi('transazione')[0].percorsi[0].split('/')[1];
+    expect(rete.leggi(`gmSessions/${code}`)).toMatchObject({ gmless: true });
+    expect(activeSession()).toBeNull();
+    expect(uno<HTMLInputElement>('.gm-code-input').value).toBe(code);
+    expect(testoPagina()).toContain(`Sessione ${code} creata`);
+    rete.accetta();
+    await premi(pulsante('Entra nella sessione'));
+    expect(activeSession()?.code).toBe(code);
+    expect(rete.tentativiDi('transazione')).toHaveLength(1);
+});
+
+it('QA28: il codice di un tavolo eliminato spiega che manca la sessione', async () => {
+    rete.entra('io');
+    writeAuthHint(true, 'io');
+    upsertCharacter(guerriero({ id: 'pg-io', name: 'PG' }), { immediate: true });
+    await apriApp('/join?code=FF001122');
+    await premi(pulsante('Entra nella sessione'));
+    expect(testoPagina()).toContain("Non c'è nessuna sessione con questo codice.");
+});
+
+it('QA28: il codice recente di un altro account non viene proposto come proprio', async () => {
+    await apreIlGm();
+    const { joinSessionAsGM, leaveSession } = await import('../services/gmSession');
+    await act(async () => {
+        await joinSessionAsGM(CODICE);
+        await leaveSession();
+    });
+    await act(async () => { rete.esce(); });
+    await assesta();
+    await act(async () => { rete.accede('io'); });
+    await assesta();
+    await premi(pulsante('Pannello Game Master'));
+    expect(tutti('.gm-recent-session')).toHaveLength(0);
+});
+
+it('QA28: dopo un ingresso da giocatore il GM ritrova solo il proprio codice', async () => {
+    await apreIlGm();
+    await premi(pulsante('Esci (resta aperta)'));
+    const code = 'FF001122';
+    rete.scrivi(`gmSessions/${code}`, { gmUid: '', gmless: true, showRolls: true, hiddenPlayers: [], currentTurn: '', round: 1, monsters: [] });
+    const { joinSession, leaveSession, joinSessionAsGM } = await import('../services/gmSession');
+    await act(async () => {
+        await joinSessionAsGM(CODICE);
+        await leaveSession();
+        await joinSession(code, { uid: 'gm', characterName: 'PG', rollerName: '', characterId: 'pg', connected: true,
+            level: 1, dex: 0, perception: 4, ac: 17, classDC: [], fortitudeDC: 16, reflexDC: 14, willDC: 14 });
+        await leaveSession();
+    });
+    await assesta();
+    await premi(pulsante('Pannello Game Master'));
+    expect(uno('.gm-recent-session').textContent).toContain(CODICE);
+});
 
 describe('il GM', () => {
     it('iniziativa segreta di un mostro: i giocatori non ne sanno nulla finche\' il GM non la aggiunge alla tabella', async () => {
@@ -226,7 +904,7 @@ describe('il giocatore', () => {
             await apriApp('/join');
             await scrivi(uno<HTMLInputElement>('.gm-code-input'), codice);
             await premi(pulsante('Entra nella sessione'));
-            expect(testoPagina()).toContain('Operazione fallita.');
+            expect(testoPagina()).toContain("Non c'è nessuna sessione con questo codice.");
             expect([activeSession(), rete.leggi(`gmSessions/${codice}/members/nuovo`)]).toEqual([null, undefined]);
             expect(pulsante('Entra nella sessione').disabled).toBe(false);
         });
@@ -257,6 +935,7 @@ describe('il giocatore', () => {
         window.addEventListener('pf2e-session-error', errore);
         await tiraIniziativa();
         window.removeEventListener('pf2e-session-error', errore);
+        expect(console.error).not.toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ code: 'permission-denied' }));
         expect(errore).not.toHaveBeenCalled();
         expect(testoPagina()).toContain(rimosso);
         expect(testoPagina()).not.toContain('Operazione fallita');
@@ -457,6 +1136,22 @@ describe('Tesoro del GM', () => {
         await premi('#gm-tab-treasure');
     });
 
+    it('QA28: Tesoro, 3 mo a testa, 6 nel registro e un solo accredito per ciascun membro', async () => {
+        await invia('3');
+        expect([doni('io'), doni('kyra')]).toEqual([[300], [300]]);
+        expect(dato()).toContain('6 mo');
+        const { monete, scheda } = await import('./schedaVeraTestUtils');
+        for (const uid of ['io', 'kyra']) {
+            await apreIlGiocatore(uid, 'PG', `/sheet/pg-${uid}`, { currency: { pp: 0, gp: 15, sp: 0, cp: 0 } });
+            await scheda('gear');
+            expect(monete()).toBe(1800);
+            expect(doni(uid)).toEqual([]);
+            await riapri();
+            await scheda('gear');
+            expect(monete()).toBe(1800);
+        }
+    });
+
     it('senza rete il primo dono non parte al ritorno della connessione, neppure cambiando importo', async () => {
         rete.stacca();
         await invia('3');
@@ -547,6 +1242,21 @@ describe('totali dopo la pulizia', () => {
         expect(tabella()).toContain('Valeros 0');
         await tiraIniziativa();
         expect(tabella()).toContain('Valeros 16');
+    });
+
+    it.each([false, true])('QA28 D: un altro PG dopo la rimozione non eredita il tiro, pulizia dopo il rientro %s', async pulizia => {
+        tirato('io', 'Valeros', 9);
+        await apreIlGm();
+        await premi(pulsante('Rimuovi dalla sessione: Valeros'));
+        await premi(pulsante('Rimuovi', uno('.gm-member-remove-confirm')));
+        await altroBrowser();
+        rete.entra('io');
+        writeAuthHint(true, 'io');
+        upsertCharacter(guerriero({ id: 'nuovo', name: 'Merisiel' }), { immediate: true });
+        await apriApp('/join?code=ABCD1234');
+        await premi(pulsante('Entra nella sessione'));
+        if (pulizia) { await apreIlGm(); await pulisci(); }
+        expect(tabella()).toContain('Merisiel 0');
     });
 
     it('Pulisci tiri lascia a zero il giocatore rimosso quando rientra col codice', async () => {

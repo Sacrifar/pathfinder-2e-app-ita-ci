@@ -600,5 +600,6 @@
     border-radius: 0.375rem;
     cursor: pointer;
 }
+
 .spellstrike-section .btn-primary:hover,
 .spellstrike-section .btn-secondary:hover { background: #fce4ec; }

@@ -11,6 +11,7 @@ import { ResponsiveLayout } from './layouts/ResponsiveLayout';
 import { GlobalDiceDisplay } from './components/common/GlobalDiceDisplay';
 import { DiceRollerProvider } from './hooks/useDiceRoller';
 import { useEscapeToClose } from './hooks/useEscapeToClose';
+import { useDialogSwipe } from './hooks/useDialogSwipe';
 
 import { SessionQueueGate } from './components/desktop/SessionQueueGate';
 import { SessionRemovedNotice } from './components/common/SessionRemovedNotice';
@@ -51,6 +52,7 @@ function RouteChunkBoundary({ children }: { children: ReactNode }) {
 
 function App() {
     useEscapeToClose();
+    useDialogSwipe();
     const navigate = useNavigate();
     const { pathname } = useLocation();
     useEffect(() => {

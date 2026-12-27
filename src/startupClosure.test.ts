@@ -58,6 +58,8 @@ describe('chunk di avvio: Firebase e dizionari UI fuori dagli import statici', (
         'services/cloudSyncEngine.ts',
         'services/shareCloud.ts',
         'components/desktop/SessionQueue.tsx',
+        // I nomi italiani di prima di incantesimi e talenti: li carica la ricerca (`useFormerNames`)
+        'data/generated/formerItalianNames.generated.ts',
     ])('%s non e\' nella chiusura statica', (file) => {
         expect(rel).not.toContain(file);
     });

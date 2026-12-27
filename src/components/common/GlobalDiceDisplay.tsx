@@ -995,7 +995,7 @@ export function GlobalDiceDisplay() {
                                             className="weapon-action-btn damage-btn"
                                             disabled={damageDisabled && !missDamage}
                                             onClick={() => handleWeaponDamageRoll(weaponData, false)}
-                                            title={missDamage
+                                            title={!weaponData.damage && !missDamage ? undefined : missDamage
                                                 ? `${t('dice.onMissDamageOnly')}: ${missDamage.halfOnMiss ? '½ ' : ''}${missDamage.dice} ${damageTypeLabel}`
                                                 : `${t('weapons.damageRoll') || 'Damage'}: ${sumFlatTerms(withoutTypedDice(armedDamage.formula, previewStrike.extra))} ${damageTypeLabel}${titleTypedNote(false)}`}
                                         >
@@ -1005,7 +1005,7 @@ export function GlobalDiceDisplay() {
                                             className="weapon-action-btn damage-btn crit-btn"
                                             disabled={damageDisabled}
                                             onClick={() => handleWeaponDamageRoll(weaponData, true)}
-                                            title={`${t('weapons.criticalDamage') || 'Critical Damage'}: ${weaponCriticalDamage({ formula: withoutTypedDice(armedCrit.formula, previewStrike.extra), criticalExtra:armedCrit.criticalExtra, criticalDice: weaponData.criticalDice, fatalDie: weaponData.fatalDie }).title} ${damageTypeLabel}${titleTypedNote(true)}`}
+                                            title={!weaponData.damage ? undefined : `${t('weapons.criticalDamage') || 'Critical Damage'}: ${weaponCriticalDamage({ formula: withoutTypedDice(armedCrit.formula, previewStrike.extra), criticalExtra:armedCrit.criticalExtra, criticalDice: weaponData.criticalDice, fatalDie: weaponData.fatalDie }).title} ${damageTypeLabel}${titleTypedNote(true)}`}
                                         >
                                             <Icon name="explosion" /> {t('weapons.critical') || 'Crit'}
                                         </button>
@@ -1013,7 +1013,7 @@ export function GlobalDiceDisplay() {
                                             className="weapon-action-btn damage-btn crit-btn triple-btn"
                                             disabled={damageDisabled}
                                             onClick={() => handleWeaponDamageRoll(weaponData, true, 3)}
-                                            title={`${t('weapons.tripleDamage')}: ${weaponCriticalDamage({ formula: withoutTypedDice(armedCrit.formula, previewStrike.extra), criticalExtra:armedCrit.criticalExtra, criticalDice: weaponData.criticalDice, fatalDie: weaponData.fatalDie }, 3).title} ${damageTypeLabel}${titleTypedNote(true, 3)}`}
+                                            title={!weaponData.damage ? undefined : `${t('weapons.tripleDamage')}: ${weaponCriticalDamage({ formula: withoutTypedDice(armedCrit.formula, previewStrike.extra), criticalExtra:armedCrit.criticalExtra, criticalDice: weaponData.criticalDice, fatalDie: weaponData.fatalDie }, 3).title} ${damageTypeLabel}${titleTypedNote(true, 3)}`}
                                         >
                                             <Icon name="explosion" /> {t('weapons.triple')}
                                         </button>

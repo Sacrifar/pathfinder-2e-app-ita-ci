@@ -4,6 +4,9 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { shouldFocusLookupOnSlash } from '../../utils/gmFollowTurn';
 import { BrowseItemDetailBody, BrowseItemHeading } from '../browse/BrowseItemDetailModal';
 import { lookupView, lookupDisplayName, LOOKUP_LIMIT, type LookupResult } from '../../services/quickLookup';
+import { formerNameCategory } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import '../../styles/gm-quick-lookup.css';
 
 const VISIBLE_OTHERS = 6;
@@ -31,7 +34,12 @@ export function GMQuickLookup({ actions }: { actions?: ReactNode }) {
 
     // Con l'interfaccia in inglese le traduzioni italiane non vengono caricate (~3,9 MB): la ricerca usa i nomi
     // inglesi e i vecchi nomi pre-remaster. In italiano le carica useLanguage prima di mostrare la pagina.
-    const view = useMemo(() => lookupView(deferredQuery, language), [deferredQuery, language]);
+    const findFormer = useFormerNames();
+    const view = useMemo(() => lookupView(deferredQuery, language, findFormer), [deferredQuery, language, findFormer]);
+    const formerNote = (r: LookupResult) => {
+        const category = formerNameCategory(r.category);
+        return category && <FormerNameNote find={findFormer} category={category} item={r} query={deferredQuery} />;
+    };
 
     const all = useMemo(() => (view.first ? [view.first, ...view.others] : []), [view]);
     const shown = (selectedKey && all.find(r => keyOf(r) === selectedKey)) || view.first;
@@ -158,6 +166,7 @@ export function GMQuickLookup({ actions }: { actions?: ReactNode }) {
                     <article className="gm-quick-lookup-detail">
                         <span className="gm-quick-lookup-type">{typeLabel(shown)}</span>
                         <BrowseItemHeading item={shown.item} category={shown.category} />
+                        {formerNote(shown)}
                         <div className="gm-quick-lookup-body">
                             <BrowseItemDetailBody item={shown.item} category={shown.category} />
                         </div>
@@ -170,7 +179,7 @@ export function GMQuickLookup({ actions }: { actions?: ReactNode }) {
                                     <li key={keyOf(r)} id={rowId(i)} role="option" aria-selected={i === highlight}
                                         className={`gm-quick-lookup-row${i === highlight ? ' is-active' : ''}`}
                                         onClick={() => choose(r)}>
-                                        <span className="gm-quick-lookup-row-name">{lookupDisplayName(r, language)}</span>
+                                        <span className="gm-quick-lookup-row-name">{lookupDisplayName(r, language)}{formerNote(r)}</span>
                                         <span className="gm-quick-lookup-row-type">{typeLabel(r)}{r.level !== undefined && r.category !== 'spells' ? ` · ${t('ui.levelShort')} ${r.level}` : ''}</span>
                                     </li>
                                 ))}

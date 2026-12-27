@@ -496,7 +496,7 @@ function AttackEditorItem({
                                             padding: '8px 10px'
                                         }}
                                     >
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                        <div className="gm-secondary-header">
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                                 <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#f6c968', textTransform: 'uppercase' }}>
                                                     <Icon name="plus" /> {t('gm.extraDamageNum')} #{secIdx + 1}
@@ -579,7 +579,7 @@ function AttackEditorItem({
                                 <div style={{ display: 'flex', justifyContent: 'flex-start', marginTop: '2px' }}>
                                     <button
                                         type="button"
-                                        className="btn btn-ghost"
+                                        className="btn btn-ghost gm-add-secondary-btn"
                                         style={{
                                             fontSize: '0.76rem',
                                             padding: '4px 10px',

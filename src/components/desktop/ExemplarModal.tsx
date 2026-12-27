@@ -340,9 +340,9 @@ export const ExemplarModal: React.FC<ExemplarModalProps> = ({
                                     onChange={(e) => setFilterType(e.target.value as IkonType | 'all')}
                                 >
                                     <option value="all">{language === 'it' ? 'Tutti' : 'All'}</option>
-                                    <option value="body">{language === 'it' ? 'Corpo' : 'Body'} (5)</option>
-                                    <option value="worn">{language === 'it' ? 'Indossato' : 'Worn'} (9)</option>
-                                    <option value="weapon">{language === 'it' ? 'Arma' : 'Weapon'} (8)</option>
+                                    {(['body', 'worn', 'weapon'] as const).map(type => (
+                                        <option key={type} value={type}>{getIkonTypeLabel(type)} ({getIkonsByType(type).length})</option>
+                                    ))}
                                 </select>
                             </div>
                         </div>

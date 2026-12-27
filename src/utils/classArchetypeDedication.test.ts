@@ -19,14 +19,60 @@ import {
     ensureClassArchetypeDedication, getClassArchetypeDedications, getCharacterClassArchetype, isClassArchetypeDedicationGrant,
 } from './classArchetypeDedication';
 import { checkPrerequisites } from './prereqValidator';
+import { getSlotFeats } from './featOffers';
+import {
+    getArchetypeNameFromDedication, isArchetypeDedication, isFeatOfArchetype, localizeArchetypeName,
+    findIrregularDedications, getOpenDedicationConstraints, canSelectFeatWithDedicationConstraint, recalculateDedicationTracking,
+} from './archetypeDedication';
+import { ARCHETYPE_ADDITIONAL_FEATS } from '../data/archetypeAdditionalFeats';
 import { characterHasAnySpells } from './spellcastingInitializer';
 import { setFeatPlanChoice } from './featPlanChoices';
-import { localizeArchetypeName } from './archetypeDedication';
 import { loadContentTranslations } from '../data/i18n';
 import { getContentNameIt } from '../data/translations';
-import { findIrregularDedications, getOpenDedicationConstraints, canSelectFeatWithDedicationConstraint, recalculateDedicationTracking } from './archetypeDedication';
 
 const NOT_SELECTABLE = ['Elemental Magic', 'Flexible Spell Preparation', 'Runelord', 'Wellspring Magic'];
+
+it('War of Immortals p. 67, Additional Fighter Feats: anche un Guerriero senza Dedizione può sceglierli', () => {
+    const character = build('Warrior of Legend', 16, { fighterWarriorOfLegend: undefined });
+    expect(getCharacterClassArchetype(character)).toBeFalsy();
+    for (const name of ['Spear Dancer', "Needle in the Gods' Eyes"]) {
+        const f = getFeats().find(x => x.name === name)!;
+        const offered = (level: number) => getSlotFeats([f], { character, level, category: 'class', classId: character.classId });
+        expect(offered(f.level - 1)).toEqual([]);
+        expect(offered(f.level)).toEqual([f]);
+    }
+});
+
+it('offre i talenti di ogni Dedizione automatica ai livelli del posto senza aprire vincoli', () => {
+    for (const e of getClassArchetypeDedications().filter(d => d.selectable)) {
+        const c = build(e.featureName, 20);
+        const name = getArchetypeNameFromDedication(e.dedicationName);
+        const skills = getFeats().filter(f => f.category === 'skill' && f.traits.includes('archetype')
+            && isFeatOfArchetype(f, name, 0, false));
+        const native = getFeats().filter(f => f.category === 'class' && f.traits.includes('archetype')
+            && !isArchetypeDedication(f) && isFeatOfArchetype(f, name, 0, false));
+        const extra = (ARCHETYPE_ADDITIONAL_FEATS[name] ?? []).flatMap(o => {
+            const f = getFeats().find(f => f.name === o.featName);
+            return f && !native.includes(f) ? [{ f, level: o.level }] : [];
+        });
+        expect(c.archetypeDedications?.[name]).toBeUndefined();
+        for (let level = 1; level <= 20; level++) {
+            const skillOffers = getSlotFeats(skills, { character: c, level, category: 'skill' });
+            for (const f of skills) expect(skillOffers.some(o => o.id === f.id), f.id)
+                .toBe(level >= Math.max(f.level, e.grantedAtLevel));
+            for (const archetypeOnly of [true, false]) {
+                const offered = getSlotFeats([...native, ...extra.map(o => o.f)], {
+                    character: c, level, category: 'class', archetypeOnly, classId: archetypeOnly ? undefined : e.classId,
+                }).map(f => f.id);
+                for (const f of native) expect(offered.includes(f.id), e.featureName + ' ' + f.id + ' ' + level)
+                    .toBe(level >= Math.max(f.level, e.grantedAtLevel));
+                if (archetypeOnly) for (const o of extra) expect(offered.includes(o.f.id), e.featureName + ' ' + o.f.id + ' ' + level)
+                    .toBe(level >= Math.max(o.level, e.grantedAtLevel));
+            }
+        }
+        expect(getOpenDedicationConstraints(c)).toEqual([]);
+    }
+});
 const ALL = ['Avenger', 'Battle Creed', 'Bloodrager', 'Light Mortar Innovation', 'Palatine Detective', 'Seneschal', 'Vindicator', 'Warrior of Legend', 'Way of the Spellshot', ...NOT_SELECTABLE].sort();
 
 /** Fields that make the character have each selectable class archetype. */
@@ -55,6 +101,20 @@ const build = (featureName: string, level: number, extra: Partial<Character> = {
     const entry = getClassArchetypeDedications().find(e => e.featureName === featureName)!;
     return recalculateCharacter({ ...createEmptyCharacter(), classId: entry.classId, level, ...archetypeFields(featureName), ...extra } as Character);
 };
+
+it('Detective Palatino: offerte del 4° e del 12° anche con ID Foundry, escluse con la seconda classe spenta', () => {
+    const c = build('Palatine Detective', 12);
+    const feats = c.feats.map(f => isClassArchetypeDedicationGrant(f.grantedBy)
+        ? { ...f, featId: getFeatById(f.featId)!.rawId! } : f);
+    const spells = ['esoteric-spellcasting', 'greater-esoteric-spellcasting'].map(id => getFeatById(id)!);
+    const offered = (character: Character, level: number) => getSlotFeats(spells, {
+        character, level, category: 'class', classId: c.classId,
+    }).map(f => f.id);
+    expect(offered({ ...c, feats }, 4)).toEqual(['esoteric-spellcasting']);
+    expect(offered({ ...c, feats }, 12)).toEqual(spells.map(f => f.id));
+    const disabled = feats.map(f => isClassArchetypeDedicationGrant(f.grantedBy) ? { ...f, slotType: 'secondClass' as const } : f);
+    expect(offered({ ...c, feats: disabled }, 12)).toEqual([]);
+});
 
 it.each([['Avenger', 'brutal-beating'], ['Bloodrager', 'shake-it-off'], ['Warrior of Legend', 'sudden-charge']])(
     '%s preserves the occupied class slot across migration and level changes', (name, featId) => {

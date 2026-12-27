@@ -156,8 +156,8 @@ describe('classi condivise tra le finestre (.section-title e sorelle)', () => {
     // Una regola nuova parte dal contenitore: `:where(.x-modal-content) .classe`.
     const CEILING: Record<string, number> = Object.fromEntries(Object.entries({
         alchemist: 136,animist: 83, barbarian: 70, 'beast-lord': 22, champion: 56, cleric: 33, commander: 43,
-        'crafting-formula': 22, druid: 52, exemplar: 76, fighter: 32, guardian: 40, gunslinger: 19, inventor: 48,
-        investigator: 57, kineticist: 7, 'language-picker': 24, magus: 83, monk: 81, necromancer: 13, oracle: 66,
+        'crafting-formula': 20, druid: 52, exemplar: 76, fighter: 32, guardian: 39, gunslinger: 19, inventor: 48,
+        investigator: 57, kineticist: 7, 'language-picker': 23, magus: 83, monk: 81, necromancer: 13, oracle: 66,
         psychic: 59, ranger: 32, rest: 23, rogue: 46, runesmith: 23, sorcerer: 47, summoner: 46, swashbuckler: 31,
         thaumaturge: 72, witch: 115, wizard: 56,
     }).map(([name, n]) => [`${name}-modal.css`, n]));
@@ -425,9 +425,9 @@ describe('classi condivise tra le finestre (.section-title e sorelle)', () => {
         ['monk-modal.css', '.monk-tab:hover', 'var(--desktop-card)'],
         ['monk-modal.css', '.monk-tab .badge', '.monk-tab .badge'],
         ['monk-modal.css', '.stance-stat .stat-label', '#6a4394'],
-        // l'estremo scuro della carta attiva
-        ['monk-modal.css', '.stance-card-description', '#bbdefb'],
-        ['monk-modal.css', '.monk-stance-action', '#bbdefb'],
+        ...['', '.active', '.unavailable'].flatMap(state => ['.stance-card-description', '.monk-stance-action', '.stance-card-name']
+            .map(text => ['monk-modal.css', text, `:where(.monk-modal-content) .stance-card${state}`])),
+        ['monk-modal.css', ':where(.monk-modal-content) .stance-level-badge', ':where(.monk-modal-content) .stance-level-badge'],
         ['monk-modal.css', ':where(.monk-modal-content) .empty-state-hint', '#f5f5f5'],
         // linguette attive di Druido, Psionico e Inventore (2,5-3,6:1 a tutte le larghezze)
         ...['druid', 'psychic', 'inventor'].map(name => [`${name}-modal.css`, `.${name}-tab.active`, `.${name}-tab.active`]),
@@ -523,25 +523,15 @@ describe('classi condivise tra le finestre (.section-title e sorelle)', () => {
         expect(overview?.body).toMatch(/display\s*:\s*flex/);
     });
 
-    // Il distintivo del livello sta sulle posizioni non disponibili, sbiadite: il contrasto vale
-    // sia coi colori scritti sia dopo l'opacità della carta sul fondo scuro della finestra.
-    it('monk-modal.css: il distintivo del livello si legge anche sulla carta sbiadita', () => {
+    // Il rapporto misurato sopra deve valere anche dopo la composizione sul fondo del modale.
+    it('monk-modal.css: le posizioni restano scure e il distintivo mantiene il contrasto', () => {
         const css = readFileSync(resolve(STYLES, 'monk-modal.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-        const body = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-            .filter(m => splitSelectors(m[1]).includes(selector)).map(m => m[2]).join(';');
-        const badge = body(':where(.monk-modal-content) .stance-level-badge');
-        const rgb = (hex: string) => [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
-        const background = rgb(badge.match(/background\s*:\s*#([0-9a-f]{6})/i)![1]);
-        expect(badge).toMatch(/(?:^|;)\s*color\s*:\s*white/);
-        const opacity = Number(body(':where(.monk-modal-content) .stance-card.unavailable').match(/opacity\s*:\s*([\d.]+)/)![1]);
-        const modal = rgb(readFileSync(resolve(STYLES, 'design-tokens.css'), 'utf8').match(/--desktop-bg-secondary:\s*#([0-9a-f]{6})/i)![1]);
-        const luminance = (color: number[]) => color.map(c => c / 255)
-            .map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-            .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
-        for (const alpha of [1, opacity]) {
-            const over = (color: number[]) => color.map((c, i) => c * alpha + modal[i] * (1 - alpha));
-            const ratio = (luminance(over([255, 255, 255])) + 0.05) / (luminance(over(background)) + 0.05);
-            expect(ratio, `opacità ${alpha}`).toBeGreaterThanOrEqual(4.5);
+        for (const state of ['', '.active', '.unavailable']) {
+            const selector = `:where(.monk-modal-content) .stance-card${state}`;
+            const body = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+                .filter(m => splitSelectors(m[1]).includes(selector)).map(m => m[2]).join(';');
+            expect(body).toMatch(/background:\s*var\(--desktop-(bg[\w-]*|card)\)/);
+            expect(body).not.toMatch(/(?:^|;)\s*opacity\s*:/);
         }
     });
 

@@ -22,7 +22,13 @@ export function ActionNotice() {
         }
         // Only its own notice: a newer one has its own effect run (this cleanup cancels the old timer first)
         const timer = setTimeout(() => {
-            if (getActionNotice()?.id === id) clearActionNotice();
+            if (getActionNotice()?.id !== id) return;
+            // A phone dialog must not move under the user's finger when the live region empties.
+            // Keep the space on these nodes only. The next dialog starts with a fresh backdrop.
+            document.querySelectorAll('.modal-overlay, .hp-modal-overlay').forEach(overlay => {
+                overlay.setAttribute('data-notice-space', '');
+            });
+            clearActionNotice();
         }, remaining);
         return () => clearTimeout(timer);
     }, [id, at]);

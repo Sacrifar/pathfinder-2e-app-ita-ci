@@ -26,7 +26,8 @@ describe('Opzioni arma: il titolo di un’arma specifica non ripete le rune di s
         expect(entry.runes).toBeDefined();
         const title = weapon.nameIt ?? weapon.name;
         expect(html).toContain(title);
-        // nessuna runa davanti al nome (le tendine delle rune hanno il nome della runa da solo, mai seguito dal nome dell'arma)
+        // nessuna runa accanto al nome (le tendine delle rune hanno il nome della runa da solo, mai vicino al nome dell'arma)
         expect(html).not.toMatch(new RegExp(`(\\+\\d|Poderosa|Poderosa \\([^)]*\\)|Mutaforma) ${title}`));
+        expect(html).not.toMatch(new RegExp(`${title} (\\+\\d|Poderos[oaie]|Mutamento)`));
     });
 });

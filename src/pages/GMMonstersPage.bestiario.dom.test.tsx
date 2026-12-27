@@ -76,6 +76,19 @@ beforeEach(() => {
 afterEach(chiudiPagina);
 
 describe('modificare un mostro', () => {
+    it('la conferma usa il nome aggiornato in elenco anche con una bozza aperta', async () => {
+        await ilGm([{ ...ORCO, name: '', nameIt: '' }]);
+        await compila('CA', '33');
+        await act(async () => {
+            saveGMMonsters([{ ...ORCO, ac: 33 }]);
+            window.dispatchEvent(new StorageEvent('storage', { key: GM_MONSTERS_KEY }));
+        });
+        expect(elenco()).toEqual(['Orco · Livello 0']);
+        const confirm = vi.fn(() => false);
+        vi.stubGlobal('confirm', confirm);
+        await premi(pulsante('Elimina mostro'));
+        expect(confirm).toHaveBeenCalledWith('Eliminare «Orco»? Non si può annullare.');
+    });
     const CAMPI: Record<string, string> = {
         'Nome (inglese)': 'Bridge Troll', 'Nome (italiano)': 'Troll del ponte', 'Tratti': 'giant, troll', 'Velocità (includi unità)': '30 feet, swim 20 feet',
         'Abilità e bonus': 'Athletics +14', 'Linguaggi': 'Jotun', 'Sensi': 'darkvision', 'Immunità': 'sleep', 'Debolezze e valori': 'fire 10',

@@ -7,6 +7,7 @@ import { it as italian } from '../../i18n/it';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { PlanChoiceModal } from './PlanChoiceModal';
 import { getKineticistPlanChoices } from '../../utils/kineticistPlanChoices';
+import { buildLevelSections } from './levelSections';
 import { getClassIdByName } from '../../data/classMetadata';
 import { getClassFeatureByName } from '../../data/classFeatures';
 import { getKineticistGateElementDescriptionIt } from '../../data/classSpecializationDescriptionsIt';
@@ -38,6 +39,26 @@ const render = (slot: PlanChoice) => {
 };
 
 describe('shared plan slot picker', () => {
+    it.each(['it', 'en'] as const)('shows the key attribute first for a second-class Psychic in %s', language => {
+        context.language = language;
+        const dict = language === 'it' ? italian : en;
+        const character = createEmptyCharacter();
+        const sections = buildLevelSections({
+            character: { ...character, classId: getClassIdByName('Fighter')!, secondaryClassId: getClassIdByName('Psychic'),
+                variantRules: { ...character.variantRules, dualClass: true }, psychicSubconsciousMind: 'wandering-reverie' },
+            language, t: key => dict[key] || key, getName: e => language === 'it' ? e.nameIt || e.name : e.name,
+            choiceSummary: () => '', ancestryName: '', className: 'Fighter', secondaryClassName: 'Psychic',
+            backgroundName: '', heritageName: '', selectedAncestry: undefined, selectedBackground: undefined,
+            selectedClass: undefined, onOpenSelection: vi.fn(), openChoiceModal: vi.fn(),
+        });
+        const row = sections.flatMap(s => s.choices).find(c => c.id === 'second-psychic-subconscious')!;
+        expect(row.value).toBe(language === 'it' ? 'CAR · Fantasticheria Vagante' : 'CHA · Wandering Reverie');
+        const slot = row.inlineChoice!;
+        const markup = render({ ...slot, select: vi.fn(slot.select) });
+        expect(markup).toContain(language === 'it' ? '>CAR · Accettazione Emotiva</option>' : '>CHA · Emotional Acceptance</option>');
+        expect(markup).toContain(language === 'it' ? '>INT · Disciplina Precisa</option>' : '>INT · Precise Discipline</option>');
+        expect(markup).toContain(dict['choice.keyAttribute']);
+    });
     it('can clear a filled optional feat grant without removing the parent', () => {
         context.language = 'it';
         expect(render(choice({ optional: true, grantsFeat: true, value: 'single' }))).toContain('>Svuota</button>');

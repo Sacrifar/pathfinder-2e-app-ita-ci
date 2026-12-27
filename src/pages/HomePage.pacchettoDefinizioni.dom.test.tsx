@@ -17,8 +17,7 @@ import {
 } from './pacchettoTestUtils';
 
 beforeEach(preparaPacchetto);
-afterEach(chiudiPagina);
-afterEach(pulisciPacchetto);
+afterEach(async () => { await chiudiPagina(); pulisciPacchetto(); });
 
 /** Ricarica, riapre la voce e confronta tutti i campi; poi ne cambia uno solo, risalva e riconfronta. */
 async function resta(linguette: string[], nome: string, attesi: Voci, cambio: Voci) {
@@ -155,7 +154,7 @@ describe('Effetti', () => {
         await nuovo();
         await compila({ Nome: 'Magia' });
         await effetto('Incantesimo di focalizzazione', { 'Dal livello': '2' });
-        expect(uno('.cpm-editor > .cpm-error').textContent).toBe('Scegli un incantesimo');
+        expect(uno('.cpm-editor > .cpm-editor-actions > .cpm-error[role="alert"]').textContent).toBe('Scegli un incantesimo');
         expect(pulsante('Salva', editor()).disabled).toBe(true);
         await scegliIncantesimo('Lay on Hands', 'Imposizione delle Mani', ultimoEffetto());
         await effetto('Incantesimo innato', { Tradizione: 'Primevo', 'Usi al giorno': '3', 'Attributo chiave': 'SAG', 'Dal livello': '5' });

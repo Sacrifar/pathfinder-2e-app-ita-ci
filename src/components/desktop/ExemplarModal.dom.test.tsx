@@ -12,6 +12,8 @@ import { it as itDict } from '../../i18n/it';
 import { createEmptyCharacter, type Character } from '../../types/character';
 import { getClassIdByName } from '../../data/classSpecializations';
 import { EXEMPLAR_IKONS } from '../../utils/exemplarIkons';
+import { IKON, getExemplarStrikeEffects } from '../../utils/exemplarImmanence';
+import { shiftImmanence } from '../../utils/exemplarSpark';
 import { ExemplarModal } from './ExemplarModal';
 const lang = vi.hoisted(() => ({ value: 'it' as 'it' | 'en' }));
 vi.mock('../../hooks/useLanguage', () => ({
@@ -112,6 +114,40 @@ describe('ExemplarModal: ikon bloccato', () => {
         const card = document.body.querySelector('.ikon-card.ikon-locked')!;
         expect(card.getAttribute('aria-disabled')).toBe('true');
         expect(card.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('il filtro conta le icone mostrate e include Mani del Selvaggio solo fra le armi', async () => {
+        await open('ikons');
+        const filter = document.body.querySelector<HTMLSelectElement>('.ikons-filters select')!;
+        expect.soft(Array.from(filter.options, o => o.textContent)).toEqual(['Tutti', 'Corpo (4)', 'Indossato (8)', 'Arma (9)']);
+        for (const [type, count] of [['body', 4], ['worn', 8], ['weapon', 9]] as const) {
+            await act(async () => {
+                filter.value = type;
+                filter.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            const cards = Array.from(document.body.querySelectorAll('.ikon-item'));
+            expect(cards).toHaveLength(count);
+            expect(cards.some(card => card.textContent?.includes('Mani del Selvaggio'))).toBe(type === 'weapon');
+        }
+    });
+
+    it('Scintilla offre il Pugno per Mani del Selvaggio e applica lo spargimento solo finché è attiva', async () => {
+        const c = lockedCharacter();
+        c.exemplarIkons = { selectedIkons: [ikonA.id, IKON.hands, ikonB.id], activeIkon: IKON.hands };
+        await open('spark', c);
+        const menu = document.body.querySelector<HTMLSelectElement>('.spark-weapon-link select')!;
+        expect(menu).not.toBeNull();
+        expect(menu.parentElement?.textContent).toContain('Mani del Selvaggio');
+        expect(menu.querySelector('option[value="fist"]')?.textContent).toBe('Pugno');
+        await act(async () => {
+            menu.value = 'fist';
+            menu.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        const linked: Character = onUpdate.mock.calls[0][0];
+        const damage = (ch: Character) => getExemplarStrikeEffects(ch, { id: 'fist', name: 'Fist', traits: ['unarmed'], damageDice: 2, range: null });
+        expect(damage(linked).flat).toEqual([{ name: 'Hands of the Wildling (splash)', damageType: 'spirit', value: 2 }]);
+        expect(damage(linked).optional).toEqual([]);
+        expect(damage(shiftImmanence(linked, ikonA.id)).flat).toEqual([]);
     });
 
     it('scheda Scintilla: «La scelta resta salvata…» passa da t() in italiano e in inglese', async () => {

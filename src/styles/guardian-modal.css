@@ -241,12 +241,6 @@
     transition: all 0.3s ease;
 }
 
-.taunt-input:focus {
-    outline: none;
-    border-color: #D4AF37;
-    box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
-}
-
 .taunt-input::placeholder {
     color: #888;
 }

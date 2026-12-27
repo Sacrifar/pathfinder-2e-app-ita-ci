@@ -206,10 +206,10 @@
     color: var(--desktop-accent-blue);
 }
 
-.esoteric-spell-item .spell-description {
+.esoteric-spell-item .esoteric-spell-preview {
     margin-top: auto;
-    /* Push to bottom if flex column */
-    padding-top: 8px;
+    padding: 8px 12px 0;
+    overflow-wrap: anywhere;
     border-top: 1px solid var(--desktop-border);
     font-size: 12px;
     color: var(--desktop-text-secondary);
@@ -297,11 +297,6 @@
     border-radius: 6px;
     color: var(--desktop-text);
     font-size: 14px;
-}
-
-.browser-filters .search-input:focus {
-    outline: none;
-    border-color: var(--desktop-accent-blue);
 }
 
 .browser-filters .rank-filters {

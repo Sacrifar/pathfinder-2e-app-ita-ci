@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { saveSessionNotes, watchSessionNotes } from '../../services/gmSessionNotesCloud';
+import { unlessSessionRemoved } from '../../services/gmSession';
 import { NOTES_MAX_LENGTH, createNotesSaver, flushNotesOnHide, type NotesSaver, type NotesStatus } from '../../services/gmSessionNotes';
 
 /**
@@ -30,11 +31,11 @@ export function GMEncounterNotes({ code }: { code: string }) {
             setLoaded(true);
             setUnavailable(false);
             if (!dirty.current) setText(remote);
-        }, err => {
+        }, err => unlessSessionRemoved(code, err, () => {
             console.warn('Encounter notes unavailable', err);
             setLoaded(true);
             setUnavailable(true);
-        });
+        }));
         return () => {
             stop();
             stopHideFlush();

@@ -132,6 +132,9 @@
 .gm-cheat-note { margin: 8px 0 0; font-size: 0.85rem; color: var(--text-secondary, #9ca3af); overflow-wrap: anywhere; }
 .gm-cheat-none { margin: 16px 0; color: var(--text-primary); overflow-wrap: anywhere; }
 .gm-cheat-browse a { color: #60a5fa; }
+@media (max-width: 767.98px) {
+    .gm-cheat-browse a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 /* Tabelle: scorre la tabella dentro il suo riquadro, mai la pagina */
 .gm-cheat-table-wrap {

@@ -14,12 +14,12 @@ describe('nomi delle rune di proprietà come nel catalogo', () => {
     // Schede salvate prima: la voce tiene il nome composto di allora; le rune sono salvate per id e il nome si ricompone
     it('il nome composto salvato con le basi di prima si mostra col nome nuovo; l’inglese non cambia', () => {
         const old = entry(sword().id, `+1 Fiammante Gelo (Superiore) ${sword().nameIt}`, { potencyRune: 1, propertyRunes: ['flaming', 'frostGreater'] });
-        expect(getRecomposedItemName(old, 'it')).toBe(`${sword().nameIt} +1 (Infuocata, Gelida Superiore)`);
+        expect(getRecomposedItemName(old, 'it')).toBe(`${sword().nameIt} Infuocata Gelida Superiore +1`);
         expect(getRecomposedItemName(old, 'en')).toBe('+1 Flaming Greater Frost Longsword');
     });
 
     it('armatura', () => {
         const old = entry(chain().id, `+1 Scivolosa ${chain().nameIt}`, { potencyRune: 1, propertyRunes: ['slick'] });
-        expect(getRecomposedItemName(old, 'it')).toBe(`${chain().nameIt} +1 (Scivolosa)`);
+        expect(getRecomposedItemName(old, 'it')).toBe(`${chain().nameIt} Scivolosa +1`);
     });
 });

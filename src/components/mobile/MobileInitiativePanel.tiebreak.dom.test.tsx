@@ -15,12 +15,20 @@ import type { InitiativeEntry, SessionRoll } from '../../services/gmSessionLogic
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const state = vi.hoisted(() => ({ session: null as unknown, members: [] as unknown[], rolls: [] as unknown[] }));
+const state = vi.hoisted(() => ({
+    session: null as unknown, members: [] as unknown[], rolls: [] as unknown[],
+    fail: vi.fn<(error: Error) => void>(), removed: vi.fn<() => Promise<boolean>>(),
+}));
 
 vi.mock('../../services/gmSession', async importOriginal => ({
     ...(await importOriginal<typeof import('../../services/gmSession')>()),
     watchSession: (_code: string, next: (s: unknown) => void) => { next(state.session); return () => undefined; },
-    watchMembers: (_code: string, next: (m: unknown[]) => void) => { next(state.members); return () => undefined; },
+    isRemovalFailure: state.removed,
+    watchMembers: (_code: string, next: (m: unknown[]) => void, fail: (error: Error) => void) => {
+        state.fail.mockImplementation(fail);
+        next(state.members);
+        return () => undefined;
+    },
     watchRolls: (_code: string, _gm: boolean, next: (r: unknown[]) => void) => { next(state.rolls); return () => undefined; },
     watchManualOrder: (_code: string, next: (ids: string[]) => void) => { next([]); return () => undefined; },
     saveManualOrder: () => Promise.resolve(),
@@ -64,6 +72,22 @@ describe('MobileInitiativePanel: priorita\' nei pareggi', () => {
     afterEach(async () => {
         await act(async () => { root.unmount(); });
         container.remove();
+        state.fail.mockReset();
+        state.removed.mockReset();
+        vi.restoreAllMocks();
+    });
+
+    it('QA28 bis: il diniego dopo la rimozione non finisce in console, quello sul tavolo attivo sì', async () => {
+        await render([member('a', 'Aria')]);
+        const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const denied = Object.assign(new Error('denied'), { code: 'permission-denied' });
+        state.removed.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+        await act(async () => { state.fail(denied); });
+        expect(container.querySelector('[role="alert"]')).toBeNull();
+        expect(log).not.toHaveBeenCalled();
+        await act(async () => { state.fail(denied); });
+        expect(log).toHaveBeenCalledWith('Session initiative unavailable', denied);
+        expect(container.querySelector('[role="alert"]')).toBeTruthy();
     });
 
     it('chi ha la priorita\' vede il segnaposto e sta prima del mostro a parita\' di totale; gli altri no', async () => {

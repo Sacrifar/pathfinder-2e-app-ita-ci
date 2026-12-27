@@ -109,6 +109,54 @@ describe('finestra del Magus nel tema scuro', () => {
     });
 });
 
+it('QA28 G: sulla home del telefono la conferma libera il pulsante del pacchetto e la lingua', () => {
+    const mobile = telefono('./components.css');
+    expect(regola(mobile, 'body:has(.session-join-notice) .home-page-minimal')).toContain('var(--gift-notice-height');
+});
+
+describe('QA 28 F, spazi per testo e comandi', () => {
+    it('lascia il titolo del formulario intero e conserva i margini del pannello', () => {
+        const mobile = telefono('./mobile-character-sheet.css');
+        expect(regola(mobile, '.mobile-crafting-section .crafting-panel')).toContain('padding: 0 12px 12px');
+        expect(regola(mobile, '.mobile-crafting-section h3:has(+ .crafting-add-btn)')).toContain('flex-shrink: 0');
+    });
+
+    it('riserva nel riquadro scorrevole anche i 4 px del contorno esterno', () => {
+        const focus = regola(foglio('./index.css'), ':focus-visible');
+        expect(focus).toContain('outline-offset: 2px');
+        expect(focus).toMatch(/scroll-margin: [45]px/);
+    });
+
+    it('il risultato non ridimensiona la tela 3D e la cronologia conserva la sua altezza', () => {
+        const css = foglio('./components.css');
+        const area = regola(css, '.dice-display-area');
+        expect.soft(area).toContain('flex: none');
+        expect.soft(area).toMatch(/height: clamp\(350px, [^;]*vh[^;]*, 450px\)/);
+        expect.soft(regola(css, '.dice-box-panel:has(.dice-history)')).toContain('grid-auto-rows: max-content');
+        expect.soft(css).toMatch(/\.dice-box-panel\s*\{[^}]*scrollbar-gutter: stable/);
+        expect.soft(regola(telefono('./components.css'), '.dice-box-panel .dice-display-area')).toContain('height: min(280px, 40dvh)');
+        expect(regola(css, '.dice-history')).toContain('flex: none');
+    });
+
+    it('stacca entrambi i pulsanti di consegna nel Tesoro', () => {
+        expect(regola(foglio('./gm-item-library.css'), '.gm-treasure > fieldset > .btn-primary')).toContain('margin-top: var(--space-2)');
+    });
+
+    it('tiene la chiusura del dono sulla riga e sopra il Menu', () => {
+        const css = foglio('./components.css');
+        expect.soft(regola(css, '.gift-notice')).toContain('display: flex');
+        expect(regola(css, 'body:has(.main-menu-sidebar) .gift-notice')).toContain('z-index: 10001');
+    });
+
+    it('allarga anche le descrizioni delle capacità dei compagni', () => {
+        expect(regola(foglio('./custom-pet-editor.css'), '.cpe-block > .cpm-field')).toContain('align-self: stretch');
+    });
+
+    it('lascia spazio fra Attacco e il valore anche a larghezza naturale', () => {
+        expect(regola(foglio('./desktop.css'), '.attack-info-row')).toContain('gap: var(--space-2)');
+    });
+});
+
 describe('distintivo del rango intensificato sul telefono', () => {
     it('il numero si legge: carattere grande quanto il testo, non 10 px in una pastiglia alta 48', () => {
         const distintivo = regola(telefono('./mobile-character-sheet.css'), '.mobile-sheet-content .heightened-badge');

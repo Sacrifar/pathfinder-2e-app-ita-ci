@@ -6,7 +6,8 @@ import { SharedInitiativeTable } from '../desktop/SharedInitiativeTable';
 import { CombatantConditions } from '../desktop/CombatantConditions';
 import { CombatantHealthBadge } from '../desktop/CombatantHealthBadge';
 import { readPlayerConditions } from '../../services/gmCombatantConditions';
-import { isRemovalFailure, isReportedMonsterEdit, saveManualOrder, watchManualOrder, watchMembers, watchRolls, watchSession } from '../../services/gmSession';
+import { isReportedMonsterEdit, saveManualOrder, watchManualOrder, watchMembers, watchRolls, watchSession } from '../../services/gmSession';
+import { reportSessionListenerFailure } from '../../services/sessionFeedback';
 import type { ActiveSession, Member, Session } from '../../services/gmSession';
 import { applyManualOrder, initiativeOrder, moveVisibleEntry, visibleRolls, type InitiativeEntry, type SessionRoll } from '../../services/gmSessionLogic';
 import { shownEntryName } from '../../utils/sessionNames';
@@ -33,7 +34,7 @@ export function MobileInitiativePanel({ active, controls }: MobileInitiativePane
     const [failed, setFailed] = useState(false);
 
     useEffect(() => {
-        const fail = (e: Error) => { console.error('Session initiative unavailable', e); void isRemovalFailure(active.code, e).then(removed => { if (!removed) setFailed(true); }); };
+        const fail = (e: Error) => void reportSessionListenerFailure(active.code, e, 'Session initiative unavailable', () => setFailed(true));
         const stops = [
             watchSession(active.code, setSession, fail),
             watchMembers(active.code, setMembers, fail),

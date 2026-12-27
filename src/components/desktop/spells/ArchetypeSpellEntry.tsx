@@ -151,7 +151,10 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({
                     <div className="spell-rows" id={`spell-rank-rows-a:${archetypeEntry.archetypeSlug}:0`}>
                         {cantrips.map(sp => (
                             <div key={sp.id} className="spell-row">
-                                <span className="spell-row-name">{getName(sp)}{renderTraditionWarning(sp, archetypeEntry)}</span>
+                                <span className="spell-row-name">
+                                    <span className="spell-name-text" title={getName(sp)}>{getName(sp)}</span>
+                                    {renderTraditionWarning(sp, archetypeEntry)}
+                                </span>
                                 {diceButton(sp)}
                                 {!archetypeEntry.readOnly && !dirge && <button className="spell-remove-btn" onClick={() => handleRemoveSpell(archetypeEntry, sp.id)} aria-label={t('actions.removeSpell') || 'Remove Spell'}><Icon name="close" /></button>}
                                 {/* Spell Trickster: a full-width line under the row, at the automatic rank of the cantrip (Sigil at level 4-6 is rank 2-3: Beacon Mark needs 4) */}
@@ -184,7 +187,8 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({
                             {spellsAtRank(rank).map(sp => (
                                 <div key={sp.id} className="spell-row">
                                     <span className="spell-row-name">
-                                        {getName(sp)}{renderTraditionWarning(sp, archetypeEntry)}
+                                        <span className="spell-name-text" title={getName(sp)}>{getName(sp)}</span>
+                                        {renderTraditionWarning(sp, archetypeEntry)}
                                         {bardSignature(sp.id) && <span className="signature-icon" title={t('ui.signatureSpell')}><Icon name="star" label={t('ui.signatureSpell')} /></span>}
                                         {isReanimatorGrant(sp.id) && <span className="signature-icon" title={t('reanimator.signature')}> <Icon name="star" label={t('reanimator.signature')} /></span>}
                                     </span>

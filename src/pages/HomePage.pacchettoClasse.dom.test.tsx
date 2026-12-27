@@ -17,8 +17,7 @@ import {
 } from './pacchettoTestUtils';
 
 beforeEach(preparaPacchetto);
-afterEach(chiudiPagina);
-afterEach(pulisciPacchetto);
+afterEach(async () => { await chiudiPagina(); pulisciPacchetto(); });
 
 const TESTI: Voci = {
     Nome: 'Star Knight', 'Nome italiano': 'Cavaliere Stellare', 'Tratti (separati da virgola)': 'divine, focus', Descrizione: 'It shines.', 'Descrizione italiana': 'Brilla.',

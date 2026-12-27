@@ -253,7 +253,7 @@ export const MyAllyOffersSection: React.FC<Props> = ({ character, view, onCharac
                     ))}
                     <div className="situational-hint">
                         {language === 'it' ? selected.entry.rangeIt : selected.entry.range}
-                        {selected.entry.rounds !== undefined && <> · {allyDurationLabel(t, 'situational.offerDuration', selected.entry.rounds, language)}</>}
+                        {selected.entry.rounds !== undefined && <> · {allyDurationLabel(t, 'situational.offerDuration', canLinger ? lingerRounds : selected.entry.rounds, language)}</>}
                     </div>
                     <div className="situational-offer-actions">
                         <button type="button" className="situational-offer-btn situational-offer-confirm" onClick={confirm}>{t('situational.offerConfirm')}</button>

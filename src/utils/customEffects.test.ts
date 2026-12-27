@@ -15,8 +15,123 @@ import { calculateConditionPenalties } from './conditionModifiers';
 import { getArmorPenalties } from './armorPenalties';
 import { emptyCustomClass } from './customClass';
 import { getBuffDisplayName } from './buffDisplayName';
+import { getFeatsByLevel } from './printLevels';
+import { inactiveFeatNoteKey } from './featSlotUsage';
+import { isFeatWithoutSlot } from './featSlotRows';
+import { getBackgrounds, getFeatById } from '../data/pf2e-loader';
+import * as loader from '../data/pf2e-loader';
 
 const FEAT_LEVEL = 5;
+
+it('il talento non riconosciuto del background resta una sola volta in stampa, inattivo e con la risposta salvata', () => {
+    const backgroundId = 'custom:refuso';
+    const bg = { id: backgroundId, name: 'Zeta', description: '', traits: [], effects: [], skills: [], featId: 'Robustezzza' };
+    setCustomPack({ ...emptyCustomPack(), backgrounds: [bg] });
+    const first = calc({ ...fighter(5, false), backgroundId });
+    const entry = first.feats.find(f => f.featId === bg.featId)!;
+    const saved = { ...entry, choices: ['A'] };
+    const c = calc(calc({ ...first, feats: first.feats.map(f => f === entry ? saved : f) }));
+    expect(c.feats.filter(f => f.featId === bg.featId)).toEqual([saved]);
+    expect(getFeatsByLevel(c, 'it')[0].inactiveFreeFeats).toContainEqual({ name: bg.featId, noteKey: 'feats.unrecognizedBackgroundFeat' });
+    setCustomPack({ ...emptyCustomPack(), backgrounds: [{ ...bg, featId: 'Robustezza' }] });
+    const corrected = calc(c);
+    expect(corrected.hitPoints.max).toBe(c.hitPoints.max + 5);
+    expect(corrected.feats.find(f => f.featId === bg.featId)?.choices).toEqual(['A']);
+    expect(getFeatsByLevel(corrected, 'it')[0].freeFeats.filter(n => n === 'Robustezza')).toHaveLength(1);
+    for (const sheet of [calc(corrected), calc({ ...c, backgroundId: '' })]) {
+        const old = sheet.feats.find(f => f.featId === bg.featId)!;
+        expect.soft(inactiveFeatNoteKey(sheet, old)).toBe('feats.inactiveBackground');
+        expect.soft(isFeatWithoutSlot(sheet, old, [])).toBe(false);
+        for (const lang of ['it', 'en'] as const) {
+            expect.soft(getFeatsByLevel(sheet, lang)[0].freeFeats).not.toContain(bg.featId);
+        }
+    }
+    setCustomPack({ ...emptyCustomPack(), backgrounds: [bg] });
+    const restored = calc(corrected);
+    expect(restored.feats.find(f => f.featId === bg.featId)).toEqual(saved);
+    expect(getFeatsByLevel(restored, 'it')[0].inactiveFreeFeats).toContainEqual({ name: 'Robustezza', noteKey: 'feats.inactiveBackground' });
+});
+
+it('background con alias remaster o apostrofo curvo recupera la risposta e stampa il nome corrente', () => {
+    const backgroundId = 'custom:alias';
+    for (const [name, id] of [['Attack of Opportunity', 'reactive-strike'], ['Cat’s Luck', "cat's-luck"], ['Power Attack', 'vicious-swing']]) {
+        const bg = { id: backgroundId, name: 'Zeta', description: '', traits: [], effects: [], skills: [], featId: name };
+        setCustomPack({ ...emptyCustomPack(), backgrounds: [bg] });
+        const saved = { featId: name, level: 1, source: 'bonus' as const, customBackgroundGrant: { id: backgroundId }, choices: ['A'] };
+        const c = calc(calc({ ...fighter(5, false), classId: getClassIdByName('Wizard')!, backgroundId, feats: [saved] }));
+        expect.soft(c.feats.filter(f => f.customBackgroundGrant)).toEqual([{ ...saved, featId: id }]);
+        const row = getFeatsByLevel(c, 'en')[0];
+        expect.soft(row.freeFeats).toContain(getFeatById(id)!.name);
+        expect.soft(row.inactiveFreeFeats ?? []).toHaveLength(0);
+    }
+});
+
+it('background salvato in italiano: applica Robustezza una sola volta e recupera la vecchia copia', () => {
+    const pg = { ...fighter(10, false), backgroundId: 'custom:qa28' };
+    const bg = { id: pg.backgroundId!, name: 'Zeta', description: '', traits: [], effects: [], skills: [] };
+    setCustomPack({ ...emptyCustomPack(), backgrounds: [bg] });
+    const hp = calc(pg).hitPoints.max;
+    for (const featId of [' Robustezza ', 'Toughness', getFeatById('toughness')!.rawId!]) {
+        setCustomPack({ ...emptyCustomPack(), backgrounds: [{ ...bg, featId }] });
+        const c = calc(calc({ ...pg, feats: [{ featId: 'Robustezza', level: 1, source: 'bonus', customBackgroundGrant: { id: pg.backgroundId } }] }));
+        expect(c.hitPoints.max).toBe(hp + 10);
+        expect(c.feats.filter(f => f.customBackgroundGrant).map(f => f.featId)).toEqual(['toughness']);
+        expect(getFeatsByLevel(c, 'it')[0].freeFeats.filter(n => n === 'Robustezza')).toHaveLength(1);
+    }
+});
+
+it('riapertura dopo Robustezza → Toughness: 45 PF e una sola voce anche se il doppione è già salvato', () => {
+    const backgroundId = 'custom:qa28';
+    const bg = { id: backgroundId, name: 'Zeta', description: '', traits: [], effects: [], skills: [], featId: 'Toughness' };
+    setCustomPack({ ...emptyCustomPack(), backgrounds: [bg] });
+    const pg = { ...createEmptyCharacter(), classId: getClassIdByName('Rogue')!, level: 5, backgroundId };
+    const bonus = { source: 'bonus' as const, level: 1, customBackgroundGrant: { id: backgroundId } };
+    const old = { ...bonus, featId: 'Robustezza', customBackgroundGrant: { id: backgroundId, inactive: true } };
+    for (const id of ['toughness', getFeatById('toughness')!.rawId!]) {
+        const valid = { ...bonus, featId: id };
+        for (const feats of [[old, valid], [valid, old], [valid, valid]]) {
+            const sheet = calc(calc({ ...pg, feats }));
+            expect(sheet.hitPoints.max).toBe(45);
+            expect(sheet.feats.filter(f => f.customBackgroundGrant)).toHaveLength(1);
+            expect(getFeatsByLevel(sheet, 'it')[0].freeFeats.filter(n => n === 'Robustezza')).toHaveLength(1);
+        }
+        const manual = { featId: id, level: 3, source: 'general' as const };
+        expect(calc({ ...pg, feats: [valid, old, manual] }).feats).toContainEqual(manual);
+    }
+    setCustomPack({ ...emptyCustomPack(), backgrounds: [{ ...bg, featId: 'Additional Lore' }] });
+    const lore = ['A', 'B'].map(name => ({ ...bonus, featId: 'additional-lore', choices: [name] }));
+    // Two answered copies require two actual grants. The custom editor currently writes just one.
+    const backgrounds = getBackgrounds().map(b => b.id === backgroundId ? { ...b, featIds: ['additional-lore', 'additional-lore'] } : b);
+    const catalog = vi.spyOn(loader, 'getBackgrounds').mockReturnValue(backgrounds);
+    try {
+        expect(calc({ ...pg, feats: lore }).feats).toMatchObject(lore);
+        expect(calc(calc(pg)).feats.filter(f => f.customBackgroundGrant)).toHaveLength(2);
+    } finally {
+        catalog.mockRestore();
+    }
+});
+
+it.each([['assurance', 'Garanzia', 'Athletics'], ['additional-lore', 'Sapienza Aggiuntiva', 'Sailing Lore']])(
+    'background, %s sospeso e attivo conservano una sola risposta e la copia manuale', (id, name, answer) => {
+        const backgroundId = 'custom:qa28';
+        const bg = { id: backgroundId, name: 'Zeta', description: '', traits: [], effects: [], skills: [], featId: id };
+        setCustomPack({ ...emptyCustomPack(), backgrounds: [bg] });
+        const bonus = { source: 'bonus' as const, level: 1, customBackgroundGrant: { id: backgroundId } };
+        const old = { ...bonus, featId: name, customBackgroundGrant: { id: backgroundId, inactive: true } };
+        const valid = { ...bonus, featId: getFeatById(id)!.rawId!, choices: [answer] };
+        const manual = { featId: id, level: 3, source: 'general' as const, choices: ['Medicine'] };
+        for (const feats of [[old, valid], [valid, old], [{ ...old, featId: id }, valid]]) {
+            const c = calc(calc({ ...fighter(5, false), backgroundId, feats: [...feats, manual] }));
+            expect(c.feats.filter(f => f.customBackgroundGrant).map(f => f.choices)).toEqual([[answer]]);
+            expect(c.feats.find(f => f.source === 'general')?.choices).toEqual(['Medicine']);
+            expect(getFeatsByLevel(c, 'it')[0].freeFeats.filter(n => n.startsWith(name))).toHaveLength(1);
+        }
+    });
+
+it('la stampa di Accolito comprende una sola volta il talento del background', () => {
+    const c = calc({ ...fighter(10, false), backgroundId: getBackgrounds().find(b => b.name === 'Acolyte')!.id });
+    expect(getFeatsByLevel(c, 'en')[0].freeFeats.filter(n => n === 'Student of the Canon')).toHaveLength(1);
+});
 
 function feat(effects: CustomEffect[], level = FEAT_LEVEL): CustomFeat {
     return { id: 'custom:test-feat', name: 'Test Feat', description: '', traits: ['general'], effects, actionType: 'passive', level, timesTakable: 1, requirements: [] };

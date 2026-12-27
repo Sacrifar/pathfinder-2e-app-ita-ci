@@ -153,38 +153,27 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
         ? getEquippedShieldDisplayName(shieldEquippedItem, ln(equippedShield), { language: t('language') as 'en' | 'it' })
         : equippedShield ? ln(equippedShield) : '';
 
-    // The inventory entry of the same item (runes, customization, saved shield HP) stays and is honoured
-    // An inactive granted entry (its feat / origin is above the character's level) cannot be worn: with only that copy
-    // the action is refused, with an active copy too the active one is used.
-    // «Add for free» of an item not owned yet: like «Buy» without paying, so it has its inventory entry (and its HP when it leaves)
-    const freeCopy = (item: LoadedArmor | LoadedShield, slot: 'armor' | 'shield') => {
-        const owned = (character.equipment || []).some(e => e.id === item.id)
-            || (slot === 'armor' ? character.equippedArmor : character.equippedShield) === item.id;
-        return owned || ('temporary' in item && item.temporary) ? null : buyDefenseCopy(character, item, slot, false);
-    };
-
+    // Reuse a specific active inventory entry, with its runes, customization and saved HP.
     const handleEquipArmor = (armor: LoadedArmor) => {
-        const copy = pickEquippableCopy(character.equipment, armor.id);
+        const copy = pickEquippableCopy(character.equipment, armor.id, armorEquippedItem);
         if (copy.blocked) { alert(t('grantedItem.inactiveCannotUse')); return; }
-        const added = freeCopy(armor, 'armor');
         // Wearing an investable armor invests it (B26); at the investiture limit it is worn and the player is told
-        const invested = equipAndInvestArmor(added?.character ?? character, armor, added?.entryKey ?? copy.entryKey);
+        const invested = equipAndInvestArmor(character, armor, copy.entryKey);
         if (invested.limit !== undefined) alert((t('gear.investedLimitReachedN') || 'Invested limit ({n}) reached. Uninvest an item first.').replace('{n}', String(invested.limit)));
         onCharacterUpdate(invested.character);
         setShowBrowser(false);
     };
 
-    const handleEquipShield = (shield: LoadedShield) => {
+    const handleEquipShield = (shield: LoadedShield, entryKey?: string) => {
         const copy = pickEquippableCopy(character.equipment, shield.id);
         if (copy.blocked) { alert(t('grantedItem.inactiveCannotUse')); return; }
-        const added = freeCopy(shield, 'shield');
-        onCharacterUpdate(equipShieldFromInventory(added?.character ?? character, shield, added?.entryKey ?? copy.entryKey));
+        onCharacterUpdate(equipShieldFromInventory(character, shield, entryKey ?? copy.entryKey));
         setShowBrowser(false);
     };
 
-    // «Buy» is always one more copy (also with one owned already, or only an inactive granted one), and that copy is the one equipped
-    const handleBuyArmor = (armor: LoadedArmor) => {
-        const bought = buyDefenseCopy(character, armor, 'armor');
+    // Buy and Add for free equip the new copy. Only Buy charges the character.
+    const handleBuyArmor = (armor: LoadedArmor, pay = true) => {
+        const bought = buyDefenseCopy(character, armor, 'armor', pay);
         if (!bought) {
             alert(`${t('errors.insufficientFunds') || 'Insufficient funds'}`);
             return;
@@ -195,8 +184,8 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
         setShowBrowser(false);
     };
 
-    const handleBuyShield = (shield: LoadedShield) => {
-        const bought = buyDefenseCopy(character, shield, 'shield');
+    const handleBuyShield = (shield: LoadedShield, pay = true) => {
+        const bought = buyDefenseCopy(character, shield, 'shield', pay);
         if (!bought) {
             alert(`${t('errors.insufficientFunds') || 'Insufficient funds'}`);
             return;
@@ -1053,6 +1042,7 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
                         onClose={() => setShowBrowser(false)}
                         onEquipArmor={handleEquipArmor}
                         onEquipShield={handleEquipShield}
+                        chooseShieldCopy
                         onEquipGear={() => { }}
                         onBuyArmor={handleBuyArmor}
                         onBuyShield={handleBuyShield}

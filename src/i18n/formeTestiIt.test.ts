@@ -42,10 +42,10 @@ const VIETATI: { nome: string; re: RegExp }[] = [
     // anche l'abbreviazione (decisione del coordinatore, revisione #479): «TS su Volontà», «TS base su Riflessi»
     { nome: 'TS senza «su»', re: /\bTS\s+(?:base\s+)?(?:Tempra|Riflessi|Volont[àa])(?![\p{L}])/gu },
     // runa Striking = «Poderosa» (lotto 5, wiki del Remaster; prima «Colpo Potente»). Nella prosa è un aggettivo accordato con l'arma, subito
-    // dopo la cifra («pugnale +1 poderoso», «armi +2 poderose superiori»), senza «con/di/a/del» (ordine deciso dall'utente il 2026-12-04)
+    // dopo il nome («pugnale poderoso +1», «armi poderose superiori +2»), senza «con/di/a/del» (cifra in fondo dal 2026-12-27, come la wiki)
     { nome: 'poderoso con preposizione', re: /\+\d (?:\p{L}+ )?(?:con|di|a|del|della|dei|delle|da) (?:la |una )?(?:runa )?poderos[oaie]\b/giu },
-    // la cifra va prima, subito dopo l'arma: «klar +1 poderoso di ferimento», mai «klar di ferimento poderoso +1» (revisione #526)
-    { nome: 'cifra dopo poderoso', re: /poderos[oaie](?: superior[ei]| maggior[ei])?(?:<\/em>)?\s*\+\d/giu },
+    // la cifra va in fondo alle rune, come nella wiki: «klar poderoso di ferimento +1», mai «klar +1 poderoso di ferimento» (2026-12-27; prima il contrario, revisione #526)
+    { nome: 'cifra prima di poderoso', re: /\+\d,?(?:<\/em>)?\s*\(?poderos[oaie]\b/giu },
     // il nome di prima, dove parla della runa: dopo la cifra o dopo «runa»; «sferrare un colpo potente» resta libero
     { nome: 'colpo potente', re: /(?:\+\d (?:\p{L}+ )?(?:(?:con|di|a|del) )?|\brun[ae] (?:di |del )?)colpo potente\b/giu },
     // Ghost Touch = «Tocco Fantasma» come la runa, «tocco fantasma» in prosa (lotto 5; prima «Tocco Spettrale»)
@@ -98,14 +98,14 @@ describe('forme dei testi italiani (QA creature T5-T15, fuori lista)', () => {
             + 'la reazione Colpo Retributivo; Colpo Retributivo Esaltato; '
             + 'i danni da fuoco persistenti; 1 danno da veleno persistente; {Danni da Fuoco Persistenti}; '
             + 'un pugnale +1 con runa poderosa; giusarme +2 infuocate con runa poderosa superiore; '
-            + 'un <em>klar di ferimento poderoso +1</em>; L\'arma diventa <em>poderosa superiore</em> +2; '
+            + 'un <em>klar +1 poderoso di ferimento</em>; L\'arma diventa <em>+2</em> poderosa superiore; '
             + 'un pugnale +1 colpo potente; una runa di colpo potente; la Runa Colpo Potente; giusarme +2 infuocate con colpo potente; '
             + 'la runa di proprietà tocco spettrale; un\'arma <em>tocco fantasmatico</em>; Tocco Spettrale; '
             + '\'Red Mantis Magic School\': \'Scuola di Magia della Mantis Rossa\'';
         expect(trova(sbagliato, [...VIETATI, ...VIETATI_TESTI], 'x').map((r) => r.replace(/^x \[([^\]]+)\].*$/, '$1')).sort()).toEqual([
             'Colpo Retributivo', 'Colpo Retributivo', 'Fabbro di Rune', 'Fabbro di Rune', 'Mantis Rossa', 'Runefabbro', 'TS senza «su»', 'TS senza «su»', 'TS senza «su»',
             'Tiro Salvezza maiuscolo', 'Tiro Salvezza maiuscolo', 'Tiro Salvezza maiuscolo', 'bonus +N tipo', 'bonus senza spazio', 'bonus senza spazio',
-            'cheat sheet', ...Array<string>(2).fill('cifra dopo poderoso'), ...Array<string>(4).fill('colpo potente'),
+            'cheat sheet', ...Array<string>(2).fill('cifra prima di poderoso'), ...Array<string>(4).fill('colpo potente'),
             'danni da <tipo> persistenti', 'danni da <tipo> persistenti', 'danni da <tipo> persistenti',
             'envision', 'envision',
             ...Array<string>(5).fill('poderoso con preposizione'),
@@ -118,13 +118,13 @@ describe('forme dei testi italiani (QA creature T5-T15, fuori lista)', () => {
             + 'tiro salvezza base su Riflessi CD 19; Tiro salvezza su Tempra; la CD del tiro salvezza di 19; Tiri Salvezza su Riflessi; Bonus di Stato ai Tiri Salvezza; '
             + 'Tiro Salvezza Potenziato; Difesa del Tiro Salvezza; (immaginare un luogo lontano); un bonus di oggetto di +1 alla CA; '
             + 'bonus di stato di +1d6 ai danni; TS su Volontà CD 20; TS base su Riflessi; tiro salvezza sui Riflessi; sulla Volontà; '
-            + 'una spada d\'arme +2 poderosa superiore; la runa poderosa; Bastone +1 Poderoso; sferra un colpo potente; '
+            + 'una spada d\'arme poderosa superiore +2; la runa poderosa; Bastone Poderoso +1; sferra un colpo potente; '
             + 'la reazione Colpo Punitivo; Colpo Punitivo Esaltato; Percossa Punitiva; Proiezione Punitiva; Runa Punitiva; '
             + 'i danni persistenti da fuoco; 1 danno persistente da veleno; danni mentali persistenti; i danni da schizzo o persistenti; '
-            + 'giusarme +2 poderose superiori e infuocate; il bonus sale a +3 se l\'arma ha una runa poderosa superiore; '
+            + 'giusarme poderose superiori e infuocate +2; il bonus sale a +3 se l\'arma ha una runa poderosa superiore; '
             + 'le rune poderose; gli effetti di una Runa Poderosa; una runa poderosa maggiore; '
-            + 'un pugnale +1 poderoso; Spada d\'Arme +1 Poderosa; un\'arma +2 poderosa superiore; Dardo +1 Poderoso Ritornante; Spada d\'Arme +2 (Poderosa Superiore); '
-            + 'fasciature dei colpi possenti +1 poderose; le Fasciature dei Colpi Possenti; '
+            + 'un pugnale poderoso +1; Spada d\'Arme Poderosa +1; un\'arma poderosa superiore +2; Dardo Poderoso Ritornante +1; '
+            + 'fasciature dei colpi possenti poderose +1; le Fasciature dei Colpi Possenti; '
             + 'la runa di proprietà tocco fantasma; Runa Tocco Fantasma; la capacità Tocco Fantasma (Phantom Touch); il tocco della non morte; '
             + '\'Red Mantis Magic School\': \'Scuola di Magia della Mantide Rossa\'; Dio Mantide Achaekek';
         expect(trova(giusto, [...VIETATI, ...VIETATI_TESTI], 'x')).toEqual([]);

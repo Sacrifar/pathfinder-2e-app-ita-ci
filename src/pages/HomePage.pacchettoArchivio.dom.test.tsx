@@ -24,11 +24,10 @@ import { getCustomPack } from '../utils/customPack';
 import { getCustomPets } from '../utils/customPets';
 
 beforeEach(preparaPacchetto);
-afterEach(chiudiPagina);
-afterEach(pulisciPacchetto);
+afterEach(async () => { await chiudiPagina(); pulisciPacchetto(); });
 
 const LINGUETTE = ['Talenti', 'Lignaggi', 'Speciali', 'Background', 'Incantesimi', 'Compagni', 'Stirpi', 'Classi', 'Materiali'];
-const errore = () => uno('.cpm-editor > .cpm-error').textContent;
+const errore = () => uno('.cpm-editor > .cpm-editor-actions > .cpm-error[role="alert"]').textContent;
 const salvaSpento = () => pulsante('Salva', editor()).disabled;
 const messaggio = () => uno('.cpm-message').textContent;
 async function crea(voci: Voci, apri: () => Promise<unknown> = nuovo) {

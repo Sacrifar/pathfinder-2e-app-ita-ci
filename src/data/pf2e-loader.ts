@@ -2143,19 +2143,36 @@ export function getActionsByCost(cost: LoadedAction['cost']): LoadedAction[] {
     return getActions().filter(a => a.cost === cost);
 }
 
-/** Files in another class's action folder: Shift Immanence is the Exemplar's (trait `exemplar`), filed under the commander */
-const MISFILED_CLASS_ACTIONS = ['./pf2e/actions/class/commander/shift-immanence.json'];
+// Only unconditional actions. The folders also contain feat actions, legacy
+// actions, later features, mutually exclusive choices and even other classes.
+const INTRINSIC_ACTIONS: Record<string, readonly string[]> = {
+    alchemist: ['Quick Alchemy'],
+    barbarian: ['Rage', 'Quick-Tempered'],
+    guardian: ['Taunt', 'Intercept Attack'],
+    inventor: ['Overdrive', 'Explode'],
+    investigator: ['Clue In', 'Devise a Stratagem', 'Pursue a Lead', 'Expeditious Inspection', 'Pointed Question', 'Quick Tincture'], // methodology filtered in characterActions
+    kineticist: ['Base Kinesis', 'Channel Elements', 'Elemental Blast'],
+    magus: ['Arcane Cascade', 'Spellstrike'],
+    monk: ['Flurry of Blows'],
+    necromancer: ['Command a Thrall'],
+    psychic: ['Unleash Psyche'],
+    ranger: ['Hunt Prey'],
+    runesmith: ['Invoke Rune', 'Trace Rune'],
+    summoner: ['Act Together', 'Manifest Eidolon', 'Share Senses'],
+    swashbuckler: ['Confident Finisher'],
+    thaumaturge: ['Exploit Vulnerability'],
+    wizard: ['Drain Bonded Item'],
+};
 
 /**
- * Get actions for a specific class by filtering file path
+ * Get intrinsic actions for a specific class
  * Class actions are stored in ./pf2e/actions/class/{className}/
  */
 export function getActionsByClass(className: string): LoadedAction[] {
-    return getActions().filter(a => {
-        // Normalize class name for path matching (lowercase, spaces to hyphens)
-        const normalizedClass = className.toLowerCase().replace(/\s+/g, '-');
-        return a.filePath.includes(`./pf2e/actions/class/${normalizedClass}/`) && !MISFILED_CLASS_ACTIONS.includes(a.filePath);
-    });
+    const key = className.toLowerCase().replace(/\s+/g, '-');
+    const intrinsic = INTRINSIC_ACTIONS[key];
+    if (!Array.isArray(intrinsic)) return [];
+    return getActions().filter(a => a.filePath.includes(`./pf2e/actions/class/${key}/`) && intrinsic.includes(a.name));
 }
 
 let mergedSpells: LoadedSpell[] | null = null;

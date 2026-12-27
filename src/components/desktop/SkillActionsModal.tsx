@@ -20,7 +20,7 @@ import { getEclecticSkillEffectiveProficiency } from '../../utils/bardSkills';
 
 // Skills that use Recall Knowledge
 const RECALL_KNOWLEDGE_SKILLS = [
-    'arcana', 'occultism', 'religion', 'society', 'nature', 'crafting',
+    'arcana', 'occultism', 'religion', 'society', 'nature', 'crafting', 'medicine',
     'geography', 'history', 'nobility', 'planes'
 ];
 
@@ -419,7 +419,7 @@ export const SkillActionsModal: React.FC<SkillActionsModalProps> = ({
     // Add Recall Knowledge for skills that use it
     const recallKnowledgeAction = useMemo(() => {
         const skillNameLower = skillName.toLowerCase();
-        if (RECALL_KNOWLEDGE_SKILLS.includes(skillNameLower)) {
+        if (RECALL_KNOWLEDGE_SKILLS.includes(skillNameLower) || /(?:^|\s)lore$/.test(skillNameLower.trim())) {
             const baseAction = createRecallKnowledgeAction(skillName, skillDisplayName, t);
             // Bardo - Assured Knowledge: puo' rinunciare al tiro (10 + bonus di competenza, nessun altro modificatore)
             const assured = character && hasAssuredKnowledge(character) ? getAssuredKnowledgeResult(character, skillName) : null;

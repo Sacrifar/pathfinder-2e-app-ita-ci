@@ -5,7 +5,7 @@ import { useSessionCharacterRole } from '../../hooks/useSessionCharacterRole';
 import { useAuth } from '../../contexts/AuthContext';
 import { activeSession, joinSession, type Member } from '../../services/gmSession';
 import { getSessionCharacterStats } from '../../services/gmSessionCharacter';
-import { joinWithSessionMember, sessionMemberSlot } from '../../utils/sessionMemberStorage';
+import { sessionMemberSlot } from '../../utils/sessionMemberStorage';
 import type { Character } from '../../types';
 
 /**
@@ -36,7 +36,7 @@ export const SessionSheetSwitch: React.FC<{ character: Character }> = ({ charact
                 ...getSessionCharacterStats(character),
                 connected: true,
             };
-            await joinWithSessionMember(member, () => joinSession(session.code, member));
+            await joinSession(session.code, member);
         } catch (err) {
             console.error('Failed to switch the session character:', err);
             setError(true);

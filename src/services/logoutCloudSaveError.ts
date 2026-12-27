@@ -1,6 +1,6 @@
 /** Thrown by `logoutAndClearLocal` when the final cloud save fails: the logout was cancelled and nothing was cleared. */
 export class LogoutCloudSaveError extends Error {
-    constructor(cause: unknown, readonly retryable: string[] = [], readonly divergent: string[] = []) {
+    constructor(cause: unknown, readonly retryable: string[] = [], readonly divergent: string[] = [], readonly inFlight: string[] = []) {
         super('Cloud save failed: logout cancelled, local data untouched', { cause });
         this.name = 'LogoutCloudSaveError';
     }

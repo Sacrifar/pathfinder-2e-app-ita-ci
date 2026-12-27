@@ -367,6 +367,10 @@
     color: var(--ps-muted);
 }
 
+.ps-skill-head .ps-skill-parts {
+    font-size: inherit;
+}
+
 .ps-skill-row {
     min-height: 5.6mm;
     border-bottom: 0.15mm dotted var(--ps-muted);
@@ -587,6 +591,12 @@
 
 .ps-features {
     font-size: 6.6pt;
+}
+
+/* La motivazione del talento sospeso condivide una riga di 3 mm col nome. */
+.ps-features:has(> .ps-slot-invalid) {
+    font-size: 5.5pt;
+    letter-spacing: -0.02em;
 }
 
 /* ---- pagina 2: inventario ---- */

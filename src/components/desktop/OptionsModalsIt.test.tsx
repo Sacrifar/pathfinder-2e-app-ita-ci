@@ -134,12 +134,12 @@ describe('nome composto dell’armatura con la runa resiliente', () => {
         for (const language of ['en', 'it'] as const) {
             const name = getEnhancedArmorName('Cotta', { resilientRune: rune.value as 1 }, undefined, { language });
             expect(name).not.toMatch(/\bRun[ae]\b/i);
-            expect(language === 'it' ? name.startsWith('Cotta (') : name.endsWith(' Cotta')).toBe(true);
+            expect(language === 'it' ? name.startsWith('Cotta Resiliente') : name.endsWith(' Cotta')).toBe(true);
             expect(name.toLowerCase()).toContain('resil');
         }
     });
 
-    it('in italiano: «Cotta di Maglia Lunare (Resiliente Superiore)»', () => {
-        expect(getEnhancedArmorName('Cotta di Maglia Lunare', { resilientRune: 2 }, undefined, { language: 'it' })).toBe('Cotta di Maglia Lunare (Resiliente Superiore)');
+    it('in italiano: «Cotta di Maglia Lunare Resiliente Superiore»', () => {
+        expect(getEnhancedArmorName('Cotta di Maglia Lunare', { resilientRune: 2 }, undefined, { language: 'it' })).toBe('Cotta di Maglia Lunare Resiliente Superiore');
     });
 });

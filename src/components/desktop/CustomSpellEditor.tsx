@@ -152,8 +152,8 @@ const SpellForm: React.FC<{ initial: Draft; onSave: (s: CustomSpell) => void; on
             <label className="cpm-field"><span>{t('customPackUi.descriptionIt')}</span>
                 <textarea rows={4} value={d.descriptionIt} aria-label={t('customPackUi.descriptionIt')} onChange={e => set('descriptionIt', e.target.value)} /></label>
             <CustomTermWarning traits={csv(d.traits)} />
-            {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
             <div className="cpm-editor-actions">
+                {problem && <span className="cpm-error" role="alert">{t(problem)}</span>}
                 <button type="button" onClick={onCancel}>{t('customPackUi.cancel')}</button>
                 <button type="button" className="btn-primary" disabled={!!problem || !spell} onClick={() => { const s = buildCustomSpell(d, d.id ?? makeCustomId(d.name), language); if (s) onSave(s); }}>
                     {t('customPackUi.save')}

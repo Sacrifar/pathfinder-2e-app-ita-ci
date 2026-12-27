@@ -4,7 +4,8 @@ import type { InnateSpell } from '../../../types';
 import type { Character } from '../../../types';
 import type { LoadedSpell } from '../../../data/pf2e-loader';
 import { getDisplayedSpellDamage } from '../../../utils/spellDisplayDamage';
-import { localizeSpellRange, applySpellcastingModifier, localizeSpellDuration } from '../../../utils/spellText';
+import { localizeSpellRange, applySpellcastingModifier } from '../../../utils/spellText';
+import { SpellDuration } from './SpellDuration';
 import { getSpellcastingStats } from '../../../utils/spellStats';
 import { getInnateOwnStripRows, getInnateStripRows, getItemRowStats, showsItemCasterStats } from '../../../utils/spellPanelStats';
 import { getInnateDamageRank, getInnateEntryStats, getInnateRowSpell } from '../../../utils/innateSpellStats';
@@ -234,7 +235,7 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
                                         )}
                                     </span>
                                     <span className="spell-row-actions">{renderSpellActionIcon(spell.castTime, language)}</span>
-                                    <span className="spell-row-duration" data-label={t('spell.duration')}>{localizeSpellDuration(spell.duration, language) || '—'}</span>
+                                    <SpellDuration duration={spell.duration} />
                                     <span className="spell-row-range" data-label={t('spell.range')}>{localizeSpellRange(spell.range, language) || '—'}</span>
                                     <span className="spell-row-damage" data-label={spellDamageCellLabel(spell, innateDamageText, { damage: t('spell.damage'), healing: t('spell.healingLabel') })} title={spellDamageCellTitle(spell, innateDamageText, { damage: t('spell.damage'), healing: t('spell.healingLabel') })}>
                                         {innateVariant && (
@@ -409,7 +410,7 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
                                 </span>
                                 {/* Wand of Widening: «the activation takes 2 actions if the spell normally takes 1 to cast, or 3 if the spell normally takes 2» */}
                                 <span className="spell-row-actions">{renderSpellActionIcon(wand?.kind === 'widening' ? String(wideningActions(spell.castTime) ?? spell.castTime) : spell.castTime, language)}</span>
-                                <span className="spell-row-duration" data-label={t('spell.duration')}>{localizeSpellDuration(spell.duration, language) || '—'}</span>
+                                <SpellDuration duration={spell.duration} />
                                 <span className="spell-row-range" data-label={t('spell.range')}>{localizeSpellRange(spell.range, language) || '—'}</span>
                                 <span className="spell-row-damage" data-label={spellDamageCellLabel(spell, itemDamageText, { damage: t('spell.damage'), healing: t('spell.healingLabel') })} title={spellDamageCellTitle(spell, itemDamageText, { damage: t('spell.damage'), healing: t('spell.healingLabel') })}>
                                     {itemVariant && (

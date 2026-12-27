@@ -17,7 +17,7 @@ import { accedi, collegato, nelBrowser, reteCade, reteTorna } from '../../contex
 import { getGear } from '../../data/pf2e-loader';
 import { talento } from '../../pages/personaggioTestUtils';
 import {
-    altroBrowser, apriAltra, apriApp, assesta, chiudiPagina, guerriero, monete, premi, preparaPagina, pulsante, riapri, scheda, scrivi, testoPagina, tutti, uno,
+    altroBrowser, apriAltra, apriApp, assesta, chiudiPagina, guerriero, monete, premi, preparaPagina, pulsante, riapri, scadono, scheda, scrivi, testoPagina, tutti, uno,
 } from '../../pages/schedaVeraTestUtils';
 import { apreIlGm, CODICE, preparaTavolo, siede, tabella, TAVOLO } from '../../pages/tavoloVeroTestUtils';
 import { rete } from '../../services/firestoreFintoTestUtils';
@@ -92,6 +92,43 @@ describe('Entrare al tavolo dal menu', () => {
         expect([presenti(), activeSession()]).toEqual([[['Valeros', false]], null]);
     });
 
+    it('QA28 ter: il menu si sblocca e la risposta tardiva non annulla il cambio di tavolo e la disconnessione', async () => {
+        preparaTavolo();
+        collegato('io');
+        rete.scrivi('gmSessions/FF001122', { gmUid: 'io', monsters: [], round: 1 });
+        await apreScheda();
+        await menu();
+        await scrivi(campo(), CODICE);
+        rete.guasta('set', 'appeso');
+        await premi(collega());
+        try {
+            await scadono();
+            expect(uno('.main-menu-sidebar').textContent).toContain('Errore di connessione alla sessione');
+            expect([campo().disabled, collega().disabled]).toEqual([false, false]);
+            await scrivi(campo(), 'FF001122');
+            await premi(collega());
+            expect(activeSession()?.code).toBe('FF001122');
+            await premi(pulsante('Esci (resta aperta)'));
+        } finally { await act(async () => { rete.sblocca(); }); await assesta(); }
+        expect(activeSession()).toBeNull();
+        expect(campo().value).toBe('');
+    });
+
+    it('QA28 D: dopo la conferma tardiva non resta il vecchio errore alla disconnessione', async () => {
+        preparaTavolo();
+        collegato('io');
+        await apreScheda();
+        await menu();
+        await scrivi(campo(), CODICE);
+        rete.guasta('set', 'appeso');
+        await premi(collega());
+        try { await scadono(); }
+        finally { await act(async () => { rete.sblocca(); }); await assesta(); }
+        expect(almenu().attiva).toBe(true);
+        await premi(pulsante('Disconnetti'));
+        expect(uno('.main-menu-sidebar').textContent).not.toContain('Errore di connessione alla sessione');
+    });
+
     it('un codice incompleto o con lettere fuori dalla F lascia spento il pulsante', async () => {
         collegato('io');
         await apreScheda();
@@ -111,7 +148,8 @@ describe('Entrare al tavolo dal menu', () => {
         await menu();
         await scrivi(campo(), 'FFFF0000');
         await premi(collega());
-        expect(almenu()).toEqual({ attiva: false, errore: true, sessione: null });
+        expect(uno('.main-menu-sidebar').textContent).toContain("Non c'è nessuna sessione con questo codice.");
+        expect(almenu()).toEqual({ attiva: false, errore: false, sessione: null });
         expect([campo().value, membri(), rete.raccolta('gmSessions/FFFF0000/members')]).toEqual(['FFFF0000', [], []]);
         await scrivi(campo(), CODICE);
         await premi(collega());
@@ -141,7 +179,8 @@ describe('Entrare al tavolo dal menu', () => {
         await reteCade();
         await scrivi(campo(), CODICE);
         await premi(collega());
-        expect(almenu()).toEqual({ attiva: false, errore: true, sessione: null });
+        expect(uno('.main-menu-sidebar').textContent).toContain('Errore di connessione alla sessione');
+        expect(almenu()).toEqual({ attiva: false, errore: false, sessione: null });
         expect([campo().value, collega().disabled]).toEqual([CODICE, false]);
         await reteTorna();
         expect(membri(), 'niente resta in coda').toEqual([]);

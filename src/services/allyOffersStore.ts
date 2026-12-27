@@ -9,6 +9,7 @@
  */
 
 import { activeSession, watchMembers, type Member } from './gmSession';
+import { reportSessionListenerFailure } from './sessionFeedback';
 import { receiveAllyOffers, receivedOffersSignature, type ReceivedOffersResult } from './allyOffersValidation';
 import { collectTacticSignals, type TacticSignalNotice } from '../utils/tacticSignal';
 
@@ -99,7 +100,7 @@ function sync() {
         next => { if (watchedKey === key) { members = next; received = true; recompute(); } },
         error => {
             if (watchedKey !== key) return;
-            console.error('Session members unavailable for ally offers', error);
+            void reportSessionListenerFailure(active.code, error, 'Session members unavailable for ally offers');
             // L'ascolto e' morto (es. permission-denied prima che l'autenticazione sia pronta): si chiude tutto,
             // cosi' il prossimo `pf2e-session` con la stessa chiave lo riaggancia
             stopWatching();

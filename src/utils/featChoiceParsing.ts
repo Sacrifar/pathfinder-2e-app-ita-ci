@@ -6,7 +6,7 @@
 import { getWeapons, getHeritages, getAncestries, getFeats, getFeatById } from '../data/pf2e-loader';
 import type { CharacterFeat } from '../types';
 import { CLASS_SPECIALIZATIONS_BY_NAME } from '../data/classSpecializations';
-import { getClassFeatureById, getClassFeatureByName } from '../data/classFeatures';
+import { getClassFeatureById, getClassFeatureByName, loadClassFeatures } from '../data/classFeatures';
 import { GUNSLINGER_WAYS } from './gunslingerWay';
 import { PSYCHIC_CONSCIOUS_MINDS } from './psychicConsciousMind';
 import { SWASHBUCKLER_STYLES } from './swashbucklerPanache';
@@ -34,6 +34,8 @@ export const WARDEN_SPELL_OPTIONS: Record<string, string[]> = {
 export const FAVORED_TERRAINS = ['aquatic', 'arctic', 'desert', 'forest', 'mountain', 'plains', 'sky', 'swamp', 'underground'] as const;
 
 export interface FeatChoice {
+    /** The feat that imbues an existing ikon, as opposed to gaining another one. */
+    imbueFeat?: string;
     flag: string;
     prompt: string;
     type: 'skill' | 'feat' | 'spell' | 'string' | 'number' | 'ability' | 'text'; // 'text' = free text input (e.g. Additional Lore)
@@ -472,9 +474,14 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
             // Parse choices configuration
             if (rule.choices) {
                 if (rule.choices === 'flags.system.exemplar.ikons') {
-                    // Twin Stars: pick one of the exemplar's weapon ikons
+                    choice.imbueFeat = feat.id;
                     choice.optionsSource = 'exemplarIkons';
                     choice.type = 'string';
+                } else if (choicesCfg?.filter?.includes('item:tag:exemplar-ikon')) {
+                    // Additional Ikon already has a fourth class slot in featurePlanChoices.
+                    if (feat.id === 'additional-ikon') continue;
+                    choice.type = 'string';
+                    choice.options = ikonOptions();
                 } else if (rule.choices === 'flags.system.surki.evolutions') {
                     // Grand Metamorphosis: pick one of the evolutions of the surki heritage
                     choice.optionsSource = 'surkiEvolutions';
@@ -770,6 +777,14 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
         choices.push({ flag: GODLING_DOMAIN_FLAG, prompt: "Deity's Domain", type: 'string', optionsSource: 'archetypeDomains' });
     }
 
+    // Divine Spark and Ikons is nested in the Dedication. Only its first pick is for archetype characters.
+    if (feat.id === 'exemplar-dedication') {
+        choices.push({
+            flag: 'firstIkon', prompt: 'PF2E.SpecificRule.Exemplar.Ikon.Prompt', type: 'string',
+            options: ikonOptions(),
+        });
+    }
+
     // Summoner Dedication: "Choose an eidolon type" has no ChoiceSet rule; only the dragon also chooses its tradition
     if (feat.name === 'Summoner Dedication') {
         const pascal = (id: string) => id.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
@@ -809,6 +824,11 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
     if (hasSpellSelection(feat.rawId || feat.id)) return choices.filter(c => c.type !== 'spell');
 
     return choices;
+}
+
+function ikonOptions(): FeatChoiceOption[] {
+    return [...new Set(loadClassFeatures().values())].filter(f => f.otherTags?.includes('exemplar-ikon'))
+        .map(ikon => ({ value: ikon.id, label: ikon.name }));
 }
 
 /** Class-feature choices are stored on the dedication, not granted as full class features. */

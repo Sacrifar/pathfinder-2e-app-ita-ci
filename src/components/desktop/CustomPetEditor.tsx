@@ -239,7 +239,8 @@ const PetDefinitionEditor: React.FC<{
     const setType = (i: number, p: Partial<CustomEidolonType>) => set({ types: eid.types.map((ty, j) => (j === i ? { ...ty, ...p } : ty)) } as Partial<CustomEidolon>);
 
     return (
-        <div className="cpm-editor cpe-editor">
+        <div className="cpm-editor">
+            <div className="cpe-editor">
             <div className="cpm-grid">
                 <label className="cpm-field"><span>{t('customPackUi.name')}</span>
                     <input type="text" aria-label={t('customPackUi.name')} aria-invalid={!!nameProblem} value={d.name} autoFocus onChange={e => set({ name: e.target.value })} />
@@ -391,8 +392,9 @@ const PetDefinitionEditor: React.FC<{
                 </>
             )}
 
-            {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
+            </div>
             <div className="cpm-editor-actions">
+                {problem && <span className="cpm-error" role="alert">{t(problem)}</span>}
                 <button type="button" onClick={onCancel}>{t('customPackUi.cancel')}</button>
                 <button type="button" className="btn-primary" disabled={!!problem} onClick={save}>{t('customPackUi.save')}</button>
             </div>

@@ -63,6 +63,13 @@ export function ambiente() {
 
 const tutti = (selettore: string, root: ParentNode = document) => Array.from(root.querySelectorAll<HTMLElement>(selettore));
 const testo = (el?: Element | null) => el?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+/**
+ * Tutte le righe scrivono il nome in `.spell-name-text`. In quelle normali sta dentro il comando `.spell-row-name.clickable`,
+ * in quelle di archetipo dentro la loro sezione e non è un comando: il rango di entrambe viene dal gruppo (`rangoRiga`).
+ */
+const nomeNelGruppo = (el: Element) => !!el.closest('.spell-row-name.clickable,.archetype-spellcasting-section');
+/** I nomi degli innati propri: il titolo distingue quelli concessi da un oggetto. */
+const nomiInnati = (root: ParentNode) => tutti('.spell-name-text:not([title])', root).filter(el => !nomeNelGruppo(el));
 function cerca(selector: string, root: ParentNode = document) {
     const el = root.querySelector<HTMLElement>(selector);
     if (!el) throw new Error('Assente ' + selector + ' in ' + testo(document.body).slice(0, 250));
@@ -344,6 +351,7 @@ export async function pulsanti(root: ParentNode, dove: string, giro: Giro) {
             // Nel libro del Necromante questi pulsanti rimuovono subito il
             // trucchetto. Solo Aggiungi apre il selettore degli incantesimi.
             && !(e.matches('.spell-action-btn') && e.title === t('actions.removeSpell'))
+            && !(e.matches('.spell-name-text') && nomeNelGruppo(e))
             && (root !== document || !e.closest('.tab-content,.mobile-sheet-content')));
         const copie = new Map<string, number>();
         const comandi = elementi.map(el => {
@@ -594,7 +602,7 @@ export async function tiri(root: HTMLElement, pagina: string, giro: Giro) {
     const carte = tutti('.weapon-card', root);
     v.elenco('Colpi', carte.map(r => testo(r.querySelector('.weapon-name'))), colpi.map(c => c.name));
     const righe = tutti('.weapon-card,.spell-row:not(.placeholder)', root).map(r => {
-        const innato = r.querySelector('.spell-name-text:not([title])');
+        const innato = nomiInnati(r).at(0);
         const pulsante = r.querySelector<HTMLElement>('.main-attack,.spell-row-actions.clickable') ?? (innato ? r : null);
         const nome = testo(r.querySelector('.weapon-name')) || (innato ?? r.querySelector('.spell-row-name'))?.firstChild?.textContent?.trim() || '';
         const colpo = colpi[carte.indexOf(r)];
@@ -781,7 +789,7 @@ export async function visitaPannelli(pg: Character, v: Verifica, larghezza: numb
                     }
                     if (testo(sub) === t('tabs.innateSpells')) {
                         const innati = getInnateSpellList(pg, getSpellByStoredId);
-                        v.elenco('innati', tutti('.spell-name-text:not([title])', root).map(e => e.firstChild?.textContent?.trim() ?? ''),
+                        v.elenco('innati', nomiInnati(root).map(e => e.firstChild?.textContent?.trim() ?? ''),
                             innati.filter(s => !s.itemGrantKey).map(s => localizedName(s.spell, v.lingua)));
                     }
                     if (testo(sub) !== t('tabs.rituals')) await tiri(root, pagina + ' ' + testo(sub), giro);

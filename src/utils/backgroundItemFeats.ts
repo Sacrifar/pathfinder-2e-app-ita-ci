@@ -8,6 +8,7 @@
  */
 import type { Character, CharacterFeat } from '../types/character';
 import { getFeatById, type LoadedFeat } from '../data/pf2e-loader';
+import { resolveBackgroundFeatId } from '../data/customPackLoaded';
 import { isCustomId } from './customPack';
 import { isRepeatableFeat } from './featAvailability';
 import { entryHasChoices, playerCopiesAtLevelOne } from './originGrants';
@@ -29,7 +30,17 @@ export function ensureBackgroundItemFeats(character: Character): Character {
     // feats-grezzo: conserva la scelta del talento anche quando il pacchetto non è installato.
     const feats = (character.feats || []).map(entry => {
         const grant = entry.customBackgroundGrant;
-        const active = isCustomId(character.backgroundId) && isOwnEntryOf(background, entry);
+        // Old packs saved an unresolved Italian name on the bonus row itself.
+        // Keep that row (and its answers) instead of suspending it and adding a duplicate.
+        if (background && isCustomId(background.id) && entry.source === 'bonus' && !entry.grantedBy
+            && (!grant || grant.id === background.id) && !getFeatById(entry.featId)) {
+            const featId = resolveBackgroundFeatId(entry.featId);
+            if (featId !== entry.featId && backgroundItemFeatIds(background).some(id => canonicalFeatId(id) === featId)) {
+                changed = true;
+                return { ...entry, featId, customBackgroundGrant: { id: background.id } };
+            }
+        }
+        const active = isCustomId(character.backgroundId) && (!grant || grant.id === character.backgroundId) && isOwnEntryOf(background, entry);
         if (!grant && !active) return entry;
         if (grant && !!grant.inactive === !active) return entry;
         changed = true;
@@ -37,12 +48,25 @@ export function ensureBackgroundItemFeats(character: Character): Character {
     });
     if (!background) return changed ? { ...character, feats } : character;
     const before = feats.length;
-    for (const featId of backgroundItemFeatIds(background)) {
-        const id = canonicalFeatId(featId);
-        const copies = feats.filter(f => canonicalFeatId(f.featId) === id);
-        const own = copies.find(f => isOwnEntryOf(background, f));
+    const granted = backgroundItemFeatIds(background);
+    for (const id of new Set(granted.map(canonicalFeatId))) {
+        const sources = granted.filter(key => canonicalFeatId(key) === id);
+        const featId = sources[0];
+        const copies = feats.filter(f => canonicalFeatId(f.featId) === id && !f.customBackgroundGrant?.inactive);
         const feat = getFeatById(featId);
-        if (feat && !isRepeatableFeat(feat)) {
+        const repeatable = feat && isRepeatableFeat(feat);
+        const count = repeatable ? sources.length : 1;
+        // Prefer saved answers over empty placeholders, without reordering the sheet.
+        const grants = copies.filter(f => isOwnEntryOf(background, f))
+            .sort((a, b) => Number(entryHasChoices(b)) - Number(entryHasChoices(a)));
+        if (feat && isCustomId(background.id)) {
+            for (const surplus of grants.slice(count)) {
+                feats.splice(feats.lastIndexOf(surplus), 1);
+                changed = true;
+            }
+        }
+        const own = grants[0];
+        if (feat && !repeatable) {
             // The rules of the heritage or background, or the background's skill pick, already give it: one entry for all of them,
             // whatever was chosen first. The pick made on this copy moves to the entry that stays
             const origin = copies.find(f => ORIGIN_RULE_PREFIXES.some(p => f.grantedBy?.startsWith(p)));
@@ -64,11 +88,12 @@ export function ensureBackgroundItemFeats(character: Character): Character {
                 continue;
             }
         }
-        if (own) continue;
         // Additional Lore granted by the background (Returned): default to the background's lore
-        const lore = id === 'additional-lore' ? background.loreOptions?.[0] : undefined;
-        // slotType = source, as migrateCharacter writes on load: migration and recalculation give the same entry (B723)
-        feats.push({ featId, level: 1, source: 'bonus', ...(isCustomId(background.id) ? { customBackgroundGrant: { id: background.id } } : {}), slotType: 'bonus' as unknown as CharacterFeat['slotType'], ...(lore ? { choices: [lore] } : {}) });
+        for (let i = grants.length; i < count; i++) {
+            const lore = id === 'additional-lore' ? background.loreOptions?.[i] : undefined;
+            // slotType = source, as migrateCharacter writes on load: migration and recalculation give the same entry (B723)
+            feats.push({ featId, level: 1, source: 'bonus', ...(isCustomId(background.id) ? { customBackgroundGrant: { id: background.id } } : {}), slotType: 'bonus' as unknown as CharacterFeat['slotType'], ...(lore ? { choices: [lore] } : {}) });
+        }
     }
     return feats.length === before && !changed ? character : { ...character, feats };
 }

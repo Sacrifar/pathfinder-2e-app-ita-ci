@@ -6,7 +6,8 @@
  */
 
 import { formatMessage } from './formatMessage';
-import type { Character, EquippedItem } from '../types';
+import type { ArmorRunes, Character, EquippedItem, ShieldRunes, WeaponRunes } from '../types';
+import { getStrikingDiceBonus } from '../data/weaponRunes';
 import { ancestries, backgrounds, getFeatById, getHeritageById } from '../data';
 import { isGrantedInventoryItem, isInactiveGrantedItem } from './grantedItems';
 import { itemKey } from './equipmentInstance';
@@ -105,6 +106,17 @@ export function inactiveUseButtonProps(
     return { disabled: false, title: fallbackTitle };
 }
 
+/** Default among otherwise equivalent copies. Leave ties in inventory order. */
+export function compareCopyRunes(a: EquippedItem, b: EquippedItem): number {
+    const left: ArmorRunes & WeaponRunes & ShieldRunes = a.runes ?? {};
+    const right: ArmorRunes & WeaponRunes & ShieldRunes = b.runes ?? {};
+    return (right.potencyRune ?? 0) - (left.potencyRune ?? 0)
+        || (right.resilientRune ?? 0) - (left.resilientRune ?? 0)
+        || (right.reinforcingRune ?? 0) - (left.reinforcingRune ?? 0)
+        || getStrikingDiceBonus(right.strikingRune) - getStrikingDiceBonus(left.strikingRune)
+        || (right.propertyRunes?.length ?? 0) - (left.propertyRunes?.length ?? 0);
+}
+
 /**
  * Like `wieldExistingWeapon` (weaponInventory.ts) but never picks an inactive granted copy: with only an inactive
  * copy of the weapon in the inventory it returns undefined, so the caller adds a new copy instead of waking it up.
@@ -112,20 +124,21 @@ export function inactiveUseButtonProps(
 export function wieldActiveWeaponCopy(equipment: EquippedItem[] | undefined, weaponId: string, hands: 1 | 2): EquippedItem[] | undefined {
     const list = equipment || [];
     const copies = list.filter(item => item.id === weaponId && !isInactiveGrantedItem(item));
-    const target = copies.find(item => !item.wielded) ?? copies[0];
+    const target = copies.filter(item => !item.wielded).sort(compareCopyRunes)[0] ?? copies[0];
     if (!target) return undefined;
     return list.map(item => (item === target ? { ...item, wielded: { hands }, containerId: undefined } : item));
 }
 
 /**
  * Which inventory copy the Defense slot may equip for an armor / shield id: `blocked` when the only copies are
- * inactive granted entries (they cannot be worn); otherwise `entryKey` names the first active copy when an inactive
- * one also exists (so equipping never lands on the inactive entry), and is undefined when there is nothing to pick.
+ * inactive granted entries. Keep the active copy already in use, then prefer runes among stowed copies.
+ * The shield selector additionally checks damage and takes precedence over this default.
  */
-export function pickEquippableCopy(equipment: EquippedItem[] | undefined, id: string): { blocked: boolean; entryKey?: string } {
+export function pickEquippableCopy(equipment: EquippedItem[] | undefined, id: string, worn?: EquippedItem | null): { blocked: boolean; entryKey?: string } {
     const copies = (equipment || []).filter(item => item.id === id);
     const active = copies.filter(item => !isInactiveGrantedItem(item));
     if (copies.length > 0 && active.length === 0) return { blocked: true };
-    if (active.length === copies.length) return { blocked: false };
-    return { blocked: false, entryKey: itemKey(active[0]) };
+    if (copies.length < 2) return { blocked: false };
+    const target = worn && active.includes(worn) ? worn : active.sort(compareCopyRunes)[0];
+    return { blocked: false, entryKey: itemKey(target) };
 }

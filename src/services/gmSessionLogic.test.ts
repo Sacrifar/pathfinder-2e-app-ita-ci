@@ -88,6 +88,13 @@ describe('initiative skill payload compatibility', () => {
     const identity = { uid: 'player', rollerName: 'Player', characterName: 'Rogue', perception: 5, visibility: 'public' as const };
     const roll = (extra: Partial<DiceRoll> = {}): DiceRoll => ({ id: 'die', formula: '1d20+12', label: 'Initiative', total: 29, modifier: 12, rolls: [{ count: 1, sides: 20, results: [17], total: 17 }], isCritSuccess: false, isCritFailure: false, timestamp: 100, kind: 'initiative', ...extra });
     const members = [{ uid: 'player', characterName: 'Rogue', dex: 4 }];
+    it('QA28 D: il tiro segue l’id anche fra omonimi e dopo una rinomina', () => {
+        const pg = [{ ...members[0], characterId: 'pg1' }];
+        const first = { uid: 'player', kind: 'initiative', characterId: 'pg1', characterName: 'Old name', total: 14, timestamp: 100 } as SessionRoll;
+        const other = { ...first, characterId: 'pg2', characterName: 'Rogue', total: 22, timestamp: 200 };
+        expect(initiativeOrder(pg, [first, other], [])[0].total).toBe(14);
+        expect(initiativeOrder(pg, [], [], undefined, 0, { player: other })[0].total).toBe(0);
+    });
     it('keeps alternative skills through serialization, corrected totals and manual ordering', () => {
         const payload = sessionRollPayload(roll({ initiativeSkill: 'stealth' }), identity);
         const saved = JSON.parse(JSON.stringify(payload)) as SessionRoll;

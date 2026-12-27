@@ -2,6 +2,7 @@
  * Rituals loaded from the real spell data (spells flagged as rituals by the loader).
  */
 import { getSpells, type LoadedSpell } from '../data/pf2e-loader';
+import { searchWithFormerNames, type FormerNameFinder } from '../data/formerItalianNames';
 import { skills } from '../data/skills';
 import { loreSubtypeTranslations } from '../data/translations';
 import { RITUAL_CHECK_IT, RITUAL_COST_IT } from '../data/ritualTextsIt';
@@ -108,13 +109,10 @@ export function getRituals(): RitualData[] {
     return cached;
 }
 
-export function searchRituals(rituals: RitualData[], query: string, level: number | 'all'): RitualData[] {
+export function searchRituals(rituals: RitualData[], query: string, level: number | 'all', findFormer?: FormerNameFinder): RitualData[] {
     const q = query.trim().toLowerCase();
-    return rituals.filter(r => {
-        if (level !== 'all' && r.level !== level) return false;
-        if (!q) return true;
-        return r.name.toLowerCase().includes(q)
-            || (r.nameIt?.toLowerCase().includes(q) ?? false)
-            || (r.traits?.some(t => t.toLowerCase().includes(q)) ?? false);
-    });
+    return searchWithFormerNames(rituals.filter(r => level === 'all' || r.level === level), q, r => !q
+        || r.name.toLowerCase().includes(q)
+        || (r.nameIt?.toLowerCase().includes(q) ?? false)
+        || (r.traits?.some(t => t.toLowerCase().includes(q)) ?? false), 'spells', findFormer);
 }

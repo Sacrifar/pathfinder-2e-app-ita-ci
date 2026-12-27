@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useBackToClose } from '../../hooks/useBackToClose';
+import { revealEditorField } from './customEditorFocus';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Icon } from '../common/Icon';
 import type { CustomBuffDef, CustomEffect } from '../../types/customPack';
@@ -26,22 +27,22 @@ export const CustomBuffModal: React.FC<CustomBuffModalProps> = ({ initial, editi
     const [descriptionIt, setDescriptionIt] = useState(initial?.descriptionIt ?? '');
     const [effects, setEffects] = useState<CustomEffect[]>(initial?.effects ?? []);
 
-    const problem = validateCustomEffects(effects);
-    const canSave = !!name.trim() && effects.length > 0 && !problem;
+    const problem = !name.trim() ? 'customBuffUi.needName'
+        : !effects.length ? 'customBuffUi.needEffect' : validateCustomEffects(effects);
 
     const save = () => {
         const def = buildCustomBuffDef({ name, nameIt, description, descriptionIt, effects, duration: initial?.duration }, editing ? initial?.id : undefined);
-        if (def && canSave) onSave(def);
+        if (def && !problem) onSave(def);
     };
 
     return (
         <div className="modal-overlay" onClick={onClose}>
-            <div className="selection-modal custom-pack-modal" role="dialog" aria-label={t('customBuffUi.editorTitle')} onClick={e => e.stopPropagation()}>
+            <div className="selection-modal custom-pack-modal cpm-editing" role="dialog" aria-label={t('customBuffUi.editorTitle')} onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <h2>{editing ? t('customBuffUi.editTitle') : t('customBuffUi.newTitle')}</h2>
                     <button className="modal-close" onClick={onClose} aria-label={t('ui.close') || 'Close'}><Icon name="close" /></button>
                 </div>
-                <div className="modal-content">
+                <div className="modal-content" onFocus={revealEditorField}>
                     <div className="cpm-editor">
                         <div className="cpm-grid">
                             <label className="cpm-field"><span>{t('customPackUi.name')}</span>
@@ -64,10 +65,10 @@ export const CustomBuffModal: React.FC<CustomBuffModalProps> = ({ initial, editi
                                 <ul>{effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t, language)}</li>)}</ul>
                             </div>
                         )}
-                        {!effects.length && <span className="form-hint">{t('customBuffUi.needEffect')}</span>}
                         <div className="cpm-editor-actions">
+                            {problem && <span className="cpm-error" role="alert">{t(problem)}</span>}
                             <button type="button" className="secondary-btn" onClick={onClose}>{t('customPackUi.cancel')}</button>
-                            <button type="button" className="btn-primary" disabled={!canSave} onClick={save}>{t('customPackUi.save')}</button>
+                            <button type="button" className="btn-primary" disabled={!!problem} onClick={save}>{t('customPackUi.save')}</button>
                         </div>
                     </div>
                 </div>

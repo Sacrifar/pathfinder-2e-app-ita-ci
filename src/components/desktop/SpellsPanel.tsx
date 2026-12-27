@@ -6,6 +6,7 @@ import React, { useState, useMemo, useCallback, useRef } from 'react';
 import '../../styles/mobile-item-browsers.css';
 import { useResetScrollOnChange } from '../../hooks/useResetScrollOnChange';
 import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
+import { useFormerNames } from '../../hooks/useFormerNames';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { showActionNotice } from '../../utils/actionNotice';
 import { applyDedicationToFiveTempHp, getDedicationToFiveTempHp } from '../../utils/hellknightOrderBenefits';
@@ -310,9 +311,10 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
     );
     const browserState = useMemo(() => getSpellBrowserState(browserQuery), [browserQuery]);
     const { slotMode, altMode, bloodragerCantripMustAttack } = browserState;
+    const findFormer = useFormerNames();
     const filteredSpells = useMemo(
-        () => getOfferedSpells(allSpells, browserQuery, { rankFilter, traditionFilter, searchQuery, showFullList }, browserState),
-        [allSpells, browserQuery, browserState, rankFilter, traditionFilter, searchQuery, showFullList],
+        () => getOfferedSpells(allSpells, browserQuery, { rankFilter, traditionFilter, searchQuery, showFullList, findFormer }, browserState),
+        [allSpells, browserQuery, browserState, rankFilter, traditionFilter, searchQuery, showFullList, findFormer],
     );
 
     // Browser list is capped for rendering performance only; the full count is shown to the user

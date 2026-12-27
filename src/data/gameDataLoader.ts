@@ -7,7 +7,7 @@
  * getter), poi i dati, poi `setGameData`.
  */
 import { isGameDataReady, setGameData } from './gameDataStore';
-import { loadContentTranslations } from './i18n';
+import { loadContentTranslations, loadFeatNamesForBackgrounds } from './i18n';
 import { resolveInitialLanguage } from '../utils/defaultLanguage';
 import { reportChunkFailure } from '../utils/chunkRecoveryRuntime';
 
@@ -32,13 +32,24 @@ export async function loadTranslationsAtStart(load: () => Promise<void>, report:
     }
 }
 
+/** Startup hint only. The pack itself is validated later by customArchive, outside the startup chunk. */
+export function hasSavedBackgroundFeat(): boolean {
+    try {
+        const raw = localStorage.getItem('pf2e-custom-pack');
+        if (!raw) return false;
+        const backgrounds = JSON.parse(raw)?.backgrounds;
+        return Array.isArray(backgrounds) && backgrounds.some(b => typeof b?.featId === 'string' && b.featId.trim());
+    } catch { return false; }
+}
+
 /** Carica (una sola volta: la promessa e' condivisa) traduzioni `it` se la lingua salvata e' l'italiano e i dati di gioco. */
 export function loadGameData(): Promise<void> {
     if (isGameDataReady()) return Promise.resolve();
     if (!loading) {
         loading = (async () => {
-            if (savedLanguage() === 'it') {
-                const outcome = await loadTranslationsAtStart(() => loadContentTranslations(), reportChunkFailure);
+            const italian = savedLanguage() === 'it';
+            if (italian || hasSavedBackgroundFeat()) {
+                const outcome = await loadTranslationsAtStart(italian ? () => loadContentTranslations() : loadFeatNamesForBackgrounds, reportChunkFailure);
                 // The page is about to reload on the new build: do not download the 24 MB blob of the old one (the promise stays pending until the reload)
                 if (outcome === 'reloading') await new Promise<never>(() => undefined);
             }

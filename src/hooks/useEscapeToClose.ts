@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { isTouchDevice } from './useTouchDevice';
 
 /** Overlay dei modali: `.modal-overlay` e l'overlay dell'HP modal (`.hp-modal-overlay`, con aspetto proprio: B610). */
-const OVERLAY_SELECTOR = '.modal-overlay, .hp-modal-overlay';
+const OVERLAY_SELECTOR = '.modal-overlay, .hp-modal-overlay, .spell-browser-overlay';
 /** Pulsante «x» dei modali (stesso motivo). */
 const CLOSE_SELECTOR = '.modal-close, .hp-modal-close';
 

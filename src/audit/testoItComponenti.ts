@@ -19,6 +19,7 @@ import { chunkRecovery } from '../utils/chunkRecoveryRuntime';
 import { createEmptyCharacter } from '../types/character';
 import { ancestries, classes } from '../data';
 import { getConditions, getFeats, getGear, getHeritages, getWeapons } from '../data/pf2e-loader';
+import { findFormerName } from '../data/formerItalianNames';
 import { getEffectLibrary } from '../data/effectLibrary';
 import { createActiveEffect } from '../utils/effectInstances';
 import { getRequiredDedications } from '../utils/dedicationRequirements';
@@ -262,7 +263,8 @@ function tesiDelMago(): Voce[] {
  * Componenti che le schede di prova non aprono (fix-materiali-it, dalle PR del 2026-12-11), montati come nei loro test DOM:
  * l'avviso della Furia dopo una Furia (RageTempHpLockNotice.dom.test.tsx), la Vera Metamorfosi in Forma Selvaggia
  * (TrueShapeshiftPicker.dom.test.tsx), il menu «Applicato a» di un cuore incantato (SpellheartAffixSelect.dom.test.tsx), le pietre
- * dell'eone di un Trovastrada (WayfinderStoneSelect.dom.test.tsx) e il campo numerico del mobile (PF massimi base, MobileCharacterSheet).
+ * dell'eone di un Trovastrada (WayfinderStoneSelect.dom.test.tsx), il campo numerico del mobile (PF massimi base, MobileCharacterSheet) e
+ * la nota col nome italiano di prima (formerNamesSearch.dom.test.tsx).
  */
 function componentiDelleUltimePr(): Voce[] {
     // Le scelte delle modifiche Breakthrough e Revolutionary del costrutto: due personaggi, per disegnare ogni controllo e ogni testo
@@ -335,6 +337,10 @@ function componentiDelleUltimePr(): Voce[] {
         { file: di('mobile/MobileDraftNumberField'), nome: 'MobileDraftNumberField', props: () => ({
             label: testiIt['mobileSheet.baseMaxHP'], value: 40, min: 1, decreaseLabel: testiIt['mobileSheet.decrease'], increaseLabel: testiIt['mobileSheet.increase'], onChange: noop,
         }), dopo: deveEsserci('MobileDraftNumberField', 'PF massimi base', '.mobile-number-field') },
+        // La nota «(prima «Stocco»)» appare solo dopo aver cercato un nome vecchio; in inglese gli elenchi non passano `find` (useFormerNames)
+        { file: di('common/FormerNameNote'), nome: 'FormerNameNote', props: () => ({
+            find: localStorage.getItem('pf2e-language') === 'en' ? undefined : findFormerName, category: 'equipment', item: getWeapons().find(w => w.name === 'Rapier'), query: 'stocco',
+        }), dopo: () => { if (localStorage.getItem('pf2e-language') !== 'en') deveEsserci('FormerNameNote', 'stocco', '[data-testid="former-name-note"]')(); } },
     ];
 }
 

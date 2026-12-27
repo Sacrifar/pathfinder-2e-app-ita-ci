@@ -22,7 +22,9 @@ function reset() {
     resetCustomGearCache();
     resetCustomPetsCache();
 }
-afterEach(() => { reset(); vi.unstubAllGlobals(); });
+// Prima si toglie lo storage finto: resetCustomPackCache() avvisa subito chi ascolta, che altrimenti rileggerebbe da li' le librerie della
+// fixture e le lascerebbe ai file dopo (`custom:test-classe` in `classProgressions`: gameRuleValidator.ratchet rosso).
+afterEach(() => { vi.unstubAllGlobals(); reset(); });
 
 it('tutte le fixture QA, anche senza id di copia, sono stabili alla riapertura e al nuovo avviso', () => {
     const disk = new Map<string, string>(Object.entries(read(libraries)));

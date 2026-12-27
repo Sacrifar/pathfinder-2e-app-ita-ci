@@ -1,13 +1,13 @@
 // Percorso 4: rune di armatura e scudo. Scendere di grado costa 0 (e «Compra» è spento: salva solo «Salva senza pagare»),
-// salire costa la differenza; il nome si ricompone con il grado fra parentesi in Difesa, zaino e stampa.
+// salire costa la differenza; il nome si ricompone col grado giusto in Difesa, zaino e stampa.
 // Attese: docs/report/qa-e1-7.md punto 7 (3100 mo da Resiliente a Resiliente (Superiore), 225 mo di scudo da Minore a
 // Inferiore) e qa-e1-8.md punti 4-6 per i nomi (superano quelli di E1-7: niente «Grande», niente «Runa», niente inglese).
 import { rame } from './motore.mjs';
 
 const ORO = 100;
-// Nome composto italiano: nome base, «+N», rune in un'unica parentesi (decisione del coordinatore, commit 8f430def6,
-// docs/report/fix-qa-n257-testi.md; guardia src/utils/armorName.test.ts, che legge questa riga e la confronta con l'app).
-const NOME_ARMATURA = 'Armatura di Cuoio +2 (Resiliente Superiore)';
+// Nome composto italiano: nome base, rune, «+N» in fondo, come la wiki del Remaster; lo scudo tiene la parentesi
+// (docs/report/nomi-ricerca.md; guardia src/utils/armorName.test.ts, che legge questa riga e la confronta con l'app).
+const NOME_ARMATURA = 'Armatura di Cuoio Resiliente Superiore +2';
 const NOME_SCUDO = "Scudo d'Acciaio (Rinforzante Inferiore)";
 
 export default {

@@ -464,8 +464,10 @@ describe('il riquadro dei turni', () => {
     });
 
     it('dopo «Svuota iniziativa» non torna niente dello scontro di prima: ne\' i tiri dei giocatori ne\' l\'ordine a mano', async () => {
-        const tirato = (uid: string, total: number, timestamp: number) => rete.scrivi(`${TAVOLO}/rolls/tiro-${uid}-${total}`, {
-            id: `tiro-${uid}-${total}`, uid, rollerName: uid, characterName: uid, perception: 5, visibility: 'public', kind: 'initiative', formula: '1d20+5', label: 'Iniziativa',
+        // Senza characterId, come i tiri di una pagina non aggiornata: decide il nome del personaggio al tavolo
+        const nomi = { io: 'Valeros', kyra: 'Kyra' };
+        const tirato = (uid: keyof typeof nomi, total: number, timestamp: number) => rete.scrivi(`${TAVOLO}/rolls/tiro-${uid}-${total}`, {
+            id: `tiro-${uid}-${total}`, uid, rollerName: uid, characterName: nomi[uid], perception: 5, visibility: 'public', kind: 'initiative', formula: '1d20+5', label: 'Iniziativa',
             total, modifier: 5, rolls: [{ sides: 20, count: 1, results: [total - 5], total: total - 5 }], timestamp,
         });
         preparaTavolo({ monsters: [mostro] });

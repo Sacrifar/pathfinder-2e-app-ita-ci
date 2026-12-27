@@ -27,6 +27,8 @@
     padding: 6px var(--space-3);
 }
 
+.browse-page .content-browser-row:focus-visible { outline-offset: -2px; }
+
 .browse-page .content-browser-row > .flex {
     flex: 1 1 auto;
     min-width: 0;
@@ -52,6 +54,8 @@
 }
 
 @media (max-width: 767.98px) {
+    .browse-page .category-tabs > .btn:focus-visible { outline-offset: -2px; }
+
     /* Tags under the name on a phone (QA ondata 2, DIF-5): beside it, two domain tags left the name 67 px («Fioritu / re…»).
        The taller row comes from ContentBrowser.tsx (the virtual list fixes the height in JS) */
     .browse-page .content-browser-row > .flex {

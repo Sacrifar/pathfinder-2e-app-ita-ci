@@ -12,6 +12,7 @@ vi.mock('firebase/firestore', async () => (await import('../../services/firestor
 vi.mock('firebase/auth', async () => (await import('../../services/firestoreFintoTestUtils')).moduloAuth);
 vi.mock('../../services/firebase', async () => (await import('../../services/firestoreFintoTestUtils')).moduloFirebase);
 
+import { applyGiftToCharacter } from '../../utils/sessionGift';
 import { getGear, getWeapons } from '../../data/pf2e-loader';
 import { rete } from '../../services/firestoreFintoTestUtils';
 import { activateSession, sendSessionCoinGiftsWithIds } from '../../services/gmSession';
@@ -74,6 +75,38 @@ const concludi = 'È arrivata: concludi';
 const esci = () => act(async () => { activateSession(null); });
 const scade = async () => { rete.rispostaPersa = true; await assesta(); };
 const invio = 'transazione';
+
+it.each(['online', 'senza-rete', 'scrive-e-tace'] as const)('QA28: una spada, 50 mr in tre, una quota sola (%s)', async reteCaso => {
+    const pg = guerriero({ currency: { pp: 1, gp: 0, sp: 0, cp: 0 }, equipment: [voce(arma('Longsword'), 'spade', 2)] });
+    entraInSessione(pg);
+    siede('p1', 'PG1');
+    siede('p2', 'PG2');
+    await apriScheda(pg);
+    await scheda('gear');
+    await premi('.gear-sell-toggle');
+    await metti('spade');
+    await premi(uno('input', conTesto('.gear-sell-radio', 'Cassa comune')));
+    if (reteCaso === 'senza-rete') rete.stacca();
+    if (reteCaso === 'scrive-e-tace') rete.guasta('transazione', reteCaso);
+    await vendi();
+    if (reteCaso !== 'online') {
+        expect(vendita().textContent).toContain('Vendita in sospeso');
+        expect([restano('Spada'), monete()]).toEqual([2, 1000]);
+        if (reteCaso === 'senza-rete') {
+            await act(async () => { rete.riattacca(); });
+            await assesta();
+        }
+        await premi(pulsante('Riprova', vendita()));
+    }
+    expect([restano('Spada'), monete()]).toEqual([1, 1018]);
+    expect(salvato().pendingSale).toBeUndefined();
+    for (const uid of ['p1', 'p2']) {
+        expect(quote(uid)).toEqual([16]);
+        const [gift] = rete.raccolta(`gmSessions/${CODICE}/members/${uid}/gifts`);
+        const receive = (pg: ReturnType<typeof guerriero>) => applyGiftToCharacter(pg, { id: gift.id, copper: gift.dati.copper as number, fromName: 'PG' }, '', new Date().toISOString());
+        expect(receive(receive(guerriero({ id: uid }))).currency).toEqual({ pp: 0, gp: 0, sp: 1, cp: 6 });
+    }
+});
 
 describe('vendita divisa senza rete', () => {
     it.each([false, true])('al ritorno della rete parte solo con «Riprova» (ricarica in mezzo: %s)', async ricarica => {

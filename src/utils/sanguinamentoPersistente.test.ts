@@ -226,7 +226,9 @@ describe('azioni con sanguinamento o spirito persistente: pulsante proprio', () 
         const c = make('Rogue', 12, ['Bloody Debilitation'], [], { rogueDebilitations: ['bloody'] });
         const mods = getDebilitatingStrikeModifiers(c);
         expect(bleedButtons(mods)).toEqual(['base 3d6']);
-        expect(persistentStrikeButtons(mods)[0].sourceIt).toBe('Colpo Debilitante');
+        expect(persistentStrikeButtons(mods)).toMatchObject([{
+            source: 'Bloody Debilitation', sourceIt: 'Debilitazione Sanguinaria', damageType: 'bleed', formula: '3d6',
+        }]);
     });
 });
 

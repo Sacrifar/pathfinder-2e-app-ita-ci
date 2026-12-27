@@ -25,8 +25,7 @@ beforeEach(() => {
     vi.stubGlobal('confirm', vi.fn(() => true));
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
 });
-afterEach(chiudiPagina);
-afterEach(resetCustomPackCache);
+afterEach(async () => { await chiudiPagina(); resetCustomPackCache(); });
 
 const ca = () => Number(uno('.survival-ac .ac-value').textContent);
 

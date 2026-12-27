@@ -6,7 +6,7 @@ import type { Character, CharacterFeat } from '../types';
 import { getCharacterFeatSlots } from './levelingSchedule';
 import { isClassArchetypeDedicationGrant } from './classArchetypeDedication';
 import { getActiveRules } from './activeRules';
-import { occupiesFeatSlot } from './featSlotUsage';
+import { isSupersededBackgroundTypo, occupiesFeatSlot } from './featSlotUsage';
 import { isBackgroundOwnEntry } from './backgroundItemFeats';
 
 export interface FeatSlotInfo {
@@ -51,6 +51,7 @@ const slotRank = (type: string) => SLOT_ORDER.includes(type) ? SLOT_ORDER.indexO
  */
 export function isFeatWithoutSlot(character: Pick<Character, 'backgroundId'>, f: CharacterFeat, slotRows: FeatSlotRow[]): boolean {
     return !f.grantedBy && f.source !== 'heritage' && f.slotType !== 'impulse'
+        && !isSupersededBackgroundTypo(f)
         && (f.customBackgroundGrant?.inactive || !isBackgroundOwnEntry(character.backgroundId, f))
         && !slotRows.some(row => row.feat === f);
 }

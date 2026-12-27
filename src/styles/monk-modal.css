@@ -276,8 +276,9 @@
 }
 
 :where(.monk-modal-content) .stance-card {
-    background: white;
-    border: 2px solid #e0e0e0;
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+    border: 2px solid var(--desktop-border-light);
     border-radius: 0.5rem;
     padding: 1rem;
     cursor: pointer;
@@ -285,24 +286,25 @@
 }
 
 :where(.monk-modal-content) .stance-card:hover {
-    border-color: #2196F3;
+    border-color: var(--desktop-accent-blue);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     transform: translateY(-2px);
 }
 
 :where(.monk-modal-content) .stance-card.active {
-    border-color: #2196F3;
-    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-color: var(--desktop-accent-blue);
+    background: var(--desktop-card);
 }
 
 :where(.monk-modal-content) .stance-card.unavailable {
-    opacity: 0.75; /* sbiadita ma leggibile: i requisiti stanno qui (a 0,5 erano 3,5:1) */
+    color: var(--desktop-text-secondary);
+    background: var(--desktop-bg-secondary);
     cursor: not-allowed;
 }
 
 :where(.monk-modal-content) .stance-card.unavailable:hover {
     transform: none;
-    border-color: #e0e0e0;
+    border-color: var(--desktop-border-light);
 }
 
 /* B02: pulsante di attivazione della carta (raggiungibile da tastiera); testo centrato come l'azione del Guerriero */
@@ -316,7 +318,7 @@
     font-family: inherit;
     font-size: 0.8125rem;
     font-weight: 500;
-    color: #0d47a1;
+    color: var(--desktop-accent-gold);
     text-align: center;
     cursor: pointer;
 }
@@ -335,7 +337,7 @@
 .stance-card-name {
     flex: 1;
     font-weight: 600;
-    color: #333;
+    color: var(--desktop-text);
 }
 
 :where(.monk-modal-content) .stance-active-badge {
@@ -346,10 +348,9 @@
     font-size: 0.75rem;
 }
 
-/* Scuro: la carta non disponibile è sbiadita al 50% sul fondo del modale e il testo deve reggere lo stesso */
 :where(.monk-modal-content) .stance-level-badge {
-    background: #212121;
-    color: white;
+    background: var(--desktop-bg);
+    color: var(--desktop-text-secondary);
     padding: 0.125rem 0.5rem;
     border-radius: 1rem;
     font-size: 0.75rem;
@@ -357,7 +358,7 @@
 
 .stance-card-description {
     font-size: 0.875rem;
-    color: #555555;
+    color: var(--text-secondary);
     margin-bottom: 0.75rem;
     line-height: 1.4;
 }
@@ -369,7 +370,7 @@
 }
 
 .stance-card-stat {
-    background: rgba(0, 0, 0, 0.05);
+    background: var(--desktop-bg);
     padding: 0.25rem 0.5rem;
     border-radius: 0.25rem;
     font-size: 0.75rem;
@@ -652,13 +653,11 @@
 }
 /* Contrasto: carte chiare dentro la modale scura (icone e etichette ereditavano il bianco) */
 .special-ability-item, .ability-stat, .ki-stat, .stunning-blows-info,
-:where(.monk-modal-content) .stance-card,
 :where(.monk-modal-content) .weapon-card,
 :where(.monk-modal-content) .empty-state {
     color: #333;
 }
 .special-ability-item .ability-icon,
-:where(.monk-modal-content) .stance-card .stance-card-icon,
 :where(.monk-modal-content) .weapon-card .weapon-icon,
 .ability-section .ability-icon,
 :where(.monk-modal-content) .empty-state-icon {

@@ -8,6 +8,8 @@ import { localizeTrait } from '../../utils/traitLabel';
 import { localizeCastTime } from '../../utils/spellText';
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import { Icon } from '../common/Icon';
 import { BrowserFiltersToggle } from './BrowserFiltersToggle';
 import { getRituals, localizeRitualCheck, localizeRitualCost, searchRituals, type RitualData } from '../../utils/rituals';
@@ -34,9 +36,10 @@ export const RitualsPanel: React.FC<RitualsPanelProps> = ({
     const [levelFilter, setLevelFilter] = useState<number | 'all'>('all');
 
     // Filter rituals
+    const findFormer = useFormerNames();
     const filteredRituals = useMemo(() => {
-        return searchRituals(getRituals(), searchQuery, levelFilter);
-    }, [levelFilter, searchQuery]);
+        return searchRituals(getRituals(), searchQuery, levelFilter, findFormer);
+    }, [levelFilter, searchQuery, findFormer]);
 
     const getRitualName = (ritual: RitualData) => {
         return language === 'it' && ritual.nameIt ? ritual.nameIt : ritual.name;
@@ -94,7 +97,7 @@ export const RitualsPanel: React.FC<RitualsPanelProps> = ({
                                     onClick={() => setSelectedRitual(ritual)}
                                 >
                                     <span className="ritual-item-level">{ritual.level}</span>
-                                    <span className="ritual-item-name">{getRitualName(ritual)}</span>
+                                    <span className="ritual-item-name">{getRitualName(ritual)}<FormerNameNote find={findFormer} category="spells" item={ritual} query={searchQuery} /></span>
                                     {ritual.traits && ritual.traits.length > 0 && (
                                         <div className="ritual-item-traits">
                                             {ritual.traits.slice(0, 2).map(trait => (

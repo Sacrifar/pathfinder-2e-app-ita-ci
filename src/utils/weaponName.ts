@@ -11,6 +11,7 @@ import { weaponRunesBeyondBase, withoutBombRunes } from './baseRunes';
 import { getWeapons } from '../data/pf2e-loader';
 import { resolveOfficialGrade, type MaterialItemKind } from '../data/materialPrices';
 import { getCustomMaterialById, resolveCustomMaterialGrade } from './customMaterials';
+import { agreeRuneNameIt, italianNounForm } from './runeNameAgreementIt';
 
 /**
  * Material grade levels for enhanced naming
@@ -38,13 +39,22 @@ export function namedMaterialGrade(material: string | undefined, grade: Material
 }
 
 /**
- * The one Italian order for weapons, armor and shields: base name, «+N», then runes and material in a single parenthesis
- * («Spada Corta +2 (Poderosa, Infuocata, Gelida Superiore)»). A grade loses its own parenthesis inside it.
+ * The Italian name of a shield, which has no potency: base name, then runes and material in a single parenthesis
+ * («Scudo d'Acciaio (Animata, Rinforzante Moderata)»). A grade loses its own parenthesis inside it.
  */
-export function italianItemName(baseName: string, potency: number | undefined, qualifiers: string[]): string {
-    const head = potency && potency > 0 ? `${baseName} +${potency}` : baseName;
+export function italianItemName(baseName: string, qualifiers: string[]): string {
     const inside = qualifiers.map(q => q.replace(/\s*\(([^()]*)\)/g, ' $1'));
-    return inside.length > 0 ? `${head} (${inside.join(', ')})` : head;
+    return inside.length > 0 ? `${baseName} (${inside.join(', ')})` : baseName;
+}
+
+/**
+ * The Italian name of a weapon or armor, in the order of the Remaster wiki: base name, fundamental rune, property runes, «+N» last
+ * («Spada Corta Poderosa Infuocata Gelida Superiore +2»). The runes agree with the base name; the material follows in parenthesis.
+ */
+export function italianRunedItemName(baseName: string, potency: number | undefined, runes: string[], material?: string): string {
+    const form = italianNounForm(baseName);
+    const name = [baseName, ...runes.map(rune => agreeRuneNameIt(rune, form)), ...(potency && potency > 0 ? [`+${potency}`] : [])].join(' ');
+    return material ? italianItemName(name, [material]) : name;
 }
 
 /**
@@ -85,7 +95,7 @@ function getMaterialName(
 /**
  * Generate an enhanced weapon name with runes and materials
  *
- * Format: +3 Striking (Greater) Corrosive Astral Keen Cold Iron (High Grade) Rapier
+ * Format: +3 Striking (Greater) Corrosive Astral Keen Cold Iron (High Grade) Rapier; Italian: `italianRunedItemName`
  *
  * @param baseName - The base weapon name (e.g., "Rapier")
  * @param runes - Weapon runes configuration
@@ -107,22 +117,14 @@ export function getEnhancedWeaponName(
 ): string {
     const { language = 'en', materialGrade = namedMaterialGrade(customization?.material, customization?.materialGrade, 'weapon'), customRuneNames = [] } = options;
 
-    const parts: string[] = [];
-    // A Large weapon says so next to its base name, so that it can be told apart in the lists
-    const sizedName = !customization?.isLarge ? baseName : language === 'it' ? `${baseName} Grande` : `Large ${baseName}`;
-
-    // 1. Add Potency Rune (e.g., "+3")
-    if (runes?.potencyRune && runes.potencyRune > 0) {
-        parts.push(`+${runes.potencyRune}`);
-    }
-
-    // 2. Add Striking Rune (e.g., "Striking (Greater)")
+    // 1. Striking Rune (e.g., "Striking (Greater)")
+    const runeNames: string[] = [];
     const strikingName = getStrikingRuneName(runes?.strikingRune, language);
     if (strikingName) {
-        parts.push(strikingName);
+        runeNames.push(strikingName);
     }
 
-    // 3. Add Property Runes (e.g., "Corrosive", "Keen", "Frost")
+    // 2. Property Runes (e.g., "Corrosive", "Keen", "Frost")
     if (runes?.propertyRunes && runes.propertyRunes.length > 0) {
         for (const runeId of runes.propertyRunes) {
             const rune = PROPERTY_RUNES[runeId];
@@ -130,30 +132,27 @@ export function getEnhancedWeaponName(
                 const runeName = (language === 'it' ? (rune.nameIt || rune.name) : rune.name)
                     .replace(/\s+Rune$/i, '')
                     .replace(/^Runa\s+/i, '');
-                parts.push(runeName);
+                runeNames.push(runeName);
             }
         }
     }
 
-    // 4. Add Custom Rune Names (for runes not in the standard list)
-    for (const customRune of customRuneNames) {
-        parts.push(customRune);
-    }
+    // 3. Custom Rune Names (for runes not in the standard list)
+    runeNames.push(...customRuneNames);
 
-    // 5. Add Material with Grade (e.g., "Cold Iron (High Grade)")
+    // 4. Material with Grade (e.g., "Cold Iron (High Grade)")
     const materialName = getMaterialName(customization?.material, materialGrade, language);
-    if (materialName) {
-        parts.push(materialName);
-    }
 
-    // 6. Finally, add the base weapon name (Italian puts it first: italianItemName)
+    // A Large weapon says so next to its base name, so that it can be told apart in the lists
     if (language === 'it') {
-        const potency = runes?.potencyRune;
-        return italianItemName(sizedName, potency, potency && potency > 0 ? parts.slice(1) : parts);
+        const large = customization?.isLarge ? (italianNounForm(baseName).endsWith('p') ? ' Grandi' : ' Grande') : '';
+        return italianRunedItemName(`${baseName}${large}`, runes?.potencyRune, runeNames, materialName);
     }
-    parts.push(sizedName);
+    const parts = [...runeNames, ...(materialName ? [materialName] : []), customization?.isLarge ? `Large ${baseName}` : baseName];
+    if (runes?.potencyRune && runes.potencyRune > 0) {
+        parts.unshift(`+${runes.potencyRune}`);
+    }
 
-    // Join all parts with spaces
     return parts.join(' ');
 }
 

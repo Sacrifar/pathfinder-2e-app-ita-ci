@@ -183,8 +183,8 @@ describe('lotti dei nomi delle creature: organizzazioni tradotte (docs/GLOSSARIO
 });
 
 describe('tabelle dei Colpi: armi con Striking', () => {
-    // Nelle tabelle dei Colpi (nome dell'attacco) la runa segue il nome e si accorda con lui, come nella prosa: «Spada del Tempio +1 Poderosa»,
-    // «Artigli Selvaggi +1 Poderosi» (lotto 5; prima «… di Colpo Potente»).
+    // Nelle tabelle dei Colpi (nome dell'attacco) la runa segue il nome e si accorda con lui, come nella prosa: «Spada del Tempio Poderosa +1»,
+    // «Artigli Selvaggi Poderosi +1» (prima «… di Colpo Potente»).
     it('ogni resa dice «Poderoso», mai «Colpo Potente»', () => {
         const found: string[] = [];
         const check = (en: string, it: string) => { if (/\bStriking\b/.test(en) && !/(?<!di )\bPoderos[oaie]\b/.test(it)) found.push(`${en} -> ${it}`); };

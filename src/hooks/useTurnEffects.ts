@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { activeSession, watchSession, type ActiveSession } from '../services/gmSession';
+import { reportSessionListenerFailure } from '../services/sessionFeedback';
 import {
     applyEncounterEndEffects, applyTurnStartEffects, claimTurnMark, clearTurnMarks, endPassingTurnEffects, hasTurnPassed,
     isEncounterEndTransition, endedTurnKey, startedTurnKey, tickTurnEffects, turnMark, turnMarkKeys, type TurnSnapshot,
@@ -135,7 +136,7 @@ export function useTurnEffects(character: Character | null, onCharacterUpdate: (
         }, e => {
             // Nobody will advance the turns from here: the buttons come back
             publish(1, '', false);
-            console.error('Session turn tracking unavailable', e);
+            void reportSessionListenerFailure(active.code, e, 'Session turn tracking unavailable');
         });
         const flushPending = () => {
             if (!resume) return;

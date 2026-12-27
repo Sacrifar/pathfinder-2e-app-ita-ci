@@ -145,10 +145,10 @@ Nessuno corretto. Da decidere:
 
 | Fixture | Passi | Atteso |
 |---|---|---|
-| `QFA-06-ladro-eldritch-trickster-L10` | Gestione Ladro → linguetta «Racket» | tendina «Archetipo del Truffatore Mistico» su «Mago», con 11 archetipi più la voce vuota; scelto «Bardo», la tendina resta su «Bardo» alla riapertura; rimesso «Mago» |
+| `QFA-06-ladro-eldritch-trickster-L10` | Gestione Ladro → linguetta «Racket» | tendina «Archetipo del Truffatore Mistico» su «Mago», con 5 archetipi più la voce vuota: Magus, Necromante, Psichico, Fattucchiere, Mago (con Carisma 10 «Bardo» non c'è); scelto «Fattucchiere», la tendina resta su «Fattucchiere» alla riapertura; rimesso «Mago» |
 | `QFA-06-ladro-eldritch-trickster-L10` | piano → posto vuoto «Talento di classe» di 4° livello | si apre su «Classe» con 33 righe; schede «Classe 33», «Dedizioni 204», «Talenti di archetipo 4», «Archetipi di classe 15», «Tutti 256»; in «Tutti» 256 righe; su una riga con prerequisiti mancanti «Seleziona» è spento |
 | `QFA-06-ladro-eldritch-trickster-L10` | piano → posto vuoto «Talento di abilità» di 2° livello | nessuna scheda per tipo, 154 righe |
-| `Q12-bardo-composizioni-L20` | Incantesimi → «Aggiungi incantesimo» | «Mostrati 300 / 757»; rango «C»: 40 voci; «1»: 104; «5»: 88 |
+| `Q12-bardo-composizioni-L20` | Incantesimi → «Aggiungi incantesimo» | «Mostrati 300 / 756»; rango «C»: 40 voci; «1»: 104; «5»: 88 |
 | `Q12-bardo-composizioni-L20` | Incantesimi → aprire tutti i gruppi di rango (1-8 si aprono chiusi) | caselle vuote: Trucchetti 5; rango 1: 1; rango 2: 3; rango 3: 2; ranghi 4-9: 3; rango 10: 2 |
 | `QLV-04-bardo-L4` | Incantesimi → gruppi per rango | caselle vuote: Trucchetti 5; rango 1: 3; rango 2: 3 |
 

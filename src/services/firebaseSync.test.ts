@@ -445,6 +445,7 @@ describe('firebaseSync tombstones and logout', () => {
                 await vi.advanceTimersByTimeAsync(10001);
                 const failure = await logout;
                 expect(sync.isLogoutCloudSaveError(failure)).toBe(true);
+                expect(failure).toMatchObject({ inFlight: ['a'] });
                 expect(h.calls).not.toContain('signOut');
                 expect(store.loadCharacters().map((c) => c.id)).toEqual(['a']);
                 expect(storage.data.has('pf2e-characters')).toBe(true);
@@ -743,6 +744,9 @@ describe('firebaseSync tombstones and logout', () => {
 
         afterEach(() => {
             vi.restoreAllMocks();
+            // Prima si svuota lo storage finto: resetCustomPackCache() avvisa subito chi ascolta, che rilegge il pacchetto da li'. Con la classe
+            // ancora salvata, `custom:custode` tornava in `classProgressions` e restava ai file dopo (gameRuleValidator.ratchet rosso).
+            storage.data.clear();
             resetCustomPackCache();
             resetCustomGearCache();
         });

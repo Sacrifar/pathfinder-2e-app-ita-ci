@@ -18,18 +18,19 @@ Fisse: revisore `local_10c3c9af`, QA con login `local_eab7ee86` (5181 GM / 5182 
 | Lotto | Riserva | PR | Revisione | CI | Unita |
 |---|---|---|---|---|---|
 
-Unite dopo l'ultimo deploy, #786-#824: righe in [coda-chiusa-e-online.md](handoff/diario/coda-chiusa-e-online.md) e nel Diario. **#789: pubblicare le regole Firestore prima del deploy** (ok utente).
+Unite dopo l'ultimo deploy, #786-#824: righe in [coda-chiusa-e-online.md](handoff/diario/coda-chiusa-e-online.md) e nel Diario. #789: regole Firestore pubblicate il 2026-12-27 (ok utente).
 
 ## Coda
 <!-- Ordine fisso (utente 2026-12-15, «fare ordine»): si passa al punto dopo solo a punto chiuso. -->
 Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'ambito e le regressioni nostre sulle varianti (correzione minima). Il resto va in [seguiti-in-attesa.md](report/seguiti-in-attesa.md). Se un giro apre ancora casi nuovi, ci si ferma e si analizza.
 1. Chiuso: notturna programmata verde dal 23 al 26/12.
 2. Contratti C1-C4 uniti ([contratti.md](certificazione/contratti.md)). Codex corregge i difetti dell'app trovati dai contratti, il resto lo fa Opus (utente 2026-12-23).
-   - Gruppo 4 unito; i difetti preesistenti trovati per strada vanno in seguiti-in-attesa.md. Da verificare: scudo implemento rotto del Taumaturgo (`revisione-703`).
-   - Test per le 20 zone che nessuno provava: fatti, quattro gruppi (copertura-test.md §2).
-   - Banco: misura su PG nuovi, Chierico e Guerriero.
-   - Nomi: far riconoscere alla ricerca i nomi vecchi; «+1 poderosa» → «poderosa +1» come la wiki.
-3. Giro completo, QA (nomi lunghi a 1440 e 375), deploy.
+   - Gruppo 4 unito; i difetti preesistenti trovati per strada vanno in seguiti-in-attesa.md.
+   - Test per le 20 zone scoperte: fatti (copertura-test.md §2).
+3. **Prima di altre classi (utente 2026-12-27): QA nel browser di Ladro e Bardo**, che chiude la loro certificazione, e di ciò che è cambiato dal deploy: 193 righe, 7 blocchi ([ricette](report/qa-28-ricette.md)). Poi giro completo e deploy.
+   - QA, correzioni (B1131-B1297) e ricontrolli chiusi il 2026-12-27. Restano `qa:lingua-layout`, `qa:flussi`, QA fisso, deploy.
+   - Poi, prima di altre classi: nuova misura del banco (utente 2026-12-27; contratti.md §5).
+   - Dopo la misura: Chierico e Guerriero, in pausa: `claude/{atteso,banco}-chierico-guerriero`.
 4. Dopo il pilota: [piano-oltre-pilota.md](certificazione/piano-oltre-pilota.md) (metodo deciso dall'utente il 2026-12-16: meccanismi e incastri, non voci), seguiti in attesa; dal 2026-12-20 i tre piani contro i bug.
 5. Dal 2026-12-20 torna disponibile Gemini: oltre ai tre piani, fa da terzo revisore a contesto pulito (diff contro brief, mai chi ha scritto o verificato) sulle PR grosse, con gli script delle code.
 
@@ -49,6 +50,8 @@ Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'a
 
 ## Diario
 <!-- Una riga per evento, la più recente in alto, formato «AAAA-MM-GG hh:mm — testo» (max 300 caratteri). Oltre le 15 righe le più vecchie vanno in handoff/diario/<fase>.md. -->
+- 2026-12-27 21:01 — Uniti (5d8947b41) i difetti del QA 28 (Codex, B1131-B1297): zero rilievi, CI e banco verdi, ricontrolli nel browser chiusi ([ultimi](report/difetti-qa28-f-codex.md), [ricette](report/qa-28-ricette.md)).
+- 2026-12-27 04:45 — Uniti (88f0fb8ed) ricerca coi nomi vecchi, «Poderosa +1», testi del Ladro (Codex): CI e banco verdi, un rilievo basso nei seguiti ([nomi](report/nomi-ricerca.md), [Ladro](report/testi-racket-codex.md)). QA nel browser partito.
 - 2026-12-27 00:27 — Uniti (aa41a7ff2) contenuti personalizzati (Codex, fino a B1072) e test 4a: zero rilievi, CI e banco verdi ([difetti](report/difetti-u4a-codex.md), [test](report/test-zone-4a.md)).
 - 2026-12-26 19:08 — Uniti (c57793ace) zaino, contenitori, lotti e prezzi (Codex) e test 4b: zero rilievi, CI e banco verdi ([zaino](report/difetti-z4b-codex.md), [test](report/test-zone-4b.md)). Emulatore in CI.
 - 2026-12-26 12:18 — Uniti (d4b44ceec) strumenti del GM e gesti della scheda (Codex) e test 3a, 3b: tutto verde ([GM](report/difetti-z3-gm-codex.md), [scheda](report/difetti-z3-scheda5-codex.md)).
@@ -62,8 +65,6 @@ Ambito: classi singole, al massimo con dedizioni. Si correggono i rilievi nell'a
 - 2026-12-24 02:58 — Copertura dei test misurata e unita (e3efb3484): righe 90,0%, rami 83,0%, 20 zone meno provate; zero rilievi aperti, CI verde ([copertura-test.md](report/copertura-test.md)).
 - 2026-12-24 01:28 — Banco più veloce unito (c3daaa88d): 27 minuti invece di 47, stesse prove, CI e banco verdi ([banco-veloce.md](report/banco-veloce.md)).
 - 2026-12-23 21:55 — Formule uniche e variante «Competenza senza livello» unite (b2d267c30): zero rilievi, CI e banco verdi ([formule-uniche.md](report/formule-uniche.md), [difetti-4a-codex.md](report/difetti-4a-codex.md)).
-- 2026-12-23 18:40 — fast-check nei test unito: sequenze casuali su concessioni e risorse, ritrova i sei difetti noti; CI verde ([fast-check.md](report/fast-check.md)).
-- 2026-12-23 17:35 — Difetti dell'app, gruppo 3 (Codex) unito (4bf6762fc): zero rilievi dopo tre correttivi, CI e banco verdi ([difetti-3-codex.md](report/difetti-3-codex.md)).
 
 ## Archivio
 Regole per tenere il file snello (anche in [COORDINATORE.md](COORDINATORE.md) §8):

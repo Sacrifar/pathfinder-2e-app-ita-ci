@@ -70,11 +70,6 @@
     cursor: not-allowed;
 }
 
-.language-picker-item:focus-visible {
-    outline: 2px solid var(--desktop-accent-red);
-    outline-offset: -2px;
-}
-
 .language-picker-item .item-meta {
     display: flex;
     align-items: center;

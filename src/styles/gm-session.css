@@ -29,6 +29,8 @@
 .gm-form-group { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
 .gm-form-label { font-weight: 600; color: #d1d5db; display: flex; flex-direction: column; gap: 6px; }
 .gm-code-input { font-family: monospace; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 2px; padding: 8px 12px; border-radius: 6px; width: 220px; max-width: 100%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.3); color: #fff; }
+.gm-code-input::placeholder { font-size: 0.9rem; letter-spacing: normal; text-transform: none; }
+.gm-session .gm-switch-role { max-width: 100%; white-space: normal; }
 .gm-btn-large { font-size: 1.05rem; padding: 10px 22px; font-weight: bold; border-radius: 8px; cursor: pointer; }
 .gm-section-divider { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 24px 0; }
 .gm-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
@@ -322,7 +324,7 @@
 .gm-hp-display.gm-hp-down { color: var(--desktop-accent-red); }
 .gm-stats-none { color: var(--desktop-text-muted); font-style: italic; }
 /* Short form for a narrow tracker row (shown by the `gm-tracker` container query below) */
-.gm-stats-none-short { display: none; }
+.gm-stats-none-short, .gm-stats-none > strong { display: none; }
 .gm-stats-field { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 0.75rem; color: var(--desktop-text-secondary); text-transform: uppercase; letter-spacing: 0.3px; }
 .gm-stats-field input { text-transform: none; letter-spacing: normal; }
 .gm-stats-field input[type="number"] { width: 64px; }
@@ -364,6 +366,8 @@
     .gm-card-compact { padding: 12px; }
     .gm-header-flex > .btn { flex: 0 0 auto; }
     .gm-tab-header { gap: 4px; }
+    .gm-tab-header[role="tablist"] { flex-wrap: wrap; }
+    .gm-tab-header[role="tablist"] .gm-tab-btn { flex: 1 0 min-content; padding-inline: 4px; }
     .gm-tab-btn { flex: 1 1 0; justify-content: center; padding: 10px 8px; font-size: 0.95rem; }
 
     /* Touch targets >= 44px */
@@ -670,7 +674,8 @@
     @container gm-tracker (max-width: 709px) {
         .gm-session-tracker-panel .gm-combatant-line { gap: 4px; }
         .gm-session-tracker-panel .gm-combatant-line .gm-stats-none-full { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-        .gm-session-tracker-panel .gm-combatant-line .gm-stats-none-short { display: inline; }
+        .gm-session-tracker-panel .gm-combatant-line .gm-stats-none-short,
+        .gm-session-tracker-panel .gm-combatant-line .gm-stats-none > strong { display: inline; }
     }
     /* QA #306/#307: the order arrows are the only way to reorder, so they stay visible down to 624 px of tracker (1280 and 1366 laptops;
        620 until QA n258: at 800 with the sidebar closed, 622 px, they cut the name in half). Below that (768-800 px windows, narrow two columns) a row with a chevron shows them only when open, as on the phone, and its chevron says so
@@ -726,7 +731,7 @@
 /* F6 L17-6b: recharge chips of a monster row («Breath 2», «Breath ✓»); a click opens its stat block. The tick (✓) and the number keep the meaning without colour. */
 .gm-recharge-chips { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; min-width: 0; }
 .gm-recharge-chip { max-width: 100%; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--desktop-border); background: var(--desktop-bg-tertiary); color: var(--desktop-text); font: inherit; font-size: 0.8125rem; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
-.gm-recharge-chip:hover, .gm-recharge-chip:focus-visible { border-color: var(--desktop-accent-blue); }
+.gm-recharge-chip:hover { border-color: var(--desktop-accent-blue); }
 .gm-recharge-chip-ready { border-color: var(--desktop-accent-green); }
 .gm-recharge-notice { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-weight: 600; color: var(--desktop-text); border: 1px solid var(--desktop-accent-green); }
 @media (max-width: 767.98px) {
@@ -749,7 +754,7 @@
 .gm-session-tracker-panel .gm-rolls-section { margin-top: 12px; }
 .gm-session-tracker-panel .gm-rolls-head { margin-bottom: 6px; }
 .gm-session-tracker-panel .gm-rolls-toggle { margin: 0; min-height: 32px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.95rem; font-weight: 600; color: #e5e7eb; background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
-.gm-session-tracker-panel .gm-rolls-toggle:hover, .gm-session-tracker-panel .gm-rolls-toggle:focus-visible { border-color: rgba(212, 154, 55, 0.5); }
+.gm-session-tracker-panel .gm-rolls-toggle:hover { border-color: rgba(212, 154, 55, 0.5); }
 .gm-rolls-count { font-size: 0.8125rem; font-weight: 400; color: #9ca3af; }
 .gm-session-tracker-panel .gm-clear-rolls-btn { margin: 0; padding: 4px 10px; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
 .gm-confirm-text { font-size: 0.8125rem; color: #fca5a5; }
@@ -850,6 +855,7 @@
 .gm-effect-apply .gm-effect-apply-search { margin: 0; width: 100%; padding: 6px 8px; border-radius: 4px; }
 .gm-effect-apply .gm-effect-apply-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 12rem; overflow-y: auto; }
 .gm-effect-apply .gm-effect-apply-row { width: 100%; margin: 0; padding: 6px 8px; text-align: left; font: inherit; font-size: 0.875rem; color: #f3f4f6; background: rgba(255, 255, 255, 0.03); border: 1px solid transparent; border-radius: 6px; cursor: pointer; overflow-wrap: anywhere; }
+.gm-effect-apply .gm-effect-apply-row:focus-visible { outline-offset: -2px; }
 .gm-effect-apply .gm-effect-apply-row:hover, .gm-effect-apply .gm-effect-apply-row:focus-visible { background: rgba(255, 255, 255, 0.1); }
 .gm-effect-apply .gm-effect-apply-row.selected { border-color: #d49a37; background: rgba(212, 154, 55, 0.08); color: #d49a37; }
 .gm-effect-apply .gm-effect-apply-detail { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1); }

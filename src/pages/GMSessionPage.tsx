@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { createRef, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../hooks/useLanguage';
@@ -13,8 +13,10 @@ import { loadCharacters } from '../utils/characterStorage';
 import { getSessionCharacterStats } from '../services/gmSessionCharacter';
 import {
     activeSession,
+    cancelPendingEntry,
     isReportedMonsterEdit,
     createSession,
+    discardMissingGmless,
     joinSession,
     joinSessionAsGM,
     leaveSession,
@@ -23,8 +25,8 @@ import {
     watchRolls,
     watchManualOrder,
     saveManualOrder,
-    isRemovalFailure,
 } from '../services/gmSession';
+import { reportSessionListenerFailure, sessionErrorKey } from '../services/sessionFeedback';
 import type { Session, Member, SessionRoll } from '../services/gmSession';
 import {
     applyManualOrder,
@@ -38,7 +40,10 @@ import { GMSessionManager } from '../components/desktop/GMSessionManager';
 import { DeleteSessionControl } from '../components/desktop/DeleteSessionControl';
 import { useDeletionStatus } from '../services/gmSessionDeletionStatus';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
-import { joinWithSessionMember, lastSessionCodeSlot } from '../utils/sessionMemberStorage';
+import { useSessionEntry } from '../hooks/useSessionEntry';
+import { SessionAlert } from '../components/common/SessionAlert';
+import { lastSessionCodeSlot } from '../utils/sessionMemberStorage';
+import { dismissGmless, pendingGmless, watchPendingGmless } from '../services/pendingGmless';
 import '../styles/gm-session.css';
 import { SessionClosedNotice } from '../components/common/SessionClosedNotice';
 
@@ -65,6 +70,10 @@ function JoinInitiative({ stored }: { stored: Character }) {
     </button>;
 }
 
+// A pending request can outlive the page and find it mounted again on return.
+const sessionPage = createRef<HTMLElement>();
+const pageVisible = () => !!sessionPage.current;
+
 export function GMSessionPage() {
     const location = useLocation();
     const { user, login, loading: authLoading } = useAuth();
@@ -83,15 +92,29 @@ export function GMSessionPage() {
 
     const rawInvite = new URLSearchParams(location.search).get('code') ?? '';
     const invite = /^[a-fA-F0-9]{8}$/.test(rawInvite) ? rawInvite.toUpperCase() : '';
-    const [code, setCode] = useState(invite);
-    useEffect(() => { setCode(invite); }, [invite]);
+    const savedCode = useSyncExternalStore(watchPendingGmless, () => active ? '' : pendingGmless(user?.uid), () => '');
+    const [typedCode, setCode] = useState<string>();
+    const code = typedCode ?? (invite || savedCode);
+    useEffect(() => { setCode(undefined); }, [invite, user?.uid]);
     const [gmCode, setGmCode] = useState('');
     /** The complete code typed in the GM tab, and whether its session is being deleted right now */
     const typedGmCode = /^[A-F0-9]{8}$/.test(gmCode) ? gmCode : undefined;
     const deletingTyped = useDeletionStatus(typedGmCode)?.running === true;
     const [characterId, setCharacterId] = useState('');
-    const [error, setError] = useState(false);
+    const entry = useSessionEntry();
+    useEffect(() => {
+        if (savedCode && user && !entry.busy) void discardMissingGmless(user.uid, savedCode);
+    }, [savedCode, user, entry.busy]);
+    const [error, setError] = useState<ReturnType<typeof sessionErrorKey> | { created: string } | false>(false);
     const [copyState, copyCode] = useClipboardCopy();
+    const changeChoice = () => {
+        // The pending request can come from the menu or a previous visit to this page.
+        cancelPendingEntry();
+        setError(false);
+    };
+    const entryError = error && (typeof error === 'string' || error.created === savedCode)
+        ? <SessionAlert>{typeof error === 'string' ? t(error) : t('gm.sessionCreatedJoinFailed').replace('{code}', error.created)}</SessionAlert>
+        : null;
 
     const characters = useSyncExternalStore(watchCharacters, loadCharacters);
 
@@ -106,7 +129,7 @@ export function GMSessionPage() {
         setError(false);
         void work.catch(err => {
             console.error('GM Session operation failed:', err);
-            if (!isReportedMonsterEdit(err)) setError(true);
+            if (!isReportedMonsterEdit(err)) setError(sessionErrorKey(err));
         });
     };
 
@@ -125,9 +148,7 @@ export function GMSessionPage() {
         setManualIds([]);
         if (!active) return;
         const fail = (err: unknown) => {
-            console.error('Session listener error:', err);
-            // A player removed by the GM loses read access too: not a connection problem
-            void isRemovalFailure(active.code, err).then(removed => { if (!removed) setError(true); });
+            void reportSessionListenerFailure(active.code, err, 'Session listener error:', () => setError('gm.sessionError'));
         };
         // A listener that delivers data again clears a banner left by an earlier failure.
         const live = <T,>(next: (value: T) => void) => (value: T) => { setError(false); next(value); };
@@ -161,21 +182,30 @@ export function GMSessionPage() {
     const handlePlayerJoin = () => {
         const member = buildMember();
         if (!member) return;
-        run(joinWithSessionMember(member, () => joinSession(code, member)));
+        run(entry.start('join', () => joinSession(code, member, pageVisible)));
     };
 
     /** The creator joins their own gmless session as a regular member. */
     const handleCreateGmless = () => {
         const member = buildMember();
         if (!member) return;
-        run(joinWithSessionMember(member, () => createSession({ gmless: true }).then(created => joinSession(created, member))));
+        run(entry.start('create', async () => {
+            const created = await createSession({ gmless: true });
+            try {
+                await joinSession(created, member, pageVisible);
+            } catch (err) {
+                if (sessionErrorKey(err) === 'mobileSheet.session.error') throw err;
+                console.error('GM Session operation failed:', err);
+                setError({ created });
+            }
+        }));
     };
 
     const handleCopyCode = () => {
         if (active?.code) copyCode(active.code);
     };
 
-    const recentCode = lastSessionCodeSlot().read();
+    const recentCode = lastSessionCodeSlot(user?.uid).read();
     const myMember = members.find(m => m.uid === user?.uid);
     // FL-F2: «Apri scheda» only towards a character that is on this device (the same lookup as the sheet's 404). Members not arrived yet: no
     // button and no notice; character deleted: a notice and the choice of another character (same session and code, like «Use this sheet»)
@@ -184,11 +214,11 @@ export function GMSessionPage() {
     const handleSwitchCharacter = () => {
         const member = buildMember();
         if (!member || !active) return;
-        run(joinWithSessionMember(member, () => joinSession(active.code, member)));
+        run(joinSession(active.code, member));
     };
 
     return (
-        <main className="gm-session">
+        <main className="gm-session" ref={sessionPage}>
             <div className="gm-header-flex">
                 <h1>{t('gm.session')}</h1>
                 <Link to="/gm/monsters" className="btn btn-secondary">
@@ -233,6 +263,19 @@ export function GMSessionPage() {
                         <div className="gm-session-card">
                             <h2><Icon name="player" /> {t('gm.tabPlayer')}</h2>
                             <p className="gm-card-desc">{t('gm.playerJoinDesc')}</p>
+                            {savedCode && (
+                                <div className="gm-actions-row" role="status">
+                                    <span>{t('gm.pendingGmless')}</span>
+                                    <strong className="gm-code-badge">{savedCode}</strong>
+                                    {code !== savedCode && <button type="button" className="btn btn-secondary" disabled={entry.busy}
+                                        onClick={() => { changeChoice(); setCode(savedCode); }}>{t('gm.useCode')}</button>}
+                                    <button type="button" className="btn btn-ghost" onClick={() => {
+                                        dismissGmless(user.uid, savedCode);
+                                        if (code === savedCode) setCode('');
+                                        setError(false);
+                                    }}>{t('gm.discardCode')}</button>
+                                </div>
+                            )}
 
                             {characters.length === 0 ? (
                                 <div className="gm-no-characters-alert">
@@ -253,10 +296,11 @@ export function GMSessionPage() {
                                             {t('gm.sessionCode')}
                                             <input
                                                 value={code}
+                                                disabled={entry.busy}
                                                 maxLength={8}
                                                 placeholder={t('l10n.sessionCodeExample')}
                                                 className="gm-code-input"
-                                                onChange={e => setCode(e.target.value.toUpperCase())}
+                                                onChange={e => { changeChoice(); setCode(e.target.value.toUpperCase()); }}
                                             />
                                         </label>
                                     </div>
@@ -266,7 +310,8 @@ export function GMSessionPage() {
                                             {t('gm.selectCharacterPrompt')}
                                             <select
                                                 value={characterId}
-                                                onChange={e => setCharacterId(e.target.value)}
+                                                disabled={entry.busy}
+                                                onChange={e => { changeChoice(); setCharacterId(e.target.value); }}
                                                 style={{ padding: '8px 12px', fontSize: '1rem', borderRadius: '6px' }}
                                             >
                                                 {characters.map(c => (
@@ -282,19 +327,21 @@ export function GMSessionPage() {
                                         <button
                                             type="button"
                                             className="btn btn-primary gm-btn-large"
-                                            disabled={!characterId || !/^[A-F0-9]{8}$/.test(code)}
+                                            disabled={entry.busy || !characterId || !/^[A-F0-9]{8}$/.test(code)}
                                             onClick={handlePlayerJoin}
                                         >
-                                            <Icon name="rocket" /> {t('gm.sessionJoin')}
+                                            <Icon name="rocket" /> {t(entry.pending === 'join' ? 'gm.sessionJoining' : 'gm.sessionJoin')}
                                         </button>
+                                        {entry.lastAction === 'join' && entryError}
                                         <button
                                             type="button"
                                             className="btn btn-secondary gm-btn-large"
-                                            disabled={!characterId}
+                                            disabled={entry.busy || !characterId}
                                             onClick={handleCreateGmless}
                                         >
-                                            <Icon name="sparkles" /> {t('gm.gmlessCreate')}
+                                            <Icon name="sparkles" /> {t(entry.pending === 'create' ? 'gm.sessionCreating' : 'gm.gmlessCreate')}
                                         </button>
+                                        {entry.lastAction === 'create' && entryError}
                                         <p className="gm-card-desc" style={{ margin: 0 }}>{t('gm.gmlessDesc')}</p>
                                     </div>
                                 </div>
@@ -303,7 +350,7 @@ export function GMSessionPage() {
                             <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
                                 <button
                                     type="button"
-                                    className="btn btn-ghost"
+                                    className="btn btn-ghost gm-switch-role"
                                     style={{ color: '#9ca3af', cursor: 'pointer', fontSize: '0.9rem' }}
                                     onClick={() => setActiveTab('gm')}
                                 >
@@ -323,10 +370,12 @@ export function GMSessionPage() {
                                 <button
                                     type="button"
                                     className="btn btn-primary gm-btn-large"
-                                    onClick={() => run(createSession())}
+                                    disabled={entry.busy || deletingTyped}
+                                    onClick={() => run(entry.start('createGM', () => createSession()))}
                                 >
-                                    <Icon name="sparkles" /> {t('gm.sessionCreate')}
+                                    <Icon name="sparkles" /> {t(entry.pending === 'createGM' ? 'gm.sessionCreating' : 'gm.sessionCreate')}
                                 </button>
+                                {entry.lastAction === 'createGM' && entryError}
                             </div>
 
                             <hr className="gm-section-divider" />
@@ -339,7 +388,8 @@ export function GMSessionPage() {
                                         type="button"
                                         className="btn btn-secondary"
                                         style={{ padding: '4px 10px', fontSize: '0.85rem' }}
-                                        onClick={() => setGmCode(recentCode)}
+                                        disabled={entry.busy || deletingTyped}
+                                        onClick={() => { changeChoice(); setGmCode(recentCode); }}
                                     >
                                         {t('gm.useCode')}
                                     </button>
@@ -354,20 +404,21 @@ export function GMSessionPage() {
                                         maxLength={8}
                                         placeholder={t('l10n.sessionCode8')}
                                         className="gm-code-input"
-                                        disabled={deletingTyped}
-                                        onChange={e => setGmCode(e.target.value.toUpperCase())}
+                                        disabled={entry.busy || deletingTyped}
+                                        onChange={e => { changeChoice(); setGmCode(e.target.value.toUpperCase()); }}
                                     />
                                 </label>
                                 <button
                                     type="button"
                                     className="btn btn-secondary gm-btn-large"
-                                    disabled={!typedGmCode || deletingTyped}
-                                    onClick={() => run(joinSessionAsGM(gmCode))}
+                                    disabled={entry.busy || !typedGmCode || deletingTyped}
+                                    onClick={() => run(entry.start('joinGM', () => joinSessionAsGM(gmCode)))}
                                 >
-                                    <Icon name="crown" /> {t('gm.sessionJoinGM')}
+                                    <Icon name="crown" /> {t(entry.pending === 'joinGM' ? 'gm.sessionJoining' : 'gm.sessionJoinGM')}
                                 </button>
+                                {entry.lastAction === 'joinGM' && entryError}
                                 {/* A closed table the GM already left is deleted by its code, without reopening it */}
-                                <DeleteSessionControl className="btn btn-secondary gm-btn-large" code={typedGmCode} onDeleted={done => setGmCode(current => (current === done ? '' : current))} />
+                                <DeleteSessionControl className="btn btn-secondary gm-btn-large" code={entry.busy ? undefined : typedGmCode} onDeleted={done => setGmCode(current => (current === done ? '' : current))} />
                             </div>
 
                             <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
@@ -490,7 +541,7 @@ export function GMSessionPage() {
                 </>
             )}
 
-            {error && <p role="alert" style={{ color: '#ef4444', marginTop: '16px' }}>{t('gm.sessionError')}</p>}
+            {(active || !user) && typeof error === 'string' && <p role="alert" className="gm-confirm-text">{t(error)}</p>}
         </main>
     );
 }

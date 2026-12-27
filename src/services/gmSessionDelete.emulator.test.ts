@@ -107,6 +107,18 @@ beforeAll(() => {
 afterAll(async () => { vi.unstubAllGlobals(); await Promise.all(apps.map(app => deleteApp(app))); });
 
 describe('eliminazione della sessione: regole', () => {
+    it('senza GM il membro può risultare assente fino alla registrazione, solo dopo può pubblicare', async () => {
+        const code = newCode();
+        await setDoc(at(anna, code), { gmUid: '', gmless: true, ...stamps() });
+        const member = at(anna, code, 'members', 'anna');
+        expect((await getDoc(member)).exists()).toBe(false);
+        const publish = () => updateDoc(member, { level: 8, updatedAt: serverTimestamp() });
+        await denied(publish(), 'pubblicazione prima del membro');
+        await setDoc(member, { uid: 'anna', ...stamps() });
+        await publish();
+        expect((await getDoc(member)).data()?.level).toBe(8);
+    });
+
     it.each([['aperto', false], ['chiuso', true]])('tavolo %s (non in eliminazione): nessuno elimina ordine, mazzo e doni altrui', async (_name, closed) => {
         const code = await seed({ closed });
         const before = await contents(code);

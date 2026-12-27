@@ -7,6 +7,9 @@ import {
     compareByDisplayName, sortByDisplayName, getDataset, browseLabel, type BrowseItem, type ContentCategory,
 } from './browseData';
 import { BrowseItemDetailModal } from './BrowseItemDetailModal';
+import { formerNameCategory, isFoundInItalian, searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 
 const ROW_HEIGHT = 64;
 /** On a phone the tags sit under a name of up to two lines (browse-page.css) */
@@ -23,17 +26,21 @@ export function ContentBrowser({ category }: { category: ContentCategory }) {
     const [filters, setFilters] = useState<Record<string, string>>({});
     const [selected, setSelected] = useState<BrowseItem | null>(null);
 
+    const findFormer = useFormerNames();
+    const formerCategory = formerNameCategory(category);
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         const active = Object.entries(filters).filter(([, v]) => v);
-        return sortByDisplayName(data.items.filter(it => {
-            if (q && !it.search.includes(q)) return false;
+        const matches = (it: BrowseItem) => !q || it.search.includes(q);
+        const found = sortByDisplayName(data.items.filter(it => {
+            if (!matches(it) && !isFoundInItalian(findFormer, formerCategory, it, q)) return false;
             return active.every(([k, v]) => {
                 const fv = it.f[k];
                 return Array.isArray(fv) ? fv.includes(v) : fv === v;
             });
         }), language);
-    }, [data, search, filters, language]);
+        return searchWithFormerNames(found, q, matches, formerCategory, findFormer);
+    }, [data, search, filters, language, formerCategory, findFormer]);
 
     const name = (i: BrowseItem) => (language === 'it' && i.nameIt ? i.nameIt : i.name);
 
@@ -82,7 +89,7 @@ export function ContentBrowser({ category }: { category: ContentCategory }) {
                         >
                             <div className="flex justify-between items-center">
                                 <div className="content-browser-row-name" style={{ minWidth: 0 }}>
-                                    <h3 className="card-title" style={{ fontSize: 'var(--font-size-base)' }}>{name(item)}</h3>
+                                    <h3 className="card-title" style={{ fontSize: 'var(--font-size-base)' }}>{name(item)}{formerCategory && <FormerNameNote find={findFormer} category={formerCategory} item={item} query={search} />}</h3>
                                     {language === 'it' && item.nameIt && item.nameIt !== item.name && <span className="text-sm text-muted" title={t('browse.originalName')}>{item.name}</span>}
                                 </div>
                                 <div className="flex gap-1 content-browser-row-tags" style={{ flexShrink: 0 }}>

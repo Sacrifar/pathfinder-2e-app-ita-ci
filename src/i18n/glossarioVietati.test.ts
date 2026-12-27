@@ -9,7 +9,11 @@ import { heritageDescriptionsIt } from '../data/heritageDescriptionsIt';
 import { FOUNDRY_SPEC_DESCRIPTIONS_IT } from '../data/classSpecializationDescriptionsIt';
 import { ancestryDescriptionsIt } from '../data/ancestryDescriptionsIt';
 import { ALLY_BUFF_DESCRIPTIONS_IT } from '../data/allyBuffDescriptionsIt';
+import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
+import { getAllMaterials } from '../data/weaponMaterials';
+import { PROPERTY_RUNES } from '../data/weaponRunes';
 import { convertFeetInItalianText } from '../utils/formatDistance';
+import { agreeRuneNameIt } from '../utils/runeNameAgreementIt';
 import glossary from './glossario-vietati.json';
 import whitelistFile from './glossario-whitelist.json';
 import {
@@ -562,7 +566,7 @@ describe('glossario: termini vietati (funzione)', () => {
         }
         for (const vecchio of ['uno stocco', 'Fioretto', 'due rapiere']) expect(rules(vecchio), vecchio).toEqual(['stocco']);
         expect(rules("Spada d'Arme; Randello Pesante; Grande Ascia; Navimagnete; Fasciature dei Colpi Possenti; Vestiti da Esploratore; Formulario; Pietra degli Eoni (Mezzaluna); Ampolla d'Acido; Borsa Spaziosa; Strumenti da Scasso; "
-            + "Tocco Fantasma; la runa ritornante; un'ascia +2 di ferimento; un pugnale +1 poderoso; sferra un colpo potente; la spada è lunga; Spada da Lato; Stocco d'Ombra")).toEqual([]);
+            + "Tocco Fantasma; la runa ritornante; un'ascia di ferimento +2; un pugnale poderoso +1; sferra un colpo potente; la spada è lunga; Spada da Lato; Stocco d'Ombra")).toEqual([]);
     });
 
     it('Reinforcing Rune = «Runa Rinforzante (…)» (lotto 5; prima «Runa di Rinforzo», decisione utente 2026-11-28, C9): «runa Rinforzo» è vietato', () => {
@@ -581,6 +585,33 @@ describe('glossario: termini vietati (funzione)', () => {
             expect(rules(vecchio), vecchio).toEqual(['runa-colpo-potente']);
         }
         expect(rules('Colpitore Reattivo, Colpitore Letale, Colpitore Magico; una runa poderosa; Poderosa (Superiore)')).toEqual([]);
+    });
+
+    it('la cifra sta in fondo alle rune, come nella wiki: «pugnale poderoso +1», mai «pugnale +1 poderoso»', () => {
+        const rules = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule);
+        for (const vecchio of ['un pugnale +1 poderoso', 'armi +2 poderose superiori', 'mazzafrusto +1, poderoso', "Spada d'Arme +2 (Poderosa Superiore)", 'corazza +2 resiliente',
+            'un\'ascia +1 di ferimento', 'una lama poderosa +1 infuocata', 'uno spadone poderoso superiore +3 e folgorante']) expect(rules(vecchio), vecchio).toEqual(['cifra-prima-della-runa']);
+        expect(rules("un pugnale poderoso +1; armi poderose superiori infuocate +2; armatura resiliente superiore +2; Runa di Potenziamento +1; una spada poderosa +2 con tocco fantasma; "
+            + 'poderosa superiore sacra +2 di ferro freddo; un bonus di +2 ai tiri per colpire; +1 a Furtività')).toEqual([]);
+        // Testi giusti che la regola larga potrebbe prendere: un elenco di rune separate, le prove, un participio, un materiale senza runa
+        expect(rules('se la tua arma avesse le rune +1, Poderosa e Riserva di Incantesimi; Magia della Linea di Sangue (+1 Inganno); +2 di status a Volontà; +1 di status alle tue prove di Inganno; Car +4 Forza; '
+            + "una spada d'arme poderosa +1 animata dalla coscienza di un bardo; armatura completa +1 di ottone è rivestita; un potenziamento d'arma +1 e di una runa poderosa")).toEqual([]);
+    });
+
+    it('la regola della cifra vede ogni runa dei cataloghi, accordata, e ogni materiale in mezzo', () => {
+        const hits = (t: string) => findViolations(sample(t), TERMS).map((x) => x.rule).includes('cifra-prima-della-runa');
+        const runes = [...Object.values(PROPERTY_RUNES), ...Object.values(ARMOR_PROPERTY_RUNES)].map(r => r.nameIt!);
+        expect(runes.length).toBeGreaterThan(150);
+        const missed = runes.flatMap(name => {
+            const forms = (['ms', 'fs', 'mp', 'fp'] as const).map(form => agreeRuneNameIt(name, form).toLowerCase());
+            // Una runa-aggettivo cambia con l'arma («spada +1 alata»); un sostantivo si scrive con «di» («tessuto di foglie +1 di assistenza»)
+            const texts = new Set(forms).size > 1 || /^(?:resistente|di lancio)/.test(forms[0]) ? forms : [`di ${forms[0]}`];
+            return texts.filter(text => !hits(`un'arma +1 ${text}`));
+        });
+        expect(missed).toEqual([]);
+        const materials = getAllMaterials().map(m => m.nameIt!.replace(/[()]/g, '').toLowerCase()).filter(name => !name.includes('/'));
+        expect(materials.length).toBeGreaterThan(20);
+        expect(materials.flatMap(m => [`una lancia +2 di ${m} poderosa superiore`, `una lancia +3 di ${m} di grado alto infuocata`]).filter(t => !hits(t))).toEqual([]);
     });
 
     it('Nanites = «naniti» (decisione utente 2026-12-05, revisione #493): «Nanoniti» e «nanobot» sono vietati', () => {

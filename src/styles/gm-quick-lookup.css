@@ -43,7 +43,6 @@
 }
 /* «Segui il turno» nella scheda di scelta del mostro (stessa misura di «Modifica mostro») */
 .gm-statblock-selector-card .gm-follow-turn { padding: 4px 10px; font-size: 0.8rem; }
-.gm-quick-lookup-field input:focus { border-color: #d49a37; outline: none; }
 .gm-quick-lookup-popover {
     position: absolute;
     top: calc(100% + 4px);

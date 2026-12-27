@@ -2,6 +2,7 @@ import { CustomNumberInput } from './CustomDraftInput';
 import { useCustomArchives, useDraftConflict } from '../../hooks/useCustomArchives';
 import React, { useMemo, useState } from 'react';
 import { useBackToClose } from '../../hooks/useBackToClose';
+import { revealEditorField } from './customEditorFocus';
 import { useLanguage } from '../../hooks/useLanguage';
 import { getCurrencyUnits } from '../../utils/currency';
 import { Icon } from '../common/Icon';
@@ -153,12 +154,12 @@ export const CustomGearModal: React.FC<CustomGearModalProps> = ({ kind, initial,
 
     return (
         <div className="modal-overlay" onClick={onClose}>
-            <div className="selection-modal custom-pack-modal" role="dialog" aria-label={t(KIND_TITLE[kind])} onClick={e => e.stopPropagation()}>
+            <div className="selection-modal custom-pack-modal cpm-editing" role="dialog" aria-label={t(KIND_TITLE[kind])} onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <h2>{t(initial ? 'customItemUi.editTitle' : 'customItemUi.createTitle')}: {t(KIND_TITLE[kind])}</h2>
                     <button className="modal-close" onClick={onClose} aria-label={t('ui.close') || 'Close'}><Icon name="close" /></button>
                 </div>
-                <div className="modal-content">
+                <div className="modal-content" onFocus={revealEditorField}>
                     <div className="cpm-editor">
                         <div className="cpm-grid">
                             <label className="cpm-field"><span>{t('customPackUi.name')}</span>
@@ -268,8 +269,8 @@ export const CustomGearModal: React.FC<CustomGearModalProps> = ({ kind, initial,
                                 <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t, language)}</li>)}</ul>
                             </div>
                         )}
-                        {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
                         <div className="cpm-editor-actions">
+                            {problem && <span className="cpm-error" role="alert">{t(problem)}</span>}
                             <button type="button" onClick={onClose}>{t('customPackUi.cancel')}</button>
                             <button type="button" className="btn-primary" disabled={!!problem} onClick={save}>{t('customPackUi.save')}</button>
                         </div>

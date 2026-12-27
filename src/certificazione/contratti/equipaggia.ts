@@ -6,6 +6,8 @@ import { getArmor, getWeapons } from '../../data';
 import { equipAndInvestArmor } from '../../components/desktop/InvestToggleLogic';
 import type { Character } from '../../types';
 import { prepareCharacterUpdate as salva } from '../../utils/characterUpdate';
+import { getEquippedArmorEntry } from '../../utils/equippedDefense';
+import { isInactiveGrantedItem } from '../../utils/grantedItemsActive';
 import { pickEquippableCopy, wieldActiveWeaponCopy } from '../../utils/grantedItemsLabels';
 import { buildWeaponEquipmentItem, buyDefenseCopy } from '../../utils/sheetCharacterActions';
 
@@ -24,11 +26,12 @@ export function equipaggia(c: Character, tipo: TipoOggetto, nome: string): Chara
         const equipment = wieldActiveWeaponCopy(c.equipment, arma.id, arma.hands as 1 | 2) ?? [...c.equipment ?? [], buildWeaponEquipmentItem(arma)];
         return salva({ ...c, equipment });
     }
-    // DefensePanel.handleEquipArmor
+    // EquipmentBrowser.handleGive: riusa una copia attiva (o l'armatura indossata senza voce), altrimenti ne aggiunge una gratis
     const armatura = perNome(getArmor(), nome);
-    const copia = pickEquippableCopy(c.equipment, armatura.id);
-    if (copia.blocked) throw new Error('Armatura concessa e spenta: ' + nome);
-    const posseduta = (c.equipment ?? []).some(e => e.id === armatura.id) || c.equippedArmor === armatura.id;
-    const aggiunta = posseduta ? null : buyDefenseCopy(c, armatura, 'armor', false);
-    return salva(equipAndInvestArmor(aggiunta?.character ?? c, armatura, aggiunta?.entryKey ?? copia.entryKey).character);
+    const copie = (c.equipment ?? []).filter(e => e.id === armatura.id);
+    const riusa = copie.length ? copie.some(e => !isInactiveGrantedItem(e)) : c.equippedArmor === armatura.id;
+    const aggiunta = riusa ? null : buyDefenseCopy(c, armatura, 'armor', false);
+    // DefensePanel.handleBuyArmor e handleEquipArmor
+    const chiave = aggiunta?.entryKey ?? pickEquippableCopy(c.equipment, armatura.id, getEquippedArmorEntry(c)).entryKey;
+    return salva(equipAndInvestArmor(aggiunta?.character ?? c, armatura, chiave).character);
 }

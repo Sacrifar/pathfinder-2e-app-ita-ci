@@ -2,10 +2,16 @@
 // Moved out of the panel without changing behaviour: the panel calls getCharacterActions, so the list has ONE source.
 // Pure: no React, no hooks.
 import type { Character, Proficiency } from '../types';
-import { getActions, getFeatById, getFeats, getActionsByClass } from '../data/pf2e-loader';
+import { getActions, getFeatById, getFeats, getActionsByClass, type LoadedSpell } from '../data/pf2e-loader';
+import { getSpellBySlug, getSpellByStoredId } from './spellSlug';
+import { MESMERIZING_PERFORMANCE } from '../data/pets';
+import { getEffectiveRepertoire, archetypeRepertoire } from './esotericPolymath';
+import { getSpellcasterConfig } from '../data/spellSlotProgression';
+import { getAutoHeightenRank, getMaxSlotRank, learnedSpellRank } from './spellRanks';
+import { dirgeCantrips, getArchetypeEntries } from './spellListData';
 import { classes } from '../data';
 import { isInvestigatorActionAvailable } from './investigatorMethodology';
-import { getFeatGrantedActionNames, getAncestryGrantedActionNames, getHeritageGrantedActionNames, getClassFeatureGrantedActionNames, getBackgroundGrantedActionNames } from './featGrantedActions';
+import { getFeatGrantedActions, getAncestryGrantedActionNames, getHeritageGrantedActionNames, getClassFeatureGrantedActionNames, getBackgroundGrantedActionNames, withArcaneThesis } from './featGrantedActions';
 import { energyEmanationDescription } from './dwarfEnergyEmanation';
 import { getEnvenomDebilitationsHtml } from './vishkanyaVenom';
 import { getSummonerTradition } from './summonerSpells';
@@ -21,6 +27,9 @@ import { classViewOf, classViews, viewForClass } from './classFeatureOf';
 import { crossoverPicks } from './kreightonCrossover';
 import { blessingOfTheFiveRoll } from './hellknightOrderBenefits';
 import { getPreparedTacticIds } from './commanderTactics';
+import { CLASS_FEATURE_FEAT_GRANT_PREFIX } from './redundantFeatCopies';
+import { SECOND_CLASS_GRANT_PREFIX, isSpecializationGrantTag } from './grantTags';
+import { subordinateActions } from './actionCategories';
 
 export type ActionCost = 'free' | 'reaction' | '1' | '2' | '3';
 export type ActionSource = 'basic' | 'feat' | 'skill' | 'pet';
@@ -180,6 +189,10 @@ export interface CharacterAction {
     traits: string[];
     source: ActionSource;
     category?: string;
+    /** Intrinsic or granted by a class feature, class feat or archetype. */
+    classFeature?: boolean;
+    performsStrike?: boolean;
+    performsMove?: boolean;
     /** A passive ability granted as an action (Host Spirit): it has no cost to show; `cost` is only the loader's default */
     passive?: boolean;
 }
@@ -237,13 +250,86 @@ function getEffectiveFeatIds(character: Character): Set<string> {
     return new Set(getEffectiveFeatEntries(character).map(f => f.featId));
 }
 
+// Only named actions granted by a spell, not actions it merely mentions.
+const SPELL_ACTIONS = new Map([
+    ["Summoner's Precaution", 'Sever Conduit'],
+    ['Life Connection', 'Defend Life'],
+    ['Protect Companion', 'Life Block'],
+    ['Instant Armor', 'Armor Up!'],
+    ['Lucky Number', "That's My Number"],
+    ['Mind of Menace', 'Fight with Fear'],
+    ['Ocular Overload', 'Overload Vision'],
+    ["Divine Dragon's Watch", "Dragon's Protection"],
+    ['Foresight', 'Foresight'],
+    ['Thundering Dominance', 'Thundering Roar'],
+    ['Bone Flense', 'Erupting Spurs'],
+    ['Embodiment of Battle', 'Reactive Strike'],
+    ['Revel in Retribution', 'Reactive Strike'],
+    ['Bone Shield', 'Shield Block'],
+    ['Rewrite Possibility', 'Rewrite Possibility'],
+]);
+
+function addSpellActions(view: Character, names: Set<string>) {
+    const sc = view.spellcasting;
+    if (!sc) return;
+    const add = (id?: string | null, accepts?: (spell: LoadedSpell) => boolean) => {
+        if (!id || id.startsWith('custom:')) return;
+        const spell = getSpellByStoredId(id) ?? getSpellBySlug(id);
+        const action = spell && SPELL_ACTIONS.get(spell.name);
+        if (spell && action && (!accepts || accepts(spell))) names.add(action.toLowerCase());
+    };
+    for (const id of sc.focusSpells ?? []) add(id);
+    for (const id of sc.rituals ?? []) add(id);
+    for (const row of sc.innateSpells ?? []) if (row.sourceType !== 'item') add(row.spellId);
+    for (const slot of sc.restrictedSlots ?? []) {
+        if (slot.max > 0) for (const id of slot.allowed) add(id, spell => spell.rank <= slot.rank);
+    }
+    const levelRank = getAutoHeightenRank(view.level);
+    for (const entry of [sc, ...getArchetypeEntries(sc)]) {
+        const separate = 'archetypeSlug' in entry;
+        // Dedications use the learned rows even for prepared traditions. Only the
+        // Necromancer Dedication has a separate daily choice of cantrips.
+        const dirge = dirgeCantrips(view, separate ? entry : undefined);
+        const prepared = !separate && !sc.archetypeCasting && getSpellcasterConfig(view.classId)?.type === 'prepared';
+        // A class repertoire can be read before the slots have been initialized.
+        // A dedication with no slots only has its cantrips.
+        const maxRank = !separate && !sc.archetypeCasting && !Object.keys(entry.spellSlots ?? {}).length
+            ? levelRank : Math.min(levelRank, getMaxSlotRank({ spellcasting: entry }));
+        const repertoire = separate ? archetypeRepertoire(view, entry).ids : getEffectiveRepertoire(view);
+        const accepts = (spell: LoadedSpell) => {
+            if (spell.rank === 0) return !dirge || dirge.prepared.some(s => s.id === spell.id);
+            return !prepared && learnedSpellRank(entry, spell) <= maxRank;
+        };
+        for (const id of repertoire) add(id, accepts);
+        for (const id of entry.grantedSpells ?? []) add(id, accepts);
+        if (entry.spellcastingType === 'spontaneous') {
+            for (const h of entry.heightenedSpells ?? []) {
+                if (!h._esotericPolymath && h.heightenedLevel <= maxRank) add(h.spellId, spell => spell.rank < h.heightenedLevel);
+            }
+        }
+        for (const p of entry.preparedSpells ?? []) if (!p.slotLevel || entry.spellSlots?.[p.slotLevel]?.max) add(p.spellId);
+        for (const [rank, slots] of Object.entries(entry.preparedSlots ?? {})) {
+            if (dirge && Number(rank) === 0) continue;
+            // A smaller rank leaves its extra preparations saved for the next level-up.
+            const max = Number(rank) && entry.spellSlots ? entry.spellSlots[Number(rank)]?.max ?? 0 : slots.length;
+            for (const slot of slots.slice(0, max)) {
+                add(slot.spellId);
+                add(slot.altSpellId);
+            }
+        }
+    }
+}
+
 /** Only the actions relevant to this character: basic, skill (with the required rank), class, feat-granted, virtual feat actions and pet actions. */
 export function getCharacterActions(character: Character, language: string): CharacterAction[] {
     const actions: CharacterAction[] = [];
 
     // Class-specific actions (intrinsic class actions) of each class: the first and, with Dual Class, the second
     const classSpecificActions: string[] = [];
+    const spellGrantedActions = new Set<string>();
     for (const view of classViews(character)) {
+        // A non-casting second class shares the main block, including its book.
+        if (view === character || view.spellcasting !== character.spellcasting) addSpellActions(view, spellGrantedActions);
         const className = classes.find(c => c.id === view.classId)?.name?.toLowerCase().replace(/\s+/g, '-');
         if (className) classSpecificActions.push(...getActionsByClass(className).map(a => a.id));
     }
@@ -254,7 +340,13 @@ export function getCharacterActions(character: Character, language: string): Cha
 
     // Feat ids that count today: owned at or below the character level (builder mode keeps the rest, it just does not use it),
     // not an ancestry feat of another ancestry, not an archetype feat whose Dedication is gone (the same flags the level sidebar shows)
-    const characterFeatIds = getEffectiveFeatIds(character);
+    const entries = getEffectiveFeatEntries(character);
+    const characterFeatIds = new Set(entries.map(f => f.featId));
+    const classGrants = new Set(entries.filter(entry => {
+        const tag = entry.grantedBy?.replace(SECOND_CLASS_GRANT_PREFIX, '');
+        return tag?.startsWith(CLASS_FEATURE_FEAT_GRANT_PREFIX) || tag?.startsWith('class-feature:')
+            || tag?.startsWith('class:') || tag?.startsWith('doctrine:') || isSpecializationGrantTag(tag);
+    }).map(entry => getFeatById(entry.featId)));
 
     // Resolve each entry only once, including names shared by different feats.
     const characterFeats = [...new Set([...characterFeatIds].map(getFeatById).filter((f): f is ActionFeat => !!f))];
@@ -266,10 +358,10 @@ export function getCharacterActions(character: Character, language: string): Cha
         'encouraging-words': 'e2ePMDa7ixbLRryj',
     };
     const catalogIds = new Set(characterFeats.map(f => catalogByFeat[f.id]).filter(Boolean));
-    const featGrantedActions = new Set<string>();
     // Passive feats that grant an action by rule (Palatine Detective Dedication -> Mystic Aegis)
     // (only from the feats that count today: not above the level, not invalid)
-    getFeatGrantedActionNames({ feats: getEffectiveFeatEntries(character), level: character.level, variantRules: character.variantRules }).forEach(name => featGrantedActions.add(name));
+    const { names: featGrantedActions, classNames } = getFeatGrantedActions({ feats: entries, level: character.level, variantRules: character.variantRules });
+    spellGrantedActions.forEach(name => featGrantedActions.add(name));
     // Actions of the ancestry features (Vishkanya Innate Venom -> Envenom)
     getAncestryGrantedActionNames(character).forEach(name => featGrantedActions.add(name));
     // Actions of the heritage (Elemental Heart Dwarf -> Energy Emanation)
@@ -277,7 +369,8 @@ export function getCharacterActions(character: Character, language: string): Cha
     // Actions of the background (Favored -> Name Drop)
     getBackgroundGrantedActionNames(character).forEach(name => featGrantedActions.add(name));
     // Actions of a class feature outside the class's action folder (Fighter -> Reactive Strike)
-    getClassFeatureGrantedActionNames(character).forEach(name => featGrantedActions.add(name));
+    const featureActions = getClassFeatureGrantedActionNames(character);
+    featureActions.forEach(name => featGrantedActions.add(name));
 
     const includedActionIds = new Set<string>();
 
@@ -285,9 +378,7 @@ export function getCharacterActions(character: Character, language: string): Cha
     const swingCenser = getSwingTheCenserInfo(viewForClass(character, 'Thaumaturge'));
     // Envenom: the debilitations chosen with Debilitating / Stronger Debilitating Venom, listed under the action text
     const envenomHtml = getEnvenomDebilitationsHtml(character, language as Parameters<typeof getEnvenomDebilitationsHtml>[1]);
-    for (const a of loaded) {
-        // Swing the Censer needs the Censer implement (class actions are otherwise listed for every Thaumaturge)
-        if (a.name === 'Swing the Censer' && !swingCenser.available) continue;
+    for (let a of loaded) {
         if (investigator && !isInvestigatorActionAvailable(investigator, a.name)) continue;
         // Commander tactics (class or Dedication): only the prepared ones can be used, so only those are listed (and printed)
         const isTactic = a.traits.includes('commander') && a.traits.includes('tactic');
@@ -329,6 +420,7 @@ export function getCharacterActions(character: Character, language: string): Cha
         }
 
         if (shouldInclude) {
+            a = withArcaneThesis(character, a);
             const rawText = (() => {
                 const raw = language === 'it' && (a.rawDescriptionIt || a.descriptionIt) ? (a.rawDescriptionIt || a.descriptionIt) : a.rawDescription;
                 if (a.name === 'Energy Emanation') return raw ? energyEmanationDescription(raw, character) : raw;
@@ -350,6 +442,8 @@ export function getCharacterActions(character: Character, language: string): Cha
                 traits: picked.traits,
                 source,
                 category: a.category,
+                ...(source === 'feat' ? subordinateActions(a.rawDescription || a.description, a.traits) : {}),
+                ...(classSpecificActions.includes(a.id) || featureActions.has(a.name.toLowerCase()) || classNames.has(a.name.toLowerCase()) ? { classFeature: true } : {}),
                 // only the background's actions (new on the list with BE-15): the other passive entries keep their rows as they were
                 ...(a.passive && a.filePath.includes('/actions/background/') ? { passive: true } : {}),
             });
@@ -361,6 +455,8 @@ export function getCharacterActions(character: Character, language: string): Cha
     // These are typically class abilities, impulses, etc.
     for (const feat of characterFeats) {
         if (feat.actionType !== 'passive') {
+            // Same reaction from the feat, a Fighter feature or a spell. Keep the feat row when it is the only source.
+            if (feat.id === 'reactive-strike' && actions.some(a => a.name === feat.name)) continue;
             if (!includedActionIds.has(catalogByFeat[feat.id])) {
                 let cost: ActionCost = '1';
                 if (feat.actionType === 'free') cost = 'free';
@@ -386,12 +482,41 @@ export function getCharacterActions(character: Character, language: string): Cha
                     traits: feat.traits,
                     source: 'feat',
                     category: feat.category === 'class' ? 'class' : undefined,
+                    ...subordinateActions(feat.rawDescription || feat.description, feat.traits),
+                    ...(classGrants.has(feat) ? { classFeature: true } : {}),
                 });
             }
         }
     }
 
+    // Two reactions without a separate action in the catalog. Keep the spell's
+    // restriction for Bone Shield, unless the character can already block normally.
+    if (spellGrantedActions.has('shield block') && !actions.some(a => a.name === 'Shield Block')) {
+        const block = getFeatById('shield-block');
+        const bone = getSpellBySlug('bone-shield');
+        if (block && bone) {
+            const text = language === 'it' && bone.descriptionIt || bone.description;
+            const description = text.match(/(?:While this spell is in effect|Mentre questo incantesimo è attivo)[^.]+\./i)?.[0] ?? text;
+            actions.push({ id: 'spell-' + bone.id, name: block.name, nameIt: block.nameIt, cost: 'reaction',
+                description, source: 'feat', traits: [] });
+        }
+    }
+    if (spellGrantedActions.has('rewrite possibility') && !actions.some(a => a.name === 'Rewrite Possibility')) {
+        const spell = getSpellBySlug('rewrite-possibility');
+        if (spell) {
+            const text = language === 'it' && spell.descriptionIt || spell.description;
+            const description = text.slice(Math.max(0, text.search(/\b(?:Trigger|Innesco)\b/)));
+            actions.push({ id: 'spell-' + spell.id, name: spell.name, nameIt: spell.nameIt, cost: 'reaction',
+                description, source: 'feat', traits: [] });
+        }
+    }
+
     // Add pet-specific actions
+    if (characterFeats.some(f => f.id === 'mature-trained-companion')) {
+        const { id, name, nameIt, description, descriptionIt } = MESMERIZING_PERFORMANCE;
+        actions.push({ id, name, nameIt, cost: '1', source: 'pet', traits: ['concentrate', 'emotion'],
+            description: language === 'it' && descriptionIt ? descriptionIt : description });
+    }
     const characterPetTypes = new Set<'familiar' | 'animal-companion' | 'eidolon'>();
     character.pets?.forEach(pet => {
         if (pet.type === 'familiar') characterPetTypes.add('familiar');

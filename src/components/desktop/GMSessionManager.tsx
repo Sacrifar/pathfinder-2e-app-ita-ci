@@ -47,8 +47,10 @@ import {
     rollSessionMonster,
     clearSessionInitiative,
     clearSessionRolls,
-    isRemovalFailure,
 } from '../../services/gmSession';
+import { reportSessionListenerFailure, sessionErrorKey } from '../../services/sessionFeedback';
+import { useSessionEntry } from '../../hooks/useSessionEntry';
+import { SessionAlert } from '../common/SessionAlert';
 import type { Session, Member, SessionRoll } from '../../services/gmSession';
 import { shownEntryName, writtenMonsterName } from '../../utils/sessionNames';
 import { sessionMinionsByUid } from '../../utils/sessionMinionsRead';
@@ -151,7 +153,8 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
     const [manualIds, setManualIds] = useState<string[]>([]);
 
     const [gmCodeInput, setGmCodeInput] = useState('');
-    const [error, setError] = useState(false);
+    const [error, setError] = useState<ReturnType<typeof sessionErrorKey> | false>(false);
+    const entry = useSessionEntry();
 
     const [now, setNow] = useState(Date.now);
     const [giftMember, setGiftMember] = useState<Member | null>(null);
@@ -234,7 +237,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
         setError(false);
         return work.then(() => true, err => {
             console.error('GM Session operation failed:', err);
-            if (!isReportedMonsterEdit(err)) setError(true);
+            if (!isReportedMonsterEdit(err)) setError(sessionErrorKey(err));
             return false;
         });
     };
@@ -257,9 +260,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
         setGiftSent(false);
         if (!active) return;
         const fail = (err: unknown) => {
-            console.error('Session listener error:', err);
-            // A player removed by the GM loses read access too: not a connection problem
-            void isRemovalFailure(active.code, err).then(removed => { if (!removed) setError(true); });
+            void reportSessionListenerFailure(active.code, err, 'Session listener error:', () => setError('gm.sessionError'));
         };
         const stops = [
             watchSession(active.code, setSession, fail),
@@ -368,7 +369,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
     };
 
     const onlineCount = members.filter(member => isMemberOnline(member, now)).length;
-    const recentCode = lastSessionCodeSlot().read();
+    const recentCode = lastSessionCodeSlot(user?.uid).read();
     /** The table the libraries can act on: none while it is being deleted */
     const usable = active && session && !goingAway ? active : undefined;
     const itemLibrary = <GMItemLibrary
@@ -497,10 +498,12 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                     <button
                         type="button"
                         className="btn btn-primary gm-btn-large"
-                        onClick={() => run(createSession())}
+                        disabled={entry.busy || deletingTyped}
+                        onClick={() => run(entry.start('create', () => createSession()))}
                     >
-                        <Icon name="sparkles" /> {t('gm.sessionCreate')}
+                        <Icon name="sparkles" /> {t(entry.pending === 'create' ? 'gm.sessionCreating' : 'gm.sessionCreate')}
                     </button>
+                    {error && entry.lastAction === 'create' && <SessionAlert>{t(error)}</SessionAlert>}
                 </div>
 
                 <hr className="gm-section-divider" />
@@ -513,6 +516,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                             type="button"
                             className="btn btn-secondary"
                             style={{ padding: '4px 10px', fontSize: '0.85rem' }}
+                            disabled={entry.busy || deletingTyped}
                             onClick={() => setGmCodeInput(recentCode)}
                         >
                             {t('gm.useCode')}
@@ -527,22 +531,22 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                             maxLength={8}
                             placeholder={t('l10n.sessionCodePlaceholder8')}
                             className="gm-code-input"
-                            disabled={deletingTyped}
+                            disabled={entry.busy || deletingTyped}
                             onChange={e => setGmCodeInput(e.target.value.toUpperCase())}
                         />
                     </label>
                     <button
                         type="button"
                         className="btn btn-secondary gm-btn-large"
-                        disabled={!typedCode || deletingTyped}
-                        onClick={() => run(joinSessionAsGM(gmCodeInput))}
+                        disabled={entry.busy || !typedCode || deletingTyped}
+                        onClick={() => run(entry.start('join', () => joinSessionAsGM(gmCodeInput)))}
                     >
-                        <Icon name="crown" /> {t('gm.sessionJoinGM')}
+                        <Icon name="crown" /> {t(entry.pending === 'join' ? 'gm.sessionJoining' : 'gm.sessionJoinGM')}
                     </button>
+                    {error && entry.lastAction === 'join' && <SessionAlert>{t(error)}</SessionAlert>}
                     {/* A closed table the GM already left is deleted by its code, without reopening it */}
-                    <DeleteSessionControl className="btn btn-secondary gm-btn-large" code={typedCode} onDeleted={done => setGmCodeInput(current => (current === done ? '' : current))} />
+                    <DeleteSessionControl className="btn btn-secondary gm-btn-large" code={entry.busy ? undefined : typedCode} onDeleted={done => setGmCodeInput(current => (current === done ? '' : current))} />
                 </div>
-                {error && <p style={{ color: '#ef4444', marginTop: '12px' }}>{t('gm.sessionError')}</p>}
             </div>
         );
     }
@@ -605,7 +609,7 @@ export function GMSessionManager({ selectedMonsterId, onSelectMonster, onOpenCom
                 ? <div className="gm-session-card gm-card-compact">{sessionControls}</div>
                 : headerSlot && createPortal(sessionControls, headerSlot)}
 
-            {error && <p style={{ color: '#ef4444', marginBottom: '12px' }}>{t('gm.sessionError')}</p>}
+            {error && <p style={{ color: '#ef4444', marginBottom: '12px' }}>{t(error)}</p>}
             {session && <MonsterEditNotice code={active.code} session={session} />}
             {giftSent && <p role="status">{t('gm.itemLibraryGiftSent')}</p>}
 

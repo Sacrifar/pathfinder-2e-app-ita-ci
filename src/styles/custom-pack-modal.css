@@ -30,7 +30,13 @@
 .cpm-preview { border: 1px dashed var(--desktop-border-light); border-radius: 6px; padding: 8px; margin: 8px 0; }
 .cpm-preview ul { margin: 4px 0 0; padding-left: 18px; }
 .cpm-error { color: var(--color-error); font-size: 0.85rem; }
-.cpm-editor-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.cpm-editor-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.cpm-editor-actions > button { flex: none; white-space: nowrap; }
+.cpm-editor-actions > .cpm-error { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 767.98px) {
+    .cpm-editor-actions { flex-wrap: wrap; }
+    .cpm-editor-actions > .cpm-error { flex: 1 1 100%; }
+}
 .cpm-footer { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0.75rem 1rem; }
 .cpm-message { margin-right: auto; font-size: 0.85rem; }
 .cpm-tabs[hidden] { display: none; }

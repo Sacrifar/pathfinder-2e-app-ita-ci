@@ -26,8 +26,7 @@ vi.mock('../services/firebase', async () => (await import('../services/firestore
 vi.mock('../utils/pwaUpdates', () => ({ pwaUpdates: { getSnapshot: () => false, subscribe: () => () => undefined, start: () => undefined, reload: () => Promise.resolve() } }));
 vi.mock('@3d-dice/dice-box', () => ({ default: class { init() { return Promise.reject(new Error('3D assente nei test')); } clear() {} roll() {} } }));
 beforeEach(preparaPacchetto);
-afterEach(chiudiPagina);
-afterEach(pulisciPacchetto);
+afterEach(async () => { await chiudiPagina(); pulisciPacchetto(); });
 
 const classe = 'custom:classe';
 const stirpe = 'custom:stirpe';

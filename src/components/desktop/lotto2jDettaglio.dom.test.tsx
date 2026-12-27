@@ -310,7 +310,7 @@ describe('Altri modali', () => {
         const c: Character = { ...base, spellbook: { ...base.spellbook, esotericPolymath: { occultSpells: [soothe.id], manualSpells: [], dailyPreparation: null } } as Character['spellbook'] };
         await render(<EsotericPolymathModal isOpen onClose={nulla} character={c} onCharacterUpdate={nulla} />);
         await scheda('.esoteric-tab', 1);
-        const descrizioni = Array.from(document.body.querySelectorAll('.spell-description')).map(e => e.textContent!);
+        const descrizioni = Array.from(document.body.querySelectorAll('.esoteric-spell-preview')).map(e => e.textContent!);
         expect(descrizioni.length).toBeGreaterThan(0);
         expect(descrizioni.filter(x => /\b(You|The|your)\b/.test(x))).toEqual([]);
     });

@@ -50,6 +50,7 @@ Per cambiarne uno serve l'utente. Fino al 2026-12-20 stavano solo nella memoria 
 - **Posizione del Guardiano** (2026-12-26; decisione del coordinatore, da riportare all'utente). Finisce col riposo lungo e a fine incontro, come tutte le altre posizioni (vedi «Fine incontro»).
 - **Scudo distrutto** (2026-12-26; decisione del coordinatore, da riportare all'utente). I pulsanti di riparazione restano attivi anche a 0 PF, per correggere un clic sbagliato.
 - **Sessione GM** (2026-11-11). Un giocatore che si disconnette o esce dall'account resta nel roster e nell'iniziativa. Lo rimuove solo «Esci dalla sessione» (da /join); al rientro la scheda si ricollega da sola.
+- **Ingresso in ritardo** (2026-12-27). Se la conferma arriva quando il giocatore ha lasciato la schermata di ingresso, mostrare una sola volta «Sei entrato nella sessione.», anche col Menu aperto e insieme agli eventuali doni. Si può chiudere, scade da solo e sparisce all’uscita o al cambio di sessione o account. Nessun avviso al GM, per richieste superate, al ripristino o alla riconnessione.
 - **Niente funzioni «telefono al tavolo»** (2026-11-21): niente vista «Al tavolo», avviso «tocca a te» o wakeLock. Sul telefono i dadi restano a schermo intero.
 - **CD difensive**: niente sezione nella scheda del giocatore, il GM le vede già nel roster. Le migliorie sulle CD sono solo lato GM.
 - **Punti esperienza** (2026-11-21): nessun tracciamento.

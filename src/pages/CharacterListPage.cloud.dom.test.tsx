@@ -67,16 +67,32 @@ describe('CharacterListPage: cloud una sola volta (utente loggato)', () => {
         _resetCharacterStorageForTests();
     });
 
+    it('aggiorna il livello e la rimozione da un’altra scheda senza risalvare', async () => {
+        const pg = { ...createEmptyCharacter(), id: 'pg', name: 'PG', level: 7 };
+        localStorage.setItem('pf2e-characters', JSON.stringify([pg]));
+        await renderPage();
+        setCloudSynchronizer({ save: cloudSave, delete: cloudDelete });
+        const level = () => container.querySelector('.tag-level')?.textContent;
+        expect(level()).toMatch(/ 7$/);
+        localStorage.setItem('pf2e-characters', JSON.stringify([{ ...pg, level: 8 }]));
+        await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: 'pf2e-characters' })); });
+        expect(level()).toMatch(/ 8$/);
+        localStorage.clear();
+        await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: null })); });
+        expect(level()).toBeUndefined();
+        expect(cloudSave).not.toHaveBeenCalled();
+    });
+
     it('importa da file: il cloudSynchronizer salva una sola volta e saveToCloud della pagina non viene chiamato', async () => {
         await renderPage();
         setCloudSynchronizer({ save: cloudSave, delete: vi.fn().mockResolvedValue(undefined) });
         const input = document.body.querySelector<HTMLInputElement>('input[type="file"]')!;
         const file = new File([JSON.stringify({ ...createEmptyCharacter(), name: 'Dal File', pendingSale })], 'pg.json', { type: 'application/json' });
         Object.defineProperty(input, 'files', { value: [file], configurable: true });
-        await act(async () => {
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-            await new Promise(r => setTimeout(r, 50));
-        });
+        await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+        // La lettura del file e' asincrona: si aspetta il suo effetto (col processo carico 50 ms fissi non bastavano), poi il tempo per un doppione
+        for (let giro = 0; giro < 500 && cloudSave.mock.calls.length === 0; giro++) await act(async () => { await new Promise(r => setTimeout(r, 5)); });
+        await act(async () => { await new Promise(r => setTimeout(r, 50)); });
         expect(document.body.textContent).toContain('Dal File');
         expect(cloudSave).toHaveBeenCalledTimes(1);
         expect((cloudSave.mock.calls[0][0] as Character).name).toBe('Dal File');

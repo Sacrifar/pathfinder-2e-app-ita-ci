@@ -125,11 +125,6 @@
     font-size: 13px;
 }
 
-.summon-picker-item:focus-visible {
-    outline: 2px solid var(--desktop-accent-red);
-    outline-offset: -2px;
-}
-
 .summon-picker-empty {
     margin: 12px 4px;
     color: var(--desktop-text-secondary);

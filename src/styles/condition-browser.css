@@ -30,7 +30,7 @@
     flex-shrink: 0;
 }
 
-/* The list scrolls and cuts what sticks out of a row: the global focus outline (2px outside) is drawn inside */
+/* Keep the focus outline inside the scrolling list. */
 .condition-browser-modal .feat-list-item:focus-visible {
     outline-offset: -2px;
 }

@@ -49,6 +49,14 @@ afterEach(async () => {
 });
 
 describe('Triplo (×3) sulla carta dei Colpi', () => {
+    it('bomba senza danni: nessun suggerimento con formula vuota', async () => {
+        await mount('it');
+        await act(async () => { api.openDiceBoxWithWeapon(weapon({ damage: '', damageType: 'bludgeoning' })); });
+        expect(critButton().disabled).toBe(true);
+        for (const btn of document.querySelectorAll<HTMLButtonElement>('.weapon-action-btn.damage-btn')) {
+            expect(btn.title).not.toMatch(/\(\)|contundente/);
+        }
+    });
     it('il tasto c\'e\' accanto a Critico, con testo e titolo ×3 (IT)', async () => {
         await mount('it');
         await act(async () => { api.openDiceBoxWithWeapon(weapon()); });

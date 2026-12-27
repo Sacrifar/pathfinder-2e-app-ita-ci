@@ -184,8 +184,8 @@ const MaterialForm: React.FC<{ initial: CustomMaterial; onSave: (d: CustomMateri
             })}
             <p className="cmat-hint">{t('customMaterialUi.durabilityHint')}</p>
 
-            {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
             <div className="cpm-editor-actions">
+                {problem && <span className="cpm-error" role="alert">{t(problem)}</span>}
                 <button type="button" onClick={onCancel}>{t('customPackUi.cancel')}</button>
                 <button type="button" className="btn-primary" disabled={!!problem} onClick={save}>{t('customPackUi.save')}</button>
             </div>

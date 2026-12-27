@@ -39,6 +39,11 @@ export const FORMER_ITALIAN_ITEM_NAMES: ReadonlyMap<string, readonly string[]> =
         ['Empio', 'Unholy'],
         ['Abilità Empia', 'Unholy Skill'],
         ['Acqua Empia', 'Unholy Water'],
+        ['Piastre Empie', 'Unholy Plate'],
+        // Found by comparing the whole catalog with the git history (docs/report/nomi-ricerca.md)
+        ['Carapace di Surki Corazzato', 'Hardshell Surki Carapace'],
+        ['Gettone Piuma (Forziere) (Munizioni)', 'Feather Token (Chest) (Ammunition)'],
+        ['Gettone Piuma (Scala) (Munizioni)', 'Feather Token (Ladder) (Ammunition)'],
         ['Tatuaggio Protettivo (Diavolo)', 'Warding Tattoo (Fiend)'],
     ]) add(former, english);
     for (const line of LOT_5_FORMER_NAMES.trim().split('\n')) {
@@ -54,13 +59,38 @@ const RANK_WORD = /(?<!\p{L})([Rr])ango(?!\p{L})/gu;
 /** «Pozione Curativa (Minore)» → its name and its grade */
 const GRADED_NAME = /^(.*\S) (\([^()]*\))$/;
 
+let formerByEnglish: Map<string, string[]> | undefined;
+
+/** The Italian names an item had before, for the search: the same table and rules as `findItemBySavedName`, read the other way round. */
+export function formerItalianNamesOfItem({ name, nameIt }: { name: string; nameIt?: string }): readonly string[] {
+    if (!formerByEnglish) {
+        formerByEnglish = new Map();
+        for (const [former, english] of FORMER_ITALIAN_ITEM_NAMES) {
+            for (const item of english) formerByEnglish.set(item, [...(formerByEnglish.get(item) ?? []), former]);
+        }
+    }
+    const names = [...(formerByEnglish.get(name) ?? [])];
+    const base = GRADED_NAME.exec(name)?.[1];
+    const grade = nameIt && GRADED_NAME.exec(nameIt)?.[2];
+    if (base && grade) names.push(...(formerByEnglish.get(base) ?? []).filter(former => !former.endsWith(')')).map(former => `${former} ${grade}`));
+    if (nameIt && /\brank\b/i.test(name)) {
+        const former = nameIt.replace(/(?<!\p{L})([Gg])rado(?!\p{L})/gu, (_, g: string) => (g === 'G' ? 'Rango' : 'rango'));
+        if (former !== nameIt) names.push(former);
+    }
+    return names;
+}
+
 /**
  * The item a saved name points at, in English or in the Italian of any day. New sheets save the English name (a crafting project) or the inventory
  * entry (the armor boost), so a saved Italian name is always one of before: a former name wins over today's name of another item, also when
- * its own item is not among `items`.
+ * its own item is not among `items`. A few names were written with the curly apostrophe («Resistenza all’Energia»), today they are all straight.
  */
 export function findItemBySavedName<T extends { name: string; nameIt?: string }>(items: readonly T[], savedName: string): T | undefined {
     if (!savedName) return undefined;
+    return findByName(items, savedName) ?? (savedName.includes('’') ? findByName(items, savedName.replace(/’/g, "'")) : undefined);
+}
+
+function findByName<T extends { name: string; nameIt?: string }>(items: readonly T[], savedName: string): T | undefined {
     const english = items.find(item => item.name === savedName);
     if (english) return english;
     const former = FORMER_ITALIAN_ITEM_NAMES.get(savedName);

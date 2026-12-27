@@ -275,7 +275,7 @@ export const EXEMPLAR_IKONS: ExemplarIkon[] = [
         id: "MhM6u4Stl0jV6CF2",
         name: "Hands of the Wildling",
         nameIt: "Mani del Selvaggio",
-        type: 'body',
+        type: 'weapon',
         itemType: "melee-free-hand-or-unarmed",
         description: "Usage: A melee free-hand weapon or melee unarmed Strike",
         descriptionIt: "Uso: Un'arma da mischia a mano libera o un Colpire disarmato in mischia",
@@ -438,7 +438,7 @@ export function getWornIkons(): ExemplarIkon[] {
  * Get weapon ikons
  */
 export function getWeaponIkons(): ExemplarIkon[] {
-    return EXEMPLAR_IKONS.filter(ikon => ikon.type === 'weapon' || ikon.id === 'MhM6u4Stl0jV6CF2' || ikon.id === 'ktgzHtKoeUZ5H8KA');
+    return getIkonsByType('weapon');
 }
 
 /**
@@ -609,8 +609,8 @@ export function initializeExemplarIkons(character: Character): Character {
 
     // Auto-select first valid combination (1 weapon + 2 others)
     if (!character.exemplarIkons) {
-        const weaponIkon = EXEMPLAR_IKONS.find(i => i.type === 'weapon' || i.id === 'MhM6u4Stl0jV6CF2' || i.id === 'ktgzHtKoeUZ5H8KA');
-        const otherIkons = EXEMPLAR_IKONS.filter(i => i.id !== weaponIkon?.id && i.type === 'body').slice(0, 2);
+        const [weaponIkon] = getWeaponIkons();
+        const otherIkons = getBodyIkons().slice(0, 2);
 
         if (weaponIkon && otherIkons.length >= 2) {
             const defaultIkons = [weaponIkon.id, otherIkons[0].id, otherIkons[1].id];
@@ -640,11 +640,7 @@ export function getIkonsSummary(character: Character, _language: string): {
     const selected = getSelectedIkons(character);
     const active = getActiveIkon(character);
     const available = EXEMPLAR_IKONS;
-    const hasWeaponIkon = selected.some(ikon => {
-        if (ikon.type === 'weapon') return true;
-        if (ikon.id === 'MhM6u4Stl0jV6CF2' || ikon.id === 'ktgzHtKoeUZ5H8KA') return true;
-        return false;
-    });
+    const hasWeaponIkon = selected.some(ikon => ikon.type === 'weapon');
 
     return {
         selected,

@@ -96,6 +96,8 @@
         line-height: 1.2;
         cursor: pointer;
     }
+    /* The outer buttons touch both the side and bottom of the viewport. */
+    .gm-mobile-bar-btn:focus-visible { outline-offset: -4px; }
     .gm-mobile-bar-btn > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .gm-mobile-bar-btn.active {
         color: #d49a37;
@@ -207,10 +209,11 @@
        Stanno nella riga 2 con le condizioni (dopo l'interruzione a order 6) */
     .app-container--gm-mobile .gm-session-tracker-panel .gm-recharge-chips { order: 8; flex: 1 1 100%; max-width: 100%; }
     .app-container--gm-mobile .gm-session-tracker-panel .gm-recharge-chip { max-width: 100%; }
-    .app-container--gm-mobile .gm-session-tracker-panel .gm-stats-inline { order: 7; flex: 1 1 0; min-width: 0; flex-wrap: nowrap; gap: 4px 8px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-stats-inline { order: 7; flex: 1 1 14rem; min-width: 0; flex-wrap: nowrap; gap: 4px 8px; }
     .app-container--gm-mobile .gm-session-tracker-panel .gm-conditions-row { order: 8; flex: 0 1 auto; margin: 0; }
     .app-container--gm-mobile .gm-session-tracker-panel .gm-hp-cell { flex: 1 1 0; min-width: 0; }
     .app-container--gm-mobile .gm-session-tracker-panel .gm-hp-bar { position: relative; min-width: 0; width: 100%; min-height: 44px; }
+    .app-container--gm-mobile .gm-session-tracker-panel .gm-hp-bar-text { white-space: normal; overflow-wrap: anywhere; }
     /* QA #304: a text input does not shrink below its intrinsic width (~170 px) without this, and could leave the HP box */
     .app-container--gm-mobile .gm-session-tracker-panel .gm-hp-popover input { min-width: 0; max-width: 100%; }
     .app-container--gm-mobile .gm-session-tracker-panel .gm-ac-field { flex: 0 0 auto; }

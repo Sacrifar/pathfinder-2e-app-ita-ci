@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { recalculateCharacter } from './characterRecalculator';
 import { createEmptyCharacter } from '../types';
 import { getClassIdByName } from '../data/classMetadata';
 import { en } from '../i18n/en';
@@ -19,6 +20,14 @@ const build = (extra: Partial<ReturnType<typeof createEmptyCharacter>> = {}) => 
 });
 
 describe('Aldori Duelist Dedication: Acrobatics / Athletics choice', () => {
+    it('scelta ancora aperta: non valuta un grado non disponibile', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        try {
+            const c = recalculateCharacter(build());
+            getFeatPlanChoices(c, labels);
+            expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('rulesSelections.skill.rank'));
+        } finally { warn.mockRestore(); }
+    });
     it('offers each skill once (not four options with repeated labels)', () => {
         const slot = getFeatPlanChoices(build(), labels).find(s => s.options.some(o => /slug/.test(o.value)));
         expect(slot).toBeDefined();

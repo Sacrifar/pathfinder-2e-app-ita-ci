@@ -3,18 +3,18 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { getEnhancedArmorName } from './armorName';
 
-// Il nome italiano composto di un'armatura è «nome base, +N, poi le rune in un'unica parentesi; il grado perde la sua parentesi»
-// (decisione del coordinatore, commit 8f430def6 «Nomi italiani di armi, armature e scudi», docs/report/fix-qa-n257-testi.md).
+// Il nome italiano composto di un'armatura è «nome base, rune, +N in fondo», come la wiki del Remaster; il grado perde la sua parentesi
+// (docs/report/nomi-ricerca.md; supera la parentesi unica del commit 8f430def6).
 describe('nome composto dell\'armatura in italiano', () => {
     const it_ = { language: 'it' } as const;
 
     it('+2 Resiliente (Superiore) su Armatura di Cuoio (il caso del flusso rune)', () => {
         expect(getEnhancedArmorName('Armatura di Cuoio', { potencyRune: 2, resilientRune: 2 }, undefined, it_))
-            .toBe('Armatura di Cuoio +2 (Resiliente Superiore)');
+            .toBe('Armatura di Cuoio Resiliente Superiore +2');
     });
 
-    it('senza potenziamento le rune restano in parentesi dopo il nome', () => {
-        expect(getEnhancedArmorName('Armatura di Cuoio', { resilientRune: 1 }, undefined, it_)).toBe('Armatura di Cuoio (Resiliente)');
+    it('senza potenziamento restano le rune dopo il nome', () => {
+        expect(getEnhancedArmorName('Armatura di Cuoio', { resilientRune: 1 }, undefined, it_)).toBe('Armatura di Cuoio Resiliente');
         expect(getEnhancedArmorName('Armatura di Cuoio', { potencyRune: 1 }, undefined, it_)).toBe('Armatura di Cuoio +1');
     });
 

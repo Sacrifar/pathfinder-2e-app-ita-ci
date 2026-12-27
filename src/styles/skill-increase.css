@@ -109,6 +109,8 @@
     color: var(--desktop-text);
 }
 
+.skill-increase-list .skill-increase-option:focus-visible { outline-offset: -2px; }
+
 .skill-increase-option:hover {
     background: var(--desktop-bg-secondary);
     border-color: var(--desktop-accent-blue);
@@ -133,7 +135,7 @@
 .skill-increase-modal .skill-increase-progression {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    flex: 0 1 260px;
+    flex: 0 1 290px;
     max-width: 100%;
     align-items: center;
     gap: 8px;

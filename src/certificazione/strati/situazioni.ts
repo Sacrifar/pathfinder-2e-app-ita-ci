@@ -241,6 +241,20 @@ export function verificaDebilitazione(d: Debilitazione, tick: Tick | undefined, 
     }
 }
 
+/**
+ * Le righe sull'arma con una sola debilitazione scelta: la sua, una volta, più una sola riga dei 2d6 di Debilitazioni Precise per chi le ha
+ * (`precise`, dalla tabella attesa), perché valgono contro chi è già marcato. Se la scelta sono proprio i 2d6, la riga è una in tutto.
+ * Il totale chiuso scopre i doppioni anche con un altro identificativo. Restituisce la riga della scelta.
+ */
+export function verificaRigheDebilitazione(id: string, tick: Tick[], precise: boolean, r: Risultato): Tick | undefined {
+    const nome = 'debilitazione/' + id;
+    const scelte = tick.filter(x => x.id.split(':').at(-1) === id);
+    r.verifica(nome + '/scelta', 1, scelte.length);
+    r.verifica(nome + '/2d6', precise ? 1 : 0, tick.filter(x => x.dice === '2d6' && x.bonusType === 'precision').length);
+    r.verifica(nome + '/righe', precise && id !== 'precision-damage' ? 2 : 1, tick.length);
+    return scelte[0];
+}
+
 export function elencoAtteso(nome: string, attese: string[], lette: string[], r: Risultato) {
     for (const k of attese) {
         r.richiedi(nome + '/' + k);
@@ -503,19 +517,19 @@ export function confrontaSituazioni(c: Character, t: TabellaClasse, atteso: Atte
     const opzioni = getAvailableDebilitations(c);
     elencoAtteso('debilitazioni', previste.map(chiave), opzioni.map(x => x.id), r);
     for (const d of previste) {
-        for (const k of ['attiva', 'righe']) r.richiedi('debilitazione/' + chiave(d) + '/' + k);
+        for (const k of ['attiva', 'scelta', '2d6', 'righe']) r.richiedi('debilitazione/' + chiave(d) + '/' + k);
         if (/\d+d\d+/.test(d.effect)) for (const k of ['colpo', 'persistenti']) r.richiedi('debilitazione/' + d.key + '/' + k);
         if (d.key.startsWith('weakness')) r.richiedi('debilitazione/' + d.key + '/debolezza');
         if (d.key === 'critical') for (const k of ['critico', 'Tempra', 'CD']) r.richiedi('debilitazione/critical/' + k);
     }
+    const precise = previste.some(d => d.key === 'precision-damage');
     for (const d of opzioni) {
         const nome = 'debilitazione/' + d.id;
         const pg = prepareCharacterUpdate({ ...c, rogueDebilitations: toggleDebilitation(c, d.id) });
         r.verifica(nome + '/attiva', true, getActiveDebilitations(pg).some(x => x.id === d.id));
-        const tick = getDebilitatingStrikeModifiers(pg);
-        r.verifica(nome + '/righe', 1, tick.length);
+        const riga = verificaRigheDebilitazione(d.id, getDebilitatingStrikeModifiers(pg), precise, r);
         const dichiarata = previste.find(x => chiave(x) === d.id);
-        if (dichiarata) verificaDebilitazione(dichiarata, tick[0], base.classDC, r);
+        if (dichiarata) verificaDebilitazione(dichiarata, riga, base.classDC, r);
         else r.manca(nome + '/requisito');
         verifica(nome, pg, [d.id]);
     }

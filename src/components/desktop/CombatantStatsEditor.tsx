@@ -109,11 +109,15 @@ export function CombatantStatsEditor({ name, stats, onChange, localOnly, columns
         if (op) send(op); else input.value = shown;
     };
     const label = (text: string) => `${text}: ${name}`;
-    const hpText = hp ? (
+    const hpText = hp ? <>
+        <strong>{t('gm.statsHp')}</strong>{' '}
         <span aria-label={t('gm.statsHpValue').replace('{cur}', String(hp.value)).replace('{max}', String(hp.max))}>
             {hp.value}/{hp.max}{(hp.temp ?? 0) > 0 && <small> {t('gm.statsHpTemp').replace('{n}', String(hp.temp))}</small>}
         </span>
-    ) : <span className="gm-stats-none"><span className="gm-stats-none-full">{t('gm.statsHpNone')}</span><span className="gm-stats-none-short" aria-hidden="true">—</span></span>;
+    </> : <span className="gm-stats-none">
+        <span className="gm-stats-none-full">{t('gm.statsHpNone')}</span>
+        <strong aria-hidden="true">{t('gm.statsHp')} </strong><span className="gm-stats-none-short" aria-hidden="true">—</span>
+    </span>;
     const downClass = isDowned(hp) ? ' gm-hp-down' : '';
 
     const expressionField = (
@@ -235,11 +239,11 @@ export function CombatantStatsEditor({ name, stats, onChange, localOnly, columns
                                 title={hp ? t('gm.statsHpFieldHint') : `${t('gm.statsHpNone')} · ${t('gm.statsHpFieldHint')}`}
                                 onClick={onHpToggle}
                             >
-                                <span className="gm-hp-bar-text"><strong>{t('gm.statsHp')}</strong> {hpText}</span>
+                                <span className="gm-hp-bar-text">{hpText}</span>
                                 <span className="gm-hp-track" aria-hidden="true"><span className="gm-hp-fill" style={{ width: `${hpBarPercent(hp)}%` }} /></span>
                             </button>
                         ) : (
-                            <span className={`gm-hp-display${downClass}`}><strong>{t('gm.statsHp')}</strong> {hpText}</span>
+                            <span className={`gm-hp-display${downClass}`}>{hpText}</span>
                         )}
                         <span ref={popoverRef} className="gm-hp-popover" hidden={!fieldOpen}>{expressionField}</span>
                     </span>
@@ -252,7 +256,7 @@ export function CombatantStatsEditor({ name, stats, onChange, localOnly, columns
     }
     return (
         <div className="gm-stats-row" role="group" aria-label={label(t('gm.statsGroup'))}>
-            {showHp && <span className={`gm-hp-display${downClass}`}><strong>{t('gm.statsHp')}</strong> {hpText}</span>}
+            {showHp && <span className={`gm-hp-display${downClass}`}>{hpText}</span>}
             {showHp && expressionField}
             {alerts}
             {cloudNotice}

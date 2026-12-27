@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { Icon } from '../common/Icon';
+import { SessionAlert } from '../common/SessionAlert';
 import { startDeletion, useDeletionStatus } from '../../services/gmSessionDeletionStatus';
 
 export interface DeleteSessionControlProps {
@@ -26,7 +27,7 @@ export function DeleteSessionControl({ code, className = 'btn btn-secondary gm-s
     const busy = status?.running === true;
     const errorKey = status && !status.running ? status.errorKey : undefined;
     // After an attempt that may have started something, the same button finishes it
-    const resumes = resume || errorKey === 'gm.deleteSessionFailed' || errorKey === 'gm.deleteSessionUnconfirmed';
+    const resumes = resume || (status && !status.running && status.resume);
 
     const run = async (target: string) => {
         setAsking(false);
@@ -46,7 +47,7 @@ export function DeleteSessionControl({ code, className = 'btn btn-secondary gm-s
                     <Icon name="trash" /> {t(busy ? 'gm.deleteSessionBusy' : resumes ? 'gm.deleteSessionResume' : 'gm.deleteSession')}
                 </button>
             )}
-            {errorKey && <span role="alert" className="gm-confirm-text">{t(errorKey)}</span>}
+            {errorKey && <SessionAlert>{t(errorKey)}</SessionAlert>}
         </>
     );
 }

@@ -61,7 +61,8 @@ describe('nome dell’oggetto nelle attivazioni', () => {
         act(() => { root.render(<ItemActivationsSection character={c} />); });
         const shown = container.querySelector('.item-activation-group strong')!.textContent;
         expect(shown).toBe(getRecomposedItemName(c.equipment[0], 'it'));
-        expect(shown).toContain('Poderosa Superiore');
+        // la runa si accorda col nome dell'arma trovata («Bastone … Poderoso»)
+        expect(shown).toMatch(/ Poderos[oa] Superiore \+2$/);
         expect(shown).not.toContain('Colpitore');
     });
 });

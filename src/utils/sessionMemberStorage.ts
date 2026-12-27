@@ -108,10 +108,22 @@ export function readActiveSessionOwner(): { code: string; uid: string } | null {
         return null;
     }
 }
-/** L'ultimo codice di sessione usato (`pf2e-last-session-code`). */
-export function lastSessionCodeSlot(): SessionStorageSlot {
+/** Only suggest the last GM table to its owner. Older versions saved the bare code without a role or uid. */
+export function lastSessionCodeSlot(uid?: string): SessionStorageSlot {
     lastCodeSlot ??= sessionStorageSlot(LAST_SESSION_CODE_KEY);
-    return lastCodeSlot;
+    const slot = lastCodeSlot;
+    return {
+        read() {
+            const raw = slot.read();
+            if (!raw || /^[A-F0-9]{8}$/.test(raw)) return raw;
+            try {
+                const saved = JSON.parse(raw);
+                return (!uid || saved.uid === uid) && typeof saved.code === 'string' ? saved.code : null;
+            } catch { return null; }
+        },
+        write: code => slot.write(uid ? JSON.stringify({ code, uid }) : code),
+        remove: slot.remove,
+    };
 }
 
 /**

@@ -19,10 +19,13 @@ import { getUnmetDedicationFeats } from '../../utils/unmetFeatPrereqs';
 import { getContentNameIt } from '../../data/translations';
 import { FeatActionIcon } from '../../utils/actionIcons';
 import { getFeatChoiceDisplayLabels, hasShownFeatChoices } from '../../utils/featChoiceDisplay';
-import { getOwnedFeatEntries, inactiveFeatNoteKey, isInactiveArchetypeFeat } from '../../utils/featSlotUsage';
+import { getOwnedFeatEntries, inactiveFeatNoteKey, isInactiveArchetypeFeat, isSupersededBackgroundTypo } from '../../utils/featSlotUsage';
 import { getFeatPlanChoicesCached, isSameFeatEntry } from '../../utils/featPlanCache';
 import { useWarmPlanCharacter } from '../../hooks/useWarmPlanCharacter';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
+import { searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import { isFeatTaken, isRepeatableFeat } from '../../utils/featAvailability';
 import { makeDetailKey, resolveDetailFeat, type DetailKey } from '../../utils/featDetailKey';
 
@@ -53,6 +56,7 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
     detailFirst = false,
 }) => {
     const { t, language } = useLanguage();
+    const findFormer = useFormerNames();
     const ln = useLocalizedName();
     const lrd = useLocalizedRawDescription();
     const openSheetDetail = useContext(SheetDetailContext);
@@ -97,17 +101,16 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
         // Filter by search
         if (searchQuery) {
             const q = searchQuery.toLowerCase();
-            feats = feats.filter(f =>
+            feats = searchWithFormerNames(feats, searchQuery, f =>
                 f.name.toLowerCase().includes(q) ||
                 (f.nameIt || '').toLowerCase().includes(q) ||
                 matchesRemasterAlias('feats', f.name, q) ||
                 f.traits.some(t => t.toLowerCase().includes(q)) ||
-                f.prerequisites.some(p => p.toLowerCase().includes(q))
-            );
+                f.prerequisites.some(p => p.toLowerCase().includes(q)), 'feats', findFormer);
         }
 
         return feats.slice(0, 100); // Limit for performance
-    }, [allFeats, categoryFilter, levelFilter, searchQuery]);
+    }, [allFeats, categoryFilter, levelFilter, searchQuery, findFormer]);
 
     // Group character's feats by source
     const groupFeats = (): FeatGroup[] => {
@@ -122,7 +125,7 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
 
         character.feats.forEach(feat => {
             // Only show feats at or below current character level
-            if (feat.level <= character.level) {
+            if (feat.level <= character.level && !isSupersededBackgroundTypo(feat)) {
                 // A stored `source` outside the six groups (hand-edited / foreign sheet, e.g. 'archetype') must not crash the
                 // panel: the entry goes to the group of its slot type when that is one, else to Class (archetype feats are class feats)
                 const known = (key: unknown): key is CharacterFeat['source'] => typeof key === 'string' && Object.prototype.hasOwnProperty.call(groups, key);
@@ -424,7 +427,7 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
                                             onClick={() => setSelectedFeat(feat)}
                                         >
                                             <div className="feat-item-header">
-                                                <span className="feat-item-name">{ln(feat)}</span>
+                                                <span className="feat-item-name">{ln(feat)}<FormerNameNote find={findFormer} category="feats" item={feat} query={searchQuery} /></span>
                                                 {feat.actionType !== 'passive' && (
                                                     <span
                                                         className="feat-item-action"

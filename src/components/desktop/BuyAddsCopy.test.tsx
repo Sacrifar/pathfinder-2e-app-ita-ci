@@ -4,7 +4,7 @@ import { LanguageProvider } from '../../hooks/useLanguage';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
 import { mountFake, type FakeNode, type FakeRoot } from '../../hooks/fakeReactRoot';
 import { createEmptyCharacter } from '../../types';
-import type { Character, EquippedItem } from '../../types';
+import type { Character, EquippedItem, ShieldCustomization } from '../../types';
 import { classes } from '../../data';
 import { getArmor, getShields, getWeapons } from '../../data/pf2e-loader';
 import { recalculateCharacter } from '../../utils/characterRecalculator';
@@ -73,7 +73,7 @@ const mount = (element: ReactElement) => {
 };
 
 /** Apre il catalogo delle armi, sceglie l'arma e preme «Compra»: il personaggio salvato (undefined se non salva niente) */
-const buyWeapon = (character: Character, name: string): Character | undefined => {
+const buyWeapon = (character: Character, name: string, free = false): Character | undefined => {
     const saved: Character[] = [];
     const r = mount(<WeaponsPanel character={character} onCharacterUpdate={c => saved.push(c)} />);
     const open = [...nodesByClass(r, 'button', 'add-btn'), ...nodesByClass(r, 'button', 'header-btn')][0];
@@ -83,7 +83,9 @@ const buyWeapon = (character: Character, name: string): Character | undefined =>
     const row = nodesByClass(r, 'div', 'weapon-list-item').find(n => textOf(n.childNodes[0]) === name)!;
     expect(row, `catalogo armi: «${name}» non trovata`).toBeDefined();
     click(r, row);
-    click(r, nodesByClass(r, 'button', 'buy-weapon-btn')[0]);
+    const owned = character.equipment.some(e => e.id === weaponByName(name).id && !e.grantedInactive);
+    expect(textOf(nodesByClass(r, 'button', 'give-weapon-btn')[0])).toContain(owned ? 'Use owned copy' : 'Add for free');
+    click(r, nodesByClass(r, 'button', free ? 'give-weapon-btn' : 'buy-weapon-btn')[0]);
     return saved.at(-1);
 };
 
@@ -123,7 +125,7 @@ describe('«Compra» un’arma già posseduta (sequenze del QA E1-7)', () => {
 });
 
 /** Apre il catalogo di armature o scudi dalla Difesa, sceglie l'oggetto e preme «Compra» */
-const buyDefense = (character: Character, tab: 'armor' | 'shield', name: string): Character | undefined => {
+const buyDefense = (character: Character, tab: 'armor' | 'shield', name: string, free = false): Character | undefined => {
     const saved: Character[] = [];
     const r = mount(<DefensePanel character={character} ac={10} onCharacterUpdate={c => saved.push(c)} />);
     // i due riquadri, nell'ordine: armatura e scudo; quello pieno si apre cliccando l'oggetto, quello vuoto col pulsante «Equipaggia»
@@ -135,14 +137,87 @@ const buyDefense = (character: Character, tab: 'armor' | 'shield', name: string)
     const row = nodesByClass(r, 'div', 'equipment-list-item').find(n => textOf(n.childNodes[0]) === name)!;
     expect(row, `catalogo ${tab}: «${name}» non trovato`).toBeDefined();
     click(r, row);
-    click(r, nodesByClass(r, 'button', 'buy-btn')[0]);
+    const id = (tab === 'armor' ? armorByName(name) : shieldByName(name)).id;
+    const equipped = tab === 'armor' ? character.equippedArmor : character.equippedShield;
+    const owned = equipped === id || copies(character, id).some(e => !e.grantedInactive && (e.customization as ShieldCustomization | undefined)?.currentHP !== 0);
+    expect.soft(textOf(nodesByClass(r, 'button', 'give-btn')[0])).toContain(owned ? 'Use owned copy' : 'Add for free');
+    click(r, nodesByClass(r, 'button', free ? 'give-btn' : 'buy-btn')[0]);
     return saved.at(-1);
 };
+
+it.each(['weapon', 'armor', 'shield', 'destroyed'] as const)('Aggiungi gratis con la sola copia inutilizzabile (%s)', kind => {
+    const item = kind === 'weapon' ? weaponByName('Dagger') : kind === 'armor' ? armorByName('Chain Mail') : shieldByName('Steel Shield');
+    const old = entry(item, 'old', kind === 'destroyed' ? { customization: { currentHP: 0 } } : { grantedBy: 'feat:x', grantedInactive: true });
+    const start = fighter({ equipment: [old] });
+    const after = kind === 'weapon' ? buyWeapon(start, item.name, true)
+        : buyDefense(start, kind === 'armor' ? 'armor' : 'shield', item.name, true);
+    expect(after).toBeDefined();
+    expect(after!.currency).toEqual(start.currency);
+    const both = copies(after!, item.id);
+    expect(both).toHaveLength(2);
+    expect(both).toContainEqual(old);
+    const added = both.find(e => e.instanceId !== 'old')!;
+    expect(added.grantedBy).toBeUndefined();
+    if (kind === 'weapon') expect(added.wielded).toBeTruthy();
+    else if (kind === 'armor') expect(getEquippedArmorEntry(after!)).toEqual(added);
+    else {
+        expect(getEquippedShieldEntry(after!)).toEqual(added);
+        expect(after!.shieldState?.currentHp).toBe(20);
+    }
+});
 
 const wearingArmor = (id: string, instanceId?: string, equipment: EquippedItem[] = []) =>
     fighter({ equipment, equippedArmor: id, equippedArmorInstanceId: instanceId });
 const holdingShield = (id: string, currentHp: number, instanceId?: string, equipment: EquippedItem[] = []) =>
     fighter({ equipment, equippedShield: id, equippedShieldInstanceId: instanceId, shieldState: { currentHp, raised: false } });
+
+describe('«Usa la tua copia» con due esemplari attivi dello stesso oggetto', () => {
+    it.each(['armor', 'shield', 'weapon'] as const)('%s mantiene in uso la seconda copia con rune', kind => {
+        const item = kind === 'armor' ? armorByName('Breastplate') : kind === 'shield' ? shieldByName('Steel Shield') : weaponByName('Shortsword');
+        const runed = entry(item, 'runed', {
+            runes: kind === 'shield' ? { reinforcingRune: 1 } : { potencyRune: 2 },
+            wielded: kind === 'weapon' ? { hands: 1 } : undefined,
+        });
+        const equipment = [entry(item, 'plain'), runed];
+        const start = kind === 'armor' ? wearingArmor(item.id, 'runed', equipment)
+            : kind === 'shield' ? holdingShield(item.id, 45, 'runed', equipment) : fighter({ equipment });
+        const after = kind === 'weapon' ? buyWeapon(start, item.name, true)! : buyDefense(start, kind, item.name, true)!;
+        expect(after.currency).toEqual(start.currency);
+        expect(copies(after, item.id)).toHaveLength(2);
+        if (kind === 'weapon') expect(after.equipment).toContainEqual(runed);
+        else if (kind === 'armor') expect(getEquippedArmorEntry(after)?.instanceId).toBe('runed');
+        else {
+            expect(getEquippedShieldEntry(after)?.instanceId).toBe('runed');
+            expect(after.shieldState?.currentHp).toBe(45);
+        }
+    });
+
+    it.each(['armor', 'shield', 'weapon'] as const)('%s riposta preferisce la copia con rune attiva', kind => {
+        const item = kind === 'armor' ? armorByName('Breastplate') : kind === 'shield' ? shieldByName('Steel Shield') : weaponByName('Shortsword');
+        const runed = entry(item, 'runed', { runes: kind === 'shield' ? { propertyRunes: ['animated'] } : { potencyRune: 2 } });
+        const start = fighter({ equipment: [entry(item, 'plain'), { ...runed, instanceId: 'off', grantedInactive: true, grantedBy: 'feat:x' }, runed] });
+        const after = kind === 'weapon' ? buyWeapon(start, item.name, true)! : buyDefense(start, kind, item.name, true)!;
+        expect(after.currency).toEqual(start.currency);
+        expect(copies(after, item.id)).toHaveLength(3);
+        const chosen = kind === 'armor' ? getEquippedArmorEntry(after) : kind === 'shield' ? getEquippedShieldEntry(after)
+            : after.equipment.find(e => e.wielded);
+        expect(chosen?.instanceId).toBe('runed');
+    });
+
+    it('lo scudo rinforzato a 25 PF su 64 è rotto, propone quello integro e conserva i danni', () => {
+        const item = shieldByName('Steel Shield');
+        const start = holdingShield(item.id, 25, 'runed', [entry(item, 'plain'), entry(item, 'runed', { runes: { reinforcingRune: 1 } })]);
+        const after = buyDefense(start, 'shield', item.name, true)!;
+        expect(after.equippedShieldInstanceId).toBe('plain');
+        expect(after.equipment.find(e => e.instanceId === 'runed')?.customization).toMatchObject({ currentHP: 25 });
+    });
+
+    it('mantiene anche la copia liscia indossata quando quella con rune è riposta', () => {
+        const item = armorByName('Breastplate');
+        const start = wearingArmor(item.id, 'plain', [entry(item, 'better', { runes: { potencyRune: 2 } }), entry(item, 'plain')]);
+        expect(buyDefense(start, 'armor', item.name, true)!.equippedArmorInstanceId).toBe('plain');
+    });
+});
 
 describe('«Compra» un’armatura: una copia nuova in più, ed è quella indossata', () => {
     const chain = () => armorByName('Chain Mail');

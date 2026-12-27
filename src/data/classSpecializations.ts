@@ -738,8 +738,8 @@ const ROGUE_RACKETS: ClassSpecialization[] = [
         name: 'Avenger',
         nameIt: 'Vendicatore',
         className: 'Rogue',
-        description: "You follow a deity and are trained in Intimidation, Religion, your deity's divine skill, its favored weapon and medium armor. You can sneak attack your prey with the favored weapon and apply its critical specialization against off-guard targets. You lose Surprise Attack and gain Hunt Prey; Avenger Dedication is your 2nd-level class feat. Strength can be your key attribute.",
-        descriptionIt: 'Segui una divinità e sei addestrato in Intimidazione, Religione, nell\'abilità divina della tua divinità, nella sua arma preferita e nelle armature medie. Puoi infliggere un Attacco Furtivo alla tua preda con l\'arma preferita e applicare la sua specializzazione critica contro bersagli Impreparati. Perdi Attacco Improvviso e ottieni Cacciare la Preda; Dedizione del Vendicatore è il tuo talento di classe di 2° livello. La Forza può essere il tuo attributo chiave.',
+        description: "You follow a deity and are trained in Intimidation, Religion, Stealth, your deity's divine skill, its favored weapon and medium armor. Against your prey, the favored weapon also qualifies for Sneak Attack. Its critical specialization applies against off-guard targets. You lose Surprise Attack and gain Hunt Prey. Avenger Dedication is your 2nd-level class feat. Strength can be your key attribute.",
+        descriptionIt: 'Segui una divinità e sei addestrato in Intimidazione, Religione, Furtività, nell\'abilità divina della tua divinità, nella sua arma preferita e nelle armature medie. Contro la tua preda, alle armi ammesse per l\'Attacco Furtivo si aggiunge quella preferita. La sua specializzazione critica si applica contro bersagli Impreparati. Perdi Attacco Improvviso e ottieni Cacciare la Preda. Dedizione del Vendicatore è il tuo talento di classe di 2° livello. La Forza può essere il tuo attributo chiave.',
         source: 'War of Immortals',
     },
     {
@@ -747,8 +747,8 @@ const ROGUE_RACKETS: ClassSpecialization[] = [
         name: 'Eldritch Trickster',
         nameIt: 'Truffatore Mistico',
         className: 'Rogue',
-        description: 'You gain the dedication feat of a multiclass archetype with spellcasting, allowing you to cast spells and use magical tricks.',
-        descriptionIt: 'Ottieni il talento di dedizione di un archetipo multiclasse con lancio di incantesimi, che ti permette di lanciare incantesimi e di usare trucchi magici.',
+        description: "Choose a multiclass archetype with basic, expert, and master spellcasting feats. You gain its dedication as a bonus feat. You can ignore its level prerequisite but must meet all other prerequisites.",
+        descriptionIt: "Scegli un archetipo multiclasse con talenti di incantesimi base, esperto e maestro. Ottieni la sua Dedizione come talento bonus. Puoi ignorare il prerequisito di livello, ma devi soddisfare tutti gli altri prerequisiti.",
         source: 'Advanced Player\'s Guide',
     },
     {

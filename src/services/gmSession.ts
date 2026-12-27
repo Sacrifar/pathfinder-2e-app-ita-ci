@@ -18,8 +18,9 @@ import { applyConditionOp, applyPlayerConditionOp, samePlayerConditions, sanitiz
 import { latestInitiatives, turnAfterRemoval, type InitiativeEntry, type PendingTurn, type RolledInitiatives, type SessionRoll } from './gmSessionLogic';
 import { getFailedCustomKeys, safeSetItem } from '../utils/safeStorage';
 import { getSessionTurn } from '../utils/sessionTurnStore';
-import { activeSessionSlot, lastSessionCodeSlot, sessionMemberSlot } from '../utils/sessionMemberStorage';
+import { ACTIVE_SESSION_KEY, activeSessionSlot, joinWithSessionMember, lastSessionCodeSlot, refreshSessionSlotsFromStorage, sessionMemberSlot, sessionStorageSlot } from '../utils/sessionMemberStorage';
 import { SESSION_ROLL_NOT_SENT } from './sessionRollNotSent';
+import { dismissGmless, pendingGmless, rememberGmless } from './pendingGmless';
 import { sessionScopedKeys } from '../utils/sessionLocalKeys';
 export type { SessionRoll, InitiativeEntry } from './gmSessionLogic';
 type ClearDelay = { forClear: number; ms: number };
@@ -73,7 +74,7 @@ function readSession(data: Session): Session {
     const savedBy = rollsClearedAtServer ?? rollsClearedAt;
     const rolledPlayerInitiatives = saved && savedBy
         ? Object.fromEntries(Object.entries(saved).map(([uid, value]) =>
-            [uid, value.initiativeClearedAt !== undefined ? value : { total: value.total, timestamp: Math.min(value.timestamp, savedBy) }]))
+            [uid, value.initiativeClearedAt !== undefined ? value : { ...value, timestamp: Math.min(value.timestamp, savedBy) }]))
         : saved;
     return { ...data, initiativeClearedAt, rollsClearedAt, initiativeClearedAtServer, rollsClearedAtServer, rolledPlayerInitiatives };
 }
@@ -107,16 +108,57 @@ export function activeSession(): ActiveSession | null {
 }
 /** Sessions this device already said goodbye to: several listeners see the same deletion, one notice. */
 const announced = new Set<string>();
-export function activateSession(s: ActiveSession | null) { if (s) { announced.delete(s.code); activeStorage().write(JSON.stringify(s)); } else activeStorage().remove(); window.dispatchEvent(new Event('pf2e-session')); }
+// The active slot can disappear before the server identifies the reason. Keep the audience in memory only.
+let lastActive: ActiveSession | null = null;
+const SESSION_END_KEY = 'pf2e-session-end';
+let endSignal: ReturnType<typeof sessionStorageSlot> | undefined;
+type EndReason = 'removed' | 'deleted' | 'left';
+function relayEnd(code: string, uid: string, reason: EndReason) {
+    // Other tabs read StorageEvent.newValue, never a saved notice on startup.
+    endSignal ??= sessionStorageSlot(SESSION_END_KEY);
+    endSignal.write(JSON.stringify({ code, uid, reason }));
+    endSignal.remove();
+}
+function announceEnd(code: string, reason: EndReason, relay = true) {
+    const uid = lastActive?.uid;
+    if (!uid || uid !== auth.currentUser?.uid || lastActive?.code !== code || announced.has(code) || activeSession()) return;
+    announced.add(code);
+    if (relay) relayEnd(code, uid, reason);
+    window.dispatchEvent(new Event(`pf2e-session-${reason}`));
+}
+// Even entering another table and leaving it again invalidates a request still awaiting the server.
+let entryVersion = 0;
+let entryUid: string | undefined;
+/** Editing the choice after a timeout also withdraws consent to its late activation. */
+export function cancelPendingEntry() {
+    entryVersion++;
+    entryUid = undefined;
+}
+function beginEntry(uid: string) {
+    entryUid = uid;
+    const version = ++entryVersion;
+    const previous = activeStorage().read();
+    return () => version === entryVersion && auth.currentUser?.uid === uid && previous === activeStorage().read();
+}
+export function activateSession(s: ActiveSession | null) {
+    entryVersion++;
+    if (s) {
+        announced.delete(s.code);
+        activeStorage().write(JSON.stringify(s));
+        if (!s.gm) dismissGmless(s.uid, s.code);
+    } else activeStorage().remove();
+    window.dispatchEvent(new Event('pf2e-session'));
+}
 // On a cold load auth resolves after the first read of activeSession() (it compares the stored uid with auth.currentUser):
 // announce every auth change so open consumers (sheet dot, initiative panels, session link) realign.
 // The callback fires asynchronously, at whatever moment auth resolves: re-check `window` then (a test stubs a partial window for one case, and with
 // isolate:false the late callback of the first import lands in a later file: "window.dispatchEvent is not a function" as an unhandled rejection)
-if (typeof window !== 'undefined') onAuthStateChanged(auth, () => { if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('pf2e-session')); });
+if (typeof window !== 'undefined') onAuthStateChanged(auth, user => {
+    if (entryUid && user?.uid !== entryUid) cancelPendingEntry();
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('pf2e-session'));
+});
 export const sessionRef = (code: string) => doc(db, 'gmSessions', code);
-export async function createSession(options: { gmless?: boolean } = {}): Promise<string> {
-    const uid = auth.currentUser?.uid; if (!uid) throw new Error('auth');
-    const gmless = options.gmless === true;
+async function createTable(uid: string, gmless: boolean): Promise<string> {
     for (let attempt = 0; attempt < 5; attempt++) {
         const code = crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
         const made = await runTransaction(db, async tx => {
@@ -125,23 +167,54 @@ export async function createSession(options: { gmless?: boolean } = {}): Promise
         });
         if (made) {
             rememberClears(code, null);
-            lastCodeStorage().write(code);
-            activateSession({ code, uid, gm: !gmless });
+            if (gmless) rememberGmless(uid, code);
             return code;
         }
     }
     throw new Error('collision');
 }
+// A retry waits for the original transaction, including a late confirmation after the UI timeout.
+const creations = new Map<string, Promise<string>>();
+export async function createSession(options: { gmless?: boolean } = {}): Promise<string> {
+    const uid = auth.currentUser?.uid; if (!uid) throw new Error('auth');
+    const gmless = options.gmless === true;
+    const current = beginEntry(uid);
+    const saved = gmless && pendingGmless(uid);
+    if (saved) {
+        const gone = await discardMissingGmless(uid, saved);
+        if (!current() || pendingGmless(uid) !== (gone ? '' : saved)) throw new Error('superseded');
+        if (!gone) return saved;
+    }
+    const key = `${uid}/${gmless}`;
+    let work = creations.get(key);
+    if (!work) {
+        work = createTable(uid, gmless);
+        creations.set(key, work);
+        work.then(() => { if (gmless) creations.delete(key); }, () => creations.delete(key));
+    }
+    const code = await confirmedWithin(work);
+    if (!current()) throw new Error('superseded');
+    creations.delete(key);
+    // Without a GM, joinSession must register the member before any listener or publisher starts.
+    if (!gmless) {
+        lastCodeStorage(uid).write(code);
+        activateSession({ code, uid, gm: true });
+    }
+    return code;
+}
 export async function joinSessionAsGM(code: string) {
     code = code.trim().toUpperCase();
     const uid = auth.currentUser?.uid; if (!uid) throw new Error('auth');
-    const snap = await getDoc(sessionRef(code)); if (!snap.exists()) throw new Error('missing');
+    const current = beginEntry(uid);
+    const snap = await confirmedWithin(getDoc(sessionRef(code)));
+    if (!current()) return;
+    if (!snap.exists()) throw new Error('missing');
     if (snap.data().gmUid !== uid) throw new Error('not-gm');
     rememberClears(code, readSession(snap.data() as Session));
-    lastCodeStorage().write(code);
+    lastCodeStorage(uid).write(code);
     activateSession({ code, uid, gm: true });
     // The GM coming back reopens a table closed with «Chiudi sessione». A table being deleted is not reopened: the panel offers to finish.
-    if (snap.data().closed === true && snap.data().deleting !== true) await updateDoc(sessionRef(code), { closed: false, updatedAt: serverTimestamp() });
+    if (snap.data().closed === true && snap.data().deleting !== true) await confirmedWithin(updateDoc(sessionRef(code), { closed: false, updatedAt: serverTimestamp() }));
 }
 /** GM only: reopen a closed table (e.g. from a second GM device that stayed on it when another device closed it). */
 export function reopenSession(code: string) {
@@ -159,10 +232,10 @@ const deletingHere = new Set<string>();
 const finished = new Set<string>();
 /** Deletion whose outcome the server has not told yet. */
 export const DELETION_UNCONFIRMED = 'unconfirmed';
-const DELETE_TIMEOUT_MS = 20000;
+const SESSION_TIMEOUT_MS = 20000;
 const SERVER_STATE_TIMEOUT_MS = 8000;
 /** Rejects with `timeout` when the server has not answered in time: that is «not known», never «it did not happen». */
-function confirmedWithin<T>(work: Promise<T>, ms = DELETE_TIMEOUT_MS): Promise<T> {
+function confirmedWithin<T>(work: Promise<T>, ms = SESSION_TIMEOUT_MS): Promise<T> {
     return new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('timeout')), ms);
         work.then(value => { clearTimeout(timer); resolve(value); }, e => { clearTimeout(timer); reject(e); });
@@ -174,6 +247,12 @@ async function serverState(code: string): Promise<'gone' | 'deleting' | 'here' |
         const snap = await confirmedWithin(getDocFromServer(sessionRef(code)), SERVER_STATE_TIMEOUT_MS);
         return !snap.exists() ? 'gone' : snap.data().deleting === true ? 'deleting' : 'here';
     } catch { return 'unknown'; }
+}
+/** A missing network response must not cost the player a table already created. */
+export async function discardMissingGmless(uid: string, code: string) {
+    if (await serverState(code) !== 'gone') return false;
+    dismissGmless(uid, code);
+    return true;
 }
 /**
  * Reads go to the server on purpose: a list from the cache would leave documents behind. Writes are TRANSACTIONS: a transaction needs the
@@ -217,7 +296,9 @@ function finishDeletion(code: string) {
     if (finished.has(code)) return;
     finished.add(code);
     announced.add(code);
+    const active = activeSession();
     forgetSession(code);
+    if (active?.code === code) relayEnd(code, active.uid, 'deleted');
     window.dispatchEvent(new CustomEvent('pf2e-session-delete-done', { detail: { code } }));
 }
 const runningDeletions = new Map<string, Promise<void>>();
@@ -236,6 +317,10 @@ export function deleteSession(code: string): Promise<void> {
     }
     return run;
 }
+function deletionNotStarted(error: unknown, confirmedIntact = false) {
+    const cause = error as Error & { code?: string };
+    return Object.assign(new Error(cause.message, { cause }), { code: cause.code, deletionStarted: false, confirmedIntact });
+}
 async function runDeletion(code: string): Promise<void> {
     const uid = auth.currentUser?.uid; if (!uid) throw new Error('auth');
     const store = sessionDeletionStore(code);
@@ -253,10 +338,12 @@ async function runDeletion(code: string): Promise<void> {
         const message = (e as Error).message;
         if (!started) {
             if (message === SESSION_MISSING) forgetSession(code);
-            throw e;
+            throw deletionNotStarted(e);
         }
         // Gone all the same (another GM device finished first, or our last answer got lost): that is success
         const state = await serverState(code);
+        // A rejected transaction cannot mark the table later. A timeout can still be followed by a late commit.
+        if (state === 'here' && message !== 'timeout') throw deletionNotStarted(e, true);
         if (state !== 'gone') throw state === 'unknown' || message === 'timeout' ? new Error(DELETION_UNCONFIRMED) : e;
     } finally { deletingHere.delete(code); }
     finishDeletion(code);
@@ -270,23 +357,102 @@ function dropDeletedSession(code: string) {
     const s = activeSession();
     // Another table is active by now (another tab of this browser): not ours to touch
     if (deletingHere.has(code) || announced.has(code) || (s && s.code !== code)) return;
-    announced.add(code);
     forgetSession(code);
     // The shared storage was already cleared by another tab: this one still shows the table
     if (!s) window.dispatchEvent(new Event('pf2e-session'));
-    window.dispatchEvent(new Event('pf2e-session-deleted'));
+    announceEnd(code, 'deleted');
 }
-export async function joinSession(code: string, member: Member) {
+// Firestore may keep a member write queued offline. Share just the write, never its caller's activation.
+const registrations = new Map<string, { characterId: string; id: string; write: Promise<void> }>();
+function inRoster(data: { left?: boolean; registrationId?: string; characterId?: string }) {
+    return !data.left && (!data.registrationId || !!data.characterId);
+}
+function registerMember(code: string, member: Member) {
+    const key = `${code}/${member.uid}`;
+    const existing = registrations.get(key);
+    const ref = doc(db, 'gmSessions', code, 'members', member.uid);
+    if (existing && existing.characterId === member.characterId) {
+        // A reload or lost acknowledgement can leave the promise pending after the server committed.
+        const check = getDocFromServer(ref).then(snap => {
+            if (!snap.exists() || snap.metadata.fromCache || snap.metadata.hasPendingWrites
+                || snap.data().registrationId !== existing.id) return existing.write;
+            if (registrations.get(key) === existing) registrations.delete(key);
+        }, () => existing.write);
+        return Promise.race([existing.write, check]);
+    }
+    // Only the GM can delete a member. The queued write can outlive even the signed-in
+    // account. Merge just a receipt: preserve a disconnected character if there is one.
+    const id = crypto.randomUUID();
+    const write = Promise.resolve(setDoc(ref, {
+        uid: member.uid, registrationId: id,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    }, { merge: true })).finally(() => { if (registrations.get(key)?.id === id) registrations.delete(key); });
+    registrations.set(key, { characterId: member.characterId, id, write });
+    return write;
+}
+// SessionQueue may still be loading when the first session starts. Keep the notice
+// in this tab only, until the queue picks it up or the player leaves.
+let pendingJoinNotice: ActiveSession | null = null;
+export function takeJoinNotice() {
+    const notice = pendingJoinNotice;
+    pendingJoinNotice = null;
+    return notice;
+}
+export async function joinSession(code: string, member: Member, entryVisible?: () => boolean) {
     code = code.trim().toUpperCase();
-    const snap = await getDoc(sessionRef(code)); if (!snap.exists()) throw new Error('missing');
+    const latest = beginEntry(member.uid);
+    const active = activeSession();
+    if (active?.code === code && active.uid === member.uid && !active.gm) {
+        // Already seated: queue each choice in order, just like edits to the selected sheet.
+        // No late acknowledgement can change the local choice or reconnect a player who left.
+        updateSessionCharacter(active, member);
+        activateSession(active);
+        return;
+    }
+    const created = pendingGmless(member.uid) === code;
+    const current = () => latest() && (!created || pendingGmless(member.uid) === code);
+    // An identical retry already passed the table check. A new offline read
+    // could fail and orphan the original write just as it is acknowledged.
+    const pending = registrations.get(`${code}/${member.uid}`);
+    if (pending && pending.characterId === member.characterId) {
+        return completeEntry(code, member, current, entryVisible);
+    }
+    const snap = await confirmedWithin(getDoc(sessionRef(code)));
+    if (!snap.exists()) {
+        if (created && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites) dismissGmless(member.uid, code);
+        throw new Error('missing');
+    }
     const isGm = snap.data().gmUid === member.uid;
     // Being deleted: for a player it is already gone (the GM may still go in, to finish)
     if (!isGm && snap.data().deleting === true) throw new Error('missing');
+    if (!current()) return;
     rememberClears(code, readSession(snap.data() as Session));
-    lastCodeStorage().write(code);
-    if (isGm) { activateSession({ code, uid: member.uid, gm: true }); return; }
-    await setDoc(doc(db, 'gmSessions', code, 'members', member.uid), { ...sessionFields(member), createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-    activateSession({ code, uid: member.uid, gm: false });
+    if (isGm) {
+        lastCodeStorage(member.uid).write(code);
+        activateSession({ code, uid: member.uid, gm: true });
+        return;
+    }
+    return completeEntry(code, member, current, entryVisible);
+}
+function completeEntry(code: string, member: Member, current: () => boolean, entryVisible?: () => boolean) {
+    // The timer releases the form, not the continuation attached to the SDK write.
+    return confirmedWithin(registerMember(code, member).then(async () => {
+        if (!current()) return;
+        const recent = lastCodeStorage(member.uid);
+        if (recent.read() === code) recent.remove();
+        const ref = doc(db, 'gmSessions', code, 'members', member.uid);
+        // Queue presence in the same turn as activation, before any subsequent disconnect.
+        void Promise.resolve(updateDoc(ref, {
+            ...sessionFields(member), ...missingDefenseFields(member).deletions, tacticSignal: deleteField(),
+            left: false, connected: true, updatedAt: serverTimestamp(),
+        }))
+            .catch(e => reportSessionWriteError(code, e, 'Session presence unavailable'));
+        await joinWithSessionMember(member, async () => {
+            const session = { code, uid: member.uid, gm: false };
+            pendingJoinNotice = entryVisible && !entryVisible() ? session : null;
+            activateSession(session);
+        });
+    }));
 }
 /** BF5b: the initiative skills of the table's monsters are GM-only (`gmState/monsterSkills`); see gmRollSecrets.ts. */
 const monsterSkillsRef = (code: string) => doc(db, 'gmSessions', code, 'gmState', 'monsterSkills');
@@ -317,9 +483,9 @@ function statsMemory(code: string) {
     return memory;
 }
 const isRefused = (e: unknown) => (e as { code?: string } | null)?.code === 'permission-denied';
-function fallBackToLocalStats(code: string) {
+function fallBackToLocalStats(code: string, warn = true) {
     const memory = statsMemory(code);
-    if (memory.cloud) console.warn('Monster stats unavailable in the cloud: kept on this device only');
+    if (warn && memory.cloud) console.warn('Monster stats unavailable in the cloud: kept on this device only');
     memory.cloud = false;
     statsListeners.forEach(listener => listener());
 }
@@ -600,14 +766,32 @@ export function watchSession(code: string, next: (s: Session) => void, error: (e
     return () => { tableViews.delete(refresh); stop(); };
 }
 
+/** A denied listener can outlive the session. Check before reporting its failure. */
+export function unlessSessionRemoved(code: string, error: unknown, handle: () => void) {
+    if ((error as { code?: string } | null)?.code !== 'permission-denied') { handle(); return; }
+    void isRemovalFailure(code, error).then(removed => { if (!removed) handle(); });
+}
+
 function watchStoredSession(code: string, next: (s: Session, stats?: StatsMap) => void, error: (e: Error) => void, observe: (snapshot: TableSnapshot) => void) {
     if (!activeSession()?.gm) return onSnapshot(sessionRef(code), WITH_SERVER_ANSWER, s => { observe(s); const data = sessionData(code, s, false); if (data) next(data); }, error);
     // GM: the table comes back with its skills and stats (emits once the three documents arrived; sessions older than BF5b carry the skills in the entries).
     let session: Session | null = null, skills: Record<string, string> | null = null, stats: Record<string, CombatantStats> | null = null;
     const emit = () => { if (session && skills && stats) next({ ...session, monsters: mergeMonsterStats(mergeMonsterSkills(session.monsters || [], skills), stats) }, stats); };
     const stopSession = onSnapshot(sessionRef(code), WITH_SERVER_ANSWER, s => { observe(s); const data = sessionData(code, s, true); if (data) { session = data; healthVisibility.set(code, data.showMonsterHealth === true); emit(); } }, error);
-    const stopSkills = onSnapshot(monsterSkillsRef(code), s => { skills = s.exists() ? (s.data() as MonsterSkillsDoc).skills || {} : {}; emit(); }, e => { console.warn('Monster skills unavailable', e); skills = {}; emit(); });
-    const stopStats = onSnapshot(monsterStatsRef(code), s => { if (statsMemory(code).cloud) { stats = s.exists() ? (s.data() as MonsterStatsDoc).stats || {} : {}; emit(); } }, e => { console.warn('Monster stats unavailable', e); statsMemory(code).snapshotLost = true; if (isRefused(e)) fallBackToLocalStats(code); else { stats = statsMemory(code).stats; emit(); } });
+    const stopSkills = onSnapshot(monsterSkillsRef(code), s => { skills = s.exists() ? (s.data() as MonsterSkillsDoc).skills || {} : {}; emit(); },
+        e => {
+            unlessSessionRemoved(code, e, () => console.warn('Monster skills unavailable', e));
+            skills = {};
+            emit();
+        });
+    const stopStats = onSnapshot(monsterStatsRef(code), s => { if (statsMemory(code).cloud) { stats = s.exists() ? (s.data() as MonsterStatsDoc).stats || {} : {}; emit(); } },
+        e => {
+            // The local view must be available immediately, even while the server check is pending.
+            unlessSessionRemoved(code, e, () => console.warn('Monster stats unavailable', e));
+            statsMemory(code).snapshotLost = true;
+            if (isRefused(e)) fallBackToLocalStats(code, false);
+            else { stats = statsMemory(code).stats; emit(); }
+        });
     const syncLocal = () => { const memory = statsMemory(code); if (!memory.cloud || memory.snapshotLost) { stats = memory.stats; emit(); } };
     statsListeners.add(syncLocal);
     syncLocal();
@@ -616,7 +800,8 @@ function watchStoredSession(code: string, next: (s: Session, stats?: StatsMap) =
 /** Only «has the GM closed the table?», for the indicators that stay mounted (session link, menu): ONE listener on the session document and
  *  none of the GM-side work of `watchSession` (no GM-only documents, no side effects on the stats memory). */
 export function watchSessionClosed(code: string, next: (closed: boolean) => void, error: (e: Error) => void) {
-    return onSnapshot(sessionRef(code), WITH_SERVER_ANSWER, s => { const data = sessionData(code, s, activeSession()?.gm === true); if (data) next(data.closed === true); }, error);
+    return onSnapshot(sessionRef(code), WITH_SERVER_ANSWER, s => { const data = sessionData(code, s, activeSession()?.gm === true); if (data) next(data.closed === true); },
+        e => unlessSessionRemoved(code, e, () => error(e)));
 }
 /** Manual initiative order: a list of entry IDs in table order. An empty list means automatic order. Members may write it; see firestore.rules `order/manual`. */
 const manualOrderRef = (code: string) => doc(db, 'gmSessions', code, 'order', 'manual');
@@ -630,7 +815,7 @@ export function saveManualOrder(code: string, ids: string[]) {
     return setDoc(manualOrderRef(code), { ids: sessionFields(ids), updatedAt: serverTimestamp() });
 }
 export function watchMembers(code: string, next: (m: Member[]) => void, error: (e: Error) => void) {
-    return onSnapshot(query(collection(db, 'gmSessions', code, 'members'), orderBy('createdAt')), s => next(s.docs.map(d => { const data = d.data(); return { ...data, lastSeen: data.updatedAt?.toMillis?.() ?? Date.now() } as Member; }).filter(m => !m.left)), error);
+    return onSnapshot(query(collection(db, 'gmSessions', code, 'members'), orderBy('createdAt')), s => next(s.docs.map(d => { const data = d.data(); return { ...data, lastSeen: data.updatedAt?.toMillis?.() ?? Date.now() } as Member; }).filter(inRoster)), error);
 }
 /**
  * `giftId` (Tesoro del GM): id deterministico del dono. Un rinvio dopo un timeout riusa lo stesso id: se il documento c'e' gia' non si
@@ -748,7 +933,12 @@ export function watchRolls(code: string, secret: boolean, next: (r: SessionRoll[
     let rolls: SessionRoll[] | null = null, secrets: RollSecret[] | null = null;
     const emit = () => { if (rolls && secrets) next(mergeRollSecrets(rolls, secrets)); };
     const stopRolls = onSnapshot(rollsQuery, s => { rolls = s.docs.map(d => d.data() as SessionRoll); emit(); }, error);
-    const stopSecrets = onSnapshot(collection(db, 'gmSessions', code, 'rollSecrets'), s => { secrets = s.docs.map(d => d.data() as RollSecret); emit(); }, e => { console.warn('Roll secrets unavailable', e); secrets = []; emit(); });
+    const stopSecrets = onSnapshot(collection(db, 'gmSessions', code, 'rollSecrets'), s => { secrets = s.docs.map(d => d.data() as RollSecret); emit(); },
+        e => {
+            unlessSessionRemoved(code, e, () => console.warn('Roll secrets unavailable', e));
+            secrets = [];
+            emit();
+        });
     return () => { stopRolls(); stopSecrets(); };
 }
 /** BF5b. Every write of `monsters` by the GM splits the initiative skills off into the GM-only document, in the same batch. A gmless
@@ -1199,7 +1389,7 @@ export function updateSessionPlayerConditions(code: string, uid: string, op: Con
         const data = snap.data() as Session;
         if (data.gmless === true) return false;
         const members = await getDocs(collection(db, 'gmSessions', code, 'members'));
-        const memberUids = members.docs.filter(d => !(d.data() as Member).left).map(d => d.id);
+        const memberUids = members.docs.filter(d => inRoster(d.data())).map(d => d.id);
         if (!memberUids.includes(uid)) return false;
         // A reset may have overtaken either read, or even the start of this operation.
         // Keep the change (including a drop), but never write an old turn mark into a new fight.
@@ -1323,12 +1513,14 @@ export function clearSessionRolls(code: string, atClick: SessionRoll[]) {
             const snap = await tx.get(sessionRef(code));
             if (!snap.exists()) throw new Error(SESSION_MISSING);
             const session = readSession(snap.data() as Session);
-            const latest = latestInitiatives(rolls, session.initiativeClearedAt, session.rolledPlayerInitiatives, session.initiativeClearedAtServer);
+            const uids = new Set([...Object.keys(session.rolledPlayerInitiatives ?? {}), ...rolls.filter(r => r.kind === 'initiative' && !r.monsterId && !r.groupResult).map(r => r.uid)]);
             // Read membership in this transaction too: a concurrent removal invalidates the snapshot.
-            const members = await Promise.all([...latest.keys()].map(uid => tx.get(doc(db, 'gmSessions', code, 'members', uid))));
-            const rolledPlayerInitiatives = Object.fromEntries(members.filter(m => m.exists() && !m.data().left).map(m => {
-                const { total, timestamp, initiativeClearedAt } = latest.get(m.id)!;
-                return [m.id, { total, timestamp, initiativeClearedAt }];
+            const snapshots = await Promise.all([...uids].map(uid => tx.get(doc(db, 'gmSessions', code, 'members', uid))));
+            const members = snapshots.filter(m => m.exists() && inRoster(m.data())).map(m => m.data() as Member);
+            const latest = latestInitiatives(rolls, session.initiativeClearedAt, session.rolledPlayerInitiatives, session.initiativeClearedAtServer, members);
+            const rolledPlayerInitiatives = Object.fromEntries(members.filter(m => latest.has(m.uid)).map(m => {
+                const { total, timestamp, initiativeClearedAt } = latest.get(m.uid)!;
+                return [m.uid, { total, timestamp, initiativeClearedAt, characterId: m.characterId }];
             }));
             tx.update(sessionRef(code), {
                 rollsClearedAt, rollsClearedAtServer: serverTimestamp(), rollsClearedAtServerFor: rollsClearedAt, rollsClearDelay: elapsed(),
@@ -1375,6 +1567,11 @@ let membershipStop: (() => void) | null = null;
 let membershipKey = '';
 function syncMembershipWatch() {
     const s = activeSession();
+    if (s?.gm || s?.uid !== pendingJoinNotice?.uid || s?.code !== pendingJoinNotice?.code) pendingJoinNotice = null;
+    if (s) {
+        lastActive = s;
+        announced.delete(s.code);
+    }
     const key = s && !s.gm ? `${s.code}/${s.uid}` : '';
     if (key === membershipKey) return;
     membershipStop?.(); membershipStop = null; membershipKey = key;
@@ -1385,17 +1582,17 @@ function syncMembershipWatch() {
         void dropLostMembership(s.code);
     }, () => { /* rules/network: the heartbeat and roll errors already report it */ });
 }
-/** The player is out but the server did not say whether the table still exists: a neutral notice, never «the GM removed you». */
-const lostEvent = (state: 'here' | 'unknown') => new Event(state === 'here' ? 'pf2e-session-removed' : 'pf2e-session-left');
 /** The player's member document is gone: removed by the GM, or the whole session was deleted. The session is dropped at once, the notice says which. */
 async function dropLostMembership(code: string) {
     const s = activeSession();
     // Another table is active by now (another tab of this browser): leave it alone
-    if (announced.has(code) || (s && s.code !== code)) return;
+    if (announced.has(code) || s?.code !== code) return;
+    const audience = lastActive;
     activateSession(null);
     const state = await serverState(code);
-    if (state === 'gone' || state === 'deleting') { announced.add(code); forgetSession(code); window.dispatchEvent(new Event('pf2e-session-deleted')); }
-    else window.dispatchEvent(lostEvent(state));
+    if (lastActive !== audience || activeSession()) return;
+    if (state === 'gone' || state === 'deleting') dropDeletedSession(code);
+    else announceEnd(code, state === 'here' ? 'removed' : 'left');
 }
 /** True when a failure is only the consequence of the GM removing this player (permission-denied while its member document is gone) or of
  *  the session being deleted: the player is then dropped and the notice already says why (the GM of a table being deleted reads it on the
@@ -1407,25 +1604,50 @@ export async function isRemovalFailure(code: string, e: unknown): Promise<boolea
     // While this device is deleting, losing access (or the document) is expected; anything else is still an error
     if (deletingHere.has(code)) return reason === 'permission-denied' || reason === 'not-found';
     if (reason !== 'permission-denied') return false;
+    const left = () => {
+        const current = activeSession();
+        return current?.code !== code || current.uid !== s.uid;
+    };
     try {
         const state = await serverState(code);
+        if (left()) return true;
         if (state === 'deleting' && s.gm) return true;
         if (state === 'gone' || state === 'deleting') { dropDeletedSession(code); return true; }
         if (s.gm) return false;
-        const snap = await getDoc(doc(db, 'gmSessions', code, 'members', s.uid));
-        if (snap.exists() || snap.metadata.fromCache) return false;
-        if (activeSession()?.code === code) {
-            activateSession(null);
-            window.dispatchEvent(lostEvent(state));
-        }
+        // Even a server-source getDoc can reuse the view of a live listener
+        // which has not seen the removal yet. A transaction reads independently.
+        const ref = doc(db, 'gmSessions', code, 'members', s.uid);
+        const snap = await confirmedWithin(runTransaction(db, tx => tx.get(ref)), SERVER_STATE_TIMEOUT_MS);
+        if (left()) return true;
+        if (!saysGone(snap)) return false;
+        activateSession(null);
+        announceEnd(code, state === 'here' ? 'removed' : 'left');
         return true;
-    } catch { return false; }
+    } catch { return left(); }
 }
-function reportSessionWriteError(code: string, e: unknown) {
-    void isRemovalFailure(code, e).then(removed => { if (!removed) window.dispatchEvent(new Event('pf2e-session-error')); });
+function reportSessionWriteError(code: string, e: unknown, label?: string) {
+    void isRemovalFailure(code, e).then(removed => {
+        if (label && (!removed || (e as { code?: string } | null)?.code !== 'permission-denied')) console.error(label, e);
+        if (!removed) window.dispatchEvent(new Event('pf2e-session-error'));
+    });
 }
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('pf2e-session', syncMembershipWatch);
+    // Other tabs change the shared slot without calling activateSession on this page.
+    window.addEventListener('storage', (event: StorageEvent) => {
+        if (event.key === SESSION_END_KEY && event.newValue) {
+            let signal;
+            try { signal = JSON.parse(event.newValue); } catch { return; }
+            if (signal?.uid === lastActive?.uid && ['removed', 'deleted', 'left'].includes(signal?.reason) && !deletingHere.has(signal.code)) {
+                announceEnd(signal.code, signal.reason, false);
+            }
+            return;
+        }
+        if (event.key !== null && event.key !== ACTIVE_SESSION_KEY) return;
+        entryVersion++;
+        refreshSessionSlotsFromStorage(event.key);
+        window.dispatchEvent(new Event('pf2e-session'));
+    });
     syncMembershipWatch();
 }
 // IndexedDB persists pending Firestore mutations across reloads and tab closure. The SDK
@@ -1568,7 +1790,7 @@ export function flushSessionRolls() {
                 saveQueue(queue().filter(q => q.code !== queued.code || JSON.stringify(q.roll) !== JSON.stringify(queued.roll)));
                 saved = true;
             })
-            .catch(e => { console.error('Session roll pending', e); reportSessionWriteError(item.code, e); })
+            .catch(e => reportSessionWriteError(item.code, e, 'Session roll pending'))
             .finally(() => {
                 sending.delete(item.roll.id);
                 if (saved && queue().some(q => q.roll.id === item.roll.id)) flushSessionRolls();
@@ -1594,7 +1816,12 @@ export function shareSessionRoll(roll: DiceRoll & Partial<MonsterRollMetadata>, 
     }
     const member = readSessionMember();
     const visibility = resolveRollVisibility({ isGm: s.gm, requested: roll.visibility, override: visibilityOverride });
-    const item: Queued = { code: s.code, roll: sessionRollPayload(roll, { uid: s.uid, rollerName: auth.currentUser?.displayName || auth.currentUser?.email || s.uid, characterName: s.gm ? (roll.monsterName || roll.label || 'GM') : member?.characterName || '', perception: member?.perception || 0, visibility }) };
+    const item: Queued = { code: s.code, roll: sessionRollPayload(roll, {
+        uid: s.uid, rollerName: auth.currentUser?.displayName || auth.currentUser?.email || s.uid,
+        characterName: s.gm ? (roll.monsterName || roll.label || 'GM') : member?.characterName || '',
+        characterId: !s.gm && roll.kind === 'initiative' ? member?.characterId : undefined,
+        perception: member?.perception || 0, visibility,
+    }) };
     const waiting = queue().map(q => ({ ...q, id: q.roll.id }));
     // A correction of a queued roll is still the same throw.
     const previous = waiting.find(q => q.code === s.code && q.roll.uid === s.uid && q.id === item.roll.id);
@@ -1628,7 +1855,8 @@ export function rollSessionMonster(
 /** Presence is a heartbeat lease: closed/offline tabs expire after 90 seconds. */
 export function heartbeatSession() {
     const s = activeSession(); if (!s || s.gm) return;
-    void updateDoc(doc(db, 'gmSessions', s.code, 'members', s.uid), { connected: true, updatedAt: serverTimestamp() }).catch(e => console.error('Session presence unavailable', e));
+    void updateDoc(doc(db, 'gmSessions', s.code, 'members', s.uid), { connected: true, updatedAt: serverTimestamp() })
+        .catch(e => reportSessionWriteError(s.code, e, 'Session presence unavailable'));
 }
 
 /**
@@ -1641,7 +1869,7 @@ export function sendTacticSignal(tacticId: string) {
     const now = getSessionTurn();
     const turn = now?.code === s.code && now.running ? { turn: `${now.round}|${now.currentTurn}` } : {};
     void updateDoc(doc(db, 'gmSessions', s.code, 'members', s.uid), { tacticSignal: { tactic: tacticId, n: crypto.randomUUID().slice(0, 13), ...turn }, updatedAt: serverTimestamp() })
-        .catch(e => { console.error('Tactic signal failed', e); reportSessionWriteError(s.code, e); });
+        .catch(e => reportSessionWriteError(s.code, e, 'Tactic signal failed'));
 }
 
 /** Publish the selected sheet's current values without replacing presence or creation time. */
@@ -1649,14 +1877,21 @@ export function publishSessionCharacter(stats: SessionCharacterStats) {
     const s = activeSession(); if (!s || s.gm) return;
     const member = readSessionMember();
     if (!member || member.uid !== s.uid) return;
+    updateSessionCharacter(s, { ...stats, characterId: member.characterId }, member);
+}
+function missingDefenseFields(stats: SessionCharacterStats, previous?: Member) {
+    const removed = (['perceptionDC', 'skillDCs', 'skillDCsNoArmor', 'dcNotes'] as const).filter(k => (!previous || k in previous) && !(k in stats));
+    return { removed, deletions: Object.fromEntries(removed.map(k => [k, deleteField()])) };
+}
+function updateSessionCharacter(s: ActiveSession, stats: SessionCharacterStats & { characterId: string }, previous?: Member) {
     // F7 L2: `offers` sempre presente (anche `[]`), cosi' un'offerta ritirata sparisce dal documento del membro; lo stesso per `minions`
     const payload = { ...stats, offers: stats.offers ?? [], minions: stats.minions ?? [] };
     // CD difensive opzionali (perceptionDC, skillDCs, dcNotes): presenti solo se una regola `*-dc` le tocca; se non servono piu' si cancellano dal documento
-    // (updateDoc non toglie da solo i campi assenti). Solo quelli che questo dispositivo aveva pubblicato: `deleteField` si legge solo allora.
-    const removed = (['perceptionDC', 'skillDCs', 'skillDCsNoArmor', 'dcNotes'] as const).filter(k => k in member && !(k in stats));
-    sessionMemberSlot().write(JSON.stringify({ ...Object.fromEntries(Object.entries(member).filter(([k]) => !(removed as readonly string[]).includes(k))), ...payload })); // B606: never throws; with the storage full it stays in memory
-
-    const deletions = Object.fromEntries(removed.map(k => [k, deleteField()]));
+    // Al cambio di PG cancellare anche le CD assenti dalla copia locale. Per le modifiche allo stesso PG bastano quelle pubblicate prima.
+    const { removed, deletions } = missingDefenseFields(stats, previous);
+    const local = { ...previous, ...payload };
+    for (const key of removed) delete local[key];
     void updateDoc(doc(db, 'gmSessions', s.code, 'members', s.uid), { ...sessionFields(payload), ...deletions, updatedAt: serverTimestamp() })
-        .catch(e => { console.error('Session character update failed', e); reportSessionWriteError(s.code, e); });
+        .catch(e => reportSessionWriteError(s.code, e, 'Session character update failed'));
+    sessionMemberSlot().write(JSON.stringify(local));
 }

@@ -166,7 +166,23 @@ describe('Druido: Verdant Weapon', () => {
     });
 });
 
-import { getDruidFeatReminders } from './druidGaps';
+import { DRUID_FEAT_REMINDERS, getDruidFeatReminders } from './druidGaps';
+import { getFeatById } from '../data';
+
+it('tutti i promemoria prima e dopo la migrazione seguono il livello', () => {
+    for (const row of DRUID_FEAT_REMINDERS) {
+        const f = getFeatById(row.featIds[0])!;
+        for (const id of [f.id, f.rawId!]) {
+            const plan = [feat(id, f.level)];
+            expect(getDruidFeatReminders(mk(f.level, plan)), id).toContain(row);
+            expect(getDruidFeatReminders(mk(f.level - 1, plan))).not.toContain(row);
+        }
+    }
+});
+
+it('Pristine Weapon indica il sanguinamento persistente nel dettaglio inglese', () => {
+    expect(getFeatById('pristine-weapon')!.description).toContain('1d6 persistent bleed');
+});
 
 describe('Druido: promemoria dei talenti', () => {
     it('Wildsong sempre, gli altri solo con il talento', () => {

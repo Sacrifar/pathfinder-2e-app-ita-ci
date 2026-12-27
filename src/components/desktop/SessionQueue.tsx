@@ -6,7 +6,7 @@ import { Icon } from '../common/Icon';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { SessionLink } from './SessionLink';
 import { TacticSignalNotices } from './TacticSignalNotices';
-import { flushSessionRolls, activeSession, heartbeatSession, publishSessionCharacter, watchSessionGifts, deleteSessionGift } from '../../services/gmSession';
+import { flushSessionRolls, activeSession, heartbeatSession, publishSessionCharacter, watchSessionGifts, deleteSessionGift, takeJoinNotice, type ActiveSession } from '../../services/gmSession';
 import { receiveSessionGift } from '../../services/sessionGiftDelivery';
 import { isCoinGift, isEffectGift, resolveEffectGift, validCoinGiftCopper, type SessionGift } from '../../utils/sessionGift';
 import { effectNameIt } from '../../data/effectLibrary';
@@ -24,6 +24,7 @@ import { loadGameData } from '../../data/gameDataLoader';
 import { isGameDataReady, onGameDataSet } from '../../data/gameDataStore';
 import { sessionMemberSlot } from '../../utils/sessionMemberStorage';
 import type { Member } from '../../services/gmSession';
+import { reportSessionListenerFailure } from '../../services/sessionFeedback';
 function formatCoinsText(cp: number, t: (key: string) => string): string {
     const coins = cpToCoins(cp);
     const parts = (['pp', 'gp', 'sp', 'cp'] as const).filter(type => coins[type] > 0).map(type => `${coins[type]} ${t(`currency.${type}`).toLowerCase()}`);
@@ -36,6 +37,7 @@ export function SessionQueue() {
     const languageRef = useRef(language);
     languageRef.current = language;
     const [giftError, setGiftError] = useState(false);
+    const [joined, setJoined] = useState<ActiveSession | null>(null);
     // On phones the session lives in the sheet itself (status dot and Initiative tab), so the floating bar is desktop-only.
     const isMobile = useMediaQuery('(max-width: 767.98px)');
     // The desktop character sheet shows the session link in its top bar instead.
@@ -45,7 +47,17 @@ export function SessionQueue() {
     useEffect(() => {
         flushSessionRolls(); const timer = window.setInterval(flushSessionRolls, 15000);
         heartbeatSession(); const presenceTimer = window.setInterval(heartbeatSession, 30000);
-        const fail = () => setError(true); const cleared = () => setError(false); const update = () => setActive(activeSession()); update();
+        const fail = () => setError(true); const cleared = () => setError(false);
+        const update = () => {
+            const session = activeSession();
+            setActive(session);
+            const notice = takeJoinNotice();
+            setJoined(previous => {
+                const next = notice ?? previous;
+                return session && !session.gm && session.uid === next?.uid && session.code === next.code ? next : null;
+            });
+        };
+        update();
         window.addEventListener('online', flushSessionRolls); window.addEventListener('pf2e-session-error', fail); window.addEventListener('pf2e-session', update); window.addEventListener('pf2e-session-removed', cleared); window.addEventListener('pf2e-session-deleted', cleared); window.addEventListener('pf2e-session-left', cleared);
         return () => { clearInterval(timer); clearInterval(presenceTimer); window.removeEventListener('online', flushSessionRolls); window.removeEventListener('pf2e-session-error', fail); window.removeEventListener('pf2e-session', update); window.removeEventListener('pf2e-session-removed', cleared); window.removeEventListener('pf2e-session-deleted', cleared); window.removeEventListener('pf2e-session-left', cleared); };
     }, [user]);
@@ -88,11 +100,15 @@ export function SessionQueue() {
         const publish = () => {
             if (!current()) return;
             try {
-                const member = JSON.parse(sessionMemberSlot().read() || 'null') as Member | null;
+                const selected = sessionMemberSlot().read();
+                const member = JSON.parse(selected || 'null') as Member | null;
                 if (!member || member.uid !== active.uid) return;
                 refreshCustomLibraries();
                 const character = getCharacter(member.characterId);
-                if (character) publishSessionCharacter(getSessionCharacterStats(prepareStoredCharacter(character)));
+                if (!character) return;
+                const stats = getSessionCharacterStats(prepareStoredCharacter(character));
+                // Another tab may have switched sheets while we calculated the stats.
+                if (sessionMemberSlot().read() === selected) publishSessionCharacter(stats);
             } catch (e) { console.error('Session character unavailable', e); setError(true); }
         };
         const schedule = () => { clearTimeout(timer); timer = setTimeout(publish, 200); };
@@ -105,8 +121,11 @@ export function SessionQueue() {
         window.addEventListener('storage', storage);
         return () => { unsubscribe(); clearTimeout(timer); window.removeEventListener('pf2e-characters-changed', schedule); window.removeEventListener('pf2e-characters-synced', schedule); window.removeEventListener('storage', storage); };
     }, [active, user?.uid, dataReady]);
+    // Switching characters republishes the sheet but keeps the original notice timeout.
     useEffect(() => {
         setGiftNotices([]);
+    }, [active?.code, active?.uid, user?.uid]);
+    useEffect(() => {
         setGiftError(false);
         if (!active || active.gm || active.uid !== user?.uid || !dataReady) return;
         let stopped = false;
@@ -153,7 +172,7 @@ export function SessionQueue() {
         };
         const stop = watchSessionGifts(active.code, active.uid, gifts => { pending = gifts; receive(); }, err => {
             listenerFailed = true;
-            console.error('Session gift listener failed', err); setGiftError(true);
+            void reportSessionListenerFailure(active.code, err, 'Session gift listener failed', () => { if (!stopped) setGiftError(true); });
         });
         const timer = window.setInterval(receive, 15000);
         window.addEventListener('online', receive);
@@ -169,13 +188,38 @@ export function SessionQueue() {
         const timer = window.setTimeout(() => setGiftNotices([]), 8000);
         return () => clearTimeout(timer);
     }, [giftNotices]);
+    useEffect(() => {
+        if (!joined) return;
+        const timer = window.setTimeout(() => setJoined(null), 8000);
+        return () => clearTimeout(timer);
+    }, [joined]);
+    const showJoin = joined && playerSessionActive && joined.uid === user?.uid;
+    const showNotice = !!showJoin || giftNotices.length > 0 || giftError;
+    const giftNotice = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const notice = giftNotice.current;
+        if (!isMobile || !notice || typeof ResizeObserver === 'undefined') return;
+        // The drawer scrolls independently. Reserve just the visible height, including wrapped names.
+        const root = document.documentElement;
+        const observer = new ResizeObserver(() => {
+            root.style.setProperty('--gift-notice-height', `${notice.offsetHeight}px`);
+        });
+        observer.observe(notice, { box: 'border-box' });
+        return () => {
+            observer.disconnect();
+            root.style.removeProperty('--gift-notice-height');
+        };
+    }, [isMobile, showNotice]);
     return (
         <>
             {playerSessionActive && dataReady && <TacticSignalNotices />}
-            {(giftNotices.length > 0 || giftError) && <div role={giftError ? 'alert' : 'status'} style={{ position: 'fixed', bottom: 76, left: 12, right: 12, zIndex: 9999, background: '#1f2937', color: '#fff', padding: '12px', borderRadius: '6px' }}>
-                {giftError && <span style={{ display: 'block' }}>{t('gm.giftReceiveError')}</span>}
-                {giftNotices.map(notice => <span key={notice.id} style={{ display: 'block' }}>{`${t(notice.coinCp !== undefined ? 'gm.coinGiftReceived' : notice.isEffect ? 'gm.effectGiftReceived' : 'gm.giftReceived')}: ${notice.coinCp !== undefined ? formatCoinsText(notice.coinCp, t) : notice.itemName} (${notice.fromName || t('character.unnamed')} → ${notice.characterName || t('character.unnamed')})`}</span>)}
-                <button type="button" aria-label={t('actions.close')} onClick={() => { setGiftNotices([]); setGiftError(false); }} style={{ marginLeft: 12 }}><Icon name="close" /></button>
+            {showNotice && <div ref={giftNotice} className="gift-notice" role={giftError ? 'alert' : 'status'}>
+                <div className="gift-notice-messages">
+                    {showJoin && <div className="session-join-notice">{t('gm.sessionJoined')}</div>}
+                    {giftError && <div>{t('gm.giftReceiveError')}</div>}
+                    {giftNotices.map(notice => <div key={notice.id}>{`${t(notice.coinCp !== undefined ? 'gm.coinGiftReceived' : notice.isEffect ? 'gm.effectGiftReceived' : 'gm.giftReceived')}: ${notice.coinCp !== undefined ? formatCoinsText(notice.coinCp, t) : notice.itemName} (${notice.fromName || t('character.unnamed')} → ${notice.characterName || t('character.unnamed')})`}</div>)}
+                </div>
+                <button type="button" className="gift-notice-close" aria-label={t('actions.close')} onClick={() => { setJoined(null); setGiftNotices([]); setGiftError(false); }}><Icon name="close" /></button>
             </div>}
             {active && !isMobile && !hideFloatingLink && <SessionLink floating />}
             {error && (

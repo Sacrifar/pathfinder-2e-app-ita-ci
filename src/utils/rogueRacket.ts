@@ -205,23 +205,3 @@ export function getRacketSkills(racketId: string): string[] {
 export function isValidRacket(racketId: string): boolean {
     return racketId in ROGUE_RACKETS;
 }
-
-/**
- * Get off-guard duration for Mastermind Recall Knowledge
- */
-export function getMastermindOffGuardDuration(character: Character, isCriticalSuccess: boolean): string {
-    if (isCriticalSuccess) {
-        return '1 minute';
-    }
-    return 'next turn';
-}
-
-/**
- * Get off-guard duration for Scoundrel Feint
- */
-export function getScoundrelOffGuardDuration(isCriticalSuccess: boolean): string {
-    if (isCriticalSuccess) {
-        return 'all melee attacks until next turn';
-    }
-    return 'your melee attacks until next turn';
-}

@@ -14,6 +14,7 @@ import {
     splitProceeds, type SellMode, type SellRequest,
 } from '../../utils/sellItems';
 import { MAX_COIN_GIFT_RECIPIENTS, activeSession, watchMembers, type ActiveSession, type Member } from '../../services/gmSession';
+import { reportSessionListenerFailure } from '../../services/sessionFeedback';
 import { COIN_GIFT_MAX_CP } from '../../utils/sessionGift';
 import { subscribeSessionChange } from '../../hooks/useSessionCharacterRole';
 
@@ -67,7 +68,7 @@ function useSessionPeers(enabled: boolean) {
     useEffect(() => {
         if (!enabled || !code) { setRoster(undefined); return; }
         const stop = watchMembers(code, members => setRoster({ code, members }), error => {
-            console.error('Session members unavailable', error);
+            void reportSessionListenerFailure(code, error, 'Session members unavailable');
             setRoster(undefined);
         });
         const tick = window.setInterval(() => setNow(Date.now()), 30000);
@@ -102,6 +103,7 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
     const [open, setOpen] = useState(false);
     const [lines, setLines] = useState<SaleLine[]>([]);
     const [pick, setPick] = useState('');
+    const focusRateFor = useRef<string | null>(null);
     const [message, setMessage] = useState<string | typeof SESSION_CHANGED>('');
     const [messageIsError, setMessageIsError] = useState(false);
     const [fundSession, setFundSession] = useState<ActiveSession | null>(null);
@@ -169,7 +171,10 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
     const addLine = () => {
         const item = equipment.find(e => matchesItemKey(e, pick));
         if (!item) return;
-        setLines([...liveLines, { key: itemKey(item), quantity: 1, mode: getDefaultSellMode(item) }]);
+        const key = itemKey(item);
+        // Adding the last available item removes the focused Add button.
+        if (sellable.length === 1) focusRateFor.current = key;
+        setLines([...liveLines, { key, quantity: 1, mode: getDefaultSellMode(item) }]);
         setPick('');
         setMessage('');
     };
@@ -319,27 +324,30 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
                     )}
                     <p className="gear-sell-hint">{t('gear.sell.hint')}</p>
 
-                    <div className="gear-sell-add">
-                        <select
-                            aria-label={t('gear.sell.addPlaceholder')}
-                            value={pick}
-                            onChange={event => setPick(event.target.value)}
-                            disabled={sellable.length === 0}
-                        >
-                            <option value="">{sellable.length === 0 ? t('gear.sell.noneSellable') : t('gear.sell.addPlaceholder')}</option>
-                            {sellable.map(item => {
-                                const quantity = getStackQuantity(item);
-                                return (
-                                    <option key={itemKey(item)} value={itemKey(item)}>
-                                        {getItemName(item)}{quantity > 1 ? ` ×${quantity}` : ''}{isItemInUse(character, item) ? ` (${t('gear.sell.inUseShort')})` : ''}
-                                    </option>
-                                );
-                            })}
-                        </select>
-                        <button type="button" className="btn-secondary" onClick={addLine} disabled={!pick}>
-                            + {t('gear.sell.add')}
-                        </button>
-                    </div>
+                    {sellable.length === 0 ? (
+                        <p className="gear-sell-add gear-sell-hint">{t('gear.sell.noneSellable')}</p>
+                    ) : (
+                        <div className="gear-sell-add">
+                            <select
+                                aria-label={t('gear.sell.addPlaceholder')}
+                                value={pick}
+                                onChange={event => setPick(event.target.value)}
+                            >
+                                <option value="">{t('gear.sell.addPlaceholder')}</option>
+                                {sellable.map(item => {
+                                    const quantity = getStackQuantity(item);
+                                    return (
+                                        <option key={itemKey(item)} value={itemKey(item)}>
+                                            {getItemName(item)}{quantity > 1 ? ` ×${quantity}` : ''}{isItemInUse(character, item) ? ` (${t('gear.sell.inUseShort')})` : ''}
+                                        </option>
+                                    );
+                                })}
+                            </select>
+                            <button type="button" className="btn-secondary" onClick={addLine} disabled={!pick}>
+                                + {t('gear.sell.add')}
+                            </button>
+                        </div>
+                    )}
 
                     {liveLines.length === 0 ? (
                         <div className="section-empty">{t('gear.sell.empty')}</div>
@@ -382,6 +390,11 @@ export const GearSellSection: React.FC<GearSellSectionProps> = ({ character, onC
                                                 </div>
                                             )}
                                             <select
+                                                ref={select => {
+                                                    if (!select || focusRateFor.current !== line.key) return;
+                                                    focusRateFor.current = null;
+                                                    select.focus?.();
+                                                }}
                                                 aria-label={`${t('gear.sell.rate')}: ${name}`}
                                                 value={line.mode}
                                                 onChange={event => updateLine(line.key, { mode: event.target.value as SellMode })}

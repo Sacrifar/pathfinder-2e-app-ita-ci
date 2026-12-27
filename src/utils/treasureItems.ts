@@ -1,5 +1,6 @@
 import type { EquippedItem } from '../types/character';
 import { getArmor, getGear, getShields, getWeapons } from '../data/pf2e-loader';
+import { foldedNamesOf, foldName, type FormerNameFinder } from '../data/formerItalianNames';
 import { withBaseRunes } from './baseRunes';
 import { generateInstanceId } from './equipmentInstance';
 
@@ -22,8 +23,6 @@ export interface TreasureCatalogEntry {
 
 const MAX_RESULTS = 25;
 
-const fold = (text: string): string => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
 /** Catalogo completo (armi, armature, scudi, oggetti): chiamare solo a gioco dati caricato, mai a livello di modulo. */
 export function treasureCatalog(): TreasureCatalogEntry[] {
     // Gli oggetti con rune proprie (Handwraps of Mighty Blows) stanno sia tra le armi sia tra l'equipaggiamento: una sola voce per id,
@@ -42,16 +41,20 @@ export function treasureCatalog(): TreasureCatalogEntry[] {
     return all.filter(entry => (seen.has(entry.id) ? false : (seen.add(entry.id), true)));
 }
 
-/** Ricerca bilingue (nome inglese o italiano, senza accenti, per parti): prima i nomi che iniziano con il testo, poi gli altri. */
-export function searchTreasureCatalog(entries: readonly TreasureCatalogEntry[], query: string): TreasureCatalogEntry[] {
-    const q = fold(query.trim());
+/**
+ * Ricerca bilingue (nome inglese o italiano, senza accenti, per parti): prima il nome esatto, poi i nomi che iniziano con il testo, poi gli
+ * altri, infine quelli trovati solo col nome italiano di prima (`findFormer`, interfaccia italiana).
+ */
+export function searchTreasureCatalog(entries: readonly TreasureCatalogEntry[], query: string, findFormer?: FormerNameFinder): TreasureCatalogEntry[] {
+    const q = foldName(query.trim());
     if (q.length < 2) return [];
     const words = q.split(/\s+/);
     const scored: Array<{ entry: TreasureCatalogEntry; rank: number }> = [];
     for (const entry of entries) {
-        const names = [fold(entry.name), entry.nameIt ? fold(entry.nameIt) : ''];
-        if (!names.some(name => words.every(word => name.includes(word)))) continue;
-        scored.push({ entry, rank: names.some(name => name.startsWith(q)) ? 0 : 1 });
+        const names = foldedNamesOf(entry);
+        const today = names.some(name => words.every(word => name.includes(word)));
+        if (!today && !findFormer?.('equipment', entry, query)) continue;
+        scored.push({ entry, rank: !today ? 3 : names.includes(q) ? 0 : names.some(name => name.startsWith(q)) ? 1 : 2 });
     }
     scored.sort((a, b) => a.rank - b.rank || a.entry.name.localeCompare(b.entry.name));
     return scored.slice(0, MAX_RESULTS).map(s => s.entry);

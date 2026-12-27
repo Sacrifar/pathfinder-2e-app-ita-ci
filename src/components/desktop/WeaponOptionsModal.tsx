@@ -41,6 +41,9 @@ import { getItemDefaultPicks, getItemRuleChoices } from '../../utils/itemRuleCho
 import { itemChoiceFlagLabel, itemChoiceOptions } from '../../utils/choiceLabel';
 import { DamageFormula } from '../common/DamageFormula';
 import { RuneCardCheck } from './RuneCardCheck';
+import { searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 
 interface WeaponOptionsModalProps {
     character: Character;
@@ -201,16 +204,16 @@ export const WeaponOptionsModal: React.FC<WeaponOptionsModalProps> = ({
 
     // Filter runes by search
     const [runeSearch, setRuneSearch] = useState('');
+    const findFormer = useFormerNames();
     const filteredRunes = useMemo(() => {
         if (!runeSearch) return allPropertyRunes;
         const search = runeSearch.toLowerCase();
-        return allPropertyRunes.filter(rune =>
+        return searchWithFormerNames(allPropertyRunes, runeSearch, rune =>
             rune.name.toLowerCase().includes(search) ||
-            (rune.nameIt && rune.nameIt.toLowerCase().includes(search)) ||
-            (rune.description && rune.description.toLowerCase().includes(search)) ||
-            (rune.descriptionIt && rune.descriptionIt.toLowerCase().includes(search))
-        );
-    }, [allPropertyRunes, runeSearch]);
+            !!rune.nameIt?.toLowerCase().includes(search) ||
+            !!rune.description?.toLowerCase().includes(search) ||
+            !!rune.descriptionIt?.toLowerCase().includes(search), 'equipment', findFormer);
+    }, [allPropertyRunes, runeSearch, findFormer]);
 
     // «Buy» cannot charge a material without a listed price: it stays off while one is being added, and the window says why
     const materialUnpriced = isMaterialPriceMissing(weaponCustomization?.material, material);
@@ -609,8 +612,7 @@ export const WeaponOptionsModal: React.FC<WeaponOptionsModalProps> = ({
                                                 value={newExtraKind}
                                                 onChange={(e) => setNewExtraKind(e.target.value as ExtraDamageKind)}
                                                 aria-label={t('weaponOptions.extraDamageKind')}
-                                                className="option-select"
-                                                style={{ minWidth: 0, flex: '2 1 130px' }}
+                                                className="option-select extra-damage-kind"
                                             >
                                                 {EXTRA_DAMAGE_KINDS.map(kind => (
                                                     <option key={kind} value={kind}>{kind === 'bonus' ? t('weaponOptions.damageBonus') : kind}</option>
@@ -620,8 +622,7 @@ export const WeaponOptionsModal: React.FC<WeaponOptionsModalProps> = ({
                                                 value={newExtraType}
                                                 onChange={(e) => setNewExtraType(e.target.value)}
                                                 aria-label={t('weapons.customDamageType')}
-                                                className="option-select"
-                                                style={{ minWidth: 0, flex: '1 1 90px' }}
+                                                className="option-select extra-damage-type"
                                             >
                                                 {EXTRA_DAMAGE_TYPES.map(type => {
                                                     const label = localizeSpellDamage(type, language);
@@ -791,6 +792,7 @@ export const WeaponOptionsModal: React.FC<WeaponOptionsModalProps> = ({
                                                     <div className="rune-name-info">
                                                         <span className="rune-name">
                                                             {language === 'it' && rune.nameIt ? rune.nameIt : rune.name}
+                                                            <FormerNameNote find={findFormer} category="equipment" item={rune} query={runeSearch} />
                                                         </span>
                                                         <span className="rune-meta">
                                                             {runeLevelLabel(t, rune.level)} • {rune.price} {gp} • {runeRarityLabel(t, rune.rarity)}

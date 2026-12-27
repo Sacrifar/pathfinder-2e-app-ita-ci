@@ -8,7 +8,7 @@ import { deleteSession, DELETION_UNCONFIRMED } from './gmSession';
 import { SESSION_MISSING } from './gmSessionBatch';
 import { SESSION_NOT_GM } from './gmSessionDelete';
 
-export type DeletionStatus = { running: true } | { running: false; errorKey: string };
+export type DeletionStatus = { running: true } | { running: false; errorKey: string; resume: boolean };
 
 /** Read only when a deletion fails: pages that import this module are tested with partial mocks of the services. */
 const errorKey = (message: string) => (message === SESSION_NOT_GM ? 'gm.deleteSessionNotGm'
@@ -25,10 +25,16 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 }
 /** Never rejects. True when the session is deleted. */
 export function startDeletion(code: string): Promise<boolean> {
+    const previous = states.get(code);
     set(code, { running: true });
     return deleteSession(code).then(() => { set(code, undefined); return true; }, e => {
         console.error('Session deletion failed', e);
-        set(code, { running: false, errorKey: errorKey((e as Error).message) });
+        const key = errorKey((e as Error).message);
+        // A failed initial read tells us nothing about the previous attempt.
+        const keepPrevious = !e.confirmedIntact && !!previous && !previous.running && previous.resume;
+        const resume = key === 'gm.deleteSessionUnconfirmed'
+            || (key === 'gm.deleteSessionFailed' && (e.deletionStarted !== false || keepPrevious));
+        set(code, { running: false, errorKey: key, resume });
         return false;
     });
 }

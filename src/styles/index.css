@@ -135,7 +135,7 @@ button:disabled {
 }
 
 /* === Inputs === */
-/* Native checkboxes/radios are excluded: padding, transition and the focus scale below resize them between
+/* Native checkboxes/radios are excluded: padding and transitions can resize them between
    mousedown and mouseup, so the click lands on the label and nothing toggles. :where() keeps specificity at 0,0,1. */
 input:where(:not([type="checkbox"], [type="radio"])),
 textarea,
@@ -150,23 +150,11 @@ select {
     transition: all var(--transition-fast);
 }
 
-input:where(:not([type="checkbox"], [type="radio"])):focus,
-textarea:focus,
-select:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.2);
-}
-
 /* Select: grigio neutro dell'app (non lo slate blu-grigio dei token --bg-tertiary/--border-primary). */
 select {
     color-scheme: dark;
     background: var(--desktop-bg-tertiary);
     border-color: var(--desktop-border-light);
-}
-
-select:focus {
-    border-color: var(--accent);
 }
 
 /* Voci della lista a tendina aperta: sfondo scuro leggibile, mai bianco/rosso. */
@@ -202,8 +190,41 @@ select optgroup {
 }
 
 /* === Focus Visible === */
+/* Contrast with the surrounding surface. */
 :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--color-secondary-100);
+    outline-offset: 2px;
+    /* Include the outer ring and allow for fractional scroll positions on Tab. */
+    scroll-margin: 5px;
+}
+
+/* Chromium tabs into scroll containers even without tabindex. Keep their ring
+   inside the clipping edge. Leave native controls and custom widgets alone. */
+:where(
+    :not(button, input, select, textarea, a, summary, [contenteditable], [tabindex][role]),
+    [role="region"], [role="log"], [role="tabpanel"]
+):focus-visible {
+    outline-offset: -2px;
+    scroll-margin: 2px;
+}
+
+/* The loading dialog uses a white veil. */
+[data-focus-transient] button:focus-visible {
+    outline-color: var(--color-secondary-700);
+}
+
+/* B1246: also on click and autofocus. Inline borders and local hover styles stay independent. */
+input:focus,
+textarea:focus,
+select:focus,
+[contenteditable="true"]:focus {
+    outline: 2px solid var(--desktop-accent-gold);
+    outline-offset: -2px;
+}
+
+/* Native checkmarks and radio dots need the entire control. */
+input:is([type="checkbox"], [type="radio"]):focus {
+    outline-color: var(--color-secondary-100);
     outline-offset: 2px;
 }
 
@@ -293,14 +314,6 @@ button:is(:disabled, [aria-disabled="true"]):hover {
 
 .skill-item:hover {
     transform: translateX(4px);
-}
-
-/* Input focus enhancement */
-input:where(:not([type="checkbox"], [type="radio"])):focus,
-textarea:focus,
-select:focus {
-    transform: scale(1.01);
-    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.2);
 }
 
 /* Icon button hover */

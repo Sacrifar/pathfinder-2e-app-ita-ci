@@ -187,7 +187,7 @@ export function getSneakAttackTooltip(character: Character): string {
 
     tooltip += `Compatible with:\n`;
     tooltip += `- Agile or finesse melee weapons\n`;
-    tooltip += `- Finesse unarmed attacks\n`;
+    tooltip += `- Agile or finesse unarmed attacks\n`;
     tooltip += `- Ranged weapons\n`;
 
     // Ruffian special case
@@ -285,11 +285,13 @@ export function getSneakAttackStrikeModifiers(character: Character, weapon: Snea
     if (!hasSneakAttack(character)) return [];
     const traits = (weapon.traits || []).map(t => String(t).toLowerCase());
     const ranged = isRangedWeapon(weapon);
-    if (!canSneakAttackWithWeapon(character, traits, weapon.damage || '', !ranged, ranged, weapon.category, isAvengerFavoredWeapon(character, weapon))) return [];
+    // Only the Avenger's extra weapon eligibility requires hunted prey.
+    const needsPrey = !canSneakAttackWithWeapon(character, traits, weapon.damage || '', !ranged, ranged, weapon.category);
+    if (needsPrey && !isAvengerFavoredWeapon(character, weapon)) return [];
     const dice = getSneakAttackDice(character);
     return [{
         id: 'rogue:sneak-attack:damage', name: 'Sneak Attack', bonus: 0, dice: `${dice}d${getSneakAttackFaces(character)}`,
-        bonusType: 'precision', selectors: ['damage'], conditions: ['sneak-attack'], source: 'Sneak Attack',
+        bonusType: 'precision', selectors: ['damage'], conditions: needsPrey ? ['off-guard', 'target:mark:hunted-prey'] : ['sneak-attack'], source: 'Sneak Attack',
     }];
 }
 
@@ -327,7 +329,7 @@ export function getMagicalTricksterSpellModifiers(character: Character): Optiona
     if (!hasSneakAttack(character)) return [];
     if (!getEffectiveFeats(character).some(f => f.featId === 'magical-trickster' || f.featId === 'mxO7u59ms58q7zyj')) return [];
     return [{
-        id: 'rogue:magical-trickster:spell-damage', name: 'Sneak Attack (spell)', sourceIt: 'Attacco Furtivo (incantesimo)', bonus: 0,
+        id: 'rogue:magical-trickster:spell-damage', name: 'Sneak Attack (spell)', nameIt: 'Attacco Furtivo (incantesimo)', sourceIt: 'Attacco Furtivo (incantesimo)', bonus: 0,
         dice: `${getSneakAttackDice(character)}d${getSneakAttackFaces(character)}`, bonusType: 'precision', selectors: ['spell-damage'],
         conditions: ['off-guard'], source: 'Magical Trickster',
     }];

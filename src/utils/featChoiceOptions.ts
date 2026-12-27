@@ -11,7 +11,8 @@ import { getSpellBySlug } from './spellSlug';
 import { hasFixedRankLore } from './fixedRankLores';
 import { designatedWeaponOptions } from './designatedItems';
 import { aristocraticArmsOptions } from './aristocraticArms';
-import { getWeaponIkons, getSelectedIkons, getIkonById } from './exemplarIkons';
+import { EXEMPLAR_IKONS, getIkonById, isExemplar } from './exemplarIkons';
+import { getImbueDef } from './exemplarSpark';
 import { DOMAINS, getDeityDomainIds, getSelectedDomains, getAlternateDomainOptions, getAdvancedDomainOptions } from './clericDomainSystem';
 import type { Character } from '../types';
 import { FeatChoice, FeatChoiceOption, parseFeatChoices, choiceSlug, getFeatChoiceValue, getCharacterEnhancementPicks, isHeritageKeyed, unlistedHeritageOptions } from './featChoiceParsing';
@@ -335,6 +336,11 @@ export function getChoiceOptions(
         : choice.type === 'spell' ? sameSpellChoice(id, o) : id === o)) : options;
 }
 
+function archetypeIkon(character: Character, slug: string, flag: string): string | undefined {
+    const entry = getOwnedFeatEntries(character).find(f => getFeatById(f.featId)?.id === slug);
+    return entry && getFeatChoiceValue(entry, getFeatById(entry.featId)!, flag);
+}
+
 function getChoiceOptionsBase(
     choice: FeatChoice,
     character?: Character,
@@ -362,8 +368,10 @@ function getChoiceOptionsBase(
             }).filter(Boolean)
             : [];
 
+        const firstIkon = choice.flag === 'ikon' ? archetypeIkon(character, 'exemplar-dedication', 'firstIkon') : undefined;
         // Filter options based on predicates
         const offered = choice.options
+            .filter(option => option.value !== firstIkon)
             .filter(option => choice.featLevelOffset === undefined ||
                 (resolveGrantedFeat(option.value)?.level ?? Infinity) <= (halfLevelBasis ?? character.level) + choice.featLevelOffset)
             .filter(option => !ownMuses.includes(option.value))
@@ -383,8 +391,15 @@ function getChoiceOptionsBase(
     }
 
     if (choice.optionsSource === 'exemplarIkons') {
-        const selected = character ? getSelectedIkons(character).filter(i => i.type === 'weapon') : [];
-        return (selected.length > 0 ? selected : getWeaponIkons()).map(i => i.id);
+        const def = choice.imbueFeat && getImbueDef(choice.imbueFeat);
+        const eligible = EXEMPLAR_IKONS.filter(i => !def || (def.types.includes(i.type) && (!def.requiredIkon || def.requiredIkon === i.id)));
+        if (!character) return eligible.map(i => i.id);
+        // Class picks survive a class change. Only the Exemplar (also as active second class) owns them.
+        const held = isExemplar(character) ? character.exemplarIkons?.selectedIkons ?? [] : [
+            archetypeIkon(character, 'exemplar-dedication', 'firstIkon'), archetypeIkon(character, 'second-ikon', 'ikon'),
+        ];
+        const selected = eligible.filter(i => held.includes(i.id));
+        return (selected.length ? selected : eligible).map(i => i.id);
     }
 
     if (choice.optionsSource === 'designatedWeapon') {

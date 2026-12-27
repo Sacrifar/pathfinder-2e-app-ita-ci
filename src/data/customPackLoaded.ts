@@ -16,8 +16,9 @@ import {
     type CustomBackground, type CustomFeat, type CustomHeritage, type CustomSpecial,
 } from '../types/customPack';
 import { describeCustomRequirement, getCustomAncestries, getCustomBackgrounds, getCustomClasses, getCustomFeats, getCustomHeritages, getCustomSpecials, isCustomId } from '../utils/customPack';
-import { ancestryTranslations, classTranslations } from './translations';
-import { foundrySlug } from '../utils/foundrySlug';
+import { ancestryTranslations, classTranslations, getContentNameIt } from './translations';
+import { featNameKey, foundrySlug } from '../utils/foundrySlug';
+import { REMASTER_ALIASES } from './remasterAliases.generated';
 import { customSkillIds, customTrait, originTrait, originTraits } from '../utils/customTerms';
 
 export const CUSTOM_SOURCE_NAME = 'Custom Pack';
@@ -109,15 +110,27 @@ export function getCustomLoadedHeritages(): LoadedHeritage[] {
     return getCustomHeritages().map(customHeritageToLoaded);
 }
 
+// The generated feat table omits the former name of the Fighter reaction.
+// feats-grezzo: tabella degli alias pre-Remaster, non i talenti di una scheda.
+const formerFeatNames = new Map<string, string>(REMASTER_ALIASES.feats.map(([old, name]) => [featNameKey(old), name]));
+formerFeatNames.set(featNameKey('Attack of Opportunity'), 'Reactive Strike');
+
 /** Background feat given by `custom:` id, slug, Foundry id or name -> the id the grant code understands (slug / `custom:`) */
-function resolveBackgroundFeatId(raw: string | undefined): string {
+export function resolveBackgroundFeatId(raw: string | undefined): string {
     const value = (raw ?? '').trim();
     if (!value) return '';
     if (value.startsWith('custom:')) return value;
     const byId = getFeatById(value);
     if (byId) return byId.id;
-    const lowerName = value.toLowerCase();
-    return getFeats().find(f => f.name.toLowerCase() === lowerName)?.id ?? value;
+    const lowerName = value.replaceAll('’', "'").toLowerCase();
+    const feats = getFeats();
+    const current = feats.find(f => f.name.replaceAll('’', "'").toLowerCase() === lowerName)
+        ?? feats.find(f => (f.nameIt ?? (!isCustomId(f.id) ? getContentNameIt('feat', f.name) : undefined))?.replaceAll('’', "'").toLowerCase() === lowerName);
+    if (current) return current.id;
+    const key = featNameKey(value);
+    const renamed = formerFeatNames.get(key);
+    return feats.find(f => featNameKey(f.name) === key)?.id
+        ?? (renamed && feats.find(f => f.name === renamed)?.id) ?? value;
 }
 
 /** Text shown with a custom background: description, backstory and the note about the feat's extra choice */

@@ -118,6 +118,31 @@ describe('DeleteSessionControl', () => {
         expect(container.querySelector('[role="alert"]')).toBeNull();
     });
 
+    it('QA28 bis: risposta persa e poi senza rete, resta Riprendi eliminazione anche riaprendo', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        remove.mockRejectedValueOnce(new Error('unconfirmed'))
+            .mockRejectedValueOnce(Object.assign(new Error('offline'), { deletionStarted: false }));
+        await render(<DeleteSessionControl code="ABCD1234" />);
+        await confirm();
+        await confirm('Riprendi eliminazione');
+        await render(null);
+        await render(<DeleteSessionControl code="ABCD1234" />);
+        expect(button('Riprendi eliminazione')?.disabled).toBe(false);
+        await confirm('Riprendi eliminazione');
+        expect(button('Elimina sessione')?.disabled).toBe(false);
+    });
+
+    it('QA28 ter: dopo la risposta persa, il server conferma il tavolo intatto', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        remove.mockRejectedValueOnce(new Error('unconfirmed'))
+            .mockRejectedValueOnce(Object.assign(new Error('denied'), { deletionStarted: false, confirmedIntact: true }));
+        await render(<DeleteSessionControl code="ABCD1234" />);
+        await confirm();
+        await confirm('Riprendi eliminazione');
+        expect(button('Elimina sessione')?.disabled).toBe(false);
+        expect(button('Riprendi eliminazione')).toBeUndefined();
+    });
+
     it('senza un codice valido è spento', async () => {
         await render(<DeleteSessionControl code={undefined} />);
         expect(button('Elimina sessione')?.disabled).toBe(true);
@@ -150,6 +175,55 @@ describe('GMSessionManager: dove si elimina', () => {
         vi.spyOn(gmSession, 'activeSession').mockReturnValue({ code: 'ABCD1234', uid: 'gm', gm });
     };
     const input = () => container.querySelector<HTMLInputElement>('input.gm-code-input')!;
+
+    it('QA28 bis: il pannello GM mostra il lavoro in corso e riabilita i comandi dopo un errore', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        localStorage.setItem('pf2e-last-session-code', 'ABCD1234');
+        let reject!: (e: Error) => void;
+        const create = vi.spyOn(gmSession, 'createSession').mockImplementation(() => new Promise<string>((_, no) => { reject = no; }));
+        await render(<GMSessionManager />);
+        const start = button('Crea sessione')!;
+        await act(async () => { start.click(); start.click(); });
+        expect(start.disabled).toBe(true);
+        expect(start.textContent).toContain('Creazione in corso…');
+        expect(create).toHaveBeenCalledTimes(1);
+        await act(async () => { reject(new Error('offline')); });
+        expect(button('Crea sessione')?.disabled).toBe(false);
+        const join = vi.spyOn(gmSession, 'joinSessionAsGM').mockImplementation(() => new Promise<void>((_, no) => { reject = no; }));
+        await click('Usa codice');
+        const enter = button('Entra come GM')!;
+        await act(async () => { enter.click(); enter.click(); });
+        expect(enter.disabled).toBe(true);
+        expect(enter.textContent).toContain('Ingresso in corso…');
+        expect(join).toHaveBeenCalledTimes(1);
+        await act(async () => { reject(new Error('missing')); });
+        expect(text()).toContain("Non c'è nessuna sessione con questo codice.");
+        expect(button('Entra come GM')?.disabled).toBe(false);
+    });
+
+    it('QA28: registra solo i rifiuti degli ascolti non spiegati dalla rimozione', async () => {
+        table({});
+        const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const denied = Object.assign(new Error('denied'), { code: 'permission-denied' });
+        vi.spyOn(gmSession, 'isRemovalFailure').mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+        await render(<GMSessionManager />);
+        const fail = vi.mocked(gmSession.watchMembers).mock.calls.at(-1)![2];
+        await act(async () => { fail(denied); });
+        expect(log).not.toHaveBeenCalledWith('Session listener error:', denied);
+        await act(async () => { fail(denied); });
+        expect(log).toHaveBeenCalledWith('Session listener error:', denied);
+    });
+
+    it('QA28: se il server non ha nemmeno risposto alla lettura iniziale resta «Elimina sessione»', async () => {
+        table({});
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        remove.mockRejectedValueOnce(Object.assign(new Error('offline'), { code: 'unavailable', deletionStarted: false }));
+        await render(<GMSessionManager />);
+        await confirm();
+        expect(button('Chiudi sessione')).toBeDefined();
+        expect(button('Elimina sessione')).toBeDefined();
+        expect(button('Riprendi eliminazione')).toBeUndefined();
+    });
 
     it('tavolo aperto: «Elimina sessione» accanto a «Chiudi sessione», e cancella quella sessione', async () => {
         table({});

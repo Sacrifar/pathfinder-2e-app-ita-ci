@@ -48,6 +48,11 @@ async function openDeleteDialog(name: string): Promise<string> {
 }
 
 describe('dialogo di eliminazione del personaggio', () => {
+    it.each(['it', 'en'] as const)('conteggio al singolare %s', async language => {
+        lang.current = language;
+        await openDeleteDialog('Zeta');
+        expect(container.querySelector('.page-subtitle')?.textContent).toBe(language === 'it' ? '1 personaggio salvato' : '1 saved character');
+    });
     beforeEach(() => {
         localStorage.clear();
         _resetCharacterStorageForTests();

@@ -237,8 +237,8 @@ const Editor: React.FC<{ initial: CustomClass; isNew: boolean; onSave: (c: Custo
                 </div>
             )}
             <CustomTermWarning traits={csv(traits)} featTraits={csv(extraTraits)} declared={csv(traits)} />
-            {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
             <div className="cpm-editor-actions">
+                {problem && <span className="cpm-error" role="alert">{t(problem)}</span>}
                 <button type="button" onClick={onCancel}>{t('customPackUi.cancel')}</button>
                 <button type="button" className="btn-primary" disabled={!!problem} onClick={save}>{t('customPackUi.save')}</button>
             </div>

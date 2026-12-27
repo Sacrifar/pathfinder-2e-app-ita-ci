@@ -10,6 +10,16 @@
     flex-shrink: 0;
 }
 
+.plan-choice-modal .plan-choice-list > .browser-item {
+    width: 100%;
+    text-align: left;
+}
+
+.plan-choice-modal .feat-choice {
+    display: grid;
+    gap: 6px;
+}
+
 .plan-choice-detail h3 {
     margin: 0 0 16px;
 }

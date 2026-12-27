@@ -5,11 +5,14 @@ import { formatMessage } from '../../utils/formatMessage';
 import { useCustomArchives, useDraftConflict } from '../../hooks/useCustomArchives';
 import React, { useMemo, useRef, useState } from 'react';
 import { useBackToClose } from '../../hooks/useBackToClose';
+import { revealEditorField } from './customEditorFocus';
 import { useLanguage } from '../../hooks/useLanguage';
 import { customSkillProblem, customTrait } from '../../utils/customTerms';
 import { CustomTermWarning } from './CustomTermWarning';
 import { Icon } from '../common/Icon';
-import { getAncestries } from '../../data/pf2e-loader';
+import { getAncestries, getFeatById } from '../../data/pf2e-loader';
+import { resolveBackgroundFeatId } from '../../data/customPackLoaded';
+import { useSpellSearchTranslations } from '../../hooks/useSpellSearchTranslations';
 import {
     CUSTOM_SPECIAL_SUBCLASS_TYPES, CUSTOM_SPECIAL_UNSUPPORTED_TYPES,
     type CustomBackground, type CustomEffect, type CustomFeat, type CustomFeatCategory, type CustomHeritage,
@@ -188,6 +191,9 @@ const DefinitionEditor: React.FC<{
 }> = ({ kind, initial, onSave, onCancel }) => {
     const { t, language } = useLanguage();
     const [d, setD] = useState<Draft>(initial);
+    const namesReady = useSpellSearchTranslations();
+    const unknownFeat = useMemo(() => namesReady && kind === 'backgrounds' && !!d.featId.trim()
+        && !getFeatById(resolveBackgroundFeatId(d.featId)), [namesReady, kind, d.featId]);
     const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setD(prev => ({ ...prev, [key]: value }));
     const effectProblem = validateCustomEffects(d.effects);
     const nameProblem = d.name.trim() ? null : 'customPackUi.nameRequired';
@@ -274,6 +280,7 @@ const DefinitionEditor: React.FC<{
                         </label>
                         <label className="cpm-field"><span>{t('customPackUi.featId')}</span>
                             <input type="text" value={d.featId} aria-label={t('customPackUi.featId')} onChange={e => set('featId', e.target.value)} />
+                            {unknownFeat && <span className="cpm-error" role="status">{t('customPackUi.unknownFeat')}</span>}
                         </label>
                         <label className="cpm-field"><span>{t('customOriginUi.bgFeatExtra')}</span>
                             <input type="text" value={d.featExtra} aria-label={t('customOriginUi.bgFeatExtra')} onChange={e => set('featExtra', e.target.value)} />
@@ -317,8 +324,8 @@ const DefinitionEditor: React.FC<{
                     <ul>{preview.effects.map((e, i) => <li key={i}>{describeCustomEffect(e, t, language)}</li>)}</ul>
                 </div>
             )}
-            {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
             <div className="cpm-editor-actions">
+                {problem && <span className="cpm-error" role="alert">{t(problem)}</span>}
                 <button type="button" onClick={onCancel}>{t('customPackUi.cancel')}</button>
                 <button type="button" className="btn-primary" disabled={!!problem} onClick={save}>{t('customPackUi.save')}</button>
             </div>
@@ -418,7 +425,7 @@ export const CustomPackModal: React.FC<CustomPackModalProps> = ({ onClose, onCha
                     <h2>{t('customPack.title')}</h2>
                     <button className="modal-close" onClick={onClose} aria-label={t('ui.close') || 'Close'}><Icon name="close" /></button>
                 </div>
-                <div className="modal-content">
+                <div className="modal-content" onFocus={revealEditorField}>
                     {archives.map(([archive, label]) => {
                         const warning = archive.warning();
                         return warning && <p key={label} role="alert" className="cpm-error">{t(label)} — {t(warning)}</p>;

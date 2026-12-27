@@ -28,17 +28,18 @@ const oldSheet = (): Character => ({
 describe('nomi salvati dalle schede vecchie', () => {
     it('il nome ricomposto ha il grado giusto nella lingua chiesta', () => {
         const [weapon, armor, targe] = oldSheet().equipment!;
-        expect(getRecomposedItemName(weapon, 'it')).toBe(`${sword().nameIt} +2 (Poderosa Superiore)`);
+        expect(getRecomposedItemName(weapon, 'it')).toBe(`${sword().nameIt} Poderosa Superiore +2`);
         expect(getRecomposedItemName(weapon, 'en')).toBe('+2 Greater Striking Longsword');
-        expect(getRecomposedItemName(armor, 'it')).toBe(`${chain().nameIt} +2 (Resiliente Superiore)`);
+        expect(getRecomposedItemName(armor, 'it')).toBe(`${chain().nameIt} Resiliente Superiore +2`);
         expect(getRecomposedItemName(targe, 'it')).toBe(`${shield().nameIt} (Rinforzante Moderata)`);
     });
 
     /* Seconda e terza generazione di nomi vecchi: quelle salvate fino a C12/C13 («Colpitore (Superiore)», «Colpitore Mitico», «Resiliente Mitica») */
     it.each([
-        ['+2 Colpitore (Superiore) Spada Lunga', { potencyRune: 2, strikingRune: 'greaterStriking' }, '+2 (Poderosa Superiore)'],
-        ['Spada Lunga +2 (Colpo Potente Superiore)', { potencyRune: 2, strikingRune: 'greaterStriking' }, '+2 (Poderosa Superiore)'], // fino al lotto 5
-        ['+4 Colpitore Mitico Spada Lunga', { potencyRune: 4, strikingRune: 'mythicStriking' }, '+4 (Poderosa Mitica)'],
+        ['+2 Colpitore (Superiore) Spada Lunga', { potencyRune: 2, strikingRune: 'greaterStriking' }, 'Poderosa Superiore +2'],
+        ['Spada Lunga +2 (Colpo Potente Superiore)', { potencyRune: 2, strikingRune: 'greaterStriking' }, 'Poderosa Superiore +2'], // fino al lotto 5
+        ["Spada d'Arme +2 (Poderosa Superiore)", { potencyRune: 2, strikingRune: 'greaterStriking' }, 'Poderosa Superiore +2'], // fino a «+N» in fondo
+        ['+4 Colpitore Mitico Spada Lunga', { potencyRune: 4, strikingRune: 'mythicStriking' }, 'Poderosa Mitica +4'],
     ])('il nome salvato «%s» si mostra col nome nuovo', (saved, runes, shown) => {
         expect(getRecomposedItemName(entry(sword().id, saved, { runes }), 'it')).toBe(`${sword().nameIt} ${shown}`);
     });
@@ -61,7 +62,7 @@ describe('nomi salvati dalle schede vecchie', () => {
 
     it('il nome salvato con «Resiliente Mitica» si mostra col nome nuovo', () => {
         const old = entry(chain().id, `+4 Resiliente Mitica ${chain().nameIt}`, { runes: { potencyRune: 4, resilientRune: 4 } });
-        expect(getRecomposedItemName(old, 'it')).toBe(`${chain().nameIt} +4 (Resiliente Mitico)`);
+        expect(getRecomposedItemName(old, 'it')).toBe(`${chain().nameIt} Resiliente Mitica +4`);
     });
 
     it('il nome scelto a mano resta, anche per le armi; un oggetto fuori catalogo tiene il suo', () => {

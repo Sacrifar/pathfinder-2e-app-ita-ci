@@ -49,7 +49,7 @@ Errori di comando/ambiente già visti su questa macchina (Windows 11, Git Bash +
 - Report: i report automatici di fine turno vanno a chi ha AVVIATO la sessione: manda anche un `SendMessage` esplicito all'id del coordinatore del brief e salva il report su file.
 - `SendMessage` verso una sessione al lavoro resta in coda: non aspettare la risposta. Il budget finisce senza preavviso: salva il report a ogni tappa e fermati su uno stato compilabile.
 - Se il diff tocca un `.css`, il report deve avere la sezione «Misure CSS» (larghezze/altezze prima e dopo a 1440 e 375 px + conferma di aver letto CSS-MAPPA.md; modello in DELEGA.md): altrimenti `check:delegato` è rosso. Regressioni CSS = la voce più cara del registro (colonna «Causato da»).
-- Playwright/QA: script `.mjs` con Write (mai heredoc), `page.goto` una volta, browser chiuso in `finally`, `QA_PORT` da riga di comando; dettagli in `lezioni/qa-browser-*.md` e QA-PLAYBOOK.md.
+- Playwright/QA: script `.mjs` con Write (mai heredoc), `page.goto` una volta, browser chiuso in `finally`, `QA_PORT` da riga di comando; dettagli in `lezioni/qa-browser-*.md` e QA-PLAYBOOK.md. Gesto Indietro: serve Chromium completo, vedi `lezioni/dev-server-browser.md`.
 
 ## Indice (storico completo, testo invariato: cerca con `grep -i <parola> docs/lezioni/*.md`)
 - [premessa-originale.md](lezioni/premessa-originale.md): premessa e regole di aggiornamento del vecchio file unico.

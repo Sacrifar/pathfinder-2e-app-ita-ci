@@ -15,9 +15,6 @@
 
 /* Buttons of the form (add / delete): real buttons with room between them, not bare text stuck together */
 .cpe-editor .cpe-block { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-.cpe-editor .cpe-block > .cpm-grid, .cpe-editor .cpe-block > .cpe-attrs { align-self: stretch; width: 100%; }
+.cpe-editor .cpe-block > .cpm-grid, .cpe-editor .cpe-block > .cpe-attrs, .cpe-editor .cpe-block > .cpm-field { align-self: stretch; width: 100%; }
 .cpe-editor .cpm-link-btn { padding: 4px 10px; border: 1px solid var(--desktop-border-light); border-radius: 4px; background: var(--bg-secondary, #2a2a2a); }
 .cpe-editor .cpe-add { margin: 4px 8px 4px 0; padding: 4px 10px; border: 1px solid var(--desktop-border-light); border-radius: 4px; background: var(--bg-secondary, #2a2a2a); color: inherit; cursor: pointer; }
-
-/* Save / Cancel stay in view while scrolling the long pet form (bottom offset cancels the .modal-content bottom padding, so fields never show through below the bar) */
-.cpe-editor .cpm-editor-actions { position: sticky; bottom: -0.75rem; z-index: 1; padding: 8px 0; background: var(--bg-elevated, var(--bg-secondary, #1a1a1a)); border-top: 1px solid var(--desktop-border-light); }

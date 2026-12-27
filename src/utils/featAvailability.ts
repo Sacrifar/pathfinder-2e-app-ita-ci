@@ -4,13 +4,15 @@
  */
 import type { Character } from '../types';
 import type { LoadedFeat } from '../data/pf2e-loader';
-import { getClassById } from '../data/pf2e-loader';
+import { getClassById, getFeatById } from '../data/pf2e-loader';
+import { isClassArchetypeDedicationGrant } from './classArchetypeDedication';
 import { isCustomId } from './customPack';
 import { getOwnedFeatEntries, isSuspendedFeatGrant } from './featSlotUsage';
 import { isRepeatableFeat } from './repeatableFeat';
 import { isMonkFormLock } from './dedicationRequirements';
 import {
     isArchetypeDedication,
+    getArchetypeNameFromDedication,
     isArchetypeEntryFeat,
     isFeatOfArchetype,
     canSelectFeatWithDedicationConstraint,
@@ -26,10 +28,22 @@ export function isFeatTaken(character: Pick<Character, 'feats' | 'variantRules'>
         && !isSuspendedFeatGrant(character, f));
 }
 
+/** Automatic class dedications unlock offers, independently of the two-feat tracking. */
+export function* automaticOfferSources(character: Partial<Character>, level = character.level) {
+    // feats-grezzo: il livello che conta è quello del posto aperto nel piano.
+    for (const entry of character.feats ?? []) {
+        if (!isClassArchetypeDedicationGrant(entry.grantedBy) || (level !== undefined && entry.level > level)
+            || (entry.slotType === 'secondClass' && !character.variantRules?.dualClass)) continue;
+        const feat = getFeatById(entry.featId);
+        if (feat && isArchetypeDedication(feat)) yield getArchetypeNameFromDedication(feat.name);
+    }
+}
+
 /** Non-dedication archetype feats require the matching dedication. */
 export function hasDedicationFor(character: Partial<Character>, feat: LoadedFeat, level?: number): boolean {
     const dedications = character.archetypeDedications || {};
-    return Object.keys(dedications).some(arch => isFeatOfArchetype(feat, arch, { character, level }));
+    return [...Object.keys(dedications), ...automaticOfferSources(character, level)]
+        .some(arch => isFeatOfArchetype(feat, arch, { character, level }));
 }
 
 export function isArchetypeFeat(feat: LoadedFeat): boolean {

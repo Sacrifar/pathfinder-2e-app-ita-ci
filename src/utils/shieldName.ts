@@ -53,7 +53,7 @@ export function getEnhancedShieldName(
     // Italian: base name first, everything else after it (italianItemName)
     if (language === 'it') {
         if (reinforcing) parts.push(`Rinforzante ${reinforcing.gradeIt}`);
-        return italianItemName(baseName, undefined, parts);
+        return italianItemName(baseName, parts);
     }
     parts.push(baseName);
     if (reinforcing) parts.push(`(${reinforcing.grade} Reinforcing)`);

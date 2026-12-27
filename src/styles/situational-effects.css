@@ -1,5 +1,7 @@
 .situational-panel { margin: 8px 0; border: 1px solid #8884; border-radius: 6px; }
 .situational-panel.has-active { border-color: var(--desktop-accent-gold); }
+/* The header spans the scrollable column. */
+.situational-header:focus-visible { outline-offset: -2px; }
 .situational-header { width: 100%; display: flex; gap: 8px; align-items: center; justify-content: space-between; background: none; border: 0; padding: 6px 10px; font-weight: 600; cursor: pointer; color: inherit; }
 .situational-header-end { display: flex; gap: 8px; align-items: center; }
 .situational-chevron { display: inline-block; transition: transform 0.15s ease; transform: rotate(-90deg); opacity: 0.7; }

@@ -38,20 +38,17 @@ export const ROGUE_DEBILITATIONS: RogueDebilitation[] = [
     { id: 'weakness-heartless', en: 'Weakness 5 to bleed and poison', it: 'Debolezza 5 a sanguinamento e veleno', feat: { slug: 'heartless-debilitations', rawId: '30iI5riJ2E2UHyhL' } },
     { id: 'prevent-reactions', en: "Can't use reactions", it: 'Non può usare reazioni', feat: { slug: 'tactical-debilitations', rawId: 'Xdmz09kzLjIxWz9C' } },
     { id: 'prevent-flanking', en: "Can't flank or contribute to flanking", it: 'Non può fiancheggiare né contribuire al fiancheggiamento', feat: { slug: 'tactical-debilitations', rawId: 'Xdmz09kzLjIxWz9C' }, orFeat: { slug: 'methodical-debilitations', rawId: 'CkK7WwaWnrLXK9sW' } },
-    { id: 'reduce-cover', en: 'No AC bonus from Raise a Shield or lesser/standard cover', it: 'Niente bonus CA da Alzare lo Scudo o copertura lieve/standard', feat: { slug: 'methodical-debilitations', rawId: 'CkK7WwaWnrLXK9sW' } },
+    { id: 'reduce-cover', en: 'No circumstance bonus to AC from Raise a Shield or lesser/standard cover. Only +2 from greater cover or Take Cover', it: 'Niente bonus di circostanza alla CA da Alzare lo Scudo o copertura minore/standard. Solo +2 da copertura maggiore o Andare in Copertura', feat: { slug: 'methodical-debilitations', rawId: 'CkK7WwaWnrLXK9sW' } },
     { id: 'clumsy', en: 'Clumsy 1', it: 'Maldestro 1', feat: { slug: 'vicious-debilitations', rawId: 'zt5CWn3UrPViwaB3' } },
     { id: 'weakness-vicious', en: 'Weakness 5 to bludgeoning, piercing or slashing (your choice)', it: 'Debolezza 5 a contundente, perforante o tagliente (a scelta)', feat: { slug: 'vicious-debilitations', rawId: 'zt5CWn3UrPViwaB3' } },
-    { id: 'off-guard', en: 'Off-guard', it: 'Impreparato', feat: { slug: 'precise-debilitations', rawId: 'wvJBIzgS298ZRp6w' } },
-    { id: 'precision-damage', en: '+2d6 precision damage from your attacks', it: '+2d6 danni di precisione dai tuoi attacchi', feat: { slug: 'precise-debilitations', rawId: 'wvJBIzgS298ZRp6w' }, dice: '2d6', diceType: 'precision' },
+    { id: 'off-guard', en: 'Off-guard', it: 'Impreparato', feat: { slug: 'precise-debilitations', rawId: 'wvJBIzgS298ZRp6w' }, minLevel: 10 },
+    { id: 'precision-damage', en: '+2d6 precision damage from your subsequent attacks', it: '+2d6 danni di precisione dai tuoi attacchi successivi', feat: { slug: 'precise-debilitations', rawId: 'wvJBIzgS298ZRp6w' }, minLevel: 10, dice: '2d6', diceType: 'precision' },
     // Player Core: "Debilitation The target takes 3d6 persistent bleed damage" (the Foundry description says plain 3d6 bleed). Separate fixed effect of the
     // Debilitating Strike free action, not part of the Strike's damage: a reminder (`persistentDice`), never dice in the roll.
     { id: 'bloody', en: '3d6 persistent bleed damage', it: '3d6 danni persistenti da sanguinamento', feat: { slug: 'bloody-debilitation', rawId: 'QicYF43HqgpOBLzo' }, minLevel: 12, persistentDice: '3d6' },
     // The «critical hit only» note is not part of the text: `onlyCritical` makes the weapon tick and the Rogue window add the same marker (QA FL-B2)
-    { id: 'critical', en: 'Fortitude save vs class DC: Slowed 1 / Slowed 2 / Paralyzed', it: 'TS su Tempra contro CD di classe: Rallentato 1 / Rallentato 2 / Paralizzato', feat:{ slug: 'critical-debilitation', rawId: 'lPTcPIshChHWz4J6' }, minLevel: 12, onlyCritical: true },
+    { id: 'critical', en: 'Fortitude save vs class DC (incapacitation), best to worst: unaffected / Slowed 1 / Slowed 2 / Paralyzed', it: 'TS su Tempra contro CD di classe (Incapacitazione), dal risultato migliore al peggiore: nessun effetto / Rallentato 1 / Rallentato 2 / Paralizzato', feat:{ slug: 'critical-debilitation', rawId: 'lPTcPIshChHWz4J6' }, minLevel: 12, onlyCritical: true },
 ];
-
-const hasFeat = (character: Character, f: { slug: string; rawId: string }) =>
-    getEffectiveFeats(character).some(x => x.featId === f.slug || x.featId === f.rawId);
 
 export function hasDebilitatingStrike(character: Character): boolean {
     return isRogue(character) && character.level >= 9;
@@ -64,7 +61,9 @@ export function getMaxDebilitations(character: Character): number {
 
 export function getAvailableDebilitations(character: Character): RogueDebilitation[] {
     if (!hasDebilitatingStrike(character)) return [];
-    return ROGUE_DEBILITATIONS.filter(d => (!d.feat || hasFeat(character, d.feat) || (!!d.orFeat && hasFeat(character, d.orFeat)))
+    const feats = getEffectiveFeats(character);
+    const hasFeat = (f: { slug: string; rawId: string }) => feats.some(x => x.featId === f.slug || x.featId === f.rawId);
+    return ROGUE_DEBILITATIONS.filter(d => (!d.feat || hasFeat(d.feat) || (!!d.orFeat && hasFeat(d.orFeat)))
         && (d.minLevel ?? 0) <= character.level);
 }
 
@@ -75,15 +74,13 @@ export function getAvailableDebilitations(character: Character): RogueDebilitati
 const EMPTY_PLACE = '';
 
 /** I posti che valgono a questo livello: id disponibili o posti vuoti */
-const placesAtLevel = (character: Character, saved: string[]): string[] => {
-    const available = getAvailableDebilitations(character);
+const placesAtLevel = (character: Character, saved: string[], available = getAvailableDebilitations(character)): string[] => {
     return saved.filter(id => id === EMPTY_PLACE || available.some(d => d.id === id)).slice(0, getMaxDebilitations(character));
 };
 
 /** Debilitazioni scelte e ancora valide (talento posseduto, limite rispettato). */
-export function getActiveDebilitations(character: Character): RogueDebilitation[] {
-    const available = getAvailableDebilitations(character);
-    return placesAtLevel(character, character.rogueDebilitations ?? [])
+export function getActiveDebilitations(character: Character, available = getAvailableDebilitations(character)): RogueDebilitation[] {
+    return placesAtLevel(character, character.rogueDebilitations ?? [], available)
         .map(id => available.find(d => d.id === id)).filter((d): d is RogueDebilitation => !!d);
 }
 
@@ -111,28 +108,44 @@ export function getRogueClassDC(character: Character): number | undefined {
     return calculateClassDCWithConditions(viewForClass(character, 'Rogue'), normalizeKeyAbilityOptions(['dex']))?.value;
 }
 
-/**
- * Tick opzionali sull'arma: una voce per debilitazione attiva (solo promemoria, tranne i dadi di Precise). Bloody è un promemoria
- * con il valore (`persistentDice`: 3d6 persistenti da sanguinamento, effetto separato dal danno del Colpo), mai dadi nel tiro.
- * Per colpire serve un bersaglio impreparato che subisca danni: il giocatore lo verifica al tavolo.
- */
+/** Etichette della carta e del tiro. La finestra del Ladro conserva il testo completo. */
+function strikeLabel(d: RogueDebilitation, character: Character) {
+    switch (d.id) {
+        case 'precision-damage':
+            return { source: 'Precise Debilitations', sourceIt: 'Debilitazioni Precise' };
+        case 'bloody':
+            return { source: 'Bloody Debilitation', sourceIt: 'Debilitazione Sanguinaria' };
+        case 'reduce-cover':
+            return { source: 'Methodical Debilitations – shield and cover', sourceIt: 'Debilitazioni Metodiche – scudo e copertura' };
+        case 'critical': {
+            const dc = getRogueClassDC(character);
+            return {
+                source: `Critical Debilitation – Fortitude${dc === undefined ? '' : ` DC ${dc}`}, Slowed 1/2 or Paralyzed`,
+                sourceIt: `Debilitazione Critica – Tempra${dc === undefined ? '' : ` CD ${dc}`}, Rallentato 1/2 o Paralizzato`,
+            };
+        }
+        default:
+            return { source: `Debilitating Strike: ${d.en}`, sourceIt: `Colpo Debilitante: ${d.it}` };
+    }
+}
+
+/** I promemoria seguono la scelta corrente. I 2d6 riguardano chi è già marcato, anche dopo aver scelto per un altro bersaglio. */
 export function getDebilitatingStrikeModifiers(character: Character): OptionalRollModifier[] {
-    return getActiveDebilitations(character).map(d => {
-        const dc = d.id === 'critical' ? getRogueClassDC(character) : undefined;
-        const suffix = dc !== undefined ? ` (DC ${dc})` : '';
-        const suffixIt = dc !== undefined ? ` (CD ${dc})` : '';
+    const available = getAvailableDebilitations(character);
+    const ticks = getActiveDebilitations(character, available).filter(d => d.id !== 'precision-damage');
+    const precise = available.find(d => d.id === 'precision-damage');
+    if (precise) ticks.push(precise);
+    return ticks.map(d => {
+        const { source, sourceIt } = strikeLabel(d, character);
         return {
             id: `rogue:debilitating-strike:${d.id}`,
-            name: `Debilitating Strike: ${d.en}${suffix}`,
-            // The persistent one is a button that prints the amount and the type itself: its source is the bare action
-            sourceIt: d.persistentDice ? 'Colpo Debilitante' : `Colpo Debilitante: ${d.it}${suffixIt}`,
+            name: source, source, sourceIt,
             bonus: 0,
-            ...(d.dice ? { dice: d.dice } : {}),
+            ...(d.dice ? { dice: d.dice, diceType: d.diceType } : {}),
             bonusType: d.diceType === 'precision' ? 'precision' : 'untyped',
             selectors: ['damage'],
-            conditions: ['off-guard'],
-            // La spunta mostra `source` in inglese (`sourceIt` in italiano): stesso testo completo, con debilitazione e CD
-            source: d.persistentDice ? 'Debilitating Strike' : `Debilitating Strike: ${d.en}${suffix}`,
+            // Off-guard triggers the free action. Later attacks only need the target to still have the debilitation.
+            conditions: d.id === 'precision-damage' ? ['target:mark:precise-debilitations'] : ['off-guard'],
             ...(d.onlyCritical ? { critical: true } : {}),
             ...(d.persistentDice ? {
                 degreeNote: `${d.persistentDice} persistent bleed damage from the debilitation, taken at the end of the target's turns (separate effect: not doubled on a critical hit, not part of this roll's total)`,

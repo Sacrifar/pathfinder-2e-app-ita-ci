@@ -14,7 +14,7 @@ const LABEL_RE = new RegExp(String.raw`^(\s*)(${LABELS}[:.])(?=\s|$)`);
 const BARE_LABEL_RE = new RegExp(String.raw`^(\s*)(${LABELS}(?=\s+[A-ZÀ-Þ]))`);
 
 // Italian bulk translations lose the paragraph break: "...bersaglio.Successo Critico Il bersaglio...".
-const GLUED_LABEL_RE = new RegExp(String.raw`(?<=[.!?\])])(?=${LABELS}\s+[A-ZÀ-Þ])`, 'g');
+const GLUED_LABEL_RE = new RegExp(String.raw`(?<=[.!?\])])[ \t]*(?=${LABELS}\s+[A-ZÀ-Þ])`, 'g');
 
 /** Renders cleaned, expanded descriptions; callers keep compact previews as plain text. */
 export function DegreeOfSuccessText({ text, targetRolls = false, bareLabels = false }: DegreeOfSuccessTextProps) {

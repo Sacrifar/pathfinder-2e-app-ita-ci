@@ -78,6 +78,22 @@ const close = async () => {
 
 afterEach(close);
 
+it('il nome nel pannello dei dadi comprende le rune della carta', async () => {
+    localStorage.setItem('pf2e-language', 'en');
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    const c = fighter();
+    const equipment = c.equipment.map(item => ({ ...item, runes: { potencyRune: 1, strikingRune: 'striking' as const } }));
+    await act(async () => {
+        root.render(<LanguageProvider><DiceRollerProvider><WeaponsPanel character={{ ...c, equipment }} onCharacterUpdate={vi.fn()} /><GlobalDiceDisplay /></DiceRollerProvider></LanguageProvider>);
+    });
+    const card = [...container.querySelectorAll('.weapon-card')].find(el => el.querySelector('.weapon-name')?.textContent?.includes('Dagger'))!;
+    await act(async () => card.querySelector<HTMLButtonElement>('.main-attack')!.click());
+    expect(card.querySelector('.weapon-name')?.textContent).toContain('+1 Striking');
+    expect(container.querySelector('.weapon-actions-title')?.textContent).toBe(card.querySelector('.weapon-name')?.textContent);
+});
+
 describe('Zerk, dipendenza: la spunta sui danni', () => {
     it('Colpo in mischia: spuntata aggiunge +2 al tiro dei danni', async () => {
         const off = await rollDamage('Dagger', false);

@@ -372,6 +372,15 @@ export interface StrikeTraitBadge {
     label: string;
 }
 
+/** Identical resolved runes and naming on the card, in print and in the dice box. */
+export function strikeDisplayName(item: EquippedStrikeItem, weaponRunes: WeaponRunes | undefined, { language, t }: StrikeContext) {
+    const base = localName(item.weaponData, language);
+    if (item.isGranted || item.isShieldBash) return base;
+    if (item.isFist) return t('weapons.fist') || 'Fist';
+    const customization = (item as { customization?: WeaponCustomization }).customization;
+    return customization?.customName || getEnhancedWeaponName(base, weaponRunesBeyondBase(item.id, weaponRunes), customization, { language });
+}
+
 /**
  * Everything the Weapons panel shows on a Strike line, computed once: the panel renders it and the print sheet reads it.
  * Same order of operations as the former inline code of the panel (runes -> traits -> MAP -> attack -> damage -> crit spec).
@@ -402,12 +411,7 @@ export function getStrikeLine(character: Character, item: EquippedStrikeItem, ct
 
     // Custom name if set, otherwise the enhanced name with runes and materials. The Strike's FINAL runes (handwraps, virtual, Blessed Armament),
     // minus a specific item's built-in ones: they are already part of its name («Spellcutter», as getEquippedWeaponDisplayName writes it)
-    const displayName = item.isGranted || item.isShieldBash
-        ? localName(weapon, language)
-        : item.isFist
-        ? (t('weapons.fist') || 'Fist')
-        : weaponCustomization?.customName ||
-        getEnhancedWeaponName(localName(weapon, language), weaponRunesBeyondBase(item.id, weaponRunes), weaponCustomization, { language });
+    const displayName = strikeDisplayName(item, weaponRunes, ctx);
     const alloyNames = weapon.innovationMaterials?.length
         ? ` (${weapon.innovationMaterials.map(m => (language === 'it' ? ({ 'cold-iron': 'ferro freddo', silver: 'argento' } as Record<string, string>) : ({ 'cold-iron': 'cold iron', silver: 'silver' } as Record<string, string>))[m] || m).join(' + ')})`
         : '';

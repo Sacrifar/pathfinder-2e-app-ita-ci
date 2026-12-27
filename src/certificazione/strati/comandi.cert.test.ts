@@ -8,7 +8,7 @@ import { getSkillProficienciesBeforeIncrease, recalculateCharacter } from '../..
 import { getIncreasableSkills } from '../../utils/skillActions';
 import * as host from '../../components/desktop/ClassModalHost';
 import { loadSummonTexts } from '../../utils/summonTexts';
-import { getActions, getFeatById, getFeats } from '../../data';
+import { getActions, getFeatById, getFeats, getSpells } from '../../data';
 import { actionNameTranslations } from '../../data/translations';
 import { localizeTrait } from '../../utils/traitLabel';
 import { progresso } from '../progresso';
@@ -314,6 +314,71 @@ describe('L9 regressioni dei comandi', () => {
             await tiri(root, 'spells', g);
             expect.soft(g.v.errori.size, suffisso).toBe(suffisso === '' || suffisso === ' (Rank 4)' ? 0 : 1);
         }
+    });
+
+    // Le righe come le scrive l'app: SpellRow, ArchetypeSpellEntry e InnateSpellsTab.
+    const nomeNormale = '<span class="spell-row-name clickable" title="Fear" role="button"><span class="spell-name-text">Fear</span></span>';
+    const nomeSenzaSpan = '<span class="spell-row-name clickable">Fear</span>';
+    const rigaNormale = (nome: string) => '<div class="spell-rows" id="spell-rank-rows-3"><div class="spell-row">' + nome
+        + '<button class="spell-row-actions clickable"></button></div></div>';
+    const rigaInnata = (grado = ' (3)') => '<div class="spell-row"><span class="spell-row-name"><span class="spell-name-text">Fear<!-- -->' + grado + '</span></span></div>';
+    const rigaArchetipo = '<div class="archetype-spellcasting-section"><div class="spell-rows" id="spell-rank-rows-a:cleric:3"><div class="spell-row">'
+        + '<span class="spell-row-name"><span class="spell-name-text" title="Fear">Fear</span></span><button class="spell-row-actions clickable"></button></div></div></div>';
+
+    it('la riga normale prende il rango dal gruppo in entrambe le forme del nome', async () => {
+        for (const html of [rigaNormale(nomeNormale), rigaNormale(nomeSenzaSpan), rigaArchetipo]) {
+            for (const [suffisso, errori] of [[' (Rank 3)', 0], ['', 1], [' (Rank 4)', 1]] as const) {
+                const g = giro();
+                const root = dom(html);
+                apre(root.querySelector('button')!, '<div class="weapon-actions-title">Fear' + suffisso + '</div>');
+                await tiri(root, 'spells', g);
+                expect.soft([...g.v.errori], html + suffisso).toHaveLength(errori);
+            }
+        }
+    });
+
+    it('la riga innata prende il rango dal proprio nome', async () => {
+        for (const [grado, suffisso, errori] of [[' (3)', ' (Rank 3)', 0], [' (3)', ' (Rank 4)', 1], [' (3)', '', 1], ['', ' (Rank 3)', 1]] as const) {
+            const g = giro();
+            const root = dom(rigaInnata(grado));
+            apre(root.firstElementChild!, '<div class="weapon-actions-title">Fear' + suffisso + '</div>');
+            await tiri(root, 'spells', g);
+            expect.soft([...g.v.errori], grado + suffisso).toHaveLength(errori);
+        }
+    });
+
+    it('un innato mancante resta rosso e una riga normale non conta come innata', async () => {
+        const fear = getSpells().find(s => s.name === 'Fear')!;
+        const conInnato = { ...pg, spellcasting: { ...pg.spellcasting!, innateSpells: [
+            { spellId: fear.id, uses: 1, maxUses: 1, heightenedRank: 3, source: 'Test', sourceType: 'feat' as const }] } };
+        for (const [righe, atteso] of [
+            [rigaInnata(), []], ['', ['manca']], [rigaNormale(nomeNormale), ['manca']], [rigaArchetipo, ['manca']],
+            [rigaInnata() + rigaNormale(nomeNormale) + rigaArchetipo, []], [rigaInnata() + rigaInnata(), ['in più']],
+        ] as const) {
+            document.body.replaceChildren();
+            const root = dom('<nav class="mobile-sheet-tabs"><button id="s-spells" aria-selected="true"></button></nav>'
+                + '<div class="mobile-sheet-content"><button class="subtab-btn">' + t('tabs.innateSpells') + '</button>' + righe + '</div>');
+            for (const r of root.querySelectorAll('.spell-row')) apre(r, '<div class="weapon-actions-title">Fear (Rank 3)</div>');
+            const v = new Verifica('en');
+            await visitaPannelli(conInnato, v, 375, new Set(), []);
+            const innati = [...v.errori].filter(e => e.includes('innati'));
+            expect.soft(innati.map(e => e.includes('manca') ? 'manca' : 'in più'), righe + innati.join()).toEqual(atteso);
+        }
+    });
+
+    it('il nome si apre una volta per riga e quello di archetipo, che non è un comando, non si preme', async () => {
+        const g = giro();
+        const root = dom(rigaNormale(nomeNormale) + rigaInnata() + rigaArchetipo);
+        const premuti: string[] = [];
+        for (const [chi, sel] of [['normale', '.spell-row-name.clickable'], ['innata', '.spell-row-name:not(.clickable) > .spell-name-text:not([title])']]) {
+            const el = root.querySelector(sel)!;
+            el.addEventListener('click', () => premuti.push(chi));
+            apre(el, '<div class="detail-header"><h3>Fear</h3></div>');
+        }
+        root.querySelector('.archetype-spellcasting-section')!.addEventListener('click', () => premuti.push('archetipo'));
+        await pulsanti(root, 'Incantesimi', g).catch(e => g.v.errori.add(String(e)));
+        expect.soft([...g.v.errori]).toEqual([]);
+        expect(premuti).toEqual(['normale', 'innata']);
     });
 
     it('il danno del Pugno si legge nella griglia anche con un tiro aggiuntivo', async () => {

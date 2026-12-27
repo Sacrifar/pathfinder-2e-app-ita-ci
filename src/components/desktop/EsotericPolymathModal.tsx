@@ -1,4 +1,5 @@
 import { useBackToClose } from '../../hooks/useBackToClose';
+import { isTouchDevice } from '../../hooks/useTouchDevice';
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
 import { localizeTrait } from '../../utils/traitLabel';
@@ -15,6 +16,9 @@ import {
     removeSpellFromEsotericPolymathBook,
 } from '../../utils/esotericPolymath';
 import { matchesSpellSearch } from '../../utils/spellOffers';
+import { searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import { useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
 import { cleanDescriptionForDisplay, getSpells } from '../../data/pf2e-loader';
 
@@ -39,13 +43,19 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
 
     const [activeTab, setActiveTab] = useState<ModalTab>('spellbook');
     const [showSpellBrowser, setShowSpellBrowser] = useState(false);
-    useBackToClose(isOpen && showSpellBrowser, () => setShowSpellBrowser(false));
+    const addButton = React.useRef<HTMLButtonElement>(null);
+    const closeBrowser = () => {
+        setShowSpellBrowser(false);
+        addButton.current?.focus({ preventScroll: true });
+    };
+    useBackToClose(isOpen && showSpellBrowser, closeBrowser);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [rankFilter, setRankFilter] = useState<number | 'all'>('all');
     const [addAsManual, setAddAsManual] = useState(false);
 
     const allSpells = useMemo(() => getSpells(), []);
+    const findFormer = useFormerNames();
 
     // Get all spells in the spellbook
     const spellbookSpells = useMemo(() => {
@@ -58,7 +68,7 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
         const spellbookIds = new Set(spellbookSpells.map(s => s.spell.id));
         const allowed = polymathTraditionFilter(character);
 
-        return allSpells
+        const offered = allSpells
             .filter(spell => {
                 if (!allowed(spell)) return false;
                 // Cantrips (rank 0) cannot be added
@@ -70,13 +80,11 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
 
                 return true;
             })
-            .filter(spell => {
-                // Apply rank filter
-                if (rankFilter !== 'all' && spell.rank !== rankFilter) return false;
-                return !searchQuery || matchesSpellSearch(spell, searchQuery.toLowerCase());
-            })
+            // Apply rank filter
+            .filter(spell => rankFilter === 'all' || spell.rank === rankFilter);
+        return searchWithFormerNames(offered, searchQuery, spell => !searchQuery || matchesSpellSearch(spell, searchQuery.toLowerCase()), 'spells', findFormer)
             .slice(0, 50); // Limit for performance
-    }, [character, allSpells, spellbookSpells, rankFilter, searchQuery]);
+    }, [character, allSpells, spellbookSpells, rankFilter, searchQuery, findFormer]);
 
     // Handle selecting daily preparation
     const handleSelectDailyPrep = (spellId: string) => {
@@ -94,14 +102,14 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
     const handleAddSpell = (spellId: string) => {
         const updated = addSpellToEsotericPolymathBook(character, spellId, addAsManual);
         onCharacterUpdate(updated);
-        setShowSpellBrowser(false);
+        closeBrowser();
         setAddAsManual(false); // Reset after adding
     };
 
     return (
         <DetailModal
             isOpen={isOpen}
-            onClose={onClose}
+            onClose={showSpellBrowser ? closeBrowser : onClose}
             title={t('esotericPolymath.title') || 'Esoteric Polymath'}
             subtitle={activeTab === 'spellbook'
                 ? (t('esotericPolymath.spellbook') || 'Manage your spellbook')
@@ -142,6 +150,7 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                             </p>
                             <button
                                 className="btn-secondary"
+                                ref={addButton}
                                 onClick={() => setShowSpellBrowser(true)}
                                 style={{ whiteSpace: 'nowrap' }}
                             >
@@ -207,13 +216,13 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
 
                         {/* Spell Browser */}
                         {showSpellBrowser && (
-                            <div className="spell-browser-overlay">
-                                <div className="spell-browser-panel">
+                            <div className="spell-browser-overlay" data-escape-managed>
+                                <div className="spell-browser-panel" role="dialog" aria-modal="true" aria-label={t('esotericPolymath.addSpell')}>
                                     <div className="browser-header">
                                         <h3>{t('esotericPolymath.addSpell') || 'Add Spell to Spellbook'}</h3>
                                         <button
                                             className="close-browser-btn"
-                                            onClick={() => setShowSpellBrowser(false)}
+                                            onClick={closeBrowser}
                                             aria-label={t('ui.close')}
                                         >
                                             <Icon name="close" />
@@ -224,6 +233,13 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                                         <input
                                             type="text"
                                             placeholder={t('search.placeholder') || 'Search occult spells...'}
+                                            autoFocus={!isTouchDevice()}
+                                            onKeyDown={e => {
+                                                if (e.key === 'ArrowDown') {
+                                                    e.preventDefault();
+                                                    e.currentTarget.closest('.spell-browser-panel')?.querySelector<HTMLElement>('.browser-spell-item')?.focus();
+                                                }
+                                            }}
                                             value={searchQuery}
                                             onChange={e => setSearchQuery(e.target.value)}
                                             className="search-input"
@@ -250,7 +266,7 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                                             display: 'flex',
                                             alignItems: 'center',
                                             gap: '8px',
-                                            padding: '8px 12px',
+                                            padding: '10px 12px',
                                             background: addAsManual ? 'var(--desktop-bg-tertiary)' : 'var(--desktop-bg-secondary)',
                                             borderRadius: '6px',
                                             border: `1px solid ${addAsManual ? 'var(--desktop-accent-orange)' : 'var(--desktop-border)'}`,
@@ -279,6 +295,14 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                                                 <div
                                                     key={spell.id}
                                                     className="browser-spell-item"
+                                                    role="button"
+                                                    tabIndex={0}
+                                                    onKeyDown={e => {
+                                                        if (e.key === 'Enter' || e.key === ' ') {
+                                                            e.preventDefault();
+                                                            handleAddSpell(spell.id);
+                                                        }
+                                                    }}
                                                     onClick={() => handleAddSpell(spell.id)}
                                                     style={{
                                                         cursor: 'pointer',
@@ -297,7 +321,7 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                                                         fontSize: '12px',
                                                         fontWeight: 'bold'
                                                     }}>{spell.rank}</span>
-                                                    <span className="spell-name">{getLocalizedName(spell)}</span>
+                                                    <span className="spell-name">{getLocalizedName(spell)}<FormerNameNote find={findFormer} category="spells" item={spell} query={searchQuery} /></span>
                                                     <div className="spell-traits-mini">
                                                         {spell.traits.slice(0, 3).map(trait => (
                                                             <span key={trait} className="trait-badge-mini">
@@ -379,7 +403,7 @@ export const EsotericPolymathModal: React.FC<EsotericPolymathModalProps> = ({
                                         </div>
                                         <p className="spell-effect">{t(effect)}</p>
                                         <div
-                                            className="spell-description"
+                                            className="esoteric-spell-preview"
                                             dangerouslySetInnerHTML={{
                                                 __html: cleanDescriptionForDisplay(localizedRaw(spell), language, character.level),
                                             }}

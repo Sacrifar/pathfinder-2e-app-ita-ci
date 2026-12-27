@@ -62,6 +62,14 @@ export function getContentTranslationsVersion(): number { return translationsVer
 /** To call after filling `contentTranslationFiles` by hand (tests). */
 export function bumpContentTranslationsVersion(): void { translationsVersion++; }
 
+/** Old custom backgrounds can store a translated feat name even when the UI starts in English. */
+export async function loadFeatNamesForBackgrounds(): Promise<void> {
+    if (loaded) return;
+    const mod = await importers.feat();
+    Object.assign(contentTranslationFiles.feat.names, mod.default.names);
+    translationsVersion++;
+}
+
 /** Idempotent: fetches the Italian bulk JSONs once and fills `contentTranslationFiles` in place. */
 export function loadContentTranslations(): Promise<void> {
     if (!loadPromise) {

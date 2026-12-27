@@ -58,6 +58,16 @@ const setLanguage = (language: 'en' | 'it') => localStorage.setItem('pf2e-langua
 const text = (language: 'en' | 'it', key: string): string => (language === 'it' ? italian : en)[key];
 
 describe('ActionNotice: comportamento del componente', () => {
+    it('alla scadenza conserva lo spazio solo sulle finestre già aperte', async () => {
+        await act(async () => { root.render(<><ActionNotice /><div className="modal-overlay" /></>); });
+        await act(async () => { showActionNotice('Livello 5'); });
+        await wait(ACTION_NOTICE_MS);
+        expect(noticeText()).toBe('');
+        expect(container.querySelector('.modal-overlay')?.hasAttribute('data-notice-space')).toBe(true);
+        await act(async () => { root.render(<><ActionNotice /><div key="next" className="modal-overlay" /></>); });
+        expect(container.querySelector('.modal-overlay')?.hasAttribute('data-notice-space')).toBe(false);
+    });
+
     it('role="status" aria-live="polite", vuoto senza avvisi; il testo compare, dopo 3 s sparisce', async () => {
         await act(async () => { root.render(<ActionNotice />); });
         expect(statuses()).toHaveLength(1);

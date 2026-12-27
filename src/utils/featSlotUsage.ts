@@ -47,9 +47,20 @@ export function compareFeatSlots(a: CharacterFeat, b: CharacterFeat): number {
  */
 export function isSuspendedFeatGrant(
     character: Partial<Pick<Character, 'variantRules'>>,
-    feat: Pick<CharacterFeat, 'grantedBy' | 'customBackgroundGrant'>,
+    feat: Pick<CharacterFeat, 'grantedBy' | 'customBackgroundGrant'> & Partial<Pick<CharacterFeat, 'featId'>>,
 ): boolean {
-    return !!feat.customBackgroundGrant?.inactive || (isSecondClassGrantTag(feat.grantedBy) && !character.variantRules?.dualClass);
+    return !!feat.customBackgroundGrant?.inactive || unrecognizedBackgroundFeat(feat)
+        || (isSecondClassGrantTag(feat.grantedBy) && !character.variantRules?.dualClass);
+}
+
+// Check the current catalog without changing the saved entry or adding another grant at each recalculation.
+export function unrecognizedBackgroundFeat(feat: Partial<Pick<CharacterFeat, 'customBackgroundGrant' | 'featId'>>): boolean {
+    return !!feat.customBackgroundGrant && !!feat.featId && !featRefOf(feat.featId);
+}
+
+/** A corrected typo stays in the save with its answers. Known grants still get an inactive row. */
+export function isSupersededBackgroundTypo(feat: CharacterFeat): boolean {
+    return !!feat.customBackgroundGrant?.inactive && unrecognizedBackgroundFeat(feat);
 }
 
 /** Possession in the builder, including future picks and hand-picked Free Archetype slots.
@@ -86,7 +97,7 @@ export function isSecondClassOnlySkillFeat(
  */
 export function isInactiveArchetypeFeat(
     character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>> & { feats?: Character['feats'] },
-    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict' | 'customBackgroundGrant'> & Partial<Pick<CharacterFeat, 'level' | 'choiceParentId'>>,
+    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict' | 'customBackgroundGrant'> & Partial<Pick<CharacterFeat, 'level' | 'choiceParentId' | 'featId'>>,
     seen: ReadonlySet<string> = new Set(),
 ): boolean {
     if (feat.dedicationSlotConflict) return true;
@@ -110,9 +121,10 @@ export function isInactiveArchetypeFeat(
 /** The reason an entry has no usable slot, shared by the feats tab, level plan and print. */
 export function inactiveFeatNoteKey(
     character: Partial<Pick<Character, 'variantRules' | 'classId' | 'secondaryClassId'>>,
-    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict' | 'customBackgroundGrant'> & Partial<Pick<CharacterFeat, 'level'>>,
-): 'feats.inactiveDualClass' | 'feats.inactiveFreeArchetype' | 'feats.inactiveDedicationSlot' | 'feats.inactiveBackground' {
+    feat: Pick<CharacterFeat, 'slotType' | 'grantedBy' | 'dedicationSlotConflict' | 'customBackgroundGrant'> & Partial<Pick<CharacterFeat, 'level' | 'featId'>>,
+): 'feats.inactiveDualClass' | 'feats.inactiveFreeArchetype' | 'feats.inactiveDedicationSlot' | 'feats.inactiveBackground' | 'feats.unrecognizedBackgroundFeat' {
     if (feat.customBackgroundGrant?.inactive) return 'feats.inactiveBackground';
+    if (unrecognizedBackgroundFeat(feat)) return 'feats.unrecognizedBackgroundFeat';
     if (feat.dedicationSlotConflict) return 'feats.inactiveDedicationSlot';
     return isSecondClassGrantTag(feat.grantedBy) || feat.slotType === 'secondClass' || isSecondClassOnlySkillFeat(character, feat)
         ? 'feats.inactiveDualClass' : 'feats.inactiveFreeArchetype';

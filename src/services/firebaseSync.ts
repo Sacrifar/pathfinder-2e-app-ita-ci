@@ -145,7 +145,8 @@ export async function logoutAndClearLocal(options: LogoutOptions = {}): Promise<
 function assertNoUnsettledCloudSave(options: LogoutOptions): void {
     const unsavedToCloud = getInflightSaveIds();
     if (unsavedToCloud.length > 0) {
-        throw new LogoutCloudSaveError(new Error(`Cloud save still pending for: ${unsavedToCloud.join(', ')}`));
+        const names = unsavedToCloud.map(id => getCharacter(id)?.name ?? '');
+        throw new LogoutCloudSaveError(new Error('Cloud save still pending'), [], [], names);
     }
     const rejected = new Set(getPendingSaves());
     if (!options.discardRejected && rejected.size) {

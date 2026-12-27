@@ -6,9 +6,14 @@ import { describe, it, expect, vi } from 'vitest';
 // Il secondo caso usa vi.resetModules() apposta: qui costa solo a questo processo (l'ordine dei due conta, il primo vuole il modulo nuovo).
 describe('lazy Italian content translations', () => {
     it('starts empty, then fills in place after loading (idempotent)', async () => {
-        const { areContentTranslationsLoaded, contentTranslationFiles, loadContentTranslations } = await import('./index');
+        const { areContentTranslationsLoaded, contentTranslationFiles, loadContentTranslations, loadFeatNamesForBackgrounds } = await import('./index');
         expect(areContentTranslationsLoaded()).toBe(false);
         expect(Object.keys(contentTranslationFiles.feat.names).length).toBe(0);
+        // EN with a saved custom background: names suffice and must not suppress the later switch to IT.
+        await loadFeatNamesForBackgrounds();
+        expect(contentTranslationFiles.feat.names.Toughness).toBe('Robustezza');
+        expect(Object.keys(contentTranslationFiles.feat.descriptions)).toHaveLength(0);
+        expect(areContentTranslationsLoaded()).toBe(false);
         const p = loadContentTranslations();
         expect(loadContentTranslations()).toBe(p);
         await p;

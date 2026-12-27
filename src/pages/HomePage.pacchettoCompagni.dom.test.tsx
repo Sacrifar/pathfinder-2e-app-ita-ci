@@ -14,8 +14,7 @@ import {
 } from './pacchettoTestUtils';
 
 beforeEach(preparaPacchetto);
-afterEach(chiudiPagina);
-afterEach(pulisciPacchetto);
+afterEach(async () => { await chiudiPagina(); pulisciPacchetto(); });
 
 const TESTI: Voci = {
     Nome: 'Ash Wolf', 'Nome italiano': 'Lupo di Cenere', 'Tratti (separati da virgola)': 'animal, fire', Fonte: 'Tavolo di casa',
@@ -111,7 +110,7 @@ it('eidolon: due tipi, tre abilità e tutti i campi; senza un tipo con nome non 
     await apriPacchetto('Compagni', 'Eidolon');
     await nuovo();
     await compila({ Nome: 'Ash Wolf' });
-    expect(uno('.cpm-editor > .cpm-error').textContent).toBe('Serve almeno un tipo con nome');
+    expect(uno('.cpm-editor > .cpm-editor-actions > .cpm-error[role="alert"]').textContent).toBe('Serve almeno un tipo con nome');
     expect(pulsante('Salva', editor()).disabled).toBe(true);
     for (const nome of ['+ Aggiungi attacco', '+ Abilità iniziale', '+ Abilità di simbiosi', '+ Abilità di trascendenza', '+ Aggiungi secondo tipo']) await premi(pulsante(nome, editor()));
     await compila(EIDOLON);

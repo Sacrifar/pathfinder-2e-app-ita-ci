@@ -21,6 +21,9 @@ import { actionMatchesSearch } from '../../utils/actionSearch';
 
 type ActionCategory = 'all' | 'basic' | 'skill' | 'interaction' | 'offense' | 'movement' | 'class';
 
+// Foundry marks both offensive. They only improve a save or AC against an incoming threat.
+const protectiveActions = new Set(['Avert Gaze', 'Dancing Dodge']);
+
 interface ActionData {
     id: string;
     name: string;
@@ -55,47 +58,39 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
     // Load ONLY relevant actions for this character (the list is shared with the print sheet: utils/characterActions.ts)
     const allActions = useMemo(() => getCharacterActions(character, language), [character, language]);
 
-    // Get class-specific actions count (from character's class feats)
-    const classActionsCount = useMemo(
-        () => allActions.filter(a => isOwnedClassFeatAction(character, a.name)).length,
-        [allActions, character],
+    // The Class badge previews the same rows as the category, including cost and search.
+    const matches = useMemo(
+        () => allActions.filter(a =>
+            (costFilter === 'all' || (!a.passive && a.cost === costFilter)) &&
+            (!searchQuery || actionMatchesSearch(a, searchQuery, language))),
+        [allActions, costFilter, searchQuery, language],
+    );
+    const classActions = useMemo(
+        () => matches.filter(a => a.classFeature || a.category === 'class' || isOwnedClassFeatAction(character, a.name)),
+        [matches, character],
     );
 
-    // Filter actions based on cost and category filters
     const filteredActions = useMemo(() => {
-        let actions = [...allActions];
-
-        // Apply cost filter
-        if (costFilter !== 'all') {
-            actions = actions.filter(a => !a.passive && a.cost === costFilter);
-        }
+        let actions = categoryFilter === 'class' ? [...classActions] : [...matches];
 
         // Apply category filter
         if (categoryFilter === 'basic') {
             actions = actions.filter(a => a.source === 'basic' || BASIC_ACTION_NAMES.includes(a.name));
         } else if (categoryFilter === 'skill') {
             actions = actions.filter(a => a.source === 'skill' || a.traits.some(tr => tr.toLowerCase() === 'skill'));
-        } else if (categoryFilter === 'class') {
-            // Filter for class-specific actions (from character's class feats only)
-            actions = actions.filter(a => isOwnedClassFeatAction(character, a.name));
         } else if (categoryFilter === 'interaction') {
             actions = actions.filter(a => a.category === 'interaction');
         } else if (categoryFilter === 'offense') {
-            actions = actions.filter(a => a.category === 'offense');
+            actions = actions.filter(a => (a.category === 'offensive' && !protectiveActions.has(a.name)) || a.traits.includes('attack') || a.performsStrike);
         } else if (categoryFilter === 'movement') {
-            actions = actions.filter(a => a.category === 'movement');
-        }
-
-        // Apply search filter
-        if (searchQuery) {
-            actions = actions.filter(a => actionMatchesSearch(a, searchQuery, language));
+            actions = actions.filter(a => a.traits.includes('move') || a.performsMove);
         }
 
         // Sort by name
         actions.sort((a, b) => a.name.localeCompare(b.name));
 
         return actions;
-    }, [allActions, costFilter, categoryFilter, searchQuery, character, language]);
+    }, [matches, classActions, categoryFilter]);
 
     // Accessible name of the action cost icon
     const getCostLabel = (cost: ActionCost): string => {
@@ -202,7 +197,7 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
                     className={`filter-btn ${categoryFilter === 'class' ? 'active' : ''}`}
                     onClick={() => setCategoryFilter('class')}
                 >
-                    {t('filters.class') || 'Class'} ({classActionsCount})
+                    {t('filters.class') || 'Class'} ({classActions.length})
                 </button>
                 <button
                     className={`filter-btn ${categoryFilter === 'interaction' ? 'active' : ''}`}
@@ -258,7 +253,7 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
                                 <span className={`action-source-tag action-source-${action.source}`}>
                                     {action.source === 'skill'
                                         ? (() => { const d = skillDefs.find(s => s.id === action.skill || s.name.toLowerCase() === String(action.skill).toLowerCase()); return language === 'it' && d ? d.nameIt : (d?.name ?? action.skill); })()
-                                        : (t('actions.source.' + action.source) || action.source)}
+                                        : action.classFeature ? t('filters.class') : (t('actions.source.' + action.source) || action.source)}
                                 </span>
                             )}
                         </div>

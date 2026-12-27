@@ -12,7 +12,7 @@ vi.mock('firebase/auth', async () => (await import('../../services/firestoreFint
 vi.mock('../../services/firebase', async () => (await import('../../services/firestoreFintoTestUtils')).moduloFirebase);
 
 import { getGear, getWeapons } from '../../data/pf2e-loader';
-import { sendSessionCoinGifts, sendSessionEffectGift, sendSessionGift } from '../../services/gmSession';
+import { activateSession, sendSessionCoinGifts, sendSessionEffectGift, sendSessionGift } from '../../services/gmSession';
 import { rete } from '../../services/firestoreFintoTestUtils';
 import {
     CODICE, IO, apriAltra, apriScheda, assesta, chiudiPagina, conTesto, entraInSessione, guerriero, monete, premi, preparaPagina, riapri, scheda, siede, testoPagina, tutti, uno,
@@ -135,6 +135,43 @@ describe('doni della sessione: consegna e avviso', () => {
 });
 
 describe('doni della sessione: e\' aperto un altro personaggio', () => {
+    it('Usa questa scheda conserva gli avvisi per gli 8 secondi originali', async () => {
+        await apri();
+        upsertCharacter(guerriero({ id: 'altro', name: 'Ezren' }), { immediate: true });
+        await apriAltra('altro');
+        await premi('.topbar-menu-btn');
+        const cambia = conTesto('button', 'Usa questa scheda in sessione');
+        vi.useFakeTimers();
+        try {
+            rete.scrivi(`${DONI}/coin_prova`, { id: 'coin_prova', copper: 600, fromName: 'GM' });
+            rete.scrivi(`${DONI}/oggetto`, { id: 'oggetto', item: voce(pugnale()), fromName: 'GM' });
+            await act(() => vi.advanceTimersByTimeAsync(0));
+            const prima = avviso();
+            expect(prima).toContain('Monete ricevute: 6 mo (GM → Valeros)');
+            expect(prima).toContain('Oggetto ricevuto: Pugnale (GM → Valeros)');
+            await act(() => vi.advanceTimersByTimeAsync(500));
+            await act(async () => { cambia.click(); });
+            await act(() => vi.advanceTimersByTimeAsync(7499));
+            expect(rete.leggi(`gmSessions/${CODICE}/members/${IO}`)?.characterName).toBe('Ezren');
+            expect(avviso()).toBe(prima);
+            await act(() => vi.advanceTimersByTimeAsync(1));
+            expect(avviso()).toBe('');
+        } finally { vi.useRealTimers(); }
+    });
+
+    it.each(['tavolo', 'account', 'uscita'])('toglie subito gli avvisi al cambio di contesto: %s', async cambio => {
+        await apri();
+        await dalGm(() => sendSessionGift(CODICE, IO, voce(pugnale())));
+        expect(avviso()).toContain('Pugnale');
+        await act(async () => {
+            if (cambio === 'account') rete.entra('kyra');
+            activateSession(cambio === 'uscita' ? null : {
+                code: cambio === 'tavolo' ? 'FFFF0000' : CODICE, uid: cambio === 'account' ? 'kyra' : IO, gm: false,
+            });
+        });
+        expect(avviso()).toBe('');
+    });
+
     it('oggetto e monete vanno al personaggio seduto al tavolo, quello aperto non cambia', async () => {
         const valeros = guerriero({ currency: { pp: 0, gp: 5, sp: 0, cp: 0 } });
         const ezren = guerriero({ id: 'altro', name: 'Ezren', currency: { pp: 0, gp: 7, sp: 0, cp: 0 } });

@@ -18,8 +18,7 @@ import {
 } from './pacchettoTestUtils';
 
 beforeEach(preparaPacchetto);
-afterEach(chiudiPagina);
-afterEach(pulisciPacchetto);
+afterEach(async () => { await chiudiPagina(); pulisciPacchetto(); });
 
 const VALORE = 'Valore (numero o formula)';
 const segno = (n: number) => (n >= 0 ? `+${n}` : String(n));

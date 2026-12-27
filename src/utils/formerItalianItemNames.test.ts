@@ -5,7 +5,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getArmor, getGear, getShields, getWeapons } from '../data';
 import { loadContentTranslations } from '../data/i18n';
+import { ARMOR_PROPERTY_RUNES } from '../data/armorRunes';
+import { PROPERTY_RUNES } from '../data/weaponRunes';
+import type { EquippedItem } from '../types/character';
 import { FORMER_ITALIAN_ITEM_NAMES, findItemBySavedName } from './formerItalianItemNames';
+import { getRecomposedItemName } from './inventoryData';
 
 beforeAll(async () => { await loadContentTranslations(); });
 
@@ -72,6 +76,24 @@ describe('nomi italiani di prima degli oggetti', () => {
         const items = catalog();
         expect(findItemBySavedName(items.filter(i => i.name !== 'Bane'), 'Flagello')?.name).toBe('Flail');
         expect(findItemBySavedName(items.filter(i => i.name !== 'Flail'), 'Flagello')?.name).toBe('Bane');
+    });
+
+    it('un nome salvato con l\'apostrofo curvo si ritrova: la runa si chiamava «Resistenza all’Energia» nella finestra dell\'armatura', () => {
+        const items = catalog();
+        expect(findItemBySavedName(items, 'Resistenza all’Energia')?.name).toBe('Energy-Resistant');
+        expect(findItemBySavedName(items, 'Resistenza all’Energia (Superiore)')?.name).toBe('Energy-Resistant (Greater)');
+        expect(findItemBySavedName(items, 'Spada d’Arme')?.name).toBe('Longsword');
+        // il nome composto si rifà dalle rune salvate
+        const chain = getArmor().find(a => a.name === 'Chain Mail')!;
+        const worn = { id: chain.id, name: 'Cotta di Maglia +1 (Resistenza all’Energia)', bulk: 2, runes: { potencyRune: 1, propertyRunes: ['energyResistant'] } } as unknown as EquippedItem;
+        expect(getRecomposedItemName(worn, 'it')).toBe("Cotta di Maglia Resistenza all'Energia +1");
+    });
+
+    it('nei nomi italiani di rune e materiali non c\'è l\'apostrofo curvo, e nessun refuso noto', () => {
+        const runes = [...Object.values(PROPERTY_RUNES), ...Object.values(ARMOR_PROPERTY_RUNES)];
+        expect(runes.map(r => r.nameIt!).filter(name => name.includes('’'))).toEqual([]);
+        expect(PROPERTY_RUNES.ominous.nameIt).toBe('Ominous');
+        expect(runes.filter(r => /affectan/.test(r.descriptionIt ?? '')).map(r => r.id)).toEqual([]);
     });
 
     it('il nome di oggi e quello inglese valgono come prima, uno sconosciuto non trova niente', () => {

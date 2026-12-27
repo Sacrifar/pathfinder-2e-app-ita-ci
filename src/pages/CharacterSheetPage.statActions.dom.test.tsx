@@ -856,14 +856,15 @@ describe('CharacterChoiceModal in italiano: titoli e nomi non sono chiavi né in
             expect(groups.options[0][i]).toBe(WEAPON_GROUP_NAMES_IT[value]);
         });
         await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
-        // il testo intero «Nome (Attributo chiave: CAR)»: il nome italiano, l'etichetta italiana, l'attributo in sigla (non una chiave)
+        // Il campo indica il significato della sigla, ogni opzione la mostra prima del nome italiano.
         const minds = await show(psychic(), 'psychicSubconscious');
+        expect(container.querySelector('.choice-label')?.textContent).toContain(` · ${itDict['choice.keyAttribute']}`);
         // le sigle italiane attese, scritte a mano per ogni mente (Carisma = CAR, Intelligenza = INT), non lette dai dati dell'app
         const initials: Record<string, string> = { 'emotional-acceptance': 'CAR', 'gathered-lore': 'INT', 'precise-discipline': 'INT', 'wandering-reverie': 'CAR' };
         expect(minds.values[0].slice().sort()).toEqual(Object.keys(initials).sort());
         minds.values[0].forEach((value, i) => {
             const mind = PSYCHIC_SUBCONSCIOUS_MINDS.find(m => m.id === value)!;
-            expect(minds.options[0][i]).toBe(`${mind.nameIt} (${itDict['choice.keyAttribute']}: ${initials[value]})`);
+            expect(minds.options[0][i]).toBe(`${initials[value]} · ${mind.nameIt}`);
         });
         await act(async () => { root!.unmount(); }); root = null; container.innerHTML = '';
         // ogni lingua col suo nome italiano (e la rarità), senza ripiego; almeno una ha un nome diverso dall'inglese

@@ -40,6 +40,9 @@ import { resolveGrantedFeat } from '../../utils/originGrants';
 import { summarizeClearSlot, buildClearSlotConfirmMessage, pickerSlotType } from '../../utils/clearFeatSlotConfirm';
 import { clearableSlotFeats } from '../../utils/featSelection';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
+import { isFoundInItalian, searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import { getClassArchetypeDedications } from '../../utils/classArchetypeDedication';
 import { FEAT_KINDS, type FeatKind } from '../../utils/featKinds';
 import { grantedFlagLabel, grantedTypeKey } from '../../utils/grantedFlagLabel';
@@ -50,6 +53,16 @@ const isRepeatable = isRepeatableFeat;
 
 /** The list shows at most this many feats (the rest is reachable through search / filters; a notice says so) */
 const FEAT_LIST_LIMIT = 300;
+
+/** What the search field compares: the names of today and of before the Remaster, the traits and the prerequisites */
+function matchesFeatSearch(feat: LoadedFeat, query: string): boolean {
+    const q = query.toLowerCase();
+    return feat.name.toLowerCase().includes(q)
+        || (feat.nameIt || '').toLowerCase().includes(q)
+        || matchesRemasterAlias('feats', feat.name, q)
+        || feat.traits.some(t => t.toLowerCase().includes(q))
+        || feat.prerequisites.some(p => p.toLowerCase().includes(q));
+}
 
 interface FeatBrowserProps {
     onClose: () => void;
@@ -122,6 +135,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
 }) => {
     const characterLevel = slotLevel ?? 20;
     const { t, language } = useLanguage();
+    const findFormer = useFormerNames();
     useBackToClose(true, onClose);
     // Esc closes the picker, like the detail modals (a modal opened on top of it keeps the key for itself)
     const overlayRef = useRef<HTMLDivElement>(null);
@@ -298,14 +312,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
 
         // Filter by search
         if (searchQuery) {
-            const q = searchQuery.toLowerCase();
-            feats = feats.filter(f =>
-                f.name.toLowerCase().includes(q) ||
-                (f.nameIt || '').toLowerCase().includes(q) ||
-                matchesRemasterAlias('feats', f.name, q) ||
-                f.traits.some(t => t.toLowerCase().includes(q)) ||
-                f.prerequisites.some(p => p.toLowerCase().includes(q))
-            );
+            feats = feats.filter(f => matchesFeatSearch(f, searchQuery) || isFoundInItalian(findFormer, 'feats', f, searchQuery));
         }
 
         // Filter skill feats by specific skill
@@ -384,6 +391,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
             if (sortMode === 'level' && a.level !== b.level) return a.level - b.level;
             return collator.compare(ln(a), ln(b));
         });
+        feats = searchWithFormerNames(feats, searchQuery, f => matchesFeatSearch(f, searchQuery), 'feats', findFormer);
 
         const kindCounts: Partial<Record<FeatKindTab, number>> = {};
         if (activeKind) {
@@ -393,7 +401,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
         }
 
         return { items: feats.slice(0, FEAT_LIST_LIMIT), total: feats.length, kindCounts };
-    }, [activeKind, kindOfFeat, slotFeats, sortMode, levelFilter, searchQuery, selectedSkillFilter, hideUnavailable, hideLegacy, ownedFeatIds, character, checkFeatPrereqs, prereqCharacter, activeDedicationConstraint, filterCategory, categoryFilter, language, ln]);
+    }, [activeKind, kindOfFeat, slotFeats, sortMode, levelFilter, searchQuery, selectedSkillFilter, hideUnavailable, hideLegacy, ownedFeatIds, character, checkFeatPrereqs, prereqCharacter, activeDedicationConstraint, filterCategory, categoryFilter, language, ln, findFormer]);
 
     // A pre-selected feat opens on its own tab
     useEffect(() => {
@@ -677,6 +685,7 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
                                                 {isTooHighLevel && <span className="level-warning"><Icon name="lock" label={t('feats.levelTooHigh').replace('{level}', String(feat.level))} /></span>}
                                                 {!prereqResult.met && !isTooHighLevel && <span className="prereq-warning"><Icon name="warning" label={t('feats.prereqUnmet')} /></span>}
                                                 {ln(feat)}
+                                                <FormerNameNote find={findFormer} category="feats" item={feat} query={searchQuery} />
                                             </span>
                                             {feat.actionType !== 'passive' && (
                                                 <span className="item-action">

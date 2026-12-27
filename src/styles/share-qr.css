@@ -46,6 +46,8 @@
     font-size: 0.9rem;
 }
 
+.share-qr-close:focus-visible { outline-color: var(--color-secondary-700); }
+
 .share-qr-close {
     min-height: 44px;
     padding: 8px 24px;

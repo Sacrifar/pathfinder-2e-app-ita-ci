@@ -9,7 +9,11 @@ import { formatDistance } from '../../utils/formatDistance';
 import { useBackToClose } from '../../hooks/useBackToClose';
 import { BrowserFiltersToggle } from './BrowserFiltersToggle';
 import { LoadedArmor, LoadedShield, LoadedGear, getArmor, getShields, getGear, cleanDescriptionForDisplay } from '../../data/pf2e-loader';
-import { Character } from '../../types';
+import { Character, ShieldCustomization } from '../../types';
+import { itemKey } from '../../utils/equipmentInstance';
+import { isInactiveGrantedItem } from '../../utils/grantedItemsActive';
+import { compareCopyRunes } from '../../utils/grantedItemsLabels';
+import { getEquippedShieldDisplayName } from '../../utils/shieldName';
 import { canAfford, deductCurrency, formatAmount, formatCurrency, getCurrencyUnits } from '../../utils/currency';
 import { formatBulk } from '../../utils/bulk';
 import { isTouchDevice } from '../../hooks/useTouchDevice';
@@ -18,15 +22,22 @@ import { CustomGearModal } from './CustomGearModal';
 import { getCustomGearRevision } from '../../utils/customGear';
 import { customItemTotalGp, type CustomItemFormValues } from '../../utils/customItems';
 import { matchesRemasterAlias } from '../../data/remasterAliases';
-import { getCatalogShieldStats } from '../../utils/shieldStats';
+import { searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
+import { getCatalogShieldStats, getShieldDisplayStats } from '../../utils/shieldStats';
+import { getEquippedShieldEntry } from '../../utils/equippedDefense';
+import { isShieldBroken } from '../../utils/armorPenalties';
+import { missingShieldMaterial } from '../../utils/customMaterials';
 
 interface EquipmentBrowserProps {
     onClose: () => void;
     onEquipArmor: (armor: LoadedArmor) => void;
-    onEquipShield: (shield: LoadedShield) => void;
+    onEquipShield: (shield: LoadedShield, entryKey?: string) => void;
+    chooseShieldCopy?: boolean;
     onEquipGear: (gear: LoadedGear) => void;
-    onBuyArmor?: (armor: LoadedArmor) => void;
-    onBuyShield?: (shield: LoadedShield) => void;
+    onBuyArmor?: (armor: LoadedArmor, pay?: boolean) => void;
+    onBuyShield?: (shield: LoadedShield, pay?: boolean) => void;
     onBuyGear?: (gear: LoadedGear) => void;
     /** Adds a user-created (homebrew) item to the inventory; pay = deduct its price. */
     onCreateCustom?: (values: CustomItemFormValues, pay: boolean) => void;
@@ -40,6 +51,7 @@ export const EquipmentBrowser: React.FC<EquipmentBrowserProps> = ({
     onClose,
     onEquipArmor,
     onEquipShield,
+    chooseShieldCopy,
     onEquipGear,
     onBuyArmor,
     onBuyShield,
@@ -64,6 +76,30 @@ export const EquipmentBrowser: React.FC<EquipmentBrowserProps> = ({
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedArmor, setSelectedArmor] = useState<LoadedArmor | null>(null);
     const [selectedShield, setSelectedShield] = useState<LoadedShield | null>(null);
+    const [shieldKey, setShieldKey] = useState('');
+    const held = getEquippedShieldEntry(character);
+    // Only the Defense slots reuse inventory entries. The inventory browser always adds a copy.
+    const defense = activeTab === 'shield' ? selectedShield : activeTab === 'armor' ? selectedArmor : null;
+    const equippedId = activeTab === 'shield' ? character.equippedShield : character.equippedArmor;
+    const copies = chooseShieldCopy && activeTab === 'shield' && selectedShield
+        ? character.equipment.filter(e => e.id === selectedShield.id && !isInactiveGrantedItem(e)).map(entry => {
+            const { maxHp, brokenThreshold } = getShieldDisplayStats(character, selectedShield, entry);
+            const saved = entry === held ? character.shieldState?.currentHp
+                : (entry.customization as ShieldCustomization | undefined)?.currentHP;
+            const limit = missingShieldMaterial(entry.customization) ? Infinity : maxHp;
+            const hp = typeof saved === 'number' && Number.isFinite(saved) ? Math.max(0, Math.min(saved, limit)) : maxHp;
+            return { entry, hp, broken: isShieldBroken(hp, brokenThreshold) };
+        }) : [];
+    // Keep the selector in inventory order. A manual selection wins, then condition, then the held copy.
+    const chosen = copies.find(c => itemKey(c.entry) === shieldKey) ?? [...copies].sort((a, b) =>
+        Number(a.hp === 0) - Number(b.hp === 0) || Number(a.broken) - Number(b.broken)
+        || Number(b.entry === held) - Number(a.entry === held) || compareCopyRunes(a.entry, b.entry))[0];
+    const copyKey = chosen && itemKey(chosen.entry);
+    // Older saves can have an equipped item without an inventory entry.
+    const legacySlot = defense && equippedId === defense.id && !character.equipment.some(e => e.id === defense.id);
+    const useOwned = chooseShieldCopy && defense && (activeTab === 'shield'
+        ? (chosen ? chosen.hp > 0 : legacySlot && character.shieldState?.currentHp !== 0)
+        : legacySlot || character.equipment.some(e => e.id === defense.id && !isInactiveGrantedItem(e)));
     const [selectedGear, setSelectedGear] = useState<LoadedGear | null>(null);
     const [categoryFilter, setCategoryFilter] = useState<string>('all');
     const [levelFilter, setLevelFilter] = useState<string>('all');
@@ -83,48 +119,34 @@ export const EquipmentBrowser: React.FC<EquipmentBrowserProps> = ({
     const allGear = useMemo(() => getGear(), []);
 
     // Filter Logic
+    const findFormer = useFormerNames();
     const filteredItems = useMemo(() => {
         const query = searchQuery.toLowerCase();
+        const matchesSearch = (item: LoadedArmor | LoadedShield | LoadedGear) => item.name.toLowerCase().includes(query) ||
+            (item.nameIt || '').toLowerCase().includes(query) ||
+            matchesRemasterAlias('equipment', item.name, query) ||
+            item.traits.some(t => t.toLowerCase().includes(query));
+        const matchesLevel = (item: { level: number }) => levelFilter === 'all' || item.level === parseInt(levelFilter);
+        const matchesCategory = (item: { category: string }) => categoryFilter === 'all' || item.category === categoryFilter;
 
         if (activeTab === 'armor') {
-            return allArmor.filter(item => {
-                const matchesSearch = item.name.toLowerCase().includes(query) ||
-                    (item.nameIt || '').toLowerCase().includes(query) ||
-                    matchesRemasterAlias('equipment', item.name, query) ||
-                    item.traits.some(t => t.toLowerCase().includes(query));
-                const matchesCategory = categoryFilter === 'all' || item.category === categoryFilter;
-                const matchesLevel = levelFilter === 'all' || item.level === parseInt(levelFilter);
-                return matchesSearch && matchesCategory && matchesLevel;
-            });
+            return searchWithFormerNames(allArmor.filter(item => matchesCategory(item) && matchesLevel(item)), query, matchesSearch, 'equipment', findFormer);
         } else if (activeTab === 'shield') {
-            return allShields.filter(item => {
-                const matchesSearch = item.name.toLowerCase().includes(query) ||
-                    (item.nameIt || '').toLowerCase().includes(query) ||
-                    matchesRemasterAlias('equipment', item.name, query) ||
-                    item.traits.some(t => t.toLowerCase().includes(query));
-                const matchesLevel = levelFilter === 'all' || item.level === parseInt(levelFilter);
-                return matchesSearch && matchesLevel;
-            });
+            return searchWithFormerNames(allShields.filter(matchesLevel), query, matchesSearch, 'equipment', findFormer);
         } else {
             // gear tab
-            return allGear.filter(item => {
-                const matchesSearch = item.name.toLowerCase().includes(query) ||
-                    (item.nameIt || '').toLowerCase().includes(query) ||
-                    matchesRemasterAlias('equipment', item.name, query) ||
-                    item.traits.some(t => t.toLowerCase().includes(query));
-                const matchesCategory = categoryFilter === 'all' || item.category === categoryFilter;
-                const matchesLevel = levelFilter === 'all' || item.level === parseInt(levelFilter);
-                return matchesSearch && matchesCategory && matchesLevel;
-            });
+            return searchWithFormerNames(allGear.filter(item => matchesCategory(item) && matchesLevel(item)), query, matchesSearch, 'equipment', findFormer);
         }
-    }, [activeTab, searchQuery, categoryFilter, levelFilter, allArmor, allShields, allGear]);
+    }, [activeTab, searchQuery, categoryFilter, levelFilter, allArmor, allShields, allGear, findFormer]);
 
     const handleGive = () => {
         if (activeTab === 'armor' && selectedArmor) {
-            onEquipArmor(selectedArmor);
+            if (chooseShieldCopy && !useOwned && onBuyArmor) onBuyArmor(selectedArmor, false);
+            else onEquipArmor(selectedArmor);
             onClose();
         } else if (activeTab === 'shield' && selectedShield) {
-            onEquipShield(selectedShield);
+            if (chooseShieldCopy && !useOwned && onBuyShield && !selectedShield.temporary) onBuyShield(selectedShield, false);
+            else onEquipShield(selectedShield, copyKey);
             onClose();
         } else if (activeTab === 'gear' && selectedGear) {
             onEquipGear(selectedGear);
@@ -159,7 +181,7 @@ export const EquipmentBrowser: React.FC<EquipmentBrowserProps> = ({
             if (activeTab === 'armor' && selectedArmor) {
                 onEquipArmor(selectedArmor);
             } else if (activeTab === 'shield' && selectedShield) {
-                onEquipShield(selectedShield);
+                onEquipShield(selectedShield, copyKey);
             } else if (activeTab === 'gear' && selectedGear) {
                 onEquipGear(selectedGear);
             }
@@ -283,7 +305,7 @@ export const EquipmentBrowser: React.FC<EquipmentBrowserProps> = ({
                                         else setSelectedGear(item as LoadedGear);
                                     }}
                                 >
-                                    <span className="equipment-item-name">{ln(item)}</span>
+                                    <span className="equipment-item-name">{ln(item)}<FormerNameNote find={findFormer} category="equipment" item={item} query={searchQuery} /></span>
                                     <div className="equipment-item-meta">
                                         <span className="equipment-item-category">
                                             {activeTab === 'armor'
@@ -401,6 +423,22 @@ export const EquipmentBrowser: React.FC<EquipmentBrowserProps> = ({
                                     <DegreeOfSuccessText text={(() => { const sel = activeTab === 'armor' ? selectedArmor : activeTab === 'shield' ? selectedShield : selectedGear; return sel ? cleanDescriptionForDisplay(lrd(sel), language, character.level) : ''; })()} />
                                 </p>
 
+                                {selectedShield && copies.length > 1 && (
+                                    <label>
+                                        {t('defense.shieldCopy')}
+                                        <select className="shield-copy-select" value={copyKey} onChange={e => setShieldKey(e.target.value)}>
+                                            {copies.map(({ entry, hp, broken }, index) => {
+                                                const status = hp === 0 ? t('ui.destroyed') : broken ? t('shield.broken') : '';
+                                                return <option key={itemKey(entry)} value={itemKey(entry)}>
+                                                    {index + 1}. {getEquippedShieldDisplayName(entry, ln(selectedShield), { language })}
+                                                    {` · ${hp} ${t('stats.hpShort')}`}
+                                                    {entry === held && ` · ${t('status.worn')}`}
+                                                    {status && ` · ${status}`}
+                                                </option>;
+                                            })}
+                                        </select>
+                                    </label>
+                                )}
                                 <div className="feat-actions">
                                     <button
                                         className="buy-btn"
@@ -409,8 +447,8 @@ export const EquipmentBrowser: React.FC<EquipmentBrowserProps> = ({
                                     >
                                         <Icon name="coins" /> {t('actions.buy') || 'Buy'} ({formatAmount((activeTab === 'armor' ? selectedArmor : activeTab === 'shield' ? selectedShield : selectedGear)?.priceGp || 0, language)} {t('currency.gp').toLowerCase()})
                                     </button>
-                                    <button className="give-btn" onClick={handleGive} title={t('actions.giveHint')}>
-                                        <Icon name="gift" /> {t('actions.give') || 'Add for free'}
+                                    <button className="give-btn" onClick={handleGive} title={useOwned ? undefined : t('actions.giveHint')}>
+                                        <Icon name={useOwned ? 'check' : 'gift'} /> {useOwned ? t('actions.useOwned') : t('actions.give')}
                                     </button>
                                 </div>
                             </div>

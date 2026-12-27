@@ -102,7 +102,9 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
         value = normalizeLoreName(value) || 'Lore';
     }
     const index = choiceIndex ?? (feat.id === 'quah-bond' && flag === 'grantPick_0' ? 0 : parsed.findIndex(c => c.flag === flag));
-    // Recheck the other box on the current sheet, even if the picker was opened before it changed.
+    // The first ikon or the class supplying the ikons may have changed while the picker was open.
+    if (value && ((feat.id === 'second-ikon' && flag === 'ikon') || parsed[index]?.optionsSource === 'exemplarIkons')
+        && (!parsed[index] || !getChoiceOptions(parsed[index], character).includes(value))) return character;
     if (value && parsed[index]?.distinctFromFlags?.some(other => {
         const held = getFeatChoiceValue(entry, feat, other);
         return held && (parsed[index].type === 'feat' ? featIdMatches(held, value)
@@ -301,6 +303,7 @@ function choicePrompt(choice: FeatChoice, labels: PlanChoiceLabels): string {
     // "General Training — General Feat"), so "Skill Training" (the name of another feat) or a bare "Feat" would mislead.
     const foundryKeys: Record<string, string> = {
         'PF2E.SpecificRule.Prompt.Skill': 'label.skill',
+        'PF2E.SpecificRule.Exemplar.Ikon.Prompt': 'exemplar.ikons',
         'PF2E.SpecificRule.Prompt.SkillFeat': 'builder.skillFeat',
         'PF2E.SpecificRule.GeneralTraining.Prompt': 'builder.generalFeat',
         'PF2E.SpecificRule.Prompt.LevelOneClassFeat': 'builder.classFeat',
@@ -609,6 +612,7 @@ export function getFeatPlanChoices(plan: Character, shown: PlanChoiceLabels, onl
             const untrainedOnly = choice.requireUntrained || /^conditionalSkill_/.test(choice.flag);
             const menuChoice = untrainedOnly ? { ...choice, requireUntrained: true } : esoteric?.menuChoice(choice) ?? choice;
             let options = getChoiceOptions(menuChoice, untrainedOnly || armorStep ? baseline : character, values, entry.level);
+            if (feat.id === 'second-ikon' && choice.flag === 'ikon' && raw && !options.includes(raw)) takenFirst = true;
             if (choice.type === 'skill') {
                 // "Lore" is a family, not one skill (Natural Skill: two different Lores are allowed)
                 const others = choices.filter(c => c.type === 'skill' && c.flag !== choice.flag).map(c => String(values[c.flag] ?? '').toLowerCase()).filter(v => v !== 'lore');
@@ -701,7 +705,8 @@ export function getFeatPlanChoices(plan: Character, shown: PlanChoiceLabels, onl
             // Check the grant's own menu before restoring saved options for display.
             const excludedPick = skillGrant?.excludeGranted && choice.flag.startsWith('grantPick_')
                 && choice.options && !choice.options.some(o => o.value === canonicalSkillName(raw));
-            const unavailable = !!raw && (excludedPick || isFixedRank(raw) || (armorStep && !options.includes(raw))
+            const unavailable = !!raw && (excludedPick || isFixedRank(raw)
+                || ((armorStep || choice.optionsSource === 'exemplarIkons') && !options.includes(raw))
                 || (esoteric && choice.flag === 'tradition' && !choice.options?.some(o => o.value === raw))
                 || (feat.id === 'multifarious-muse' && choice.type === 'feat'
                     && !matchesMuse(getFeatById(raw), values.muse)));
@@ -758,7 +763,7 @@ export function getFeatPlanChoices(plan: Character, shown: PlanChoiceLabels, onl
                 // Advanced Weapon Training (ChoiceSet weaponGroups): the weapon group, as in the Fighter weapon-group picks
                 if (choice.flag === 'group' && value in WEAPON_GROUP_NAMES_IT) return weaponGroupLabel(value, labels.language);
                 // Twin Stars / Hurl at the Horizon (value = ikon id): the ikon's Italian name (nameIt), as in the Exemplar modal and plan slots
-                if (choice.optionsSource === 'exemplarIkons') {
+                if (choice.optionsSource === 'exemplarIkons' || choice.flag === 'firstIkon' || choice.flag === 'ikon') {
                     const ikon = getIkonById(value);
                     if (ikon) return labels.getName(ikon);
                 }

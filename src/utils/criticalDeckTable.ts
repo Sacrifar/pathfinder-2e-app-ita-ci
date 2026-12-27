@@ -4,7 +4,7 @@
  * A table that does not answer never stops the game: the card comes from the deck of the device and the player is told («paper sheet at
  * the table»).
  */
-import { hasStoredSession, loadGmSession } from '../services/sessionLazy';
+import { hasStoredSession, loadGmSession, peekGmSession } from '../services/sessionLazy';
 import { TABLE_CLOSED, type DeckKind } from './criticalDeck';
 import type { CriticalDeckState } from '../types/character';
 import type { TableDraw } from '../services/tableDeck';
@@ -118,7 +118,11 @@ export function watchTable(next: (view: TableView) => void): () => void {
             stop = service.watchTableDeck(table, ({ deck, closed }) => {
                 clearTimeout(silence);
                 if (!stopped && watching === table) next(closed ? { status: 'closed', code: table } : { status: 'ok', code: table, deck });
-            }, unreachable);
+            }, error => {
+                const session = peekGmSession();
+                if (session) session.unlessSessionRemoved(table, error, () => unreachable(error));
+                else unreachable(error);
+            });
         } catch (error) {
             unreachable(error);
         }

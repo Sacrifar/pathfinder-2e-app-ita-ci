@@ -13,7 +13,7 @@ import { isMonkFormLock } from './dedicationRequirements';
 import { viewForClass } from './classFeatureOf';
 import { additionalClassTraits, getCustomClassById, isCustomId } from './customPack';
 import { originTrait, originTraits } from './customTerms';
-import { isArchetypeFeat, isFeatAvailableForCharacter, isRepeatableFeat } from './featAvailability';
+import { automaticOfferSources, isArchetypeFeat, isFeatAvailableForCharacter, isRepeatableFeat } from './featAvailability';
 import { findOpenSlotFeatIndex } from './featSelection';
 import { isGeneralSlotFeat } from './generalSlotFeat';
 import { heritageFeatTraits } from './ignoredFeats';
@@ -52,8 +52,9 @@ export function additionalOfferFor(character: Character | undefined, f: LoadedFe
     if (!character || isCustomId(f.id) || !isAnyAdditionalFeat(f.name)) return undefined;
     let best: ReturnType<typeof getAdditionalFeatOffer>;
     let nativeArchetype = false;
-    for (const [name, info] of Object.entries(character.archetypeDedications ?? {})) {
-        if (level !== undefined && info.dedicationLevel > level) continue;
+    const tracked = Object.entries(character.archetypeDedications ?? {})
+        .filter(([, info]) => level === undefined || info.dedicationLevel <= level).map(([name]) => name);
+    for (const name of [...tracked, ...automaticOfferSources(character, level)]) {
         // Carica Calpestante appartiene al Cavaliere al 10° anche quando il Signore dei Mammut la offre al 12°.
         if (isArchetypeFeat(f) && isFeatOfArchetype(f, name, 0, false)) nativeArchetype = true;
         const offer = getAdditionalFeatOffer(f.name, [name]);

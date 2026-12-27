@@ -3,7 +3,19 @@
  * coordinatore del recupero (chunkRecovery.ts). `reloading` = la pagina sta per ricaricarsi, non si scarica il blob dei dati (24 MB); `notice` = l'avviso c'è, si prosegue.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { loadTranslationsAtStart } from './gameDataLoader';
+import { loadTranslationsAtStart, hasSavedBackgroundFeat } from './gameDataLoader';
+
+it('anche all’avvio EN serve il dizionario dei talenti per un vecchio background scritto in italiano', () => {
+    let raw = JSON.stringify({ backgrounds: [{ featId: 'Robustezza' }] });
+    vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'pf2e-custom-pack' ? raw : null });
+    try {
+        expect(hasSavedBackgroundFeat()).toBe(true);
+        raw = JSON.stringify({ backgrounds: [{ name: 'Zeta' }] });
+        expect(hasSavedBackgroundFeat()).toBe(false);
+        raw = '{';
+        expect(hasSavedBackgroundFeat()).toBe(false);
+    } finally { vi.unstubAllGlobals(); }
+});
 
 describe('loadTranslationsAtStart', () => {
     it('le traduzioni si caricano: ok, nessuna segnalazione', async () => {

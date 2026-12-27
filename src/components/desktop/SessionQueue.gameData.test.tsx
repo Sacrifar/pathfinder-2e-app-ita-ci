@@ -64,6 +64,7 @@ vi.mock('../common/SessionRemovedNotice', () => ({ SessionRemovedNotice: () => n
 vi.mock('../../services/gmSession', () => ({
     flushSessionRolls: () => {}, heartbeatSession: () => {},
     activeSession: () => h.session,
+    takeJoinNotice: () => null,
     publishSessionCharacter: (stats: unknown) => { h.published.push(stats); },
     watchSessionGifts: () => () => {},
     deleteSessionGift: async () => {},

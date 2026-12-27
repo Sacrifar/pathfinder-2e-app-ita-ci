@@ -9,7 +9,12 @@
 .gm-panel textarea { resize: vertical; }
 /* Casella «PNG» dell'editor: sulla stessa riga della spunta, non a colonna con campo a tutta larghezza (batte `.gm-panel label` e `.gm-panel input` per specificità) */
 .gm-panel .gm-npc-field { flex-direction: row; align-items: center; gap: 8px; align-self: end; }
-.gm-panel .gm-npc-field input { width: auto; }
+.gm-panel .gm-npc-field input { width: auto; flex-shrink: 0; }
+.gm-secondary-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.gm-secondary-header > button { margin-left: auto; }
+@media (max-width: 767.98px) {
+    .gm-panel .gm-npc-field { min-height: 44px; }
+}
 /* Aiuto della casella «PNG» sempre visibile (al tocco il `title` non si vede): riga intera della griglia dei campi */
 .gm-panel .gm-npc-field-hint { grid-column: 1 / -1; margin: 0 0 12px; font-size: .8rem; color: var(--text-secondary, #9ca3af); }
 .gm-panel fieldset { min-width: 0; border: 1px solid var(--border-primary); padding: 12px; margin: 16px 0; }
@@ -244,6 +249,10 @@
         overflow: hidden;
     }
     .gm-page--combat .gm-header { flex: 0 0 auto; padding-bottom: 8px; }
+    /* At the edges of the scrolling columns an outside outline would be clipped. */
+    .gm-page--combat :is(.gm-mode-tab, .gm-tab-btn, .gm-cheat-open):focus-visible {
+        outline-offset: -2px;
+    }
     .gm-page--combat .gm-combat-workspace {
         flex: 1 1 0;
         min-height: 0;

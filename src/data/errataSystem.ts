@@ -464,6 +464,7 @@ const FEAT_DESCRIPTION_FIXES: Record<string, ReadonlyArray<readonly [string, str
     ]],
     // The link to the journal page «Quick Alchemy» (anchor only, no label) is followed by «benefits»: it would read «the quick alchemy benefits benefits»
     'Munitions Machinist': [['#quick-alchemy-benefits] benefits', '#quick-alchemy-benefits]{Quick Alchemy} benefits']],
+    'Pristine Weapon': [['@Damage[1d6[bleed]]', '@Damage[1d6[persistent,bleed]]']],
 };
 
 /** The feat description (raw Foundry HTML) with the known text errors of `FEAT_DESCRIPTION_FIXES` corrected. */

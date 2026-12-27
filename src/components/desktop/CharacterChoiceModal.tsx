@@ -16,9 +16,9 @@ import { Character } from '../../types/character';
 import { getLanguageChoices, getPlannedLanguageChoices } from '../../utils/recalcMovementSenses';
 import { languageLabel } from '../../data/languages';
 import { LanguageSlotModal } from './LanguagePickerModal';
-import { abilityShortLabel } from '../../utils/customPackLabels';
+import { psychicMindLabel } from './psychicMindLabel';
 import {
-    ABP_SKILL_SLOTS, AbpSlotKind, LANGUAGE_NAMES_IT, PSYCHIC_SUBCONSCIOUS_MINDS,
+    ABP_SKILL_SLOTS, AbpSlotKind, LANGUAGE_NAMES_IT,
     computeAbpSkillPotency, weaponGroupLabel, getPsychicSubconsciousMind,
 } from '../../utils/characterChoices';
 import { getFighterWeaponGroups } from '../../utils/fighterWarriorOfLegend';
@@ -133,10 +133,8 @@ const GenericChoiceModal: React.FC<CharacterChoiceModalProps> = ({ kind, level, 
                 };
             }
             case 'psychicSubconscious':
-                return single(t('choice.psychicSubconscious'), t('choice.psychicSubconscious.desc'), id => {
-                    const m = PSYCHIC_SUBCONSCIOUS_MINDS.find(mind => mind.id === id)!;
-                    return `${language === 'it' ? m.nameIt : m.name} (${t('choice.keyAttribute')}: ${abilityShortLabel(t, m.keyAbility)})`;
-                });
+                return single(t('choice.psychicSubconscious'), t('choice.psychicSubconscious.desc'),
+                    id => psychicMindLabel(id, language, t) ?? t('choice.notChosen'));
             case 'languages':
                 return {
                     title: t('choice.languages'), desc: t('choice.languages.desc'),
@@ -228,7 +226,7 @@ const GenericChoiceModal: React.FC<CharacterChoiceModalProps> = ({ kind, level, 
                     {slotsWithOptions.length === 0 && <p>{t('choice.notChosen')}</p>}
                     {slotsWithOptions.map((slot, i) => (slotIndex !== undefined && i !== slotIndex || visibleOriginFlags && !visibleOriginFlags.has(slot.key)) ? null : (
                         <div key={slot.key} className="feat-choice" style={{ marginBottom: 12 }}>
-                            <label className="choice-label" style={{ display: 'block', marginBottom: 4 }}>{slot.label}</label>
+                            <label className="choice-label" style={{ display: 'block', marginBottom: 4 }}>{slot.label}{kind === 'psychicSubconscious' && ` · ${t('choice.keyAttribute')}`}</label>
                             <select
                                 className="choice-select"
                                 style={{ width: '100%' }}

@@ -15,6 +15,7 @@ import { GM_MONSTER_TOMBSTONES_KEY, GM_MONSTERS_SYNCED_EVENT } from '../utils/gm
 import { monsterRecovery, notifyGMMonstersChanged, syncGMMonstersThrottled } from '../services/gmMonstersCloud';
 import { GMArchiveWarning } from '../components/desktop/GMArchiveWarning';
 import type { StatsOp } from '../services/gmCombatantStats';
+import { reportSessionListenerFailure } from '../services/sessionFeedback';
 import { activeSession, watchSession, watchMembers, rollSessionMonster, updateSessionMonsterConditions, updateSessionMonsterStats, updateSessionPlayerConditions, type InitiativeEntry, type Member } from '../services/gmSession';
 import { buildStrikeApplyTargets } from '../utils/strikeEffectApply';
 import { tablePcLevels } from '../utils/gmCriticalDeck';
@@ -139,7 +140,7 @@ export function GMMonstersPage() {
             setSessionRound(s.round || 1);
             setCurrentTurn(s.currentTurn || '');
             setSessionGmless(s.gmless === true);
-        }, err => console.error('Session watch failed in monsters page:', err));
+        }, err => void reportSessionListenerFailure(activeSess.code, err, 'Session watch failed in monsters page:'));
     }, [activeSess?.code]);
 
     // Players of the table (only the GM of the session writes conditions on them)
@@ -150,7 +151,7 @@ export function GMMonstersPage() {
             setSessionMembers([]);
             return;
         }
-        return watchMembers(activeSess.code, setSessionMembers, err => console.error('Members watch failed in monsters page:', err));
+        return watchMembers(activeSess.code, setSessionMembers, err => void reportSessionListenerFailure(activeSess.code, err, 'Members watch failed in monsters page:'));
     }, [activeSess?.code, isSessionGm, mode]);
 
     // F6 L16-7. When the turn moves to a row of a bestiary monster the stat block follows it (once per turn change: a manual
@@ -235,10 +236,10 @@ export function GMMonstersPage() {
     };
 
     const handleDeleteMonster = () => {
-        if (!selected) return;
+        if (!live) return;
         // Like every other delete in the app: the bestiary (and its cloud copy) loses the monster for good
-        if (!window.confirm(formatMessage(t('gm.enclib.deleteConfirm'), { name: listName(selected) }))) return;
-        const idToDelete = selected.id;
+        if (!window.confirm(formatMessage(t('gm.enclib.deleteConfirm'), { name: listName(live) }))) return;
+        const idToDelete = live.id;
         const next = commitMonsters(current => current.filter(m => m.id !== idToDelete));
         if (!next) return;
         if (selectedId === idToDelete) setSelectedId(next[0]?.id ?? '');

@@ -164,7 +164,7 @@ export const QA_SPECS_O3S3: QaSpec[] = [
             const items = getEquippedStrikeItems(c, getWeapons());
             const sword = items.find(i => (i as unknown as { weaponData: { name: string } }).weaponData.name === 'Shortsword')!;
             const line = getStrikeLine(c, sword, { language: 'it', t: k => k });
-            expect(line.displayName).toBe('Spada Corta +2 (Poderosa, Infuocata, Gelida Superiore)');
+            expect(line.displayName).toBe('Spada Corta Poderosa Infuocata Gelida Superiore +2');
             expect(line.damageBreakdown.base.map(b => `${b.labelIt}|${b.value}`)).toEqual(['Danno Base|1d6']);
             expect(line.damageBreakdown.runes.map(r => `${r.labelIt}|${r.value}|${r.damageType}`)).toEqual(['Runa Poderosa|+1d6|piercing', 'Infuocata|1d6|fire', 'Gelida (Superiore)|1d6|cold']);
             expect(line.damageBreakdown.total).toBe('2d6 + 2');
@@ -173,26 +173,26 @@ export const QA_SPECS_O3S3: QaSpec[] = [
             // Stampa, pagina 1 (tabella dei Colpi) e pagina 2 (zaino), in italiano: il Colpo porta il nome intero con le rune, e ora
             // anche le righe dello zaino (scheda e stampa), armi comprese (QA n258)
             const p1 = buildPrintPage1(c, 'it');
-            expect([...p1.strikes.melee, ...p1.strikes.ranged].map(s => s.name)).toContain('Spada Corta +2 (Poderosa, Infuocata, Gelida Superiore)');
-            expect(p1.ac.armorName).toBe('Corsaletto +2 (Resiliente)');
+            expect([...p1.strikes.melee, ...p1.strikes.ranged].map(s => s.name)).toContain('Spada Corta Poderosa Infuocata Gelida Superiore +2');
+            expect(p1.ac.armorName).toBe('Corsaletto Resiliente +2');
             expect(p1.ac.shield?.name).toBe("Scudo d'Acciaio (Animata)");
             const inv = buildPrintPage2(c, 'it').inventory.groups.flatMap(g => g.items.map(i => i.name));
-            expect(inv).toEqual(expect.arrayContaining(['Spada Corta +2 (Poderosa, Infuocata, Gelida Superiore)', 'Corsaletto +2 (Resiliente)', "Scudo d'Acciaio (Animata)", 'Spada d\'Arme +1 (Infuocata)']));
+            expect(inv).toEqual(expect.arrayContaining(['Spada Corta Poderosa Infuocata Gelida Superiore +2', 'Corsaletto Resiliente +2', "Scudo d'Acciaio (Animata)", 'Spada d\'Arme Infuocata +1']));
             // Dopo il passo della ricetta (Opzioni armatura: scegli «Scivolosa» e «Estinzione», «Salva senza pagare»): la stessa funzione della finestra (buildArmorOptionsItem) e il nome della scheda
             const saved = buildArmorOptionsItem(armorEntry, breastplate, { potencyRune: 2, resilientRune: 1, propertyRunes: ['slick', 'quenching'] });
             expect(saved.runes).toEqual({ potencyRune: 2, resilientRune: 1, propertyRunes: ['slick', 'quenching'] });
-            // nome composto: potenza, Resiliente, rune di proprieta' nell'ordine scelto, base (formato di armorName.ts: «+3 Potency Resilient Acid Resistant Chain Mail»)
-            expect(getInventoryItemName(saved, 'it')).toBe('Corsaletto +2 (Resiliente, Scivolosa, Estinzione)');
+            // nome composto: base, Resiliente, rune di proprieta' nell'ordine scelto (accordate), «+N» in fondo; in inglese «+3 Potency Resilient Acid Resistant Chain Mail»
+            expect(getInventoryItemName(saved, 'it')).toBe('Corsaletto Resiliente Scivoloso Estinzione +2');
             expect(getInventoryItemName(saved, 'en')).toBe('+2 Resilient Slick Quenching Breastplate');
             // costo: solo le rune NUOVE (45 + 250 = 295 mo); il prezzo totale della finestra e' la somma delle rune di proprieta' scelte
             expect(ARMOR_PROPERTY_RUNES.slick.price + ARMOR_PROPERTY_RUNES.quenching.price).toBe(295);
             // Nome salvato «+1 Fiammante Spada Lunga»: la scheda lo ricompone dalle rune per id (T25: «Infuocata», non «Fiammante»)
             const old = c.equipment.find(e => e.instanceId === 'qa-old-flaming')!;
             expect(old.name).toBe('+1 Fiammante Spada Lunga');
-            expect(getRecomposedItemName(old, 'it')).toBe('Spada d\'Arme +1 (Infuocata)');
+            expect(getRecomposedItemName(old, 'it')).toBe('Spada d\'Arme Infuocata +1');
             expect(getRecomposedItemName(old, 'en')).toBe('+1 Flaming Longsword');
-            expect(getInventoryItemName(old, 'it')).toBe('Spada d\'Arme +1 (Infuocata)'); // anche la riga dello zaino porta le rune (QA n258)
-            // Spada Corta con piu' rune: potenza +2, Poderosa, due rune di proprieta' (Infuocata, Gelida (Superiore))
+            expect(getInventoryItemName(old, 'it')).toBe('Spada d\'Arme Infuocata +1'); // anche la riga dello zaino porta le rune (QA n258)
+            // Spada Corta con piu' rune: Poderosa, potenziamento +2, due rune di proprieta' (Infuocata, Gelida (Superiore))
             const multi = c.equipment.find(e => e.name === 'Shortsword')!;
             expect(multi.runes).toMatchObject({ potencyRune: 2, strikingRune: 'striking', propertyRunes: ['flaming', 'frostGreater'] });
             // finestra «Opzioni arma» della Spada Corta: due rune di proprieta' su due (potenza +2), «Prezzo totale: 7000 mo» (Infuocata 500 + Gelida (Superiore) 6500), nomi dalla tabella

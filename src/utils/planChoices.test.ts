@@ -5,6 +5,7 @@ import { LanguageProvider } from '../hooks/useLanguage';
 import { CharacterChoiceModal } from '../components/desktop/CharacterChoiceModal';
 import { SkillTrainingModal } from '../components/desktop/SkillTrainingModal';
 import { createEmptyCharacter } from '../types';
+import { migrateCharacter } from '../types/character';
 import type { Character, CharacterFeat } from '../types';
 import { classes, ancestries, heritages, backgrounds } from '../data';
 import { getFeatById, getSpells } from '../data/pf2e-loader';
@@ -283,6 +284,86 @@ describe('migration and feature-specific slots', () => {
         const ch = character({ classId: classId('Exemplar'), feats: [taken('additional-ikon', undefined, 8)] });
         const slots = getFeaturePlanChoices(ch, labels).filter(s => s.id.startsWith('exemplar-ikon-'));
         expect(slots.map(s => s.level)).toEqual([1, 1, 1, 8]);
+        expect(getFeatPlanChoices(ch, labels)).toHaveLength(0);
+    });
+
+    it('le impressioni offrono le icone possedute del tipo indicato, anche quelle non di arma', () => {
+        const body = 'GyvVXuL0fDaNsa93', worn = 'lJAQPRT2t8IABR4v', weapon = 'Jm8L7uSM01pJxSiW';
+        const ch = character({ classId: classId('Exemplar'), level: 20, exemplarIkons: { selectedIkons: [body, worn, weapon] } });
+        for (const [ids, expected] of [
+            ['leap-the-falls riddle-the-sphinx breath-of-vital-ash gift-of-the-immortal-herb', [body]],
+            ['shield-of-stone destined-victory mark-of-the-sage shroud-of-ghosts', [worn]],
+            ['journey-of-the-sky-chariot warped-by-rage crown-of-rule', [body, worn]],
+            ['follow-the-threads-of-fate steel-on-steel', [worn, weapon]],
+            ['twin-stars', [weapon]],
+        ] as const) {
+            for (const id of ids.split(' ')) {
+                const f = getFeatById(id)!;
+                const [box] = getFeatPlanChoices({ ...ch, feats: [taken(f.rawId!, undefined, f.level)] }, labels);
+                expect(box.options.map(o => o.value), id).toEqual(expected);
+            }
+        }
+    });
+
+    it('Mani del Selvaggio resta al suo posto tra le tre icone e si offre solo come arma', () => {
+        const hands = 'MhM6u4Stl0jV6CF2', body = 'GyvVXuL0fDaNsa93', bow = 'Jm8L7uSM01pJxSiW';
+        const selectedIkons = [body, hands, bow];
+        const ch = character({ classId: classId('Exemplar'), level: 10, exemplarIkons: { selectedIkons, activeIkon: hands } });
+        const slots = getFeaturePlanChoices(ch, labels).filter(s => s.id.startsWith('exemplar-ikon-'));
+        expect(slots.map(s => s.value)).toEqual(selectedIkons);
+        expect(slots.filter(s => s.options.some(o => o.value === hands))).toEqual([slots[1]]);
+        for (const [ids, expected] of [
+            [['twin-stars', 'red-gold-mortality', "through-the-needle's-eye"], [hands, bow]],
+            [['leap-the-falls', 'riddle-the-sphinx', 'breath-of-vital-ash'], [body]],
+        ] as const) {
+            for (const id of ids) {
+                const feat = getFeatById(id)!;
+                for (const featId of [feat.id, feat.rawId!]) {
+                    const [box] = getFeatPlanChoices({ ...ch, feats: [taken(featId, undefined, feat.level)] }, labels);
+                    expect.soft(box.options.map(o => o.value), featId).toEqual(expected);
+                }
+            }
+        }
+    });
+
+    it('riaprendo una vecchia impressione da corpo, Mani del Selvaggio resta salvata ma non è più offerta', () => {
+        const hands = 'MhM6u4Stl0jV6CF2', body = 'GyvVXuL0fDaNsa93';
+        const exemplarIkons = { selectedIkons: [body, hands, 'Jm8L7uSM01pJxSiW'], activeIkon: hands, imbues: { 'leap-the-falls': hands } };
+        const ch = recalculateCharacter(migrateCharacter({
+            ...createEmptyCharacter(), classId: classId('Exemplar'), level: 2, exemplarIkons,
+            feats: [taken('leap-the-falls', [hands], 2)],
+        }));
+        const [box] = getFeatPlanChoices(ch, labels, 0);
+        expect(ch.exemplarIkons).toMatchObject(exemplarIkons);
+        expect(ch.feats[0].choices).toEqual([hands]);
+        expect(box.options.map(o => o.value)).toEqual([body]);
+        expect(box.stalePick).toEqual({ label: 'Hands of the Wildling', reason: 'unavailable' });
+        expect(getFeatPlanChoices(box.select(ch, body), labels, 0)[0].value).toBe(body);
+    });
+
+    it('dopo il cambio di classe le impressioni seguono la Dedizione e Second Ikon, salvo Esemplare come seconda classe attiva', () => {
+        const hands = 'MhM6u4Stl0jV6CF2', bow = 'Jm8L7uSM01pJxSiW', blade = 'o8Q7wWx2oKvKMi1s';
+        const exemplarIkons = { selectedIkons: [blade], activeIkon: blade };
+        const original = character({ classId: classId('Exemplar'), level: 12, exemplarIkons });
+        const menu = (c: Character) => getFeatPlanChoices(c, labels, 2)[0];
+        for (const raw of [false, true]) {
+            const feats = ['exemplar-dedication', 'second-ikon', 'red-gold-mortality'].map((id, i) =>
+                taken(raw ? getFeatById(id)!.rawId! : id, undefined, [2, 12, 4][i]));
+            const changed = recalculateCharacter({ ...original, classId: classId('Fighter'), feats });
+            const first = setFeatPlanChoice(changed, 0, 'firstIkon', hands);
+            expect(menu(first).options.map(o => o.value)).toEqual([hands]);
+            const both = setFeatPlanChoice(first, 1, 'ikon', bow);
+            expect(menu(both).options.map(o => o.value)).toEqual([hands, bow]);
+            const dual = { ...both, secondaryClassId: original.classId, variantRules: { ...both.variantRules, dualClass: true } };
+            expect(menu(dual).options.map(o => o.value)).toEqual([blade]);
+            const off = { ...dual, variantRules: { ...dual.variantRules, dualClass: false } };
+            expect(menu(off).options.map(o => o.value)).toEqual([hands, bow]);
+            expect(off.exemplarIkons).toMatchObject(exemplarIkons);
+            expect(menu(dual).select(off, blade)).toBe(off);
+            const picked = menu(off).select(off, hands);
+            expect(menu(picked).value).toBe(hands);
+            expect(menu({ ...picked, variantRules: dual.variantRules }).options.map(o => o.value)).toEqual([blade]);
+        }
     });
 
     it('heritage innate spells have their own slot without a nested selection flow', () => {

@@ -244,23 +244,19 @@
 
 /* Up to three lines in the 48px bar. Leave room for the condition even when the name is long. */
 .character-physical .physical-stat-senses .physical-value { font-size: 11px; line-height: 13px; }
-@media (min-width: 1440px) {
-    .character-physical .physical-stat-senses:has(small) { min-width: 250px; }
-}
-
-@media (max-width: 1600px) {
-    .topbar-center { gap: 12px; }
-    .character-identity { max-width: 220px; }
-    .character-physical { gap: 10px; }
-    .ability-scores-bar { gap: 4px; }
-    .ability-score-mini { min-width: 0; padding: 4px 6px; }
-}
-
-@media (max-width: 1400px) {
-    .topbar-center { gap: 8px; }
-    .character-identity { max-width: 170px; }
-    .character-physical { gap: 8px; }
-    .ability-score-mini { padding: 4px 4px; }
+@media (min-width: 1280px) {
+    /* Share the available width with the name directly. Otherwise the physical group
+       can shrink below the sum of its children and push Languages under STR. */
+    .topbar-center > .character-physical:has(.physical-stat-senses small) { display: contents; }
+    /* Gradually expand gaps, keeping all six scores on screen. */
+    .topbar-center:has(.physical-stat-senses small) { gap: clamp(6px, 3vw - 33px, 24px); }
+    /* Preserve the full senses at 1920px. Languages grow more slowly so the name still fits at 1601px. */
+    .character-physical .physical-stat-senses:has(small) { flex-shrink: 0; max-width: max(250px, 50vw - 490px); min-height: 38px; }
+    .character-physical:has(.physical-stat-senses small) .physical-stat-languages {
+        flex-shrink: 0;
+        max-width: clamp(5em, 25vw - 300px, 16em);
+    }
+    .topbar-center:has(.physical-stat-senses small) .ability-score-mini { min-width: 0; }
 }
 
 .name-edit-btn {
@@ -396,7 +392,7 @@
 }
 
 /* Narrow desktop windows: tighter gaps and paddings (after the base rules, so they win), nothing hidden. */
-@media (max-width: 1300px) {
+@media (max-width: 1600px) {
     .desktop-topbar { padding: 0 8px; }
     .topbar-left { gap: 8px; }
     .topbar-menu-btn { padding: 8px 6px; gap: 6px; }
@@ -810,6 +806,12 @@
     flex-shrink: 0;
 }
 
+/* The skills list and the menu clip controls flush with their edges. */
+.skill-dice-btn:focus-visible,
+.main-menu-sidebar div > button:not([class]):focus-visible {
+    outline-offset: -2px;
+}
+
 .skill-dice-btn:hover {
     background: var(--desktop-accent-green);
     border-color: var(--desktop-accent-green);
@@ -1199,12 +1201,6 @@
     min-width: 80px;
 }
 
-.hp-custom-input:focus {
-    outline: none;
-    border-color: var(--desktop-accent-blue);
-    box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
-}
-
 .hp-custom-input::placeholder {
     color: var(--desktop-text-muted);
 }
@@ -1285,7 +1281,6 @@
     background: #000;
     border-radius: 6px;
     padding: 8px 0;
-    outline: none;
     cursor: grab;
     user-select: none;
 }
@@ -1296,10 +1291,6 @@
 
 .hp-ruler::-webkit-scrollbar {
     display: none;
-}
-
-.hp-ruler:focus-visible {
-    box-shadow: 0 0 0 2px var(--desktop-accent-gold);
 }
 
 .hp-ruler-spacer {
@@ -1804,11 +1795,6 @@
 .choice-card .choice-inline-select.unanswered {
     color: var(--desktop-text-secondary);
     font-style: italic;
-}
-
-.choice-card .choice-inline-select:focus-visible {
-    outline: 2px solid var(--desktop-accent-gold, #d4a017);
-    outline-offset: 1px;
 }
 
 /* Rows reachable with Tab (role=button): visible focus ring, same as the inline select; no size change (outline only) */
@@ -2481,6 +2467,12 @@
     white-space: nowrap;
 }
 
+/* Flush with the edges of horizontally or vertically scrolling lists. */
+.modal-tabs > .modal-tab:focus-visible,
+.effect-library-list .effect-library-row:focus-visible {
+    outline-offset: -2px;
+}
+
 .modal-tab:hover:not(:disabled) {
     color: var(--desktop-text);
     background: rgba(255, 255, 255, 0.05);
@@ -2907,6 +2899,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-2);
     margin-bottom: 4px;
 }
 
@@ -4287,12 +4280,6 @@
     border-color: var(--desktop-accent-blue);
 }
 
-.choice-selector select:focus {
-    outline: none;
-    border-color: var(--desktop-accent-blue);
-    box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
-}
-
 .selected-spell-info {
     background: var(--desktop-bg-secondary);
     border: 1px solid var(--desktop-border);
@@ -4844,11 +4831,6 @@
     text-align: left;
 }
 
-.spell-level-header .spell-rank-toggle:focus-visible {
-    outline: 2px solid var(--desktop-accent-gold, #d4a017);
-    outline-offset: 1px;
-}
-
 /* Rianimatore: menu «sostituisci uno slot con Evoca Non Morto», tra l'intestazione di rango e le righe preparate (su mobile: mobile-character-sheet.css) */
 .reanimator-swap {
     display: flex;
@@ -5363,6 +5345,16 @@ label.spell-row-signature {
     gap: 4px;
 }
 
+@media (min-width: 768px) {
+    /* Flex clips anonymous text without painting an ellipsis. Keep badges outside the clipped text. */
+    .spell-row-name:not(:has(> *)) { display: block; }
+    .spell-row-name:not(:has(.custom-item-hint)) > .spell-name-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
 /* Clickable Cells */
 .spell-row-name.clickable,
 .spell-row-actions.clickable {
@@ -5539,12 +5531,6 @@ label.spell-row-signature {
     outline-offset: -2px;
 }
 
-.character-class[role="button"]:focus-visible,
-.hp-bar-container[role="button"]:focus-visible {
-    outline: 2px solid var(--desktop-accent-gold, #d4a017);
-    outline-offset: 2px;
-}
-
 .feat-level {
     font-size: 10px;
     color: var(--desktop-text-muted);
@@ -5678,6 +5664,12 @@ label.spell-row-signature {
     margin: 0;
 }
 
+.crafting-complete {
+    flex-shrink: 0;
+    white-space: nowrap;
+    margin-left: 8px;
+}
+
 /* Dragonet Breath card under its row of the Actions grid (DragonetBreathCard.tsx); buttons use the global .btn-primary / .btn-secondary */
 .dragonet-breath-card {
     grid-column: 1 / -1; /* under its action in .actions-grid, across every column */
@@ -5756,12 +5748,6 @@ label.spell-row-signature {
     border-radius: 6px;
     color: var(--desktop-text);
     font-size: 14px;
-    outline: none;
-    transition: border-color 0.2s;
-}
-
-.actions-search .search-input:focus {
-    border-color: var(--desktop-accent-blue);
 }
 
 .actions-search .search-input::placeholder {
@@ -5905,11 +5891,6 @@ label.spell-row-signature {
     border-radius: 6px;
     color: var(--desktop-text);
     font-size: 14px;
-}
-
-.search-input:focus {
-    outline: none;
-    border-color: var(--desktop-accent-red);
 }
 
 .category-filters {
@@ -6603,11 +6584,6 @@ label.spell-row-signature {
     color: var(--desktop-text);
     font-size: 12px;
     cursor: pointer;
-}
-
-.level-filter:focus {
-    outline: none;
-    border-color: var(--desktop-accent-red);
 }
 
 .no-results {
@@ -8891,11 +8867,6 @@ label.spell-row-signature {
     text-align: center;
 }
 
-.currency-input:focus {
-    outline: none;
-    border-color: var(--desktop-accent-blue);
-}
-
 /* Spesa/guadagno rapido: Importo + moneta, poi Spendi / Ricevi */
 .currency-quick {
     display: flex;
@@ -9235,12 +9206,6 @@ label.spell-row-signature {
     font-size: 14px;
 }
 
-.form-group input:focus,
-.form-group select:focus {
-    outline: none;
-    border-color: var(--desktop-accent-green);
-}
-
 .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -9571,12 +9536,6 @@ label.spell-row-signature {
     color: var(--desktop-text, #ffffff);
     font-size: 14px;
     line-height: 1.6;
-    outline: none;
-    transition: border-color 0.2s ease;
-}
-
-.rte-editor:focus {
-    border-color: var(--desktop-accent-blue, #3b82f6);
 }
 
 .rte-editor[contenteditable]:empty::before {
@@ -9811,7 +9770,6 @@ label.spell-row-signature {
     border-radius: 6px 6px 0 0;
     color: var(--desktop-text);
     font-size: 14px;
-    outline: none;
 }
 
 .feat-choice-search::placeholder {
@@ -10530,6 +10488,17 @@ label.spell-row-signature {
     margin-bottom: 12px;
 }
 
+/* Extra damage: wrap the damage type with Add before the bonus label gets clipped. */
+.weapon-options-modal .option-select.extra-damage-kind { flex: 2 1 11rem; }
+.weapon-options-modal .option-select.extra-damage-type { flex: 1 1 9rem; }
+
+/* One column for the tier and its price. Grid keeps the armor label's 170px flex basis out of the row height. */
+.weapon-options-modal .option-row.rune-tier {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+}
+
 .weapon-options-modal .option-row:last-child {
     margin-bottom: 0;
 }
@@ -10556,13 +10525,6 @@ label.spell-row-signature {
     color: var(--desktop-text, #e0e0e0);
     font-size: 13px;
     transition: all 0.2s ease;
-}
-
-.weapon-options-modal .option-select:focus,
-.weapon-options-modal .option-input:focus {
-    outline: none;
-    border-color: var(--desktop-accent-red, #c42b2b);
-    box-shadow: 0 0 0 3px rgba(196, 43, 43, 0.15);
 }
 
 .weapon-options-modal .option-select:hover,
@@ -10667,12 +10629,6 @@ label.spell-row-signature {
 
 .weapon-options-modal .rune-search-input::placeholder {
     color: var(--desktop-text-muted, #666);
-}
-
-.weapon-options-modal .rune-search-input:focus {
-    outline: none;
-    border-color: var(--desktop-accent-blue, #3b82f6);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
 /* Property Runes List */
@@ -11793,9 +11749,30 @@ h4.rich-description-heading { font-size: 0.95em; color: var(--desktop-text); tex
 @media (max-width: 767.98px) {
     .mobile-sheet-content .eldritch-shot-select {
         font-size: 16px;
-        min-height: 40px;
+        min-height: 44px;
     }
 }
+/* Shared by the sheet menu and the GM pages, including the delete confirmation. */
+.session-action-error {
+    display: block;
+    flex-basis: 100%;
+    font-size: 0.875rem;
+    color: var(--color-primary-400);
+    scroll-margin-block: var(--space-3);
+}
+@media (max-width: 767.98px) {
+    .session-action-error {
+        scroll-margin-block-end: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+    }
+}
+.menu-session-entry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.menu-session-entry input { min-width: min(100%, 33ch); }
+.menu-session-entry button { flex-grow: 1; }
+
 /* Gear tab: Sell section (GearSellSection) */
 .gear-sell-toggle {
     background: none;
@@ -11901,6 +11878,8 @@ h4.rich-description-heading { font-size: 0.95em; color: var(--desktop-text); tex
     gap: 8px;
 }
 
+.gear-sell-body .btn-primary { padding: 8px 16px; border-radius: var(--radius-md); }
+
 .gear-sell-message {
     font-size: 12px;
     color: var(--desktop-accent-green, var(--desktop-text));
@@ -11939,15 +11918,19 @@ h4.rich-description-heading { font-size: 0.95em; color: var(--desktop-text); tex
 }
 
 @media (max-width: 767.98px), (pointer: coarse) {
+    .gear-sell-add { flex-wrap: wrap; }
+    .gear-sell-add select { flex-basis: min(100%, 20em); }
+    .gear-sell-add button { margin-left: auto; }
+    .gear-sell-share-modes button { min-height: 44px; }
     .gear-sell-add select,
     .gear-sell-line select {
-        min-height: 40px;
+        min-height: 44px;
         font-size: 16px;
     }
 
     .gear-sell-buttons button,
     .gear-sell-add button {
-        min-height: 40px;
+        min-height: 44px;
     }
 
     .gear-sell-toggle,
@@ -11959,13 +11942,13 @@ h4.rich-description-heading { font-size: 0.95em; color: var(--desktop-text); tex
     }
 
     .gear-sell-line .quantity-btn {
-        min-width: 40px;
-        min-height: 40px;
+        min-width: 44px;
+        min-height: 44px;
     }
 
     .gear-sell-radio,
     .gear-sell-recipient {
-        min-height: 40px;
+        min-height: 44px;
     }
 
     .gear-sell-line-controls {
@@ -12019,6 +12002,11 @@ h4.rich-description-heading { font-size: 0.95em; color: var(--desktop-text); tex
     flex: 0 0 auto;
     white-space: nowrap;
     padding-inline: 10px;
+}
+/* These class panels scroll without top or side padding. Leave the active underline visible. */
+.detail-modal :is(.alchemist-tabs, .barbarian-tabs, .champion-tabs, .cleric-tabs, .kineticist-tabs,
+    .magus-tabs, .monk-tabs, .oracle-tabs, .sorcerer-tabs, .wizard-tabs) > button:focus-visible {
+    outline-offset: -4px;
 }
 /* La tab attiva non cambia altezza/posizione: i margini negativi per-classe (pensati per una sola riga) farebbero toccare la riga sotto */
 .detail-modal :is([class$="-tabs"], [class*="-tabs "]) > :is(button, [role="tab"]).active {

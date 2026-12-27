@@ -20,11 +20,6 @@
         color: var(--desktop-accent-gold);
     }
 
-    html body .modal-overlay > :is(.equipment-browser-modal, .spell-browser-modal) :is(button, input, select):focus-visible {
-        outline: 2px solid var(--desktop-accent-gold);
-        outline-offset: -2px;
-    }
-
     /* Equipment header: one row (title left, close right, title ellipsis) */
     html body .modal-overlay > .equipment-browser-modal > .modal-header {
         display: flex;
@@ -92,6 +87,12 @@
         color: var(--desktop-text-secondary);
         border: 1px solid var(--desktop-border-light);
         border-radius: var(--radius-sm);
+    }
+
+    /* The scrolling strips have no room above or below the buttons. */
+    .equipment-browser-modal .filter-tab:focus-visible,
+    .spell-browser-modal :is(.rank-filters, .tradition-filters) .filter-btn:focus-visible {
+        outline-offset: -4px;
     }
 
     html body .modal-overlay > .equipment-browser-modal .filter-tab.active {
@@ -179,6 +180,11 @@
         overscroll-behavior: contain;
         border-top: 1px solid var(--desktop-border);
         background: var(--desktop-bg-secondary);
+    }
+
+    /* Keep the sticky actions flush with the bottom of the scrolling detail. */
+    html body .modal-overlay > .equipment-browser-modal .equipment-detail:has(.feat-actions) {
+        padding-bottom: 0;
     }
 
     html body .modal-overlay > .equipment-browser-modal .browser-detail-panel {

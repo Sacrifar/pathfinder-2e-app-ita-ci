@@ -86,7 +86,7 @@ C1 e C3 si possono fare in parallelo. C2 viene dopo C1, C4 dopo C3.
 **Ordine dopo i contratti (decisione dell'utente, 2026-12-21).**
 - **Dopo C1-C4 si passa a Chierico e Guerriero**, la prima coppia della fase 3 di [piano-oltre-pilota.md](piano-oltre-pilota.md), partendo da B828. I lotti del §2 vengono dopo.
 - **Il motivo.** Costruendo il banco (L0-L11) sono emersi 50 difetti veri dell'app. La validazione (L12 e dato a parte) non può trovarne, perché reinserisce difetti già corretti: misura il banco, non l'app. La resa sta quindi nel costruire classi nuove come la UI.
-- **Il campione di misura del §5 gira in parallelo** con Chierico e Guerriero, mai al posto loro.
+- **Il campione di misura del §5 viene prima** di Chierico e Guerriero, subito dopo il deploy (decisione dell'utente, 2026-12-27; prima girava in parallelo).
 - **Dopo la coppia vengono i lotti del §2**: prima l'atteso indipendente, poi le situazioni, i prerequisiti e i nomi. Il lotto oggetti viene dopo C4, perché usa la sua azione «equipaggia». La sua parte d'oracolo, scritta dalla sessione dell'atteso, può partire subito.
 
 ## 4. Regole per chi implementa
@@ -125,7 +125,7 @@ C1 e C3 si possono fare in parallelo. C2 viene dopo C1, C4 dopo C3.
 Ogni bug del campione si assegna **prima** dell'esecuzione, nella colonna «Serve» del metodo, a uno dei due. Una patch che solo il browser può vedere non si fa girare sul banco: entra nella misura del QA. Così non si spendono giri del banco su voci che non può vedere per costruzione.
 
 **Il punto di controllo.**
-1. Si implementano i contratti (C1-C4). Subito dopo partono Chierico e Guerriero (§3), e la misura gira in parallelo.
+1. Si implementano i contratti (C1-C4). Poi si fa la misura nuova (punti 2 e 3), **prima** di Chierico e Guerriero (§3) e subito dopo il deploy, non più in parallelo (decisione dell'utente, 2026-12-27).
 2. Si estrae un **campione nuovo**, piccolo, col seme dalle voci N di `prova-metodo.md` mai estratte. Ogni voce si classifica banco o browser prima di partire.
 3. Si misurano due quote, da una sessione che non ha implementato, con il protocollo L12 e i rossi giudicati da Gemini:
    - quota del **banco** sulle voci del banco, con giri del banco in CI;

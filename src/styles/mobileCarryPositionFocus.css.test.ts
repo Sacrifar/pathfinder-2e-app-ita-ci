@@ -1,6 +1,6 @@
 /**
  * D1 (QA2-01): a 375 px il select «Posizione» del dettaglio oggetto prende il focus all'apertura e lo `scale(1.01)` globale di index.css (input/select:focus)
- * lo allargava da 343 a 346,4 px (sbordo di ~3 px dal contenitore). Nel foglio mobile il focus di quel select non scala.
+ * lo allargava da 343 a 346,4 px (sbordo di ~3 px dal contenitore). Da B1246 il fuoco non scala più nessun campo.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -21,8 +21,8 @@ describe('RK-13 (375 px) e 09-02 (1440 px): righe che non sbordano e select non 
 });
 
 describe('select Posizione del dettaglio oggetto su mobile', () => {
-    it('il focus globale scala (causa dello sbordo) e il foglio mobile lo annulla per quel select', () => {
-        expect(index).toMatch(/select:focus\s*\{[^}]*transform:\s*scale\(1\.01\)/);
-        expect(mobile).toMatch(/\.mobile-sheet-content \.item-carry-position select:focus\s*\{\s*transform:\s*none;\s*\}/);
+    it('il fuoco non ingrandisce la tendina oltre il contenitore', () => {
+        expect(index).not.toMatch(/select:focus[^{]*\{[^}]*transform:\s*scale/);
+        expect(index).toMatch(/select:focus[^{]*\{[^}]*outline-offset:\s*-2px/);
     });
 });

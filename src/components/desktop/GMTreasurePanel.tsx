@@ -1,6 +1,8 @@
 import { formatMessage } from '../../utils/formatMessage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import type { EquippedItem } from '../../types/character';
 import type { CoinShareWithId, Member } from '../../services/gmSession';
 import '../../styles/gm-item-library.css';
@@ -169,8 +171,11 @@ export function GMTreasurePanel({ sessionCode, members, roster = members, onSend
     const [quantity, setQuantity] = useState('1');
     const [itemTarget, setItemTarget] = useState('');
     const library = useMemo(() => loadGMItemLibrary(), []);
-    const catalog = useMemo(() => (query.trim().length >= 2 ? treasureCatalog() : []), [query]);
-    const results = useMemo(() => searchTreasureCatalog(catalog, query), [catalog, query]);
+    // One catalog for the whole search: a new one at every letter would prepare all its names again
+    const searching = query.trim().length >= 2;
+    const catalog = useMemo(() => (searching ? treasureCatalog() : []), [searching]);
+    const findFormer = useFormerNames();
+    const results = useMemo(() => searchTreasureCatalog(catalog, query, findFormer), [catalog, query, findFormer]);
 
     const recipients = members.filter(m => !picked || picked.includes(m.uid));
     const selectedUids = recipients.map(m => m.uid);
@@ -376,6 +381,7 @@ export function GMTreasurePanel({ sessionCode, members, roster = members, onSend
                                     onClick={() => { setChosen(entry); setLibraryId(''); setQuery(''); /* UX-08: the long list closes, the chosen item stays written above the quantity */ }}>
                                     {language === 'it' && entry.nameIt ? entry.nameIt : entry.name}
                                     {entry.level > 0 ? ` (${t('gm.treasure.level')} ${entry.level})` : ''}
+                                    <FormerNameNote find={findFormer} category="equipment" item={entry} query={query} />
                                 </button>
                             </li>
                         ))}

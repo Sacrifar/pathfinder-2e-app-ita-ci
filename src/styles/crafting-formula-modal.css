@@ -80,12 +80,9 @@
     cursor: pointer;
 }
 
-.crafting-formula-option[aria-pressed="true"],
-.crafting-formula-option:hover,
-.crafting-formula-option:focus-visible {
-    border-color: var(--desktop-accent-red);
-    outline: 2px solid var(--desktop-accent-red);
-    outline-offset: -2px;
+/* Keep selection inside the card even when the keyboard outline is visible. */
+.crafting-formula-option:is([aria-pressed="true"], :hover:not(:focus-visible)) {
+    box-shadow: inset 0 0 0 2px var(--color-primary-400);
 }
 
 .crafting-formula-description {

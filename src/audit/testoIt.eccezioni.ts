@@ -198,6 +198,10 @@ export const CASI: Caso[] = [
         id: 'soprannome-tra-apostrofi', testo: /^'Collezionista' d'Arte$/, regole: ['glossario'],
         motivo: 'soprannome scritto tra apostrofi: non è un apostrofo al posto dell\'accento',
     },
+    {
+        id: 'nota-nome-di-prima', componente: 'FormerNameNote', testo: /^\(prima «[^»]+»\)$/, regole: ['glossario'],
+        motivo: 'la nota dice apposta il nome italiano di prima («Spada da Lato (prima «Stocco»)»), che il glossario di oggi vieta: spiega perché la ricerca ha trovato la voce',
+    },
 ];
 
 export const ELENCHI_ECCEZIONI = { PAROLE, OMOGRAFE, NOMI, DOPPIE };

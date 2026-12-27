@@ -311,6 +311,19 @@ describe('Exemplar grants and generic toggles', () => {
         expect(getExemplarStrikeEffects(on, { ...dagger, instanceId: 'hammer' }).dice).toHaveLength(1);
         expect(getExemplarStrikeEffects(on, { ...dagger, instanceId: 'spear' }).dice).toHaveLength(0);
     });
+    it('il pannello ignora le vecchie impressioni dopo il cambio di classe e le ritrova con la seconda classe attiva', () => {
+        const feat = 'mated-birds-in-paired-flight';
+        const old = setIkonWeaponItem(setImbue(exemplar(20, [IKON.blade], IKON.blade, [feat]), feat, IKON.blade), IKON.blade, 'dagger');
+        const changed = { ...old, classId: getClassIdByName('Fighter')!, secondaryClassId: old.classId,
+            feats: [{ featId: 'exemplar-dedication', level: 2, source: 'class' as const, choices: [IKON.hands] }, ...old.feats] };
+        for (const dualClass of [false, true, false]) {
+            const c = recalculateCharacter({ ...changed, variantRules: { ...changed.variantRules, dualClass } });
+            expect(collectSituationalEffects(c).groups.some(g => g.toggle === 'rejoin-in-flight')).toBe(dualClass);
+            expect(getExemplarStrikeEffects(toggle(c, 'rejoin-in-flight'), dagger).dice).toHaveLength(dualClass ? 1 : 0);
+            expect(c.exemplarIkons?.imbues?.[feat]).toBe(IKON.blade);
+        }
+    });
+
     it('ST2: Rejoin in Flight, Burn out of Time and Heaven Rains an Ending have their switch in the situational panel, and it drives the Strike dice', () => {
         let c = exemplar(18, [IKON.blade, IKON.scar, IKON.sandals], IKON.scar, ['mated-birds-in-paired-flight', 'eternity-incinerating-blaze', 'infinite-blades-celestial-arrow']);
         c = setIkonWeaponItem(setImbue(setImbue(setImbue(c, 'mated-birds-in-paired-flight', IKON.blade), 'eternity-incinerating-blaze', IKON.blade), 'infinite-blades-celestial-arrow', IKON.blade), IKON.blade, 'dagger');

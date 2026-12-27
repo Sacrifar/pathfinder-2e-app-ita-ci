@@ -24,7 +24,7 @@ const unique = (html: string, pattern: RegExp) => [...new Set([...html.matchAll(
 const overlap = () => unique(renderToStaticMarkup(<SkillOverlapBonusModal onClose={() => {}} onSelect={() => {}} currentSkills={[]} overlappingSkill="" />),
     /<span class="skill-ability">\(([^)<]*)\)<\/span>/g);
 const subconscious = () => unique(renderToStaticMarkup(<CharacterChoiceModal kind="psychicSubconscious" character={{ feats: [] } as unknown as Character} onCharacterUpdate={() => {}} onClose={() => {}} />),
-    /<option[^>]*>[^<]*: ([A-Z]+)\)<\/option>/g);
+    /<option[^>]*>([A-Z]+) · [^<]+<\/option>/g);
 const detail = (ability: string) => unique(renderToStaticMarkup(<SkillDetailContent name="Atletica" modifier={4} proficiency="trained" ability={ability} />),
     /<span class="ability-key">([^<]*)<\/span>/g);
 

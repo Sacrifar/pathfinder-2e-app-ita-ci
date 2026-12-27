@@ -84,6 +84,6 @@ describe('nome salvato di armatura e scudo con le rune, interfaccia in italiano'
     it.each(['options-btn', 'stow-btn'] as const)('armatura (%s): salvata in inglese, mostrata in italiano', button => {
         const entry = entryOf(run(0, button), 'ar');
         expect(entry.name).toBe('Greater Resilient Chain Mail');
-        expect(getInventoryItemName(entry, 'it')).toBe(`${armor().nameIt} (Resiliente Superiore)`);
+        expect(getInventoryItemName(entry, 'it')).toBe(`${armor().nameIt} Resiliente Superiore`);
     });
 });

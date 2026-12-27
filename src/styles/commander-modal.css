@@ -525,6 +525,12 @@
     color: #666666;
 }
 
+/* Dark gold against the pale card around buttons and inside white fields. */
+.commander-modal-content .banner-benefits button:focus-visible,
+.commander-modal-content .banner-management :is(input, select):focus {
+    outline-color: var(--color-secondary-700);
+}
+
 .banner-benefits h4 {
     margin-top: 0;
     margin-bottom: 12px;

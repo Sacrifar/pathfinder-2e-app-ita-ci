@@ -63,6 +63,16 @@ const restano = (nome: string) => {
 };
 
 describe('vendita da soli', () => {
+    it('aggiunto l’unico oggetto vendibile, il fuoco passa al prezzo della nuova riga', async () => {
+        await apri([voce(arma('Dagger'), 'pugnale')]);
+        await scrivi(uno<HTMLSelectElement>('.gear-sell-add select'), 'pugnale');
+        const aggiungi = uno('.gear-sell-add button');
+        aggiungi.focus();
+        await premi(aggiungi);
+        expect(tutti('.gear-sell-add button')).toHaveLength(0);
+        expect(document.activeElement === uno('.gear-sell-line select')).toBe(true);
+    });
+
     it('3 pugnali su 5: ne restano 2 e arrivano 3 ma (meta\' di 2 ma l\'uno), anche dopo la ricarica', async () => {
         await apri([voce(arma('Dagger'), 'pugnali', 5)]);
         await metti('pugnali');

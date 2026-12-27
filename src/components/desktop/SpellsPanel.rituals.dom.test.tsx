@@ -58,6 +58,7 @@ describe('SpellsPanel: Rituali per chi non incanta (FL-2)', () => {
 
         const ritual = getSpells().find(s => s.isRitual && s.ritualInfo?.primaryCheck && s.ritualInfo.cost)!;
         await act(async () => { (container.querySelector('.rituals-header .spell-action-btn') as HTMLButtonElement).click(); });
+        expect(document.body.querySelector('.spell-browser-modal h3')?.textContent).toBe('Ritual Browser');
         const item = Array.from(document.body.querySelectorAll<HTMLElement>('.spell-list-item'))
             .find(i => i.querySelector('.spell-item-name')?.textContent === ritual.name)!;
         await act(async () => { item.click(); });

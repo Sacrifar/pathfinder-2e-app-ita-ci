@@ -30,6 +30,7 @@ const riga = (lang: 'it' | 'en') => {
 describe('FL-B2: Debilitazione Critica sull\'arma, una sola indicazione del «solo critico»', () => {
     it('in italiano', () => {
         const testo = riga('it');
+        expect(testo).toMatch(/Debilitazione Critica – Tempra CD \d+/);
         expect(testo).toContain('Paralizzato');
         expect(testo).toContain('[Solo sul colpo critico]');
         expect(testo.match(/critico/gi)).toHaveLength(1);
@@ -37,9 +38,10 @@ describe('FL-B2: Debilitazione Critica sull\'arma, una sola indicazione del «so
 
     it('in inglese', () => {
         const testo = riga('en');
+        expect(testo).toMatch(/Critical Debilitation – Fortitude DC \d+/);
         expect(testo).toContain('Paralyzed');
         expect(testo).toContain('[Only on a critical hit]');
-        expect(testo.match(/critical/gi)).toHaveLength(1);
+        expect(testo.replace('Critical Debilitation', '').match(/critical/gi)).toHaveLength(1);
     });
 });
 

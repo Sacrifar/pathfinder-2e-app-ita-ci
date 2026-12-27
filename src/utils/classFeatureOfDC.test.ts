@@ -50,8 +50,8 @@ describe('sistemi che leggono la CD di classe della seconda classe', () => {
         const expected = secondDC(c, 'Rogue');
         expect(c.classDCs!.find(d => d.classType === 'Rogue')?.ability).toBe('dex');
         // dal fix F-8 il nome è in inglese («DC n»), la riga in italiano è `sourceIt` («CD n»)
-        expect(mods[0].name).toContain(`(DC ${expected})`);
-        expect(mods[0].sourceIt).toContain(`(CD ${expected})`);
+        expect(mods[0].name).toContain(`Critical Debilitation – Fortitude DC ${expected},`);
+        expect(mods[0].sourceIt).toContain(`Debilitazione Critica – Tempra CD ${expected},`);
         // la CD del Guerriero usa la Forza (18): sarebbe piu' alta di 2, mai quella
         expect(c.classKeyAbility).toBe('str');
         const off = dual('Fighter', 'Rogue', 12, extra, false);

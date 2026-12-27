@@ -86,8 +86,16 @@
       "pattern": "(?<!\\p{L}|zohk, )run(?:a|e)(?: di| del)? (?:colp[oi] potent[ei]|flagello|ferent[ei]|ritorno|mutevolezza|scivolosità|serbatoio magico|colpo rapido|veste)(?!\\p{L})|\\+\\d (?:colpo potente|ferente|del ritorno)(?!\\p{L})",
       "flags": "iu",
       "testoDeiCollegamenti": true,
-      "correct": "runa Poderosa, Anatema, di Ferimento, Ritornante, di Mutamento, Scivolosa, Riserva di Incantesimi, Colpo Fulmineo, di Mascheramento; nelle frasi «pugnale +1 poderoso», «armi +2 poderose superiori»",
+      "correct": "runa Poderosa, Anatema, di Ferimento, Ritornante, di Mutamento, Scivolosa, Riserva di Incantesimi, Colpo Fulmineo, di Mascheramento; nelle frasi «pugnale poderoso +1», «armi poderose superiori +2»",
       "motivo": "Lotto 5 (2026-12-23, docs/report/nomi-lotto5.md): le rune hanno i nomi della wiki del Remaster. «Colpo potente» come parole comuni («sferrare un colpo potente») resta, come «Zohk, Runa del Ritorno», runa del Fabbro delle Rune e non la runa Returning."
+    },
+    {
+      "id": "cifra-prima-della-runa",
+      "pattern": "(?<!\\brune (?:per armi |dell'arma )?)\\+[1-4](?:,| e)? \\(?(?:(?:di |in |d')(?!(?:una?|status|stato|circostanza|oggetto|bonus) )(?:[\\p{L}']+ ){0,3}?[\\p{L}']+(?: di grado \\p{L}+)?,? )?(?:(?:poderos|adattiv|affilat|alat|amar|anarchic|ancorat|animat(?=[oaie](?! dall))|assetat|assiomatic|autorizzat|cenerin|corrosiv|emostatic|etere|fulgid|gelid|incisiv|infuocat|misericordios|persuasiv|richiamat|sacr|sacrileg|scivolos|speranzos|subacque|trasformativ|uncinat|vorticos|zannat)h?[oaie]|(?:resilient|annichilent|assorbent|astral|atroc|autosigillant|deviant|energizzant|estendent|folgorant|immortal|implacabil|impossibil|inamovibil|ingannevol|magnetizzant|malleabil|pacificant|planant|portatil|resistent|ritornant|schiacciant|sciamant|snervant|terrificant|tonant|tremolant|vitalizzant)[ei]|mobil[ei]|demoli(?:tor[ei]|tric[ei])|(?:di )?(?:ferimento|tocco fantasma|vorpal|lancio)|(?:di |d')(?:anatema|ancoraggio|antimagia|assistenza|ausilio alla mira|avanzamento|benedizione di bolka|bevimorte|cambia-taglia|cavaliere sinistro|cercatore|colpo fulmineo|conduzione|cuore della caverna|decadimento|eco ancestrale|estinzione|finale|flagellosangue|fortificazione|forza di trudd|giuramento di kols|impatto|incubo|inganno|invisibilità|mascheramento|mutamento|ombra|ominous|onda d'urto|prontezza|protezione dei consanguinei|punta ingoiata|radicamento|resistenza all'energia|riserva di incantesimi|rivestimento|salvaguardia|scaltrezza|schivata laterale|scoppio (?:corrosivo|fiammante|ghiacciato|scintillante)|seghettatura|sigillo del padre delle forge|terrore|tessuto (?:lunare|solare)|trasporto|uccidigiganti|vigilanza magica|vincolo terrestre|volo|vulnerabilità all'energia))(?!\\p{L})",
+      "flags": "iu",
+      "testoDeiCollegamenti": true,
+      "correct": "la cifra in fondo a tutte le rune: «pugnale poderoso +1», «Spadone Poderoso Infuocato +1», «armatura resiliente superiore +2»",
+      "motivo": "La wiki del Remaster scrive il potenziamento dopo le rune (2026-12-27, docs/report/nomi-ricerca.md); prima l'app diceva «+1 poderoso» e «+2 (Poderosa Superiore)». Il materiale viene dopo la cifra («poderosa +2 di ferro freddo»): la regola vede anche «+2 di ferro freddo poderosa». Le rune sono tutte quelle dei cataloghi: una nuova fa fallire la prova «la regola della cifra vede ogni runa». Un elenco di rune separate («le rune +1, Poderosa e…») resta."
     },
     {
       "id": "riflessi-elusivi",
@@ -986,9 +994,9 @@
     },
     {
       "id": "tratto-colpo-di-ritorno-vigorosa",
-      "pattern": "\\b[Tt]ratt[oi]\\b[^.<]{0,80}?\\b(?:controcolpo|(?<!\\+\\d |\\barma |\\brun[ae] )poderos[oa]|impetuos[oa]|vigoros[oi]|forzante|parata all'indietro)\\b|\\b[Tt]ratt[oi](?: arma| d'arma)? (?:potente|backswing|forceful)\\b|\\((?:[^()<]*, )?(?:controcolpo|poderos[oa]|impetuos[oa]|forzante|parata all'indietro)(?:, [^()<]*)?\\)",
+      "pattern": "\\b[Tt]ratt[oi]\\b[^.<]{0,80}?\\b(?:controcolpo|(?<!\\barma |\\brun[ae] )poderos[oa](?![^.<;]{0,40}\\+\\d)|impetuos[oa]|vigoros[oi]|forzante|parata all'indietro)\\b|\\b[Tt]ratt[oi](?: arma| d'arma)? (?:potente|backswing|forceful)\\b|\\((?:[^()<]*, )?(?:controcolpo|poderos[oa]|impetuos[oa]|forzante|parata all'indietro)(?:, [^()<]*)?\\)",
       "correct": "recupero (backswing), impeto (forceful), come in TRAIT_IT",
-      "motivo": "Lotto fix-testi-inglese: nelle liste di tratti backswing e forceful avevano più rese (controcolpo, contraccolpo, poderoso, impetuoso, forzante, potente) o restavano inglesi. «Contraccolpo» resta il tratto kickback; «+2 poderosa», «arma poderosa» e «runa poderosa» sono la runa Striking (lotto 5)."
+      "motivo": "Lotto fix-testi-inglese: nelle liste di tratti backswing e forceful avevano più rese (controcolpo, contraccolpo, poderoso, impetuoso, forzante, potente) o restavano inglesi. «Contraccolpo» resta il tratto kickback; «poderosa +2», «arma poderosa» e «runa poderosa» sono la runa Striking (lotto 5)."
     },
     {
       "id": "percezione-tellurica",

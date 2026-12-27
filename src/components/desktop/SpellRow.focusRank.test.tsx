@@ -50,7 +50,7 @@ const spellByName = (name: string): LoadedSpell => {
 
 /** Tag di apertura della cella danno (per leggere il title). */
 let lastCellTag = '';
-function rowHtml(spell: LoadedSpell, level: number, inFocusList: boolean, variantActions: Record<string, number> = {}): string {
+function renderRow(spell: LoadedSpell, level: number, inFocusList: boolean, variantActions: Record<string, number> = {}): string {
     vi.stubGlobal('localStorage', { getItem: () => 'en', setItem: () => undefined });
     const base = m.createEmptyCharacter();
     const character: Character = { ...base, level };
@@ -68,6 +68,11 @@ function rowHtml(spell: LoadedSpell, level: number, inFocusList: boolean, varian
                 canMakeSignature={() => true} handlers={handlers} />
         </m.DiceRollerProvider></m.LanguageProvider>,
     );
+    return html;
+}
+
+function rowHtml(spell: LoadedSpell, level: number, inFocusList: boolean, variantActions: Record<string, number> = {}): string {
+    const html = renderRow(spell, level, inFocusList, variantActions);
     // i tipi di danno sono icone (DamageFormula): valgono la loro parola
     const cell = /(<span class="spell-row-damage"[^>]*>)(.*?)<\/span>\s*<span class="spell-row-area"/s.exec(damageMarkupText(html));
     lastCellTag = cell ? cell[1] : '';
@@ -155,6 +160,16 @@ describe('SpellRow: potenziamento automatico di focus e trucchetti, allineato al
         expect(sigTitle).toContain('Signature');
         expect(sigTitle.startsWith(title)).toBe(true);
         expect(/aria-label="([^"]*)"/.exec(signature)?.[1]).toBe(sigTitle);
+    });
+
+    it('QA 28: nome separato dalle icone e durata completa anche nel suggerimento e nel nome accessibile', () => {
+        const spell = spellByName('Sure Strike');
+        const html = renderRow(spell, 5, false);
+        expect(html).toContain('<span class="spell-name-text">Sure Strike</span>');
+        const duration = /(<span class="spell-row-duration"[^>]*>)([^<]+)<\/span>/.exec(html)!;
+        expect(duration[2]).toContain('end of your turn');
+        expect(duration[1]).toContain(`title="${duration[2]}"`);
+        expect(duration[1]).toContain(`aria-label="Duration: ${duration[2]}"`);
     });
 
     it('un trucchetto con danno a L5 si alza come prima', () => {

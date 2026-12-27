@@ -6,6 +6,9 @@ import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
 import { formatAmount, getCurrencyUnits } from '../../utils/currency';
 import { getContentNameIt, getSpells } from '../../data';
 import { useSpellSearchTranslations } from '../../hooks/useSpellSearchTranslations';
+import { searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import {
     CUSTOM_BONUS_SELECTORS, CUSTOM_BONUS_TYPES, CUSTOM_MOVE_TYPES, CUSTOM_SENSE_ACUITIES, CUSTOM_SENSES,
     CUSTOM_ACTIVATION_ACTIONS, CUSTOM_ACTIVATION_PERIODS, CUSTOM_MODIFIER_KINDS, CUSTOM_ITEM_LIMITS,
@@ -56,18 +59,19 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
     const allSpells = getSpells();
     const translationsReady = useSpellSearchTranslations();
     const [spellSearch, setSpellSearch] = useState('');
+    const findFormer = useFormerNames();
     const spellResults = useMemo(() => {
         const query = spellSearch.trim().toLocaleLowerCase();
-        return query ? allSpells.filter(sp => [sp.name, sp.nameIt, translationsReady ? getContentNameIt('spell', sp.name) : '']
-            .join(' ').toLocaleLowerCase().includes(query)).slice(0, 30) : [];
-    }, [allSpells, spellSearch, translationsReady]);
+        return query ? searchWithFormerNames(allSpells, query, sp => [sp.name, sp.nameIt, translationsReady ? getContentNameIt('spell', sp.name) : '']
+            .join(' ').toLocaleLowerCase().includes(query), 'spells', findFormer).slice(0, 30) : [];
+    }, [allSpells, spellSearch, translationsReady, findFormer]);
     const [scrollSearch, setScrollSearch] = useState('');
     const [scrollRank, setScrollRank] = useState<number | ''>('');
     const scrollResults = useMemo(() => {
         const query = scrollSearch.trim().toLocaleLowerCase();
-        return query ? allSpells.filter(sp => !sp.isRitual && [sp.name, sp.nameIt, translationsReady ? getContentNameIt('spell', sp.name) : '']
-            .join(' ').toLocaleLowerCase().includes(query)).slice(0, 20) : [];
-    }, [allSpells, scrollSearch, translationsReady]);
+        return query ? searchWithFormerNames(allSpells.filter(sp => !sp.isRitual), query, sp => [sp.name, sp.nameIt, translationsReady ? getContentNameIt('spell', sp.name) : '']
+            .join(' ').toLocaleLowerCase().includes(query), 'spells', findFormer).slice(0, 20) : [];
+    }, [allSpells, scrollSearch, translationsReady, findFormer]);
     const editing = !!initialValues;
     const [draft, setDraft] = useState<CustomItemFormValues | undefined>(() => onFirstEdit ? undefined : { ...emptyCustomItemForm(), ...initialValues });
     const values = draft ?? initialValues ?? emptyCustomItemForm();
@@ -140,7 +144,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                                         <button key={spell.id} type="button" className="btn-secondary" title={t('customItemUi.scroll.pick')} onClick={() => {
                                             setValues(prev => ({ ...buildScrollFormValues(spell, scrollRank === '' ? spell.rank : scrollRank, language === 'it' ? 'it' : 'en'), quantity: prev.quantity }));
                                             setScrollSearch('');
-                                        }}>{getName(spell)} ({spell.rank})</button>
+                                        }}>{getName(spell)} ({spell.rank})<FormerNameNote find={findFormer} category="spells" item={spell} query={scrollSearch} /></button>
                                     ))}
                                 </div>
                             )}
@@ -285,7 +289,7 @@ export const CustomItemModal: React.FC<CustomItemModalProps> = ({ initialValues,
                                             <button key={spell.id} type="button" className="btn-secondary" onClick={() => {
                                                 set('grantedSpells', [...values.grantedSpells, { spellId: spell.id, frequency: 'once-per-day' }]);
                                                 setSpellSearch('');
-                                            }}>{getName(spell)} ({spell.rank})</button>
+                                            }}>{getName(spell)} ({spell.rank})<FormerNameNote find={findFormer} category="spells" item={spell} query={spellSearch} /></button>
                                         ))}
                                         {spellResults.length === 30 && <span className="form-hint">{t('customItem.refineSpellSearch')}</span>}
                                     </div>

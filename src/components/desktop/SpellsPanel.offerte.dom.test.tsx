@@ -296,6 +296,17 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
         expect(printed(add(imported, others[2]))).toEqual([...ids, others[2].id]);
     });
 
+    it('Colpo Sicuro della musa resta bloccato ma si lancia con uno slot', async () => {
+        const bard = prepareStoredCharacter({ ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 4, classSpecializationId: 'muse_enigma' });
+        const update = vi.fn();
+        await monta(bard, update);
+        if (!container.querySelector('#spell-rank-rows-1')) await clicca(bottone('.spell-rank-toggle', t('stats.spellRank') + ' 1'));
+        const row = [...container.querySelectorAll('#spell-rank-rows-1 .spell-row')].find(r => r.textContent?.includes('Sure Strike'))!;
+        expect(row.querySelector('.spell-remove-btn')).toBeNull();
+        await clicca(row.querySelector('.spell-cast-btn'));
+        expect(update.mock.calls.at(-1)?.[0].spellcasting.spellSlots[1].used).toBe(1);
+    });
+
     it.each(['en', 'it'] as const)('N3 Deep Lore spiega il blocco della sola base in %s', async language => {
         const dict = language === 'it' ? italiano : en;
         const translate = (key: string) => dict[key] || key;

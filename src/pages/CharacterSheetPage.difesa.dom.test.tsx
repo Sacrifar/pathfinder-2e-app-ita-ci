@@ -82,9 +82,9 @@ describe('Scudo', () => {
         for (let i = 0; i < 4; i++) await premi(SCUDO.meno1);
         expect(statoScudo(), 'a 11 regge ancora').toEqual({ ca: '16', pf: '11/20', scritta: '', alzabile: true });
         await premi(SCUDO.meno1);
-        expect(statoScudo()).toEqual({ ca: '14', pf: '10/20', scritta: 'Danneggiato', alzabile: false });
+        expect(statoScudo()).toEqual({ ca: '14', pf: '10/20', scritta: 'Rotto', alzabile: false });
         await ricarica();
-        expect(statoScudo(), 'dopo la ricarica').toEqual({ ca: '14', pf: '10/20', scritta: 'Danneggiato', alzabile: false });
+        expect(statoScudo(), 'dopo la ricarica').toEqual({ ca: '14', pf: '10/20', scritta: 'Rotto', alzabile: false });
         await premi(SCUDO.piu5);
         expect(statoScudo(), 'riparato resta abbassato').toEqual({ ca: '14', pf: '15/20', scritta: '', alzabile: true });
         await premi(SCUDO.alza);

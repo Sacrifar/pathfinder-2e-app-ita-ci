@@ -5,10 +5,23 @@
  * this reads the rule. Rules with a predicate are conditional grants and are skipped. Single source for the Actions panel
  * (feats owned at the character level) and for the level plan (read-only rows at the level that grants them).
  */
-import type { Character } from '../types/character';
+import type { Character, CharacterFeat } from '../types/character';
+import { getFeatChoiceValue } from './featChoiceParsing';
+import { getClassIdByName } from '../data/classMetadata';
 import { getEffectiveFeats } from './featSlotUsage';
 import { getFeatById, getActions, getAncestryById, getAncestryFeatures, getBackgrounds, getHeritageById, type LoadedAction } from '../data/pf2e-loader';
-import { getGunslingerWay } from './gunslingerWay';
+import { GUNSLINGER_WAYS, getGunslingerWay, hasAdvancedDeed, hasGreaterDeed } from './gunslingerWay';
+import { getChampionReaction } from './championReactionSystem';
+import { getPsychicSubconsciousMind } from './characterChoices';
+import { getMagusStudyData } from './magusSpellcasting';
+import { getIkonById, getIkonsByIds, getUsableIkonIds } from './exemplarIkons';
+import { getEidolonType } from './summonerEidolon';
+import { getDedicationEidolon, hasInitialEidolonAbility } from './summonerDedication';
+import { getEidolonAbilities, getEidolonById } from '../data/pets';
+import { hasConstructCompanion } from './inventorConstruct';
+import { getFatalMethod } from './necromancerThralls';
+import { hasImplement, THAUMATURGE_IMPLEMENTS } from './thaumaturgeImplement';
+import { activeSecondClassView, classViewOf } from './classFeatureOf';
 import { getClassFeatureByName } from '../data/classFeatures';
 import { buildSheetFacts, evaluateSheetPredicate, getReachedClassFeatures } from './activeRules';
 
@@ -35,15 +48,83 @@ export function getActionNamesGrantedByRules(rules: unknown, ownedFeats: Readonl
     return names;
 }
 
-/** Lowercase names of the actions granted by the feats the character owns at its level. */
-export function getFeatGrantedActionNames(character: Pick<Character, 'feats' | 'level' | 'variantRules'>): Set<string> {
-    const names = new Set<string>();
-    const reached = getEffectiveFeats(character).filter(owned => owned.level <= (character.level || 1)).map(owned => getFeatById(owned.featId));
-    const slugs = new Set(reached.flatMap(f => (f ? [f.id] : [])));
-    for (const feat of reached) {
-        for (const name of getActionNamesGrantedByRules(feat?.rules, slugs)) names.add(name.toLowerCase());
+// Grants stated in the description only (no GrantItem).
+const TEXT_ACTIONS = new Map<string, string[]>([
+    ['Demolition Charge', ['Fire in the Hole']], ['Primal Howl', ['Primal Howl']],
+    ["Patron's Claim", ["Patron's Claim"]], ["Patron's Presence", ["Patron's Presence"]],
+    ['Stitched Familiar', ['Stitching Strike']], ['Spirit Familiar (Witch)', ['Shed Spirit']],
+    ['Mated Birds in Paired Flight', ['Rejoin in Flight']],
+    ['Necromancer Dedication', ['Command a Thrall']],
+    ['Kineticist Dedication', ['Elemental Blast']],
+    ['Scrounger Dedication', ['Cobble Together']],
+    ['Venture-Gossip Dedication', ['Tell Me More']],
+    ['Curse Maelstrom Dedication', ['Expel Maelstrom']],
+    ['Mammoth Lord Dedication', ['Call Companion']],
+    ['Soulforger Dedication', ['Manifest Soulforged Armament', 'Cleanse Soul Path']],
+    ['Captain Dedication', ['Direct Follower']],
+    ['Additional Follower', ['Call Follower']],
+    ['Infernal Magic', ['Invoke Infernal Potency']],
+    ['Crescent Cross Training', ['Crescent Spray']],
+    ['Winged Leap', ['Winged Leap']],
+    ["Phoenix's Flight", ['Blazing Conflagration']],
+    ['Defy Hell', ['Hellbreaker Strike']],
+    ['Cruel Piercing', ['Puncture Flesh']],
+    ["Talon's Mark", ['Twist Design', 'Adopt Persona']],
+    ['Pack of the Beast Lord', ['Amassed Assault']],
+    ['Crimson Shroud', ['Swirl Crimson Shroud']],
+    ['Sink and Swim', ['Water Transfer']],
+    ['Glass Skin', ['Shatter Glass']],
+    ['Avenger of Wrath', ['Reactive Strike']],
+]);
+
+// Only these nested features grant their actions unchanged. E.g. Kineticist
+// Dedication grants Elemental Blast but not the full set of Impulses.
+const NESTED_ACTIONS = new Map([
+    ['Barbarian Dedication', 'Rage'], ['Investigator Dedication', 'On the Case'],
+    ['Exemplar Dedication', 'Divine Spark and Ikons'], ['Spellshield', 'Arcane Bond'],
+]);
+
+function actionsOfFeat(entry: CharacterFeat, slugs: ReadonlySet<string>, entries: readonly CharacterFeat[]) {
+    const feat = getFeatById(entry.featId);
+    if (!feat) return [];
+    const actions = getActionNamesGrantedByRules(feat.rules, slugs);
+    if (feat.id.startsWith('custom:')) return actions;
+    actions.push(...(TEXT_ACTIONS.get(feat.name) ?? []));
+    if (feat.id === 'additional-companion' && slugs.has('undead-master-dedication')) actions.push('Call Companion');
+    const nested = NESTED_ACTIONS.get(feat.name);
+    if (nested) actions.push(...getActionNamesGrantedByRules(getClassFeatureByName(nested)?.rules));
+    if (feat.id === 'exemplar-dedication' || feat.id === 'second-ikon') {
+        const dedication = feat.id === 'exemplar-dedication' ? entry
+            : entries.find(f => getFeatById(f.featId)?.id === 'exemplar-dedication');
+        if (dedication) {
+            const first = getFeatChoiceValue(dedication, getFeatById(dedication.featId)!, 'firstIkon');
+            const id = dedication === entry ? first : getFeatChoiceValue(entry, feat, 'ikon');
+            const ikon = id && (dedication === entry || id !== first) ? getIkonById(id) : undefined;
+            if (ikon) actions.push(...getActionNamesGrantedByRules(getClassFeatureByName(ikon.name)?.rules));
+        }
     }
-    return names;
+    return actions;
+}
+
+/** Lowercase names of the actions granted by the feats the character owns at its level. */
+export function getFeatGrantedActions(character: Pick<Character, 'feats' | 'level' | 'variantRules'>) {
+    const names = new Set<string>();
+    const classNames = new Set<string>();
+    const reached = getEffectiveFeats(character);
+    const slugs = new Set(reached.map(entry => getFeatById(entry.featId)?.id ?? entry.featId));
+    for (const entry of reached) {
+        for (const name of actionsOfFeat(entry, slugs, reached)) {
+            const key = name.toLowerCase();
+            names.add(key);
+            const feat = getFeatById(entry.featId);
+            if (feat?.category === 'class' || feat?.category === 'archetype' || feat?.traits.includes('dedication')) classNames.add(key);
+        }
+    }
+    return { names, classNames };
+}
+
+export function getFeatGrantedActionNames(character: Pick<Character, 'feats' | 'level' | 'variantRules'>): Set<string> {
+    return getFeatGrantedActions(character).names;
 }
 
 /**
@@ -80,35 +161,98 @@ const EVOLUTION_ACTIONS_READ: ReadonlySet<string> = new Set([
 export function getHeritageGrantedActionNames(character: Character): Set<string> {
     const heritage = character.heritageId ? getHeritageById(character.heritageId) : undefined;
     const rules = (heritage?.rules ?? []) as Array<Record<string, unknown>>;
+    if (heritage?.name === 'Palace Echoes Kitsune') return new Set(['nudging whisper']);
     const evolved = rules.filter(r => Array.isArray(r.predicate) && r.predicate.length === 1 && EVOLUTION_ACTIONS_READ.has(String(r.predicate[0])));
     const facts = evolved.length > 0 ? buildSheetFacts(character) : undefined;
     const granted = facts ? evolved.filter(r => evaluateSheetPredicate(r.predicate as never, facts) === 'pass').map(r => ({ ...r, predicate: undefined })) : [];
     return new Set(getActionNamesGrantedByRules([...rules, ...granted]).map(n => n.toLowerCase()));
 }
 
-/**
- * Class features whose granted action belongs in the sheet's action list because the class's own action folder does not list it
- * (Fighter: Reactive Strike, among the shared class actions; Avenger racket: Hunt Prey, a ranger action; Exemplar: Shift Immanence,
- * filed under the commander). A short declared list: the other class-feature actions come from the class's action folder or from its modal.
- */
-const LISTED_CLASS_FEATURE_ACTIONS: ReadonlySet<string> = new Set(['reactive-strike', 'avenger', 'divine-spark-and-ikons']);
+/** GrantItem on reached features, including actions filed under a different class. */
+const LISTED_CLASS_FEATURE_ACTIONS: ReadonlySet<string> = new Set([
+    'reactive-strike', 'avenger', 'divine-spark-and-ikons', 'debilitating-strike', 'master-strike',
+    'opportune-riposte', 'intensify-vulnerability', 'inevitable-return', 'extract-element', 'double-spellstrike',
+]);
 
-/** Lowercase names of the actions granted by the reached class features of LISTED_CLASS_FEATURE_ACTIONS (and by the Spellshot way, with its deeds). */
+/** Lowercase names of actions granted by reached features and class choices. */
 export function getClassFeatureGrantedActionNames(character: Character): Set<string> {
     const features = getReachedClassFeatures(character).filter(source => LISTED_CLASS_FEATURE_ACTIONS.has(source.slug)).map(source => source.name);
-    // A gunslinger's way is not among the chosen class features the rules read (getChosenClassFeatures): its one reader is getGunslingerWay
-    const way = getGunslingerWay(character);
-    const spellshot = way?.name === 'Way of the Spellshot' ? way : undefined;
-    if (spellshot) features.push(spellshot.name);
+    const entries = new Map(getEffectiveFeats(character).map(entry => [getFeatById(entry.featId)?.id, entry]));
+    const pick = (dedication: string, flag: string) => {
+        const entry = entries.get(dedication);
+        return entry && getFeatChoiceValue(entry, getFeatById(entry.featId)!, flag);
+    };
+    const necromancer = classViewOf(character, 'Necromancer');
+    if (necromancer && getFatalMethod(necromancer) === 'puppeteer') features.push('Puppeteer');
+    const thaumaturge = classViewOf(character, 'Thaumaturge');
+    const chosenImplement = entries.has('thaumaturge-dedication') && entries.has('implement-initiate')
+        && (pick('thaumaturge-dedication', 'implement') ?? character.thaumaturgeArchetype?.selectedImplement);
+    if (thaumaturge || chosenImplement) {
+        for (const implement of THAUMATURGE_IMPLEMENTS) {
+            if ((thaumaturge && hasImplement(thaumaturge, implement.id)) || chosenImplement === implement.id) {
+                features.push(`Initiate Benefit (${implement.name})`);
+            }
+        }
+    }
     const names = new Set<string>();
-    // Its deeds are in the archetype's action folder and the way's file grants only the initial one: «Advanced Deed 9th», «Greater Deed 15th» (Guns & Gears)
-    const level = character.level || 1;
-    if (spellshot && level >= 9) names.add(spellshot.advancedDeed.toLowerCase());
-    if (spellshot && level >= 15) names.add(spellshot.greaterDeed.toLowerCase());
+    const way = classViewOf(character, 'Gunslinger') && getGunslingerWay(character);
+    if (way) {
+        names.add(way.slingersReload.toLowerCase());
+        names.add(way.initialDeed.toLowerCase());
+        if (hasAdvancedDeed(character)) names.add(way.advancedDeed.toLowerCase());
+        if (hasGreaterDeed(character)) names.add(way.greaterDeed.toLowerCase());
+    }
+    if (entries.has('gunslinger-dedication')) {
+        const id = pick('gunslinger-dedication', 'way') ?? character.gunslingerArchetype?.selectedWay;
+        const selected = Object.values(GUNSLINGER_WAYS).find(w => w.id === id);
+        if (selected && entries.has('practiced-reloads')) names.add(selected.slingersReload.toLowerCase());
+        if (selected && entries.has("slinger's-readiness")) names.add(selected.initialDeed.toLowerCase());
+    }
+    const champion = classViewOf(character, 'Champion');
+    const cause = entries.has("champion's-reaction") && pick('champion-dedication', 'cause');
+    const reaction = champion ? getChampionReaction(champion) : cause && getChampionReaction({
+        ...character, classId: getClassIdByName('Champion')!, classSpecializationId: cause,
+    });
+    if (reaction) names.add(reaction.name.toLowerCase());
+    const mind = classViewOf(character, 'Psychic') && getPsychicSubconsciousMind(character);
+    if (mind) features.push(mind.name);
+    const magus = classViewOf(character, 'Magus');
+    if (magus && getMagusStudyData(magus)?.slug === 'volatile-spark') names.add('reloading cascade');
+    if (classViewOf(character, 'Inventor') && hasConstructCompanion(character)) names.add('command a construct');
+    if (classViewOf(character, 'Exemplar')) {
+        for (const ikon of getIkonsByIds(getUsableIkonIds(character))) features.push(ikon.name);
+    }
+    const summoner = classViewOf(character, 'Summoner');
+    const eidolon = summoner && getEidolonType(character);
+    const template = eidolon ? getEidolonById(eidolon.id)
+        : hasInitialEidolonAbility(character) ? getDedicationEidolon(character)?.template : undefined;
+    if (template) for (const ability of getEidolonAbilities(template, character.level)) {
+        if (!summoner && ability.kind !== 'initial') continue;
+        if (ability.type !== 'passive') names.add(ability.name.toLowerCase());
+        // The swarm's forms grant distinct actions described inside each ability.
+        if (template.id !== 'swarm') continue;
+        if (ability.kind === 'initial') {
+            names.add('haunting visage');
+            names.add('swarming assault');
+        }
+        if (ability.kind === 'symbiosis') names.add('redistribute');
+        if (ability.kind === 'transcendence') names.add('sickening assault');
+    }
     for (const feature of features) {
         for (const name of getActionNamesGrantedByRules(getClassFeatureByName(feature)?.rules)) names.add(name.toLowerCase());
     }
     return names;
+}
+
+/** Same free action and frequency, but Improved Familiar Attunement replaces the bonded item everywhere. */
+export function withArcaneThesis(character: Partial<Character>, action: LoadedAction): LoadedAction {
+    if (action.name !== 'Drain Bonded Item' || character.wizardArcaneThesis !== 'improved-familiar-attunement') return action;
+    const wizard = getClassIdByName('Wizard');
+    if (!wizard || (character.classId !== wizard && activeSecondClassView(character)?.classId !== wizard)) return action;
+    const description = 'Once per day, draw on the magic of your familiar. This turn you can cast a spell you prepared today and already cast without spending a spell slot. You must still Cast a Spell and meet its other requirements.';
+    const descriptionIt = 'Una volta al giorno, attingi al potere del tuo famiglio. In questo turno puoi lanciare di nuovo un incantesimo che hai preparato oggi e già lanciato, senza spendere uno slot. Devi comunque Lanciare un Incantesimo e soddisfarne gli altri requisiti.';
+    return { ...action, name: 'Drain Familiar', nameIt: 'Scaricare Famiglio', description, descriptionIt,
+        rawDescription: description, rawDescriptionIt: descriptionIt };
 }
 
 export interface GrantedActionRow {
@@ -149,7 +293,7 @@ export function getGrantedActionRows(
             const key = `${level}:${name.toLowerCase()}`;
             if (!action || seen.has(key)) continue;
             seen.add(key);
-            rows.push({ level, action });
+            rows.push({ level, action: withArcaneThesis(character, action) });
         }
     };
     // Future rows follow the full plan. A future Dedication cannot enable a warning row today.
@@ -158,7 +302,7 @@ export function getGrantedActionRows(
         const entries = getEffectiveFeats({ ...character, level: at });
         const slugs = new Set(entries.map(f => getFeatById(f.featId)?.id ?? f.featId));
         for (const owned of entries) {
-            if ((owned.level > level) === future) add(getActionNamesGrantedByRules(getFeatById(owned.featId)?.rules, slugs), owned.level);
+            if ((owned.level > level) === future) add(actionsOfFeat(owned, slugs, entries), owned.level);
         }
     };
     addFeats(level, false);

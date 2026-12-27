@@ -124,8 +124,8 @@ const Editor: React.FC<{ initial: Draft; onSave: (a: CustomAncestry) => void; on
                 </div>
             )}
             <CustomTermWarning traits={csv(d.traits)} languages={csv(d.languages)} />
-            {problem && <p className="cpm-error" role="alert">{t(problem)}</p>}
             <div className="cpm-editor-actions">
+                {problem && <span className="cpm-error" role="alert">{t(problem)}</span>}
                 <button type="button" onClick={onCancel}>{t('customPackUi.cancel')}</button>
                 <button type="button" className="btn-primary" disabled={!!problem} onClick={save}>{t('customPackUi.save')}</button>
             </div>

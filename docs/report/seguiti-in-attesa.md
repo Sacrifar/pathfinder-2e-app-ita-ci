@@ -158,3 +158,48 @@ Ricontrollati sul codice unito (`69074739a`). «Letto» vuol dire visto nel codi
   - Bloodrager e Way of the Spellshot: `spellcasting` ha gli stessi valori, in un ordine diverso.
   - Order Explorer con un Druido umano, solo al 1°: manca il talento concesso, che torna al 20°.
 - `gm-elimina-sessione.md:78` e `:166` dicono ancora che le prove dell'emulatore non girano in CI (letto): dal lotto 4b le lancia il lavoro `emulatore` di `ci.yml`.
+
+## Dai lotti dei nomi e dei testi del Ladro (2026-12-27)
+
+- 38 punti segnalati da uno script (alcuni per errore) in `equipment-combat.it.json` ed `equipment.it.json` col materiale prima delle rune: «spada d'arme di adamantio poderosa superiore +2». La forma scelta è rune, cifra, materiale (`nomi-ricerca.md`).
+- Greater cover ha due rese, «copertura maggiore» (circa 40 punti) e «copertura superiore» (circa 21): manca una riga nel glossario. `equipment.it.json:8404` dice ancora «riparo standard».
+- La ricerca coi nomi vecchi non c'è negli elenchi con un filtro loro: azioni della scheda, finestra delle condizioni, tattiche, stirpi, eredità, background, classi, divinità, creature, lingue.
+- In italiano 11 nomi inglesi con accento o apostrofo curvo non si trovano scrivendoli in modo semplice («appraiser's» non trova «Appraiser’s Eye»); lo stesso nell'interfaccia inglese. Era così anche prima.
+- Dal banco di Chierico e Guerriero in pausa (visti una volta, da riprodurre): Battle Creed tiene i privilegi che sostituisce e riceve Maker of Miracles senza avviso; Splinter Faith non ha la casella dei quattro domini; cambio di classe da Risucchiato, PF finali diversi secondo il percorso; Chierico che cambia background, quantità di un oggetto diversa alla riapertura (causa ignota).
+
+## Scudo implemento del Taumaturgo (2026-12-27)
+
+Vale il lotto 4g1: rotto, lo scudo implemento dà il suo bonus meno 1. Il ramo `claude/codex-scudo` (de3b31d7d, **non unire**) prova una lettura più stretta e contiene lavoro che può servire:
+- scelta della copia che fa da implemento: oggi vale ogni scudo impugnato di Ingombro 1 o meno (limite noto, `difetti-4g1-codex.md`);
+- un comando che applica al personaggio e allo scudo il danno di Parare con lo Scudo;
+- da ricontrollare sulla base (scritto nel report di quel ramo, non riprodotto da altri): con Campione e Taumaturgo, scendendo e risalendo di livello la perdita della runa dello Scudo Benedetto porta lo scudo a 0 PF; la Dedizione usa la scelta vecchia della finestra invece di quella del talento.
+
+## Dal QA 28 (2026-12-27)
+Difetti minori trovati per strada, quasi tutti già presenti prima. Dove c'è un file, il punto è stato riletto sul codice di `08ae806c8`; il resto viene dai report del QA, senza una prova nuova.
+
+Scheda e finestre:
+- Elenchi Stirpe, Background e Talento di stirpe: le voci non si raggiungono con Tab, perché sono `div` col solo clic (`AncestryBrowser.tsx:73`, `BackgroundBrowser.tsx:104`, `FeatBrowser.tsx:680`).
+- Finestra dei dadi: il Tab esce verso la scheda. Alcuni dadi si fermano tagliati dal bordo della tela (17 d4 su 60, come prima delle correzioni).
+- Tiri recenti: il contrasto dell'orario è 3,07 (`.history-time`, `components.css:3294`).
+- Vendita: dopo «Aggiungi» di un oggetto che non è l'ultimo, il fuoco passa al corpo della pagina. `GearSellSection.tsx:176` lo sposta solo per l'ultimo.
+- Editor con la barra fissa in basso: cliccando col mouse in un'area di testo mezza coperta dalla barra, se la mano si muove di 1 px il cursore finisce una o due righe sotto.
+- Creazione a 360 e 320 px in italiano: «+ Aggiungi formula» va su due righe, a contatto col titolo.
+- Azioni, filtro Movimento: mancano One-Toed Hop, Perfect Dive e Scampering Sabotage. Non hanno il tratto `move` e il filtro (`ActionsPanel.tsx:85`) guarda quello o `performsMove`.
+- «Usa la tua copia»: la copia migliore si decide solo dalle rune, non da materiali o personalizzazioni (`compareCopyRunes`, `grantedItemsLabels.ts:110`).
+
+Home e tavolo:
+- Home su finestre piccole (375×667 in inglese, 360×640, 320×568, 812×375): il pulsante della lingua copre «Pacchetto personalizzato». A 812×375 in inglese copre anche il pannello GM.
+- Avviso di ingresso in ritardo: sul telefono la home si sposta quando arriva e quando scade. A 812×375 e 1280×600 copre dei pulsanti per 8 secondi.
+- Ingresso rifiutato dopo aver lasciato la schermata: nessun messaggio, solo un errore in console.
+- Il GM rimuove un giocatore già scollegato mentre il suo nuovo ingresso aspetta la rete: al ritorno della rete entra lo stesso.
+- Tavolo del GM a 1440: un nome molto lungo si riduce a «Crea...».
+- Personaggio rinominato a scontro in corso, con una pagina vecchia aperta: la sua iniziativa va a 0.
+
+Varianti:
+- Esemplare come seconda classe: mancano le caselle di icone ed epiteti. L'icona impressa si sceglie due volte, nel piano e nella Scintilla.
+
+Codice e prove:
+- `KineticistImpulseBrowser` e `ClassSpecializationBrowser` non sono usati dall'app. Il primo è montato solo da `FeatsPanel.frequencyDetail.dom.test.tsx`; tutti e due stanno in `NON_MONTATI` di `lingua-layout-schermate.mjs`.
+- `MinionEffects.windows.dom.test.tsx` è instabile, per un `popstate` che arriva tardi.
+- `testSetup.ts`: il reset dei moduli rivaluta anche `src/data`, mentre il commento del file dice che non deve.
+- Classi `custom:` orfane (la definizione non c'è più): manca un controllo.

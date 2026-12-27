@@ -5,6 +5,7 @@ import { Icon } from '../common/Icon';
 import type { Character } from '../../types/character';
 import { activeSession, changeSession, clearSessionInitiative, isReportedMonsterEdit, saveManualOrder, tickCooldownsOnTurn, updateSessionMonsterConditions, updateSessionMonsterStats, updateSessionPlayerConditions, watchManualOrder, watchMembers, watchRolls, watchSession } from '../../services/gmSession';
 import type { ActiveSession, Member, Session } from '../../services/gmSession';
+import { reportSessionListenerFailure } from '../../services/sessionFeedback';
 import { applyManualOrder, initiativeOrder, moveVisibleEntry, type InitiativeEntry, type SessionRoll } from '../../services/gmSessionLogic';
 import { statblockStats } from '../../services/gmCombatantStats';
 import { loadGMMonsters } from '../../utils/gmMonsterStorage';
@@ -140,7 +141,7 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
         setSecretRolls([]);
         setManualIds([]);
         if (!active) return;
-        const fail = (e: Error) => console.error('Session initiative unavailable', e);
+        const fail = (e: Error) => void reportSessionListenerFailure(active.code, e, 'Session initiative unavailable');
         const stops = [
             watchSession(active.code, setSession, fail),
             watchMembers(active.code, setMembers, fail),
@@ -214,7 +215,7 @@ export function SheetInitiativePanel({ character: _character }: SheetInitiativeP
     return (
         <aside className="sheet-initiative" aria-label={t('gm.sessionInitiative')} style={placement}>
             <div className="sheet-initiative-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="sheet-initiative-round">
                     {grip}
                     <h2><Icon name="swords" /> {t('gm.sessionInitiative')}</h2>
                     <span className="sheet-initiative-round-pill">

@@ -550,6 +550,7 @@ export const VariantRulesPanel: React.FC<VariantRulesPanelProps> = ({
                             : 'Variant rules alter character progression'}
                     </span>
                     <button
+                        className="variant-rules-close"
                         onClick={onClose}
                         style={{
                             padding: '10px 24px',

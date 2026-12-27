@@ -25,6 +25,7 @@ export interface ImbueFeatDef {
     level: number;
     /** Tipi di ikon ammessi (da "Usage imbued into ...") */
     types: IkonType[];
+    requiredIkon?: string;
     /** Effetto meccanico dell'immanenza che l'app sa applicare */
     effect?: 'thrown-trait' | 'reach-trait' | 'skill-feats' | 'enlarge';
 }
@@ -34,12 +35,13 @@ export const IMBUE_FEATS: ImbueFeatDef[] = [
     { slug: 'hurl-at-the-horizon', rawId: 'VTmRh5FJTxo4btKO', level: 2, types: ['weapon'], effect: 'thrown-trait' },
     { slug: 'leap-the-falls', rawId: 'U13oe5dQFLvgNkUG', level: 2, types: ['body'], effect: 'skill-feats' },
     { slug: 'red-gold-mortality', rawId: 'zpeIbe0nQG52YU7a', level: 2, types: ['weapon'] },
-    { slug: 'follow-the-threads-of-fate', rawId: 'KlqL2QCGvcf6vbta', level: 4, types: ['worn'] },
-    { slug: 'steel-on-steel', rawId: '0WKTvyN5nkNRed6e', level: 4, types: ['weapon'] },
+    { slug: 'follow-the-threads-of-fate', rawId: 'KlqL2QCGvcf6vbta', level: 4, types: ['worn', 'weapon'] },
+    { slug: 'steel-on-steel', rawId: '0WKTvyN5nkNRed6e', level: 4, types: ['weapon', 'worn'] },
     { slug: 'through-the-needle\'s-eye', rawId: 'qrATFcnSEmEcD6bJ', level: 4, types: ['weapon'] },
     { slug: 'binding-serpents-celestial-arrow', rawId: 'lJ9j4mtNEjXoKvei', level: 6, types: ['weapon'] },
     { slug: 'motionless-cutter', rawId: 'W2nSF326oSkAaDjw', level: 6, types: ['weapon'] },
     { slug: 'riddle-the-sphinx', rawId: 'iyZC5hdOpfQhQQhn', level: 6, types: ['body'] },
+    { slug: 'shield-of-stone', rawId: '6piAFd27zoIXvM9Q', level: 6, types: ['worn'], requiredIkon: 'lJAQPRT2t8IABR4v' },
     { slug: 'breath-of-vital-ash', rawId: '5p6WWNOSZ7spNCNP', level: 10, types: ['body'] },
     { slug: 'journey-of-the-sky-chariot', rawId: 'zxP9xHpChl9y8wNW', level: 10, types: ['body', 'worn'] },
     { slug: 'mated-birds-in-paired-flight', rawId: 'fIjEjQYRgKr8QUEL', level: 10, types: ['weapon'] },
@@ -47,7 +49,7 @@ export const IMBUE_FEATS: ImbueFeatDef[] = [
     { slug: 'warped-by-rage', rawId: 'qsvtm35vkbB4wdUr', level: 12, types: ['body', 'worn'], effect: 'enlarge' },
     { slug: 'destined-victory', rawId: 'Q0A9V0zoY7MMXEqE', level: 14, types: ['worn'] },
     { slug: 'infinite-blades-celestial-arrow', rawId: 'h5JQvV8LEooQ5hvq', level: 14, types: ['weapon'] },
-    { slug: 'crown-of-rule', rawId: 'WT8d5pjPVnh2LPxu', level: 16, types: ['worn'] },
+    { slug: 'crown-of-rule', rawId: 'WT8d5pjPVnh2LPxu', level: 16, types: ['worn', 'body'] },
     { slug: 'gift-of-the-immortal-herb', rawId: 'IqaVsxjR2bsR4OU2', level: 16, types: ['body'] },
     { slug: 'mark-of-the-sage', rawId: '8VSMh11XydSm8DbP', level: 16, types: ['worn'] },
     { slug: 'shroud-of-ghosts', rawId: 'KnKptBcTwN9yr4GT', level: 16, types: ['worn'] },
@@ -81,7 +83,7 @@ export function getOwnedImbueFeats(character: Character): ImbueFeatDef[] {
 export function getEligibleImbueIkons(character: Character, def: ImbueFeatDef): string[] {
     return getUsableIkonIds(character).filter(id => {
         const ikon = getIkonById(id);
-        return !!ikon && def.types.includes(ikon.type);
+        return !!ikon && def.types.includes(ikon.type) && (!def.requiredIkon || def.requiredIkon === id);
     });
 }
 

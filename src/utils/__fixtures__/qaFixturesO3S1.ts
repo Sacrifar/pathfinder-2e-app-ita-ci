@@ -226,7 +226,7 @@ function strikeCritView(c: Character, weaponName: string) {
  */
 const FIGHTER_KEEN: QaSpec = {
     file: 'O3S1-guerriero-affilata-L13', no: 407, name: 'QA3 Guerriero Affilata L13', cls: 'Fighter', level: 13, classKey: 'str', boosts: ['str', 'dex', 'con', 'wis'],
-    note: 'Mazzo sul dado naturale: Spada lunga +2 poderosa superiore Affilata e Mazza +2 poderosa superiore (senza Affilata) impugnate; mazzo dei critici spento; mazzi pieni',
+    note: 'Mazzo sul dado naturale: Spada d\'Arme Poderosa Superiore Affilata +2 e Mazza Poderosa Superiore +2 (senza Affilata) impugnate; mazzo dei critici spento; mazzi pieni',
     items: [
         { name: 'Longsword', kind: 'weapon', hands: 1, runes: { potencyRune: 2, strikingRune: 'greaterStriking', propertyRunes: ['keen'] } },
         { name: 'Mace', kind: 'weapon', hands: 1, runes: { potencyRune: 2, strikingRune: 'greaterStriking' } },

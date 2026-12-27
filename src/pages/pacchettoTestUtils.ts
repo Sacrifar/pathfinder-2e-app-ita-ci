@@ -36,7 +36,11 @@ export function preparaPacchetto() {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
 }
-/** Da chiamare in `afterEach`, dopo `chiudiPagina`. */
+/**
+ * Da chiamare dopo `chiudiPagina`, nello STESSO `afterEach`: Vitest esegue gli `afterEach` al contrario, quindi scritto in uno a parte girerebbe
+ * prima. Col disco ancora pieno resetCustomPackCache() avvisa chi ascolta, che rilegge il pacchetto e rimette le sue classi in
+ * `classProgressions`: restano ai file dopo dello stesso processo (gameRuleValidator.ratchet rosso).
+ */
 export function pulisciPacchetto() {
     dimenticaLibrerie();
     _resetSafeStorageForTests();

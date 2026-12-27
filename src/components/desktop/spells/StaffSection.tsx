@@ -4,7 +4,8 @@ import type { Character } from '../../../types';
 import type { LoadedSpell } from '../../../data/pf2e-loader';
 import { getContentNameIt } from '../../../data/translations';
 import { getDisplayedSpellDamage } from '../../../utils/spellDisplayDamage';
-import { localizeSpellRange, applySpellcastingModifier, localizeSpellDuration } from '../../../utils/spellText';
+import { localizeSpellRange, applySpellcastingModifier } from '../../../utils/spellText';
+import { SpellDuration } from './SpellDuration';
 import { getSpellcastingStats } from '../../../utils/spellStats';
 import { consumeArmedSpellshape } from '../../../utils/spellshapeBar';
 import { getRowSpellVariant, spellVariantKey } from '../../../utils/spellVariantKey';
@@ -118,7 +119,7 @@ export const StaffSection: React.FC<StaffSectionProps> = ({
                     </span>
                 </span>
                 <span className="spell-row-actions">{renderSpellActionIcon(spell.castTime, language)}</span>
-                <span className="spell-row-duration" data-label={t('spell.duration')}>{localizeSpellDuration(spell.duration, language) || '—'}</span>
+                <SpellDuration duration={spell.duration} />
                 <span className="spell-row-range" data-label={t('spell.range')}>{localizeSpellRange(spell.range, language) || '—'}</span>
                 <span className="spell-row-damage" data-label={spellDamageCellLabel(spell, damageText, { damage: t('spell.damage'), healing: t('spell.healingLabel') })} title={spellDamageCellTitle(spell, damageText, { damage: t('spell.damage'), healing: t('spell.healingLabel') })}>
                     {variant && (

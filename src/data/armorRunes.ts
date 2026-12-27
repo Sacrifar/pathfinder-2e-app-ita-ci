@@ -609,7 +609,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
     energyResistant: {
         "id": "energyResistant",
         "name": "Energy-Resistant",
-        "nameIt": "Resistenza all’Energia",
+        "nameIt": "Resistenza all'Energia",
         "level": 8,
         "price": 420,
         "rarity": "common",
@@ -617,12 +617,12 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "These symbols convey protective forces from the Elemental Planes. You gain resistance 5 to acid, cold, electricity, or fire. The crafter chooses the damage type when creating the rune. Multiple energy-resistant runes can be etched onto a suit of armor; rather than using only the strongest effect, each must provide resistance to a different damage type. For instance, a +2 acid-resistant greater fire-resistant breastplate would give you acid resistance 5 and fire resistance 10.",
-        "descriptionIt": "I simboli convogliano forze protettive dai Piani Elementali. Ottieni resistenza 5 ad acido, freddo, elettricità o fuoco, scelto dal creatore della runa. Puoi incidere più rune di resistenza all'energia sull'armatura; ciascuna deve fornire resistenza a un tipo di danno diverso, applicandole tutte invece della sola più forte. Per esempio, un corsaletto +2 resistente all'acido e resistente al fuoco superiore conferisce resistenza 5 all'acido e 10 al fuoco."
+        "descriptionIt": "I simboli convogliano forze protettive dai Piani Elementali. Ottieni resistenza 5 ad acido, freddo, elettricità o fuoco, scelto dal creatore della runa. Puoi incidere più rune di resistenza all'energia sull'armatura; ciascuna deve fornire resistenza a un tipo di danno diverso, applicandole tutte invece della sola più forte. Per esempio, un corsaletto resistente all'acido e resistente al fuoco superiore +2 conferisce resistenza 5 all'acido e 10 al fuoco."
     },
     energyResistantGreater: {
         "id": "energyResistantGreater",
         "name": "Greater Energy-Resistant",
-        "nameIt": "Resistenza all’Energia (Superiore)",
+        "nameIt": "Resistenza all'Energia (Superiore)",
         "level": 12,
         "price": 1650,
         "rarity": "common",
@@ -630,7 +630,7 @@ export const ARMOR_PROPERTY_RUNES: Record<string, ArmorPropertyRuneData> = {
             "magical"
         ],
         "description": "These symbols convey protective forces from the Elemental Planes. You gain resistance 10 to acid, cold, electricity, or fire. The crafter chooses the damage type when creating the rune. Multiple energy-resistant runes can be etched onto a suit of armor; rather than using only the strongest effect, each must provide resistance to a different damage type. For instance, a +2 acid-resistant greater fire-resistant breastplate would give you acid resistance 5 and fire resistance 10.",
-        "descriptionIt": "I simboli convogliano forze protettive dai Piani Elementali. Ottieni resistenza 10 ad acido, freddo, elettricità o fuoco, scelto dal creatore della runa. Puoi incidere più rune di resistenza all'energia sull'armatura; ciascuna deve fornire resistenza a un tipo di danno diverso, applicandole tutte invece della sola più forte. Per esempio, un corsaletto +2 resistente all'acido e resistente al fuoco superiore conferisce resistenza 5 all'acido e 10 al fuoco."
+        "descriptionIt": "I simboli convogliano forze protettive dai Piani Elementali. Ottieni resistenza 10 ad acido, freddo, elettricità o fuoco, scelto dal creatore della runa. Puoi incidere più rune di resistenza all'energia sull'armatura; ciascuna deve fornire resistenza a un tipo di danno diverso, applicandole tutte invece della sola più forte. Per esempio, un corsaletto resistente all'acido e resistente al fuoco superiore +2 conferisce resistenza 5 all'acido e 10 al fuoco."
     },
     ethereal: {
         "id": "ethereal",

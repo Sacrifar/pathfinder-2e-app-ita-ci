@@ -19,7 +19,9 @@ export const KNOWN_CASES: Record<string, number> = {
     'solo-tavolo-virtuale': 2,
     'dati-interni-di-foundry': 186,
     // non verificato
-    'valore-atteso-anche-senza-la-scelta': 56,
+    // B1102: 21 azioni degli ikon, 5 degli implementi, Thoughtful Reload e Consume Thrall
+    // restano «atteso» con la scelta e spariscono solo nella controprova senza scelta.
+    'valore-atteso-anche-senza-la-scelta': 28,
     'senza-possessore:privilegi-di-classe': 241,
     'senza-possessore:ancestry-features': 13,
     'forma:promemoria-nel-testo': 22,
@@ -36,7 +38,7 @@ export const KNOWN_CASES: Record<string, number> = {
 };
 
 /** Le non verificate nei due secchi (unverifiedKind in k16OccorrenzeGruppi): confronto esatto */
-export const KNOWN_SPLIT = { 'non-osservabile': 1047,'niente-da-classificare': 600 };
+export const KNOWN_SPLIT = { 'non-osservabile': 1047, 'niente-da-classificare': 572 };
 
 /** I difetti trovati (una voce per difetto: gravita' proposta, che cosa manca, quante regole) */
 export const KNOWN_BUGS = Object.fromEntries(GROUPS.filter(g => g.kind === 'difetto')

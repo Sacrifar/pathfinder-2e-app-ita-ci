@@ -69,6 +69,22 @@
     padding-bottom: 6px;
 }
 
+.sheet-initiative-round {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sheet-initiative-round :is(h2, .sheet-initiative-round-pill) {
+    white-space: nowrap;
+}
+
+.sheet-initiative-round > div {
+    flex-shrink: 0;
+}
+
 .sheet-initiative-header h2 {
     margin: 0;
     font-size: 15px;
@@ -76,6 +92,8 @@
 }
 
 .sheet-initiative-min-btn {
+    flex-shrink: 0;
+    align-self: flex-start;
     background: none;
     border: none;
     color: #9ca3af;

@@ -7,10 +7,12 @@ import { ancestries, classes } from '../../data';
 import { useAuth } from '../../contexts/AuthContext';
 import { Icon } from '../common/Icon';
 import { useLogoutConfirm } from '../common/useLogoutConfirm';
-import { activeSession, joinSession, leaveSession, type Member } from '../../services/gmSession';
+import { activeSession, cancelPendingEntry, joinSession, leaveSession, type Member } from '../../services/gmSession';
+import { sessionErrorKey } from '../../services/sessionFeedback';
+import { useSessionEntry } from '../../hooks/useSessionEntry';
+import { SessionAlert } from '../common/SessionAlert';
 import { useSessionClosed } from '../../hooks/useSessionClosed';
 import { getSessionCharacterStats } from '../../services/gmSessionCharacter';
-import { joinWithSessionMember } from '../../utils/sessionMemberStorage';
 import { SessionSheetSwitch } from './SessionSheetSwitch';
 import type { PhoneInterface } from '../mobile-nuova/usePhoneInterface';
 
@@ -31,6 +33,9 @@ interface MainMenuProps {
     onShowCustomSlots?: () => void;
     onShowCustomPack?: () => void;
 }
+
+// The same sheet may have been reopened while the member write was queued.
+const menuEntry = React.createRef<HTMLDivElement>();
 
 export const MainMenu: React.FC<MainMenuProps> = ({
     mobile = false,
@@ -58,9 +63,9 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     // QA #302 (2): the session box says it when the GM closed the table (watched only while the menu is open)
     const sessionClosed = useSessionClosed(isOpen ? sessionActive?.code : undefined);
     const [sessionCodeInput, setSessionCodeInput] = React.useState('');
-    const [isJoining, setIsJoining] = React.useState(false);
+    const { start, busy: isJoining } = useSessionEntry();
     const [isSharing, setIsSharing] = React.useState(false);
-    const [sessionError, setSessionError] = React.useState(false);
+    const [sessionError, setSessionError] = React.useState<ReturnType<typeof sessionErrorKey> | false>(false);
     const [importJSONText, setImportJSONText] = React.useState('');
     const drawer = React.useRef<HTMLDivElement>(null);
 
@@ -82,7 +87,14 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     }, [mobile, isOpen, onClose]);
 
     React.useEffect(() => {
-        const update = () => setSessionActive(activeSession());
+        const update = () => {
+            const active = activeSession();
+            setSessionActive(active);
+            if (active) {
+                setSessionError(false);
+                setSessionCodeInput('');
+            }
+        };
         window.addEventListener('pf2e-session', update);
         update();
         return () => window.removeEventListener('pf2e-session', update);
@@ -95,7 +107,6 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         }
         const cleanCode = sessionCodeInput.trim().toUpperCase();
         if (!/^[A-F0-9]{8}$/.test(cleanCode)) return;
-        setIsJoining(true);
         setSessionError(false);
         try {
             const member: Member = {
@@ -105,13 +116,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 ...getSessionCharacterStats(character),
                 connected: true,
             };
-            await joinWithSessionMember(member, () => joinSession(cleanCode, member));
-            setSessionCodeInput('');
+            await start('join', async () => {
+                await joinSession(cleanCode, member, () => menuEntry.current?.dataset.characterId === member.characterId);
+                setSessionCodeInput('');
+            });
         } catch (err) {
             console.error('Failed to join session from menu:', err);
-            setSessionError(true);
-        } finally {
-            setIsJoining(false);
+            setSessionError(sessionErrorKey(err));
         }
     };
 
@@ -435,13 +446,18 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                                     </button>
                                 ) : (
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                                        <div style={{ display: 'flex', gap: '6px' }}>
+                                        <div className="menu-session-entry" ref={menuEntry} data-character-id={character.id}>
                                             <input
                                                 type="text"
                                                 maxLength={8}
                                                 placeholder={t('menu.joinSessionCode') || 'Codice (8 car.)'}
                                                 value={sessionCodeInput}
-                                                onChange={(e) => setSessionCodeInput(e.target.value.toUpperCase())}
+                                                disabled={isJoining}
+                                                onChange={e => {
+                                                    cancelPendingEntry();
+                                                    setSessionError(false);
+                                                    setSessionCodeInput(e.target.value.toUpperCase());
+                                                }}
                                                 style={{
                                                     flex: 1,
                                                     padding: '6px 8px',
@@ -461,14 +477,10 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                                                 className="btn btn-primary"
                                                 style={{ padding: '6px 10px', fontSize: '12px', whiteSpace: 'nowrap' }}
                                             >
-                                                {isJoining ? '...' : (t('menu.joinSession') || 'Collega')}
+                                                {t(isJoining ? 'gm.sessionJoining' : 'menu.joinSession')}
                                             </button>
                                         </div>
-                                        {sessionError && (
-                                            <div style={{ fontSize: '11px', color: '#ef4444' }}>
-                                                {t('gm.sessionError') || 'Errore di connessione'}
-                                            </div>
-                                        )}
+                                        {sessionError && <SessionAlert>{t(sessionError)}</SessionAlert>}
                                     </div>
                                 )}
                             </div>

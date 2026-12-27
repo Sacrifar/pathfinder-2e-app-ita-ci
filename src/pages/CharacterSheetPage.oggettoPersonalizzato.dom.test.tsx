@@ -14,8 +14,7 @@ import { apriNumeri, BASE, pulito } from './numeriSchedaTestUtils';
 import { compila, effetto, leggiScheda as leggi, letti, LUNGHE, preparaPacchetto, pulisciPacchetto, ricarica, type Voci } from './pacchettoTestUtils';
 
 beforeEach(preparaPacchetto);
-afterEach(chiudiPagina);
-afterEach(pulisciPacchetto);
+afterEach(async () => { await chiudiPagina(); pulisciPacchetto(); });
 
 const modulo = () => uno('.custom-item-modal');
 const salva = () => premi(pulsante(/^(Aggiungi all'inventario|Salva)/, modulo()));

@@ -111,8 +111,11 @@ export function expectation(rule: AuditedRule, character: Character): Expectatio
             const has = getActiveFeats(character).some(f => f.featId === feat.id || f.featId === feat.rawId);
             return { present: has, detail: `talento ${feat.name} ${has ? 'presente' : 'assente'}` };
         }
-        const has = actionsOf(character).has(slug);
-        return { present: has, detail: `azione ${m[2]} ${has ? 'tra le azioni' : 'assente dalle azioni'}` };
+        // Player Core p. 195: la tesi sostituisce l'azione di Arcane Bond.
+        const action = slug === 'drain-bonded-item' && character.wizardArcaneThesis === 'improved-familiar-attunement'
+            ? 'Drain Familiar' : m[2];
+        const has = actionsOf(character).has(foundrySlug(action));
+        return { present: has, detail: `azione ${action} ${has ? 'tra le azioni' : 'assente dalle azioni'}` };
     }
     return undefined;
 }

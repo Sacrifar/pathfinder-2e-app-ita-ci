@@ -3,6 +3,7 @@
 // A slot with no feat yet is a row with an empty name: the paper sheet leaves it blank to fill by hand.
 import type { Character } from '../types';
 import { getFeatById } from '../data/pf2e-loader';
+import { isBackgroundOwnEntry } from './backgroundOwnEntry';
 import { ancestries, classes, skills as skillsData } from '../data';
 import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
 import { savedLoreLabel } from './knownLore';
@@ -103,6 +104,7 @@ export function getFeatsByLevel(character: Character, language: 'en' | 'it'): Pr
             .filter(f => f.level === level && ((!!f.grantedBy && f.grantedBy !== COMBAT_FLEXIBILITY_SOURCE
                 && (f.source === 'heritage' || f.source === 'bonus' || isSpecializationGrantTag(f.grantedBy)))
                 // No slot takes it: the same rows the level sidebar shows
+                || (!f.customBackgroundGrant?.inactive && isBackgroundOwnEntry(character.backgroundId, f))
                 || isFeatWithoutSlot(character, f, slotRows)))
             .filter(f => f.source === 'heritage' || !featureNames.has(getFeatById(f.featId)?.name ?? ''));
         const freeFeats = freeFeatEntries.map(f => featName(f.featId, language));

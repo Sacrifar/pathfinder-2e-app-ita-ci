@@ -14,7 +14,7 @@ const fb = vi.hoisted(() => ({
     auth: { currentUser: { uid: 'gm' } as { uid: string } | null },
     docs: new Map<string, Record<string, unknown>>(),
     cache: new Map<string, Record<string, unknown>>(),
-    watchers: [] as Array<{ path: string; options: unknown; next: (s: unknown) => void; stopped: boolean }>,
+    watchers: [] as Array<{ path: string; options: unknown; next: (s: unknown) => void; fail: (e: Error) => void; stopped: boolean }>,
     listeners: new Map<string, Array<(e: unknown) => void>>(),
     events: [] as string[],
     /** Errore del commit delle transazioni di cancellazione. */
@@ -59,9 +59,9 @@ vi.mock('firebase/firestore', () => {
                 commit: async () => { fb.writes.push('batch'); await fb.batchHangs; ops.forEach(op => op()); },
             };
         },
-        runTransaction: async (_db: unknown, work: (tx: unknown) => Promise<void>) => {
+        runTransaction: async (_db: unknown, work: (tx: unknown) => Promise<unknown>) => {
             const ops: Array<() => void> = [];
-            await work({
+            const result = await work({
                 get: async (ref: { path: string }) => snap(fb.docs, ref.path, false),
                 update: (ref: { path: string }, data: Data) => ops.push(() => fb.docs.set(ref.path, { ...fb.docs.get(ref.path), ...data })),
                 delete: (ref: { path: string }) => ops.push(() => fb.docs.delete(ref.path)),
@@ -71,10 +71,12 @@ vi.mock('firebase/firestore', () => {
             await fb.hold;
             if (fb.commitError) throw fb.commitError;
             ops.forEach(op => op());
+            return result;
         },
         onSnapshot: (ref: { path: string }, ...args: unknown[]) => {
             const next = args.find(a => typeof a === 'function') as (s: unknown) => void;
-            const entry = { path: ref.path, options: typeof args[0] === 'function' ? undefined : args[0], next, stopped: false };
+            const fail = args.at(-1) as (e: Error) => void;
+            const entry = { path: ref.path, options: typeof args[0] === 'function' ? undefined : args[0], next, fail, stopped: false };
             fb.watchers.push(entry);
             return () => { entry.stopped = true; };
         },
@@ -128,6 +130,16 @@ const openAsGm = () => {
 };
 
 describe('deleteSession sul dispositivo del GM', () => {
+    it('QA28 ter: comunica la cancellazione alla seconda scheda del GM una sola volta', async () => {
+        openAsGm();
+        const write = vi.spyOn(localStorage, 'setItem');
+        await mod.deleteSession('ABCD1234');
+        const signals = write.mock.calls.filter(([key]) => key === 'pf2e-session-end');
+        expect(signals.map(([, value]) => JSON.parse(value))).toEqual([{ code: 'ABCD1234', uid: 'gm', reason: 'deleted' }]);
+        expect(store.has('pf2e-session-end')).toBe(false);
+        expect(ended()).toEqual(['pf2e-session-delete-done']);
+    });
+
     it('cancella, esce, dimentica di quella sola sessione codice, coda e dati del tavolo, e annuncia la riuscita una volta', async () => {
         openAsGm();
         await mod.deleteSession('abcd1234');
@@ -184,10 +196,17 @@ describe('deleteSession sul dispositivo del GM', () => {
         expect(ended()).toEqual([]);
     });
 
+    it('QA28: marcatura rifiutata e tavolo ancora intatto, nessuna eliminazione da riprendere', async () => {
+        openAsGm();
+        fb.commitError = denied;
+        await expect(mod.deleteSession('ABCD1234')).rejects.toMatchObject({ code: 'permission-denied', deletionStarted: false, confirmedIntact: true });
+        expect(session()).not.toHaveProperty('deleting');
+    });
+
     it('senza rete non parte nulla: niente marcatura e niente scritture che partano poi', async () => {
         openAsGm();
         fb.offline = true;
-        await expect(mod.deleteSession('ABCD1234')).rejects.toMatchObject({ code: 'unavailable' });
+        await expect(mod.deleteSession('ABCD1234')).rejects.toMatchObject({ code: 'unavailable', deletionStarted: false });
         expect(session()).toEqual({ gmUid: 'gm', gmless: false });
         expect(fb.writes).toEqual([]);
     });
@@ -302,6 +321,45 @@ describe('chi è collegato quando la sessione viene eliminata', () => {
         mod.activateSession({ code: 'ABCD1234', uid: 'anna', gm: false });
     };
     const loseMember = () => live('gmSessions/ABCD1234/members/anna')[0].next(gone);
+
+    it.each(['removed', 'deleted'])('QA28 bis: comunica %s alle altre schede senza lasciare avvisi salvati', async reason => {
+        asPlayer();
+        const write = vi.spyOn(localStorage, 'setItem');
+        if (reason === 'deleted') fb.docs.clear();
+        loseMember();
+        await settle();
+        const signals = write.mock.calls.filter(([key]) => key === 'pf2e-session-end');
+        expect(signals.map(([, value]) => JSON.parse(value))).toEqual([{ code: 'ABCD1234', uid: 'anna', reason }]);
+        expect(store.has('pf2e-session-end')).toBe(false);
+        expect(ended()).toEqual([`pf2e-session-${reason}`]);
+    });
+
+    it('QA28 bis: la verifica tardiva del membro non avvisa su un altro tavolo', async () => {
+        asPlayer();
+        loseMember();
+        mod.activateSession({ code: 'FFFF0000', uid: 'anna', gm: false });
+        await settle();
+        expect(ended()).toEqual([]);
+        expect(mod.activeSession()?.code).toBe('FFFF0000');
+    });
+
+    it('QA28: pubblicazione rifiutata, tace solo se il tavolo è sparito', async () => {
+        asPlayer();
+        store.set('pf2e-session-member', JSON.stringify({ uid: 'anna' }));
+        const { updateDoc } = await import('firebase/firestore');
+        const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        try {
+            for (const deleted of [false, true]) {
+                if (deleted) fb.docs.clear();
+                vi.mocked(updateDoc).mockRejectedValueOnce(denied);
+                mod.publishSessionCharacter({ characterName: 'PG', level: 2, dex: 0, perception: 4, ac: 17, classDC: [], fortitudeDC: 16, reflexDC: 14, willDC: 14 });
+                await settle();
+                expect(log).toHaveBeenCalledTimes(1);
+                expect(fb.events.filter(e => e === 'pf2e-session-error')).toHaveLength(1);
+            }
+            expect(ended()).toEqual(['pf2e-session-deleted']);
+        } finally { log.mockRestore(); }
+    });
 
     it('il giocatore che vede sparire il proprio documento con la sessione: «eliminata», non «ti ha rimosso»', async () => {
         asPlayer();
@@ -431,9 +489,71 @@ describe('chi è collegato quando la sessione viene eliminata', () => {
         expect(ended()).toEqual([]);
     });
 
+    it('QA28 D: un aggiornamento della stessa sessione non nasconde il diniego a un membro presente', async () => {
+        asPlayer();
+        fb.duringCommit = async () => { window.dispatchEvent(new Event('pf2e-session')); };
+        const { updateDoc } = await import('firebase/firestore');
+        const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        try {
+            vi.mocked(updateDoc).mockRejectedValueOnce(denied);
+            mod.heartbeatSession();
+            await settle();
+            expect(fb.events).toContain('pf2e-session-error');
+            expect(log).toHaveBeenCalledWith(expect.any(String), denied);
+            expect(ended()).toEqual([]);
+        } finally { log.mockRestore(); }
+    });
+
+    it('QA28 D: un diniego in verifica non passa a un altro account allo stesso tavolo', async () => {
+        asPlayer();
+        const verifica = mod.isRemovalFailure('ABCD1234', denied);
+        fb.auth.currentUser = { uid: 'gm' };
+        mod.activateSession({ code: 'ABCD1234', uid: 'gm', gm: true });
+        expect(await verifica).toBe(true);
+        expect(ended()).toEqual([]);
+    });
+
+    it('QA28 D: il membro espulso ancora in cache non causa un errore di ascolto', async () => {
+        asPlayer();
+        fb.cache.set('gmSessions/ABCD1234/members/anna', { uid: 'anna' });
+        fb.docs.delete('gmSessions/ABCD1234/members/anna');
+        expect(await mod.isRemovalFailure('ABCD1234', denied)).toBe(true);
+        expect(ended()).toEqual(['pf2e-session-removed']);
+    });
+
+    it('QA28 D: la presenza rifiutata dopo la rimozione non finisce in console', async () => {
+        asPlayer();
+        fb.docs.delete('gmSessions/ABCD1234/members/anna');
+        const { updateDoc } = await import('firebase/firestore');
+        const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        try {
+            vi.mocked(updateDoc).mockRejectedValueOnce(denied);
+            mod.heartbeatSession();
+            await settle();
+            expect(log).not.toHaveBeenCalled();
+            expect(ended()).toEqual(['pf2e-session-removed']);
+        } finally { log.mockRestore(); }
+    });
+
     it('al GM un rifiuto con la sessione al suo posto resta un errore', async () => {
         mod.activateSession({ code: 'ABCD1234', uid: 'gm', gm: true });
         expect(await mod.isRemovalFailure('ABCD1234', denied)).toBe(false);
         expect(mod.activeSession()?.code).toBe('ABCD1234');
+    });
+
+    it('QA28 bis: i tre ascolti privati del GM non segnalano un guasto dopo la cancellazione', async () => {
+        openAsGm();
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const stopTable = mod.watchSession('ABCD1234', vi.fn(), vi.fn());
+        const stopRolls = mod.watchRolls('ABCD1234', false, vi.fn(), vi.fn());
+        try {
+            fb.docs.clear();
+            for (const path of ['gmState/monsterSkills', 'gmState/monsterStats', 'rollSecrets']) {
+                live(`gmSessions/ABCD1234/${path}`)[0].fail(denied);
+            }
+            await settle();
+            expect(warn).not.toHaveBeenCalled();
+            expect(ended()).toEqual(['pf2e-session-deleted']);
+        } finally { stopTable(); stopRolls(); warn.mockRestore(); }
     });
 });

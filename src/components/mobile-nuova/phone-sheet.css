@@ -78,6 +78,8 @@
         overflow-y: auto;
     }
     .phone-identity small { white-space: nowrap; font: 600 12px var(--font-family-body); }
+    /* No clearance above the first row or below it before the vitals. */
+    .phone-identity button:focus-visible { outline-offset: -2px; }
     .phone-identity > button, .phone-identity .free-dice-roller__toggle {
         flex: none;
         border: 0;

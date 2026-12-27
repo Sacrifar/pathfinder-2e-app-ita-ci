@@ -1,5 +1,6 @@
 import React, { useEffect, useSyncExternalStore } from 'react';
 import { activeSession, watchSession } from '../../services/gmSession';
+import { reportSessionListenerFailure } from '../../services/sessionFeedback';
 import { getTactics } from '../../data/tactics';
 import { useLanguage, useLocalizedDescription, useLocalizedName } from '../../hooks/useLanguage';
 import { dismissTacticSignal, getTacticSignalNotices, subscribeAllyOffers } from '../../services/allyOffersStore';
@@ -31,7 +32,7 @@ export const TacticSignalNotices: React.FC = () => {
             const settled = Date.now() >= settledAt;
             getTacticSignalNotices().filter(n => isSignalTurnOver(n.turn, previous, current, settled)).forEach(n => dismissTacticSignal(n.id));
             previous = current;
-        }, error => console.error('Session turn unavailable for tactic notices', error));
+        }, error => void reportSessionListenerFailure(code, error, 'Session turn unavailable for tactic notices'));
     }, [open]);
 
     return (

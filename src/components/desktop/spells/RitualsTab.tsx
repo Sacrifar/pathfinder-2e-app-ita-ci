@@ -38,7 +38,7 @@ export const RitualsTab: React.FC<RitualsTabProps> = ({ rituals, onAddRitual, on
                             const facts = ritualFacts(spell, language, t);
                             return (
                                 <div key={spell.id} className="spell-row">
-                                    <span className="spell-row-name">{getName(spell)}</span>
+                                    <span className="spell-row-name" title={getName(spell)}>{getName(spell)}</span>
                                     <span className="spell-row-actions">{spell.rank}</span>
                                     <span className="spell-row-duration" data-label={t('spell.castTime')}>{localizeCastTime(spell.castTime, language)}</span>
                                     <button

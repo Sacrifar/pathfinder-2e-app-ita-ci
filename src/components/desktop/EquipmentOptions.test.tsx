@@ -43,6 +43,9 @@ describe('equipment option catalogs', () => {
             onClose={noop} onSave={noop} />);
         expect(markup).toMatch(/Runa di Potenziamento dell(?:'|&#x27;)Armatura \+4 \(/);
         expect(markup).toContain('Runa Resiliente (Mitico) (');
+        for (const bonus of [1, 2, 3, 4]) {
+            expect(markup).toContain(`>+${bonus} (`);
+        }
         expect(markup).toContain('0/4');
     });
 

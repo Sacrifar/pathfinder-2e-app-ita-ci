@@ -22,7 +22,12 @@ describe('cambio lingua con errore di salvataggio (moduli veri)', () => {
     let loaded: ReturnType<typeof vi.spyOn>;
     let setLanguage: (lang: Language) => void;
 
-    const settle = () => new Promise((resolve) => setTimeout(resolve, 15));
+    // Tempi finti: il reload passa da un setTimeout(0) che l'app crea DOPO quello di un'attesa vera. Con 15 ms veri bastava una pausa del
+    // processo (GC, runner carico) fra i due perche' l'attesa scadesse per prima: «reload chiamato 0 volte», un rosso ogni tanto in CI.
+    const settle = async () => {
+        await contentI18n.loadContentTranslations(); // gia' risolta dal setup: e' la promessa a cui si accoda anche il cambio lingua
+        await vi.advanceTimersByTimeAsync(15);
+    };
     const stubWindow = () => vi.stubGlobal('window', { location: { reload } });
     const quota = () => new DOMException('full', 'QuotaExceededError');
 
@@ -42,6 +47,7 @@ describe('cambio lingua con errore di salvataggio (moduli veri)', () => {
     }
 
     beforeEach(() => {
+        vi.useFakeTimers();
         reload.mockClear();
         data = new Map();
         failWrites = false;
@@ -135,8 +141,6 @@ describe('cambio lingua con errore di salvataggio (moduli veri)', () => {
         setLanguage('it');
         await settle();
         expect(isReloadPending()).toBe(true);
-        // da qui timer finti: l'import delle traduzioni (I/O reale) e' gia' finito
-        vi.useFakeTimers();
         failWrites = false;
         storage.setCloudSynchronizer({ save: vi.fn(() => Promise.resolve()), delete: () => new Promise<void>(() => {}) });
         storage.saveCharacters([ch('a')], { immediate: true });

@@ -7,10 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { en } from '../../i18n/en';
+import { it as italian } from '../../i18n/it';
 import { UnsavedLocalChangesError } from '../../services/logoutCloudSaveError';
 import { useLogoutConfirm } from './useLogoutConfirm';
 
-vi.mock('../../hooks/useLanguage', () => ({ useLanguage: () => ({ t: (k: string) => en[k] ?? k }) }));
+let dictionary = en;
+vi.mock('../../hooks/useLanguage', () => ({ useLanguage: () => ({ t: (k: string) => dictionary[k] ?? k }) }));
 const logoutMock = vi.hoisted(() => ({ fn: vi.fn() }));
 vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ logout: logoutMock.fn }) }));
 const exportMock = vi.hoisted(() => ({ fn: vi.fn() }));
@@ -49,6 +51,7 @@ describe('useLogoutConfirm con salvataggio locale fallito', () => {
     });
 
     afterEach(async () => {
+        dictionary = en;
         // La spia su console.error sta in un solo test: va ripristinata (con isolate:false resterebbe attiva per i file dopo)
         consoleError?.mockRestore();
         consoleError = undefined;
@@ -102,6 +105,20 @@ describe('useLogoutConfirm con salvataggio locale fallito', () => {
         expect(document.body.querySelectorAll('[role="alert"]')).toHaveLength(1);
         expect(document.body.textContent).toContain(en['auth.logoutCloudSaveFailed']);
         expect(exportMock.fn).not.toHaveBeenCalled();
+    });
+
+    it('in volo indica il nome, esporta e permette solo di riprovare o annullare', async () => {
+        const { LogoutCloudSaveError } = await import('../../services/logoutCloudSaveError');
+        dictionary = italian;
+        logoutMock.fn.mockRejectedValueOnce(new LogoutCloudSaveError(new Error(), [], [], ['PG $&']));
+        await click(en['auth.logout']);
+        expect(document.querySelector('[role="alert"]')?.textContent).toContain('PG $&');
+        expect(byText('Esci senza salvare')).toBeUndefined();
+        await click('Esporta i personaggi');
+        expect(exportMock.fn).toHaveBeenCalledOnce();
+        expect(logoutMock.fn).toHaveBeenCalledOnce();
+        await click('Riprova');
+        expect(logoutMock.fn).toHaveBeenLastCalledWith(undefined);
     });
 
     it('«Annulla» chiude senza uscire', async () => {

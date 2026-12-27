@@ -100,6 +100,20 @@ const bard = (level: number, spells: string[]): Character => {
 };
 
 describe('SituationalEffectsPanel: Le mie offerte', () => {
+    it('Composizione Prolungata: la durata sotto il selettore segue la scelta fino alla conferma', () => {
+        vi.stubGlobal('localStorage', { ...sessionStorageStub(), getItem: (key: string) => key === 'pf2e-language' ? 'it' : sessionStorageStub().getItem(key) });
+        show({ ...bard(10, ['Courageous Anthem']), feats: [{ featId: 'lingering-composition', level: 1, source: 'class' }] } as Character);
+        click(button('Offri agli alleati'));
+        for (const rounds of [4, 1, 3, 4]) {
+            const select = root.find('select').find(node => node.childNodes.some(o => o.textContent === 'Durata: 4 round'))!;
+            act(() => { (root.props(select).onChange as (e: unknown) => void)({ target: { value: String(rounds) } }); });
+            const hints = root.find('div').filter(node => root.props(node).className === 'situational-hint');
+            expect(hints.flatMap(node => node.childNodes.map(n => n.nodeValue))).toContain(`Durata: ${rounds} round`);
+        }
+        click(button('Offri'));
+        expect(lastUpdate().manualAllyOffers).toEqual([{ key: ANTHEM, rounds: 4 }]);
+    });
+
     it('Campione con aura: interruttore «Suspend aura»; il clic sospende l\'aura (suspendedAuras con la chiave)', () => {
         show(champion());
         expect(root.text()).toContain('My offers');

@@ -44,4 +44,5 @@ Parte dell'archivio delle lezioni operative (indice: [LEZIONI-AGENTI.md](../LEZI
 - Ricette di `scripts/qa/derive-fixture.mjs` (2026-12-08): `base` e `out` sono relativi a `scripts/qa/fixtures/`, non alla radice del repo (con `scripts/qa/fixtures/…` dà ENOENT su un percorso raddoppiato).
 - CSS con una `var()` mai definita (2026-12-10): la dichiarazione è annullata, e correggere il nome la riattiva ovunque arrivi il selettore (`.ability-value` del segno zodiacale tingeva di blu i punteggi in testata). Prima di correggere cerca chi usa la classe fra i componenti e circoscrivi con `:where(...)`.
 - Codex, Vite in sandbox (2026-12-26). Se `node_modules/.vite/deps_temp_*` dà EPERM, avvia `createServer` dalla radice del worktree con `cacheDir` nello scratchpad e `server.fs.allow` limitato al worktree e a quella cache. Chiudi server e Chromium in `finally`.
+- Per il gesto Indietro usa `chromium.launch({ channel: 'chromium' })` e una pagina con cronologia. La headless shell predefinita di Playwright non riproduce la navigazione col trascinamento verso destra. (Dalla lista breve, 2026-12-27.)
 

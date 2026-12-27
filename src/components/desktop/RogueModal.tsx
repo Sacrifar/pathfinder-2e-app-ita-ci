@@ -426,7 +426,11 @@ export const RogueModal: React.FC<RogueModalProps> = ({
                             {availableDebilitations.length > 0 && (
                                 <div className="debilitations">
                                     <h4>{t('rogue.debilitations')}</h4>
-                                    <p>{t('rogue.debilitationsHint').replace('{n}', String(maxDebilitations))}</p>
+                                    <p>
+                                        {t('rogue.debilitationsHint').replace('{n}', String(maxDebilitations))}
+                                        {maxDebilitations > 1 && ` ${t('rogue.doubleDebilitationHint')}`}
+                                        {availableDebilitations.some(d => d.id === 'precision-damage') && ` ${t('rogue.preciseDebilitationsHint')}`}
+                                    </p>
                                     {availableDebilitations.map(d => {
                                         const checked = chosenDebilitations.includes(d.id);
                                         return (

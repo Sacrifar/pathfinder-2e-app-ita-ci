@@ -10,8 +10,10 @@ const fb = vi.hoisted(() => ({
 vi.mock('./firebase', () => ({ auth: fb.auth, db: {} }));
 vi.mock('firebase/auth', () => ({ onAuthStateChanged: () => () => {} }));
 vi.mock('firebase/firestore', () => ({
-    collection: vi.fn(), getDoc: vi.fn(), getDocs: vi.fn(), query: vi.fn(), orderBy: vi.fn(), serverTimestamp: () => 'ts',
-    writeBatch: vi.fn(), setDoc: vi.fn(), runTransaction: vi.fn(), updateDoc: vi.fn(), deleteDoc: vi.fn(),
+    collection: vi.fn(), getDoc: async () => ({ exists: () => true, data: () => ({ gmUid: '', gmless: true }) }),
+    getDocs: vi.fn(), query: vi.fn(), orderBy: vi.fn(), serverTimestamp: () => 'ts',
+    writeBatch: vi.fn(), setDoc: vi.fn(), updateDoc: vi.fn(), deleteDoc: vi.fn(), deleteField: () => 'delete',
+    runTransaction: async (_db: unknown, work: (tx: unknown) => Promise<unknown>) => work({ get: async () => ({ exists: () => false }), set: vi.fn() }),
     doc: (_db: unknown, ...path: string[]) => path.join('/'),
     // the session still exists on the server: the player was removed
     getDocFromServer: vi.fn(async () => ({ exists: () => true, data: () => ({ gmUid: 'gm' }) })),
@@ -44,6 +46,23 @@ afterAll(() => { vi.unstubAllGlobals(); });
 beforeEach(() => { stubGlobals(); store.clear(); fb.events.length = 0; fb.auth.currentUser = { uid: 'p1' }; });
 
 describe('player removed by the GM', () => {
+    it('senza GM annuncia la sessione e ascolta il membro solo dopo averlo creato', async () => {
+        const code = await mod.createSession({ gmless: true });
+        expect(store.has('pf2e-last-session-code')).toBe(false);
+        // A previous app version could have saved this code even for a player.
+        store.set('pf2e-last-session-code', code);
+        const early = live().map(s => s.path);
+        // Il server risponde subito, prima di joinSession.
+        live().forEach(s => s.next({ exists: () => false, metadata: { fromCache: false } }));
+        await mod.joinSession(code, { uid: 'p1', rollerName: '', characterId: 'pg', characterName: 'PG', connected: true,
+            level: 1, dex: 0, perception: 4, ac: 17, classDC: [], fortitudeDC: 16, reflexDC: 14, willDC: 14 });
+        expect(fb.events).toEqual(['pf2e-session']);
+        expect(early).toEqual([]);
+        expect(store.has('pf2e-last-session-code')).toBe(false);
+        expect(live().map(s => s.path)).toEqual([`gmSessions/${code}/members/p1`]);
+        mod.activateSession(null);
+    });
+
     it('watches its own member document only while it is a player in a session', () => {
         mod.activateSession({ code: 'ABC', uid: 'p1', gm: false });
         expect(live().map(s => s.path)).toEqual(['gmSessions/ABC/members/p1']);

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "generate:pf2e-data": "node scripts/generate-pf2e-data.mjs && node scripts/generate-creature-index.mjs",
+    "generate:former-names": "node scripts/generate-former-names.mjs",
     "predev": "npm run generate:pf2e-data",
     "dev": "vite",
     "prebuild": "npm run generate:pf2e-data",

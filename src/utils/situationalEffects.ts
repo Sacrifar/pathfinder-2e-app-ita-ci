@@ -804,11 +804,12 @@ export function groupsForPanel(groups: SituationGroup[]): SituationGroup[] {
 }
 
 /**
- * Feats whose Strike damage is already a tick on the bow / crossbow weapon cards (eldritchArcherFeats.ts: Enchanting Shot,
+ * Feats whose Strike damage is already a weapon tick: Precise Debilitations (rogueDebilitations.ts, against a marked target)
+ * and Enchanting Shot on bows / crossbows (eldritchArcherFeats.ts,
  * 2d6 mental, 3d6/4d6 with a greater/major striking rune). Their Foundry DamageDice rule is left out of the situational
  * effects: the `enchanting-shot` toggle would add a second, group-conditioned copy of the same dice to every weapon card.
  */
-const FEATS_WITH_PER_WEAPON_TICK = new Set(['enchanting-shot']);
+const FEATS_WITH_PER_WEAPON_TICK = new Set(['enchanting-shot', 'precise-debilitations']);
 
 /**
  * Feats whose roll modifier is already a tick of a hand-written module (situationalToggleCoverage.audit.test.ts «gestito altrove»): the generic row of
@@ -1383,7 +1384,7 @@ export function collectSituationalEffects(storedCharacter: Character, options: {
         if (rule.toggleable !== true || typeof rule.option !== 'string' || !(rule.option in EXEMPLAR_IKON_ACTION_TOGGLES) || groups.has(rule.option)) continue;
         // The ikon the talent is imbued in is chosen on the Exemplar sheet (exemplarIkons.imbues): until then the talent names no weapon and the switch would do nothing (featChoicePending)
         const imbuedIkon = character.exemplarIkons?.imbues?.[EXEMPLAR_IKON_ACTION_TOGGLES[rule.option]];
-        if (!imbuedIkon) continue;
+        if (!imbuedIkon || !isExemplarCharacter(character)) continue;
         groups.set(rule.option, {
             toggle: rule.option, on: toggleIsOn(character, rule.option, on), linked: false,
             effects: [{

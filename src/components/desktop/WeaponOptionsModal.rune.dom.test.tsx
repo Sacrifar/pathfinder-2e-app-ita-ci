@@ -109,7 +109,7 @@ describe('Comprare le rune', () => {
         expect(compra().textContent).toContain('600 mo');
         await premi(compra());
 
-        const comprata = { ...BASE, nome: "Spada d'Arme +1 (Poderosa, Infuocata)", attacco: '+10/+5/+0', danni: '2d8+4 tagliente', rune: ['1d6 fuoco'] };
+        const comprata = { ...BASE, nome: "Spada d'Arme Poderosa Infuocata +1", attacco: '+10/+5/+0', danni: '2d8+4 tagliente', rune: ['1d6 fuoco'] };
         expect(carta()).toEqual(comprata);
         expect(await borsa()).toBe(400 * MO);
         await ricarica();

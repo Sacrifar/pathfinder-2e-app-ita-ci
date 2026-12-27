@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { readActiveSessionOwner } from '../../utils/sessionMemberStorage';
 import { Icon } from './Icon';
 
 /** How long the notice stays when nobody closes it. */
@@ -20,6 +21,9 @@ export function SessionRemovedNotice() {
     const [notice, setNotice] = useState<false | string>(false);
     useEffect(() => {
         const listeners = [
+            ['pf2e-session', () => {
+                if (readActiveSessionOwner()) setNotice(current => current && current in EVENTS ? false : current);
+            }],
             ['pf2e-session-removed', () => setNotice('removed')],
             ['pf2e-session-deleted', () => setNotice('deleted')],
             ['pf2e-session-left', () => setNotice('left')],

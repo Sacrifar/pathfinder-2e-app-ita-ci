@@ -148,7 +148,13 @@ export async function createChar(page, { ancestry = 'Umano', background = 'Accol
   return id;
 }
 export async function sheetTab(page, name) { await page.locator('.character-tab', { hasText: name }).first().click(); await page.waitForTimeout(900); }
-export async function openMenu(page) { await page.getByRole('button', { name: /^Menu$/ }).first().click().catch(async () => { await page.locator('button:has-text("Menu")').first().click(); }); await page.waitForTimeout(500); }
+export async function openMenu(page) {
+  const menu = page.getByRole('button', { name: /^Menu$/ }).first();
+  // Telefono con la pagina scorsa: la testata compatta nasconde il Menu e ne ferma i clic; il fuoco la riapre (PhoneSheet.tsx)
+  if (await page.locator('.phone-header.is-compact').count()) await menu.focus();
+  await menu.click().catch(async () => { await page.locator('button:has-text("Menu")').first().click(); });
+  await page.waitForTimeout(500);
+}
 export const stats = (page) => page.evaluate(() => {
   return document.body.innerText.slice(0, 700).replace(/\n/g, ' ');
 });
@@ -177,8 +183,8 @@ export async function pickFirst(page, label, search, { idx = 0, nth = 0 } = {}) 
   return name;
 }
 export async function openCustomSlots(page) {
-  await page.getByText(/^Menu$/).first().click(); await page.waitForTimeout(500);
-  await page.getByText('Custom: incrementi / slot').click(); await page.waitForTimeout(600);
+  await openMenu(page);                             // sul telefono il Menu e' solo un'icona: si trova per nome accessibile, non per testo
+  await page.getByText(/^Custom: (incrementi|increases) \/ slots?$/).first().click(); await page.waitForTimeout(600);
 }
 export const closeTop = async (page) => { await modal(page).getByRole('button', { name: /^Chiudi$/ }).last().click(); await page.waitForTimeout(1200); };
 
@@ -550,8 +556,10 @@ export async function setVariantRule(page, titleRe, { key = 'freeArchetype', on 
   if ((await state()) === on) return on;
   await openMenu(page);
   await page.getByText(/Configura regole varianti|Configure Variant Rules/i).first().click();
-  const title = page.getByText(titleRe).first();
-  await title.waitFor({ timeout: 8000 });            // attese su condizione: il titolo della regola e poi lo stato salvato che cambia
+  // Il titolo si cerca DENTRO il pannello (il div piu' interno con intestazione e regola): nella scheda sotto c'e' lo stesso testo nella nota «Inattivo: Archetipo Gratuito disattivato»
+  const heading = page.getByRole('heading', { name: /^(Regole Varianti|Variant Rules)$/ });
+  const title = page.locator('div').filter({ has: heading }).filter({ has: page.getByText(titleRe) }).last().getByText(titleRe).first();
+  await title.waitFor({ timeout: 8000 });           // attese su condizione: il titolo della regola e poi lo stato salvato che cambia
   await title.click();
   await page.waitForFunction(([k, want]) => { const id = location.pathname.split('/')[2]; return !!JSON.parse(localStorage.getItem('pf2e-characters') || '[]').find(x => x.id === id)?.variantRules?.[k] === want; }, [key, on], { timeout: 5000 }).catch(() => {});
   return state();

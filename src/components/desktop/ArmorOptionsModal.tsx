@@ -4,6 +4,9 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { localizeTrait } from '../../utils/traitLabel';
 import { runeLevelLabel, runeRarityLabel } from '../../utils/runeLabels';
 import { useLanguage, useLocalizedName } from '../../hooks/useLanguage';
+import { searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import { formatDistance } from '../../utils/formatDistance';
 import { Character, EquippedItem, ResilientRune, ArmorCustomization, SpecialMaterial, MaterialGrade } from '../../types';
 import { LoadedArmor } from '../../data/pf2e-loader';
@@ -94,6 +97,7 @@ export const ArmorOptionsModal: React.FC<ArmorOptionsModalProps> = ({
 
     // Search state for property runes
     const [runeSearch, setRuneSearch] = useState('');
+    const findFormer = useFormerNames();
 
     // Sync state with props when equippedArmor changes
     useEffect(() => {
@@ -191,13 +195,12 @@ export const ArmorOptionsModal: React.FC<ArmorOptionsModalProps> = ({
     const filteredRunes = useMemo(() => {
         if (!runeSearch) return allPropertyRunes;
         const search = runeSearch.toLowerCase();
-        return allPropertyRunes.filter(rune =>
+        return searchWithFormerNames(allPropertyRunes, runeSearch, rune =>
             rune.name.toLowerCase().includes(search) ||
-            (rune.nameIt && rune.nameIt.toLowerCase().includes(search)) ||
-            (rune.description && rune.description.toLowerCase().includes(search)) ||
-            (rune.descriptionIt && rune.descriptionIt.toLowerCase().includes(search))
-        );
-    }, [allPropertyRunes, runeSearch]);
+            !!rune.nameIt?.toLowerCase().includes(search) ||
+            !!rune.description?.toLowerCase().includes(search) ||
+            !!rune.descriptionIt?.toLowerCase().includes(search), 'equipment', findFormer);
+    }, [allPropertyRunes, runeSearch, findFormer]);
 
     // Slots, not runes: one rune can fill two (Forgefather's Seal)
     const usedSlots = getArmorPropertyRuneSlots(propertyRunes);
@@ -303,24 +306,28 @@ export const ArmorOptionsModal: React.FC<ArmorOptionsModalProps> = ({
                                 <h3>{t('weapons.fundamentalRunes') || 'Fundamental Runes'}</h3>
 
                                 <div className="option-row">
-                                    <label>{t('armor.potencyRune') || 'Armor Potency Rune'}</label>
+                                    <label htmlFor="armor-potency">{t('armor.potencyRune') || 'Armor Potency Rune'}</label>
                                     <select
+                                        id="armor-potency"
                                         value={potencyRune}
                                         onChange={(e) => setPotencyRune(parseInt(e.target.value))}
                                         className="option-select"
                                     >
                                         <option value={0}>{t('weapons.none') || 'None'}</option>
-                                        {ARMOR_FUNDAMENTAL_RUNES.potency.map(rune => (
-                                            <option key={rune.value} value={rune.value}>
-                                                {getLocalizedName(rune)} ({runeLevelLabel(t, rune.level)}, {rune.price} {gp})
-                                            </option>
-                                        ))}
+                                        {ARMOR_FUNDAMENTAL_RUNES.potency.map(rune => {
+                                            const cost = `(${runeLevelLabel(t, rune.level)}, ${rune.price} ${gp})`;
+                                            // The field already names the rune. Put the distinguishing bonus first, even for Mythic.
+                                            const name = getLocalizedName(rune);
+                                            const tier = name.includes(`+${rune.value}`) ? `+${rune.value}` : `+${rune.value} · ${name}`;
+                                            return <option key={rune.value} value={rune.value} title={`${name} ${cost}`}>{tier} {cost}</option>;
+                                        })}
                                     </select>
                                 </div>
 
-                                <div className="option-row">
-                                    <label>{t('armor.resilientRune') || 'Resilient Rune'}</label>
+                                <div className="option-row rune-tier">
+                                    <label htmlFor="armor-resilient">{t('armor.resilientRune') || 'Resilient Rune'}</label>
                                     <select
+                                        id="armor-resilient"
                                         value={resilientRune || 'none'}
                                         onChange={(e) => setResilientRune(
                                             e.target.value === 'none' ? undefined : parseInt(e.target.value) as ResilientRune
@@ -514,6 +521,7 @@ export const ArmorOptionsModal: React.FC<ArmorOptionsModalProps> = ({
                                                     <div className="rune-name-info">
                                                         <span className="rune-name">
                                                             {getLocalizedName(rune)}
+                                                            <FormerNameNote find={findFormer} category="equipment" item={rune} query={runeSearch} />
                                                         </span>
                                                         <span className="rune-meta">
                                                             {runeLevelLabel(t, rune.level)} • {rune.price} {gp} • {runeRarityLabel(t, rune.rarity)}

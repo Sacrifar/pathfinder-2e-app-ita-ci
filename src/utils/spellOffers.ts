@@ -8,6 +8,7 @@ import { getClassNameById } from '../data/classSpecializations';
 export { getEmptySpellCount } from './spellsPanelState';
 import type { LoadedSpell } from '../data/pf2e-loader';
 import { matchesRemasterAlias } from '../data/remasterAliases';
+import { searchWithFormerNames, type FormerNameFinder } from '../data/formerItalianNames';
 import type { Character } from '../types/character';
 import { getBloodragerCantripStatus, spellRequiresAttackRoll } from './bloodragerSpellFeatures';
 import { getDeityClericSpellNames } from './classSpellExtras';
@@ -44,6 +45,8 @@ export interface SpellBrowserFilters {
     searchQuery: string;
     /** Lanciatore da libro in uno slot: lista completa invece del repertorio */
     showFullList: boolean;
+    /** Interfaccia italiana: la ricerca trova anche i nomi di prima (`useFormerNames`) */
+    findFormer?: FormerNameFinder;
 }
 
 /** I filtri di partenza del pannello */
@@ -139,7 +142,7 @@ export function getOfferedSpells(
     // Filter by search
     if (searchQuery) {
         const q = searchQuery.toLowerCase();
-        spells = spells.filter(s => matchesSpellSearch(s, q));
+        spells = searchWithFormerNames(spells, searchQuery, s => matchesSpellSearch(s, q), 'spells', filters.findFormer);
     }
 
     return spells;

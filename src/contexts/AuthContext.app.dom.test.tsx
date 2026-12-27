@@ -629,10 +629,12 @@ describe('uscita', () => {
         await apreMenu();
         await chiediUscita();
         await confermaUscita();
-        expect(avvisoUscita()).toBe('Salvataggio nel cloud non riuscito: logout annullato, i dati locali sono intatti. Riprova.');
+        expect(avvisoUscita()).toBe('Uscita annullata. Il salvataggio nel cloud di Valeros è ancora in corso. I dati locali sono intatti. Controlla la connessione e riprova.');
+        expect(pulsante('Esporta i personaggi', uno('[role=dialog]')).disabled).toBe(false);
+        expect(uno('[role=dialog]').textContent).not.toContain('Esci senza salvare');
         expect([loadCharacters()[0].heroPoints, rete.auth.currentUser?.uid]).toEqual([3, 'anna']);
         await reteTorna();
-        await confermaUscita();
+        await premi(pulsante('Riprova', uno('[role=dialog]')));
         expect([puntiNelCloud('anna'), nelBrowser(), rete.auth.currentUser]).toEqual([[3], [], null]);
     });
 

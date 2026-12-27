@@ -112,7 +112,7 @@ export const HeritageBrowser: React.FC<HeritageBrowserProps> = ({
                                     {selectedHeritage.traits.length > 0 && (
                                         <div className="detail-badges">
                                             {selectedHeritage.traits.map(tr => (
-                                                <span key={tr} className="badge trait">{localizeTrait(tr, language, t)}</span>
+                                                <span key={tr} className="badge trait badge-nocase">{localizeTrait(tr, language, t)}</span>
                                             ))}
                                         </div>
                                     )}

@@ -52,11 +52,10 @@ export const PreparedSlotGroup: React.FC<PreparedSlotGroupProps> = ({
         const label = mode === 'combination'
             ? (t('spells.secondSpellCombination') || 'Spell Combination: second spell (2+ ranks lower)')
             : (t('spells.secondSpellSplit') || 'Split Slot: second spell');
+        const name = alt ? `${label}: ${getName(alt)}` : label;
         return (
             <div key={`alt-${level}-${i}`} className="spell-row second-spell-row" data-testid="second-spell-row">
-                <span className="spell-row-name">
-                    {alt ? `${label}: ${getName(alt)}` : label}
-                </span>
+                <span className="spell-row-name" title={name}>{name}</span>
                 {!alt && !sl.expended && (
                     <button className="spell-action-btn" onClick={() => openAltSlot(i)}>+ {t('actions.addSpell') || 'Add Spell'}</button>
                 )}
@@ -121,11 +120,10 @@ export const PreparedSlotGroup: React.FC<PreparedSlotGroupProps> = ({
                     const base = sl.spellId ? getSpellFromSlug(sl.spellId) : undefined;
                     if (sl.miraculous && !sl.spellId) {
                         // Miraculous Possibility: the slot holds divine potential until a known divine spell (rank <= slot - 2) is cast
+                        const name = `${t('spell.miraculousSlot') || 'Miraculous Possibility'} (${t('stats.spellRank') || 'Spell Rank'} ≤ ${miraculousSpellRank(level)})`;
                         return (
                             <div key={`slot-${level}-${i}`} className="spell-row placeholder miraculous-slot">
-                                <span className="spell-row-name">
-                                    {`${t('spell.miraculousSlot') || 'Miraculous Possibility'} (${t('stats.spellRank') || 'Spell Rank'} ≤ ${miraculousSpellRank(level)})`}
-                                </span>
+                                <span className="spell-row-name" title={name}>{name}</span>
                                 <span className="spell-row-actions">—</span>
                                 <span className="spell-row-duration">—</span>
                                 <span className="spell-row-range">—</span>

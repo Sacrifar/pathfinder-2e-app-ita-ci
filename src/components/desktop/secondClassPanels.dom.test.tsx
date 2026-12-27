@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { createEmptyCharacter, type Character, type CharacterFeat } from '../../types/character';
-import { getFeats } from '../../data/pf2e-loader';
+import { getFeats, getHeritages } from '../../data/pf2e-loader';
 import { LanguageProvider } from '../../hooks/useLanguage';
 import { DiceRollerProvider } from '../../hooks/useDiceRoller';
 import { applySecondaryClassModalUpdate, secondaryClassModalView } from '../../utils/secondaryClassView';
@@ -98,8 +98,6 @@ describe('triage: lettori dal personaggio intero', () => {
         ['Inventor', 'Overdrive'],
         ['Alchemist', 'Quick Alchemy'],
         ['Summoner', 'Act Together'],
-        ['Oracle', 'Nudging Whisper'],
-        ['Witch', 'Shed Spirit'],
         ['Commander', 'Alley-Oop'],
     ])('azioni di classe: %s ha «%s»', (cls, action) => {
         // le tattiche del Comandante compaiono solo se preparate
@@ -107,6 +105,17 @@ describe('triage: lettori dal personaggio intero', () => {
         const extra: Extra = tactic ? { tactics: { known: [tactic], prepared: [tactic] } } : {};
         expect(actionNames(first(cls, undefined, extra)), 'riferimento').toContain(action);
         expect(actionNames(second(cls, undefined, extra))).toContain(action);
+    });
+
+    it('Nudging Whisper arriva da Palace Echoes Kitsune e Shed Spirit da Spirit Familiar, anche con due classi', () => {
+        const heritageId = getHeritages().find(h => h.name === 'Palace Echoes Kitsune')!.id;
+        for (const make of [first, second]) {
+            expect(actionNames(make('Oracle'))).not.toContain('Nudging Whisper');
+            expect(actionNames(make('Oracle', undefined, { heritageId }))).toContain('Nudging Whisper');
+            expect(actionNames(make('Witch', undefined, {}, 8))).not.toContain('Shed Spirit');
+            const familiar = feat('Spirit Familiar (Witch)', 8, make === first ? 'class' : 'secondClass');
+            expect(actionNames(make('Witch', undefined, { feats: [familiar] }, 8))).toContain('Shed Spirit');
+        }
     });
 
     it('linguetta Impulsi', () => {

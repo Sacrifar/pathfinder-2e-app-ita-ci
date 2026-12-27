@@ -85,14 +85,17 @@ export function computeGeneralFeatStats(character: Character): GeneralFeatStats 
             if (rule.value === true && rule.mode === 'override') stats.negativeHealing = true;
             continue;
         }
-        const v = ruleNumber(rule.value, character);
-        if (v === undefined) continue;
         const mode = rule.mode as string | undefined;
-        if (path === 'system.attributes.dying.max') stats.dyingMax = combine(mode, stats.dyingMax, v);
-        else if (path === 'system.attributes.dying.recoveryDC') recoveryDc = combine(mode, recoveryDc, v);
-        else if (path === 'system.attributes.hp.recoveryMultiplier') stats.restHealingMultiplier = combine(mode, stats.restHealingMultiplier, v);
-        else if (path === 'system.attributes.hp.recoveryAddend') stats.restHealingAddend = combine(mode, stats.restHealingAddend ?? 0, v);
-        else if (path === 'system.resources.investiture.max') stats.investitureMax = combine(mode, stats.investitureMax, v);
+        // Only evaluate formulas this reader owns. Skill choices need their own selection context.
+        const apply = (current: number) => {
+            const v = ruleNumber(rule.value, character);
+            return v === undefined ? current : combine(mode, current, v);
+        };
+        if (path === 'system.attributes.dying.max') stats.dyingMax = apply(stats.dyingMax);
+        else if (path === 'system.attributes.dying.recoveryDC') recoveryDc = apply(recoveryDc);
+        else if (path === 'system.attributes.hp.recoveryMultiplier') stats.restHealingMultiplier = apply(stats.restHealingMultiplier);
+        else if (path === 'system.attributes.hp.recoveryAddend') stats.restHealingAddend = apply(stats.restHealingAddend ?? 0);
+        else if (path === 'system.resources.investiture.max') stats.investitureMax = apply(stats.investitureMax);
     }
     // Tough to Kill (Guardian) grants the Diehard general feat (dying 5), also when the feat is not in the list
     if (getReachedClassFeatures(character).some(f => f.slug === 'tough-to-kill')) stats.dyingMax = Math.max(stats.dyingMax, 5);

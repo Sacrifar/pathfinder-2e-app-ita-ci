@@ -257,9 +257,10 @@ export const ShieldOptionsModal: React.FC<ShieldOptionsModalProps> = ({
                             <div className="options-section">
                                 <h3>{t('weapons.fundamentalRunes') || 'Fundamental Runes'}</h3>
 
-                                <div className="option-row">
-                                    <label>{t('shield.reinforcingRune') || 'Reinforcing Rune'}</label>
+                                <div className="option-row rune-tier">
+                                    <label htmlFor="shield-reinforcing">{t('shield.reinforcingRune') || 'Reinforcing Rune'}</label>
                                     <select
+                                        id="shield-reinforcing"
                                         value={reinforcingRune || 'none'}
                                         onChange={(e) => setReinforcingRune(
                                             e.target.value === 'none' ? undefined : parseInt(e.target.value) as ReinforcingRune

@@ -14,7 +14,7 @@ import { addBuffToCharacter } from './customBuff';
 import { getClassIdByName } from '../data/classMetadata';
 import { getAbilityModifier } from './pf2e-math';
 import { getDruidOrderByRef, getOwnDruidOrder } from './druidOrderSystem';
-import { getWeapons } from '../data/pf2e-loader';
+import { getFeatById, getWeapons } from '../data/pf2e-loader';
 import type { LoadedWeapon } from '../data/pf2e-loader';
 import { getWeaponProficiencyRankForWeapon } from './weaponFamiliarity';
 import { getEffectiveFeats, isInactiveArchetypeFeat } from './featSlotUsage';
@@ -359,5 +359,7 @@ export function getDruidFeatReminders(character: Character): DruidFeatReminder[]
     const wildsong: DruidFeatReminder = { featIds: [], name: 'Wildsong', nameIt: 'Selvocanto',
         text: 'You know the secret druid language Wildsong (add it to your languages if you want it on the sheet). Teaching it to non-druids is anathema.',
         textIt: 'Conosci il Selvocanto, la lingua segreta dei druidi (aggiungilo alle lingue se vuoi vederlo in scheda). Insegnarlo a chi non è druido è anatema.' };
-    return [wildsong, ...DRUID_FEAT_REMINDERS.filter(r => hasActive(character, r.featIds))];
+    const owned = new Set(getEffectiveFeats(character).filter(f => f.level <= character.level)
+        .map(f => getFeatById(f.featId)?.id ?? f.featId));
+    return [wildsong, ...DRUID_FEAT_REMINDERS.filter(r => r.featIds.some(id => owned.has(id)))];
 }

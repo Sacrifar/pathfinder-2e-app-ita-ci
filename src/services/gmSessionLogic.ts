@@ -13,6 +13,8 @@ export function npcField(isNpc: boolean | undefined): { isNpc?: true } {
 /** D7. The roll as stored in `rolls`/`gmRolls`: ONLY the fields of `SESSION_ROLL_FIELDS` (below), so a reader that uses a field the payload does not carry fails `tsc`. */
 type SessionRollDiceField = Exclude<(typeof SESSION_ROLL_FIELDS)[number], 'monsterId' | 'monsterName' | 'monsterDex' | 'monsterIsNpc'>;
 export interface SessionRoll extends Pick<DiceRoll, SessionRollDiceField> {
+    /** Player initiatives only. Older rolls identify the sheet by name. */
+    characterId?: string;
     /** Outbox and Firestore metadata, separate from the dice payload. */
     createdAt?: RollClock['createdAt'];
     clearedBySender?: RollClock['clearedBySender'];
@@ -37,7 +39,7 @@ function isDamage(roll: DiceRoll): boolean {
     return roll.damage === true || (!!(roll.weaponData || roll.impulseData || roll.spellData || roll.element) && !/d20/i.test(roll.formula ?? ''));
 }
 /** JSON-safe outbox/Firestore payload, reduced to the fields readers use (`SESSION_ROLL_FIELDS`). Old documents with the whole roll still read the same. */
-export function sessionRollPayload(roll: DiceRoll, identity: Pick<SessionRoll, 'uid' | 'rollerName' | 'characterName' | 'perception' | 'visibility'>): SessionRoll {
+export function sessionRollPayload(roll: DiceRoll, identity: Pick<SessionRoll, 'uid' | 'rollerName' | 'characterName' | 'characterId' | 'perception' | 'visibility'>): SessionRoll {
     const source = roll as unknown as Record<string, unknown>;
     const picked: Record<string, unknown> = {};
     for (const key of SESSION_ROLL_FIELDS) if (source[key] !== undefined) picked[key] = source[key];
@@ -67,15 +69,24 @@ export function sortInitiative(entries: InitiativeEntry[]): InitiativeEntry[] {
     return [...entries].sort(compareInitiative);
 }
 /** Only public totals survive clearing the log. Never copy a label or an initiative skill here. */
-export type RolledInitiatives = Record<string, { total: number; timestamp: number; initiativeClearedAt?: number }>;
+export type RolledInitiatives = Record<string, { total: number; timestamp: number; initiativeClearedAt?: number; characterId?: string }>;
+type InitiativeMember = { uid: string; characterId?: string; characterName: string };
 
-export function latestInitiatives(rolls: SessionRoll[], clearedAt?: number, saved?: RolledInitiatives, server?: number | null) {
+export function latestInitiatives(rolls: SessionRoll[], clearedAt?: number, saved?: RolledInitiatives, server?: number | null, members?: InitiativeMember[]) {
+    const roster = new Map(members?.map(m => [m.uid, m]));
+    const matches = (uid: string, value: { characterId?: string; characterName?: string }) => {
+        const member = roster.get(uid);
+        if (!member?.characterId) return true;
+        if (value.characterId) return value.characterId === member.characterId;
+        return value.characterName === undefined || value.characterName === member.characterName;
+    };
     const latest = new Map<string, RolledInitiatives[string] & { initiativeSkill?: string }>();
     for (const [uid, value] of Object.entries(saved ?? {})) {
-        if (rollTimeAfterClear(value, clearedAt, server) !== undefined) latest.set(uid, value);
+        if (matches(uid, value) && rollTimeAfterClear(value, clearedAt, server) !== undefined) latest.set(uid, value);
     }
     for (const roll of rolls) {
         if (roll.kind !== 'initiative' || roll.visibility === 'gm' || roll.monsterId || roll.groupResult) continue;
+        if (!matches(roll.uid, roll)) continue;
         const timestamp = rollTimeAfterClear(roll, clearedAt, server);
         // watchRolls orders by createdAt, with pending local writes last. Their
         // device clock can't be compared to an already confirmed server time.
@@ -88,7 +99,7 @@ export function latestInitiatives(rolls: SessionRoll[], clearedAt?: number, save
 
 /** Manual totals take precedence over both live and saved rolls. */
 export function initiativeOrder(
-    members: { uid: string; characterName: string; dex: number; tiebreakFirst?: boolean }[],
+    members: (InitiativeMember & { dex: number; tiebreakFirst?: boolean })[],
     rolls: SessionRoll[],
     monsters: InitiativeEntry[],
     manualPlayerInitiatives?: Record<string, number>,
@@ -96,7 +107,7 @@ export function initiativeOrder(
     saved?: RolledInitiatives,
     server?: number | null
 ): InitiativeEntry[] {
-    const latest = latestInitiatives(rolls, initiativeClearedAt, saved, server);
+    const latest = latestInitiatives(rolls, initiativeClearedAt, saved, server, members);
     const players = members.map((m, order) => {
         const lastRoll = latest.get(m.uid);
         const manualTotal = manualPlayerInitiatives?.[m.uid];

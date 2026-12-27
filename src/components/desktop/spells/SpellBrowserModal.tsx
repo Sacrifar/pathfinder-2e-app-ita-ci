@@ -5,6 +5,8 @@ import { RitualFacts } from './RitualFacts';
 import { BrowserFiltersToggle } from '../BrowserFiltersToggle';
 import { renderSpellActionIcon } from '../spellActionIcon';
 import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../../hooks/useLanguage';
+import { useFormerNames } from '../../../hooks/useFormerNames';
+import { FormerNameNote } from '../../common/FormerNameNote';
 import { customTraitLabel } from '../../../utils/customTerms';
 import { getDisplayedSpellDamage } from '../../../utils/spellDisplayDamage';
 import { getSpellPersistentRolls, persistentRollText } from '../../../utils/spellFailurePersistent';
@@ -51,6 +53,7 @@ export const SpellBrowserModal: React.FC<SpellBrowserModalProps> = ({
 }) => {
     const { t, language } = useLanguage();
     const getName = useLocalizedName();
+    const findFormer = useFormerNames();
     const lrd = useLocalizedRawDescription();
     const { activeSubTab, slotMode, browserMiraculous } = addContext;
 
@@ -58,7 +61,7 @@ export const SpellBrowserModal: React.FC<SpellBrowserModalProps> = ({
         <div className="modal-overlay" onClick={onClose}>
             <div className="spell-browser-modal" onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
-                    <h3>{t('browser.spells') || 'Spell Browser'}</h3>
+                    <h3>{activeSubTab === 'rituals' ? t('rituals.browser') : t('browser.spells')}</h3>
                     <button className="modal-close" onClick={onClose} aria-label={t('ui.close')}><Icon name="close" /></button>
                 </div>
 
@@ -128,7 +131,7 @@ export const SpellBrowserModal: React.FC<SpellBrowserModalProps> = ({
                                 onClick={() => onSelectSpell(spell)}
                             >
                                 <span className="spell-item-rank">{spell.rank === 0 ? 'C' : spell.rank}</span>
-                                <span className="spell-item-name">{getName(spell)}</span>
+                                <span className="spell-item-name">{getName(spell)}<FormerNameNote find={findFormer} category="spells" item={spell} query={searchQuery} /></span>
                                 <div className="spell-item-traditions">
                                     {spell.traditions.map(trad => (
                                         <span key={trad} className={`tradition-dot ${trad}`} title={t('traditions.' + trad)} />

@@ -21,6 +21,9 @@ import {
 import { getHerbalItemBatchSize, getPreparedGadgetSlots, getPreparedSnareEntries, getSnarecrafterClassDC } from '../../utils/craftingSlots';
 import '../../styles/crafting-formula-modal.css';
 import { confirmFormulaBookChoice, getFormulaBookPage } from '../../utils/craftingFormulaBook';
+import { searchWithFormerNames } from '../../data/formerItalianNames';
+import { useFormerNames } from '../../hooks/useFormerNames';
+import { FormerNameNote } from '../common/FormerNameNote';
 import {
     ALCHEMICAL_CRAFTING_FORMULA_SLOTS,
     confirmAlchemicalCraftingFormula,
@@ -58,8 +61,9 @@ function AlchemicalCraftingFormulaChoices({ character, onCharacterUpdate }: Craf
     const availableLevels = [...new Set(available.map(item => item.level))].sort((a, b) => a - b);
     const normalizeSearch = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase(language);
     const query = normalizeSearch(search.trim());
-    const filteredAvailable = available.filter(item =>
-        (!levelFilter || item.level === Number(levelFilter)) && normalizeSearch(getName(item)).includes(query));
+    const findFormer = useFormerNames();
+    const filteredAvailable = searchWithFormerNames(available.filter(item => !levelFilter || item.level === Number(levelFilter)), search,
+        item => normalizeSearch(getName(item)).includes(query), 'equipment', findFormer);
     const saved = selection ? choices[selection.slot] : '';
     const savedOutsideOptions = !!selection && !!saved && !optionsBySlot[selection.slot].some(item => item.id === saved);
     const savedItem = savedOutsideOptions ? allItems.find(item => item.id === saved) : undefined;
@@ -140,7 +144,7 @@ function AlchemicalCraftingFormulaChoices({ character, onCharacterUpdate }: Craf
                                     <button type="button" key={item.id} data-formula-id={item.id}
                                         className="crafting-formula-option" aria-pressed={selection.value === item.id}
                                         onClick={() => setSelection({ ...selection, value: item.id })}>
-                                        <strong>{itemLabel(item)}</strong>
+                                        <strong>{itemLabel(item)}<FormerNameNote find={findFormer} category="equipment" item={item} query={search} /></strong>
                                         <span className="crafting-formula-description">{formatDescription(item)}</span>
                                     </button>
                                 ))}
@@ -224,7 +228,8 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
         && herbalFormulas.some(item => item.id === id);
 
     // Get available formulas (items character doesn't have yet)
-    const availableFormulas = showAddFormula ? getFormulaBookPage(character, formulaSearch, formulaPage, allGear) : null;
+    const findFormer = useFormerNames();
+    const availableFormulas = showAddFormula ? getFormulaBookPage(character, formulaSearch, formulaPage, allGear, findFormer) : null;
 
     // Add formula to character's formula book
     const handleAddFormula = (formulaId: string) => {
@@ -595,7 +600,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                                                 {(() => { const f = findCraftingProjectItem(allGear, project.name); return f && language === 'it' && f.nameIt ? f.nameIt : project.name; })()}
                                             </div>
                                             {project.isFinished && (
-                                                <span style={{
+                                                <span className="crafting-complete" style={{
                                                     padding: '4px 12px',
                                                     background: 'var(--color-success, #10b981)',
                                                     color: 'white',
@@ -658,6 +663,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                                                 </button>
                                             ) : (
                                                 <button
+                                                    className="crafting-collect-btn"
                                                     onClick={() => handleCompleteProject(project.id)}
                                                     style={{
                                                         flex: 1,
@@ -957,7 +963,7 @@ export const CraftingPanel: React.FC<CraftingPanelProps> = ({
                                     key={formula.id} data-formula-id={formula.id}
                                     onClick={() => handleAddFormula(formula.id)}
                                 >
-                                    <strong>{getName(formula)}</strong>
+                                    <strong>{getName(formula)}<FormerNameNote find={findFormer} category="equipment" item={formula} query={formulaSearch} /></strong>
                                     <span className="crafting-formula-description">
                                         {t('crafting.level')}: {formula.level} · {t('runeUi.rarity.' + formula.rarity)} · {formatAmount(formula.priceGp, language, 2)} {getCurrencyUnits(t).gp}
                                     </span>

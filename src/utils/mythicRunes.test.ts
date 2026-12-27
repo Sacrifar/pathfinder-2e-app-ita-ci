@@ -83,9 +83,9 @@ describe('mythic fundamental runes (War of Immortals equipment JSON)', () => {
     it('names mythic weapons and armor in both languages via the tables', () => {
         for (const language of ['en', 'it'] as const) {
             expect(getEnhancedWeaponName('Longsword', { potencyRune: 4, strikingRune: 'mythicStriking' }, undefined, { language }))
-                .toContain(language === 'it' ? '+4 (Poderosa Mitica)' : '+4 Mythic Striking');
+                .toContain(language === 'it' ? 'Longsword Poderoso Mitico +4' : '+4 Mythic Striking');
             expect(getEnhancedArmorName('Leather Armor', { potencyRune: 4, resilientRune: 4 }, undefined, { language }))
-                .toContain(language === 'it' ? '+4 (Resiliente Mitico)' : 'Mythic Resilient');
+                .toContain(language === 'it' ? 'Resiliente Mitico +4' : 'Mythic Resilient');
         }
     });
 });

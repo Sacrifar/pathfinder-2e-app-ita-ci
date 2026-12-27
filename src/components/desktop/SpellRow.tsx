@@ -6,7 +6,8 @@ import { getQiSpellDamageTypes, getChosenQiDamageType, applyQiDamageType, setQiS
 import { spellDamageCellLabel, spellDamageCellTitle, stripHealingUntyped } from '../../utils/spellHealingLabel';
 import { getSpellTextCell, summarizeDamageCell } from './spells/spellTextRollFormulas';
 import { getDisplayedSpellDamage } from '../../utils/spellDisplayDamage';
-import { localizeSpellRange, localizeSpellDamage, localizeSpellDuration, applySpellcastingModifier } from '../../utils/spellText';
+import { localizeSpellRange, localizeSpellDamage, applySpellcastingModifier } from '../../utils/spellText';
+import { SpellDuration } from './spells/SpellDuration';
 import { Character } from '../../types';
 import { LoadedSpell } from '../../data/pf2e-loader';
 import { hasActionVariants, getSpellVariant, getVariantCastRank, getVariantMaxActions } from '../../utils/spellVariants';
@@ -276,7 +277,7 @@ export const SpellRow = React.memo(function SpellRow({
                     title={nameLabel}
                     aria-label={nameLabel}
                 >
-                    {getName(spell)}
+                    <span className="spell-name-text">{getName(spell)}</span>
                     {isLockedSpell && <span className="locked-icon" title={lockLabel}><Icon name="lock" label={lockLabel} /></span>}
                     {traditionMismatch && (
                         <span className="locked-icon" title={`${t('spells.traditionMismatch')}: ${t('traditions.' + rowTradition) || rowTradition}`}> <Icon name="warning" label={t('spells.traditionMismatch')} /></span>
@@ -297,7 +298,7 @@ export const SpellRow = React.memo(function SpellRow({
                 </span>
 
                 {/* data-label: mobile cards show it before the value (the column headers of the desktop table are hidden there) */}
-                <span className="spell-row-duration" data-label={t('spell.duration')}>{localizeSpellDuration(spell.duration, language) || '—'}</span>
+                <SpellDuration duration={spell.duration} />
                 <span className="spell-row-range" data-label={t('spell.range')}>{localizeSpellRange(spell.range, language) || '—'}</span>
                 <span className="spell-row-damage" data-label={spellDamageCellLabel(spell, damageText, { damage: t('spell.damage'), healing: t('spell.healingLabel') })} title={damageCellTitle}>
                     {variant && (
@@ -324,29 +325,27 @@ export const SpellRow = React.memo(function SpellRow({
 
                 {/* Cast button - consumes spell slot for regular spells, Focus Point for focus spells */}
                 <span className="spell-row-cast">
-                    {(restricted || !isMuseSpell) && (
-                        <button
-                            className={`spell-cast-btn ${spendsFocusPoint ? 'focus-spell' : ''} ${!hasSlotAvailable && !spendsFocusPoint ? 'disabled' : ''} ${spendsFocusPoint && !hasFocusPointAvailable ? 'disabled' : ''}`}
-                            onClick={(e) => {
-                                if (restricted) { e.stopPropagation(); const cast = castRestrictedSlotOf(character, restrictedIndex!, spell); if (cast) onCharacterUpdate(cast); return; }
-                                if (prep) { e.stopPropagation(); const cast = castPreparedSlot(character, prep.rank, prep.index); onCharacterUpdate(cast === character ? cast : applySpellshapesOnCast(cast, spell, prep.rank)); return; }
-                                return spendsFocusPoint ? handleConsumeFocusPoint(e, spell) : handleConsumeSpellSlot(spell.rank, e, spell);
-                            }}
-                            disabled={spendsFocusPoint ? !hasFocusPointAvailable : !hasSlotAvailable}
-                            title={spendsFocusPoint
-                                ? (hasFocusPointAvailable
-                                    ? (t('actions.castFocusSpell') || 'Cast focus spell (1 Focus Point)')
-                                    : (t('spell.noFocusPointsAvailable') || 'No Focus Points available'))
-                                : (isCantrip
-                                    ? (t('actions.castCantrip') || 'Cast cantrip')
-                                    : hasSlotAvailable
-                                        ? (t('actions.castSpell') || 'Cast spell')
-                                        : (t('spell.noSlotsAvailable') || 'No spell slots available'))
-                            }
-                        >
-                            {t('actions.cast') || 'Cast'}
-                        </button>
-                    )}
+                    <button
+                        className={`spell-cast-btn ${spendsFocusPoint ? 'focus-spell' : ''} ${!hasSlotAvailable && !spendsFocusPoint ? 'disabled' : ''} ${spendsFocusPoint && !hasFocusPointAvailable ? 'disabled' : ''}`}
+                        onClick={(e) => {
+                            if (restricted) { e.stopPropagation(); const cast = castRestrictedSlotOf(character, restrictedIndex!, spell); if (cast) onCharacterUpdate(cast); return; }
+                            if (prep) { e.stopPropagation(); const cast = castPreparedSlot(character, prep.rank, prep.index); onCharacterUpdate(cast === character ? cast : applySpellshapesOnCast(cast, spell, prep.rank)); return; }
+                            return spendsFocusPoint ? handleConsumeFocusPoint(e, spell) : handleConsumeSpellSlot(spell.rank, e, spell);
+                        }}
+                        disabled={spendsFocusPoint ? !hasFocusPointAvailable : !hasSlotAvailable}
+                        title={spendsFocusPoint
+                            ? (hasFocusPointAvailable
+                                ? (t('actions.castFocusSpell') || 'Cast focus spell (1 Focus Point)')
+                                : (t('spell.noFocusPointsAvailable') || 'No Focus Points available'))
+                            : (isCantrip
+                                ? (t('actions.castCantrip') || 'Cast cantrip')
+                                : hasSlotAvailable
+                                    ? (t('actions.castSpell') || 'Cast spell')
+                                    : (t('spell.noSlotsAvailable') || 'No spell slots available'))
+                        }
+                    >
+                        {t('actions.cast') || 'Cast'}
+                    </button>
                     {summonRule && (
                         <button
                             type="button" className="spell-cast-btn spell-summon-btn"

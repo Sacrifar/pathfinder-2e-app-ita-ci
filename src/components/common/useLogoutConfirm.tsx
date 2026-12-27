@@ -16,6 +16,7 @@ export function useLogoutConfirm(): { requestLogout: () => void; dialog: ReactNo
     // The local save is failing: the logout was refused (nothing touched) and the user chooses between export, leaving anyway and cancel.
     const [unsaved, setUnsaved] = useState(false);
     const [rejected, setRejected] = useState<LogoutCloudSaveError | null>(null);
+    const waiting = !!rejected?.inFlight.length;
     const names = (list: string[]) => list.map(name => name?.trim() || t('share.import.unnamed')).join(', ');
     const close = () => { if (!busy) { setOpen(false); setErrorKey(null); setUnsaved(false); setRejected(null); } };
     // The dialog stays open while the final cloud save runs; on failure the logout is cancelled (account and local data
@@ -27,7 +28,7 @@ export function useLogoutConfirm(): { requestLogout: () => void; dialog: ReactNo
         setErrorKey(null);
         setRejected(null);
         try {
-            await logout(rejected
+            await logout(rejected && !waiting
                 ? (options?.discardUnsaved ? { discardRejected: true, discardUnsaved: true } : { retryPending: true })
                 : options);
             setOpen(false);
@@ -35,7 +36,7 @@ export function useLogoutConfirm(): { requestLogout: () => void; dialog: ReactNo
         } catch (error) {
             if (isUnsavedLocalChangesError(error)) {
                 setUnsaved(true);
-            } else if (isLogoutCloudSaveError(error) && (error.retryable.length || error.divergent.length)) {
+            } else if (isLogoutCloudSaveError(error) && (error.inFlight.length || error.retryable.length || error.divergent.length)) {
                 setUnsaved(false);
                 setRejected(error);
             } else {
@@ -48,12 +49,13 @@ export function useLogoutConfirm(): { requestLogout: () => void; dialog: ReactNo
     };
     const dialog = open ? createPortal(
         <div className="modal-overlay" style={{ zIndex: 10050 }} onClick={e => { if (e.target === e.currentTarget) close(); }}>
-            <div className="selection-modal" role="dialog" aria-modal="true" aria-label={t('auth.logoutConfirm')} style={{ maxWidth: 320 }}>
+            <div className="selection-modal logout-confirm" role="dialog" aria-modal="true" aria-label={t('auth.logoutConfirm')} style={{ maxWidth: 320 }}>
                 <div className="modal-header">
                     <h2>{t('auth.logoutConfirm')}</h2>
                     <button type="button" className="modal-close" onClick={close} disabled={busy} aria-label={t('ui.close')}><Icon name="close" /></button>
                 </div>
                 {errorKey && <p role="alert" className="logout-confirm-error">{t(errorKey)}</p>}
+                {waiting && rejected && <p role="alert" className="logout-confirm-error">{t('auth.logoutInFlight').replace('{names}', () => names(rejected.inFlight))}</p>}
                 {rejected && rejected.divergent.length > 0 && <p role="alert" className="logout-confirm-error">{t('auth.logoutDivergent').replace('{names}', () => names(rejected.divergent))}</p>}
                 {rejected && rejected.retryable.length > 0 && <p role="alert" className="logout-confirm-error">{t('auth.logoutRejected').replace('{names}', () => names(rejected.retryable))}</p>}
                 {unsaved && !errorKey && <p role="alert" className="logout-confirm-error">{t('auth.logoutUnsavedChanges')}</p>}
@@ -62,11 +64,11 @@ export function useLogoutConfirm(): { requestLogout: () => void; dialog: ReactNo
                     {(unsaved || rejected) && (
                         <>
                             <button type="button" className="btn btn-primary" onClick={() => exportAllCharactersStaggered()} disabled={busy}>{t('auth.logoutExport')}</button>
-                            <button type="button" className="btn btn-secondary" onClick={() => { void confirmLogout({ discardUnsaved: true }); }} disabled={busy}>{t('auth.logoutWithoutSaving')}</button>
+                            {!waiting && <button type="button" className="btn btn-secondary" onClick={() => { void confirmLogout({ discardUnsaved: true }); }} disabled={busy}>{t('auth.logoutWithoutSaving')}</button>}
                         </>
                     )}
-                    {!unsaved && (!rejected || rejected.retryable.length > 0) && (
-                        <button type="button" className="btn btn-primary" onClick={() => { void confirmLogout(); }} disabled={busy}>{t(rejected?.divergent.length ? 'auth.logoutRetry' : 'auth.logout')}</button>
+                    {!unsaved && (!rejected || waiting || rejected.retryable.length > 0) && (
+                        <button type="button" className="btn btn-primary" onClick={() => { void confirmLogout(); }} disabled={busy}>{t(waiting || rejected?.divergent.length ? 'auth.logoutRetry' : 'auth.logout')}</button>
                     )}
                 </div>
             </div>

@@ -5,7 +5,7 @@ import { migrateCharacter } from '../types';
 import { useLanguage } from '../hooks/useLanguage';
 import { useLocalizedName } from '../hooks/useLanguage';
 import { generateId } from '../utils/uuid';
-import { loadCharacters, deleteCharacter, upsertCharacter } from '../utils/characterStorage';
+import { CHARACTERS_STORAGE_KEY, loadCharacters, deleteCharacter, upsertCharacter } from '../utils/characterStorage';
 import { importCharacterFileAsNew } from '../utils/characterExport';
 import type { Character } from '../types';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -51,8 +51,16 @@ export function CharacterListPage() {
         setLoading(false);
 
         const onSynced = () => refreshLocalCharacters();
+        // loadCharacters registered the cache refresh before this listener.
+        const onStorage = (event: StorageEvent) => {
+            if (event.key === null || event.key === CHARACTERS_STORAGE_KEY) refreshLocalCharacters();
+        };
         window.addEventListener('pf2e-characters-synced', onSynced);
-        return () => window.removeEventListener('pf2e-characters-synced', onSynced);
+        window.addEventListener('storage', onStorage);
+        return () => {
+            window.removeEventListener('pf2e-characters-synced', onSynced);
+            window.removeEventListener('storage', onStorage);
+        };
     }, []);
 
     const handleSync = async () => {
@@ -368,7 +376,7 @@ export function CharacterListPage() {
                     </button>
                     <div>
                         <h1 className="page-title">{t('characters.title')}</h1>
-                        <p className="page-subtitle">{characters.length} {t('characters.saved')}</p>
+                        <p className="page-subtitle">{characters.length} {t(characters.length === 1 ? 'characters.savedOne' : 'characters.saved')}</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">

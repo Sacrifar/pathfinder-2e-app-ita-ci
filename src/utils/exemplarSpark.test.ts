@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createEmptyCharacter, type Character } from '../types/character';
 import { getClassIdByName } from '../data/classSpecializations';
+import { loadClassFeatures } from '../data/classFeatures';
 import { recalculateCharacter } from './characterRecalculator';
 import { EXEMPLAR_IKONS, getMaxIkons } from './exemplarIkons';
 import { getWeapons } from '../data/pf2e-loader';
@@ -29,6 +30,16 @@ const owned = (name: string, instanceId: string) => ({ id: getWeapons().find(w =
 const club = { id: 'club', instanceId: 'club', name: 'Club', category: 'simple', traits: ['thrown-10'], range: null };
 
 describe('exemplar spark / imbue model', () => {
+    it('le 21 icone hanno ciascuna il tipo del tag Foundry', () => {
+        const foundry = [...new Set(loadClassFeatures().values())].filter(f => f.otherTags?.includes('exemplar-ikon'));
+        expect(foundry).toHaveLength(21);
+        expect(EXEMPLAR_IKONS.map(i => i.id).sort()).toEqual(foundry.map(f => f.id).sort());
+        for (const ikon of EXEMPLAR_IKONS) {
+            const tags = foundry.find(f => f.id === ikon.id)!.otherTags!;
+            expect(tags.filter(t => /^exemplar-\w+-ikon$/.test(t)), ikon.name).toEqual([`exemplar-${ikon.type}-ikon`]);
+        }
+    });
+
     it('knows the usage restriction of each imbue feat', () => {
         expect(getImbueDef('hurl-at-the-horizon')?.types).toEqual(['weapon']);
         expect(getImbueDef('HMbpWNqksPhaxDHM')?.slug).toBe('compliant-gold');

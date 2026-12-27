@@ -57,7 +57,7 @@ export const RepertoireSection: React.FC<RepertoireSectionProps> = ({ character,
                                 <h6>{`${t('stats.spellRank') || 'Spell Rank'} ${rank}`}</h6>
                                 {list.map(({ spell, removable }) => (
                                     <div key={spell.id} className="repertoire-item">
-                                        <span className="spell-row-name clickable" onClick={(e) => onViewDetails(spell, e)}>{getName(spell)}</span>
+                                        <span className="spell-row-name clickable" title={getName(spell)} onClick={(e) => onViewDetails(spell, e)}>{getName(spell)}</span>
                                         {removable && (
                                             <button className="spell-remove-btn" onClick={(e) => onRemoveSpell(spell.id, e)} title={t('actions.removeSpell') || 'Remove Spell'} aria-label={t('actions.removeSpell') || 'Remove Spell'}><Icon name="close" /></button>
                                         )}

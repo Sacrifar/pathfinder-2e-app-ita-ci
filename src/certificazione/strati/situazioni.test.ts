@@ -24,6 +24,7 @@ import { setSituationToggle } from '../../utils/situationalToggles';
 import * as situazioni from './situazioni';
 import * as opzioniColpo from '../../utils/weaponOptionalModifiers';
 import * as opzioni from '../../utils/situationalEffects';
+import * as debilitazioni from '../../utils/rogueDebilitations';
 
 it('N1 Ladro thief fuori campione, Maldestro e Ingombrato penalizzano il danno Des', () => {
     const pg = createEmptyCharacter();
@@ -94,6 +95,57 @@ it('R9 B3 una situazione scomparsa o saltata sul suo copione non può restare ve
     expect.soft(r.scarti().join()).toContain('effetto/sparito');
     expect.soft(r.scarti().join()).toContain('stato/mio');
     expect.soft(r.scarti().join()).not.toContain('stato/altro');
+});
+
+it('Debilitazioni Precise, la scelta una volta e una sola riga dei 2d6, i doppioni restano rossi', () => {
+    const atteso = caricaAtteso();
+    const ladro = (level: number, ...talenti: string[]) => prepareCharacterUpdate({ ...createEmptyCharacter(), name: 'ladro', level,
+        classId: getClassIdByName('Rogue')!, classSpecializationId: 'racket_thief', classKeyAbility: 'dex' as const,
+        feats: talenti.map(featId => ({ featId, level: 10, source: 'class' as const })) });
+    const righe = (pg: Character) => {
+        const r = new Risultato();
+        situazioni.confrontaSituazioni(pg, atteso.classi.rogue, atteso, r, 'Thief');
+        return r.scarti().filter(x => /debilitazione\/[^/]+\/(attiva|scelta|2d6|righe|colpo|tipo|persistenti)\b/.test(x));
+    };
+    const precise = ladro(10, 'precise-debilitations');
+    expect.soft(righe(precise)).toEqual([]);
+    expect.soft(righe(ladro(10, 'tactical-debilitations'))).toEqual([]);
+    // Sotto il livello del talento i 2d6 non sono attesi
+    expect.soft(righe(ladro(9, 'precise-debilitations'))).toEqual([]);
+
+    // Il giro intero con la riga dei 2d6 doppia
+    const originale = debilitazioni.getDebilitatingStrikeModifiers;
+    const doppia = (tick: ReturnType<typeof originale>, id = '') => [...tick, ...tick.filter(x => x.dice).map(x => ({ ...x, id: x.id + id }))];
+    const spia = vi.spyOn(debilitazioni, 'getDebilitatingStrikeModifiers').mockImplementation(c => doppia(originale(c)));
+    try {
+        const rossi = righe(precise);
+        for (const id of ['enfeebled', 'speed-penalty', 'off-guard']) {
+            expect.soft(rossi).toContain('debilitazione/' + id + '/2d6 (1 → 2)');
+            expect.soft(rossi).toContain('debilitazione/' + id + '/righe (2 → 3)');
+        }
+        expect.soft(rossi).toContain('debilitazione/precision-damage/righe (1 → 2)');
+    } finally { spia.mockRestore(); }
+
+    // Gli altri guasti sulle sole righe
+    const conScelta = originale({ ...precise, rogueDebilitations: ['enfeebled'] });
+    const soli2d6 = originale({ ...precise, rogueDebilitations: ['precision-damage'] });
+    const scelta = conScelta.filter(x => !x.dice);
+    const dadi = conScelta.filter(x => x.dice);
+    const prova = (id: string, tick: typeof conScelta, attivo = true) => {
+        const r = new Risultato();
+        situazioni.verificaRigheDebilitazione(id, tick, attivo, r);
+        return r.rossi.map(x => x.replace('debilitazione/' + id + '/', ''));
+    };
+    expect.soft(prova('enfeebled', conScelta)).toEqual([]);
+    expect.soft(prova('precision-damage', soli2d6)).toEqual([]);
+    expect.soft(prova('enfeebled', doppia(conScelta, ':bis'))).toEqual(['2d6 (1 → 2)', 'righe (2 → 3)']);
+    expect.soft(prova('precision-damage', doppia(soli2d6, ':bis'))).toEqual(['2d6 (1 → 2)', 'righe (1 → 2)']);
+    expect.soft(prova('enfeebled', [...scelta, ...scelta])).toEqual(['scelta (1 → 2)', '2d6 (1 → 0)']);
+    expect.soft(prova('enfeebled', [...conScelta, ...scelta])).toEqual(['scelta (1 → 2)', 'righe (2 → 3)']);
+    expect.soft(prova('enfeebled', scelta)).toEqual(['2d6 (1 → 0)', 'righe (2 → 1)']);
+    expect.soft(prova('enfeebled', dadi)).toEqual(['scelta (1 → 0)', 'righe (2 → 1)']);
+    // Senza il talento i 2d6 non devono comparire
+    expect.soft(prova('enfeebled', conScelta, false)).toEqual(['2d6 (0 → 1)', 'righe (1 → 2)']);
 });
 
 it('B3 una chiave esplicita non può sparire o nascere al posto di zero', () => {
