@@ -1,0 +1,58 @@
+/* QR del link di condivisione: schermo intero, sfondo bianco fisso (il QR va letto anche con il tema scuro). Classi solo di questo file. */
+.share-qr-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: #fff;
+    color: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.share-qr-overlay .share-qr-title,
+.share-qr-overlay .share-qr-message,
+.share-qr-overlay .share-qr-hint {
+    color: #111;
+}
+
+.share-qr-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.share-qr-code {
+    width: min(92vw, calc(100vh - 190px));
+    max-width: 640px;
+    aspect-ratio: 1;
+}
+
+.share-qr-code svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.share-qr-message,
+.share-qr-hint {
+    margin: 0;
+    text-align: center;
+    max-width: 36em;
+    font-size: 0.9rem;
+}
+
+.share-qr-close {
+    min-height: 44px;
+    padding: 8px 24px;
+    border: 1px solid #111;
+    border-radius: 6px;
+    background: #111;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
