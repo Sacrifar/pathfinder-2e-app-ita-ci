@@ -1,0 +1,135 @@
+/* Content browser page (/browse): category strip and result rows that stay legible on a phone */
+
+/* The strip scrolls sideways; its buttons keep their natural width instead of shrinking and clipping their label */
+.browse-page .category-tabs {
+    position: relative; /* offsetParent of the buttons, used to centre the open category */
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+
+/* From 768px up the ten categories wrap onto a second row instead of clipping the last one ("Divini") */
+@media (min-width: 768px) {
+    .browse-page .category-tabs {
+        flex-wrap: wrap;
+        overflow-x: visible;
+    }
+}
+
+.browse-page .category-tabs > .btn {
+    flex: 0 0 auto;
+}
+
+/* Result rows live in a fixed-height virtual list: one line for the title and one for the original name, each cut with an ellipsis */
+.browse-page .content-browser-row {
+    display: flex;
+    align-items: center;
+    padding: 6px var(--space-3);
+}
+
+.browse-page .content-browser-row > .flex {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: var(--space-2);
+}
+
+.browse-page .content-browser-row .content-browser-row-name {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.browse-page .content-browser-row .card-title,
+.browse-page .content-browser-row .content-browser-row-name > span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+}
+
+.browse-page .content-browser-row .content-browser-row-name > span {
+    font-size: var(--font-size-xs);
+}
+
+@media (max-width: 767.98px) {
+    /* Tags under the name on a phone (QA ondata 2, DIF-5): beside it, two domain tags left the name 67 px («Fioritu / re…»).
+       The taller row comes from ContentBrowser.tsx (the virtual list fixes the height in JS) */
+    .browse-page .content-browser-row > .flex {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-1);
+    }
+
+    .browse-page .content-browser-row .content-browser-row-name {
+        flex: 0 0 auto;
+    }
+
+    .browse-page .content-browser-row .content-browser-row-tags {
+        overflow: hidden;
+    }
+
+    /* The name may use two lines on a phone (a long one was cut at "BALUARDO DEL CAP..."); the original-name line is dropped to make room (it stays in the tooltip) */
+    .browse-page .content-browser-row .card-title {
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        overflow-wrap: break-word;
+    }
+
+    .browse-page .content-browser-row .content-browser-row-name > span {
+        display: none;
+    }
+
+    /* Level badge and tags must not crowd the name out: only the first tag stays on a phone */
+    .browse-page .content-browser-row .content-browser-row-tags > .tag:not(.tag-level):nth-child(n + 3) {
+        display: none;
+    }
+}
+
+/* Ancestries / classes / backgrounds: the detail opens as an overlay, so the list takes the whole width
+   (the generic `.browser-list` is a 50% column with a divider, meant for the two-pane pickers) */
+.browse-page .browser-layout > .browser-list {
+    width: 100%;
+    border-right: 0;
+    padding: 0;
+    overflow: visible;
+}
+
+/* Row badges keep their text on one line; the name column shrinks (and wraps) instead of pushing them out */
+.browse-page .browser-list > .card > .flex {
+    gap: var(--space-2);
+}
+
+.browse-page .browser-list > .card > .flex > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.browse-page .browser-list > .card .tag {
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.browse-page .browser-list > .card > .flex > .flex,
+.browse-page .browser-list > .card > .flex > .tag {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+}
+
+@media (max-width: 767.98px) {
+    /* Classes list: HP + tradition would crowd the name on a phone, keep both but let them shrink their padding */
+    .browse-page .browser-list > .card .tag {
+        padding-inline: var(--space-2);
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Bersagli di tocco: ricerca e chiusura del dettaglio a 44 px */
+    .browse-page .search-input > input { min-height: 44px; }
+    .browse-page .detail-modal .modal-close { flex: 0 0 auto; min-width: 44px; min-height: 44px; }
+}
