@@ -1,0 +1,26 @@
+.cpm-gear-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.cpm-gear-group {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+.cpm-gear-group h4 {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+}
+.cpm-gear-group .cpm-list {
+    margin: 0 0 6px;
+    padding: 0;
+}
+.cpm-gear-group > button {
+    width: 100%;
+}
+@media (max-width: 600px) {
+    .cpm-gear-group { flex-basis: 100%; }
+}
