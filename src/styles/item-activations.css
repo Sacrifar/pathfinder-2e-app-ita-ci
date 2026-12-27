@@ -1,0 +1,16 @@
+/* Attivazioni degli oggetti ufficiali (ItemActivationsSection). Intestazione: .inventory-section / .section-header (desktop.css),
+   come «Indossato» e «Pronto». Blocchi e righe sono i nostri (stessi valori di .custom-item-activation in custom-item-modal.css). */
+.item-activations-section, .item-activation-groups { display: flex; flex-direction: column; gap: 8px; }
+.item-activation-group { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.item-activation { padding: 8px; border: 1px solid var(--desktop-border); border-radius: 6px; display: flex; flex-direction: column; gap: 4px; }
+.item-activation-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.item-activation-name { font-weight: 600; }
+.item-activation-rolls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.item-activation-roll { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.item-activation-onhit { font-style: italic; color: var(--desktop-text-muted, inherit); }
+.item-activation-chip { padding: 2px 8px; border: 1px solid var(--desktop-border); border-radius: 6px; font-size: 0.9em; }
+.item-activation-dc { white-space: nowrap; }
+/* Il chip che si tocca (tiro di chi usa l'oggetto): bersaglio di almeno 24 px. Sul telefono valgono i 44 px della scheda */
+@media (min-width: 768px) {
+    button.item-activation-chip { min-height: 24px; }
+}
