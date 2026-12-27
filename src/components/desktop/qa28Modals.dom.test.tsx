@@ -1,0 +1,157 @@
+// @vitest-environment happy-dom
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { LanguageProvider } from '../../hooks/useLanguage';
+import { createEmptyCharacter } from '../../types/character';
+import { getClassIdByName } from '../../data/classMetadata';
+import { SkillActionsModal } from './SkillActionsModal';
+import { EsotericPolymathModal } from './EsotericPolymathModal';
+import { CustomPackModal } from './CustomPackModal';
+import { CustomPetEditor } from './CustomPetEditor';
+import { DefensePanel } from './DefensePanel';
+import { HeritageBrowser } from './HeritageBrowser';
+import { getShields } from '../../data/pf2e-loader';
+import { getVersatileHeritages, ancestries } from '../../data';
+import { applyArmedModifiers } from '../../utils/optionalRollStore';
+import { getMagicalTricksterSpellModifiers } from '../../utils/rogueSneakAttack';
+import { CUSTOM_PACK_STORAGE_KEY, emptyCustomPack, resetCustomPackCache } from '../../utils/customPack';
+
+let root: Root;
+let host: HTMLDivElement;
+beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    localStorage.setItem('pf2e-language', 'it');
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+});
+afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+    localStorage.clear();
+    resetCustomPackCache();
+    vi.unstubAllGlobals();
+});
+const show = (el: React.ReactNode) => act(async () => root.render(<LanguageProvider>{el}</LanguageProvider>));
+const click = (el: Element) => act(async () => (el as HTMLElement).click());
+const key = (el: Element, value: string) => act(async () => {
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true }));
+});
+const field = (el: HTMLInputElement, value: string) => act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+it('Sangue di Drago conserva le minuscole anche nel tratto', async () => {
+    const heritage = getVersatileHeritages().find(h => h.name === 'Dragonblood')!;
+    await show(<HeritageBrowser ancestryId={ancestries.find(a => a.name === 'Human')!.id} currentHeritageId={heritage.id}
+        onClose={vi.fn()} onSelect={vi.fn()} />);
+    const badge = [...host.querySelectorAll('.detail-badges .trait')].find(el => el.textContent === 'Sangue di Drago')!;
+    expect(badge.classList.contains('badge-nocase')).toBe(true);
+});
+
+it('Difesa imbraccia la seconda copia con i suoi PF', async () => {
+    const shield = getShields().find(s => s.name === 'Steel Shield')!;
+    const update = vi.fn();
+    const equipment = [10, 15].map(hp => ({ id: shield.id, instanceId: 'copy-' + hp, name: shield.name, bulk: 1, invested: false, worn: false,
+        customization: { currentHP: hp, customName: 'Scudo ' + hp } }));
+    await show(<DefensePanel character={{ ...createEmptyCharacter(), equipment }} ac={15} onCharacterUpdate={update} />);
+    await click([...host.querySelectorAll('.equip-btn')].find(el => el.textContent?.includes('Equipaggia scudo'))!);
+    await click([...host.querySelectorAll('.equipment-list-item')].find(el => el.textContent?.includes(shield.nameIt!))!);
+    const select = host.querySelector<HTMLSelectElement>('.shield-copy-select')!;
+    expect(select).toBeTruthy();
+    expect(select.options[1].textContent).toContain('Scudo 15');
+    await act(async () => { select.selectedIndex = 1; select.dispatchEvent(new Event('change', { bubbles: true })); });
+    await click(host.querySelector('.give-btn')!);
+    expect(update.mock.calls[0][0].shieldState.currentHp).toBe(15);
+});
+
+it('il titolo del danno di Combustione ha il furtivo in italiano', async () => {
+    await show(null);
+    const mods = getMagicalTricksterSpellModifiers({ ...createEmptyCharacter(), level: 4, classId: getClassIdByName('Rogue')!,
+        feats: [{ featId: 'magical-trickster', level: 4, source: 'class' }] });
+    expect(applyArmedModifiers('spell-damage', 0, [], undefined, undefined, false, mods).labelSuffix)
+        .toBe(' (+1d6 Attacco Furtivo (incantesimo))');
+});
+
+it.each([['it', 'A $& {B} Lore', 'Sapienza (A $& {B})'], ['en', 'A $& {B} Lore', 'A $& {B} Lore'],
+    ['it', 'Medicine', 'Medicina'], ['it', 'Scribing Lore', 'Sapienza']])('Ricordare Conoscenze %s %s', async (language, skill, label) => {
+    localStorage.setItem('pf2e-language', language);
+    await show(<SkillActionsModal isOpen onClose={vi.fn()} skillName={skill} characterProficiency="untrained" />);
+    const title = [...host.querySelectorAll('.action-title')].find(el => el.textContent === (language === 'it' ? 'Ricordare Conoscenze' : 'Recall Knowledge'));
+    expect(title).toBeTruthy();
+    await click(title!);
+    expect(title!.closest('.skill-action-card')!.querySelector('.action-description')!.textContent).toContain(label);
+});
+
+it('Mentire evidenzia entrambi gli esiti', async () => {
+    await show(<SkillActionsModal isOpen onClose={vi.fn()} skillName="Deception" characterProficiency="trained" />);
+    await click([...host.querySelectorAll('.action-title')].find(el => el.textContent === 'Mentire')!);
+    expect([...host.querySelectorAll('.degree-label')].map(el => el.textContent)).toEqual(['Successo:', 'Fallimento:']);
+});
+
+it('libro: focus, Esc a due passi e selezione da tastiera', async () => {
+    const close = vi.fn(), update = vi.fn();
+    await show(<EsotericPolymathModal isOpen onClose={close} onCharacterUpdate={update}
+        character={{ ...createEmptyCharacter(), classId: getClassIdByName('Bard')!, level: 4 }} />);
+    const add = host.querySelector<HTMLButtonElement>('.spellbook-header button')!;
+    add.focus();
+    await click(add);
+    const input = host.querySelector<HTMLInputElement>('.search-input')!;
+    expect(parseFloat(host.querySelector<HTMLElement>('.manual-spell-checkbox')!.style.paddingTop)).toBeGreaterThanOrEqual(10);
+    expect.soft(document.activeElement === input).toBe(true);
+    await field(input, 'paura');
+    await key(input, 'Escape');
+    expect.soft(close).not.toHaveBeenCalled();
+    expect.soft(host.querySelector('.spell-browser-overlay') === null).toBe(true);
+    expect.soft(document.activeElement === add).toBe(true);
+    await click(add);
+    const item = host.querySelector<HTMLElement>('.browser-spell-item')!;
+    expect.soft(item.tabIndex).toBe(0);
+    await key(item, 'Enter');
+    expect(update).toHaveBeenCalledTimes(1);
+    await key(add, 'Escape');
+    expect(close).toHaveBeenCalledTimes(1);
+});
+
+it('compagni: la barra con Salva e il motivo del blocco resta fuori dai campi con padding', async () => {
+    await show(<CustomPetEditor />);
+    await click(host.querySelector('.cpm-toolbar .btn-primary')!);
+    const bar = host.querySelector('.cpm-editor-actions')!;
+    expect(bar.closest('.cpe-editor')).toBeNull();
+    expect(bar.querySelector('[role=alert]')?.textContent).toBeTruthy();
+    expect(bar.querySelector<HTMLButtonElement>('.btn-primary')!.disabled).toBe(true);
+});
+
+it('modifica da un’altra scheda: la barra di Salva contiene il motivo del blocco', async () => {
+    const bg = { id: 'custom:prova', name: 'Zeta', description: '', traits: [], effects: [], skills: [] };
+    const write = (name: string) => localStorage.setItem(CUSTOM_PACK_STORAGE_KEY,
+        JSON.stringify({ ...emptyCustomPack(), backgrounds: [{ ...bg, name }] }));
+    write('Zeta');
+    await show(<CustomPackModal onClose={vi.fn()} />);
+    await click([...host.querySelectorAll('[role=tab]')].find(el => el.textContent?.startsWith('Background'))!);
+    await click(host.querySelector('.cpm-row-actions button:nth-child(2)')!);
+    expect(host.querySelector<HTMLButtonElement>('.cpm-editor-actions .btn-primary')!.disabled).toBe(false);
+    await act(async () => {
+        write('Altra versione');
+        window.dispatchEvent(new StorageEvent('storage', { key: CUSTOM_PACK_STORAGE_KEY }));
+    });
+    expect(host.querySelector<HTMLButtonElement>('.cpm-editor-actions .btn-primary')!.disabled).toBe(true);
+    expect(host.querySelector('.cpm-editor-actions [role=alert]')?.textContent).toContain('Un’altra scheda');
+});
+
+it('avvisi nel pacchetto: errore accanto a Salva, talento ignoto non bloccante', async () => {
+    await show(<CustomPackModal onClose={vi.fn()} />);
+    await click([...host.querySelectorAll('[role=tab]')].find(el => el.textContent?.startsWith('Background'))!);
+    await click(host.querySelector('.cpm-toolbar .btn-primary')!);
+    expect.soft(!!host.querySelector('.cpm-editor-actions [role=alert]')).toBe(true);
+    await field(host.querySelector('.cpm-editor input[type=text]')!, 'Zeta');
+    const feat = host.querySelector<HTMLInputElement>('input[aria-label^="Talento del background"]')!;
+    await field(feat, 'Robustezza');
+    const warning = () => feat.closest('label')!.querySelector('[role=status]');
+    expect(warning()).toBeNull();
+    await field(feat, 'RobustezzaXYZ');
+    expect(warning()).toBeTruthy();
+    expect(host.querySelector<HTMLButtonElement>('.cpm-editor-actions .btn-primary')!.disabled).toBe(false);
+});

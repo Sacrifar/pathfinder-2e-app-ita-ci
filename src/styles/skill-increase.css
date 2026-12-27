@@ -1,0 +1,217 @@
+/* Skill Increase Modal Styles */
+
+.skill-increase-modal {
+    width: 600px;
+    max-width: 95vw;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+    overflow: hidden;
+}
+
+.skill-increase-modal > :is(.modal-header, .modal-footer) {
+    flex: 0 0 auto;
+}
+
+.skill-increase-modal .skill-increase-content {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+}
+
+.skill-increase-info {
+    flex: 0 0 auto;
+    text-align: center;
+    color: var(--desktop-text-secondary);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--desktop-border);
+}
+
+.skill-increase-info p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.skill-increase-modal .skill-increase-tabs {
+    flex: 0 0 auto;
+    padding: 0;
+    background: none;
+}
+
+.skill-increase-modal .skill-increase-tabs > .type-tab {
+    flex: 1 1 0;
+}
+
+.skill-increase-modal .skill-increase-lore {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.skill-increase-modal .skill-increase-lore input {
+    flex: 1 1 180px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    background: var(--desktop-bg);
+    border: 1px solid var(--desktop-border);
+    border-radius: 4px;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+.skill-increase-modal .skill-increase-lore-error {
+    flex: 1 0 100%;
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-error);
+}
+
+.skill-increase-modal .skill-increase-empty {
+    margin: 0;
+    padding: 12px;
+    color: var(--desktop-text-secondary);
+}
+
+.skill-increase-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-right: 4px;
+    /* Space for scrollbar */
+}
+
+.skill-increase-option {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    width: 100%;
+    color: var(--desktop-text);
+}
+
+.skill-increase-option:hover {
+    background: var(--desktop-bg-secondary);
+    border-color: var(--desktop-accent-blue);
+    transform: translateX(2px);
+}
+
+.skill-increase-option.selected {
+    background: rgba(74, 158, 255, 0.15);
+    /* Blue tint */
+    border-color: var(--desktop-accent-blue);
+    box-shadow: 0 0 0 1px var(--desktop-accent-blue);
+}
+
+.skill-increase-name {
+    font-size: 15px;
+    font-weight: 600;
+    flex: 1 1 140px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.skill-increase-modal .skill-increase-progression {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    flex: 0 1 260px;
+    max-width: 100%;
+    align-items: center;
+    gap: 8px;
+}
+
+/* The sheet's single-letter badges have fixed 12 x 16px dimensions.
+   Rank labels need their own sizing, without changing badges in other panels. */
+.skill-increase-modal .prof-badge {
+    display: inline-flex;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: var(--desktop-bg);
+    border: 1px solid var(--desktop-border-light);
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+/* Proficiency Colors */
+.skill-increase-modal .prof-badge.untrained {
+    color: var(--desktop-text-secondary);
+    border-color: var(--desktop-border);
+}
+
+.skill-increase-modal .prof-badge.trained {
+    color: var(--desktop-text);
+    border-color: var(--desktop-text-secondary);
+}
+
+.skill-increase-modal .prof-badge.expert {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    /* Emerald/Green */
+    border-color: #10b981;
+}
+
+.skill-increase-modal .prof-badge.master {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+    /* Amber/Orange */
+    border-color: #f59e0b;
+}
+
+.skill-increase-modal .prof-badge.legendary {
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--desktop-accent-purple-light);
+    /* Violet */
+    border-color: #8b5cf6;
+}
+
+.skill-increase-modal .arrow {
+    color: var(--desktop-text-secondary);
+    font-size: 16px;
+}
+
+/* Scrollbar tweaks for the list */
+.skill-increase-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.skill-increase-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.skill-increase-list::-webkit-scrollbar-thumb {
+    background: var(--desktop-border);
+    border-radius: 3px;
+}
+
+.skill-increase-list::-webkit-scrollbar-thumb:hover {
+    background: var(--desktop-text-secondary);
+}
