@@ -1,0 +1,62 @@
+{
+ "Grief's Fury": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Hero-God's Bond": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Heroic Defiance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Know Thy Doom": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Martyr's Parry": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Needle in the Gods' Eyes": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Only My Doom May Claim Me": {
+  "status": "P",
+  "priority": "L",
+  "note": "Resistance letta dal motore; condizione sulle armi solo testo"
+ },
+ "Piercing Doom": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Razor's Edge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spear Dancer": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spear of Doom": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Warrior of Legend Dedication": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno lance/aste con predicato (opzionale); ItemAlteration (parata) non letta"
+ }
+}

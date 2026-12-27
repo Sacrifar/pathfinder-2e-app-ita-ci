@@ -1,0 +1,27 @@
+{
+ "Maneuvering Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Six Pillars Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sixth Pillar Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Atletica esperta (featSkillGrants); scambio competenza attacchi incantesimo/senz'armi solo testo"
+ },
+ "Sixth Pillar Mastery": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Touch Focus": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier attacco incantesimo con predicato (opzionale)"
+ }
+}
