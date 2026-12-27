@@ -1,0 +1,642 @@
+{
+ "Divine Spark and Ikons": {
+  "status": "A",
+  "priority": "-",
+  "note": "21 ikon con immanenza/trascendenza, scelta di 3-4 ikon, ikon attivo e azioni Scintilla (Spark Transcendence, Shift Immanence) con effetti numerici in exemplarImmanence.ts; Horn of Plenty e Fetching Bangles (effetti solo testo / oggetti creati, nulla da calcolare) gestiti al tavolo dal giocatore"
+ },
+ "Humble Strikes": {
+  "status": "A",
+  "priority": "-",
+  "note": "exemplarStrikes.ts: dado di danno +1 passo (max d12) per le armi semplici in damageBreakdown e calculateWeaponDamage; test in exemplarStrikes.test.ts; non verificato nel browser"
+ },
+ "Shield Block": {
+  "status": "A",
+  "priority": "-",
+  "note": "ensureExemplarShieldBlock (exemplarImmanence.ts): talento concesso quando un ikon lo prevede come immanenza; test in exemplarImmanence.test.ts"
+ },
+ "Root Epithet": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'epiteto (featurePlanChoices) e effetti post-Trascendenza con numeri in exemplarEpithets.ts, usabili dal pannello epiteti della scheda Scintilla; test in exemplarEpithets.test.ts; non verificato nel browser"
+ },
+ "Dominion Epithet": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'epiteto (featurePlanChoices) e effetti post-Trascendenza con numeri in exemplarEpithets.ts, usabili dal pannello epiteti della scheda Scintilla; test in exemplarEpithets.test.ts; non verificato nel browser"
+ },
+ "Sovereignty Epithet": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'epiteto (featurePlanChoices) e effetti post-Trascendenza con numeri in exemplarEpithets.ts, usabili dal pannello epiteti della scheda Scintilla; test in exemplarEpithets.test.ts; non verificato nel browser"
+ },
+ "The Brave": {
+  "status": "A",
+  "priority": "-",
+  "note": "addestramento nell'abilita' associata (recalcAbilitiesSkills) + effetto post-Trascendenza con numeri e uso tracciato (exemplarSpark.epithetUsed) in exemplarEpithets.ts; test in exemplarEpithets.test.ts"
+ },
+ "The Cunning": {
+  "status": "A",
+  "priority": "-",
+  "note": "addestramento nell'abilita' associata applicato (recalcAbilitiesSkills) + effetto post-Spark Transcendence con i suoi numeri mostrato e tracciato (exemplarEpithets.ts, epithetUsed); la parte che agisce sul bersaglio (TS/condizioni, modificatori ai nemici) e' gestita al tavolo dal giocatore; test in exemplarEpithets.test.ts"
+ },
+ "The Deft": {
+  "status": "A",
+  "priority": "-",
+  "note": "addestramento nell'abilita' associata applicato (recalcAbilitiesSkills) + effetto post-Spark Transcendence con i suoi numeri mostrato e tracciato (exemplarEpithets.ts, epithetUsed); la parte che agisce sul bersaglio (TS/condizioni, modificatori ai nemici) e' gestita al tavolo dal giocatore; test in exemplarEpithets.test.ts"
+ },
+ "The Mournful": {
+  "status": "A",
+  "priority": "-",
+  "note": "addestramento nell'abilita' associata (recalcAbilitiesSkills) + effetto post-Trascendenza con numeri e uso tracciato (exemplarSpark.epithetUsed) in exemplarEpithets.ts; test in exemplarEpithets.test.ts"
+ },
+ "The Proud": {
+  "status": "A",
+  "priority": "-",
+  "note": "addestramento nell'abilita' associata applicato (recalcAbilitiesSkills) + effetto post-Spark Transcendence con i suoi numeri mostrato e tracciato (exemplarEpithets.ts, epithetUsed); la parte che agisce sul bersaglio (TS/condizioni, modificatori ai nemici) e' gestita al tavolo dal giocatore; test in exemplarEpithets.test.ts"
+ },
+ "The Radiant": {
+  "status": "A",
+  "priority": "-",
+  "note": "addestramento nell'abilita' associata (recalcAbilitiesSkills) + effetto post-Trascendenza con numeri e uso tracciato (exemplarSpark.epithetUsed) in exemplarEpithets.ts; test in exemplarEpithets.test.ts"
+ },
+ "Born of the Bones of the Earth": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta, Energized Spark concesso dall'epiteto e numeri post-Trascendenza modellati (exemplarEpithets.ts); l'effetto della specializzazione critica sul bersaglio (tiro salvezza) e' gestito al tavolo dal giocatore; test in exemplarEpithets.test.ts"
+ },
+ "Dancer in the Seasons": {
+  "status": "A",
+  "priority": "-",
+  "note": "epiteto di dominio: effetto post-Trascendenza con numeri e Energized Spark concesso dall'epiteto (exemplarEpithets.ts); test in exemplarEpithets.test.ts"
+ },
+ "Of Verse Unbroken": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta, Energized Spark concesso dall'epiteto e numeri post-Trascendenza modellati (exemplarEpithets.ts); l'effetto della specializzazione critica sul bersaglio (tiro salvezza) e' gestito al tavolo dal giocatore; test in exemplarEpithets.test.ts"
+ },
+ "Peerless under Heaven": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta, Energized Spark concesso dall'epiteto e numeri post-Trascendenza modellati (exemplarEpithets.ts); l'effetto della specializzazione critica sul bersaglio (tiro salvezza) e' gestito al tavolo dal giocatore; test in exemplarEpithets.test.ts"
+ },
+ "Plunderer of the Hive's Riches": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta, Energized Spark concesso dall'epiteto e numeri post-Trascendenza modellati (exemplarEpithets.ts); l'effetto della specializzazione critica sul bersaglio (tiro salvezza) e' gestito al tavolo dal giocatore; test in exemplarEpithets.test.ts"
+ },
+ "Restless as the Tide": {
+  "status": "A",
+  "priority": "-",
+  "note": "epiteto di dominio: Energized Spark da epiteto + modificatore opzionale sul critico (getExemplarRollModifiers); test in exemplarEpithets/exemplarImmanence"
+ },
+ "Trespasser In Death's Realm": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta, Energized Spark concesso dall'epiteto e numeri post-Trascendenza modellati (exemplarEpithets.ts); l'effetto della specializzazione critica sul bersaglio (tiro salvezza) e' gestito al tavolo dal giocatore; test in exemplarEpithets.test.ts"
+ },
+ "Whose Cry is Thunder": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta, Energized Spark concesso dall'epiteto e numeri post-Trascendenza modellati (exemplarEpithets.ts); l'effetto della specializzazione critica sul bersaglio (tiro salvezza) e' gestito al tavolo dal giocatore; test in exemplarEpithets.test.ts"
+ },
+ "Healer of the World": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'epiteto e effetto post-Spark Transcendence con i suoi numeri mostrato e tracciato (exemplarEpithets.ts, epithetUsed); l'effetto agisce su alleati/nemici (guarigione, condivisione, intimidazione, furto) ed e' gestito al tavolo dal giocatore"
+ },
+ "Teacher of Heroes": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'epiteto e effetto post-Spark Transcendence con i suoi numeri mostrato e tracciato (exemplarEpithets.ts, epithetUsed); l'effetto agisce su alleati/nemici (guarigione, condivisione, intimidazione, furto) ed e' gestito al tavolo dal giocatore"
+ },
+ "The Last Ruler": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'epiteto e effetto post-Spark Transcendence con i suoi numeri mostrato e tracciato (exemplarEpithets.ts, epithetUsed); l'effetto agisce su alleati/nemici (guarigione, condivisione, intimidazione, furto) ed e' gestito al tavolo dal giocatore"
+ },
+ "Thief of Moonlight": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'epiteto e effetto post-Spark Transcendence con i suoi numeri mostrato e tracciato (exemplarEpithets.ts, epithetUsed); l'effetto agisce su alleati/nemici (guarigione, condivisione, intimidazione, furto) ed e' gestito al tavolo dal giocatore"
+ },
+ "Spirit Striking": {
+  "status": "A",
+  "priority": "-",
+  "note": "exemplarStrikes.ts + classFeatureStrikes: +2/+3/+4 danni spirito (esperto/maestro/leggendario, rango dell'arma) dal liv. 7, riportati come danno di tipo spirito; test in exemplarStrikes.test.ts"
+ },
+ "Greater Spirit Striking": {
+  "status": "A",
+  "priority": "-",
+  "note": "raddoppio del bonus (4/6/8) dal liv. 15 in exemplarStrikes.ts; test in exemplarStrikes.test.ts"
+ },
+ "Unassailable Soul": {
+  "status": "A",
+  "priority": "-",
+  "note": "saveDegreeUpgrades.ts (generico dal rango maestro): successo->critico al TS Volonta'; Exemplar aggiunto ai nomi delle feature; test in saveDegreeUpgrades.test.ts"
+ },
+ "Greater Unassailable Soul": {
+  "status": "A",
+  "priority": "-",
+  "note": "saveDegreeUpgrades.ts: Volonta' leggendario => critico->fallimento e meta' danni (flag); test in saveDegreeUpgrades.test.ts"
+ },
+ "Mortality Reforged": {
+  "status": "A",
+  "priority": "-",
+  "note": "saveDegreeUpgrades.ts: Tempra maestro => successo->critico; test in saveDegreeUpgrades.test.ts"
+ },
+ "Divine Premonition": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi esperto al 9: progressione in classProgressions.ts (vZ0jL7pwthV2pm4A) confrontata con il testo Foundry"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici/marziali/disarmato esperto al 5: progressione in classProgressions.ts (vZ0jL7pwthV2pm4A) confrontata con il testo Foundry (specializzazione critica non applicata)"
+ },
+ "Divine Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi maestro al 13: progressione in classProgressions.ts (vZ0jL7pwthV2pm4A) confrontata con il testo Foundry; weaponSpecialization.ts segna Exemplar senza specializzazione (coerente)"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione esperto al 9: progressione in classProgressions.ts (vZ0jL7pwthV2pm4A) confrontata con il testo Foundry"
+ },
+ "Perception Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione maestro al 17: progressione in classProgressions.ts (vZ0jL7pwthV2pm4A) confrontata con il testo Foundry"
+ },
+ "Godly Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe esperto al 9: progressione in classProgressions.ts (vZ0jL7pwthV2pm4A) confrontata con il testo Foundry"
+ },
+ "Deific Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe maestro al 17: progressione in classProgressions.ts (vZ0jL7pwthV2pm4A) confrontata con il testo Foundry"
+ },
+ "Burnished Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armature leggere/medie/senza armatura esperto al 13: progressione in classProgressions.ts (vZ0jL7pwthV2pm4A) confrontata con il testo Foundry"
+ },
+ "Burnished Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armature leggere/medie/senza armatura maestro al 19: progressione in classProgressions.ts (vZ0jL7pwthV2pm4A) confrontata con il testo Foundry"
+ },
+ "Energized Spark": {
+  "status": "A",
+  "priority": "-",
+  "note": "selettore manuale al tavolo (scheda Scintilla) tra i tratti scelti con le copie del talento: il danno spirito di Spirit Striking prende il tipo corrispondente (air/metal=tagliente, earth/water=contundente, wood=perforante, altri = tratto) e Sanctified Soul non si applica; exemplarSpark.ts, test in exemplarSpark.test.ts; non verificato nel browser; l'estensione ad altre abilita' spirito non e' modellata"
+ },
+ "Sanctified Soul": {
+  "status": "A",
+  "priority": "-",
+  "note": "tratto holy/unholy scelto: Colpi con Spirit Striking lo ottengono (getStrikeTraits), sospeso con Energized Spark attivo; nota nella scheda Scintilla con il tratto del personaggio; tratto \"sanctified\" sulle altre abilita' spirito solo testo (gestito al tavolo); test in exemplarSpark.test.ts"
+ },
+ "Twin Stars": {
+  "status": "A",
+  "priority": "-",
+  "note": "checkbox \"ikon diviso\" nella scheda Scintilla (exemplarIkons.twinSplit): l'arma legata all'ikon impresso ottiene il tratto twin (solo a una mano, getExemplarStrikeTraits); le due copie sono un'unica arma in inventario, la seconda e' gestita al tavolo; immanenza valida per entrambe; test in exemplarSpark.test.ts"
+ },
+ "Vow of Mortal Defiance": {
+  "status": "A",
+  "priority": "M",
+  "note": "RollOption toggleable + DamageDice 1d6 spirito (selector damage) letti dalla pipeline generica (situationalEffects): bonus danno opzionale col toggle; 'primo colpo del round' e bersaglio santo/empio non tracciati (verifica solo statica, nessun test dinamico)"
+ },
+ "Hurl at the Horizon": {
+  "status": "A",
+  "priority": "-",
+  "note": "ikon impresso scelto nella scheda Scintilla (exemplarSpark.ts, character.exemplarIkons.imbues, solo tipi ammessi dall'Usage); immanenza attiva solo con la scintilla nell'ikon e non espulsa; con l'ikon d'arma legato a un'arma dell'inventario il Colpo ottiene thrown 15 ft (o +10 ft se ha gia' thrown-N) via getStrikeTraits; test in exemplarSpark.test.ts; non verificato nel browser"
+ },
+ "Leap the Falls": {
+  "status": "A",
+  "priority": "-",
+  "note": "con la scintilla nell'ikon impresso (non espulsa) Powerful Leap e Quick Jump sono concessi alla scheda (ensureExemplarLeapFeats, grantedBy) e tolti quando l'immanenza finisce, senza duplicare talenti gia' presi; test in exemplarImmanence.test.ts"
+ },
+ "Red-Gold Mortality": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: impedisce la guarigione del bersaglio, nessun numero da calcolare"
+ },
+ "Follow the Threads of Fate": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Steel on Steel": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Through the Needle's Eye": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Binding Serpents Celestial Arrow": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Motionless Cutter": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Riddle The Sphinx": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Shield of Stone": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Breath of Vital Ash": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Crown of Rule": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Mark of the Sage": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Shroud of Ghosts": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Seven-Colored Cosmic Bridge": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Sunwrecker": {
+  "status": "C",
+  "priority": "L",
+  "note": "concede una azione di trascendenza (GrantItem non letto): l'azione compare solo nell'elenco generale di ActionsPanel; scelta/imbue dell'ikon non collegata; nessun effetto calcolato"
+ },
+ "Journey of the Sky Chariot": {
+  "status": "A",
+  "priority": "-",
+  "note": "ikon impresso scelto nella scheda Scintilla e immanenza attiva solo con la scintilla nell'ikon (non espulsa); l'immanenza (restare in volo a fine turno) e' un permesso narrativo senza numeri, gestito al tavolo; l'azione Race the Skies e' elencata in ActionsPanel"
+ },
+ "Gift of the Immortal Herb": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione Shed the Mortal Skin non concessa; rigenerazione arti (testo) non modellata"
+ },
+ "Warped by Rage": {
+  "status": "A",
+  "priority": "-",
+  "note": "exemplarImmanence.ts: effetti numerici dell'immanenza e rinuncia nella scheda Scintilla; portata/taglia non modellate (nessuna portata in scheda); test in exemplarImmanence.test.ts"
+ },
+ "Additional Ikon": {
+  "status": "A",
+  "priority": "-",
+  "note": "quarta scelta ikon (featurePlanChoices, getMaxIkons=4) e immanenza/trascendenza del quarto ikon gestite come gli altri in exemplarImmanence.ts; test in exemplarImmanence.test.ts; non verificato nel browser"
+ },
+ "Only the Worthy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (ikon immobile, CD di classe per Forzare)"
+ },
+ "Destined Victory": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle destined-victory (+2 status CA) letto da getAC; verificato dinamicamente in exemplarDestinedVictory.test.ts; la condizione \"dopo un colpo in mischia / solo prossimo attacco\" e' a carico del giocatore (toggle manuale); azione Only You and I elencata a parte"
+ },
+ "Infinite Blades Celestial Arrow": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle heaven-rains-an-ending: -2 al tiro per colpire a distanza e override del tipo di danno (spirito) applicati (exemplarImmanence.ts); il danno splash sui bersagli adiacenti e' gestito al tavolo dal giocatore; test in exemplarImmanence.test.ts"
+ },
+ "Eternity-Incinerating Blaze": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle burn-out-of-time applica 3d8 spirito + 3d8 vuoto (exemplarImmanence.ts, modificatore opzionale sul tiro); Doomed sul critico solo testo; test in exemplarImmanence.test.ts"
+ },
+ "Mated Birds in Paired Flight": {
+  "status": "A",
+  "priority": "-",
+  "note": "exemplarImmanence.ts: toggle rejoin-in-flight collegato (+1 dado di danno sul Colpo lanciato), anche con due ikon; test in exemplarImmanence.test.ts; rune di ritorno solo testo"
+ },
+ "Compliant Gold": {
+  "status": "A",
+  "priority": "-",
+  "note": "ikon impresso e immanenza attiva solo con la scintilla nell'ikon (non espulsa); con l'ikon d'arma legato il Colpo ottiene il tratto reach (getStrikeTraits); il +5 ft (+10 con reach gia' presente) di portata e' gestito al tavolo (nessuna portata in scheda); l'azione di trascendenza Topple the Pillar of Heaven e' elencata in ActionsPanel"
+ },
+ "Branched Tree of Pain": {
+  "status": "A",
+  "priority": "-",
+  "note": "exemplarImmanence.ts + WeaponsPanel: con l'ikon attivo il 19 naturale conta come critico (indicatore sul Colpo); test in exemplarImmanence.test.ts; non verificato nel browser"
+ },
+ "Topple The Titans": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Flow of War": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "As a Thousand Soldiers": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Forward Gaze Into Life": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Raise Island": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Rejoice in Solstice Storm": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Exult in Violence": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Fish From the Falls' Edge": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Extract Vow of Nonviolence": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Rapid Spark": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Complete the Hero's Journey": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Strike Rivers, Seize Winds": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Remake the World": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata"
+ },
+ "Battle Hymn to the Lost": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione con frequenza/danni nel testo; compare come azione (ActionsPanel) ma nessun tiro, frequenza o risorsa calcolata; la regola DamageAlteration (tipo di danno) non e' letta"
+ },
+ "Cutting Without Blade": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo passivo (ikon feat applicati a tutti gli ikon, retraining)"
+ },
+ "Reach for Immortality": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (smette di invecchiare, sopravvive a 0 PF una volta al giorno) senza meccanica calcolata"
+ },
+ "A Moment Unending": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale precisione 1d6/2d6/3d6 dopo Spark Transcendence (toggle in getExemplarRollModifiers); test in exemplarImmanence.test.ts"
+ },
+ "Break Free": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale +2 status ad Atletica/Acrobazia/attacco disarmato dopo Spark Transcendence (toggle); test in exemplarImmanence.test.ts"
+ },
+ "Fleeting Arc through Heaven and Earth": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione di trascendenza elencata in ActionsPanel (tutte le azioni di classe, indipendente dalle ikon possedute); danni 9d6 spirito + 9d6 (area, TS Tempra vs CD) solo testo"
+ },
+ "Flowing Spirit Strike": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione di trascendenza elencata in ActionsPanel (tutte le azioni di classe, indipendente dalle ikon possedute); due Strike combinati, tipo spirito, -2 al secondo (regole Foundry) non applicati"
+ },
+ "Fracture Mountains": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione di trascendenza elencata in ActionsPanel (tutte le azioni di classe, indipendente dalle ikon possedute); aumento danno spirito e dadi dell'ikon (DamageDice/AdjustModifier) non applicati"
+ },
+ "Heavy is the Crown": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione di trascendenza elencata in ActionsPanel (tutte le azioni di classe, indipendente dalle ikon possedute); danni spirito pari al livello (area, TS Volonta') solo testo"
+ },
+ "Liar's Hidden Blade": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione di trascendenza elencata in ActionsPanel (tutte le azioni di classe, indipendente dalle ikon possedute); effetto Off-Guard (EphemeralEffect) non applicato"
+ },
+ "Ringing Challenge": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione di trascendenza elencata in ActionsPanel (tutte le azioni di classe, indipendente dalle ikon possedute); danni scalati con il livello (d4 spirito + d4 sonico) solo testo"
+ },
+ "A Challenge for Heroes": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Burn out of Time": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Giant-Felling Comet": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Heaven Rains an Ending": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Mark the Center": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "No Scar but This": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Plant Thirty Barbs": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Raise the Walls": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Survive the Wilds": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Topple the Pillar of Heaven": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Crash Against Me": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Race the Skies": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Spasm of the Berserker": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Strike, Breathe, Rend": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Sever Four Dragonfly Wings": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Feral Swing": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Drink of my Foes": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Shed the Mortal Skin": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Skirt the Underworld": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "One Moment till Glory": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Tangle in Riddle": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Unravel the Future": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Only You and I": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Blinding of the Needle": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Brandish the Gorgon's Gaze": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Break the Sun's Legs": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Coiling Serpents": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Captivating Charm": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione elencata in ActionsPanel (tutte le azioni di classe); numeri/CD/danni solo nel testo, nessun calcolo"
+ },
+ "Arrow Splits Arrow": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione solo testo/narrativa, nessun numero calcolabile; elencata in ActionsPanel"
+ },
+ "Bear Allies' Burdens": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione solo testo/narrativa, nessun numero calcolabile; elencata in ActionsPanel"
+ },
+ "Embrace of Destiny": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione solo testo/narrativa, nessun numero calcolabile; elencata in ActionsPanel"
+ },
+ "Feed the Masses": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione solo testo/narrativa, nessun numero calcolabile; elencata in ActionsPanel"
+ },
+ "Marathon Dash": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione solo testo/narrativa, nessun numero calcolabile; elencata in ActionsPanel"
+ },
+ "Reap the Field": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione solo testo/narrativa, nessun numero calcolabile; elencata in ActionsPanel"
+ },
+ "Rejoin in Flight": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione solo testo/narrativa, nessun numero calcolabile; elencata in ActionsPanel"
+ }
+}

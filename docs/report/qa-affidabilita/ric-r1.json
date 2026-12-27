@@ -1,0 +1,153 @@
+{
+ "which": "r1",
+ "steps": [
+  {
+   "k": "r1-espanso-rect",
+   "v": {
+    "vp": {
+     "w": 375,
+     "h": 812,
+     "sw": 375
+    },
+    "exp": {
+     "x": 16,
+     "y": 478,
+     "w": 343,
+     "h": 318,
+     "bottom": 796
+    }
+   }
+  },
+  {
+   "k": "r1-header",
+   "v": {
+    "y": 0,
+    "bottom": 67,
+    "cls": "mobile-sheet-header"
+   }
+  },
+  {
+   "k": "r1-menu-reach-espanso",
+   "v": {
+    "inView": true,
+    "hit": true,
+    "at": "path.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r1-tab-reach-espanso",
+   "v": [
+    {
+     "t": "CREAZIONE",
+     "inView": true,
+     "hit": true,
+     "at": "BUTTON."
+    },
+    {
+     "t": "DIFESA",
+     "inView": true,
+     "hit": true,
+     "at": "BUTTON."
+    },
+    {
+     "t": "ATTACCO",
+     "inView": true,
+     "hit": true,
+     "at": "BUTTON."
+    },
+    {
+     "t": "EQUIPAGGIAMENTO",
+     "inView": false,
+     "hit": true,
+     "at": "BUTTON."
+    }
+   ]
+  },
+  {
+   "k": "r1-dice",
+   "v": {
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r1-ridotto-rect",
+   "v": {
+    "x": 16,
+    "y": 751,
+    "w": 343,
+    "h": 46,
+    "bottom": 796
+   }
+  },
+  {
+   "k": "r1-ridotto-sw",
+   "v": 375
+  },
+  {
+   "k": "r1-ridotto-bottoni",
+   "v": [
+    "Riprova",
+    "Espandi"
+   ]
+  },
+  {
+   "k": "r1-menu-reach-ridotto",
+   "v": {
+    "inView": true,
+    "hit": true,
+    "at": "path.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r1-menu-testo",
+   "v": "⚠\nModifiche non salvate\nRiprova\nEspandi\nAvventuriero sconosciuto – Guerriero\nMedio\nCREAZIONE\nDIFESA\nATTACCO\nEQUIPAGGIAMENTO\nABILITÀ\nTALENTI\nAZIONI\nINIZIATIVA\nPROFILO\nNOME\nLivello\n−\n+\nPrivilegi e scelte di classe\nForza\n+1\nDestrezza\n+0\nCostituzione\n+0\nIntelligenza\n+0\nSaggezza\n+0\nCarisma\n+0\nLivello 1\nSTIRPE\nUmano\nRETAGGIO\nUmano Ambizioso\nBACKGROUND\nNon selezionato\nCLASSE\nGuerriero\nGUERRIERO — ABILITÀ DI CLASSE (SCEGLINE UNA)\n Scelta richiesta\nINCREMENTI DI CARATTERISTICA\n1 / 9\nTALENTO DI STIRPE\nNon selezionato\nTALENTO DI CLASSE\nNon selezionato\nGUERRIERO DELLA LEGGENDA (PRIVILEGIO ALTERNATIVO)\nGue"
+  },
+  {
+   "k": "r1-ridotto-con-menu-aperto",
+   "v": {
+    "x": 16,
+    "y": 751,
+    "w": 343,
+    "h": 46,
+    "bottom": 796
+   }
+  },
+  {
+   "k": "r1-link-candidati",
+   "v": [
+    "Personaggi"
+   ]
+  },
+  {
+   "k": "r1-link-click",
+   "v": {
+    "re": "/^Personaggi$/i",
+    "rc": {
+     "inView": true,
+     "hit": true,
+     "at": "SPAN."
+    }
+   }
+  },
+  {
+   "k": "r1-url-dopo",
+   "v": {
+    "url": "http://localhost:5231/characters",
+    "ok": true,
+    "testo": "⚠\nModifiche non salvate\nRiprova\nEspandi\nIndietro\nI miei personaggi\n\n1 personaggi salvati\n\nAccedi con Google\n+ Nuovo personaggio\nAvventuriero sconosciuto\nLIV. 7\n\nUmano • Guerriero\n\nModificato: 17 nov 2026"
+   }
+  },
+  {
+   "k": "r1-barra-dopo-navigazione",
+   "v": {
+    "x": 16,
+    "y": 751,
+    "w": 343,
+    "h": 46,
+    "bottom": 796
+   }
+  }
+ ]
+}
