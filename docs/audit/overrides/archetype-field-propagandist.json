@@ -1,0 +1,47 @@
+{
+ "The Truth As I See It": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mass Delusion": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Field Propagandist Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Societa' (ActiveEffectLike) + FlatModifier CD con predicato + GrantItem; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Fabricate Truth": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Predispose Settlement": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Invented Vulnerability": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Invincible Army": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "A Tale To Believe In": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Orator's Filibuster": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

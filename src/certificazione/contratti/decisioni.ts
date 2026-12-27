@@ -1,0 +1,245 @@
+/**
+ * Contratto K1, le decisioni che non sono voci di talento: origine, aumenti, addestramenti, Intelligenza, lingue, formule, divinità,
+ * incantesimi e compagni. Ogni decisione del passo si toglie o si cambia con il comando della sua finestra, e la scheda deve essere
+ * quella di chi, senza averla mai presa, ha dato subito la risposta nuova.
+ */
+import { isDeepStrictEqual } from 'node:util';
+import { ancestries, backgrounds, classes, getHeritagesForAncestry, getVersatileHeritages, skills } from '../../data';
+import { getDeities } from '../../data/deities';
+import type { AbilityName, Character } from '../../types';
+import { confirmAlchemicalCraftingFormula, getAlchemicalCraftingFormulaChoices, getAlchemicalCraftingFormulaOptions,
+    getCraftingFormulaItems } from '../../utils/alchemicalCraftingFormulas';
+import { applyAbilityBoosts, applyLevelUpBoosts, boostsFromSources, canApplyLevelUpBoosts, getBoostSources, getLevelUpBoostRules,
+    previewBoostScores, toggleBoostSource, toggleLevelUpBoost, type BoostSource } from '../../utils/boostActions';
+import { applyAncestrySelection, applyBackgroundSelection, applyClassSelection } from '../../utils/characterSelections';
+import { applyCharacterChoice, getChoiceSlots, narrowChoiceOptions } from '../../utils/choiceActions';
+import { isClassArchetypeDedicationGrant } from '../../utils/classArchetypeDedication';
+import { markCompanionsSeparate } from '../../utils/classCompanionPets';
+import { confirmFormulaBookChoice } from '../../utils/craftingFormulaBook';
+import { selectHeritage } from '../../utils/featActions';
+import { applyIntBonusSkills, getIntBonusUnavailableSkills, normalizeIntBonusPick } from '../../utils/intBonusSkills';
+import { getKnownLoreNames } from '../../utils/knownLore';
+import { removeMinionState } from '../../utils/minionStates';
+import { applySkillTraining, buildSkillTraining, getSkillTrainingOffer, isSkillAlreadyTrained, toggleSkillPick } from '../../utils/skillActions';
+import { dirgeCantrips } from '../../utils/spellListData';
+import { incantesimi } from '../strati/proprieta';
+import { nuoviIncantesimi, type Passo } from '../strati/scelte';
+import type { Dormiente } from './rimozione';
+
+export interface Cambio {
+    chiave: 'togli' | 'scelta';
+    voce: string;
+    trovata: Character | null;
+    attesa: Character | null;
+    /** Il comando ha davvero messo la risposta nuova e tolto la vecchia: senza, due schede sbagliate allo stesso modo sarebbero uguali */
+    eseguito: (c: Character) => boolean;
+    dormiente?: Dormiente;
+}
+type Cambi = Generator<Cambio>;
+const ATTRIBUTI: AbilityName[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+
+/** I passi che questo modulo sa cambiare. Gli altri restano a rimozione.ts, che conta quelli senza comando. */
+export function cambi(passo: Passo, salta: (motivo: string) => void): Iterable<Cambio> | undefined {
+    const { azione: a, prima, dopo } = passo;
+    switch (a.a) {
+        case 'stirpe': return origine('stirpe', prima, dopo, ancestries.map(x => x.id), c => c.ancestryId, applyAncestrySelection);
+        case 'background': return origine('background', prima, dopo, backgrounds.map(x => x.id), c => c.backgroundId,
+            (c, id) => applyBackgroundSelection(c, id, undefined, undefined));
+        // La chiave della classe lasciata resta, se la nuova la offre: classKeyAbility.ts, sanitizeClassBoost «the saved one while it is
+        // still an option». Si confronta con chi aveva già quella chiave
+        case 'classe': return origine('classe', { ...prima, abilityBoosts: { ...prima.abilityBoosts, class: dopo.abilityBoosts.class } }, dopo,
+            classes.map(x => x.id), c => c.classId, applyClassSelection);
+        case 'retaggio': return origine('retaggio', prima, dopo, [...getHeritagesForAncestry(dopo.ancestryId), ...getVersatileHeritages()].map(x => x.id),
+            c => c.heritageId, selectHeritage);
+        // La Dedizione bloccata di un archetipo di classe arriva al 2° e resta salvata sotto: classArchetypeDedication.ts, «a lower level
+        // keeps it: builder mode, recalculation ignores effects above the level». I derivati si confrontano con lei ancora sulla scheda
+        case 'livello': return [{ chiave: 'togli' as const, voce: 'livello', trovata: { ...dopo, level: prima.level }, attesa: prima, eseguito: c => c.level === prima.level,
+            dormiente: (c, trovata) => { if (trovata) c.feats = c.feats.filter(f => f.level <= prima.level || !isClassArchetypeDedicationGrant(f.grantedBy)
+                || prima.feats.some(p => p.grantedBy === f.grantedBy)); } }];
+        case 'aumenti iniziali': return aumentiIniziali(prima, dopo);
+        case 'aumenti': return aumenti(prima, dopo, a.livello);
+        case 'addestramento': return addestramento(prima, dopo);
+        case 'intelligenza': return intelligenza(prima, dopo, a.livello);
+        case 'lingue': return lingue(prima, dopo);
+        case 'repertorio':
+        case 'incantesimo': return imparati(passo, salta);
+        case 'scelta': {
+            const { flag, fonte } = a.scelta;
+            // La finestra della divinità scrive il solo campo: DesktopCharacterLayout.tsx, handleSelectDeity
+            if (flag === 'deity') return origine('divinità', prima, dopo, getDeities().map(d => d.id), c => c.deityId, (c, deityId) => ({ ...c, deityId }));
+            if (flag === 'testo:lingua') return lingue(prima, dopo);
+            if (flag.startsWith('testo:formula')) return fonte === 'Alchemical Crafting' ? formuleAlchemiche(prima, dopo) : formuleDelLibro(prima, dopo);
+            if (dopo.pets?.some(p => !prima.pets?.some(v => v.id === p.id))) return compagni(prima, dopo);
+            if (flag === 'testo:incantesimo' && nuoviIncantesimi(prima, dopo).selettore.length) return imparati(passo, salta);
+        }
+    }
+    return undefined;
+}
+
+function* origine(voce: string, prima: Character, dopo: Character, offerte: string[], leggi: (c: Character) => string | undefined,
+    scegli: (c: Character, id: string) => Character | null): Cambi {
+    for (const id of new Set(offerte)) {
+        if (id !== leggi(dopo)) yield { chiave: 'scelta', voce, trovata: scegli(dopo, id), attesa: scegli(prima, id), eseguito: c => leggi(c) === id };
+    }
+}
+
+/** Una caratteristica per volta: ogni altra che la sua fonte offre, e nessuna dove la finestra si conferma anche incompleta */
+function* aumentiIniziali(prima: Character, dopo: Character): Cambi {
+    const fonti = getBoostSources(dopo);
+    const applica = (c: Character, nuove: BoostSource[]) => {
+        const regole = { alternateAncestryBoosts: false, voluntaryFlaws: [] };
+        const boosts = boostsFromSources(nuove, c.abilityBoosts.levelUp);
+        return applyAbilityBoosts(c, previewBoostScores(c, boosts, regole), boosts, regole);
+    };
+    for (const [n, fonte] of fonti.entries()) {
+        const scelte = fonte.selected;
+        const varianti: BoostSource[] = [];
+        for (const [i, vecchia] of scelte.entries()) {
+            const senza = fonte.backgroundOptions ? fonte : toggleBoostSource(fonte, vecchia);
+            if (!fonte.backgroundOptions && senza !== fonte) varianti.push(senza);
+            for (const nuova of ATTRIBUTI) {
+                if (scelte.includes(nuova)) continue;
+                const con = toggleBoostSource(senza, nuova, i);
+                if (con !== senza && con.selected.includes(nuova) && !con.selected.includes(vecchia)) varianti.push(con);
+            }
+        }
+        for (const variante of varianti) {
+            const nuove = fonti.map((f, m) => m === n ? variante : f);
+            yield { chiave: variante.selected.length < scelte.length ? 'togli' : 'scelta', voce: 'aumenti iniziali ' + fonte.id,
+                trovata: applica(dopo, nuove), attesa: applica(prima, nuove),
+                // Dai campi salvati: la finestra ripropone da sé una chiave alla classe che non l'ha (boostActions.ts, «Propose the same key as the sheet»)
+                eseguito: ({ abilityBoosts: b }) => isDeepStrictEqual([b.ancestry, b.background, b.class, b.free],
+                    [boostsFromSources(nuove, {})].flatMap(x => [x.ancestry, x.background, x.class, x.free])) };
+        }
+    }
+}
+
+function* aumenti(prima: Character, dopo: Character, livello: number): Cambi {
+    const scelti = dopo.abilityBoosts.levelUp[livello] ?? [];
+    const { required, usedInBlock } = getLevelUpBoostRules(dopo.variantRules, dopo.abilityBoosts.levelUp, livello);
+    for (const vecchia of scelti) for (const nuova of ATTRIBUTI) {
+        if (scelti.includes(nuova)) continue;
+        const nomi = toggleLevelUpBoost(toggleLevelUpBoost(scelti, vecchia, required, usedInBlock), nuova, required, usedInBlock);
+        if (canApplyLevelUpBoosts(nomi, required, usedInBlock)) yield { chiave: 'scelta', voce: 'aumenti di livello',
+            trovata: applyLevelUpBoosts(dopo, livello, nomi), attesa: applyLevelUpBoosts(prima, livello, nomi),
+            eseguito: c => c.abilityBoosts.levelUp[livello]?.join() === nomi.join() };
+    }
+}
+
+function* addestramento(prima: Character, dopo: Character): Cambi {
+    const [da, a] = [getSkillTrainingOffer(prima), getSkillTrainingOffer(dopo)];
+    const nuove = a.initialPicks.filter(s => s && !da.initialPicks.includes(s));
+    const applica = (c: Character, caselle: string[]) => {
+        const d = buildSkillTraining(getSkillTrainingOffer(c), caselle);
+        return applySkillTraining(c, d.skills, d.manualSkillTraining, d.classSkillChoice);
+    };
+    const daCapo = (nomi: string[]) => applica(prima, nomi.reduce((caselle, s) => toggleSkillPick(da, caselle, s), da.initialPicks));
+    const ha = (c: Character, s: string) => (c.manualSkillTraining ?? []).includes(s);
+    // La casella svuotata resta al suo posto, vuota: skillActions.ts, toggleSkillPick «next[index] = … ?? ''». Chi non l'ha mai riempita non ha il buco
+    const senzaBuchi: Dormiente = c => {
+        c.manualSkillTraining = c.manualSkillTraining?.filter(Boolean);
+        if (!c.manualSkillTraining?.length) delete c.manualSkillTraining;
+    };
+    for (const vecchia of nuove) {
+        const senza = toggleSkillPick(a, a.initialPicks, vecchia);
+        const tolta = applica(dopo, senza);
+        yield { chiave: 'togli', voce: 'addestramento', trovata: tolta, attesa: daCapo(nuove.filter(s => s !== vecchia)), eseguito: c => !ha(c, vecchia),
+            dormiente: senzaBuchi };
+        const libere = getSkillTrainingOffer(tolta);
+        for (const s of skills) {
+            if (s.id === 'lore' || s.name === vecchia || senza.includes(s.name) || isSkillAlreadyTrained(libere, s.name, false)) continue;
+            yield { chiave: 'scelta', voce: 'addestramento', trovata: applica(dopo, toggleSkillPick(a, senza, s.name)),
+                attesa: daCapo(nuove.map(x => x === vecchia ? s.name : x)), eseguito: c => ha(c, s.name) && !ha(c, vecchia) };
+        }
+    }
+}
+
+/** La finestra si conferma solo piena (IntBonusSkillModal.tsx, canApply): ogni scelta si può cambiare, non togliere */
+function* intelligenza(prima: Character, dopo: Character, livello: number): Cambi {
+    const scelte = dopo.intBonusSkills?.[livello] ?? [];
+    const vietate = getIntBonusUnavailableSkills(dopo, livello);
+    const offerte = [...new Set([...skills.map(s => s.name), ...getKnownLoreNames()].map(normalizeIntBonusPick))]
+        .filter(s => s && !vietate.has(s.toLowerCase()) && !scelte.includes(s));
+    for (const i of scelte.keys()) for (const nuova of offerte) {
+        const nomi = scelte.map((s, j) => j === i ? nuova : s);
+        const applica = (c: Character) => applyIntBonusSkills(c, { ...c.intBonusSkills, [livello]: nomi });
+        yield { chiave: 'scelta', voce: 'abilità di Intelligenza', trovata: applica(dopo), attesa: applica(prima),
+            eseguito: c => c.intBonusSkills?.[livello]?.join() === nomi.join() };
+    }
+}
+
+function* lingue(prima: Character, dopo: Character): Cambi {
+    const posti = getChoiceSlots(dopo, 'languages');
+    const valori = posti.map(p => p.value);
+    const vecchie = getChoiceSlots(prima, 'languages').map(p => p.value);
+    for (const [i, { value, options }] of posti.entries()) {
+        if (!value || vecchie.includes(value)) continue;
+        // La casella ha anche la riga vuota (CharacterChoiceModal.tsx, «choice.select»), e le lingue si confermano anche incomplete
+        for (const nuova of ['', ...narrowChoiceOptions(dopo, 'languages', undefined, valori, i, options)]) {
+            if (nuova === value) continue;
+            const altre = valori.map((v, j) => j === i ? nuova : v);
+            const applica = (c: Character) => applyCharacterChoice(c, 'languages', undefined, altre);
+            yield { chiave: nuova ? 'scelta' : 'togli', voce: 'lingua', trovata: applica(dopo), attesa: applica(prima), eseguito: c => {
+                const adesso = getChoiceSlots(c, 'languages').map(p => p.value);
+                return !adesso.includes(value) && (!nuova || adesso.includes(nuova));
+            }, dormiente: nuova ? undefined : (c, trovata) => {
+                // chosenLanguages.ts: «'∅3': the third slot was emptied and stays empty», così le altre lingue non cambiano casella
+                const segno = trovata ? c.chosenLanguages?.indexOf('∅' + (i + 1)) ?? -1 : -1;
+                if (segno >= 0) c.chosenLanguages!.splice(segno, 1);
+                if (!c.chosenLanguages?.length) delete c.chosenLanguages;
+            } };
+        }
+    }
+}
+
+function* formuleAlchemiche(prima: Character, dopo: Character): Cambi {
+    const vecchie = getAlchemicalCraftingFormulaChoices(prima), posti = getAlchemicalCraftingFormulaChoices(dopo);
+    const nuovi = posti.flatMap((id, i) => id && id !== vecchie[i] ? [i] : []);
+    for (const i of nuovi) {
+        // Le altre risposte del passo, e questa per ultima: il libro tiene l'ordine delle conferme
+        const senza = nuovi.reduce((c, j) => j === i ? c : confirmAlchemicalCraftingFormula(c, j, posti[j]), prima);
+        for (const { id } of getAlchemicalCraftingFormulaOptions(dopo, i)) {
+            if (dopo.formulas?.includes(id)) continue;
+            yield { chiave: 'scelta', voce: 'formula', trovata: confirmAlchemicalCraftingFormula(dopo, i, id), attesa: confirmAlchemicalCraftingFormula(senza, i, id),
+                eseguito: c => !!c.formulas?.includes(id) && !c.formulas.includes(posti[i]) && getAlchemicalCraftingFormulaChoices(c)[i] === id };
+        }
+    }
+}
+
+/** Dal libro una formula si toglie, non si cambia: CraftingPanel.tsx, handleRemoveFormula scrive il solo elenco */
+function* formuleDelLibro(prima: Character, dopo: Character): Cambi {
+    const catalogo = getCraftingFormulaItems();
+    const nuove = (dopo.formulas ?? []).filter(id => !prima.formulas?.includes(id));
+    // Un libro svuotato e uno mai aperto sono lo stesso libro
+    const vuoto: Dormiente = c => { if (!c.formulas?.length) delete c.formulas; };
+    for (const id of nuove) yield { chiave: 'togli', voce: 'formula del libro', trovata: { ...dopo, formulas: dopo.formulas!.filter(x => x !== id) },
+        attesa: nuove.reduce((c, x) => x === id ? c : confirmFormulaBookChoice(c, x, catalogo), prima), eseguito: c => !c.formulas?.includes(id), dormiente: vuoto };
+}
+
+/**
+ * SpellsPanel.tsx, handleRemoveSpell: toglie l'incantesimo dai conosciuti. Il trucchetto dei canti funebri e le versioni intensificate
+ * hanno un seguito scritto solo nel componente: lì la rimozione si dichiara non provata.
+ */
+function* imparati(passo: Passo, salta: (motivo: string) => void): Cambi {
+    const { prima, dopo } = passo;
+    const sc = dopo.spellcasting;
+    for (const id of nuoviIncantesimi(prima, dopo).selettore) {
+        if (!sc || dirgeCantrips(dopo) || sc.heightenedSpells?.some(h => h.spellId === id)) {
+            salta('incantesimo tolto da un comando scritto solo nel componente');
+            continue;
+        }
+        const senza = { ...dopo, spellcasting: { ...sc, knownSpells: sc.knownSpells.filter(x => x !== id) } };
+        yield { chiave: 'togli', voce: 'incantesimo', trovata: senza, attesa: incantesimi(prima, { ...passo, dopo: senza }),
+            eseguito: c => !c.spellcasting?.knownSpells.includes(id) };
+    }
+}
+
+/** PetsPanel.tsx, handleDeletePet. Aggiungere un compagno separa per sempre quelli di classe: classCompanionPets.ts, markCompanionsSeparate */
+function* compagni(prima: Character, dopo: Character): Cambi {
+    for (const { id } of dopo.pets ?? []) {
+        if (prima.pets?.some(p => p.id === id)) continue;
+        yield { chiave: 'togli', voce: 'compagno', trovata: removeMinionState({ ...dopo, pets: dopo.pets!.filter(p => p.id !== id) }, id),
+            attesa: markCompanionsSeparate(prima), eseguito: c => !c.pets?.some(p => p.id === id),
+            dormiente: c => { if (!c.pets?.length) delete (c as Partial<Character>).pets; } };
+    }
+}
