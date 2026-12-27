@@ -1,0 +1,22 @@
+{
+ "Armor Specialist": {
+  "status": "D",
+  "priority": "L",
+  "note": "Resistance condizionali per materiale/tipo di armatura non lette"
+ },
+ "Armored Rebuff": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sentinel Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "ActiveEffectLike competenza armature con predicato e ChoiceSet; non verificato oltre"
+ },
+ "Steel Skin": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
