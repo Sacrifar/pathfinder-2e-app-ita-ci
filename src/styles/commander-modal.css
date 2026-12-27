@@ -1,0 +1,633 @@
+/* ============================================
+   COMMANDER MODAL STYLES
+   ============================================ */
+
+.commander-modal-content {
+    max-width: 900px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+/* ============================================
+   TAB NAVIGATION
+   ============================================ */
+
+.commander-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.commander-tab {
+    background: #f5f5f5;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px 6px 0 0;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* bersagli da 44 px sul telefono */
+@media (max-width: 767.98px) {
+    :where(.commander-modal-content) .commander-tab {
+        min-height: 44px;
+    }
+}
+
+.commander-tab:hover {
+    background: #e8e8e8;
+    border-color: #b0b0b0;
+}
+
+.commander-tab.active {
+    background: #4a4a4a;
+    color: #fff;
+    border-color: #4a4a4a;
+}
+
+.commander-tab .badge {
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
+/* ============================================
+   OVERVIEW TAB
+   ============================================ */
+
+:where(.commander-modal-content) .class-info {
+    padding: 10px 0;
+}
+
+:where(.commander-modal-content) .section-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--desktop-text);
+    margin-bottom: 12px;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 8px;
+}
+
+:where(.commander-modal-content) .subsection-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #34495e;
+    margin-top: 20px;
+    margin-bottom: 12px;
+}
+
+:where(.commander-modal-content) .class-description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 20px;
+}
+
+/* Stendardo e compagno stanno sul fondo scuro del modale, non nei riquadri chiari */
+:where(.commander-modal-content) .banner-management .subsection-title,
+:where(.commander-modal-content) .companion-stats .subsection-title {
+    color: var(--desktop-text);
+}
+
+/* Riquadro del compagno (ClassCompanionPanel) */
+:where(.commander-modal-content) .companion-stats {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* una colonna sul telefono: le voci hanno testi lunghi a 24px */
+:where(.commander-modal-content) .companion-stats .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 0.75rem;
+    margin: 0.75rem 0;
+}
+
+:where(.commander-modal-content) .companion-stats .subsection-title {
+    margin-top: 0;
+}
+
+:where(.commander-modal-content) .no-companion {
+    text-align: center;
+    color: var(--desktop-text-secondary);
+    font-style: italic;
+    padding: 2rem;
+}
+
+:where(.commander-modal-content) .companion-attacks,
+:where(.commander-modal-content) .companion-abilities {
+    margin-top: 1rem;
+}
+
+:where(.commander-modal-content) .companion-attacks h5,
+:where(.commander-modal-content) .companion-abilities h5 {
+    color: var(--desktop-text);
+    margin: 0 0 0.5rem;
+}
+
+:where(.commander-modal-content) .attack-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    color: var(--desktop-text);
+}
+
+:where(.commander-modal-content) .ability-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--desktop-border);
+    border-radius: 12px;
+    padding: 4px 10px;
+    margin: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--desktop-text);
+}
+
+/* ============================================
+   TACTICS OVERVIEW
+   ============================================ */
+
+.tactics-overview {
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+:where(.commander-modal-content) .tactics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+:where(.commander-modal-content) .tactic-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px;
+    transition: box-shadow 0.2s ease;
+}
+
+:where(.commander-modal-content) .tactic-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+:where(.commander-modal-content) .tactic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+:where(.commander-modal-content) .tactic-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.tactic-tier {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tactic-meta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #666;
+}
+
+:where(.commander-modal-content) .tactic-actions {
+    font-weight: 500;
+}
+
+.tactic-frequency {
+    color: #c0392b;
+}
+
+.tactic-category {
+    text-transform: capitalize;
+}
+
+:where(.commander-modal-content) .no-tactics {
+    color: var(--color-neutral-600);
+    font-style: italic;
+    padding: 12px;
+    text-align: center;
+}
+
+/* ============================================
+   BANNER OVERVIEW
+   ============================================ */
+
+.banner-overview {
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.banner-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.banner-status.aura-on {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.banner-status.aura-off {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.banner-indicator {
+    font-size: 24px;
+}
+
+/* ============================================
+   TACTICS MANAGEMENT TAB
+   ============================================ */
+
+.tactics-management {
+    padding: 10px 0;
+}
+
+.tactics-filters {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    padding: 12px;
+    background: #f5f5f5;
+    border-radius: 6px;
+}
+
+:where(.commander-modal-content) .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+:where(.commander-modal-content) .filter-group label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #555;
+}
+
+:where(.commander-modal-content) .filter-group select {
+    padding: 6px 10px;
+    border: 1px solid var(--desktop-border);
+    border-radius: 4px;
+    font-size: 13px;
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+    cursor: pointer;
+}
+
+:where(.commander-modal-content) .filter-group select option {
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+}
+
+.tactics-counter {
+    text-align: center;
+    padding: 10px;
+    background: #e3f2fd;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    color: #1565c0;
+}
+
+.tactics-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tactic-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tactic-item:hover {
+    border-color: #b0b0b0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.tactic-item.selected {
+    background: #e8f5e9;
+    border-color: #4caf50;
+}
+
+.tactic-checkbox {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #ccc;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-weight: bold;
+    color: #2e7d32;
+}
+
+.tactic-item.selected .tactic-checkbox {
+    border-color: #4caf50;
+    background: #fff;
+}
+
+.tactic-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.tactic-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+}
+
+:where(.commander-modal-content) .tactic-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+.tactic-tier-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.tactic-meta-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+:where(.commander-modal-content) .tactic-actions {
+    font-weight: 500;
+}
+
+.tactic-frequency {
+    color: #c0392b;
+}
+
+.tactic-category-badge {
+    background: #e0e0e0;
+    color: #424242;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: capitalize;
+    font-size: 11px;
+}
+
+:where(.commander-modal-content) .tactic-description {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #555;
+    margin: 0;
+}
+
+:where(.commander-modal-content) .no-results {
+    text-align: center;
+    color: #7f8c8d;
+    font-style: italic;
+    padding: 20px;
+}
+
+/* ============================================
+   BANNER MANAGEMENT TAB
+   ============================================ */
+
+.banner-management {
+    padding: 10px 0;
+}
+
+.banner-description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 20px;
+}
+
+.banner-status-card {
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.banner-status-card h4 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: #34495e;
+}
+
+/* «Dov'è lo stendardo»: il controllo occupa la riga, bersaglio da 44 px */
+.commander-modal-content .banner-position {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #34495e;
+    font-weight: 600;
+}
+
+.commander-modal-content .banner-position select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: #fff;
+    color: #2c3e50;
+    border: 1px solid #b0bec5;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.commander-modal-content .tactic-banner-off {
+    color: #a4262c;
+    font-weight: 600;
+    margin: 8px 0 0;
+}
+
+.banner-location {
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: #fff;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #555;
+}
+
+.banner-benefits {
+    background: #e3f2fd;
+    color: #424242; /* p e span ereditavano il bianco della finestra (1,1:1) */
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+/* il campo prende il fondo scuro di tutta l'app: nel riquadro azzurro serve chiaro, o eredita il testo scuro */
+.commander-modal-content .banner-benefits input {
+    background: #fff;
+    color: #212121;
+}
+
+.commander-modal-content .banner-benefits input::placeholder {
+    color: #666666;
+}
+
+.banner-benefits h4 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: #1565c0;
+}
+
+.banner-benefits ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.banner-benefits li {
+    margin-bottom: 8px;
+    color: #424242;
+}
+
+.banner-feats {
+    background: #fff3e0;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.banner-feats h4 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    color: #bf360c;
+}
+
+.banner-feats-note {
+    margin: 0;
+    font-size: 14px;
+    color: #5d4037;
+}
+
+/* ============================================
+   FEATS TAB
+   ============================================ */
+
+:where(.commander-modal-content) .feats-list {
+    padding: 10px 0;
+}
+
+:where(.commander-modal-content) .feat-item {
+    padding: 12px;
+    background: #f9f9f9;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    border-left: 4px solid #4a4a4a;
+}
+
+:where(.commander-modal-content) .feat-name {
+    font-weight: 500;
+    color: #333;
+}
+
+:where(.commander-modal-content) .no-feats {
+    text-align: center;
+    color: #7f8c8d;
+    font-style: italic;
+    padding: 20px;
+}
+
+/* ============================================
+   RESPONSIVE STYLES
+   ============================================ */
+
+@media (max-width: 767.98px) {
+    :where(.commander-modal-content) .tactics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tactics-filters {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    :where(.commander-modal-content) .filter-group {
+        width: 100%;
+    }
+
+    :where(.commander-modal-content) .filter-group select {
+        flex: 1;
+    }
+}
+
+/* ============================================
+   SCROLLBAR STYLES
+   ============================================ */
+
+.commander-modal-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.commander-modal-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.commander-modal-content::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.commander-modal-content::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
