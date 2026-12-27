@@ -1,0 +1,69 @@
+# Diario — Seguiti finali 2
+
+Righe spostate da docs/HANDOFF.md, dalla più vecchia alla più recente.
+
+- 2026-11-18 20:55 — Coordinatore unico al posto della staffetta Coord-A/Coord-B (sessioni vecchie archiviate dall'utente).
+- 2026-11-18 21:00 — Regola utente: le riserve finite si archiviano, niente clear_session.
+- 2026-11-18 21:08 — sf2-elfo-antico-2 unito (88ad6f816), reviewer zero rilievi; 1226 test src/components verdi.
+- 2026-11-18 21:13 — sf2-feats-archetipo-3 unito (46d7cf601), reviewer zero rilievi; 205 test verdi.
+- 2026-11-18 21:18 — sf2-augmentation-it unito (46e78eed3) dopo 2 basse di sola documentazione chiuse dal coordinatore.
+- 2026-11-18 21:20 — sf2-talenti-livello consegnato (5a5ebbb65): reviewer 1 bassa (chiave React) → non unito, correttivo a c5.
+- 2026-11-18 21:25 — Aperte riserva-c5 (chiave React) e riserva-c6 (talenti attivi).
+- 2026-11-18 21:30 — HANDOFF riscritto nel formato fisso; regole del coordinatore spostate da AGENTS.md a docs/COORDINATORE.md (richiesta utente).
+- 2026-11-18 21:35 — Aperte riserva-c7 (archivio HANDOFF), c8 (Guarigione Animale), c9 vuota di scorta.
+- 2026-11-18 21:45 — sf2-talenti-livello unito (166471473) dopo correttivo af86ffda8 di c5 (archiviata), reviewer zero rilievi; 39 test verdi.
+- 2026-11-18 21:50 — Ok utente ai workflow multi-agente quando hanno senso; c9 → spunte alte lotto A; aperta c11 di scorta.
+- 2026-11-18 21:58 — sf2-talenti-attivi consegnato (c6, archiviata): getActiveFeats, characterHasFeatId, unmet, ImpulsePanel; in revisione.
+- 2026-11-18 22:00 — sf2-handoff-archivio unito (c7, archiviata): npm run handoff:archivia / handoff:check + hook PostToolUse; vale dalle sessioni nuove.
+- 2026-11-18 22:05 — sf2-guarigione-animale consegnato (c8, archiviata): riga = tiro (3d8 a L5, focus); in revisione. c10 → variante 2 azioni.
+- 2026-11-18 22:12 — Guarigione Animale unita (8c25efa88, zero rilievi, 24 verdi). Talenti attivi: reviewer 2 basse → correttivo a c11. Aperte c12, c13 di scorta.
+- 2026-11-18 22:30 — Uniti talenti attivi pezzo 1 + correttivo (3fb1684ad, 67 verdi) e Heal Animal 2 azioni (cd35e7316, 43 verdi), zero rilievi. Lanciato workflow lotto 3.
+- 2026-11-18 22:45 — Workflow lotto 3 fermato nel coordinatore (richiesta utente), worktree e branch parziali rimossi, rilanciato da riserva-c12.
+- 2026-11-18 23:00 — Spunte alte lotto A consegnato (c9, archiviata), in revisione; c13 → bug totm. c12 rifiuta il workflow senza riga dell'utente.
+- 2026-11-18 23:15 — c12 ha lanciato il workflow lotto 3 (riga dell'utente). Aperte c15 (lotto 2 motore), c16 (lotto 4a champion/cleric/druid), c17 di scorta.
+- 2026-11-18 23:25 — Utente: «per ora fermo con i fix, aspetta il completamento dei workflow». c15 e c16 fermate (WIP sui loro branch); niente deleghe nuove finché il workflow di c12 non finisce.
+- 2026-11-18 23:40 — Workflow wf_239b5810-0cc finito (c12, archiviata): 6 branch, 993 letture, 2 basse in B. Integrazione a c17. Da fare poi: lotto classFeatEntries.ts.
+- 2026-11-18 23:50 — Modalità notte attivata (ok utente): riserve n1-n6 aperte, compito programmato turno-notte-riserva creato. c14 archiviata, correttivo in ricontrollo.
+- 2026-11-19 00:05 — Spunte alte A unito (e14a6e0bd) dopo ricontrollo a zero rilievi. n1-n4 sui lotti talenti attivi; n5 su cumulo bonus al danno.
+- 2026-11-19 00:40 — classFeatEntries unito (4bdad07dd, 38 verdi). Lotto 4a: 2 basse → correttivo a c16. Integrato SimpleFeats (c17, f5924da8a) in revisione su 3 parti; parte 3: 1 bassa (oracle getOracleFeatCountAtLevel).
+- 2026-11-19 01:10 — Consegnati: 4b (n2), danno-cumulo (n5), guardia letture grezze (n6, da unire PER ULTIMO e aggiornare PENDING). Componenti (n3): 1 bassa test + ID Cineticista → correttivo. Seguito n5: impulsi/incantesimi in GlobalDiceDisplay passano [] (dopo la revisione).
+- 2026-11-19 01:55 — Pulizia (utente): 22 worktree e branch uniti rimossi; GitHub ha solo main. Cartella di n6 rimossa per errore e ricreata (n6 avvisata). node_modules condiviso scartato (la junction viene svuotata): procedura in COORDINATORE §7.
+- 2026-11-19 03:00 — Uniti: 4c archetipi, monk, investigatore, generali, incantatori (correttivo Familiar), evocatori, livello; Manifold Modifications; test instabili (slot di sessione). Test mirati e importCycles verdi a ogni unione.
+- 2026-11-19 02:20 — Uniti: componenti (140ce2036), 4b (d73dd3fc6), mobile/tab (2b812cad8), motore (285675cf3). In revisione: danno-cumulo, Dedizioni. c17 su Eldritch Trickster.
+- 2026-11-19 03:00 — Uniti: Versatile Font _id e livello, Dedizioni (f5e8c32e6, 204 verdi), integrato SimpleFeats (7504738ce, tsc 0, 131 verdi). totm: 1 bassa residua a c13.
+- 2026-11-19 03:40 — Uniti: guardia letture grezze, danno-cumulo, Healing/Harming Hands, audit slug-id, totm. importCycles ROSSO sulla base (ciclo customPack→featSlotUsage) → c17. c13 lotto 1, c15/n3 residui.
+- 2026-11-19 05:00 — Uniti: lotto B spunte, residui motore, Culvert/Blazing/Bloody, talenti effettivi (getEffectiveFeats), ciclo agile rotto, lotto 1 effetti. Verifiche integrate in corso (tsc, lint, test:all, audit:effects).
+- 2026-11-19 01:40 — Lotto 4a unito (b05b44558, 151 verdi). Correttivi in corso: totm (c13), motore (n1), 4b (n2), componenti (n3), mobile (n4), danno (n5), integrato (c17).
+- 2026-11-19 03:30 — Uniti: 4c gunslinger-fighter (4c completo), spunte alte C e D, ricalcolo WoL, slug/_id champion/druid/monk + helper condiviso, audit featSlugUnknown, rapporto 4c. Archiviate c13-c17, n1-n4; 27 worktree uniti tolti.
+- 2026-11-19 05:40 — Uniti: Evocatore, Spadaccino, Taumaturgo, Pistolero, gunslingerWay, Inventore, Psichico, Oracolo, Investigatore (slug/_id), slug con apostrofo, audit classIdText esteso. Advisor Fable attivo (regole in DELEGA/COORDINATORE).
+- 2026-11-19 06:40 — Uniti: Mago/Strega, Panache/Werecreature, spunte basse 1 e 2, slug-piccoli (featSlugOnly a zero), stato Werecreature, Spell Mastery (2 correttivi), Evasiveness.
+- 2026-11-19 07:40 — Uniti: subfeatures-gradi (8 talenti TS/Percezione), jousting, toggle-residui, guerriero-presa, slug-ignoti-residui (featSlugUnknown a zero). Limiti alzati a 5 riserve / 3 fork (utente).
+- 2026-11-19 08:40 — Uniti: Colpi di stirpe (4 correttivi), presa-residui (Katana 2H senza Furtivo del Rissoso), Soffio del Draghetto, Feverish Enzymes, audit costanti, Dinamo Sterling (conflitto con Feverish risolto da me).
+- 2026-11-19 09:40 — Uniti: tirare due volte (fortuna/sfortuna), Modular Dynamo, Animist, Cuore della Foresta, riepilogo del danno (rosso chiuso da n6). In revisione: dadi di striking a un dado (n6). Formule @weapon al 2° correttivo (a4).
+- 2026-11-19 10:20 — Unito formule @weapon (3 correttivi; conflitto con tirare due volte risolto da me): ~20 talenti con formule, danni persistenti come promemoria. a4 su Protective Sheath.
+- 2026-11-19 10:50 — Unito dadi di striking a un dado (bombe e Ankylostar senza dadi di striking, grado separato; conflitto con le formule risolto da me). n6 sul bonus fisso.
+- 2026-11-19 11:30 — Unito tradizione devozione (grado per tradizione, 6 talenti d'archetipo, Red Mantis Car, Waking Dream Sag). n5 su innati per tradizione. In correttivo: fortuna (a0), Protective Sheath (a4), audit componenti (c18).
+- 2026-11-19 12:00 — Unito audit componenti (4 audit su tutte le cartelle). c18 sulle mani libere. In revisione: fortuna (a0, 2ª tornata). Bonus fisso (n6): 2 basse sui test.
+- 2026-11-19 12:40 — Unito bonus fisso (fonte unica getWeaponDamageParts, 495 verdi). n6 sulla fortuna negli attacchi con incantesimo. Deciso il grado degli incantesimi: una statistica (Foundry).
+- 2026-11-19 13:10 — Unito effetti di fortuna (24 in libreria; conflitto con le formule risolto da me; test solo dopo generate:pf2e-data). a0 su scelte degli effetti. Utente: coda intera prima del QA.
+- 2026-11-19 13:40 — Unito Protective Sheath (Parata in libreria, Scout +2; conflitti con fortuna risolti da me). a4 sugli incrementi di gittata. Innati: modello A completo come Foundry (n5).
+- 2026-11-19 15:00 — PC spento: ref di sf2-scelte-effetti azzerato, ricreato dal reflog (46637e686), resto integro. Unito fortuna sugli incantesimi; n6 sull'analisi spellshape.
+- 2026-11-19 15:25 — Unito mani libere (buckler da baseItem, Parata da Duello coi tratti effettivi, 3 correttivi); c18 archiviata. a0 su Twin Parry. In revisione: gittata (a4), innati ultimo giro (n5).
+- 2026-11-19 15:50 — Unito grado incantesimi a statistica unica (modello A) + Knight Reclaimant. n5 sui gradi da ActiveEffectLike. In revisione: spellshape lotto 1 (n6). Gittata: 4ª correttiva (a4, 1 media).
+- 2026-11-19 16:20 — Unito scelte degli effetti (fatti del personaggio, Keen Follower, Parata Gemella sopra le mani libere). a0 sull'helper fixture d'archetipo. Spellshape lotto 1: 6 basse, correttivo (n6).
+- 2026-11-19 19:30 — Unito Calderone (batch 1/2/3, copie di Double, Double) + traduzione di Castigazione Divina. a0 sull'audit della gittata. Seguiti gittata (a4): 1 media (Lanciabombe con Strong Arm), correttivo.
+- 2026-11-19 20:10 — 2° spegnimento: .git/config con riga di NUL (tolta la sezione rotta di lavoro/b556, copia in scratchpad) e indice del coordinatore ricostruito; fsck pulito. Riprese a0, a4, n5, n6.
+- 2026-11-19 16:50 — Unito gittata (scelta dell'incremento, Colpo lanciato con Destrezza e ranged-damage, Triangulate, colori dei dadi tipizzati; 4 correttivi). a4 sui seguiti della gittata.
+- 2026-11-19 17:40 — Unito helper withArchetypeFeats (4 migrazioni, nessun test passava per il motivo sbagliato). a0 sul Calderone. In correttivo: spellshape lotto 1 (n6), gradi da talenti (n5).
+- 2026-11-19 18:30 — Uniti spellshape lotto 1 (barra generica, 41 plasmaggi) e gradi da talenti (Reclaimant Plea, Vigilant Benediction, Listener's Boon, Fey Ascension). n6 su spellshape lotto 2, n5 su Magia del Sangue in più.
+- 2026-11-19 20:50 — Unito Magia del Sangue in più (scelta stirpe/4 talenti). n5 sulla lista del QA. Spellshape lotto 2: 2 medie (CSS della riga, rango minimo), correttivo n6.
+- 2026-11-19 21:20 — Unito seguiti della gittata (Lanciabombe senza Strong Arm, slug di Legion's Aim). a4 su Imbroglione Magico. Spellshape lotto 3 pianificato (3a numeri, 3b frequenze).
+- 2026-11-19 22:00 — Unito Imbroglione Magico / Truffatore Mistico. Lista QA pronta (n5), n5 sulle fixture. a0 sull'audit gittata, poi Colpi concessi (2 difetti veri trovati dall'audit).
+- 2026-11-19 22:40 — Unito spellshape lotto 2 (24 modifiche Spell Trickster, rango minimo). n6 sul 3a, a1 su Divine Castigation. Finalizzatori sul lanciato (a4): 4 basse, poi Note con esito.
+- 2026-11-19 23:30 — Unito fixture del QA (61 PG Q*, test di coerenza; PF di Guardiano/Draghetto giusti). In revisione: Colpi concessi + audit (a0), finalizzatori (a4). n6 sul 3a, a1 su Castigazione.
+- 2026-11-20 00:30 — Unito Divine Castigation + «spirituale» ovunque (decisione utente). In correttivo: audit gittata (test rossi della base da __fixtures__), Colpi concessi (a0), finalizzatori (a4), 3a (n6).
+- 2026-11-20 01:10 — Unito finalizzatori sul lanciato (Dardo/Giavellotto decisi nei predicati). a4 su Note con esito. Rosso audit featSlugOnly da __fixtures__ (a0). Spellshape 3b: 6 basse.
+- 2026-11-20 01:50 — Unito audit gittata (77 coppie; scanner senza __fixtures__: audit verdi sulla base). 3a in conflitto con Castigazione: lo risolve n6. Forme da battaglia: 1 media (Hunt Prey), n5.
+- 2026-11-20 02:20 — Unito Colpi concessi (5 Colpi nuovi, gittata massima, Durezza del Throwing Shield). a0 sulle rune specifiche, a2 sulle lacune dei Colpi (a1 fermata).
+- 2026-11-20 02:50 — Uniti forme da battaglia (gittata, Hunt Prey) e spellshape 3a+3b: spellshape completo. Compito pianificato: con 2 riserve in attesa la nuova si archivia; archiviate 10 riserve vuote. Lista QA: side-session-notes/qa-sf2-lista.md.
+- 2026-11-20 04:00 — Uniti testmatrix-dir, Finalizzatore (termine), rune specifiche (solo Rod of Razors, Nyctessa escluso). Limite a 6 riserve (utente). In correttivo: lacune Colpi (a2), spellshape 4 (n6), Note con esito (a4).
