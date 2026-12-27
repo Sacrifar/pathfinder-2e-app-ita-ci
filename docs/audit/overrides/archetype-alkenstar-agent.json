@@ -1,0 +1,22 @@
+{
+ "Flash Your Badge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Alkenstar Agent Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Inganno (ActiveEffectLike) e GrantItem; resto testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Loose Cannon": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno armi da fuoco con predicato (opzionale per tiro); 'non gia' attaccato' non tracciato"
+ },
+ "Prepare Papers": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

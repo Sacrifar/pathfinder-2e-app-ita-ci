@@ -1,0 +1,82 @@
+{
+ "Apocalypse Rider Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "cavalcatura agile o selvaggia (companionStage.ts, solo i tipi con Cavalcatura), dado più grande di un attacco con menu sulla carta (CompanionApocalypseAttack), promemoria dell'azione senza comando; anatema solo testo"
+ },
+ "Behold, a Pale Horse": {
+  "status": "A",
+  "priority": "L",
+  "note": "una specializzazione in più per ogni volta, solo per la cavalcatura apocalittica (companionStage.ts, toggleClassCompanionSpecialization)"
+ },
+ "History of Violence": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Jousting Mount": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "One Among the Masses": {
+  "status": "C",
+  "priority": "L",
+  "note": "GrantItem (talento) ma resistenza pari al livello solo testo"
+ },
+ "Putrefaction": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Night Terror": {
+  "status": "P",
+  "priority": "L",
+  "note": "volo pari alla Velocità sul terreno, interruttori +2 a Manovrare in Volo e +3 m di notte (CompanionNightTerrorSwitches); il fallimento critico che diventa fallimento solo testo"
+ },
+ "Steal Death": {
+  "status": "P",
+  "priority": "L",
+  "note": "guarigione rapida di cavaliere (elenco e pannello delle Difese, vale la più alta) e cavalcatura (carta e finestre di classe) con un solo conteggio (stealDeath.ts); la riduzione di Condannato/Morente al tavolo"
+ },
+ "To War!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Virulent Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wither Away": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Contagious Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Deathless Servant": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier con predicato (opzionale); ritorno a 1 PF solo testo"
+ },
+ "Memory of Nothing": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Soul Vessel Mount": {
+  "status": "A",
+  "priority": "L",
+  "note": "Afferrare l'Anima innato una volta al giorno col costo in Punto Mitico (innateSpellSourcesFeats.ts); «Consuma l'anima» sulla cavalcatura: PF, Velocità e competenza mitica (soulVesselMount.ts)"
+ },
+ "Immortal Ruin": {
+  "status": "P",
+  "priority": "L",
+  "note": "tratti: ActorTraits nei fatti del PG, e sulla cavalcatura (riga «Tratti»); promemoria sulla carta (non può essere uccisa entro 9 m, si stabilizza); l'immortalità si gestisce al tavolo e le gemme delle anime sono solo testo"
+ }
+}
