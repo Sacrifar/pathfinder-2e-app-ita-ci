@@ -1,0 +1,27 @@
+{
+ "Cast Out": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Enticing Dwelling": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Exorcist Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "GrantItem x2 (azioni), dimora dello spirito assente; nessun riferimento; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Spirit's Absolution": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spirit's Anguish": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

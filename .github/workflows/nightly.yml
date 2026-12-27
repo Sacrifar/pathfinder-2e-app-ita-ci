@@ -1,0 +1,105 @@
+name: Nightly
+
+# Controlli lenti che la CI di PR non esegue: audit degli effetti, QA lingua, smoke della build,
+# test degli hook e suite mescolata (un seme). Parte di notte (UTC) e a richiesta.
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Seme di test:shuffle'
+        required: false
+        default: '1'
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  notturno:
+    name: Audit, lingua, smoke, hook, shuffle
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Genera i dati pf2e
+        run: npm run generate:pf2e-data
+
+      # Ogni passo gira anche se uno precedente è rosso, così il report notturno li mostra tutti.
+      - name: Audit effetti
+        if: always()
+        run: npm run audit:effects
+
+      # Playwright NON è nel repo (docs/QA-PLAYBOOK.md): si installa fuori, con Chromium.
+      - name: Playwright (fuori dal repo)
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y
+          npm i playwright@1.64.1
+          npx playwright install --with-deps chromium
+          echo "QA_PLAYWRIGHT_DIR=$RUNNER_TEMP/pw" >> "$GITHUB_ENV"
+
+      - name: QA lingua
+        if: always()
+        run: |
+          npx vite --port 5181 --strictPort > "$RUNNER_TEMP/vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill $VITE_PID 2>/dev/null || true' EXIT
+          UP=0
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:5181/ > /dev/null; then UP=1; break; fi
+            sleep 2
+          done
+          if [ "$UP" != "1" ]; then
+            echo "::error::vite non è partito entro 120 s"
+            cat "$RUNNER_TEMP/vite.log"
+            exit 1
+          fi
+          npm run qa:lingua
+
+      - name: Smoke della build
+        if: always()
+        run: npm run smoke:build
+
+      - name: Test degli hook
+        if: always()
+        run: node .claude/hooks/hooks.test.cjs
+
+      # Non test:shuffle (un solo processo, 12 GB di heap: sul runner da ~7 GB muore, B560/B483, analisi-memoria-test.md):
+      # stessa suite della CI in due shard, ma con ordine dei file casuale. Il seme passa da env e viene validato.
+      - name: Suite mescolata (1/2)
+        if: always()
+        env:
+          SEED: ${{ github.event.inputs.seed || '1' }}
+        run: |
+          case "$SEED" in ''|*[!0-9]*) echo "::error::seme non valido: $SEED"; exit 2;; esac
+          npx vitest run --sequence.shuffle.files --sequence.seed="$SEED" --shard=1/2
+
+      - name: Suite mescolata (2/2)
+        if: always()
+        env:
+          SEED: ${{ github.event.inputs.seed || '1' }}
+        run: |
+          case "$SEED" in ''|*[!0-9]*) echo "::error::seme non valido: $SEED"; exit 2;; esac
+          npx vitest run --sequence.shuffle.files --sequence.seed="$SEED" --shard=2/2
+
+      - name: Test isolati
+        if: always()
+        run: npm run test:isolated

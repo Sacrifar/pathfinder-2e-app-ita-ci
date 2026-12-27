@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  # Solo a mano (decisione utente 2026-11-22: i run automatici a ogni push avevano esaurito i minuti di Actions).
+  # Il coordinatore la lancia una volta per PR prima del merge: gh workflow run CI --ref <branch>.
+  # I controlli pesanti restano qui e non sul PC dell'utente (decisione utente 2026-11-21).
+  workflow_dispatch:
+  # Repo pubblico della CI (Sacrifar/pathfinder-2e-app-ita-ci, minuti gratuiti; decisione utente 2026-12-12):
+  # scripts/ci-pubblica.sh vi manda i rami come ci/<nome> e il push avvia la CI. Nel repo privato non esistono rami ci/**.
+  push:
+    branches: ['ci/**']
+
+# Una nuova run sulla stessa PR (o su main) annulla quella superata.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    name: Dati, tipi, lint, test, build
+    runs-on: ubuntu-latest
+    # 75 e non 40: con gli audit su 2 processi e K9/K10 da soli il run dura circa 45 minuti (2026-12-12)
+    timeout-minutes: 75
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v5
+
+      # Nessuna versione fissata nel progetto (.nvmrc / engines): stessa major in uso in locale.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      # Il bundle dei dati (src/data/generated/pf2e-data.generated.js) non è versionato:
+      # lo si genera prima di tipi e lint, così tutti i passi vedono lo stesso stato.
+      - name: Genera i dati pf2e
+        run: npm run generate:pf2e-data
+
+      - name: Validazione dati
+        run: npm run validate:data
+
+      - name: Type check
+        run: npx tsc -b
+
+      - name: Lint
+        run: npm run lint
+
+      # Osservabilità (solo stampa): risorse reali del runner e limite heap effettivo di Node,
+      # per decidere shard/worker sui numeri (docs/report/analisi-memoria-test.md, lotto M3).
+      - name: Risorse del runner
+        run: |
+          nproc
+          free -m
+          node -e "console.log('heap_size_limit MB:', require('v8').getHeapStatistics().heap_size_limit/1048576)"
+
+      # Due processi vitest in sequenza: con isolate:false la memoria di un
+      # worker cresce file dopo file; ognuno carica solo metà dei file.
+      # Chiamate dirette a vitest/tsc/vite: `npm test` e `npm run build` rilancerebbero pretest/prebuild
+      # (generate:pf2e-data, ~21 s l'uno), ma i dati sono già stati generati sopra.
+      - name: Test (1/2)
+        if: ${{ !cancelled() }}
+        run: npx vitest run --shard=1/2
+
+      # Dai test in poi ogni passo gira anche se uno prima è rosso (!cancelled()): un run mostra tutti i rossi insieme.
+      # Il job resta rosso se un passo qualsiasi lo è.
+      - name: Test (2/2)
+        if: ${{ !cancelled() }}
+        run: npx vitest run --shard=2/2
+
+      - name: Test isolati
+        if: ${{ !cancelled() }}
+        run: npm run test:isolated
+
+      # Audit degli effetti (src/audit, KNOWN_BUGS): prima girava solo in locale con check:delegato --audit o di notte.
+      # k9Invariants e k10Matrix sono i due file più pesanti: insieme agli altri il runner perdeva i loro risultati per
+      # «Timeout calling onTaskUpdate» (2026-12-12, anche con 2 processi). Girano da soli, un processo ciascuno.
+      - name: Audit degli effetti
+        if: ${{ !cancelled() }}
+        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=2 --exclude "**/k9Invariants.audit.test.ts" --exclude "**/k10Matrix.audit.test.ts"
+
+      - name: Audit K9 (invarianti)
+        if: ${{ !cancelled() }}
+        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=1 src/audit/k9Invariants.audit.test.ts
+
+      - name: Audit K10 (matrice)
+        if: ${{ !cancelled() }}
+        run: npx vitest run --config vitest.audit.config.ts --poolOptions.forks.maxForks=1 src/audit/k10Matrix.audit.test.ts
+
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npx tsc -b && npx vite build
+
+      # Asset duplicati in dist (ammo.wasm, temi dice-box, file identici in percorsi diversi): precachati piu' volte dal service worker.
+      - name: Controllo asset in dist
+        if: ${{ !cancelled() }}
+        run: npm run check:dist-assets
