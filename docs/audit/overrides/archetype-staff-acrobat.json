@@ -1,0 +1,32 @@
+{
+ "Bullying Staff": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Levering Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pivot Strike": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno con predicato (opzionale)"
+ },
+ "Staff Acrobat Dedication": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Atletica con predicato (opzionale); AdjustDegreeOfSuccess non letta"
+ },
+ "Staff Sweep": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Whirlwind Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

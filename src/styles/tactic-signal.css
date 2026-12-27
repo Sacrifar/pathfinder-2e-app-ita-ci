@@ -1,0 +1,54 @@
+/* Avviso di tattica segnalata dal Comandante (TacticSignalNotices): in alto, sopra la scheda, finché non lo si chiude */
+.tactic-signals {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 9999;
+    max-width: 520px;
+    max-height: 70vh;
+    margin: 0 auto;
+    overflow-y: auto;
+}
+
+/* Vuota non deve coprire la barra in alto (resta nell'albero di accessibilità) */
+.tactic-signals:empty {
+    pointer-events: none;
+}
+
+.tactic-signal {
+    margin-bottom: 8px;
+    padding: 12px;
+    border: 1px solid #d49a37;
+    border-radius: 8px;
+    background: #1f2937;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.tactic-signal p {
+    margin: 0 0 8px;
+}
+
+.tactic-signal summary {
+    min-height: 44px;
+    line-height: 44px;
+    cursor: pointer;
+    color: #f3c969;
+}
+
+.tactic-signal-text {
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.tactic-signal button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 16px;
+    border: 1px solid #d49a37;
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
