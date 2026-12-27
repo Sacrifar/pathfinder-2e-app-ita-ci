@@ -1,0 +1,267 @@
+{
+ "id": "27069155-82dc-4814-8987-548a48b8377f",
+ "name": "",
+ "ancestryId": "PgKmsA2aKdbLU6O0",
+ "backgroundId": "",
+ "classId": "8zn3cD6GSmoo1LW4",
+ "level": 1,
+ "abilityScores": {
+  "str": 12,
+  "dex": 12,
+  "con": 8,
+  "int": 12,
+  "wis": 10,
+  "cha": 10
+ },
+ "abilityBoosts": {
+  "ancestry": [],
+  "background": [],
+  "class": "str",
+  "free": [],
+  "levelUp": {}
+ },
+ "hitPoints": {
+  "current": 15,
+  "max": 15,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "untrained"
+  }
+ ],
+ "saves": {
+  "fortitude": "expert",
+  "reflex": "expert",
+  "will": "trained"
+ },
+ "perception": "expert",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "trained",
+  "itemBonus": 0
+ },
+ "speed": {
+  "land": 30
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "expert"
+  },
+  {
+   "category": "martial",
+   "proficiency": "expert"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "expert"
+  },
+  {
+   "category": "advanced",
+   "proficiency": "trained"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "trained"
+  },
+  {
+   "category": "medium",
+   "proficiency": "trained"
+  },
+  {
+   "category": "heavy",
+   "proficiency": "trained"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "trained"
+  }
+ ],
+ "feats": [],
+ "skillIncreases": {},
+ "intBonusSkills": {},
+ "equipment": [],
+ "equippedArmor": "",
+ "equippedShield": "",
+ "currency": {
+  "cp": 0,
+  "sp": 0,
+  "gp": 15,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": false,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": false,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T04:48:09.978Z",
+ "updatedAt": "2026-11-12T04:48:19.486Z",
+ "heritageId": "jEtVesbqYcWGbBYk",
+ "classDCProficiency": "trained",
+ "classKeyAbility": "str",
+ "classDCs": [],
+ "senses": [
+  "low-light-vision"
+ ],
+ "senseDetails": [
+  {
+   "type": "low-light-vision",
+   "source": "Elf"
+  }
+ ],
+ "languages": [
+  "Common",
+  "Elven"
+ ],
+ "unassignedLanguageSlots": 1,
+ "generalStats": {
+  "dyingMax": 4,
+  "recoveryDcModifier": 0,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "spellcasting": {
+  "tradition": "arcane",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "cha",
+  "proficiency": "trained",
+  "spellSlots": {},
+  "knownSpells": [],
+  "focusPool": {
+   "current": 0,
+   "max": 0
+  },
+  "innateSpells": [
+   {
+    "spellId": "VnDI3pTCx6eS8o6c",
+    "uses": 999,
+    "maxUses": 999,
+    "source": "Seer Elf (Elfo Veggente)",
+    "sourceType": "heritage",
+    "tradition": "arcane"
+   }
+  ],
+  "itemGrantedSpells": [],
+  "focusSpells": [],
+  "rituals": [],
+  "signatureSpells": [],
+  "heightenedSpells": []
+ },
+ "restCooldowns": {},
+ "tactics": {
+  "known": [],
+  "prepared": []
+ },
+ "archetypeDedications": {},
+ "spellbook": {},
+ "dailyFeatUses": {},
+ "championData": {},
+ "guardianTaunt": {
+  "activeTaunts": [],
+  "maxTaunts": 1,
+  "shieldBonusActive": false,
+  "shieldBonusValue": 0,
+  "shieldSalvationUsed": false,
+  "armorBreakActive": false
+ }
+}
