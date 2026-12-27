@@ -1,0 +1,130 @@
+/* Each flex ancestor must allow the condition list to shrink and scroll. */
+.condition-browser-modal {
+    min-height: 0;
+}
+
+.condition-browser-modal > .modal-header,
+.condition-browser-modal .search-box {
+    flex: 0 0 auto;
+}
+
+.condition-browser-modal > .browser-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.condition-browser-modal .browser-sidebar {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.condition-browser-modal .feat-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.condition-browser-modal .feat-list-item {
+    flex-shrink: 0;
+}
+
+/* The list scrolls and cuts what sticks out of a row: the global focus outline (2px outside) is drawn inside */
+.condition-browser-modal .feat-list-item:focus-visible {
+    outline-offset: -2px;
+}
+
+/* L01: area di tocco di almeno 44 px sul telefono (aperto dal tracker del GM e dalla scheda) */
+@media (max-width: 767.98px) {
+    .condition-browser-modal .modal-close { flex: 0 0 auto; width: 44px; height: 44px; min-width: 44px; }
+    .condition-browser-modal .search-box input { min-height: 44px; }
+    .condition-browser-modal .detail-actions .add-btn { min-height: 44px; }
+}
+
+/* le `.feat-name` delle finestre d'archetipo sono globali (rosso, arancio, viola): qui il nome è testo normale */
+.condition-browser-modal .feat-name {
+    color: var(--desktop-text);
+}
+
+.condition-browser-modal .condition-beneficial .feat-name,
+.condition-browser-modal .detail-header.condition-beneficial h3 {
+    color: var(--desktop-accent-green);
+}
+
+.condition-browser-modal .feat-list-item.condition-beneficial.selected {
+    border-left-color: var(--desktop-accent-green);
+}
+
+/* Stessa altezza a ogni larghezza: scritta due volte in due media query, a 768,5 px non valeva nessuna. */
+.condition-browser-modal {
+    height: 85dvh;
+}
+
+@media (max-width: 767.98px) {
+    /* Keep the list above the selected condition, even with the shared mobile dialog overrides. */
+    .modal-overlay .condition-browser-modal.feat-browser-modal > .browser-content {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .modal-overlay .condition-browser-modal .browser-sidebar {
+        flex: 1 1 0;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        border-right: 0;
+    }
+
+    .condition-browser-modal .search-box {
+        flex: 0 0 auto;
+    }
+
+    .modal-overlay .condition-browser-modal .feat-list {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .condition-browser-modal .feat-detail-panel {
+        flex: 0 1 auto;
+        height: auto;
+        min-height: 0;
+        max-height: 45dvh;
+        padding: 12px;
+        overflow: hidden;
+        border-top: 1px solid var(--desktop-border);
+        background: var(--desktop-bg-secondary);
+    }
+
+    .condition-browser-modal .feat-detail-content {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .condition-browser-modal .detail-header,
+    .condition-browser-modal .detail-actions {
+        flex: 0 0 auto;
+    }
+
+    .condition-browser-modal .feat-description {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .condition-browser-modal .detail-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 12px;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
