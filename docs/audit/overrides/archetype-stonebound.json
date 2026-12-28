@@ -1,0 +1,42 @@
+{
+ "Elemental Existence": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Adopted Ancestry) e ChoiceSet non letti"
+ },
+ "Living Stone": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale); AdjustDegreeOfSuccess non letta"
+ },
+ "Rocky Flesh": {
+  "status": "A",
+  "priority": "M",
+  "note": "Resistance fisica pari al numero di talenti (flag featCount, recalcDefenses)"
+ },
+ "Statue": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione)"
+ },
+ "Stone Blood (Stonebound)": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Stone Guardian": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: incantesimo innato non registrato"
+ },
+ "Stonebound Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Terran (subfeatures), Plane of Earth Lore (featSkillGrants), PF + livello (FlatModifier hp); flag featCount letto"
+ },
+ "Stonebound Magic": {
+  "status": "A",
+  "priority": "L",
+  "note": "incantesimi innati registrati in innateSpellSourcesArchetype"
+ }
+}

@@ -1,0 +1,827 @@
+/**
+ * Witch Class Modal Styles
+ * Purple theme for witch/magic aesthetic
+ */
+
+/* Main Modal Content */
+.witch-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Tab Navigation */
+.witch-tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 2px solid #6b21a8;
+    padding-bottom: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.witch-tab {
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, #2d2340 0%, #3a2d52 100%);
+    border: 2px solid #7c3aed;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #ddd6fe;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.witch-tab:hover {
+    background: linear-gradient(135deg, #3a2d52 0%, #4a3a68 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(139, 92, 246, 0.3);
+}
+
+.witch-tab.active {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: #faf5ff;
+    border-color: #5b21b6;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+}
+
+.witch-tab .badge {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.3);
+    padding: 0.125rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+/* Overview Tab */
+:where(.witch-modal-content) .overview-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+:where(.witch-modal-content) .empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: linear-gradient(135deg, #241b33 0%, #2d2340 100%);
+    border-radius: 12px;
+    border: 2px dashed #a855f7;
+}
+
+:where(.witch-modal-content) .empty-state-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+:where(.witch-modal-content) .empty-state-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #c4b5fd;
+    margin-bottom: 0.5rem;
+}
+
+:where(.witch-modal-content) .empty-state-hint {
+    color: #c4b5fd;
+    font-style: italic;
+}
+
+/* Patron Info */
+.patron-info {
+    background: linear-gradient(135deg, #241b33 0%, #2d2340 100%);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 2px solid #a855f7;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+}
+
+.patron-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.patron-name {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ddd6fe;
+}
+
+.patron-tradition {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.patron-tradition.arcane {
+    background: #fef3c7;
+    color: #92400e;
+    border: 2px solid #f59e0b;
+}
+
+.patron-tradition.divine {
+    background: #fce7f3;
+    color: #9f1239;
+    border: 2px solid #ec4899;
+}
+
+.patron-tradition.occult {
+    background: #2d2340;
+    color: #d8b4fe;
+    border: 2px solid #a855f7;
+}
+
+.patron-tradition.primal {
+    background: #dcfce7;
+    color: #166534;
+    border: 2px solid #22c55e;
+}
+
+.patron-rarity {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.patron-rarity.common {
+    background: #2a2a2a;
+    color: #d1d5db;
+    border: 2px solid #9ca3af;
+}
+
+.patron-rarity.uncommon {
+    background: #fef3c7;
+    color: #92400e;
+    border: 2px solid #f59e0b;
+}
+
+.patron-rarity.rare {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 2px solid #ef4444;
+}
+
+.patron-description {
+    color: #d8b4fe;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-style: italic;
+}
+
+.patron-details {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1rem;
+}
+
+.patron-detail {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+:where(.witch-modal-content) .detail-label {
+    font-weight: 700;
+    color: #c4b5fd;
+}
+
+:where(.witch-modal-content) .detail-value {
+    color: #ddd6fe;
+    font-weight: 600;
+}
+
+:where(.witch-modal-content) .familiar-ability {
+    background: rgba(139, 92, 246, 0.1);
+    padding: 1rem;
+    border-radius: 8px;
+    border: 2px solid #6d4fa3;
+}
+
+:where(.witch-modal-content) .familiar-ability h4 {
+    color: #c4b5fd;
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+}
+
+:where(.witch-modal-content) .familiar-ability h5 {
+    color: #ddd6fe;
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+:where(.witch-modal-content) .familiar-ability p {
+    color: #d8b4fe;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Lessons Summary */
+.lessons-summary {
+    background: linear-gradient(135deg, #241b33 0%, #2d2340 100%);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 2px solid #a855f7;
+}
+
+.lessons-summary h3 {
+    color: #c4b5fd;
+    margin: 0 0 1rem 0;
+    font-size: 1.25rem;
+}
+
+.lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.lesson-card {
+    background: #241b33;
+    padding: 0.75rem;
+    border-radius: 8px;
+    border: 2px solid #6d4fa3;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.lesson-card .badge {
+    background: #7c3aed;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.lesson-name {
+    color: #ddd6fe;
+    font-weight: 600;
+}
+
+/* Focus Pool Summary */
+.focus-pool-summary {
+    background: linear-gradient(135deg, #241b33 0%, #2d2340 100%);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 2px solid #a855f7;
+}
+
+.focus-pool-summary h3 {
+    color: #c4b5fd;
+    margin: 0 0 1rem 0;
+    font-size: 1.25rem;
+}
+
+.focus-pool-stats {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+}
+
+.focus-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+:where(.witch-modal-content) .stat-label {
+    font-weight: 700;
+    color: #c4b5fd;
+}
+
+:where(.witch-modal-content) .stat-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ddd6fe;
+}
+
+.focus-bonus {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.focus-bonus .badge {
+    text-transform: none;
+    background: var(--desktop-accent-purple);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.bonus-text {
+    color: #d8b4fe;
+    font-size: 0.9rem;
+}
+
+/* Patron Tab */
+.patron-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.patrons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 1rem;
+    padding: 0.5rem;
+}
+
+.patron-card {
+    background: #241b33;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid #6d4fa3;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.patron-card:hover {
+    border-color: #7c3aed;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    transform: translateY(-2px);
+}
+
+.patron-card.selected {
+    background: linear-gradient(135deg, #2d2340 0%, #3a2d52 100%);
+    border-color: #7c3aed;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+}
+
+.patron-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.patron-card-name {
+    font-weight: 700;
+    color: #ddd6fe;
+}
+
+.patron-card-tradition {
+    padding: 0.125rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.patron-card-tradition.arcane {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.patron-card-tradition.divine {
+    background: #fce7f3;
+    color: #9f1239;
+}
+
+.patron-card-tradition.occult {
+    background: #2d2340;
+    color: #d8b4fe;
+}
+
+.patron-card-tradition.primal {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.patron-card-description {
+    color: #d8b4fe;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+}
+
+.patron-card-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-skill {
+    font-weight: 600;
+    color: #c4b5fd;
+}
+
+.card-rarity {
+    padding: 0.125rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.card-rarity.common {
+    background: #2a2a2a;
+    color: #d1d5db;
+}
+
+.card-rarity.uncommon {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.card-rarity.rare {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.patron-card-lesson {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #4a3a68;
+}
+
+.lesson-label {
+    font-weight: 600;
+    color: #c4b5fd;
+    font-size: 0.8rem;
+}
+
+.lesson-value {
+    color: #ddd6fe;
+    font-size: 0.85rem;
+}
+
+/* Lessons Tab */
+.lessons-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.5rem;
+}
+
+.lesson-tier-section {
+    background: #241b33;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid #6d4fa3;
+}
+
+.lesson-tier-section h3 {
+    color: #c4b5fd;
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    border-bottom: 2px solid #4a3a68;
+    padding-bottom: 0.5rem;
+}
+
+.lessons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.lesson-item {
+    display: grid;
+    grid-template-columns: 2fr 3fr 2fr 2fr;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: #241b33;
+    border-radius: 8px;
+    border: 1px solid #4a3a68;
+    align-items: center;
+}
+
+.lesson-item .lesson-name {
+    font-weight: 600;
+    color: #ddd6fe;
+}
+
+.lesson-item .lesson-description {
+    color: #d8b4fe;
+    font-size: 0.85rem;
+}
+
+.lesson-item .lesson-hex {
+    color: #c4b5fd;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.lesson-item .lesson-familiar-spell {
+    color: #c4b5fd;
+    font-size: 0.8rem;
+}
+
+/* Hexes Tab */
+.hexes-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.focus-pool-section,
+.hex-cantrips-section,
+.focus-hexes-section {
+    background: #241b33;
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 2px solid #6d4fa3;
+}
+
+.focus-pool-section h3,
+.hex-cantrips-section h3,
+.focus-hexes-section h3 {
+    color: #c4b5fd;
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-hint {
+    font-size: 0.85rem;
+    color: #c4b5fd;
+    font-weight: normal;
+}
+
+:where(.witch-modal-content) .focus-pool-display {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.focus-points {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.points-label {
+    font-weight: 700;
+    color: #c4b5fd;
+}
+
+.points-max {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ddd6fe;
+}
+
+.hex-focus-note {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.hex-focus-note .badge {
+    text-transform: none;
+    background: var(--desktop-accent-purple);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.hex-focus-note span:last-child {
+    color: #d8b4fe;
+    font-size: 0.9rem;
+}
+
+.hexes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.hex-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    background: #241b33;
+    border-radius: 8px;
+    border: 1px solid #4a3a68;
+}
+
+.hex-item .hex-name {
+    font-weight: 600;
+    color: #ddd6fe;
+}
+
+.hex-item .badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.hex-item.cantrip .badge {
+    background: #15803d;
+    color: white;
+}
+
+.hex-item.focus .badge {
+    background: #7c3aed;
+    color: white;
+}
+
+.hex-item .hex-cost {
+    background: var(--desktop-accent-purple);
+    color: white;
+}
+
+.empty-hexes {
+    color: #c4b5fd;
+    font-style: italic;
+    text-align: center;
+    padding: 1rem;
+}
+
+.cackle-section,
+.split-hex-section,
+.hex-master-section {
+    background: linear-gradient(135deg, #241b33 0%, #2d2340 100%);
+    padding: 1rem;
+    border-radius: 8px;
+    border: 2px solid #a855f7;
+}
+
+.cackle-section h3,
+.split-hex-section h3,
+.hex-master-section h3 {
+    color: #c4b5fd;
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+}
+
+.cackle-section p,
+.split-hex-section p,
+.hex-master-section p {
+    color: #d8b4fe;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Feats Tab */
+:where(.witch-modal-content) .feats-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.5rem;
+}
+
+:where(.witch-modal-content) .feat-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+:where(.witch-modal-content) .feat-category {
+    background: #241b33;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid #6d4fa3;
+}
+
+:where(.witch-modal-content) .feat-category h3 {
+    color: #c4b5fd;
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    border-bottom: 2px solid #4a3a68;
+    padding-bottom: 0.5rem;
+}
+
+:where(.witch-modal-content) .feat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+:where(.witch-modal-content) .feat-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.25rem 0.5rem;
+    padding: 0.75rem;
+    background: #241b33;
+    border-radius: 8px;
+    border: 1px solid #4a3a68;
+}
+
+:where(.witch-modal-content) .feat-item .feat-name {
+    font-weight: 600;
+    color: #ddd6fe;
+}
+
+:where(.witch-modal-content) .feat-item .feat-description {
+    color: #d8b4fe;
+    font-size: 0.85rem;
+}
+
+:where(.witch-modal-content) .feat-item .badge {
+    background: #15803d;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+/* Scrollbar Styling */
+.witch-modal-content::-webkit-scrollbar,
+.patrons-grid::-webkit-scrollbar,
+.lessons-tab::-webkit-scrollbar,
+:where(.witch-modal-content) .feats-tab::-webkit-scrollbar {
+    width: 8px;
+}
+
+.witch-modal-content::-webkit-scrollbar-track,
+.patrons-grid::-webkit-scrollbar-track,
+.lessons-tab::-webkit-scrollbar-track,
+:where(.witch-modal-content) .feats-tab::-webkit-scrollbar-track {
+    background: #2d2340;
+    border-radius: 4px;
+}
+
+.witch-modal-content::-webkit-scrollbar-thumb,
+.patrons-grid::-webkit-scrollbar-thumb,
+.lessons-tab::-webkit-scrollbar-thumb,
+:where(.witch-modal-content) .feats-tab::-webkit-scrollbar-thumb {
+    background: #a855f7;
+    border-radius: 4px;
+}
+
+.witch-modal-content::-webkit-scrollbar-thumb:hover,
+.patrons-grid::-webkit-scrollbar-thumb:hover,
+.lessons-tab::-webkit-scrollbar-thumb:hover,
+:where(.witch-modal-content) .feats-tab::-webkit-scrollbar-thumb:hover {
+    background: #9333ea;
+}
+
+/* Responsive Design */
+@media (max-width: 767.98px) {
+    .patrons-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .lessons-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .lesson-item {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+    }
+
+    .witch-tabs {
+        flex-direction: column;
+    }
+
+    .patron-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .patron-details {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .focus-pool-stats {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+
+
+/* Talenti: titolo sopra, descrizione sotto, spunta a destra del titolo */
+:where(.witch-modal-content) .feat-item .feat-name { grid-column: 1; grid-row: 1; }
+:where(.witch-modal-content) .feat-item .feat-description { grid-column: 1 / -1; grid-row: 2; line-height: 1.4; }
+:where(.witch-modal-content) .feat-item .badge { grid-column: 2; grid-row: 1; }
+/* Riga informativa sotto la descrizione (Calderone): senza una riga propria la griglia la sovrapporrebbe alla descrizione (stessa riga 2) */
+:where(.witch-modal-content) .feat-item .feat-description.cauldron-batch { grid-row: 3; font-weight: 600; }
+
+/* Malefici: le etichette vanno a capo invece di uscire dalla card */
+.hex-item { flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+.hex-item .hex-name { min-width: 0; overflow-wrap: anywhere; }
+.hex-item .badge { white-space: normal; max-width: 100%; text-align: center; }
+.hex-item.focus .badge { background: #6d28d9; }
+
+/* Badge sul tab attivo: sfondo scuro per contrasto >=4.5:1 sul gradiente viola */
+.witch-tab.active .badge {
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+}
