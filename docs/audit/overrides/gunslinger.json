@@ -1,0 +1,572 @@
+{
+ "Blast Lock": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Cover Fire": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Crossbow Crack Shot": {
+  "status": "C",
+  "priority": "M",
+  "note": "toggle crossbow-crack-shot ma il FlatModifier precisione (selettore crossbow-weapon-group-damage, valore @weapon.system.damage.dice) non e' mappato su nessun tiro; +10 piedi incremento e backstabber non calcolati"
+ },
+ "Dual-Weapon Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Hit the Dirt!": {
+  "status": "A",
+  "priority": "M",
+  "note": "toggle hit-the-dirt: +2 circostanza alla CA come modificatore opzionale con attacco a distanza (acOptionalModifiers); Leap e prono solo testo"
+ },
+ "Munitions Crafter": {
+  "status": "P",
+  "priority": "M",
+  "note": "Artigianato addestrato via ActiveEffectLike (featSkillEffects); non calcolati: GrantItem Alchemical Crafting, CraftingAbility alchimia avanzata per munizioni/bombe (craftingSlots.ts gestisce solo Erborista), libro di formule"
+ },
+ "Sword and Pistol": {
+  "status": "B",
+  "priority": "L",
+  "note": "RollOption toggleable + due Note (off-guard sul prossimo attacco): le Note non sono lette da nessun codice, nessun effetto"
+ },
+ "Called Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Deflecting Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Penetrating Fire": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Precious Munitions": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (usa alchimia avanzata, non modellata)"
+ },
+ "Rebounding Assault": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Redirecting Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Trick Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Twin Shot Knockdown": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Blood in the Air": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Deadeye": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Flesh Wound": {
+  "status": "B",
+  "priority": "M",
+  "note": "toggle senza effetto: DamageAlteration/AdjustModifier non letti; il danno al fallimento non e' calcolato"
+ },
+ "Ricochet Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Shattering Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Shooter's Camouflage": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Unshakable Grit": {
+  "status": "B",
+  "priority": "L",
+  "note": "AdjustDegreeOfSuccess su Tempra/Volonta' (condizionato a Grit and Tenacity) non letto"
+ },
+ "Blast Tackle": {
+  "status": "A",
+  "priority": "M",
+  "note": "toggle blast-tackle: DamageDice 3d6 precisione aggiunto ai danni arma in WeaponsPanel (getAppliedDamageDice); requisiti arma non verificati (si applica a qualsiasi arma con toggle attivo)"
+ },
+ "Come at Me!": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo ItemAlteration di descrizione"
+ },
+ "Dance of Thunder": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Disruptive Blur": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Headshot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Showstopper": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo ItemAlteration di descrizione"
+ },
+ "Triggerbrand Blitz": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Two-Weapon Fusillade": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Fatal Bullet": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale solo critico sulle armi da fuoco fatali: 1 dado del tratto fatale, non raddoppiato (weaponOptionalModifiers.ts)"
+ },
+ "Hair Trigger": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Instant Return": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Ricochet Master": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Final Shot": {
+  "status": "B",
+  "priority": "M",
+  "note": "RollOption toggleable + AdjustDegreeOfSuccess (successo->critico) e Note non letti: nessun effetto"
+ },
+ "Piercing Critical": {
+  "status": "B",
+  "priority": "M",
+  "note": "AdjustDegreeOfSuccess (nat 19 -> critico) non letto da nessun codice sul tiro di attacco"
+ },
+ "Reach for the Stars": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Unerring Shot": {
+  "status": "B",
+  "priority": "M",
+  "note": "RollOption ignore-range-penalty impostata ma nessun lettore (nessuna logica di penalita' di incremento); cover non gestita"
+ },
+ "Bullet and a Broadside": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Defensive Armaments": {
+  "status": "P",
+  "priority": "L",
+  "note": "Immunity splash con self:effect:parry gestibile come toggle; non calcolati: tratto parry aggiunto alle armi a due mani (ItemAlteration non letto) e bonus parata +2 (AdjustModifier)"
+ },
+ "Fake Out": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Pistol Twirl": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Risky Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Warning Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Perfect Readiness": {
+  "status": "B",
+  "priority": "M",
+  "note": "GrantItem condizione Quickened non applicato (applyGrantedFeats ignora le condizioni): nessuna azione extra sulla scheda"
+ },
+ "Ricochet Legend": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Slinger's Reflexes": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Alchemical Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Black Powder Boost": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Instant Backup": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Ostentatious Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Paired Shots": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Advanced Shooter": {
+  "status": "A",
+  "priority": "M",
+  "note": "MartialProficiency letto da weaponFamiliarity.ts: armi da fuoco/balestre avanzate al rango delle marziali (predicato class:gunslinger)"
+ },
+ "Cauterize": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Drifter's Juke": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Munitions Machinist": {
+  "status": "B",
+  "priority": "M",
+  "note": "GrantItem Quick Alchemy, SpecialResource fiale versatili e CraftingAbility non letti"
+ },
+ "Nightwave Springing Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Phalanx Breaker": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Pistolero's Challenge": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Scatter Blast": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Seize an Advantage": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Sniper's Aim": {
+  "status": "P",
+  "priority": "M",
+  "note": "toggle snipers-aim: +2 circostanza agli attacchi a distanza come buff ranged-attack mentre il toggle e' attivo; Note concealed e AdjustModifier kickback non letti"
+ },
+ "Triggerbrand Salvo": {
+  "status": "A",
+  "priority": "M",
+  "note": "toggle triggerbrand-salvo: +2 circostanza al tiro per colpire a distanza come modificatore opzionale (richiede item:trait:combination)"
+ },
+ "Bullet Split": {
+  "status": "A",
+  "priority": "L",
+  "note": "toggle bullet-split: -2 al tiro per colpire (selettore strike-attack-roll) come modificatore opzionale con armi da fuoco/balestre; MAP ridotto non gestito"
+ },
+ "Grit and Tenacity": {
+  "status": "A",
+  "priority": "M",
+  "note": "toggle grit-and-tenacity: +2 circostanza a Tempra/Volonta' tramite processFeatFlatModifiers; una volta/ora e rilancio non tracciati"
+ },
+ "Leap and Fire": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo ItemAlteration di descrizione (non letto)"
+ },
+ "Smoke Curtain": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola Foundry: solo testo del talento (i detector di gunslingerSimpleFeats.ts/gunslingerWay.ts sono usati solo da GunslingerModal per contare i talenti, nessun effetto)"
+ },
+ "Stab and Blast": {
+  "status": "A",
+  "priority": "M",
+  "note": "toggle stab-and-blast: +2 circostanza agli attacchi a distanza (buff ranged-attack finche' il toggle e' attivo; selettore mappato in recalcModifiers FEAT_SELECTORS, test in gunslingerPrecision.test.ts)"
+ },
+ "Break Them Down": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Clear a Path": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Covered Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Drifter's Wake": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Finish The Job": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Ghost Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Grim Swagger": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Into the Fray": {
+  "status": "B",
+  "priority": "M",
+  "note": "Note su iniziativa non letta; azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Living Fortification": {
+  "status": "B",
+  "priority": "M",
+  "note": "+1/+2 CA fino a fine primo turno non calcolato (solo Note); azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "One Shot, One Kill": {
+  "status": "B",
+  "priority": "H",
+  "note": "deed iniziale del Cecchino: DamageDice precisione 1d6/2d6/3d6 (clamp(floor((lvl+3)/6))) nel JSON dell'azione non letto; azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Pistolero's Retort": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Raconteur's Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Reloading Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Siegebreaker": {
+  "status": "B",
+  "priority": "M",
+  "note": "DamageDice 3d8 contundente nel JSON azione non letto; azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Spinning Crush": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Spring the Trap": {
+  "status": "B",
+  "priority": "L",
+  "note": "Note su iniziativa non letta; azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Ten Paces": {
+  "status": "B",
+  "priority": "H",
+  "note": "deed iniziale del Pistolero: +2 circostanza all'iniziativa (toggle ten-paces) nel JSON dell'azione non letto; azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Thoughtful Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Touch and Go": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Vital Shot": {
+  "status": "B",
+  "priority": "M",
+  "note": "DamageDice +1 dado e sanguinamento persistente nel JSON azione non letti; azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Wind Them Up": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione di classe elencata come testo in ActionsPanel (getActionsByClass, per ogni Pistoliere senza filtro per Via/livello); le regole del JSON dell'azione non vengono lette (getActiveRules legge solo antenati/background/talenti/oggetti)"
+ },
+ "Gunslinger's Way": {
+  "status": "P",
+  "priority": "H",
+  "note": "scelta della Via in classSpecializations.ts con 6 Vie (Drifter, Pistolero, Sniper, Vanguard, Triggerbrand, Spellshot); abilita' della Via addestrata via specializationSkills.ts (Pistolero scelta Inganno/Intimidire non gestita); deed e slinger's reload ora con i nomi reali (gunslingerWay.ts) scelta Inganno/Intimidire salvata in pistoleroSkill (GunslingerModal) e letta da specializationSkills; il modale elenca solo reload/deed della Via scelta con livello di sblocco (1/9/15); Ten Paces (+2 iniziativa) e One Shot One Kill (dadi precisione) come modificatori opzionali (gunslingerDeeds.ts); gli altri deed restano da tavolo"
+ },
+ "Slinger's Precision": {
+  "status": "P",
+  "priority": "H",
+  "note": "FlatModifier +2 (+3 con legend) precisione balestre e 1d4 (1d6 con legend) precisione armi da fuoco, non a ripetizione: calcolati in gunslingerPrecision.ts e agganciati a getClassFeatureStrikeDamage (danni arma); getSlingerPrecisionDamage inventato rimosso; MartialProficiency delle combination weapon non calcolato"
+ },
+ "Way of the Drifter": {
+  "status": "P",
+  "priority": "M",
+  "note": "scelta salvata; Acrobazia addestrata; deed reali mostrati in GunslingerModal; non calcolati: Reloading Strike, Into the Fray, Finish the Job, Drifter's Wake"
+ },
+ "Way of the Pistolero": {
+  "status": "P",
+  "priority": "H",
+  "note": "scelta salvata; deed reali mostrati; non calcolati: scelta abilita' Inganno/Intimidire, Ten Paces (+2 iniziativa), Raconteur's Reload"
+ },
+ "Way of the Sniper": {
+  "status": "P",
+  "priority": "H",
+  "note": "scelta salvata; Furtivita' addestrata; deed reali mostrati; non calcolati: One Shot One Kill (dadi precisione), Vital Shot, Covered Reload"
+ },
+ "Way of the Vanguard": {
+  "status": "P",
+  "priority": "M",
+  "note": "ora selezionabile nel builder; Atletica addestrata; deed reali mostrati; non calcolati: Clear a Path, Living Fortification, Spinning Crush, Siegebreaker"
+ },
+ "Way of the Triggerbrand": {
+  "status": "P",
+  "priority": "M",
+  "note": "ora selezionabile nel builder; Rapina (Thievery) addestrata; deed reali mostrati; non calcolati: Touch and Go, Spring the Trap, Wind Them Up, Break Them Down"
+ },
+ "Way of the Spellshot": {
+  "status": "A",
+  "priority": "L",
+  "note": "selezionabile (way_spellshot); Arcano addestrato; Int come attributo CD di classe (recalculateClassDC); Spellshot Dedication concessa al lv 2 (classGrantedFeats, bloccata), con incantesimi arcani preparati Int (dedicationSpellcasting) e abilita' a scelta (Arcano gia' dalla Via); Energy Shot come modificatore opzionale ai danni (4 tipi, +1 per dado, classFeatureStrikes); da tavolo: Thoughtful Reload (Recall Knowledge + Interact), Recall Ammunition, Dispelling Bullet, limite dei primi 3 Strike"
+ },
+ "Stubborn": {
+  "status": "P",
+  "priority": "L",
+  "note": "Will esperto a L3 calcolato dalla progressione (classProgressions); il secondo tiro salvezza contro controlled non e' gestito (solo testo)"
+ },
+ "Gunslinger Weapon Mastery": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenze L5 calcolate in classProgressions (armi da fuoco/balestre semplici+marziali maestro, avanzate esperto, semplici/marziali/senz'armi esperto, test classProficiency); la critical specialization per armi da fuoco/balestre non e' automatica (checkbox manuale per arma in WeaponOptionsModal)"
+ },
+ "Evasion": {
+  "status": "B",
+  "priority": "L",
+  "note": "voce non nella lista dei privilegi del Pistoliere in Foundry (class.system.items): Evasion e' di altre classi; il Pistoliere ha Blast Dodger a L11 (Riflessi maestro)"
+ },
+ "Perception Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione maestro a L7 in classProgressions (perception prog(2,[7,3],[19,4])); ItemAlteration solo descrizione"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts (livelli default 7/15, +2/+3/+4 per esperto/maestro/leggendario) usata da damageBreakdown per ogni arma, incluse armi da fuoco"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts raddoppia il bonus a L15 (damageBreakdown)"
+ },
+ "Greater Weapon Specialization (Level 15)": {
+  "status": "A",
+  "priority": "-",
+  "note": "duplicato di Greater Weapon Specialization: stesso calcolo in weaponSpecialization.ts (L15)"
+ },
+ "Advanced Deed": {
+  "status": "C",
+  "priority": "M",
+  "note": "L9: nessun GrantItem applicato; il modale mostra nomi di deed inventati (gunslingerWay.ts: drifter-dodge, snipers-aim...); le azioni vere (Finish the Job, Pistolero's Retort, Vital Shot, Spinning Crush, Wind Them Up) sono solo testo"
+ },
+ "Greater Deed": {
+  "status": "C",
+  "priority": "M",
+  "note": "L15: nessun GrantItem applicato; gunslingerWay.ts ha deed inventati (drifter-supremacy...); Drifter's Wake, Grim Swagger, Ghost Shot, Siegebreaker, Break Them Down solo testo"
+ },
+ "Gunslinger Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe esperta a L9 in classProgressions (classDC prog(1,[9,2],[17,3]))"
+ },
+ "Blast Dodger": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi maestro a L11 (classProgressions) e successo->critico sui Riflessi da saveDegreeUpgrades.ts (generico: rango maestro => upgrade; etichetta fonte generica \"Class feature\")"
+ },
+ "Gunslinging Legend": {
+  "status": "A",
+  "priority": "-",
+  "note": "leggendario armi da fuoco/balestre semplici+marziali, maestro avanzate/semplici/marziali/senz'armi a L13 (classProgressions + test classProficiency)"
+ },
+ "Medium Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armature leggere/medie/senza armatura esperto a L13 (classProgressions)"
+ },
+ "Lead Constitution": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra maestro a L17 (classProgressions) e successo->critico da saveDegreeUpgrades.ts"
+ },
+ "Shootist's Edge": {
+  "status": "P",
+  "priority": "M",
+  "note": "CD di classe maestra a L17 calcolata (classProgressions); ignorare la penalita' di incremento con armi di rango maestro+ (RollOption ignore-range-penalty:3) non e' letto da nessun codice"
+ },
+ "Medium Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armature leggere/medie/senza armatura maestro a L19 (classProgressions)"
+ },
+ "Perception Legend": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione leggendaria a L19 (classProgressions)"
+ }
+}

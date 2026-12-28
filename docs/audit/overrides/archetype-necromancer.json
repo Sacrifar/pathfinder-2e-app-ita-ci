@@ -1,0 +1,47 @@
+{
+ "Expert Necromancer Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Master Necromancer Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Necromancer Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "Occultismo (ActiveEffectLike), competenza di lancio e voce occulta preparata (dedicationSpellcasting necromancer, richiede Basic); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Basic Death Dealing": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento negromante 1-2; filtro livello non verificato"
+ },
+ "Basic Necromancer Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 (dedicationSpellcasting)"
+ },
+ "Necrotic Bomber": {
+  "status": "A",
+  "priority": "M",
+  "note": "Necrotic Bomb focus in archetypeSpellFeats"
+ },
+ "Thrall Charger": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Advanced Death Dealing": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento negromante (meta' livello) non offerta"
+ },
+ "Inevitable Thralls": {
+  "status": "C",
+  "priority": "M",
+  "note": "GrantItem dell'azione (non risolta); nessuna meccanica thrall per l'archetipo"
+ }
+}
