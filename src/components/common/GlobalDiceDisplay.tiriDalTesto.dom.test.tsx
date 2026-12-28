@@ -1,0 +1,268 @@
+// @vitest-environment happy-dom
+/**
+ * Seguito dei tiri di guarigione: incantesimi, pannello e finestra dei dadi veri.
+ * - i tag diversi del testo sono tiri diversi (alternative, o cura e danno), mai sommati;
+ * - le cure scritte solo nel testo aprono la finestra anche da un oggetto e hanno la formula nella cella;
+ * - Guarire Cavalcatura: 10 PF per rango di Imposizione delle Mani sulla cavalcatura.
+ */
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { DiceRollerProvider, useDiceRoller } from '../../hooks/useDiceRoller';
+import { LanguageProvider } from '../../hooks/useLanguage';
+import { getGear, getSpells } from '../../data';
+import { loadContentTranslations } from '../../data/i18n';
+import { getClassIdByName } from '../../data/classMetadata';
+import { createEmptyCharacter, type Character } from '../../types/character';
+import { recalculateCharacter } from '../../utils/characterRecalculator';
+import { buildSpellRollData } from '../desktop/spells/buildSpellRollData';
+import { SpellsPanel } from '../desktop/SpellsPanel';
+import { GlobalDiceDisplay } from './GlobalDiceDisplay';
+
+vi.mock('@3d-dice/dice-box', () => ({
+    default: class { constructor() { /* niente 3D */ } init() { return Promise.reject(new Error('3D non disponibile nel test')); } clear() { /* niente */ } roll() { /* niente */ } },
+}));
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+type Api = ReturnType<typeof useDiceRoller>;
+let api: Api;
+let container: HTMLDivElement;
+let root: Root;
+const Probe = () => { api = useDiceRoller(); return null; };
+
+beforeAll(async () => { await loadContentTranslations(); }, 300_000);
+beforeEach(() => {
+    localStorage.clear();
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+});
+afterEach(async () => {
+    await act(async () => { root.unmount(); });
+    container.remove();
+    localStorage.clear();
+    vi.restoreAllMocks();
+});
+
+const click = async (el: Element) => { await act(async () => { (el as HTMLElement).click(); }); };
+const windowButtons = () => Array.from(container.querySelector('.weapon-actions-section')?.querySelectorAll<HTMLButtonElement>('button.damage-btn') ?? [])
+    .map(b => ({ el: b, text: b.textContent!.trim(), title: b.getAttribute('title') ?? '' }));
+const texts = () => windowButtons().map(b => b.text);
+const lastRoll = () => api.rolls[api.rolls.length - 1];
+
+const spellOf = (name: string) => getSpells().find(s => s.name === name)!;
+const character = (level: number, extra: Partial<Character> = {}): Character => ({ ...createEmptyCharacter(), level, ...extra });
+
+const rollData = (c: Character, name: string, heightenedLevel?: number, attack = false) => buildSpellRollData({
+    character: c, spell: spellOf(name), heightenedLevel, castSource: 'slot', variantActions: {}, focusSpellIdSet: new Set(),
+    mainStats: { keyAbility: 'wis', keyMod: 4, spellAttack: 20, spellDC: 30 }, language: 'it', t: key => key,
+    getName: s => s.nameIt || s.name, spellRequiresAttackRoll: () => attack, bloodragerCastDrained: () => undefined,
+}).spellData;
+
+const mount = async (children: React.ReactNode = null, language = 'it') => {
+    localStorage.setItem('pf2e-language', language);
+    await act(async () => { root.render(<LanguageProvider><DiceRollerProvider><Probe />{children}<GlobalDiceDisplay /></DiceRollerProvider></LanguageProvider>); });
+};
+const open = async (c: Character, name: string, heightenedLevel?: number, attack = false) => {
+    const data = rollData(c, name, heightenedLevel, attack);
+    await mount();
+    await act(async () => { api.openDiceBoxWithSpell(data); });
+};
+
+describe('alternative scritte nel testo: un pulsante ciascuna, mai sommate', () => {
+    it.each([
+        ['Curse of Death', 9, ['Danno 4d6 vuoto', 'Danno 8d6 vuoto', 'Danno 12d6 vuoto']],
+        ['Touch of Death', 15, ['Danno 40', 'Danno 80']],
+        ['Phantasmal Killer', 9, ['Danno 4d6 mentale', 'Danno 8d6 mentale', 'Danno 12d6 mentale']],
+    ])('%s al livello %i', async (name, level, expected) => {
+        await open(character(level), name);
+        expect(texts()).toEqual(expected);
+        await click(windowButtons()[1].el);
+        expect(lastRoll().formula).not.toContain('+');
+        expect(lastRoll().label).toBe(`Tiro del danno: ${spellOf(name).nameIt}`);
+    });
+
+    it.each([
+        [undefined, ['30 fire', '40 acid', '50 electricity', '25 poison']],
+        [6, ['40 fire', '50 acid', '60 electricity', '35 poison']],
+    ])('Raggio Cromatico al rango %s: i quattro colori, ognuno con critico e triplo', async (rank, formulas) => {
+        await open(character(13), 'Chromatic Ray', rank, true);
+        const buttons = windowButtons();
+        expect(buttons).toHaveLength(12);
+        // anche «Critico» e «Triplo» dicono quale raggio moltiplicano
+        const number = formulas[1].split(' ')[0];
+        expect(buttons.slice(3, 6).map(b => b.text)).toEqual([`Danno ${number} acido`, `Critico ${number} acido`, `Triplo (×3) ${number} acido`]);
+        for (const [i, formula] of formulas.entries()) {
+            await click(windowButtons()[i * 3].el);
+            expect(lastRoll().formula).toBe(formula);
+        }
+        await click(windowButtons()[1].el);
+        expect(lastRoll().total).toBe(2 * Number.parseInt(formulas[0], 10));
+    });
+
+    it('Respiro Elementale: le due parti legate da «and» restano un tiro solo', () => {
+        const rolls = rollData(character(9), 'Elemental Breath').textRolls!.map(r => r.damage);
+        expect(rolls).toContain('3d10 cold + 3d10 bludgeoning');
+        expect(rolls).toContain('3d10 piercing + 3d10 slashing');
+    });
+});
+
+describe('cura e danno nel testo: pulsanti separati con la loro parola', () => {
+    it.each([
+        ['Life-Giving Form', 11, ['Guarigione 6d8 vitalità', 'Danno 3d4 vitalità']],
+        ['Life-Giving Form', 13, ['Guarigione 7d8 vitalità', 'Danno 3d4+1 vitalità']],
+        ['Tree of Life and Death', 9, ['Danno 5d4 vuoto', 'Guarigione 5d4 vitalità']],
+    ])('%s al livello %i', async (name, level, expected) => {
+        await open(character(level), name);
+        expect(texts()).toEqual(expected);
+        const healing = windowButtons().find(b => b.text.startsWith('Guarigione'))!;
+        await click(healing.el);
+        expect(lastRoll().label).toBe(`Guarigione: ${spellOf(name).nameIt}`);
+    });
+
+    it('Schiera Sacra: la cura del testo non è tra i danni', () => {
+        const rolls = rollData(character(15), 'Holy Host').textRolls!;
+        expect(rolls.filter(r => r.healing).map(r => r.damage)).toEqual(['4d10+16']);
+        expect(rolls.map(r => r.damage)).toContain('4d6 slashing + 2d6 persistent fire');
+    });
+
+    it('un buff ai danni entra nel danno e non nella cura', () => {
+        const buffed = character(11, { buffs: [{ id: 'b', name: 'Buff', bonus: 3, type: 'status', selector: 'damage' }] as unknown as Character['buffs'] });
+        expect(rollData(buffed, 'Life-Giving Form').textRolls).toEqual([{ damage: '6d8 vitality', healing: true }, { damage: '3d4+3 vitality' }]);
+    });
+});
+
+describe('Guarire Cavalcatura: 10 PF per rango sulla cavalcatura', () => {
+    const champion = (level: number, feat = true) => character(level, {
+        classId: getClassIdByName('Champion')!,
+        feats: feat ? [{ featId: 'heal-mount', level: 8, source: 'class', slotType: 'class' }] as unknown as Character['feats'] : [],
+    });
+
+    it.each([[8, 24, 40], [14, 42, 70]])('al livello %i: cura %i, sulla cavalcatura %i', async (level, normal, mounted) => {
+        await open(champion(level), 'Lay on Hands');
+        expect(texts()).toEqual(['Danno', 'Guarigione', 'Guarigione (cavalcatura)']);
+        await click(windowButtons()[2].el);
+        expect(lastRoll().total).toBe(mounted);
+        expect(lastRoll().label).toBe('Guarigione: Imposizione delle Mani (cavalcatura)');
+        await click(windowButtons()[1].el);
+        expect(lastRoll().total).toBe(normal);
+    });
+
+    it('senza il talento, o sotto l’8° livello, niente pulsante', () => {
+        expect(rollData(champion(14, false), 'Lay on Hands').mountHealing).toBeUndefined();
+        expect(rollData(champion(6), 'Lay on Hands').mountHealing).toBeUndefined();
+        expect(rollData(champion(14), 'Touch of the Void').mountHealing).toBeUndefined();
+    });
+});
+
+describe('la nota delle cure alternative è della riga di Faro Vitale', () => {
+    const NOTE = 'Dopo la quarta l\'incantesimo finisce.';
+
+    it('sotto i quattro pulsanti di Faro Vitale c’è', async () => {
+        await open(character(9), 'Vital Beacon');
+        expect(container.querySelector('.weapon-actions-section')!.textContent).toContain(NOTE);
+    });
+
+    it('sta su una riga intera della griglia dei pulsanti, dopo il quarto, non in una cella', async () => {
+        await open(character(9), 'Vital Beacon');
+        const note = container.querySelector('.weapon-actions-grid > .healing-steps-note')!;
+        expect(note?.textContent).toContain(NOTE);
+        expect(note.previousElementSibling?.textContent).toContain('Guarigione 4');
+        // jsdom non impagina: la regola si legge dal foglio di stile
+        const css = readFileSync(resolve(__dirname, '../../styles/components.css'), 'utf8');
+        const rule = /:where\(\.weapon-actions-grid\) > \.healing-steps-note\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+        expect(rule).toContain('grid-column: 1 / -1;');
+    });
+
+    // QA n271: altezze diverse e terne spezzate su due righe
+    it('più tiri dal testo: Danno / Critico / Triplo in un gruppo per tiro, e righe della stessa altezza', async () => {
+        await open(character(13), 'Chromatic Ray', undefined, true);
+        const triples = [...container.querySelectorAll('.weapon-actions-grid > .text-roll.text-roll-triple')];
+        expect(triples.map(t => [...t.children].map(b => b.textContent!.trim().split(' ')[0]))).toEqual(Array(4).fill(['Danno', 'Critico', 'Triplo']));
+        const css = readFileSync(resolve(__dirname, '../../styles/components.css'), 'utf8');
+        expect(/:where\(\.weapon-actions-grid\):has\(> \.text-roll\)\s*\{([^}]*)\}/.exec(css)?.[1]).toContain('grid-auto-rows: 1fr;');
+        expect(/:where\(\.weapon-actions-grid\) > \.text-roll-triple\s*\{([^}]*)\}/.exec(css)?.[1]).toContain('grid-template-columns: repeat(3, minmax(0, 1fr));');
+    });
+
+    it('senza tiro per colpire ogni pulsante del testo è una cella della griglia (Esercito Sacrilego: 16)', async () => {
+        await open(character(19), 'Unholy Army');
+        expect(container.querySelectorAll('.weapon-actions-grid > button.text-roll')).toHaveLength(16);
+    });
+
+    // QA n271: il sanguinamento è persistente anche nel nome del pulsante
+    it.each([
+        ['it', ['Danno 2d6 sanguinamento persistente', 'Danno 4d6 sanguinamento persistente']],
+        ['en', ['Damage 2d6 persistent bleed', 'Damage 4d6 persistent bleed']],
+    ])('Esercito Sacrilego (%s): i pulsanti dicono «sanguinamento persistente»', async (language, expected) => {
+        const data = rollData(character(19), 'Unholy Army');
+        await mount(null, language);
+        await act(async () => { api.openDiceBoxWithSpell(data); });
+        expect(texts().filter(text => /bleed|sanguinamento/.test(text))).toEqual(expected);
+    });
+
+    it('Blossoming Gore: il danno del dato è sanguinamento persistente, un solo pulsante che tira 10', async () => {
+        await open(character(9), 'Blossoming Gore');
+        expect(windowButtons().map(b => b.title)).toEqual(['Tiro del danno: 10 sanguinamento persistente']);
+        await click(windowButtons()[0].el);
+        expect(lastRoll().formula).toContain('10');
+    });
+
+    it('un’altra serie di cure senza nota propria non la eredita', async () => {
+        const data = rollData(character(9), 'Vital Beacon');
+        await mount();
+        await act(async () => { api.openDiceBoxWithSpell({ ...data, healingStepsNoteKey: undefined }); });
+        expect(texts()).toHaveLength(4);
+        expect(container.querySelector('.weapon-actions-section')!.textContent).not.toContain(NOTE);
+    });
+});
+
+const WAND = 'Magic Wand (4th-Rank Spell)';
+const withWand = (spellName: string, caster: 'Cleric' | 'Wizard'): Character => {
+    const base = createEmptyCharacter();
+    return recalculateCharacter({
+        ...base, id: 'pg-wand-text', level: 10, classId: getClassIdByName(caster)!,
+        spellcasting: { ...base.spellcasting!, proficiency: 'trained', spellcastingType: 'prepared', keyAbility: caster === 'Cleric' ? 'wis' : 'int', tradition: caster === 'Cleric' ? 'divine' : 'arcane', knownSpells: [] },
+        equipment: [{ id: getGear().find(g => g.name === WAND)!.id, instanceId: 'wand-1', name: WAND, bulk: 0, quantity: 1, wand: { spellId: spellOf(spellName).id } }],
+    } as Character);
+};
+const wandRow = async (spellName: string, caster: 'Cleric' | 'Wizard' = 'Cleric') => {
+    await mount(<SpellsPanel character={withWand(spellName, caster)} onCharacterUpdate={() => undefined} />);
+    await click(Array.from(container.querySelectorAll('.subtab-btn')).find(b => /innat/i.test(b.textContent ?? ''))!);
+    return container.querySelector('.item-granted-spells .spell-row')!;
+};
+// the cell draws the damage types as icons: the words are in its title, «Guarigione: …»
+const cellTitle = (row: Element) => row.querySelector('.spell-row-damage')!.getAttribute('title');
+
+describe('dalla bacchetta: cella con la formula e finestra dei dadi che si apre', () => {
+    it('Faro Vitale: «4d10 / 4d8 / 4d6 / 4d4 vitalità» e quattro pulsanti dopo «Lancia»', async () => {
+        const row = await wandRow('Vital Beacon');
+        expect(cellTitle(row)).toBe('Guarigione: 4d10 / 4d8 / 4d6 / 4d4 vitalità');
+        await click(row.querySelector('[data-testid="item-spell-cast"]')!);
+        expect(texts()).toEqual(['Guarigione 1 (4d10)', 'Guarigione 2 (4d8)', 'Guarigione 3 (4d6)', 'Guarigione 4 (4d4)']);
+    });
+
+    it('un incantesimo di danno scritto solo nel testo (Assassino Fantasma) apre la finestra', async () => {
+        const row = await wandRow('Phantasmal Killer', 'Wizard');
+        await click(row.querySelector('[data-testid="item-spell-cast"]')!);
+        expect(texts()).toHaveLength(3);
+    });
+});
+
+describe('cella delle cure scritte solo nel testo (riga innata)', () => {
+    it.each([
+        ['Divinity Leech', 17, '6d6'],
+        ["Scrounger's Glee", 15, '4d4'],
+        ['Unblinking Flame Aura', 15, '24'],
+        ['Vital Beacon', 9, '4d10 / 4d8 / 4d6 / 4d4 vitalità'],
+    ])('%s al livello %i: %s, non «—»', async (name, level, cell) => {
+        const base = createEmptyCharacter();
+        await mount(<SpellsPanel character={character(level, {
+            spellcasting: { ...base.spellcasting!, innateSpells: [{ spellId: spellOf(name).id, uses: 1, maxUses: 1, source: 'Test', sourceType: 'feat', tradition: 'occult' }] },
+        })} onCharacterUpdate={() => undefined} />);
+        expect(cellTitle(container.querySelector('.spell-row')!)).toBe(`Guarigione: ${cell}`);
+    });
+});

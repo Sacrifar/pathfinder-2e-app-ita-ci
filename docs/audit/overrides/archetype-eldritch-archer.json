@@ -1,0 +1,57 @@
+{
+ "Basic Eldritch Archer Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 spontanei (dedicationSpellcasting)"
+ },
+ "Eldritch Archer Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "competenza di lancio e voce (dedicationSpellcasting 'eldritch-archer', richiede Basic); GrantItem; armi arco/balestra non gestite; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Eldritch Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Enchanting Shot": {
+  "status": "P",
+  "priority": "L",
+  "note": "riferimento in eldritchArcherFeats; DamageDice con predicato; effetto non verificato"
+ },
+ "Expert Eldritch Archer Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Fatal Shot": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Homing Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Incorporeal Shot": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier tiro con predicato (opzionale)"
+ },
+ "Magic Ammunition": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem munizione; non verificato"
+ },
+ "Master Eldritch Archer Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Precious Ammunition": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

@@ -1,0 +1,415 @@
+/* Fighter Modal Styles */
+
+/* QA ondata 3 giro 2 (3B4): a desktop la finestra centrata cambiava altezza con la linguetta e le linguette saltavano fino a 115 px.
+   Altezza fissa uguale al massimo del `.detail-modal` (80vh, desktop.css): il contenuto scorre dentro e la finestra non si ricentra.
+   Solo da 768 px: sul telefono la finestra occupa già lo schermo e le linguette non si spostano. */
+@media (min-width: 768px) {
+    .detail-modal:has(.fighter-modal-content) { height: 80vh; }
+}
+
+.fighter-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.fighter-tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--desktop-border);
+    margin-bottom: 1rem;
+}
+
+.fighter-tab {
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--desktop-text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fighter-tab:hover:not(:disabled) {
+    color: var(--desktop-text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.fighter-tab.active {
+    color: var(--desktop-accent-blue);
+    border-bottom-color: var(--desktop-accent-blue);
+}
+
+.fighter-tab:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.fighter-tab .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Overview Tab */
+:where(.fighter-modal-content) .overview-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+:where(.fighter-modal-content) .class-info {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.fighter-modal-content) .class-description {
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+}
+
+:where(.fighter-modal-content) .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin: 0 0 1rem 0;
+}
+
+:where(.fighter-modal-content) .key-features {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.fighter-modal-content) .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+}
+
+:where(.fighter-modal-content) .feature-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+/* «+1» e «Nuovo turno» delle reazioni: senza colori propri, da spenti il testo era il grigio del browser a metà opacità */
+:where(.fighter-modal-content) .feature-card button:not([class]) {
+    color: var(--desktop-text);
+}
+
+:where(.fighter-modal-content) .feature-card button:not([class]):disabled {
+    color: var(--desktop-text-muted);
+    opacity: 1;
+}
+
+:where(.fighter-modal-content) .feature-icon {
+    font-size: 24px;
+    margin-bottom: 0.5rem;
+}
+
+:where(.fighter-modal-content) .feature-name {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+:where(.fighter-modal-content) .feature-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--desktop-accent-blue);
+    margin-bottom: 0.25rem;
+}
+
+:where(.fighter-modal-content) .feature-description {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+}
+
+.active-stance-card {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-accent-blue);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.fighter-modal-content) .stance-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Stances Tab */
+:where(.fighter-modal-content) .stances-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+:where(.fighter-modal-content) .stances-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+:where(.fighter-modal-content) .stance-card {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+:where(.fighter-modal-content) .stance-card:hover {
+    border-color: var(--desktop-accent-blue);
+    background: rgba(59, 130, 246, 0.1);
+}
+
+:where(.fighter-modal-content) .stance-card.active {
+    border-color: var(--desktop-accent-blue);
+    background: rgba(59, 130, 246, 0.15);
+}
+
+:where(.fighter-modal-content) .stance-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+:where(.fighter-modal-content) .stance-card .stance-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+:where(.fighter-modal-content) .stance-badge {
+    padding: 0.25rem 0.5rem;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.stance-level {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.stance-benefits {
+    margin-bottom: 0.75rem;
+}
+
+.benefit {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.stance-action {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--desktop-accent-blue);
+    font-weight: 500;
+    text-align: center;
+}
+
+/* Flexibility Tab */
+.flexibility-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.flexibility-info {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.flexibility-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+}
+
+.flex-stat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.temporary-feats-list {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.temp-feats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+}
+
+.temp-feat-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+}
+
+.temp-feat-position {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+/* senza una larghezza il menu è largo quanto la voce più lunga ed esce dalla carta */
+:where(.fighter-modal-content) .temp-feat-select {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+}
+
+.temp-feat-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin-bottom: 0.25rem;
+}
+
+.temp-feat-level {
+    font-size: 12px;
+    color: var(--desktop-accent-blue);
+}
+
+.temp-feat-max {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+}
+
+/* Specialization Tab */
+.specialization-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.specialization-info {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.specialization-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.spec-stat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.specialization-description {
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.advanced-weapon-groups {
+    margin-top: 1rem;
+}
+
+.groups-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.group-badge {
+    padding: 0.25rem 0.75rem;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Empty State */
+:where(.fighter-modal-content) .empty-state {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+}
+
+:where(.fighter-modal-content) .empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 1rem;
+}
+
+:where(.fighter-modal-content) .empty-state-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--desktop-text);
+    margin-bottom: 0.5rem;
+}
+
+:where(.fighter-modal-content) .empty-state-hint {
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+:where(.fighter-modal-content) .subsection-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin: 0 0 0.75rem 0;
+}
+
+/* Contrasto (>= 4.5:1): badge dei tab con testo bianco su blu scuro */
+.fighter-tab .badge {
+    background: #1d4f91;
+    color: #fff;
+}
