@@ -1,0 +1,31 @@
+diff --git a/src/styles/mobile-character-sheet.css b/src/styles/mobile-character-sheet.css
+--- a/src/styles/mobile-character-sheet.css
++++ b/src/styles/mobile-character-sheet.css
+@@ -630,27 +630,2 @@
+
+-    /* Colonna di filtri: niente wrap (con il tetto di altezza andrebbe a capo in una seconda colonna) */
+-    html body:has(.mobile-sheet-host) .modal-overlay .browser-filters { flex-wrap: nowrap; }
+-    /* Filtri aperti + dettaglio: filtri e dettaglio limitati in altezza, cosi' la lista resta usabile (>= 3-4 righe) */
+-    html body:has(.mobile-sheet-host) .modal-overlay > :is(.feat-browser-modal, .spell-browser-modal, .equipment-browser-modal):has(.browser-filters-check:checked) > .browser-filters { max-height: 30dvh; overflow-y: auto; overscroll-behavior: contain; }
+-    html body:has(.mobile-sheet-host) .modal-overlay > :is(.feat-browser-modal, .spell-browser-modal, .equipment-browser-modal):has(.browser-filters-check:checked) :is(.browser-detail, .spell-detail, .equipment-detail) { max-height: 24dvh; }
+-}
+-
+-/* Feat picker on a phone: compact footer (Cancel / Clear / Remove / Select stay on one row, or wrap into tidy rows)
+-   and a filter panel that fits: selects side by side, no empty detail placeholder taking room from the list */
+-@media (max-width: 767.98px) {
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal > .modal-footer { gap: 6px; padding-inline: 12px; }
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal > .modal-footer .modal-btn { flex: 1 1 auto; padding-inline: 8px; min-width: 0; }
+-
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-filters .filter-row { gap: 6px; }
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-filters .filter-row > select { flex: 1 1 calc(50% - 6px); min-width: 0; }
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-filters .filter-row > .category-filters { flex: 1 1 100%; }
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-filters .filter-checkbox { padding-block: 0; }
+-
+-    /* Filters open + a feat selected: the whole filter panel (up to "Hide unavailable") fits, the detail gives up some height */
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal:has(.browser-filters-check:checked):has(.browser-detail > .detail-header) > .browser-filters { max-height: 44dvh; }
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal:has(.browser-filters-check:checked) .browser-detail:has(> .detail-header) { max-height: 18dvh; }
+-
+-    /* Nothing selected yet: no empty detail box, and the filters may use more height */
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-detail:has(> .empty-state) { display: none; }
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal:has(.browser-filters-check:checked):has(.browser-detail > .empty-state) > .browser-filters { max-height: 46dvh; }
+ }
