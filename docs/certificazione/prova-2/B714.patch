@@ -1,0 +1,10 @@
+diff --git a/src/components/desktop/WeaponsPanel.tsx b/src/components/desktop/WeaponsPanel.tsx
+--- a/src/components/desktop/WeaponsPanel.tsx
++++ b/src/components/desktop/WeaponsPanel.tsx
+@@ -495,5 +495,4 @@ export const WeaponsPanel: React.FC<WeaponsPanelProps> = React.memo(({
+                                             className={`prof-badge ${idx + 1 <= badgeCount ? 'active' : ''}`}
+-                                            title={t(`proficiency.${rank}`)}
+                                         >
+-                                            {t(`prof.short.${rank}`)}
++                                            {['T', 'E', 'M', 'L'][idx]}
+                                         </span>

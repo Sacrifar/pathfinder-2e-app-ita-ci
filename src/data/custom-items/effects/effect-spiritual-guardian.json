@@ -1,0 +1,20 @@
+{
+    "_id": "customSpirGrd001",
+    "name": "Spell Effect: Spiritual Guardian",
+    "type": "effect",
+    "system": {
+        "description": {
+            "value": "<p>Granted by @UUID[Compendium.pf2e.spells-srd.Item.Spiritual Guardian]</p>"
+        },
+        "duration": {
+            "expiry": null,
+            "sustained": true,
+            "unit": "minutes",
+            "value": 1
+        },
+        "level": {
+            "value": 5
+        },
+        "rules": []
+    }
+}
