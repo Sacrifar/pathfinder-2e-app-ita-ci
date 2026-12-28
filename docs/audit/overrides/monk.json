@@ -1,0 +1,732 @@
+{
+ "Flurry of Blows": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione senza regole Foundry; monkFlurry.ts riscritto con i valori reali (1 azione, 2 Strike, MAP normale, una volta per turno solo testo); rimossi 2 azioni/MAP -5/Triangle Shot +1 colpo e 'Impossible Flurry' liv 18; danni combinati e limite per turno non calcolati"
+ },
+ "Powerful Fist": {
+  "status": "A",
+  "priority": "-",
+  "note": "hasPowerfulFist (fistStrike.ts): pugno 1d6 e senza tratto nonlethal per Monaco (e Martial Artist Dedication); usato da WeaponsPanel/danni (fistStrike.test.ts)"
+ },
+ "Incredible Movement": {
+  "status": "A",
+  "priority": "-",
+  "note": "classSpeedBonus.ts: bonus di stato 5*floor((lv+5)/4) alla velocita' terrestre se non armato, applicato in recalcMovementSenses (classSpeedBonus.test.ts); coincide con la formula Foundry"
+ },
+ "Mystic Strikes": {
+  "status": "A",
+  "priority": "-",
+  "note": "monkStrikeAlterations.ts (applyMonkStrikeAlterations in WeaponsPanel): tratto magical su colpi senz'armi (e armi monk con Monastic Weaponry) da liv 3 (monkStrikeAlterations.test.ts)"
+ },
+ "Expert Strikes": {
+  "status": "A",
+  "priority": "-",
+  "note": "proficienza esperta a 5 (classProgressions) + specializzazione critica brawling mostrata automaticamente (hasAutoCriticalSpecialization); l'effetto critico non e' applicato a mano ai danni"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: percezione esperta a 5 (perception: prog(1,[5,2])), coincide con classes/monk.json"
+ },
+ "Path to Perfection": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta salvezza (CharacterChoiceModal 'monkPath' -> character.monkPathToPerfection); recalcDefenses usa getMonkPathToPerfectionRank (maestro) e saveDegreeUpgrades da successo a critico; se la scelta manca si assumono Volonta/Tempra/Volonta (DEFAULT_MONK_PATH_TO_PERFECTION)"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts: +2/+3/+4 per rango esperto/maestro/leggendario da liv 7 (livelli di default), entra in damageBreakdown anche per i pugni"
+ },
+ "Metal Strikes": {
+  "status": "A",
+  "priority": "-",
+  "note": "monkStrikeAlterations.ts (applyMonkStrikeAlterations in WeaponsPanel): materiali cold iron + silver sui colpi senz'armi da liv 9 (badge in WeaponsPanel)"
+ },
+ "Monk Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: CD di classe esperta a 9 (monkClassDC.test.ts); spellcasting esperto a 9 applicato sempre dalla progressione, senza controllare il talento Qi Spells (la regola Foundry lo richiede)"
+ },
+ "Second Path to Perfection": {
+  "status": "A",
+  "priority": "-",
+  "note": "stesso flusso di Path to Perfection: seconda scelta (liv 11) in monkPathToPerfection, rango maestro e successo->critico calcolati"
+ },
+ "Graceful Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: unarmored maestro a 13"
+ },
+ "Master Strikes": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: unarmed/semplici maestro a 13 (weaponProficiencies); weaponFamiliarity.monkStrikesRank lo usa per i predicati feature:master-strikes"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts: raddoppio (+4/+6/+8) da liv 15 (livelli di default)"
+ },
+ "Greater Weapon Specialization (Level 15)": {
+  "status": "A",
+  "priority": "-",
+  "note": "voce fantasma di classes/monk.json senza file Foundry; l'effetto e' quello di Greater Weapon Specialization (weaponSpecialization.ts)"
+ },
+ "Third Path to Perfection": {
+  "status": "A",
+  "priority": "-",
+  "note": "terza scelta (liv 15) leggendaria in getMonkPathToPerfectionRank; saveDegreeUpgrades: critico fallimento->fallimento e meta' danni su fallimento (flag halfDamageOnFailure)"
+ },
+ "Adamantine Strikes": {
+  "status": "A",
+  "priority": "-",
+  "note": "monkStrikeAlterations.ts (applyMonkStrikeAlterations in WeaponsPanel): materiale adamantio da liv 17"
+ },
+ "Graceful Legend": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: unarmored leggendario e CD di classe maestra a 17, spellcasting maestro a 17 (sempre, senza controllare Qi Spells)"
+ },
+ "Perfected Form": {
+  "status": "P",
+  "priority": "L",
+  "note": "gestita al tavolo (decisione utente); toggle 'perfected-form' in WeaponsPanel (getAttackMinD20) porta il d20 minimo a 10 sul Strike scelto; il limite 'primo Strike del turno' resta al giocatore"
+ },
+ "Crane Stance": {
+  "status": "A",
+  "priority": "-",
+  "note": "WeaponsPanel/STANCE_STRIKES (grantedUnarmedStrikes.ts): Strike Crane Wing 1d6 agile/finesse/nonlethal e +1 circostanza alla CA (sheetStats); bonus di salto solo testo; requisito 'senza armatura' non verificato"
+ },
+ "Dragon Stance": {
+  "status": "A",
+  "priority": "-",
+  "note": "STANCE_STRIKES: Strike Dragon Tail 1d10 backswing/nonlethal; ignorare il primo quadrato di terreno difficile solo testo"
+ },
+ "Mountain Stance": {
+  "status": "A",
+  "priority": "-",
+  "note": "STANCE_STRIKES: Strike Falling Stone, +4 oggetto CA, tetto Des 0 (sheetStats) e Velocita' -5 (recalcMovementSenses); requisito 'toccare il terreno' non verificato"
+ },
+ "Stumbling Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "calcolato: Strike Stumbling Swing; non calcolato: +1 circostanza a Inganno per Fintare"
+ },
+ "Tiger Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "calcolato: Strike Tiger Claw 1d8 e sanguinamento persistente 1d4 sul critico (pulsante del persistente del Colpo); non calcolato: Passo di 10 ft"
+ },
+ "Wolf Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "calcolato: Strike Wolf Jaw; non calcolato: tratto trip quando si fiancheggia"
+ },
+ "Flood Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "Strike della postura gia' in STANCE_STRIKES; effetti in featSupplementRules con toggle stance:<slug> (monkStanceEffects.test.ts): trattenere il respiro e arma Fiume in Piena senza malus sott'acqua gestiti al tavolo"
+ },
+ "Gorilla Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "regola supplementare in featSupplementRules.ts con predicato stance:<slug> (toggle della postura: attivata dal modale Monk o dal pannello situazionale); Strike e CA della postura gia' in STANCE_STRIKES; test monkStanceEffects.test.ts: +2 circostanza ad Atletica solo come modificatore opzionale sul tiro Scalare; successo->critico su Scalare non applicato (promemoria)"
+ },
+ "Rain of Embers Stance": {
+  "status": "A",
+  "priority": "-",
+  "note": "regola supplementare in featSupplementRules.ts con predicato stance:<slug> (toggle della postura: attivata dal modale Monk o dal pannello situazionale); Strike e CA della postura gia' in STANCE_STRIKES; test monkStanceEffects.test.ts: resistenza al fuoco = meta' livello (min 1) con toggle; +1 stato CA e Strike gia' calcolati"
+ },
+ "Stoked Flame Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "regola supplementare in featSupplementRules.ts con predicato stance:<slug> (toggle della postura: attivata dal modale Monk o dal pannello situazionale); Strike e CA della postura gia' in STANCE_STRIKES; test monkStanceEffects.test.ts: bonus di stato Velocita' +5 (con Incredible Movement: bonus IM + 5, stesso tipo quindi non cumulabile); effetto alternativo della specializzazione critica non gestito"
+ },
+ "Reflective Ripple Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "Strike della postura gia' in STANCE_STRIKES; effetti in featSupplementRules con toggle stance:<slug> (monkStanceEffects.test.ts): +1 circostanza Atletica per Disarmare/Nuotare/Sgambettare (opzionale sul tiro); bonus CD Riflessi non modellato"
+ },
+ "Rushing Goat Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "Strike della postura gia' in STANCE_STRIKES; effetti in featSupplementRules con toggle stance:<slug> (monkStanceEffects.test.ts): bonus ai danni dopo Scalare/Passo/Salto dipende dall'azione precedente: tavolo"
+ },
+ "Twisting Petal Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "Strike della postura gia' in STANCE_STRIKES; effetti in featSupplementRules con toggle stance:<slug> (monkStanceEffects.test.ts): +1 Atletica a Spingere e +1 Inganno a Fintare (opzionali); bonus alle CD non modellati"
+ },
+ "Waterfowl Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "con la postura attiva dandpatta, scimitar, talwar e zulfikar hanno il tratto monk (hasMonkTrait, con Monastic Weaponry); danno extra su Rotolare/Saltare sopra una creatura solo testo"
+ },
+ "Cobra Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "regola supplementare in featSupplementRules.ts con predicato stance:<slug> (toggle della postura: attivata dal modale Monk o dal pannello situazionale); Strike e CA della postura gia' in STANCE_STRIKES; test monkStanceEffects.test.ts: +1 circostanza Tempra e resistenza al veleno = meta' livello con toggle; CD Tempra +1 non modellata"
+ },
+ "Peafowl Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "gestito al tavolo (scheda cartacea senza mappa/bersagli): requisito spada monk e Passo gratuito dopo un colpo: economia di azioni/posizione, tavolo"
+ },
+ "Asp Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "Strike della postura gia' in STANCE_STRIKES; effetti in featSupplementRules con toggle stance:<slug> (monkStanceEffects.test.ts): resistenza al veleno meta' livello; danni perforanti dei pugni e Sickened su critico del Flurry non modellati"
+ },
+ "Ironblood Stance": {
+  "status": "A",
+  "priority": "-",
+  "note": "regola supplementare in featSupplementRules.ts con predicato stance:<slug> (toggle della postura: attivata dal modale Monk o dal pannello situazionale); Strike e CA della postura gia' in STANCE_STRIKES; test monkStanceEffects.test.ts: resistenza 2/3/4/5 a tutti i danni (12/16/20) con toggle"
+ },
+ "Jellyfish Stance": {
+  "status": "A",
+  "priority": "-",
+  "note": "regola supplementare in featSupplementRules.ts con predicato stance:<slug> (toggle della postura: attivata dal modale Monk o dal pannello situazionale); Strike e CA della postura gia' in STANCE_STRIKES; test monkStanceEffects.test.ts: +2 circostanza Riflessi con toggle; +2 a Sfuggire/Stringersi come modificatori opzionali"
+ },
+ "Kaiju Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "regola supplementare in featSupplementRules.ts con predicato stance:<slug> (toggle della postura: attivata dal modale Monk o dal pannello situazionale); Strike e CA della postura gia' in STANCE_STRIKES; test monkStanceEffects.test.ts: taglia Grande con toggle; Clumsy 1 da applicare a mano dalla barra condizioni, ignorare terreno difficile e danno ad area su critico solo testo"
+ },
+ "Tangled Forest Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "postura senza Strike ne' effetti nel motore (non e' in STANCE_STRIKES): Strike lashing branch e reazione ai movimenti nemici; solo l'attivazione in MonkModal (activeMonkStance) accende il toggle self:effect:<slug> usato da altri talenti; la reazione contro i nemici che si muovono dipende da bersagli/posizioni: gestita al tavolo (nessuna mappa)"
+ },
+ "Whirling Blade Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "gestito al tavolo (scheda cartacea senza mappa/bersagli): armi lanciate dopo il Strike e ritorno a fine turno dipendono da bersagli e distanze (nessuna mappa): tavolo"
+ },
+ "Shooting Stars Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "con la postura attiva gli shuriken hanno il tratto monk (hasMonkTrait); usare gli shuriken al posto dei colpi senz'armi per i talenti Monk resta a carico del giocatore"
+ },
+ "Fuse Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "gestito al tavolo (scheda cartacea senza mappa/bersagli): fusione di due posture scelte dal giocatore con nome libero: nessun modello di scelta/nome; i toggle delle singole posture si possono accendere a mano, ma l'app ne ammette una sola"
+ },
+ "Vitality-Manipulating Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "gestito al tavolo (scheda cartacea senza mappa/bersagli): Strike a distanza vitality blast (1d4 vuoto, 30 ft) e variante di Stunning Fist non modellati: STANCE_STRIKES ammette solo Strike in mischia esclusivi della postura"
+ },
+ "Monastic Archer Stance": {
+  "status": "P",
+  "priority": "L",
+  "note": "calcolato: MartialProficiency monastic-archery (weaponFamiliarity.martialProficiencyRank, rango da Expert/Master Strikes) per archi; non calcolato: la postura (nessun toggle/Strike, restrizioni)"
+ },
+ "Monastic Weaponry": {
+  "status": "P",
+  "priority": "M",
+  "note": "calcolato: MartialProficiency armi monk semplici/marziali = rango unarmed fino a maestro (weaponFamiliarity); non calcolato: specializzazione critica (CriticalSpecialization non letta) e accesso a armi monk non comuni; monkWeapons.ts e' solo lista UI per MonkModal"
+ },
+ "Advanced Monastic Weaponry": {
+  "status": "A",
+  "priority": "-",
+  "note": "MartialProficiency sameAs martial per armi monk avanzate, letta da weaponFamiliarity"
+ },
+ "Qi Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'incantesimo qi salvata sul talento (archetypeSpellFeats qiSpell1/3/8/9, test 'Monk Qi Spells family') e aggiunta ai focus spell; nessun punto focus aggiuntivo oltre a Qi Spells (il testo non lo prevede); +1 punto focus da focusCalculator; tradizione/caratteristica assunte divine/Saggezza"
+ },
+ "Advanced Qi Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'incantesimo qi salvata sul talento (archetypeSpellFeats qiSpell1/3/8/9, test 'Monk Qi Spells family') e aggiunta ai focus spell; nessun punto focus aggiuntivo oltre a Qi Spells (il testo non lo prevede)"
+ },
+ "Master Qi Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'incantesimo qi salvata sul talento (archetypeSpellFeats qiSpell1/3/8/9, test 'Monk Qi Spells family') e aggiunta ai focus spell; nessun punto focus aggiuntivo oltre a Qi Spells (il testo non lo prevede)"
+ },
+ "Grandmaster Qi Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta dell'incantesimo qi salvata sul talento (archetypeSpellFeats qiSpell1/3/8/9, test 'Monk Qi Spells family') e aggiunta ai focus spell; nessun punto focus aggiuntivo oltre a Qi Spells (il testo non lo prevede)"
+ },
+ "Wind Jump": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats.ts concede l'incantesimo focus wind jump e +1 punto focus (la regola Foundry lo dice esplicitamente solo per Ki Cutting Sight e Wronged Monk's Wrath); incantesimo presente in spells/focus"
+ },
+ "Shadow's Web": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats.ts concede l'incantesimo focus shadow's web e +1 punto focus (la regola Foundry lo dice esplicitamente solo per Ki Cutting Sight e Wronged Monk's Wrath); incantesimo presente in spells/focus"
+ },
+ "Harmonize Self": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats.ts concede l'incantesimo focus harmonize self e +1 punto focus (la regola Foundry lo dice esplicitamente solo per Ki Cutting Sight e Wronged Monk's Wrath); incantesimo presente in spells/focus"
+ },
+ "Ki Cutting Sight": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats.ts concede l'incantesimo focus ki cutting sight e +1 punto focus (la regola Foundry lo dice esplicitamente solo per Ki Cutting Sight e Wronged Monk's Wrath); incantesimo presente in spells/focus"
+ },
+ "Wronged Monk's Wrath": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats.ts concede l'incantesimo focus wronged monk's wrath e +1 punto focus (la regola Foundry lo dice esplicitamente solo per Ki Cutting Sight e Wronged Monk's Wrath); incantesimo presente in spells/focus"
+ },
+ "Clinging Shadows Initiate": {
+  "status": "A",
+  "priority": "-",
+  "note": "concede l'incantesimo-postura (archetypeSpellFeats) e +1 punto focus; gli Strike della postura non sono modellati"
+ },
+ "Wild Winds Initiate": {
+  "status": "A",
+  "priority": "-",
+  "note": "concede l'incantesimo-postura (archetypeSpellFeats) e +1 punto focus; gli Strike della postura non sono modellati"
+ },
+ "Ancestral Weaponry": {
+  "status": "P",
+  "priority": "L",
+  "note": "monkStrikeAlterations.hasMonkTrait: armi in mischia agile/finesse con il tratto della propria ascendenza contano come monk (la scelta dell'ascendenza non e' salvata: si assume la propria); il resto dei benefici monk richiede Monastic Weaponry"
+ },
+ "Brawling Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "hasAutoCriticalSpecialization: crit spec automatica per Strike brawling e armi monk addestrate (con Monastic Weaponry)"
+ },
+ "Crushing Grab": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo Note (non letta): danni da Forza sull'Afferrare non calcolati"
+ },
+ "Dancing Leaf": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo Note; salto +5 ft e caduta solo testo"
+ },
+ "Elemental Fist": {
+  "status": "A",
+  "priority": "-",
+  "note": "Inner Upheaval offre anche electricity/bludgeoning/fire/slashing/cold (qiSpellDamageTypes.ts): selettore del tipo di danno nella riga dell'incantesimo in SpellRow, scelta salvata in character.qiSpellDamageType e applicata al tiro nel dice box (SpellsPanel); test qiSpellDamageTypes.test.ts; il tratto dell'elemento aggiunto resta testo"
+ },
+ "Student of Water": {
+  "status": "P",
+  "priority": "L",
+  "note": "gestito al tavolo (scheda cartacea senza mappa/bersagli): GrantItem di Underwater Marauder / Water Sprint dipende dal rango di Atletica; copertura sott'acqua dipende dalla posizione: tavolo"
+ },
+ "Stunning Blows": {
+  "status": "B",
+  "priority": "L",
+  "note": "RollOption toggleable ma solo con Note (non letta): nessun effetto calcolato; storditura solo testo"
+ },
+ "Deflect Projectile": {
+  "status": "A",
+  "priority": "-",
+  "note": "RollOption toggleable + FlatModifier +4 circostanza alla CA contro attacchi a distanza fisici: modificatore opzionale CA (situationalEffects -> acOptionalModifiers in DesktopCharacterLayout) con toggle; la condizione 'mano libera' resta da confermare"
+ },
+ "Divert Streamflow": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo (reazione)"
+ },
+ "Flurry of Maneuvers": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice (la Flurry non ha logica); solo detector in monkFlurry (UI)"
+ },
+ "Flying Kick": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Guarded Movement": {
+  "status": "A",
+  "priority": "-",
+  "note": "RollOption toggleable 'guarded-movement' + FlatModifier +4 circostanza CA: con il toggle acceso entra nella CA (processFeatFlatModifiers)"
+ },
+ "Stand Still": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo (reazione)"
+ },
+ "Tributary Circulation": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Align Qi": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo (cura livello+Sag una volta/ora)"
+ },
+ "Blazing Talon Surge": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale di danno +1d4 fuoco persistente (non raddoppiato sul critico) sul Strike fire talon con Rain of Embers Stance attiva (getMonkActionStrikeModifiers, monkStanceEffects.test.ts); Falcata e Afferrare a carico del giocatore"
+ },
+ "Crane Flutter": {
+  "status": "P",
+  "priority": "L",
+  "note": "calcolato (come modificatore opzionale CA, condizione 'crane-flutter' confermata a mano): +3 CA circostanza; non calcolato: -2 al Strike di ritorno (selector crane-wing-attack non mappato), stacking col +1 della postura non gestito esplicitamente"
+ },
+ "Culvert's Collapse": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale di danno +1d8 sanguinamento persistente sul Strike flooded river con Flood Stance attiva (getMonkActionStrikeModifiers); requisito 'danneggiato dall'ultimo turno' a carico del giocatore"
+ },
+ "Dragon Roar": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale +4 circostanza al danno con Dragon Stance attiva (getMonkActionStrikeModifiers); paura e CD Intimidire a carico del tavolo"
+ },
+ "Gorilla Pound": {
+  "status": "P",
+  "priority": "L",
+  "note": "BaseSpeed scalare 15 con predicato self:effect:gorilla-stance (letto da recalcMovementSenses, richiede toggle/postura); azione e bonus ai danni solo testo; Gorilla Stance assente"
+ },
+ "Inner Fire (Monk)": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance freddo/fuoco floor(lv/2) con predicato self:effect:stoked-flame-stance letta da recalcDefenses (toggle o activeMonkStance); danno da fuoco riflesso solo testo; Stoked Flame Stance senza Strike"
+ },
+ "Momentous Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Mountain Stronghold": {
+  "status": "P",
+  "priority": "L",
+  "note": "tetto Des della Mountain Stance 0->1 (getStanceAcEffects); +2 CA dell'azione solo testo"
+ },
+ "One-Inch Punch": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatori opzionali sul danno (2 azioni = +1 dado arma, 3 azioni = +2; x2 da liv 10, x3 da liv 18) per pugni e armi monk con Monastic Weaponry: getMonkActionStrikeModifiers in weaponOptionalModifiers (monkStrikeAlterations.test.ts)"
+ },
+ "Return Fire": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Stumbling Feint": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Tiger Slash": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale sul danno del Tiger Claw in Tiger Stance (+2 dadi arma, +3 da liv 14; getMonkActionStrikeModifiers); il sanguinamento persistente col +For sul critico e' un pulsante del persistente (1d4+For, da usare al posto dell'1d4 dell'artiglio); push di 5 ft solo testo"
+ },
+ "Water Step": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Whirling Throw": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Wolf Drag": {
+  "status": "P",
+  "priority": "L",
+  "note": "promemoria sul Strike wolf jaw con Wolf Stance attiva (fatale d12, prono su colpo) tramite degreeNote; il tratto non e' aggiunto al tiro"
+ },
+ "Mixed Maneuver": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Pinning Fire": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Projectile Snatching": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Rippling Spin": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo (reazione)"
+ },
+ "Scattering in Spring": {
+  "status": "P",
+  "priority": "L",
+  "note": "AC +2 circostanza come modificatore opzionale/toggle (richiede self:effect:twisting-petal-stance); AdjustDegreeOfSuccess (successo->critico a Fintare/Spingere) non letta"
+ },
+ "Snakebird's Shadow": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Wake to Strife": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Wall Run": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Blazing Streak": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Cobra Envenom": {
+  "status": "P",
+  "priority": "L",
+  "note": "supplemento: bonus circostanza Tempra della Cobra Stance sale a +2 con il talento; portata +5 ft e veleno persistente solo testo"
+ },
+ "Entwined Energy Ki": {
+  "status": "A",
+  "priority": "-",
+  "note": "il tipo scelto sul talento (acid/cold/electricity/fire/sonic) e' selezionabile per Qi Blast, Qi Form e Inner Upheaval (qiSpellDamageTypes.ts): selettore del tipo di danno nella riga dell'incantesimo in SpellRow, scelta salvata in character.qiSpellDamageType e applicata al tiro nel dice box (SpellsPanel); test qiSpellDamageTypes.test.ts"
+ },
+ "Knockback Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Lessons of Flux": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Peafowl Strut": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Prevailing Position": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo (reazione)"
+ },
+ "Sleeper Hold": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Wave Dashes Rocks": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Winding Flow": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Diamond Soul": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier +1 stato alle salvezze contro magia: modificatore opzionale (selector saving-throw -> all-saves) con condizione tratto magico confermata a mano"
+ },
+ "Disrupt Qi": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Dodging Roll": {
+  "status": "P",
+  "priority": "L",
+  "note": "Resistance a tutti i danni = livello (o livello+Des) con predicato dodging-roll:in/out: resistenza condizionale mostrata da recalcDefenses; il Passo non e' gestito"
+ },
+ "Five-Gods Ram": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo Note; nessun calcolo"
+ },
+ "Focused Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Improved Knockback": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Meditative Focus": {
+  "status": "P",
+  "priority": "L",
+  "note": "il pulsante Rifocalizza di FocusTracker ripristina gia' tutti i punti focus (per tutte le classi, anche senza il talento: comportamento generico, da rivedere fuori dal fix Monk)"
+ },
+ "Overwhelming Breath": {
+  "status": "P",
+  "priority": "L",
+  "note": "gestito al tavolo (scheda cartacea senza mappa/bersagli): spellshape: ignorare resistenze fisiche pari al livello dipende dal bersaglio: tavolo"
+ },
+ "Reflexive Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo Note sull'iniziativa"
+ },
+ "Sense Ki": {
+  "status": "A",
+  "priority": "-",
+  "note": "regola supplementare: Sense lifesense impreciso 30 ft (featSupplementRules)"
+ },
+ "Wave Spiral": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Whirling in the Summer Storm": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Explosive Death Drop": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Ironblood Surge": {
+  "status": "P",
+  "priority": "L",
+  "note": "CA +1 circostanza e resistenza = mod Forza come effetti opzionali/condizionali con toggle; manca la Ironblood Stance"
+ },
+ "Mountain Quake": {
+  "status": "P",
+  "priority": "L",
+  "note": "tetto Des della Mountain Stance 2 (getStanceAcEffects); danno ad area solo testo"
+ },
+ "Peerless Form": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier +2 stato a Tempra e Volonta' sempre attivo (processFeatFlatModifiers)"
+ },
+ "Tangled Forest Rake": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Timeless Body": {
+  "status": "A",
+  "priority": "-",
+  "note": "Resistance veleno floor(lv/2) (recalcDefenses) e +2 stato alle salvezze contro veleno/malattia come modificatore opzionale"
+ },
+ "Tongue of Sun and Moon": {
+  "status": "A",
+  "priority": "-",
+  "note": "featSupplementRules: tutte le lingue parlate (featSupplementRules.test.ts)"
+ },
+ "Wild Winds Gust": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "World-Breaking Footfall": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Electric Counter": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo (reazione)"
+ },
+ "Enlightened Presence": {
+  "status": "P",
+  "priority": "L",
+  "note": "regola supplementare: +2 stato Volonta' vs effetti mentali per se' (modificatore opzionale, predicato 'mental'); l'aura per gli alleati non e' tracciata (nessuna mappa)"
+ },
+ "Flinging Blow": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "One-Millimeter Punch": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo Note; nessun calcolo"
+ },
+ "Shattering Strike (Monk)": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Diamond Fists": {
+  "status": "A",
+  "priority": "-",
+  "note": "monkStrikeAlterations.ts (applyMonkStrikeAlterations in WeaponsPanel): forceful + deadly d10, dado danni +1 gradino se aveva gia' forceful/deadly"
+ },
+ "Effortless Reach": {
+  "status": "A",
+  "priority": "-",
+  "note": "monkStrikeAlterations.ts (applyMonkStrikeAlterations in WeaponsPanel): tratto reach sui colpi senz'armi"
+ },
+ "Qi Center": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Swift River": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Triangle Shot": {
+  "status": "C",
+  "priority": "L",
+  "note": "toggle triangle-shot con FlatModifier -2 (selector ranged-attack-roll non mappato): nessuna penalita' applicata; rimosso il +1 colpo inventato da monkFlurry.ts"
+ },
+ "Deadly Strikes": {
+  "status": "A",
+  "priority": "-",
+  "note": "monkStrikeAlterations.ts: deadly d10 sui colpi senz'armi; sul critico il tiro danni aggiunge i dadi deadly non raddoppiati (deadlyCriticalDice, GlobalDiceDisplay)"
+ },
+ "Endurance of the Rooted Tree": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Enduring Quickness": {
+  "status": "P",
+  "priority": "L",
+  "note": "Quickened permanente e uso dell'azione extra (Stride/Leap, salti) sono economia di azioni gestita al tavolo; nessun modello di condizione permanente nell'app (come Weapon Supremacy, solo promemoria nel modale)"
+ },
+ "Godbreaker": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Golden Body": {
+  "status": "A",
+  "priority": "-",
+  "note": "monkStrikeAlterations.ts: deadly d12 (dadi extra sul critico) + FastHealing 20 (recalcDefenses)"
+ },
+ "Immortal Techniques": {
+  "status": "P",
+  "priority": "L",
+  "note": "MonkModal Overview: pulsante +20 PF temporanei (max, non si sommano), flag 'usato questo round' azzerabile a mano e rimozione manuale dei PF temporanei; il trigger (azione monk+stance) resta a carico del giocatore; rif: monkImmortalTechniques"
+ },
+ "Impossible Technique": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo (reazione, fortuna)"
+ },
+ "Lightning Qi": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ },
+ "Wake of Devastation": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun codice di calcolo"
+ }
+}
