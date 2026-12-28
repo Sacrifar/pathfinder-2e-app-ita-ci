@@ -1,0 +1,8 @@
+diff --git a/src/i18n/it.ts b/src/i18n/it.ts
+--- a/src/i18n/it.ts
++++ b/src/i18n/it.ts
+@@ -6374,3 +6374,3 @@ export const it: Record<string, string> = {
+     'situational.selector.initiative': 'Iniziativa',
+-    'situational.selector.initiative-perception': 'Iniziativa (Percezione)',
++    'situational.selector.initiative-perception': 'Initiative Perception',
+     'situational.situation.shawl-of-seasons:current-season': 'Stagione corrente (Scialle delle Stagioni)',

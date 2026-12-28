@@ -1,0 +1,11 @@
+{
+  "_info": "Difetti di layout VOLUTI, ignorati da scripts/qa/layout.mjs. Ogni voce: tipo (nome del tipo o '*', accetta un'alternativa regex come 'ellissi|taglio'), sel (regex sull'etichetta dell'elemento, es. '^span\\\\.badge'), schermata (regex facoltativa su 'nome@larghezza'), motivo (obbligatorio, >= 10 caratteri: perché non è un difetto). Preferire una voce stretta (sel preciso, schermata indicata) a una larga.",
+  "voci": [
+    {
+      "tipo": "bersaglio-piccolo",
+      "sel": "^button\\.hero-point-icon\\.",
+      "schermata": "@768$",
+      "motivo": "Pallino di 22 px a vista, area di tocco di 28x28 px con ::after (il controllo misura solo l'elemento); le misure le tiene touchTargets.dom.test.tsx"
+    }
+  ]
+}

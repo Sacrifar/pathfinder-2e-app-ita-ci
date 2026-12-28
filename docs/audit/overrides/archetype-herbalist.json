@@ -1,0 +1,32 @@
+{
+ "Advanced Herbalism": {
+  "status": "A",
+  "priority": "M",
+  "note": "ActiveEffectLike crafting.entries.advancedAlchemy.maxSlots letta da craftingSlots"
+ },
+ "Endemic Herbs": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fresh Ingredients": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Natura con predicato (opzionale)"
+ },
+ "Gravelands Herbalist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Herbalist Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "Natura (ActiveEffectLike) + formule/slot di creazione erboristici (alchemicalCraftingFormulas, craftingSlots, sheetTabs); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Poultice Preparation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
