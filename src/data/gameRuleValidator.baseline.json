@@ -1,0 +1,19 @@
+{
+  "_motivi": {
+    "gameRules.spells": "info \"Spell slot validation not yet implemented\": il controllo degli slot degli incantesimi non esiste ancora (segnaposto del validatore)"
+  },
+  "gameRules": {
+    "errors": 0,
+    "warnings": 0,
+    "info": 1,
+    "byCategory": {
+      "spells": 1
+    }
+  },
+  "dataValidator": {
+    "errors": 0,
+    "warnings": 0,
+    "info": 0,
+    "byCategory": {}
+  }
+}

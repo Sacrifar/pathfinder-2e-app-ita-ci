@@ -1,0 +1,52 @@
+{
+ "Mockingbird's Disarm": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tumbling Opportunist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Virtuosic Dancer": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem (talento) + FlatModifier Esibizione +1 con predicato (opzionale per tiro); resto testo"
+ },
+ "Quick Spring": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Acrobat Dedication": {
+  "status": "A",
+  "priority": "L",
+  "note": "Acrobatica esperto/maestro 7/leggendario 15 con ActiveEffectLike a formula (featSkillEffects, evaluateRuleNumber); crit su Tumble Through solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Contortionist": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem concede il talento Quick Squeeze; Squeeze a piena Velocita' e vantaggio vs immobilizzazione solo testo"
+ },
+ "Dodge Away": {
+  "status": "A",
+  "priority": "L",
+  "note": "FlatModifier CA +1 con predicato (reazione): modificatore situazionale generico (situationalEffects); il movimento e' testo"
+ },
+ "Graceful Leaper": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Show-Off": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tumbling Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
