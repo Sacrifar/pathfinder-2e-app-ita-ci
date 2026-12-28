@@ -1,0 +1,42 @@
+/* Tasto Furia sulla scheda (RageToggle): l'aspetto che prendeva in prestito dalla finestra del Barbaro. */
+
+.rage-toggle {
+    background: rgba(255, 255, 255, 0.03);
+    border: 2px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    transition: all 0.2s ease;
+}
+
+.rage-toggle .rage-start-btn {
+    font-size: 16px;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: #fff;
+    border: none;
+}
+
+/* avviso «animale non scelto» sotto il tasto Furia (Istinto Animale) */
+.rage-toggle .rage-animal-missing {
+    margin-top: 8px;
+}
+
+/* attesa dei PF temporanei dopo la Furia (RageTempHpLockNotice): sulla scheda e nella finestra del Barbaro */
+.rage-hp-lock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.rage-hp-lock p {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+/* più scuro del prestito (#ef4444 dava 3,8:1 col bianco); batte l'hover globale di .btn-primary */
+.rage-toggle .rage-start-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    transform: scale(1.05);
+}
