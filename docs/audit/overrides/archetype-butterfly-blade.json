@@ -1,0 +1,27 @@
+{
+ "Butterfly Blade Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Inganno+Furtivita' addestrate o esperte se gia' addestrate (featSkillGrants); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Butterfly's Kiss": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Deadly Butterfly": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Innocent Butterfly": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mastermind's Eye": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
