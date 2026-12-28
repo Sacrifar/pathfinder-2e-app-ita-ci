@@ -1,0 +1,27 @@
+{
+ "Accursed Clay Fist": {
+  "status": "D",
+  "priority": "L",
+  "note": "regola Strike non letta"
+ },
+ "Golem Grafter Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier hp (flag golemGrafter.featCount, recalculateHP) e Resistance; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Iron Lung": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem/AdjustDegreeOfSuccess non letti"
+ },
+ "Legs of Stone": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier CD Tempra/Riflessi con predicato (opzionale)"
+ },
+ "Quicken Heartbeat": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione)"
+ }
+}

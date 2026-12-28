@@ -1,0 +1,572 @@
+{
+ "Amulet": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Bell": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Censer": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Chalice": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Lantern": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Mirror": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Regalia": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Shield": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Tome": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Wand": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Weapon": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Esoteric Lore": {
+  "status": "A",
+  "priority": "-",
+  "note": "featSkillEffects.ts: abilita' Esoteric Lore con Carisma, addestrato L1, esperto 3, maestro 7, leggendario 15 (ESOTERIC_LORE_PROGRESSION, coincide con la regola Foundry); il talento gratuito Dubious Knowledge non verificato"
+ },
+ "Exploit Vulnerability": {
+  "status": "P",
+  "priority": "M",
+  "note": "classFeatureChoices: Antitesi Personale (2 + meta livello) come danno piatto ai Colpi con toggle situazionale self:effect:personal-antithesis; non modellati: check Esoteric Lore, debolezza mortale (valore dipende dalla creatura), colpi magici sul critico; il danno piatto raddoppia sul critico (la debolezza reale no). Test in thaumaturgeFeatRules.test.ts"
+ },
+ "First Implement and Esoterica": {
+  "status": "P",
+  "priority": "L",
+  "note": "Scelta registrata (primo implemento via classSpecializationId, extra via Second/Third Implement); l'Initiate Benefit e' applicato da getChosenClassFeatures dove ha un numero (vedi le voci Initiate Benefit); azione dell'implemento listata in ActionsPanel; adept/paragon scelti nel modale. Effetti su bersagli, aure e alleati (Intensify Vulnerability, aure, condizioni inflitte) non modellabili da tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Implement's Empowerment": {
+  "status": "A",
+  "priority": "-",
+  "note": "classFeatureStrikes: +2 per dado dell'arma (damageDice = base + striking, passato da pf2e-math/damageBreakdown/weaponOptionalModifiers) con toggle situazionale implement-held (disabledIf Foundry); la voce morta 'implements-empowerment' in classAbilityProgressions.ts e' stata rimossa; test in classFeatureStrikes.test.ts. Restrizione 'mani occupate' non modellata"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: Riflessi esperto al 3"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza armi esperta al 5 da classProgressions; la regola Foundry concede la critical specialization solo allo Spadaccino (predicato class:swashbuckler), non al Taumaturgo; quella dell'implemento Arma e' una voce a parte (Initiate Benefit (Weapon))"
+ },
+ "Second Implement": {
+  "status": "A",
+  "priority": "-",
+  "note": "ThaumaturgeModal (tab Strumenti): aggiunta/rimozione degli implementi extra (addImplement/removeImplement, tipo diverso, tetto 2 al 5, 3 al 15; gli extra restano salvati se il livello scende); ogni implemento porta il suo Initiate Benefit via getChosenClassFeatures; test in thaumaturgeFeatRules.test.ts. Interact gratuito di scambio: promemoria nel testo del pannello [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Third Implement": {
+  "status": "A",
+  "priority": "-",
+  "note": "come Second Implement (terzo implemento, livello 15); intensify vulnerability dipende dal bersaglio (vedi Intensify Vulnerability)"
+ },
+ "Implement Adept": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta salvata in thaumaturgeImplements (adeptImplements / paragonImplement), UI nel ThaumaturgeModal (tab Strumenti); livello 7 letto dalle class feature; getChosenClassFeatures applica il beneficio all'implemento scelto (fallback: implemento unico, o l'altro di due); test in thaumaturgeFeatRules.test.ts"
+ },
+ "Second Adept": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta salvata in thaumaturgeImplements (adeptImplements / paragonImplement), UI nel ThaumaturgeModal (tab Strumenti); livello 11 letto dalle class feature; getChosenClassFeatures applica il beneficio all'implemento scelto (fallback: implemento unico, o l'altro di due); test in thaumaturgeFeatRules.test.ts"
+ },
+ "Implement Paragon": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta salvata in thaumaturgeImplements (adeptImplements / paragonImplement), UI nel ThaumaturgeModal (tab Strumenti); livello 17 letto dalle class feature; getChosenClassFeatures applica il beneficio all'implemento scelto (fallback: implemento unico, o l'altro di due); test in thaumaturgeFeatRules.test.ts"
+ },
+ "Intensify Vulnerability": {
+  "status": "P",
+  "priority": "L",
+  "note": "azione listata; i benefici Intensify dipendono da bersaglio/PF dell'implemento/aure (Shield: PF dello scudo o Durezza) e non sono modellabili senza stato di bersaglio: rimandati"
+ },
+ "Disciplined Mind": {
+  "status": "A",
+  "priority": "-",
+  "note": "saveDegreeUpgrades.ts: successo->critico sui TS con rango maestro, critico->fallimento e meta danno sui TS leggendari, derivati dal rango di classe (Volonta' maestra 7, leggendaria 13, Tempra maestra 15); il motore Foundry AdjustDegreeOfSuccess non serve. Nomi per tooltip aggiunti; test in thaumaturgeFeatRules.test.ts"
+ },
+ "Perfected Mind": {
+  "status": "A",
+  "priority": "-",
+  "note": "saveDegreeUpgrades.ts: successo->critico sui TS con rango maestro, critico->fallimento e meta danno sui TS leggendari, derivati dal rango di classe (Volonta' maestra 7, leggendaria 13, Tempra maestra 15); il motore Foundry AdjustDegreeOfSuccess non serve. Nomi per tooltip aggiunti; test in thaumaturgeFeatRules.test.ts"
+ },
+ "Earned Resilience": {
+  "status": "A",
+  "priority": "-",
+  "note": "saveDegreeUpgrades.ts: successo->critico sui TS con rango maestro, critico->fallimento e meta danno sui TS leggendari, derivati dal rango di classe (Volonta' maestra 7, leggendaria 13, Tempra maestra 15); il motore Foundry AdjustDegreeOfSuccess non serve. Nomi per tooltip aggiunti; test in thaumaturgeFeatRules.test.ts"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts: default 7/15 corretto per il Taumaturgo, usato in damageBreakdown (+2/+3/+4 per rank)"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts: raddoppio al 15, usato in damageBreakdown"
+ },
+ "Perception Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: Percezione maestra al 9 (la classe Foundry la da' al 9)"
+ },
+ "Thaumaturgic Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe esperta/maestra da classProgressions; l'aumento di abilita' extra (solo Arcana, Natura, Occultismo, Religione) si sceglie in ThaumaturgeModal (thaumaturgeImplements.extraSkillIncreases), applicato da recalculateSkills dal livello della feature (stessi limiti di un aumento normale); test in thaumaturgeFeatRules"
+ },
+ "Thaumaturgic Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "CD di classe esperta/maestra da classProgressions; l'aumento di abilita' extra (solo Arcana, Natura, Occultismo, Religione) si sceglie in ThaumaturgeModal (thaumaturgeImplements.extraSkillIncreases), applicato da recalculateSkills dal livello della feature (stessi limiti di un aumento normale); test in thaumaturgeFeatRules"
+ },
+ "Medium Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: armature leggera/media/senza armatura esperte all'11"
+ },
+ "Medium Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: armature maestre al 19"
+ },
+ "Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: competenza armi maestra al 13"
+ },
+ "Unlimited Esoterica": {
+  "status": "B",
+  "priority": "L",
+  "note": "Exploit/Intensify come azione gratuita: solo testo"
+ },
+ "Initiate Benefit (Amulet)": {
+  "status": "C",
+  "priority": "M",
+  "note": "fornisce l'azione Amulet's Abeyance, listata come testo in ActionsPanel; nessun effetto calcolato"
+ },
+ "Initiate Benefit (Bell)": {
+  "status": "C",
+  "priority": "M",
+  "note": "fornisce l'azione Ring Bell, listata come testo in ActionsPanel; nessun effetto calcolato"
+ },
+ "Initiate Benefit (Chalice)": {
+  "status": "C",
+  "priority": "M",
+  "note": "fornisce l'azione Drink from the Chalice, listata come testo in ActionsPanel; nessun effetto calcolato"
+ },
+ "Initiate Benefit (Mirror)": {
+  "status": "C",
+  "priority": "M",
+  "note": "fornisce l'azione Mirror's Reflection, listata come testo in ActionsPanel; nessun effetto calcolato"
+ },
+ "Initiate Benefit (Wand)": {
+  "status": "C",
+  "priority": "M",
+  "note": "fornisce l'azione Fling Magic (scelta elemento non gestita), listata come testo in ActionsPanel; nessun effetto calcolato"
+ },
+ "Initiate Benefit (Weapon)": {
+  "status": "C",
+  "priority": "M",
+  "note": "fornisce l'azione Implement's Interruption (e critical specialization al 5 non calcolata), listata come testo in ActionsPanel; nessun effetto calcolato"
+ },
+ "Initiate Benefit (Censer)": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione Swing the Censer filtrata da hasImplement (getSwingTheCenserInfo) ma solo testo; penalita' -1 Percezione/attacchi a distanza nel fumo non calcolata; nel dato Foundry e' a L7"
+ },
+ "Initiate Benefit (Lantern)": {
+  "status": "P",
+  "priority": "M",
+  "note": "+1 status a Percezione e a Ricordare Conoscenze con toggle manuale (nell'aura della lanterna; aura e posizione non modellate); luce 20 piedi solo testo; test thaumaturgeFeatRules"
+ },
+ "Initiate Benefit (Regalia)": {
+  "status": "P",
+  "priority": "M",
+  "note": "getChosenClassFeatures: ogni implemento posseduto porta il suo Initiate Benefit; +1 circostanza a Inganno/Diplomazia/Intimidire con toggle 'Impugni uno strumento' (atomo implement:regalia:equipped); aura +1 TS paura e Follow the Expert degli alleati non modellati; test thaumaturgeFeatRules"
+ },
+ "Initiate Benefit (Shield)": {
+  "status": "P",
+  "priority": "L",
+  "note": "ensureThaumaturgeShieldBlock (characterRecalculator): il talento generale Shield Block e' concesso con l'implemento Scudo e rimosso senza (idempotente, grantedBy dedicato); test; non modellati: scudo a 1 PF invece che distrutto, -1 bonus CA scudo, Exploit + Alzare lo Scudo gratuito dal 5 [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Initiate Benefit (Tome)": {
+  "status": "P",
+  "priority": "M",
+  "note": "+1 circostanza a Ricordare Conoscenze offerto come modificatore opzionale (toggle implement-held, action:recall-knowledge); competenze temporanee in due abilita' (ActiveEffectLike/RollOption suboptions) non gestite; test thaumaturgeFeatRules; competenze temporanee scelte nel RestModal (tab riposo lungo) e applicate in recalculateSkills (addestrato, esperto dal 3/5)"
+ },
+ "Adept Benefit (Amulet)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento adepto ora salvata e applicata; effetto = azione/reazione/attivita' (tiro d'azione, bersagli, aura o area) non modellato: resta il testo della feature [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Adept Benefit (Bell)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento adepto ora salvata e applicata; effetto = azione/reazione/attivita' (tiro d'azione, bersagli, aura o area) non modellato: resta il testo della feature [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Adept Benefit (Censer)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento adepto ora salvata e applicata; effetto = azione/reazione/attivita' (tiro d'azione, bersagli, aura o area) non modellato: resta il testo della feature [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Adept Benefit (Chalice)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento adepto ora salvata e applicata; effetto = azione/reazione/attivita' (tiro d'azione, bersagli, aura o area) non modellato: resta il testo della feature [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Adept Benefit (Lantern)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento adepto ora salvata e applicata; effetto = azione/reazione/attivita' (tiro d'azione, bersagli, aura o area) non modellato: resta il testo della feature [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Adept Benefit (Mirror)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento adepto ora salvata e applicata; effetto = azione/reazione/attivita' (tiro d'azione, bersagli, aura o area) non modellato: resta il testo della feature [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Adept Benefit (Regalia)": {
+  "status": "P",
+  "priority": "M",
+  "note": "classFeatureChoices: +2/+3/+4 di status ai danni dei Colpi (livello 11/17) con toggle self:effect:regalia-aura; +1 status ai TS contro effetti mentali (item:trait:mental, opzionale sul tiro, stesso toggle); +2 circostanza a Inganno/Diplomazia/Intimidire solo per le abilita' con maestria (predicato skill:X:rank:3, sostituisce il +1 iniziale); test in thaumaturgeFeatRules; solo se Regalia e' l'implemento adepto scelto. Segui l'Esperto degli alleati non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Adept Benefit (Shield)": {
+  "status": "P",
+  "priority": "M",
+  "note": "classFeatureChoices: bonus di status ai TS contro magia = bonus CA dello scudo equipaggiato, solo con scudo alzato e implemento impugnato (opzionale sul tiro perche' dipende da item:magical); applicato solo se lo Scudo e' l'implemento adepto scelto (dal livello 7); Shield Block anche sui danni magici non modellato"
+ },
+ "Adept Benefit (Tome)": {
+  "status": "P",
+  "priority": "M",
+  "note": "toggle self:effect:tome-adept (Tomo impugnato): +1 circostanza ai tiri per colpire; competenze temporanee migliorate (maestro, secondo dal 9) calcolate da getTomeSkillRanks; non modellato il Ricordare Conoscenze a inizio turno [parti non modellate gestite al tavolo]"
+ },
+ "Adept Benefit (Wand)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento adepto ora salvata e applicata; effetto = azione/reazione/attivita' (tiro d'azione, bersagli, aura o area) non modellato: resta il testo della feature [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Adept Benefit (Weapon)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento adepto ora salvata e applicata; effetto = azione/reazione/attivita' (tiro d'azione, bersagli, aura o area) non modellato: resta il testo della feature [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Paragon Benefit (Amulet)": {
+  "status": "B",
+  "priority": "L",
+  "note": "scelta dell'implemento paragon ora salvata (hasParagonBenefit la usa); effetto su altre creature/azioni/aure non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Paragon Benefit (Censer)": {
+  "status": "B",
+  "priority": "L",
+  "note": "scelta dell'implemento paragon ora salvata (hasParagonBenefit la usa); effetto su altre creature/azioni/aure non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Paragon Benefit (Chalice)": {
+  "status": "B",
+  "priority": "L",
+  "note": "scelta dell'implemento paragon ora salvata (hasParagonBenefit la usa); effetto su altre creature/azioni/aure non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Paragon Benefit (Weapon)": {
+  "status": "B",
+  "priority": "L",
+  "note": "scelta dell'implemento paragon ora salvata (hasParagonBenefit la usa); effetto su altre creature/azioni/aure non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Paragon Benefit (Shield)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento paragon ora salvata (hasParagonBenefit la usa); effetto su altre creature/azioni/aure non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Paragon Benefit (Bell)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento paragon ora salvata (hasParagonBenefit la usa); effetto su altre creature/azioni/aure non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Paragon Benefit (Lantern)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento paragon ora salvata (hasParagonBenefit la usa); effetto su altre creature/azioni/aure non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Paragon Benefit (Mirror)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento paragon ora salvata (hasParagonBenefit la usa); effetto su altre creature/azioni/aure non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Paragon Benefit (Regalia)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta salvata; non modellato: critico->fallimento su Coerce/Make an Impression/Request (AdjustDegreeOfSuccess su skill-check non supportato dal motore), Segui l'Esperto, alleati non Off-Guard, condizioni degli alleati [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Paragon Benefit (Wand)": {
+  "status": "B",
+  "priority": "-",
+  "note": "scelta dell'implemento paragon ora salvata (hasParagonBenefit la usa); effetto su altre creature/azioni/aure non modellato [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature] [chiusa su decisione dell'utente: benefici che dipendono da bersagli, alleati, aure o trigger si gestiscono al tavolo, l'app non li traccia]"
+ },
+ "Paragon Benefit (Tome)": {
+  "status": "P",
+  "priority": "M",
+  "note": "initiativeSkill.ts usa ora l'implemento paragon scelto (hasParagonBenefit); bonus RK del Tomo +2 (invece di +1) calcolato; il toggle tome-adept copre gia' 'tutti i tiri per colpire'; +3 all'iniziativa con Esoteric Lore resta in initiativeSkill; competenze temporanee leggendarie calcolate (getTomeSkillRanks) [parti non modellate gestite al tavolo]"
+ },
+ "Ammunition Thaumaturgy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Haunt Ingenuity": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Root to Life": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Call Implement": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Turn Away Misfortune": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Breached Defenses": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Instructive Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Paired Link": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "One More Activation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Sympathetic Vulnerabilities": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Share Weakness": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Twin Weakness": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Shared Warding": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Thaumaturge's Demesne": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Esoteric Reflexes": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Grand Talisman Esoterica": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Trespass Teleportation": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Seven-Part Link": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Sever Magic": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Implement's Assault": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Ubiquitous Weakness": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Unlimited Demesne": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Wonder Worker": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione senza numeri: nessun calcolo (ThaumaturgeModal mostra solo la presenza)"
+ },
+ "Cursed Effigy": {
+  "status": "B",
+  "priority": "L",
+  "note": "-2 TS al bersaglio non calcolato; solo testo"
+ },
+ "Scroll Thaumaturgy": {
+  "status": "P",
+  "priority": "L",
+  "note": "la CD di classe (calculateClassDC) e' mostrata nel badge del talento in ThaumaturgeModal, da usare come CD della pergamena; la scelta della tradizione e l'uso con la stessa mano dell'implemento si giocano al tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Esoteric Warden": {
+  "status": "A",
+  "priority": "-",
+  "note": "supplemento featSupplementRules: +1 status CA e TS con toggle self:effect:esoteric-warden, +2 con toggle successo critico (non cumulano); rimosso getEsotericWardenBonus (placeholder +1 mai usato); limite 'una volta al giorno per creatura' e 'prossimo attacco/TS' non tracciati"
+ },
+ "Talisman Esoterica": {
+  "status": "P",
+  "priority": "M",
+  "note": "numero talismani giornalieri (2) e livello massimo calcolati (craftingSlots, test) e mostrati in modale; nessuna creazione dei talismani/formule"
+ },
+ "Elaborate Talisman Esoterica": {
+  "status": "P",
+  "priority": "M",
+  "note": "slot 4/6 calcolati via ActiveEffectLike su crafting entry (test craftingSlots); nessuna creazione dei talismani"
+ },
+ "Scroll Esoterica": {
+  "status": "P",
+  "priority": "M",
+  "note": "slot e rango pergamene calcolati in getDailyScrollSlots/getScrollEsotericaRank e mostrati in modale; nessuna pergamena creata"
+ },
+ "Elaborate Scroll Esoterica": {
+  "status": "P",
+  "priority": "M",
+  "note": "rango 3/4/5 mostrato in modale da tabelle scritte a mano; non crea nulla"
+ },
+ "Grand Scroll Esoterica": {
+  "status": "P",
+  "priority": "M",
+  "note": "rango 6/7 mostrato in modale; non crea nulla"
+ },
+ "Thaumaturge's Investiture": {
+  "status": "A",
+  "priority": "-",
+  "note": "generalFeatEffects.ts legge ActiveEffectLike system.resources.investiture.max con formula ternary sul mod Carisma (12/14/16/18/20) in investitureMax"
+ },
+ "Intensify Investiture": {
+  "status": "P",
+  "priority": "L",
+  "note": "la CD di classe e' mostrata nel badge del talento; il confronto con la CD dell'oggetto investito e la frequenza (una volta ogni 10 minuti) si giocano al tavolo perche' la CD dell'oggetto non e' un tiro dell'app [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Intense Implement": {
+  "status": "A",
+  "priority": "-",
+  "note": "getThirdAdeptImplement/setThirdAdeptImplement: beneficio adepto al terzo implemento (scelta in ThaumaturgeModal, altrimenti l'unico rimasto) applicato da getChosenClassFeatures dal livello 18; conta anche per Tome e per la scelta Paragone; test in thaumaturgeFeatRules.test.ts"
+ },
+ "Thaumaturgic Ritualist": {
+  "status": "P",
+  "priority": "L",
+  "note": "promemoria nel badge del modale (+2 circostanza ai tiri primari dei rituali); l'app non ha tiri di rituale ne' elenco di rituali: i due rituali appresi e il +2 si gestiscono al tavolo [gestito al tavolo: non modellato nell'app per scelta, si gioca col testo della feature]"
+ },
+ "Amulet's Abeyance": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione listata come testo in ActionsPanel; resistenza 2+livello non calcolata"
+ },
+ "Drink from the Chalice": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione listata; PF temporanei/guarigione non calcolati"
+ },
+ "Fling Magic": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione listata; danno (ceil(lvl/2)+2)d4 e TS Riflessi vs CD di classe non calcolati; elemento scelto non registrato"
+ },
+ "Glimpse Vulnerability": {
+  "status": "P",
+  "priority": "L",
+  "note": "azione di archetipo (Thaumaturge Dedication): debolezza 2 al bersaglio non applicata; le regole dei talenti non passano per la pipeline dei danni dei Colpi (solo le class feature); rimandato"
+ },
+ "Implement's Interruption": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione listata; nessun Strike/effetto calcolato"
+ },
+ "Mirror's Reflection": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione listata; solo testo"
+ },
+ "Ring Bell": {
+  "status": "C",
+  "priority": "M",
+  "note": "azione listata; condizioni/TS non calcolati"
+ },
+ "Swing the Censer": {
+  "status": "C",
+  "priority": "L",
+  "note": "azione mostrata solo se hasImplement(censer) (ActionsPanel + getSwingTheCenserInfo); frequenza calcolata ma nessun effetto di occultamento"
+ },
+ "Diverse Lore": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier -2 su Esoteric Lore per Ricordare Conoscenze (predicate action:recall-knowledge + diverse-lore) offerto come modificatore opzionale sul tiro (test thaumaturgeFeatRules); la parte sul confronto col risultato di Exploit Vulnerability e' solo testo"
+ },
+ "Divine Disharmony": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier +2 circostanza a Inganno/Intimidire contro bersagli devoti offerto come modificatore opzionale sul tiro (test thaumaturgeFeatRules); effetto off-guard sul bersaglio e' solo testo"
+ },
+ "Implement's Flight": {
+  "status": "A",
+  "priority": "-",
+  "note": "BaseSpeed fly = velocita' terrestre con predicate implement-held, ora toggle situazionale 'Impugni uno strumento' (situationalToggles TOGGLE_ATOM); senza toggle resta velocita' condizionale; test in thaumaturgeFeatRules.test.ts"
+ }
+}
