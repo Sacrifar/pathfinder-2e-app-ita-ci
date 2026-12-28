@@ -1,0 +1,42 @@
+{
+ "Expert Wizard Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Master Wizard Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Wizard Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "libro degli incantesimi, cantrip, Arcano e competenza (archetypeSpellFeats, dedicationSpellcasting)"
+ },
+ "Arcane School Spell": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo di scuola e punto focus (archetypeSpellFeats, devotionSpellSources, focusCalculator)"
+ },
+ "Basic Arcana": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento mago 1-2; filtro livello non verificato"
+ },
+ "Basic Wizard Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot rango 1/2/3 preparati (dedicationSpellcasting)"
+ },
+ "Advanced Arcana": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento mago (meta' livello) non offerta"
+ },
+ "Arcane Breadth": {
+  "status": "A",
+  "priority": "M",
+  "note": "ampiezza degli slot (dedicationSpellcasting, wizardSimpleFeats)"
+ }
+}
