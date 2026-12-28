@@ -1,0 +1,57 @@
+{
+ "Achaekek's Grip": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Basic Red Mantis Magic": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot rango 1/2/3 preparati (dedicationSpellcasting)"
+ },
+ "Crimson Shroud": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Expert Red Mantis Magic": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Fading": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Mantis Form": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Master Red Mantis Magic": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Prayer Attack": {
+  "status": "C",
+  "priority": "L",
+  "note": "con l'interruttore acceso, 2d6 di sanguinamento persistente come pulsante del persistente del Colpo (mai nel danno)"
+ },
+ "Red Mantis Assassin Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenza di lancio (dedicationSpellcasting); Furtivita'/Assassin Lore e ActorTraits non lette"
+ },
+ "Red Mantis School Spell": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Vernai Training": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
