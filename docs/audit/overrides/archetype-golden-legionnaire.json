@@ -1,0 +1,67 @@
+{
+ "Crack Retort": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Hell-Lancer Shot": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno a distanza con predicato (opzionale)"
+ },
+ "Lasting Protection": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Commitment to Vigilance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Watch Your Back (Golden Legionnaire)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Officer's Protection": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "No Need to Fear": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Golden Legionnaire Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Warfare Lore (featSkillGrants), GrantItem, FlatModifier DC Tempra con predicato; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Commitment to Protection": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Legion's Aim": {
+  "status": "D",
+  "priority": "L",
+  "note": "MartialProficiency non letta"
+ },
+ "Polished Distraction": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Armed And Armored": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Commitment to Valor": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
