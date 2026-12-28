@@ -1,0 +1,87 @@
+{
+ "Bodysnatcher": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Breath of Hungry Death": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Competitive Eater": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Corpse Stench": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Feverish Enzymes": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Flailtongue": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ghoul Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "Strike/ActorTraits/GrantItem non letti; nessun riferimento nel codice; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Grave Sight": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Grave Strength": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier velocita' con predicato non verificato"
+ },
+ "Graveshift": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Paralyzing Slash": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Replenishing Consumption": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Secret Eater": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sickening Bite": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Swift Leap": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tunneling Claws": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed burrow + subfeatures.senses tremorsense 60 ft (recalcMovementSenses)"
+ },
+ "Wrath of the First Ghoul": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
