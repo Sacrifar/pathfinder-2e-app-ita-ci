@@ -1,0 +1,27 @@
+{
+ "Duelist Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "GrantItem Quick Draw risolto come talento; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Duelist's Challenge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Selfless Parry": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Student of the Dueling Arts": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tut-Tut": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Intimidire con predicato (opzionale per tiro)"
+ }
+}
