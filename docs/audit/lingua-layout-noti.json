@@ -1,0 +1,6 @@
+{
+  "_info": "Elenco noto di `npm run qa:lingua-layout` (cricchetto): difetti di layout e di lingua presenti oggi, NON corretti. Chiave: schermata@larghezza|tipo|elemento (per la lingua: |lingua-regola|testo); n = casi (elementi, o punti dello schermo con quella stringa), g = gravità, es = esempio, nota = facoltativa (resta con --aggiorna). Una voce nuova o un n più alto fa uscire il comando con 1; quando un difetto è corretto si abbassa con --abbassa. Non scrivere voci a mano: si usa --aggiorna sulle schermate interessate.",
+  "voci": {
+
+  }
+}
