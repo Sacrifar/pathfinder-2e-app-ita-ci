@@ -1,0 +1,417 @@
+{
+  "id": "qa000024-0000-4000-8000-000000000024",
+  "name": "Innati QA L14",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "8zn3cD6GSmoo1LW4",
+  "level": 14,
+  "abilityScores": {
+    "str": 20,
+    "dex": 18,
+    "con": 16,
+    "int": 12,
+    "wis": 16,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "str",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "str"
+    ],
+    "class": "str",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 190,
+    "max": 190,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "expert"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "expert"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "expert"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "master",
+    "reflex": "expert",
+    "will": "expert"
+  },
+  "perception": "master",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "expert",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "master"
+    },
+    {
+      "category": "martial",
+      "proficiency": "master"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "master"
+    },
+    {
+      "category": "advanced",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "expert"
+    },
+    {
+      "category": "medium",
+      "proficiency": "expert"
+    },
+    {
+      "category": "heavy",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "expert"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "efreeti-magic",
+      "level": 9,
+      "source": "ancestry",
+      "slotType": "ancestry"
+    },
+    {
+      "featId": "cultivator-dedication",
+      "level": 2,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "immortal-lightness",
+      "level": 4,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "lotus-above-the-wind",
+      "level": 6,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "knight-reclaimant-dedication",
+      "level": 8,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "invoke-the-crimson-oath",
+      "level": 8,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "hilt-hammer",
+      "level": 10,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "blessed-one-dedication",
+      "level": 12,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "blessed-sacrifice",
+      "level": 12,
+      "source": "class",
+      "slotType": "archetype"
+    },
+    {
+      "featId": "crimson-oath-devotion",
+      "level": 14,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "shield-block",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "general",
+      "grantedBy": "class-feature-feat:shield-block"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [
+    {
+      "id": "derived:heritage:Svk2CHwvurK1QQhD:Resistance:fire",
+      "type": "fire",
+      "value": 7,
+      "origin": "derived",
+      "source": {
+        "kind": "heritage",
+        "name": "Naari",
+        "nameIt": "Naari"
+      }
+    }
+  ],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": true,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "archetypeDedications": {
+    "cultivator": {
+      "dedicationLevel": 2,
+      "featsCount": 3
+    },
+    "knight reclaimant": {
+      "dedicationLevel": 8,
+      "featsCount": 4
+    },
+    "blessed one": {
+      "dedicationLevel": 12,
+      "featsCount": 2
+    }
+  },
+  "classDCProficiency": "expert",
+  "classKeyAbility": "str",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "spellcasting": {
+    "tradition": "arcane",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "trained",
+    "spellSlots": {},
+    "knownSpells": [],
+    "focusPool": {
+      "max": 3,
+      "current": 3
+    },
+    "innateSpells": [
+      {
+        "spellId": "wzctak6BxOW8xvFV",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Efreeti Magic (Magia dell'Efreeti)",
+        "sourceType": "feat",
+        "tradition": "arcane",
+        "sourceKey": "AJVx3sHm6f6i8ZQW"
+      },
+      {
+        "spellId": "2oH5IufzdESuYxat",
+        "uses": 1,
+        "maxUses": 1,
+        "source": "Efreeti Magic (Magia dell'Efreeti)",
+        "sourceType": "feat",
+        "tradition": "arcane",
+        "sourceKey": "AJVx3sHm6f6i8ZQW"
+      }
+    ],
+    "itemGrantedSpells": [],
+    "focusSpells": [
+      "GUnw9YXaW3YyaCAU",
+      "zNN9212H2FGfM7VS",
+      "UGJzJRJDoonfWqqI",
+      "AsKLseOo8hwv5Jha",
+      "rQYob0QMJ0I1U2sU"
+    ],
+    "archetypeFocusSpells": [
+      "UGJzJRJDoonfWqqI",
+      "AsKLseOo8hwv5Jha",
+      "rQYob0QMJ0I1U2sU"
+    ],
+    "devotionFocusSpells": [
+      "GUnw9YXaW3YyaCAU",
+      "zNN9212H2FGfM7VS"
+    ],
+    "rituals": [],
+    "signatureSpells": [],
+    "heightenedSpells": []
+  },
+  "heritageId": "Svk2CHwvurK1QQhD",
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  },
+  "spellcastingFromFeats": [
+    "Cultivator Dedication",
+    "Invoke the Crimson Oath",
+    "Blessed One Dedication",
+    "Crimson Oath Devotion"
+  ]
+}

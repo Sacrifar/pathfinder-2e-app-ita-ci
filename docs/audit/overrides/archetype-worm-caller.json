@@ -1,0 +1,67 @@
+{
+ "Azure Fins": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed nuoto letta da recalcMovementSenses"
+ },
+ "Call the Worm": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Call Worm Spirit": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Crimson Breath": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Inexorable": {
+  "status": "D",
+  "priority": "L",
+  "note": "Immunity/FlatModifier CD con predicato non letti"
+ },
+ "Tunnel": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed scavare 10 ft letta da recalcMovementSenses"
+ },
+ "Venomous Touch": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Worm Caller Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Shake It Off) non letto"
+ },
+ "Worm Empathy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Worm Form": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Worm Sense": {
+  "status": "P",
+  "priority": "L",
+  "note": "Sense tremorsense letta dal motore; visione oscura e portata solo testo"
+ },
+ "Worm's Feast": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wormskin": {
+  "status": "P",
+  "priority": "L",
+  "note": "ChoiceSet + Resistance mezzo livello; non verificato oltre"
+ }
+}
