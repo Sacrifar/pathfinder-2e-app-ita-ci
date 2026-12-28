@@ -1,0 +1,8 @@
+{
+  "_nota": "Testi di capacità di creature fuori dalle altre cartelle (QA ondata 3, FL-5: Shade (Astral Plane)). Chiave = «en» (testo inglese esatto, già con le annotazioni Foundry appiattite). Compila SOLO «it» (vuoto = resta inglese) e «names»; non cambiare «en», «name», «creatures». Regole di stile: docs/report/trad-evocati.md.",
+  "lotto": 2,
+  "names": {},
+  "entries": [
+    {"name":"Planar Incarnation - Astral Plane (The Untethered)","creatures":["Shade (Astral Plane)"],"en":"All shades are formed from and personify the nature of the plane on which they manifest, and their statistics are adjusted as summarized below. They also gain any trait associated with creatures from their plane. Astral Plane (The Untethered) These appear as astrally projected versions of their mortal forms, yet they lack a silver cord Language any one spoken in life (such as Common) Additional Ability fly Speed 20 feet Melee 1 fist +7, Damage 1d8+2 bludgeoning","it":"Tutti gli shade sono formati dalla natura del piano in cui si manifestano e la personificano, e le loro statistiche sono modificate come riassunto di seguito. Ottengono inoltre qualsiasi tratto associato alle creature del loro piano. Piano Astrale (Gli Slegati) Appaiono come versioni proiettate astralmente delle loro forme mortali, ma privi di un cordone d'argento Linguaggio una qualsiasi parlata in vita (come Comune) Capacità aggiuntiva Velocità di volo 6 m Mischia 1 pugno +7, Danno 1d8+2 contundente"}
+  ]
+}

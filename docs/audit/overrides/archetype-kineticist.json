@@ -1,0 +1,37 @@
+{
+ "Add Element": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem secondo elemento; effetto non verificato"
+ },
+ "Advanced Element Control": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento cineticista (meta' livello) non offerta"
+ },
+ "Base Kinesis": {
+  "status": "P",
+  "priority": "M",
+  "note": "GrantItem impulso Base Kinesis; ImpulsePanel lo elenca (verifica non fatta)"
+ },
+ "Expert Kinetic Control": {
+  "status": "A",
+  "priority": "M",
+  "note": "CD di classe cineticista esperta (subfeatures)"
+ },
+ "Improved Elemental Blast": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageAlteration non letta"
+ },
+ "Kineticist Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "CD di classe cineticista Con (subfeatures), scelta elementi (ChoiceSet) e flag; impulsi/lancio d'elemento per l'archetipo via GrantItem non verificati; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Through the Gate": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento cineticista 1-2; filtro livello non verificato"
+ }
+}
