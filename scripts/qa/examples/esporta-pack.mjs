@@ -1,0 +1,11 @@
+import { launch, ready, openPack, done, shot } from '../lib.mjs';
+import fs from 'fs';
+const { ctx, page, logs } = await launch({ profile: 'p1' });
+await ready(page); await openPack(page);
+fs.mkdirSync('dl', { recursive: true });
+const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Esporta pack' }).click()]);
+await dl.saveAs('dl/custom-pack.json'); console.log('file', dl.suggestedFilename());
+const j = JSON.parse(fs.readFileSync('dl/custom-pack.json', 'utf8'));
+console.log(Object.entries(j).map(([k, v]) => k + ':' + (Array.isArray(v) ? v.length : typeof v === 'object' ? Object.keys(v).join('/') + (Object.values(v).map(x=>Array.isArray(x)?x.length:'').join('/')) : v)).join(' | '));
+console.log('size', fs.statSync('dl/custom-pack.json').size);
+await done(ctx, logs, 'esporta-pack');
