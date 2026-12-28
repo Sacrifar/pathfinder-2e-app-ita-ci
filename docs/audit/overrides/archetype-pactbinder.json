@@ -1,0 +1,77 @@
+{
+ "Ouroboric Pact": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Pact of Draconic Fury": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Pact of Eldritch Eyes": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pact of Fey Glamour": {
+  "status": "A",
+  "priority": "L",
+  "note": "incantesimi innati in innateSpellSourcesArchetype"
+ },
+ "Pact of Huldra's Renewal": {
+  "status": "A",
+  "priority": "L",
+  "note": "incantesimi innati in innateSpellSourcesArchetype"
+ },
+ "Pact of Infernal Prowess": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pact of the Crossroads": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pact of the Death Hunter": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pact of the Fey Paths": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Pact of the Final Breath": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pact of the Living Pact": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem: concessione non verificata"
+ },
+ "Pact of the Nightblossom": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustDegreeOfSuccess non letta"
+ },
+ "Pact of the Rune Dragon": {
+  "status": "P",
+  "priority": "L",
+  "note": "subfeatures languages.slots 10 (da verificare); resto testo"
+ },
+ "Pactbinder Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "abilita' via ChoiceSet+ActiveEffectLike, Diplomazia, GrantItem patto; patti solo parzialmente concessi; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Sociable Vow": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ }
+}

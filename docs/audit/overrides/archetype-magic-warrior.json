@@ -1,0 +1,22 @@
+{
+ "Magic Warrior Aspect": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Magic Warrior Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "abilita' via ChoiceSet+ActiveEffectLike e FlatModifier TS con predicato; maschera/forma solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Magic Warrior Transformation": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Nameless Anonymity": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
