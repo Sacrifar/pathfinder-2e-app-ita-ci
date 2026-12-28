@@ -1,0 +1,62 @@
+/**
+ * Scuola della Teoria Magica Unificata (School of Unified Magical Theory): oltre a Drain Bonded Item per rango
+ * (wizardBond) concede, a livello 1, un talento di mago di 1o livello extra e un incantesimo di 1o rango extra
+ * nello spellbook. Entrambi sono scelte libere del giocatore, esposte nel piano (featurePlanChoices).
+ */
+import type { Character, CharacterFeat } from '../types/character';
+import type { LoadedFeat, LoadedSpell } from '../data/pf2e-loader';
+import { getFeats, getSpells } from '../data/pf2e-loader';
+import { isWizardClass } from './wizardBond';
+import { getCharacterArcaneSchool } from './wizardArcaneSchool';
+import { addSpellToSpellbook, removeSpellFromSpellbook } from './wizardSpellbook';
+
+/** Foundry _id della scuola: marca i talenti concessi (CharacterFeat.grantedBy). */
+export const UMT_SCHOOL_ID = 'xYYhJtGhFSWNifcO';
+const UMT_SCHOOL_NAME = 'School of Unified Magical Theory';
+
+export function hasUnifiedMagicalTheory(character: Character): boolean {
+    return isWizardClass(character) && getCharacterArcaneSchool(character)?.name === UMT_SCHOOL_NAME;
+}
+
+const featKey = (f: LoadedFeat) => f.rawId || f.id;
+
+/** Talenti di mago di 1o livello (non rari) tra cui scegliere. */
+export function getUmtFeatOptions(): LoadedFeat[] {
+    return getFeats().filter(f => f.category === 'class' && f.level <= 1 && f.rarity === 'common' && f.traits.includes('wizard'));
+}
+
+/** Incantesimi arcani di 1o rango (non focus, non rituali, non rari) tra cui scegliere. */
+export function getUmtSpellOptions(): LoadedSpell[] {
+    return getSpells().filter(s => s.rank === 1 && !s.isRitual && s.rarity === 'common' && s.traditions.includes('arcane')
+        && !s.traits.includes('focus') && !s.traits.includes('cantrip'));
+}
+
+export function getUmtFeatEntry(character: Character): CharacterFeat | undefined {
+    // feats-grezzo: scelta salvata dalla scuola (voce concessa, grantedBy non e' un talento: mai inattiva); il modale la legge per mostrarla
+    return (character.feats || []).find(f => f.grantedBy === UMT_SCHOOL_ID);
+}
+
+/** Sostituisce (o con undefined rimuove) il talento extra della scuola. */
+export function setUmtFeat(character: Character, featId: string | undefined): Character {
+    // feats-grezzo: riscrive la lista completa (toglie solo la voce concessa dalla scuola, le altre restano invariate)
+    const rest = (character.feats || []).filter(f => f.grantedBy !== UMT_SCHOOL_ID);
+    if (!featId) return { ...character, feats: rest };
+    const entry: CharacterFeat = { featId, level: 1, source: 'bonus', slotType: 'class', grantedBy: UMT_SCHOOL_ID, planChoiceId: 'wizard-umt-feat' };
+    return { ...character, feats: [...rest, entry] };
+}
+
+/** Sostituisce (o con undefined rimuove) l'incantesimo extra, tenendo lo spellbook allineato. */
+export function setUmtSpell(character: Character, spellId: string | undefined): Character {
+    let c = character;
+    const previous = c.wizardUmtSpell;
+    if (previous && previous !== spellId) c = removeSpellFromSpellbook(c, previous);
+    if (!spellId) { const { wizardUmtSpell: _s, ...rest } = c; return rest as Character; }
+    return { ...addSpellToSpellbook(c, spellId, 1, 'feat'), wizardUmtSpell: spellId };
+}
+
+/** Cambio scuola: le scelte della Teoria Magica Unificata non valgono piu'. */
+export function clearUmtExtras(character: Character): Character {
+    return setUmtSpell(setUmtFeat(character, undefined), undefined);
+}
+
+export { featKey as umtFeatKey };
