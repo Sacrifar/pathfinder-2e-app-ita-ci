@@ -1,0 +1,11 @@
+diff --git a/src/styles/mobile-character-sheet.css b/src/styles/mobile-character-sheet.css
+--- a/src/styles/mobile-character-sheet.css
++++ b/src/styles/mobile-character-sheet.css
+@@ -545,7 +545,2 @@
+     .mobile-sheet-content .spell-stats-header .stat-value { white-space: nowrap; }
+-    /* Innate spells strip (key ability / spell attack / DC): wrap instead of overlapping at 375px */
+-    .mobile-sheet-content .innate-stats-strip { flex-wrap: wrap; white-space: normal; gap: 2px 6px; padding: 8px 12px; min-width: 0; line-height: 1.4; }
+-    .mobile-sheet-content .innate-stats-strip > span { overflow-wrap: anywhere; }
+-    .mobile-sheet-content .innate-stats-strip > span:first-child { flex: 1 1 100%; font-weight: 600; }
+-    .mobile-sheet-content .innate-stats-strip > .separator:nth-child(2) { display: none; }
+     .mobile-sheet-content .spell-stats-header .stat-breakdown { flex-wrap: wrap; white-space: normal; }
