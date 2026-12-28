@@ -1,0 +1,246 @@
+/* Tab «Forma» (forme da battaglia) della scheda desktop: BattleFormTab.tsx. Solo desktop; il mobile arriva con L5. */
+
+.battle-form-tab {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    color: var(--desktop-text);
+}
+
+.battle-form-title {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.battle-form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--desktop-card);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+}
+
+.battle-form-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.battle-form-meta,
+.battle-form-hint,
+.battle-form-empty,
+.battle-form-preview-label,
+.battle-form-stat-note,
+.battle-form-row-note,
+.battle-form-strike-traits {
+    color: var(--desktop-text-muted);
+    font-size: 0.85rem;
+}
+
+.battle-form-hint,
+.battle-form-empty {
+    margin: 0;
+}
+
+.battle-form-preview-label {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+
+.battle-form-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--desktop-card);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+}
+
+/* Vera Metamorfosi (TrueShapeshiftPicker): tra l'intestazione della forma accesa e le sue statistiche */
+.battle-form-true-shapeshift {
+    margin: var(--space-3) 0;
+}
+
+.battle-form-picker label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: 0.8rem;
+    color: var(--desktop-text-secondary);
+}
+
+.battle-form-picker select {
+    min-width: 140px;
+    padding: var(--space-2);
+    background: var(--desktop-bg-secondary);
+    color: var(--desktop-text);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+}
+
+.battle-form-stats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.battle-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-2);
+}
+
+.battle-form-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-2) var(--space-3);
+    background: var(--desktop-card);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+}
+
+.battle-form-stat-wide {
+    grid-column: span 2;
+}
+
+.battle-form-stat-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--desktop-text-secondary);
+}
+
+.battle-form-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.battle-form-stat-text {
+    font-size: 0.9rem;
+}
+
+.battle-form-section h4 {
+    margin: 0 0 var(--space-2);
+    font-size: 0.95rem;
+}
+
+.battle-form-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Sacred Form: the armament choice sits right above the Strikes */
+.battle-form-picker + .battle-form-rows {
+    margin-top: var(--space-2);
+}
+
+.battle-form-row,
+.battle-form-strike {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--desktop-card);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+}
+
+.battle-form-row {
+    align-items: center;
+}
+
+.battle-form-strike {
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.battle-form-strike-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+}
+
+.battle-form-row-name {
+    font-weight: 600;
+    min-width: 90px;
+}
+
+.battle-form-row-bonus {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-weight: 700;
+    color: var(--desktop-accent-blue);
+}
+
+.battle-form-row-note {
+    flex: 1;
+}
+
+.battle-form-strike-damage {
+    color: var(--desktop-text-secondary);
+}
+
+.battle-form-strike-note {
+    color: var(--desktop-accent-orange);
+    font-size: 0.85rem;
+}
+
+/* Extra dice that depend on the target: switch + formula + the condition, spaced and with a touch area of at least 24px */
+.battle-form-strike-extra label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.battle-form-strike-extra input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+}
+
+.battle-form-strike-extra-when {
+    color: var(--desktop-text-muted);
+}
+
+.battle-form-strike-extra-when::before {
+    content: '·';
+    margin-right: var(--space-2);
+}
+
+.battle-form-strike-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.battle-form-warnings {
+    margin: 0;
+    padding-left: var(--space-5);
+    color: var(--desktop-text-muted);
+    font-size: 0.85rem;
+}
+
+.battle-form-warning {
+    margin: 0;
+    padding: var(--space-3);
+    background: var(--desktop-bg-secondary);
+    border: 1px solid var(--desktop-accent-orange);
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
