@@ -1,0 +1,8 @@
+diff --git a/src/styles/mobile-character-sheet.css b/src/styles/mobile-character-sheet.css
+--- a/src/styles/mobile-character-sheet.css
++++ b/src/styles/mobile-character-sheet.css
+@@ -511,3 +511,3 @@
+     .mobile-sheet-content .spell-actions-row { flex-wrap: wrap; }
+-    .mobile-sheet-content .spell-actions-row > :is(.spell-action-btn, .signature-spells-badge) { flex: 1 1 auto; min-width: min-content; overflow-wrap: normal; }
++    .mobile-sheet-content :is(.spell-action-btn, .signature-spells-badge) { flex: 1 1 auto; min-width: min-content; overflow-wrap: normal; }
+     .mobile-level-section.future-level { opacity: .65; }
