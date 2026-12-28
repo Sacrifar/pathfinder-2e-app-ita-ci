@@ -1,0 +1,47 @@
+{
+ "And Yet it Still Hurts": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sunless Slide": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Submit to Shadow": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Midnight Illusionist Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (controllo dell'ombra); nessun riferimento; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Eyes of Night (Midnight Illusionist)": {
+  "status": "P",
+  "priority": "L",
+  "note": "Sense darkvision con ChoiceSet e predicati (recalculateSenses legge Sense); scelta/predicato non verificati"
+ },
+ "Painful Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pin the Spears in the Lamb": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Symphony of Agony": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Glimpse the Netherworld": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ }
+}

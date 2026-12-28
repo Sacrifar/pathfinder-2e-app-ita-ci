@@ -1,0 +1,597 @@
+{
+  "Avenger": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: racket_avenger in classSpecializations/rogueRacket; Intimidazione e Religione addestrate + abilita' divina della divinita' (specializationSkills); armatura media come il Ruffian (classProgressions); Dedizione del Vendicatore come talento bonus (rogueAvenger.ts, grantedBy racket:avenger:dedication); arma preferita addestrata con grado delle armi semplici (weaponFamiliarity); Attacco furtivo e specializzazione critica (bersaglio impreparato) come tick sull'arma preferita; niente Surprise Attack nelle iniziative. Abilita' divina gia' concessa da un'altra fonte: slot extra automatico (overlap); abilita' iniziali 3+Int (skillTrainingSlots); Hunt Prey: gestione prede nel RogueModal, +2 Cercare/Seguire tracce (classFeatureChoices 'avenger') e promemoria gittata (weaponRange). Non calcolato: Forza come attributo chiave (a mano), 'preda' dello sneak attack lasciata al giocatore"
+  },
+  "Eldritch Trickster": {
+    "status": "B",
+    "priority": "M",
+    "note": "calcolato: scelta dell'archetipo da incantatore nel RogueModal (character.eldritchTricksterArchetype); la Dedizione e' concessa come talento bonus (grantedBy eldritch-trickster, rigenerata a ogni ricalcolo, rimossa se cambia racket). Magical Trickster di livello 2 per questo racket (getEffectiveFeatLevel nel FeatBrowser). Non calcolato: attributo chiave a scelta (impostabile a mano); eventuali scelte interne della dedizione si fanno dal talento"
+  },
+  "Mastermind": {
+    "status": "A",
+    "priority": "-",
+    "note": "regole: ActiveEffectLike+ChoiceSet; calcolato: Societa' addestrata e seconda abilita' a scelta (Arcana/Natura/Occultismo/Religione) scelta nel RogueModal (character.mastermindSkill -> specializationSkills). Non calcolato: Ricordare Conoscenze -> impreparato (usare il tick Sneak Attack), Int come attributo chiave"
+  },
+  "Rogue's Racket": {
+    "status": "A",
+    "priority": "L",
+    "note": "regole: ChoiceSet+GrantItem; scelta racket tramite classSpecializationId (racket_*) letta da getCharacterRacket; abilita' addestrate applicate; descrizioni in classSpecializations.ts corrette sul testo Foundry (fix-rogue). Racket Avenger modellato (rogueAvenger.ts)"
+  },
+  "Ruffian": {
+    "status": "A",
+    "priority": "-",
+    "note": "regole: ItemAlteration+ActiveEffectLike+CriticalSpecialization; calcolato: Intimidazione addestrata, armatura media addestrata/esperta 13/maestra 19 (classSpecializationOverrides racket_ruffian), sneak attack con qualunque arma con limite dado (fix-rogue). Non calcolato: critical specialization vs impreparato come tick manuale sull'arma (promemoria sul danno critico), Forza come attributo chiave"
+  },
+  "Scoundrel": {
+    "status": "A",
+    "priority": "-",
+    "note": "Inganno e Diplomazia addestrate; impreparato dopo la finta e Passo gratuito; gestito al tavolo (decisione utente): solo testo/nota, nessuna implementazione necessaria"
+  },
+  "Sneak Attack": {
+    "status": "A",
+    "priority": "-",
+    "note": "tick opzionale Nd6 per arma; impreparato confermato dal giocatore; gestito al tavolo (decisione utente): solo testo/nota, nessuna implementazione necessaria"
+  },
+  "Surprise Attack": {
+    "status": "A",
+    "priority": "-",
+    "note": "Inganno/Furtivita' come abilita' d'iniziativa; bersagli impreparati al round 1 a cura del giocatore; gestito al tavolo (decisione utente): solo testo/nota, nessuna implementazione necessaria"
+  },
+  "Thief": {
+    "status": "A",
+    "priority": "-",
+    "note": "regole: FlatModifier+ActiveEffectLike; Furto addestrato; Destrezza al posto di Forza al danno con Colpi in mischia con arma finesse (damageBreakdown, usa la Des se maggiore della For). Fix fix-rogue"
+  },
+  "Deny Advantage": {
+    "status": "B",
+    "priority": "-",
+    "note": "regola di fiancheggiamento/posizione gestita al tavolo (scheda cartacea): solo testo, nessuna implementazione necessaria (decisione utente)"
+  },
+  "Weapon Tricks": {
+    "status": "A",
+    "priority": "-",
+    "note": "regole: CriticalSpecialization; esperta in semplici/marziali/disarmato a 5 (classProgressions); tick manuale 'Specializzazione critica (bersaglio impreparato)' sull'arma agile/finesse dal liv. 5, solo sul danno critico, promemoria sul tiro (getRogueCriticalSpecializationModifiers). L'effetto dell'arma resta applicato a mano"
+  },
+  "Evasive Reflexes": {
+    "status": "A",
+    "priority": "-",
+    "note": "Riflessi maestro a 7; successo->critico come nota sul tiro; gestito al tavolo (decisione utente): solo testo/nota, nessuna implementazione necessaria"
+  },
+  "Perception Mastery": {
+    "status": "A",
+    "priority": "-",
+    "note": "Percezione maestro a livello 7 da classProgressions (prog(2,[7,3],[13,4]))"
+  },
+  "Weapon Specialization": {
+    "status": "A",
+    "priority": "-",
+    "note": "+2/+3/+4 danni per competenza esperta/maestra/leggendaria dal livello 7 (weaponSpecialization.ts, DEFAULT_LEVELS 7/15), mostrato in damageBreakdown"
+  },
+  "Debilitating Strike": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo"
+  },
+  "Debilitating Strikes": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo"
+  },
+  "Rogue Resilience": {
+    "status": "A",
+    "priority": "-",
+    "note": "Tempra esperta a 9; successo->critico come nota sul tiro; gestito al tavolo (decisione utente): solo testo/nota, nessuna implementazione necessaria"
+  },
+  "Rogue Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "CD di classe esperta a livello 11 (classProgressions classDC prog(1,[11,2],[19,3]))"
+  },
+  "Greater Rogue Reflexes": {
+    "status": "A",
+    "priority": "-",
+    "note": "Riflessi leggendario a 13; gradi di successo come nota sul tiro; gestito al tavolo (decisione utente): solo testo/nota, nessuna implementazione necessaria"
+  },
+  "Light Armor Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "senza regole; armatura leggera e senza armatura esperte a 13 (classProgressions); Ruffian: anche media"
+  },
+  "Master Tricks": {
+    "status": "A",
+    "priority": "-",
+    "note": "competenza maestra in semplici/marziali/disarmato a 13 (classProgressions)"
+  },
+  "Perception Legend": {
+    "status": "A",
+    "priority": "-",
+    "note": "Percezione leggendaria a 13 (classProgressions)"
+  },
+  "Double Debilitation": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo"
+  },
+  "Greater Weapon Specialization": {
+    "status": "A",
+    "priority": "-",
+    "note": "+4/+6/+8 a livello 15 (weaponSpecialization.ts)"
+  },
+  "Agile Mind": {
+    "status": "A",
+    "priority": "-",
+    "note": "Volonta' maestro a 17; successo->critico come nota sul tiro; gestito al tavolo (decisione utente): solo testo/nota, nessuna implementazione necessaria"
+  },
+  "Light Armor Mastery": {
+    "status": "A",
+    "priority": "-",
+    "note": "senza regole; armatura leggera e senza armatura maestre a 19 (classProgressions); Ruffian: anche media"
+  },
+  "Master Strike": {
+    "status": "A",
+    "priority": "-",
+    "note": "CD di classe maestra a 19; promemoria della CD per il TS Tempra del bersaglio mostrato nel RogueModal (getMasterStrikeDC); esito paralizzato/ucciso gestito al tavolo"
+  },
+  "Nimble Dodge": {
+    "status": "A",
+    "priority": "-",
+    "note": "toggle roll option nimble-dodge (reazione, attivazione manuale) + FlatModifier ac +2 circostanza dalla pipeline generica delle regole di talento (recalcModifiers/activeRules)"
+  },
+  "Overextending Feint": {
+    "status": "B",
+    "priority": "L",
+    "note": "Note skill-check non applicata; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Plant Evidence": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Tumble Behind (Rogue)": {
+    "status": "B",
+    "priority": "L",
+    "note": "EphemeralEffect non letto; pathbuilderImport lo cita solo per risolvere il nome; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Twin Feint": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Brutal Beating": {
+    "status": "B",
+    "priority": "L",
+    "note": "Note strike-damage (spaventato 1 sul critico) non applicata; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Clever Gambit": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Distracting Feint": {
+    "status": "B",
+    "priority": "L",
+    "note": "penalita' -2 al bersaglio, effetto sul nemico non tracciato; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Minor Magic": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: innateSpellSourcesClass (FrlhErsjR6fEn6kX): tradizione a scelta e due trucchetti comuni a volonta' nel piano talenti; attacco/CD incantesimi addestrati con Carisma dalle statistiche innate. Cast a Spell: azione generale"
+  },
+  "Mobility": {
+    "status": "B",
+    "priority": "L",
+    "note": "nessuna regola; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Strong Arm": {
+    "status": "A",
+    "priority": "-",
+    "note": "+10 piedi all'incremento di gittata delle armi lanciate (weaponRange.ts, hasStrongArmFeat)"
+  },
+  "Unbalancing Blow": {
+    "status": "B",
+    "priority": "L",
+    "note": "Note strike-damage (impreparato sul critico) non applicata; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Underhanded Assault": {
+    "status": "P",
+    "priority": "L",
+    "note": "regole: FlatModifier; FlatModifier -2 Furtivita' dalla pipeline generica; lo Strike finale e' testo. Rimossa la regola inventata getUnderhandedAssaultBonus (fix-rogue)"
+  },
+  "Battle Assessment": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Dread Striker": {
+    "status": "B",
+    "priority": "-",
+    "note": "spunta manuale sul danno dell'arma con promemoria (bersaglio spaventato = impreparato); condizione non tracciata (rogueManualTicks.ts)"
+  },
+  "Head Stomp": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Magical Trickster": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: tick Sneak Attack (dadi di precisione) sul danno degli incantesimi con tiro per colpire (getMagicalTricksterSpellModifiers, selettore spell-damage), applicato nel tiro di danno prima del raddoppio critico; bersaglio impreparato e una volta per bersaglio a cura del giocatore. Livello 2 per l'Eldritch Trickster applicato nel FeatBrowser"
+  },
+  "Mug": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Poison Weapon": {
+    "status": "P",
+    "priority": "-",
+    "note": "contatore giornaliero (livello) nel RogueModal, 'Applica veleno' consuma un veleno e offre la spunta 1d4 veleno sul danno dell'arma (rogueDailyResources.ts, azzerato dal riposo lungo). Nessun inventario veleni: il veleno applicato lo gestisce il giocatore (segna 'esaurito')"
+  },
+  "Predictable!": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Reactive Pursuit": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Sabotage": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Scoundrel's Surprise": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "The Harder They Fall": {
+    "status": "B",
+    "priority": "L",
+    "note": "Note skill-check (1d6 + sneak attack su Sgambetto) non applicata; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Twin Distraction": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Analyze Weakness": {
+    "status": "A",
+    "priority": "-",
+    "note": "regole: RollOption+DamageDice; toggle analyze-weakness + precisione 2d6/3d6/4d6: aggiunto btwn() a formulaEvaluator (fix-rogue), test formulaEvaluator"
+  },
+  "Anticipate Ambush": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Far Throw": {
+    "status": "A",
+    "priority": "-",
+    "note": "promemoria -1 (invece di -2) per incremento di gittata sulle armi lanciate (weaponRange.ts, mostrato nella riga gittata dell'arma); le penalita' non sono applicate ai tiri"
+  },
+  "Fog Cloak": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Gang Up": {
+    "status": "B",
+    "priority": "-",
+    "note": "regola di fiancheggiamento/posizione gestita al tavolo (scheda cartacea): solo testo, nessuna implementazione necessaria (decisione utente)"
+  },
+  "Light Step": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Shove Down": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Slice and Swipe": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Sly Disarm": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Twist the Knife": {
+    "status": "B",
+    "priority": "L",
+    "note": "sanguinamento persistente pari ai dadi sneak attack, valore non calcolato; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Watch Your Back": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Ambushing Knockdown": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Bullseye": {
+    "status": "P",
+    "priority": "L",
+    "note": "calcolato: toggle bullseye + FlatModifier attack +1 circostanza (pipeline generica). Non calcolato: ignorare occultamento/copertura del bersaglio"
+  },
+  "Delay Trap": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Improved Poison Weapon": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Inspired Stratagem": {
+    "status": "P",
+    "priority": "-",
+    "note": "promemoria: contatori alleati (0-5) e alleati che hanno usato la reazione nel RogueModal (rogueDailyResources.ts), azzerati dal riposo lungo; nessun modello alleati e nessun tiro doppio automatico"
+  },
+  "Loaner Spell": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Nimble Roll": {
+    "status": "A",
+    "priority": "-",
+    "note": "FlatModifier reflex +2 circostanza con predicato nimble-dodge (stesso toggle di Nimble Dodge, pipeline generica); Passo di 3 m solo testo"
+  },
+  "Opportune Backstab": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Predictive Purchase (Rogue)": {
+    "status": "A",
+    "priority": "-",
+    "note": "Prescient Planner e Prescient Consumable concessi come talenti bonus (rogueGrantedFeats.ts, grantedBy rogue:predictive-purchase). Non calcolato: pescare l'oggetto in 2 azioni (testo)"
+  },
+  "Ricochet Stance (Rogue)": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Sawtooth Grapple": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Sidestep": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Sly Striker": {
+    "status": "A",
+    "priority": "M",
+    "note": "DamageDice precisione 1d6 (2d6 con 3+ dadi sneak dal liv. 14) con diceNumber da flags.system.sneakAttackDamage.number (impostato dalle ActiveEffectLike di Sneak Attack via buildRuleFlags): tick opzionale sul danno; predicati item:tag:sneak-attack/non impreparato lasciati al giocatore (non verificato a runtime)"
+  },
+  "Subtle Shank": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Swipe Souvenir": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Tactical Entry": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Deny Support": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Eldritch Debilitations": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo"
+  },
+  "Heartless Debilitations": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo"
+  },
+  "Methodical Debilitations": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo"
+  },
+  "Nimble Strike": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Precise Debilitations": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo; 2d6 precisione come dado opzionale"
+  },
+  "Sneak Adept": {
+    "status": "B",
+    "priority": "-",
+    "note": "spunta manuale sulle prove di Furtivita' (azione Furtivita': fallimento -> successo), solo nota sul tiro (rogueManualTicks.ts)"
+  },
+  "Tactical Debilitations": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo"
+  },
+  "Vicious Debilitations": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo"
+  },
+  "Bloody Debilitation": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo; 3d6 sanguinamento persistente come pulsante del persistente del Colpo, non raddoppiato"
+  },
+  "Coordinated Distraction": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Critical Debilitation": {
+    "status": "A",
+    "priority": "-",
+    "note": "calcolato: selettore a spunte nel RogueModal (character.rogueDebilitations, max 1, 2 da liv. 15) e tick opzionale sul danno dell'arma (rogueDebilitations.ts, getDebilitatingStrikeModifiers); impreparato/durata promemoria al tavolo; tick solo su critico con CD di classe nel nome"
+  },
+  "Deadly Poison Weapon": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Fantastic Leap": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Felling Shot": {
+    "status": "B",
+    "priority": "L",
+    "note": "TS Riflessi del bersaglio vs CD di classe non calcolato; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Preparation": {
+    "status": "B",
+    "priority": "L",
+    "note": "reazione extra: nessun contatore reazioni; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Ricochet Feint": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Spring from the Shadows": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Defensive Roll": {
+    "status": "B",
+    "priority": "L",
+    "note": "una volta ogni 10 minuti: nessun tracker; rogueSimpleFeats lo cita solo come detector; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Instant Opening": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Leave an Opening": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Stay Down!": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Blank Slate": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Cloud Step": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Cognitive Loophole": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Cutthroat Grapple": {
+    "status": "P",
+    "priority": "L",
+    "note": "1d6 di sanguinamento persistente come pulsante del persistente del Colpo (strikeActionTicks.ts); la penalita' di -4 a Fuggire resta il promemoria della spunta"
+  },
+  "Dispelling Slice": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Perfect Distraction": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Steal Spell": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Swift Elusion": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Implausible Infiltration": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Implausible Purchase (Rogue)": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Powerful Sneak": {
+    "status": "B",
+    "priority": "-",
+    "note": "spunta manuale sul danno dell'arma con promemoria (ignora immunita'/resistenza alla precisione, dadi < 3 valgono 3 dopo Furtivita'); il tick Sneak Attack resta Nd6 fisso (rogueManualTicks.ts)"
+  },
+  "Sanguine Evasion": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Enduring Debilitation": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Extradimensional Stash": {
+    "status": "B",
+    "priority": "L",
+    "note": "spazio da 5 Bulk: l'inventario non lo gestisce; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Hidden Paragon": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Impossible Striker": {
+    "status": "B",
+    "priority": "L",
+    "note": "il tick Sneak Attack e' manuale e disponibile anche senza impreparato; solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Reactive Distraction": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  },
+  "Steal Essence": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo testo/azione manuale: nessun codice che la calcoli (testo Foundry letto)"
+  }
+}
