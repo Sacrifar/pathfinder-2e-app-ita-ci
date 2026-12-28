@@ -1,0 +1,231 @@
+{
+ "lvl_iniziale_storage": 6,
+ "P1_prima_stub": "setItem OK",
+ "P1_dopo_stub": "setItem lancia QuotaExceededError",
+ "P1_ms_comparsa": 827,
+ "P1_misure": {
+  "present": true,
+  "rect": [
+   16,
+   662,
+   448,
+   222
+  ],
+  "viewport": [
+   1440,
+   900
+  ],
+  "docScrollW": 1440,
+  "bodyScrollW": 1440,
+  "position": "fixed",
+  "z": "100001",
+  "onTop": true,
+  "elAtTop": "storage-error-notice",
+  "coveredControls": [
+   "Nascondi piano [4,875,122x21]",
+   "TALENTO DI CLASSE\nNon selezion [15,662,189x55]",
+   "GUERRIERO DELLA LEGGENDA (PRIV [15,723,189x104]",
+   "Tira Medicina [423,658,32x30]",
+   "Tira Natura [423,692,32x30]",
+   "Tira Occultismo [423,726,32x30]",
+   "Tira Intrattenere [423,760,32x30]",
+   "Tira Religione [423,794,32x30]",
+   "Tira Società [423,828,32x30]",
+   "Tira Furtività [423,862,32x30]"
+  ],
+  "buttons": [
+   {
+    "t": "Esporta i personaggi (JSON)",
+    "rect": [
+     34,
+     827,
+     223,
+     39
+    ],
+    "inViewport": true,
+    "reachable": true
+   },
+   {
+    "t": "Riprova a salvare",
+    "rect": [
+     265,
+     827,
+     147,
+     39
+    ],
+    "inViewport": true,
+    "reachable": true
+   }
+  ],
+  "headerRect": null,
+  "text": "Le modifiche NON sono salvate | Lo spazio del browser è pieno: le ultime modifiche ai personaggi non sono state scritte. | Non chiudere questa pagina. Esporta i personaggi in file JSON, poi elimina i personaggi che non usi o libera spazio nel browser. | Esporta i personaggi (JSON) | Riprova a salvare"
+ },
+ "P1_pwa_simulato": {
+  "pwa": [
+   1008,
+   731,
+   416,
+   153
+  ],
+  "storage": [
+   16,
+   662,
+   448,
+   222
+  ],
+  "overlap": false
+ },
+ "P1_ancora_presente_dopo_3s": true,
+ "P1_click_con_riquadro_ok": "cliccato − senza errore Playwright",
+ "P3_modali_aperte": [
+  "modal-overlay z=1000"
+ ],
+ "P3_modale_misure": {
+  "present": true,
+  "rect": [
+   16,
+   662,
+   448,
+   222
+  ],
+  "viewport": [
+   1440,
+   900
+  ],
+  "docScrollW": 1440,
+  "bodyScrollW": 1440,
+  "position": "fixed",
+  "z": "100001",
+  "onTop": true,
+  "elAtTop": "storage-error-notice",
+  "coveredControls": [
+   "Nascondi piano [4,875,122x21]",
+   "TALENTO DI CLASSE\nNon selezion [15,662,189x55]",
+   "GUERRIERO DELLA LEGGENDA (PRIV [15,723,189x104]",
+   "Tira Medicina [423,658,32x30]",
+   "Tira Natura [423,692,32x30]",
+   "Tira Occultismo [423,726,32x30]",
+   "Tira Intrattenere [423,760,32x30]",
+   "Tira Religione [423,794,32x30]",
+   "Tira Società [423,828,32x30]",
+   "Tira Furtività [423,862,32x30]"
+  ],
+  "buttons": [
+   {
+    "t": "Esporta i personaggi (JSON)",
+    "rect": [
+     34,
+     827,
+     223,
+     39
+    ],
+    "inViewport": true,
+    "reachable": true
+   },
+   {
+    "t": "Riprova a salvare",
+    "rect": [
+     265,
+     827,
+     147,
+     39
+    ],
+    "inViewport": true,
+    "reachable": true
+   }
+  ],
+  "headerRect": null,
+  "text": "Le modifiche NON sono salvate | Lo spazio del browser è pieno: le ultime modifiche ai personaggi non sono state scritte. | Non chiudere questa pagina. Esporta i personaggi in file JSON, poi elimina i personaggi che non usi o libera spazio nel browser. | Esporta i personaggi (JSON) | Riprova a salvare"
+ },
+ "P3_modale_ancora_aperta_dopo_esc": 0,
+ "P3_dadi_elementi": [
+  "DIV.dice-box-overlay z=10000 pos=fixed",
+  "DIV.dice-box-panel z=auto pos=relative",
+  "DIV.dice-display-area z=auto pos=relative",
+  "CANVAS.dice-box-canvas z=2 pos=relative",
+  "DIV.dice-box-info z=auto pos=static",
+  "DIV.dice-box-total z=auto pos=static",
+  "DIV.manual-dice-section z=auto pos=static"
+ ],
+ "P3_dadi_misure": {
+  "present": true,
+  "rect": [
+   16,
+   662,
+   448,
+   222
+  ],
+  "viewport": [
+   1440,
+   900
+  ],
+  "docScrollW": 1440,
+  "bodyScrollW": 1440,
+  "position": "fixed",
+  "z": "100001",
+  "onTop": true,
+  "elAtTop": "storage-error-notice",
+  "coveredControls": [
+   "d4 [342,736,119x41]",
+   "Cancella tutti i tiri [322,794,796x46]",
+   "Nascondi piano [4,875,122x21]",
+   "TALENTO DI CLASSE\nNon selezion [15,662,189x55]",
+   "GUERRIERO DELLA LEGGENDA (PRIV [15,723,189x104]",
+   "Tira Medicina [423,658,32x30]",
+   "Tira Natura [423,692,32x30]",
+   "Tira Occultismo [423,726,32x30]",
+   "Tira Intrattenere [423,760,32x30]",
+   "Tira Religione [423,794,32x30]",
+   "Tira Società [423,828,32x30]",
+   "Tira Furtività [423,862,32x30]"
+  ],
+  "buttons": [
+   {
+    "t": "Esporta i personaggi (JSON)",
+    "rect": [
+     34,
+     827,
+     223,
+     39
+    ],
+    "inViewport": true,
+    "reachable": true
+   },
+   {
+    "t": "Riprova a salvare",
+    "rect": [
+     265,
+     827,
+     147,
+     39
+    ],
+    "inViewport": true,
+    "reachable": true
+   }
+  ],
+  "headerRect": null,
+  "text": "Le modifiche NON sono salvate | Lo spazio del browser è pieno: le ultime modifiche ai personaggi non sono state scritte. | Non chiudere questa pagina. Esporta i personaggi in file JSON, poi elimina i personaggi che non usi o libera spazio nel browser. | Esporta i personaggi (JSON) | Riprova a salvare"
+ },
+ "P3_dadi_misure_dopo": true,
+ "P4_download": [
+  {
+   "f": "character-e014a319-4ceb-4d13-95e8-b6dbd6e6f3e3.json",
+   "ms": 94
+  },
+  {
+   "f": "character-f7c101a0-0429-4b78-8feb-f7fb5c535e02.json",
+   "ms": 356
+  },
+  {
+   "f": "Chierico Protezione QA.json",
+   "ms": 656
+  }
+ ],
+ "P4_storage_n_personaggi": 3,
+ "P5_dopo_rimozione_stub": "setItem OK",
+ "P5_notice_prima_retry": 1,
+ "P5_notice_dopo_retry": 0,
+ "P5_lvl_storage_dopo_retry": 6,
+ "P5_lvl_ui": "LIVELLO\n6",
+ "errore_script": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '+', exact: true }).first()\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"level-btn\">+</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div class=\"dice-box-overla"
+}
