@@ -1,0 +1,18 @@
+{
+  "conditions": {
+    "Blinded": 1,
+    "Confused": 3,
+    "Deafened": 5,
+    "Drained": 1,
+    "Grabbed": 3,
+    "Paralyzed": 1,
+    "Restrained": 4,
+    "Sickened": 1,
+    "Stupefied": 1
+  },
+  "effects": {
+    "Courageous Anthem": 2,
+    "Serene Mutagen (Lesser)": 1,
+    "Serene Mutagen (Moderate)": 1
+  }
+}

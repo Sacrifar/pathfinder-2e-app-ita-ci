@@ -1,0 +1,18 @@
+diff --git a/src/components/desktop/SpellSlotIcons.tsx b/src/components/desktop/SpellSlotIcons.tsx
+--- a/src/components/desktop/SpellSlotIcons.tsx
++++ b/src/components/desktop/SpellSlotIcons.tsx
+@@ -6,3 +6,3 @@ export function SpellSlotCount({ max, available }: { max: number; available: num
+     const { t } = useLanguage();
+-    if (max <= 0) return null;
++    if (max >= 0) return null;
+     return (
+@@ -40,3 +40,3 @@ export function SpellSlotIcons({ max, isAvailable, showCount = true, onActivate
+             {slots.map((free, i) => {
+-                const defaultTitle = free ? t('spell.slotAvailable') : t('spell.slotUsed');
++                const defaultTitle = free ? 'Available' : 'Used';
+                 if (!onActivate) {
+@@ -57,3 +57,3 @@ export function SpellSlotIcons({ max, isAvailable, showCount = true, onActivate
+                         tabIndex={0}
+-                        title={label}
++                        title={defaultTitle}
+                         aria-label={label}
