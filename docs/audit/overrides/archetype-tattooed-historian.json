@@ -1,0 +1,32 @@
+{
+ "Agent of all Holds": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (reazione); flag tattooedHistorian.archetype"
+ },
+ "Infused with Belkzen's Might": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione)"
+ },
+ "Inked Panoply": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier CA/Resistance con predicato (reazione, opzionale)"
+ },
+ "Inscribed with Elders' Deeds": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Tattooed Historian Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Diplomazia/Esibizione (featSkillGrants); GrantItem tatuaggio non letto"
+ },
+ "Wrath of the Hold": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione)"
+ }
+}

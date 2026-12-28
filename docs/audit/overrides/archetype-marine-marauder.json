@@ -1,0 +1,72 @@
+{
+ "Marine Jet": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reel 'Em In": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Take in the Catch": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Marine Marauder Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem concede Underwater Marauder; AdjustDegreeOfSuccess non letta; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Aquatic Pirouette": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier CA con predicato (reazione, opzionale)"
+ },
+ "Like a Fish in Water": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed swim + FlatModifier swim-speed letti da recalculateSpeed"
+ },
+ "Marine Combat Training": {
+  "status": "D",
+  "priority": "L",
+  "note": "MartialProficiency/CriticalSpecialization non lette"
+ },
+ "Reactive Tangle": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Surface Rush": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Aquatic Passage": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Concealing Currents": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Shark Attack": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pressure Change": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stay Here!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
