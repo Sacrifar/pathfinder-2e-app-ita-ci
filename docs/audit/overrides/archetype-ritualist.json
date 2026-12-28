@@ -1,0 +1,32 @@
+{
+ "Assured Ritualist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Efficient Rituals": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Enterprising Ritualist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Flexible Ritualist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Resourceful Ritualist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ritualist Dedication": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier +2 prove di rituale con predicato (opzionale); rituali appresi solo testo"
+ }
+}
