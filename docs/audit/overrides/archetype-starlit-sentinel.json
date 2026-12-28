@@ -1,0 +1,32 @@
+{
+ "Blade of the Heart": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Desperate Wish": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Majestic Proclamation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sentinel's Orbit": {
+  "status": "D",
+  "priority": "L",
+  "note": "BaseSpeed fly con predicato (forma sentinella) non letta"
+ },
+ "Special Sentinel Technique": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio"
+ },
+ "Starlit Sentinel Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "ChoiceSet+GrantItem non letti: nessun codice per sigillo e forma"
+ }
+}
