@@ -1,0 +1,533 @@
+/* Sorcerer Modal Styles */
+
+.sorcerer-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Tab Navigation */
+.sorcerer-tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--desktop-border);
+    margin-bottom: 1rem;
+}
+
+.sorcerer-tab {
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--desktop-text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sorcerer-tab:hover {
+    color: var(--desktop-text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.sorcerer-tab.active {
+    color: var(--desktop-accent-purple-light);
+    border-bottom-color: var(--desktop-accent-purple);
+}
+
+.sorcerer-tab .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-purple);
+    color: white;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Overview Tab */
+:where(.sorcerer-modal-content) .overview-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Bloodline Info */
+.bloodline-info {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.bloodline-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.bloodline-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.bloodline-tradition {
+    padding: 0.25rem 0.75rem;
+    background: var(--desktop-accent-purple);
+    color: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.bloodline-description {
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.bloodline-boosts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.bloodline-boosts strong {
+    font-size: 13px;
+    color: var(--desktop-text);
+}
+
+.boost-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.boost-badge {
+    padding: 0.25rem 0.75rem;
+    background: rgba(147, 51, 234, 0.2);
+    border: 1px solid rgba(147, 51, 234, 0.4);
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--desktop-accent-purple-light);
+}
+
+/* Bloodline Resistance */
+.resistance-info {
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.resistance-info h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin: 0 0 0.75rem 0;
+}
+
+:where(.sorcerer-modal-content) .resistance-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+:where(.sorcerer-modal-content) .resistance-type {
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+:where(.sorcerer-modal-content) .resistance-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--desktop-accent-green);
+}
+
+/* Bloodline Abilities */
+:where(.sorcerer-modal-content) .abilities-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.sorcerer-modal-content) .abilities-section h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+    margin: 0 0 1rem 0;
+}
+
+:where(.sorcerer-modal-content) .abilities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+:where(.sorcerer-modal-content) .ability-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+}
+
+.ability-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+:where(.sorcerer-modal-content) .ability-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.ability-level {
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-purple);
+    color: white;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ability-type {
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    margin-bottom: 0.5rem;
+    text-transform: capitalize;
+}
+
+:where(.sorcerer-modal-content) .ability-description {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+}
+
+/* Bloodline Tab */
+.bloodline-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.bloodline-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.bloodline-section h3 {
+    font-size: 18px;
+    color: var(--desktop-text);
+    margin: 0 0 1rem 0;
+}
+
+.bloodline-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.bloodline-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 2px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.bloodline-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--desktop-accent-purple);
+    transform: translateY(-2px);
+}
+
+.bloodline-card.selected {
+    background: rgba(147, 51, 234, 0.1);
+    border-color: var(--desktop-accent-purple);
+}
+
+.bloodline-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.bloodline-card-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--desktop-text);
+}
+
+.bloodline-card-tradition {
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-purple);
+    color: white;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.bloodline-card-description {
+    font-size: 13px;
+    color: var(--desktop-text-secondary);
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+}
+
+.bloodline-card-boosts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+/* Spells Tab */
+:where(.sorcerer-modal-content) .spells-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.spells-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.bloodline-spells-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.bloodline-spell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+}
+
+:where(.sorcerer-modal-content) .spell-level-badge {
+    padding: 0.15rem 0.5rem;
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+:where(.sorcerer-modal-content) .spell-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--desktop-text);
+}
+
+.spell-tradition {
+    padding: 0.15rem 0.5rem;
+    background: rgba(147, 51, 234, 0.2);
+    border: 1px solid rgba(147, 51, 234, 0.3);
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--desktop-accent-purple-light);
+    text-transform: capitalize;
+}
+
+/* Feats Tab */
+:where(.sorcerer-modal-content) .feats-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+:where(.sorcerer-modal-content) .feats-section {
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+:where(.sorcerer-modal-content) .feats-section h3 {
+    font-size: 16px;
+    color: var(--desktop-text);
+    margin: 0 0 1rem 0;
+}
+
+:where(.sorcerer-modal-content) .feat-category {
+    margin-bottom: 1rem;
+}
+
+:where(.sorcerer-modal-content) .feat-category h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--desktop-text-secondary);
+    margin: 0 0 0.75rem 0;
+}
+
+:where(.sorcerer-modal-content) .feat-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+:where(.sorcerer-modal-content) .feat-badge {
+    padding: 0.25rem 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--desktop-border);
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--desktop-text-secondary);
+}
+
+:where(.sorcerer-modal-content) .feat-badge.has {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.3);
+    color: var(--desktop-accent-green);
+}
+
+:where(.sorcerer-modal-content) .feat-badge.missing {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.2);
+    color: var(--color-primary-400);
+}
+
+/* Empty State */
+:where(.sorcerer-modal-content) .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--desktop-text-secondary);
+}
+
+:where(.sorcerer-modal-content) .empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+:where(.sorcerer-modal-content) .empty-state-text {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+:where(.sorcerer-modal-content) .empty-state-hint {
+    font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 767.98px) {
+    .sorcerer-modal-content {
+        max-height: 60vh;
+    }
+
+    .sorcerer-tabs {
+        flex-wrap: wrap;
+    }
+
+    .bloodline-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bloodline-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    :where(.sorcerer-modal-content) .resistance-details {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+.bloodline-source-note {
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+}
+
+/* Blood Magic: scelta dell'effetto da usare (lignaggio o talento "blood magic effect"); un solo effetto alla volta */
+.blood-magic-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    min-width: 0;
+}
+
+.blood-magic-choice legend {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 0.25rem;
+    color: var(--desktop-text);
+}
+
+.blood-magic-choice-hint {
+    margin: 0;
+    font-size: 11px;
+    color: var(--desktop-text-secondary);
+}
+
+.blood-magic-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.blood-magic-option.selected {
+    border-color: var(--desktop-accent-purple);
+}
+
+.blood-magic-option input {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.blood-magic-option-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.blood-magic-option-body strong {
+    font-size: 13px;
+    color: var(--desktop-text);
+}
