@@ -1,0 +1,50 @@
+# Seguiti buff 3, lotto Y: dadi e Potenza
+
+Delegato del lotto Y, branch del worktree `seguiti3-c-5c52d2` (nato da `fix/seguiti-buff-3` 84176b6b). Coordinatore: `local_7520f03c-434e-41f4-b9b8-2a63ee4faf55`.
+
+## Esito per punto
+
+### 1. Inno Coraggioso armato sul danno persistente: FATTO
+- **Causa**: `handleImpulseDamageRoll` (`GlobalDiceDisplay.tsx`) passava a `applyArmedToFormula` l'intera formula dell'impulso (es. `2d6+1 + 1d4`) e il `+1` armato veniva accodato in fondo, cioè sulla parte persistente. La riga della card e il bonus sempre attivo erano già giusti (`buildImpulseDamageFormula` mette il flat sulla prima parte non persistente): mancava la stessa regola per le spunte armate sul tiro.
+- **Regola** (già nel codice di `impulseRollModifiers.ts`): i modificatori ai danni non si applicano al danno persistente. L'`@Damage[…[persistent,…]]` degli impulsi è l'unico posto dove una formula di tiro porta una parte persistente; le formule delle armi (`WeaponRollData.damage`) e degli incantesimi (il bonus va già prima del tipo sul primo token) non ne hanno, quindi lì non c'era nulla da correggere. Nessuna frase della `description` dell'Inno (`courageous-anthem.json`: "+1 status bonus to attack rolls, damage rolls…") parla del persistente: vale la regola generale sul danno persistente già adottata nel progetto.
+- **Fix**: `ImpulseRollData` ha due campi opzionali, `initialDamage` e `persistentDamage`; `ImpulsePanel` li riempie con `splitImpulseDamage`; il tiro usa `armImpulseDamage`, che applica le spunte alla sola parte iniziale (critico: raddoppia tutto come prima; impulso con solo danno persistente: la spunta non entra e non si consuma). Senza parti persistenti (Esplosione, impulsi normali) il comportamento è identico a prima.
+- **File**: `src/types/dice.ts`, `src/utils/impulseRollModifiers.ts`, `src/components/desktop/ImpulsePanel.tsx`, `src/components/common/GlobalDiceDisplay.tsx`.
+- **Test** (`impulseRollModifiers.test.ts`, describe "Inno Coraggioso armato su un impulso con danno persistente"): `2d6 + 1d4 persistente` con `+1` armato → `2d6+1 + 1d4`; critico → `4d6+2 + 2d4`; solo persistente → `1d4`, spunta ancora armata; senza persistente → `2d6+4+1` come prima; `splitImpulseDamage` separa le parti.
+
+### 2. Potenza stregonesca con Guarigione a 3 azioni: FATTO
+- **Frase implementata** (`sorcerous-potency.json`): "you gain a status bonus to that spell's damage or healing equal to the spell's rank. This applies only to the initial damage or healing the spell deals when cast." Con Guarigione il bonus vale sia alla cura sia al danno ai non morti dello stesso lancio.
+- **Causa**: con nessun bonus di stato ai danni nel tiro, `getSpellPotencyModifiers` dà una sola spunta con selettori `spell-damage` + `spell-healing`, e `applyArmedModifiers` la consumava al primo tiro (cura o danno), lasciando l'altro senza bonus.
+- **Fix**: nuovo campo `OptionalRollModifier.sharedAcross` (rami che devono tirare). `optionalRollStore` ricorda i rami già serviti per quella spunta (non la dà due volte allo stesso ramo), la toglie quando tutti i rami hanno tirato, e `finishCastModifiers()` la toglie a fine lancio se ne ha servito solo uno. `finishCastModifiers` è chiamata alla chiusura della finestra dadi (`handleClose`) e all'apertura di un nuovo lancio (`openDiceBoxWithSpell`). Il caso a due spunte (buff ai danni già nel tiro: danno ridotta, cura intera) non cambia. Spunte senza `sharedAcross` si consumano come prima.
+- **File**: `src/utils/situationalEffects.ts` (solo il tipo), `src/utils/optionalRollStore.ts`, `src/utils/spellRollModifiers.ts`, `src/hooks/useDiceRoller.tsx`, `src/components/common/GlobalDiceDisplay.tsx` (fuori dall'elenco del brief ma necessari: store e tipo stanno lì).
+- **Test**: `optionalRollStore.test.ts` (describe "spunta condivisa…": cura poi danno → `2d8+2` su entrambi e spunta tolta solo dopo il secondo; stesso ramo due volte → bonus una volta; chiusura a metà lancio → non passa al lancio dopo; spunta mai usata resta armata; senza `sharedAcross` invariata) e `spellRollModifiers.test.ts` (Guarigione senza buff: spunta unica con `sharedAcross`, due tiri a `+2`; incantesimo solo danno: nessun `sharedAcross`).
+
+### 3. Test V7 di `spellHeightening.test.ts`: FATTO
+La copia potenziata di Heal/Harm (rango 3 e 10) non è più costruita a mano: arriva da `getSpontaneousHeightenedSpells` con un incantatore spontaneo di prova (slot del rango + `heightenedSpells`), con asserzioni su `baseRank`/`rank`/`heightenedLevel`/`damage` (`3d8`/`10d8 vitality`). Al rango 1 non esiste copia (la funzione la restituisce solo per rango > base): vale l'originale.
+
+## Giro 2 (unione con V e correzioni della revisione)
+
+Unito `fix/seguiti-buff-3` (lotto V incluso) nel branch del worktree; conflitti solo in `ImpulsePanel.tsx` (import e `handleOpenImpulseDiceBox`) e in `impulseRollModifiers.test.ts` (due describe aggiunti in coda da entrambi i lati): tenuta la versione di V per classificazione delle parti, card e tiri a parte, e innestata la separazione iniziale/altri.
+
+- **Impulsi con più termini**: i campi `ImpulseRollData` sono ora `initialDamage` e `otherDamage` (non più `persistentDamage`). `splitImpulseDamage` considera solo le parti del tiro principale (`!secondary`: terreno, mantenimento e alternative restano fuori anche se persistenti); come danno iniziale prende la prima parte con `isImpulseInitialDamagePart` (non persistente, non cura), con il bonus sempre attivo; persistente e cure vanno in `otherDamage`. `armImpulseDamage` arma la spunta dell'Inno solo sul termine iniziale (anche con la cura scritta prima del danno: `2d6+1 + 1d8`), niente spunta consumata se manca un danno iniziale (solo persistente o sola cura). Il filtro della spunta in `ImpulsePanel` (`damageParts.some(isImpulseInitialDamagePart)`) era già nella versione di V e dà lo stesso criterio.
+  - **Decisione da segnalare**: la formula del tiro principale di V include ancora le cure non secondarie (`2d6+1 + 1d8`, test di V "danno e cura nella stessa descrizione"): non l'ho cambiata. La richiesta "né cura né persistente di terreno nel tiro principale" è soddisfatta per il terreno (parte `secondary`, fuori dal tiro); la cura resta come termine del tiro ma non riceve né bonus né spunta. Se si vuole la cura fuori dal tiro principale va cambiato `buildImpulseDamageFormula` (area V) e il suo test.
+  - **Test** (`impulseRollModifiers.test.ts`, describe "Inno Coraggioso armato su un impulso con persistente, cura e terreno"): danno iniziale 2d6 + cura 1d8 + persistente di terreno 1d4 (frase "for every square"), Inno armato → `2d6+1 + 1d8`, il terreno non è nel tiro; cura scritta prima → stesso risultato; solo persistente / sola cura → spunta non consumata; critico `4d6+2 + 2d4`.
+- **Togliere e rimettere la spunta condivisa a metà lancio** (`optionalRollStore.ts`): `setArmedModifier` non azzera più i rami già serviti (si azzerano a fine lancio). Test: cura → toggle off/on → cura = `2d8` (bonus una volta sola) → danno `+2` → spunta consumata.
+- **Dadi di una spunta condivisa già servita**: `applyArmedToFormula` esclude anche dal calcolo dei dadi (`+1d6`) la spunta già usata su quel ramo. Test sul caso `dice: '1d6'`.
+- **Potenza di rango vecchio**: scelta la soluzione "spunta tolta". La regola dice che il bonus è pari al rango dell'incantesimo lanciato ("status bonus … equal to the spell's rank … when you Cast a Spell from your spell slots"): un bonus calcolato per il rango 3 non può valere per un rango 5 (né per un trucchetto, dove Potenza non vale), e ricalcolarlo senza che il giocatore lo riconfermi lo applicherebbe a un lancio per cui non l'ha spuntato. Nuovo flag `OptionalRollModifier.castBound` (messo su Potenza stregonesca e su Elemental Fury, anch'essa a bonus = rango): `finishCastModifiers` (chiusura finestra o apertura di un altro incantesimo) toglie le spunte `castBound` anche se non usate. Test (`sorcererPotency.test.ts`): spuntata a rango 3, `finishCastModifiers`, nessuna spunta armata e `5d6` invariato; poi spunta nuova a rango 5 → `5d6+5`.
+- File aggiunti in questo giro: `src/utils/sorcererPotency.ts` (flag), oltre a quelli del giro 1.
+- Comandi: `npx vitest run` su optionalRollStore, sorcererPotency, spellRollModifiers, impulseRollModifiers (67), courageousAnthem, bardComposition → 165 verdi; `npx tsc -b` pulito. `check:delegato` e lint: vedi messaggio finale.
+
+## Comandi e risultati (giro 1)
+- `npx vitest run src/utils/spellHeightening.test.ts` → 17 verdi.
+- `npx vitest run src/utils/optionalRollStore.test.ts src/utils/spellRollModifiers.test.ts src/utils/sorcererPotency.test.ts` → 65 verdi.
+- `npx vitest run src/utils/impulseRollModifiers.test.ts src/utils/optionalRollStore.test.ts src/utils/courageousAnthem.test.ts src/components/common` → 99 verdi.
+- `npx tsc -b` → pulito. `npx eslint <file toccati>` → 0 errori (4 warning già presenti: fast refresh e dipendenze di un `useMemo` non toccato).
+- `npm run check:delegato -- --base fix/seguiti-buff-3`: vedi riga finale del messaggio al coordinatore.
+
+## NON verificato
+- Nessuna prova nel browser (richiesto di non aprire browser). La suite completa non è stata lanciata (tocca al coordinatore).
+- Non ho trovato nel progetto un impulso con danno persistente nel flusso reale della card da provare a schermo: la prova è sulle funzioni pure.
+
+## Da ricontrollare nel browser
+- Cinetista (o Bardo con Dedica del Cinetista) con Inno Coraggioso armato (+1 danno) su un impulso con danno iniziale e persistente: finestra dadi, tasto Danno → la formula del titolo/tiro ha il +1 sulla parte iniziale e il persistente senza bonus. 1440 e 375 px (la finestra dadi è la stessa).
+- Stregone con Potenza stregonesca spuntata nella finestra di Guarigione lanciata da slot (senza buff ai danni attivi): tira "Cura" e poi "Danno" → entrambi con il bonus; la spunta resta visibile dopo il primo tiro e sparisce dopo il secondo o alla chiusura della finestra. Ripetere tirando solo uno dei due e chiudendo: aprendo un altro incantesimo la spunta non è più armata.
