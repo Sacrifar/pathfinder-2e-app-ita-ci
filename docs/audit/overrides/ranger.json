@@ -1,0 +1,542 @@
+{
+ "Flurry": {
+  "status": "A",
+  "priority": "-",
+  "note": "regola Foundry applicata (APPLIED_CLASS_FEATURES): MAP -3/-2 agile come modificatore opzionale con Hunt Prey attivo (test classFeatureStrikes); da liv 17 con arma maestra vale Masterful Hunter (Flurry), che sostituisce questa penalita'"
+ },
+ "Hunt Prey": {
+  "status": "P",
+  "priority": "M",
+  "note": "toggle self:effect:hunt-prey (situationalToggles) pilota Precision/Flurry/Outwit; +2 circostanza Percezione (Seek) e Sopravvivenza (Track) come modificatori opzionali con Hunt Prey attivo (+4 con rango maestro da liv 17), test rangerMasterfulHunter; elenco prede nel RangerModal (1, 2 con Double Prey, 3 con Triple Threat); promemoria sulla riga arma: ignora la penalita' di gittata del 2° incremento contro la preda (weaponRange.ts); progressione hunt-prey-precision 1d8/2d8 (11)/3d8 (19) confermata sul testo Precision"
+ },
+ "Hunter's Edge": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta Flurry/Outwit/Precision via classSpecializationId (classFeatureChoices); descrizioni in classSpecializations e RangerModal ora fedeli al testo; manca la Vindication (vedi Vindicator)"
+ },
+ "Outwit": {
+  "status": "A",
+  "priority": "-",
+  "note": "regola applicata: +2 Inganno/Intimidire/Furtivita'/Ricordare Conoscenze e +1 CA come modificatori opzionali con Hunt Prey attivo (test); versione Masterful a parte"
+ },
+ "Precision": {
+  "status": "A",
+  "priority": "-",
+  "note": "DamageDice precisione 1d8/2d8 (11)/3d8 (19) opzionale con Hunt Prey attivo, verificato per livello (dadi in classAbilityProgressions corretti); 'solo primo colpo del round' non tracciato (scelta manuale)"
+ },
+ "Vindicator": {
+  "status": "P",
+  "priority": "M",
+  "note": "edge Vindication (edge_vindication, nome Vendicatore) selezionabile come Hunter's Edge: Religione addestrata (specializationSkills; i dati di classe addestrano solo Sopravvivenza, nessuna Natura da togliere), incantesimi del custode divini (recalcSpells/archetypeSpellFeats), Vindicator's Mark come incantesimo focus con punto focus, +1 status (+2 da liv 17) ai tiri per colpire con incantesimo contro la preda come modificatore opzionale con Hunt Prey attivo (classFeatureChoices, test rangerVindicator); penalita' -1/-2 ai TS della preda solo promemoria nel RangerModal. Vindicator Dedication concessa come talento bonus (rangerVindicator.ts, rimossa se cambia l'edge). Arma preferita della divinita' (deityId): addestramento (avanzata = rango marziale) in weaponFamiliarity, Deadly Simplicity concesso se dado < d6 (ensureWarpriestFeats, test). Non gestiti: scelta/santificazione della divinita' (usa deityId generico), Trackless Journey urbano, Domain Initiate come incantesimi del custode"
+ },
+ "Warden Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "Initiate/Advanced/Masterful/Peerless Warden: scelta dello spell sul talento (flag wardenSpell, ripetibile con spell diverso), focus spell primale + 1 punto focus per talento (archetypeSpellFeats, test); i talenti con spell fisso gia' gestiti"
+ },
+ "Will Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions (Will esperto liv 3)"
+ },
+ "Ranger Weapon Expertise": {
+  "status": "P",
+  "priority": "L",
+  "note": "rango armi esperto liv 5 da classProgressions; specializzazione critica contro la preda come toggle manuale (self:effect:ranger-prey-crit-spec, casella nella scheda armi); l'effetto per gruppo di arma non e' calcolato"
+ },
+ "Trackless Journey": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (esplorazione)"
+ },
+ "Natural Reflexes": {
+  "status": "A",
+  "priority": "M",
+  "note": "Riflessi maestro liv 7 da classProgressions; successo->critico solo come suggerimento (saveDegreeUpgrades, adjustSaveDegree usata solo nei tooltip)"
+ },
+ "Perception Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions (Percezione maestra liv 7)"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts condiviso (7/15 predefinito), usato da pf2e-math/damageBreakdown"
+ },
+ "Nature's Edge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole; sguarnito in terreno difficile non tracciato (nessun modello del terreno del bersaglio); descrizioni inventate rimosse dal RangerModal"
+ },
+ "Ranger Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions (CD di classe ed incantesimi esperti liv 9)"
+ },
+ "Medium Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions (leggera/media/senza armatura esperte liv 11)"
+ },
+ "Unimpeded Journey": {
+  "status": "D",
+  "priority": "M",
+  "note": "ActiveEffectLike movement.terrain.difficult.ignored non letto: nessun modello del terreno (scheda cartacea senza mappa), l'app non puo' applicarlo; resta testo; gestita al tavolo"
+ },
+ "Warden's Endurance": {
+  "status": "A",
+  "priority": "M",
+  "note": "Tempra maestra liv 11 da classProgressions; successo->critico solo come suggerimento (saveDegreeUpgrades, tooltip)"
+ },
+ "Martial Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions (armi maestre liv 13)"
+ },
+ "Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions (armi maestre liv 13)"
+ },
+ "Greater Natural Reflexes": {
+  "status": "A",
+  "priority": "M",
+  "note": "Riflessi leggendari liv 15; critico fallito->fallimento e danno dimezzato solo come suggerimento (saveDegreeUpgrades, tooltip)"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts condiviso (15)"
+ },
+ "Perception Legend": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions (Percezione leggendaria liv 15)"
+ },
+ "Masterful Hunter": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD di classe e incantesimi maestri liv 17 da classProgressions; benefici per edge applicati dalle tre varianti (Flurry/Outwit/Precision, test rangerMasterfulHunter) e +4 Seek/Track con Percezione/Sopravvivenza maestra (Hunt Prey); promemoria sulla riga arma: con arma maestra ignora la penalita' di gittata del 2° e 3° incremento contro la preda (weaponRange.ts)"
+ },
+ "Masterful Hunter (Flurry)": {
+  "status": "A",
+  "priority": "-",
+  "note": "MAP -2 (-1 agile) / -4 (-2 agile) contro la preda con arma di rango maestro, modificatore opzionale che sostituisce quello di Flurry (item:proficiency:rank letto, test)"
+ },
+ "Masterful Hunter (Outwit)": {
+  "status": "A",
+  "priority": "-",
+  "note": "+4 (invece di +2) alle abilita' Inganno/Intimidire/Furtivita'/conoscenza usata per Ricordare Conoscenze se maestro in quella abilita'; +2 CA (invece di +1) con armatura indossata maestra; opzionali con Hunt Prey attivo; Lore sempre +2 (rango del singolo Lore non noto al tiro)"
+ },
+ "Masterful Hunter (Precision)": {
+  "status": "A",
+  "priority": "-",
+  "note": "danno di precisione del 2° colpo del round (1d8, 2d8 a liv 19) e del 3° (1d8, liv 19) come modificatori opzionali con Hunt Prey attivo; quale colpo del round e' scelta manuale"
+ },
+ "Medium Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions (leggera/media/senza armatura maestre liv 19)"
+ },
+ "Second Skin": {
+  "status": "A",
+  "priority": "L",
+  "note": "rango armatura maestro da classProgressions; riposare senza fatica solo testo"
+ },
+ "Swift Prey": {
+  "status": "B",
+  "priority": "L",
+  "note": "Hunt Prey come azione gratuita: solo testo, nessuna automazione"
+ },
+ "Animal Companion (Ranger)": {
+  "status": "A",
+  "priority": "-",
+  "note": "animalCompanion.ts/pets.ts calcolano statistiche, tipo e stadio; condivisione di Hunt Prey e edge col compagno non calcolata"
+ },
+ "Crossbow Ace": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Heal Companion": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo di custode + punto focus (archetypeSpellFeats), verificato con ricalcolo"
+ },
+ "Hunted Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole; azione (due Strike), nessun calcolo; l'edge Flurry non la concede (descrizioni UI corrette)"
+ },
+ "Initiate Warden": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta tra Gravity Weapon, Heal Companion, Magic Hide: focus spell primale e punto focus (archetypeSpellFeats, test)"
+ },
+ "Monster Hunter": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale +1 circostanza all'attacco (spunta per tiro, condizione: bonus una volta al giorno su quella preda), +2 con Legendary Monster Hunter (rangerWeaponEffects.ts, test weaponRange); l'effetto del Ricordare Conoscenze resta manuale"
+ },
+ "Twin Takedown": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (due Strike), nessun calcolo"
+ },
+ "Animal Empathy (Ranger)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Favored Terrain": {
+  "status": "P",
+  "priority": "L",
+  "note": "scelta del terreno nel planner (featChoiceParsing, flag terrain), mostrato nel RangerModal con promemoria del secondo beneficio (Unimpeded Journey); pianura liv 11: toggle +10 ft Velocita' a terra (test); ignorare terreno difficile e velocita' di scalata/nuoto solo testo"
+ },
+ "Hunter's Aim": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle hunters-aim: +2 circostanza all'attacco a distanza nel pannello situazionale (verificato); ignorare occultamento/copertura solo testo"
+ },
+ "Magic Hide": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo di custode + punto focus (archetypeSpellFeats), verificato"
+ },
+ "Monster Warden": {
+  "status": "P",
+  "priority": "L",
+  "note": "+2 circostanza alla propria CA (contro il prossimo attacco della creatura) o al prossimo TS contro un suo effetto: due toggle nel pannello situazionale (featSupplementRules, test rangerVindicator); il +2 agli alleati non e' modellato (nessun modello di alleati)"
+ },
+ "Relentless Stalker": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, solo testo"
+ },
+ "Snare Hopping": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo di custode + punto focus (archetypeSpellFeats)"
+ },
+ "Advanced Warden": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta tra Animal Feature, Enlarge Companion, Hunter's Luck, Soothing Mist: focus spell primale e punto focus (archetypeSpellFeats, test)"
+ },
+ "Companion's Cry": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Disrupt Prey": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, solo testo"
+ },
+ "Far Shot": {
+  "status": "A",
+  "priority": "-",
+  "note": "incremento di gittata x2 sulla scheda armi (weaponRange.ts, test weaponRange); combinato con la runa Impossibile (x2) e max 6 incrementi"
+ },
+ "Favored Prey": {
+  "status": "B",
+  "priority": "L",
+  "note": "Hunt Prey gratuito a iniziativa: solo testo"
+ },
+ "Giant Hunter": {
+  "status": "B",
+  "priority": "L",
+  "note": "Hunt Prey gratuito a iniziativa: solo testo"
+ },
+ "Natural Conduit": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Snare Specialist": {
+  "status": "P",
+  "priority": "L",
+  "note": "slot di trappole giornalieri (4/6/8) calcolati e mostrati (craftingSlots, CraftingPanel); formule gratuite non assegnate, preparazione non tracciata"
+ },
+ "Wolf in Sheep's Clothing": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Additional Recollection": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, solo testo"
+ },
+ "Animal Strength": {
+  "status": "A",
+  "priority": "-",
+  "note": "Animal Feature modellato come due toggle (artigli 1d6 taglienti agile/accurato, mascelle 1d8 perforanti) nel RangerModal (tab Talenti): diventano Colpi senz'armi nell'elenco armi (grantedUnarmedStrikes); il critico infligge 1d6 sanguinamento persistente: pulsante del persistente del Colpo, solo su critico e non raddoppiato (rangerFeatEffects, test); selettore dell'arma trasportata nel RangerModal: le sue rune (potenza, striking, proprieta') si applicano ad artigli/mascelle al posto di quelle di altre fonti come gli handwraps (resolveUnarmedRunes, test); non filtrate le rune di proprieta' non adatte a un attacco senz'armi"
+ },
+ "Masterful Warden": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta tra Ephemeral Tracking, Ranger's Bramble: focus spell primale e punto focus (archetypeSpellFeats, test)"
+ },
+ "Mature Animal Companion (Ranger)": {
+  "status": "A",
+  "priority": "-",
+  "note": "companionStage/animalCompanion: stadio maturo calcolato"
+ },
+ "Nature Prowler": {
+  "status": "B",
+  "priority": "L",
+  "note": "sguarnito per preda non individuata: solo testo"
+ },
+ "Quick Snares": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Ranger's Bramble": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo di custode + punto focus (archetypeSpellFeats), verificato"
+ },
+ "Snap Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Swift Tracker": {
+  "status": "A",
+  "priority": "L",
+  "note": "iniziativa con Sopravvivenza (initiativeSkill); resto solo testo"
+ },
+ "Deadly Aim": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle deadly-aim: -2 attacco e +4/+6/+8 danni (btwn() ora valutato da formulaEvaluator, test rangerDeadlyAim)"
+ },
+ "Enlarge Companion": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo di custode + punto focus (archetypeSpellFeats)"
+ },
+ "Hamstringing Strike": {
+  "status": "A",
+  "priority": "L",
+  "note": "toggle: -2 attacco applicato (verificato); penalita' di Velocita' al bersaglio solo nota; promemoria sulla riga arma con l'opzione attiva: penalita' di Velocita' -5/-10 piedi alla preda (rangerWeaponEffects, test rangerVindicator)"
+ },
+ "Hazard Finder": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 Percezione/CA/TS contro trappole e pericoli come modificatori opzionali (verificato); trovare senza cercare solo testo"
+ },
+ "Powerful Snares": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD di classe del Ranger (For/Des, rangerFeatEffects.getSnareDC) mostrata nel RangerModal tra le trappole preparate: le trappole usano il maggiore tra la loro CD e la CD di classe (test); la CD base di ogni trappola resta quella dell'oggetto"
+ },
+ "Terrain Master": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "The Harder They Fall (Kingmaker)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo note nelle regole, nessun calcolo"
+ },
+ "Warden's Boon": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Camouflage": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Incredible Companion (Ranger)": {
+  "status": "A",
+  "priority": "-",
+  "note": "companionStage: stadio agile/selvaggio calcolato con scelta"
+ },
+ "Master Monster Hunter": {
+  "status": "P",
+  "priority": "L",
+  "note": "Monster Hunter gia' modellato come modificatore opzionale (spunta per tiro); con Master Monster Hunter la spunta indica il beneficio anche con un successo; Natura per Ricordare Conoscenze su qualsiasi creatura come promemoria opzionale sulla prova di Natura (rangerFeatEffects, test); quale creatura e' la preda resta al tavolo"
+ },
+ "Peerless Warden": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta tra Hunter's Vision, Terrain Transposition: focus spell primale e punto focus (archetypeSpellFeats, test)"
+ },
+ "Penetrating Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Warden's Step": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Distracting Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "sguarnito sul bersaglio: nessuna gestione dei bersagli"
+ },
+ "Double Prey": {
+  "status": "P",
+  "priority": "M",
+  "note": "due prede nel RangerModal (getMaxPrey con slug/_id reali); gli effetti dell'edge valgono per qualunque preda (nessun modello di bersaglio)"
+ },
+ "Obscured Emergence": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Roll with it (Kingmaker)": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, solo testo"
+ },
+ "Second Sting": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Side by Side (Ranger)": {
+  "status": "D",
+  "priority": "L",
+  "note": "canGangUp non letto, nessun calcolo di fiancheggiamento"
+ },
+ "Warden's Focus": {
+  "status": "B",
+  "priority": "L",
+  "note": "Rifocalizzare rigenera tutti i PF: nessun codice dedicato (solo testo)"
+ },
+ "Shared Prey": {
+  "status": "D",
+  "priority": "M",
+  "note": "condivisione di Hunt Prey con un alleato: nessun modello di alleati, resta testo; gestita al tavolo"
+ },
+ "Stealthy Companion": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Targeting Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Warden's Guidance": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Giant Slayer": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Greater Distracting Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "sguarnito sul bersaglio: solo testo"
+ },
+ "Improved Twin Riposte (Ranger)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Legendary Monster Hunter": {
+  "status": "A",
+  "priority": "-",
+  "note": "porta il bonus di Monster Hunter da +1 a +2 (rangerWeaponEffects.ts)"
+ },
+ "Specialized Companion (Ranger)": {
+  "status": "A",
+  "priority": "-",
+  "note": "companionStage: specializzazioni del compagno calcolate (fino a 3)"
+ },
+ "Ubiquitous Snares": {
+  "status": "A",
+  "priority": "L",
+  "note": "slot di trappole raddoppiati (ActiveEffectLike multiply in craftingSlots), mostrati in CraftingPanel"
+ },
+ "Warden's Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Impossible Flurry": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Manifold Edge": {
+  "status": "P",
+  "priority": "L",
+  "note": "selettore nel RangerModal (tab Hunter's Edge) per l'edge alternativo (Flurry/Outwit/Precision; Vindication non incluso) a ogni Hunt Prey: sostituisce l'edge di livello 1 nelle regole delle classFeature e toglie il beneficio extra di Masterful Hunter (rangerManifoldEdge, classFeatureChoices, test)"
+ },
+ "Masterful Companion": {
+  "status": "P",
+  "priority": "L",
+  "note": "beneficio Masterful Hunter dell'edge calcolato sulle statistiche del compagno (rank di attacchi, difesa e abilita' da animalCompanion/pets): Precision 1d8 (2d8 al 19, terzo colpo 1d8), Outwit +2/+4 per abilita' e CA +1/+2, Flurry solo con attacchi maestri (il compagno arriva a esperto: nessun beneficio); mostrato nel RangerModal; i dadi e le penalita' non sono applicati ai tiri del compagno (nessun tiro del compagno nell'app)"
+ },
+ "Perfect Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Shadow Hunter": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Accurate Flurry": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Impossible Snares": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Legendary Shot": {
+  "status": "P",
+  "priority": "L",
+  "note": "promemoria sulla riga arma: ignora la penalita' di gittata fino al 5° incremento contro la preda, con arma di rango maestro (weaponRange.ts); promemoria manuale, l'app non modella bersaglio/distanza"
+ },
+ "Mimic Protections": {
+  "status": "P",
+  "priority": "L",
+  "note": "resistenza 10 ai tipi a cui la preda resiste: toggle manuale (featSupplementRules, test); quali tipi resiste la preda e la distanza di 100 piedi restano al tavolo"
+ },
+ "Superior Sight": {
+  "status": "P",
+  "priority": "M",
+  "note": "+2 circostanza Percezione applicato; visione crepuscolare, o scurovisione se la si ha gia' da un'altra fonte (recalcMovementSenses, test); successo automatico al test piatto contro bersagli nascosti/occultati solo testo; promemoria sulla riga arma: successo automatico al test piatto contro bersagli occultati/nascosti/non individuati (rangerWeaponEffects)"
+ },
+ "Time Dilation Cascade": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "To the Ends of the Earth": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Triple Threat": {
+  "status": "P",
+  "priority": "L",
+  "note": "tre prede nel RangerModal; condivisione con alleati non modellata (nessun modello di alleati)"
+ },
+ "Ultimate Skirmisher": {
+  "status": "B",
+  "priority": "L",
+  "note": "terreno e trappole: solo testo"
+ }
+}
