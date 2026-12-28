@@ -1,0 +1,18 @@
+{
+  "descrizione": "Eccezioni del controllo di lingua nel DOM (scripts/qa/lingua.mjs). Ogni voce porta il motivo. 'stringhe': il testo coincide per intero; 'parole': la parola viene ignorata ovunque (case-sensitive); 'schemi': regex (flag u) le cui occorrenze si tolgono dal testo prima dell'analisi (con ^...$ si esclude l'intera stringa).",
+  "stringhe": [
+    { "testo": "Pathfinder 2e", "motivo": "nome del gioco" }
+  ],
+  "parole": [
+    { "parola": "Pathfinder", "motivo": "nome del gioco" },
+    { "parola": "Foundry", "motivo": "marchio (VTT di origine dei dati)" },
+    { "parola": "Google", "motivo": "marchio" },
+    { "parola": "Drive", "motivo": "marchio (Google Drive)" },
+    { "parola": "Firebase", "motivo": "marchio" },
+    { "parola": "Focus", "motivo": "\"Punti Focus\": termine usato nell'edizione italiana ufficiale" },
+    { "parola": "Background","motivo": "etichetta dello slot usata in italiano dall'app (docs/QA-PLAYBOOK.md, mappa dell'interfaccia: slot \"Background\")" }
+  ],
+  "schemi": [
+    { "regex": "\\bFor [+\\-−]\\d", "motivo": "\"For +1\": abbreviazione italiana di Forza (requisito di Forza dell'armatura), non la preposizione inglese" }
+  ]
+}
