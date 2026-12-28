@@ -1,0 +1,27 @@
+{
+    "_id": "customTranceCel1",
+    "name": "Effect: Trance of Celerity",
+    "type": "effect",
+    "system": {
+        "description": {
+            "value": "<p>Granted by @UUID[Compendium.pf2e.feats-srd.Item.Trance of Celerity]</p>\n<p>A +5-foot status bonus to your Speeds, which grows with your Cursebound value: +10 feet at 2, +15 feet at 3, +20 feet at 4.</p>"
+        },
+        "duration": {
+            "expiry": "turn-start",
+            "sustained": false,
+            "unit": "minutes",
+            "value": 1
+        },
+        "level": {
+            "value": 1
+        },
+        "rules": [
+            {
+                "key": "FlatModifier",
+                "selector": "all-speeds",
+                "type": "status",
+                "value": "max(5, 5 * @actor.conditions.cursebound.value)"
+            }
+        ]
+    }
+}

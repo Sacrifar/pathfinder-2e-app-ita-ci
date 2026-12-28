@@ -1,0 +1,72 @@
+{
+ "Ship's Shadow": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Propelled Leap": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Shroud of the Seas": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sailfish Strike": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno con predicato (reazione, opzionale)"
+ },
+ "Tidal Wave": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Undersea Privateer Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Atletica esperta (ActiveEffectLike); GrantItem e CriticalSpecialization non letti"
+ },
+ "Anchor Stance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fast Swimmer": {
+  "status": "A",
+  "priority": "L",
+  "note": "FlatModifier velocita' di nuoto +5 letto da recalcMovementSenses"
+ },
+ "Trained Swimmer": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed nuoto 15 ft letta da recalcMovementSenses"
+ },
+ "Float Free": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Slippery As An Eel": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Acrobazia con predicato (opzionale)"
+ },
+ "Stealthy As An Octopus": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Boarding Party": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Atletica con predicato (opzionale)"
+ },
+ "Riptide (Undersea Privateer)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
