@@ -1,0 +1,17 @@
+import { launch, ready, sheet, lastId, sheetTab, shot, done, chars, modal, modalText } from '../lib.mjs';
+const { ctx, page, logs } = await launch({ profile: 'p1' });
+await ready(page);
+await sheet(page, await lastId(page));
+await sheetTab(page, 'Incantesimi');
+await page.getByRole('button', { name: /Aggiungi incantesimo/ }).click(); await page.waitForTimeout(900);
+const s = modal(page).getByPlaceholder(/Cerca/).first(); await s.fill('Fuoco di Prova'); await page.waitForTimeout(700);
+console.log((await modalText(page, 700)).split('\n').join(' | '));
+await shot(page, 'b-spell-pick');
+await modal(page).getByText('Fuoco di Prova', { exact: true }).first().click(); await page.waitForTimeout(600);
+console.log((await modalText(page, 900)).split('\n').join(' | '));
+await modal(page).getByRole('button', { name: /Impara incantesimo/ }).click(); await page.waitForTimeout(1200);
+await page.waitForTimeout(2000);
+const c = (await chars(page)).at(-1);
+console.log(JSON.stringify(c.spellcasting?.spellbook ?? c.spellbook ?? c.spells ?? Object.keys(c.spellcasting||{})).slice(0, 500));
+await shot(page, 'b-spell-learned');
+await done(ctx, logs, 'impara-incantesimo');
