@@ -1,0 +1,13 @@
+diff --git a/src/utils/prereqValidator.ts b/src/utils/prereqValidator.ts
+--- a/src/utils/prereqValidator.ts
++++ b/src/utils/prereqValidator.ts
+@@ -1176,3 +1176,3 @@ function parseAndCheckPrereq(prereq: string, character: Character): SinglePrereq
+         const owned = getActiveFeats(character).some(f => featIdToSlug(f.featId) === namedFeat.id.toLowerCase());
+-        return owned ? { met: true } : { met: false, reason: `Requires ${namedFeat.name}` };
++        return owned ? { met: true } : { met: false, reason: `Unknown prerequisite: ${prereq}` };
+     }
+@@ -1188,3 +1188,3 @@ function parseAndCheckPrereq(prereq: string, character: Character): SinglePrereq
+     // prerequisites (level, skills, ability scores, owned feats, ...) are handled above and still block.
+-    return { met: true, warnings: [prereq] };
++    return { met: false, reason: `Unknown prerequisite: ${prereq}` };
+ }
