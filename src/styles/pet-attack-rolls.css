@@ -1,0 +1,121 @@
+/* Tiro per colpire dei Colpi di compagni, eidolon e costrutto (PetAttackRolls.tsx): scheda, finestre di classe e finestra dell'Inventore */
+.pet-attack-rolls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.pet-attack-rolls-label {
+    color: var(--text-secondary, #888);
+}
+
+/* Ranger con la Fitta: secondo e terzo attacco contro la preda, su una riga loro */
+.pet-attack-rolls-prey {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.pet-attack-rolls .pet-attack-roll {
+    min-width: 44px;
+    min-height: 28px;
+    padding: 4px 8px;
+    background: var(--bg-tertiary, #333);
+    border: 1px solid var(--border-primary, #333);
+    border-radius: 6px;
+    color: var(--text-primary, #fff);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pet-attack-rolls .pet-attack-roll:hover {
+    border-color: var(--accent);
+}
+
+/* Apocalypse Rider: il menu del dado in più sulla carta della cavalcatura (CompanionApocalypseAttack.tsx) */
+.pet-apocalypse-attack {
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-secondary, #888);
+}
+
+.pet-apocalypse-attack label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.pet-apocalypse-attack select {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    background: var(--bg-secondary, #2a2a2a);
+    border: 1px solid var(--border-primary, #333);
+    border-radius: 6px;
+    color: var(--text-primary, #fff);
+}
+
+.pet-apocalypse-attack p {
+    margin: 4px 0 0;
+    font-size: 12px;
+}
+
+/* Terrore Notturno: i due interruttori sulla carta della cavalcatura (CompanionNightTerrorSwitches.tsx) */
+.pet-night-terror {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-secondary, #888);
+}
+
+.pet-night-terror label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    cursor: pointer;
+}
+
+/* Rubare la Morte: testo e bottoni sulla cavalcatura (StealDeathControl.tsx) */
+.pet-steal-death {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-secondary, #888);
+}
+
+.pet-steal-death span {
+    flex: 1 1 100%;
+}
+
+.pet-steal-death button {
+    min-height: 28px;
+    padding: 6px 12px;
+    background: var(--bg-secondary, #2a2a2a);
+    border: 1px solid var(--border-primary, #333);
+    border-radius: 6px;
+    color: var(--text-primary, #fff);
+    cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+    .pet-attack-rolls .pet-attack-roll,
+    .pet-apocalypse-attack select,
+    .pet-night-terror label,
+    .pet-steal-death button {
+        min-height: 44px;
+    }
+}

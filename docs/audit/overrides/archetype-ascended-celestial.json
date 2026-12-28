@@ -1,0 +1,72 @@
+{
+ "Ascended Celestial Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "livello 12 mitico: GrantItem/TokenLight/RollTwice/aura non letti; nessun riferimento"
+ },
+ "Aegis for the Innocent": {
+  "status": "D",
+  "priority": "L",
+  "note": "flag aura non lette"
+ },
+ "Ascend": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed fly pari a Velocita' di terra letta da recalcMovementSenses; GrantItem azione non risolto"
+ },
+ "Channel Divine Spark": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Consult Celestial Advisor": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "A Thousand Cries for Help": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Abjure Harm": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Celestial Armaments": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cleansing Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Army of One": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Eyes Unclouded": {
+  "status": "A",
+  "priority": "L",
+  "note": "subfeatures.senses truesight 60 ft letto da recalcMovementSenses; +Percezione con predicato opzionale"
+ },
+ "Scouring Spark": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageDice/DamageAlteration condizionati allo Channel Divine Spark: non tracciato"
+ },
+ "Shining Glory": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Celestial Rebirth": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActorTraits/Immunity/ItemAlteration non lette"
+ }
+}
