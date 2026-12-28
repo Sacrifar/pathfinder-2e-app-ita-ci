@@ -1,0 +1,105 @@
+/* Beast Lord Archetype Modal Styles */
+
+.beast-lord-modal {
+    padding: 1rem;
+}
+
+.beast-lord-modal .form-group {
+    margin-bottom: 1rem;
+}
+
+.beast-lord-modal .form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: inherit;
+}
+
+.beast-lord-modal .form-group input {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #ccc;
+    border-radius: 0.25rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+.beast-lord-modal .form-group input::placeholder {
+    color: var(--desktop-text-secondary, #666);
+    opacity: 1;
+}
+
+.companion-card {
+    background: linear-gradient(135deg, #f5f5dc, #e8e8c8);
+    border: 2px solid #8b7355;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin: 0.5rem 0;
+}
+
+.companion-card h4 {
+    margin: 0 0 0.5rem 0;
+    color: #5d4e37;
+    font-size: 1.1rem;
+}
+
+.companion-card p {
+    margin: 0.25rem 0;
+    color: #5d4e37;
+}
+
+.companion-card.small {
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.companions-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+}
+
+.ability-display {
+    background: #e8f4e8;
+    border-left: 4px solid #4caf50;
+    padding: 0.75rem;
+    border-radius: 0.25rem;
+}
+
+.ability-display p {
+    margin: 0.25rem 0;
+    color: #2e5a2e;
+}
+
+.ability-display p:first-child {
+    font-weight: 600;
+}
+
+.beast-lord-modal .feat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem;
+    margin: 0.25rem 0;
+    border-radius: 0.25rem;
+    background: #f5f5f5;
+}
+
+.beast-lord-modal .feat-item.has-feat {
+    background: #e8f5e8;
+    border-left: 3px solid #4caf50;
+}
+
+.beast-lord-modal .feat-name {
+    font-weight: 500;
+}
+
+.beast-lord-modal .feat-status {
+    font-weight: 700;
+    color: #4caf50;
+}
+
+/* Righe chiare: testo scuro leggibile */
+.beast-lord-modal .feat-item, .beast-lord-modal .feat-name { color: #222; }
+.beast-lord-modal .feat-status { color: #2e7d32; }
+.beast-lord-modal input[type="text"], .beast-lord-modal input:not([type]) { color: #222; background: #fff; border: 1px solid #999; min-height: 32px; padding: 4px 8px; }
