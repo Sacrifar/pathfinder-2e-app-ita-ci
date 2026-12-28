@@ -1,0 +1,10 @@
+{
+  "_nota": "Testi di capacità di creature fuori dalle altre cartelle (D1: Adept, Abberton Ruffian, Abyssal Drool). Chiave = «en» (testo inglese esatto, già con le annotazioni Foundry appiattite). Compila SOLO «it» (vuoto = resta inglese) e «names»; non cambiare «en», «name», «creatures». Regole di stile: docs/report/trad-evocati.md.",
+  "lotto": 1,
+  "names": {},
+  "entries": [
+    {"name":"Focused Thinker","creatures":["Adept"],"en":"(Concentrate) The adept concentrates to muster knowledge and wisdom. While focusing, they gain a +2 status bonus to checks to Recall Knowledge, but take a –2 penalty to Perception. They can Dismiss this focused state.","it":"(Concentrazione) L'adepto si concentra per raccogliere conoscenza e saggezza. Mentre è concentrato, ottiene un bonus di status di +2 alle prove per Ricordare Conoscenze, ma subisce una penalità di –2 alla Percezione. Può Interrompere questo stato di concentrazione."},
+    {"name":"Opening Threat","creatures":["Abberton Ruffian"],"en":"Requirements The ruffian hasn't acted yet on their turn Effect The ruffian uses an Interact action to draw their dagger, then uses Demoralize","it":"Requisiti Il furfante non ha ancora agito nel proprio turno Effetto Il furfante usa un'azione Interagire per estrarre il pugnale, poi usa Demoralizzare"},
+    {"name":"Enduring Spittle","creatures":["Abyssal Drool"],"en":"If abyssal drool critically hits a target, that creature also takes 1 persistent acid damage.","it":"Se la bava abissale mette a segno un colpo critico contro un bersaglio, quella creatura subisce anche 1 danno persistente da acido."}
+  ]
+}
