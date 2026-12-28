@@ -1,0 +1,62 @@
+{
+ "Aerial Piledriver": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Clinch Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Disengaging Twist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Elbow Breaker": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Form Lock": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Inescapable Grasp": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Running Tackle": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spinebreaker": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption"
+ },
+ "Strangle": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno con predicato (opzionale)"
+ },
+ "Submission Hold": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption"
+ },
+ "Suplex": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Wrestler Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Atletica esperta (ActiveEffectLike); GrantItem (Titan Wrestler) e FlatModifier CD con predicato non letti"
+ }
+}
