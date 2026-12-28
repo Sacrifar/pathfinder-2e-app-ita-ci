@@ -1,0 +1,16 @@
+diff --git a/src/utils/speedLabel.ts b/src/utils/speedLabel.ts
+--- a/src/utils/speedLabel.ts
++++ b/src/utils/speedLabel.ts
+@@ -48,3 +48,5 @@ export function signedModifierValue(value: number, selectors: readonly string[],
+
+-/** Land Speed then each other movement Speed the character has: "9 m, Volo 9 m". */
++const SPEED_VERBS_IT: Record<OtherSpeedType, string> = { swim: 'nuotare', climb: 'scalare', fly: 'volare', burrow: 'scavare' };
++
++/** Land Speed then each other movement Speed the character has: "9 m, volare 9 m". */
+ export function formatSpeedLine(landFeet: number, others: Partial<Record<OtherSpeedType, number>> | undefined, t: (key: string) => string, language: string): string {
+@@ -52,3 +54,4 @@ export function formatSpeedLine(landFeet: number, others: Partial<Record<OtherSp
+         formatDistance(landFeet, language),
+-        ...OTHER_SPEED_TYPES.filter(kind => others?.[kind]).map(kind => formatTypedSpeed(kind, others![kind] as number, t, language)),
++        ...OTHER_SPEED_TYPES.filter(kind => others?.[kind]).map(kind =>
++            `${language === 'it' ? SPEED_VERBS_IT[kind] : t(`pets.speed.${kind}`)} ${formatDistance(others![kind] as number, language)}`),
+     ].join(', ');
