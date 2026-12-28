@@ -1,0 +1,42 @@
+{
+ "Infiltration Assassination": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unseen Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Crossbow Infiltrator Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "MartialProficiency/CriticalSpecialization non lette; GrantItem; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Crescent Cross Training": {
+  "status": "D",
+  "priority": "L",
+  "note": "MartialProficiency non letta"
+ },
+ "Repeating Hand Crossbow Training": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Infiltrator's Blitz": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Infiltrator's Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reloading Trick": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
