@@ -1,0 +1,88 @@
+# Seguiti L1, numeri del personaggio
+
+## Esito
+Ramo `claude/codex-seguiti-l1`, base e7e8a1ef0. Lavoro locale senza commit, push o PR.
+Da chiudere L1.1–L1.11, registrate in BUG-REGISTRO da B1340 a B1350. N2 non riprodotta nella sequenza qui sotto. Elenco in attesa lasciato al coordinatore.
+
+## File e comportamento
+- L1.1 B1340. In `drainedHitPoints.ts` lo zero mostrato col massimo minimo di 1 distingue la perdita per Risucchiato da una modifica manuale. Un nuovo calcolo non deve ripristinare il massimo né scartare i PF nascosti. Player Core p. 443 e JSON Drained, perdita una volta all'aumento, nessuna cura alla riduzione.
+- N2. Guerriero umano 5°, Cos 14, 68, 61 o 40 PF su 68, Risucchiato 2. Confronto diretto con Chierico e passando da Mago e riapertura, poi ritorno a Guerriero. Identico prima e dopo L1.1. Nessuna prova che sia lo stesso difetto.
+- L1.2 B1341. In `focusCalculator.ts` le fonti personali erano sommate alla classe e dimenticate a riserva vuota. Chiavi oggetto nella lista delle fonti già persistita, mantenute fino al recupero. Un altro oggetto arriva pieno.
+- L1.3 B1342. In `grantOwnership.ts` il trasferimento di una copia ripetibile conserva il posto originale anche per la focalizzazione. Player Core p. 298, massimo di tre punti condivisi. Il vincolo di conservare lo speso durante le modifiche deriva dal builder.
+- L1.4 B1343. In `runesmithFamiliar.ts` aggiunta alla tabella la variante Animista, assente perché il JSON non ha regole strutturate. War of Immortals p. 26, base di sei capacità anziché quattro, anche con concessione anticipata dello Sciamano.
+
+- L1.5 B1344. Player Core p. 271 esclude le prove col tratto attacco. La riga Atletica resta ordinaria. `investigatorVials.ts` alimenta le opzioni del tiro di tutte le classi e offre la restituzione della penalità effettiva, alternativa a Stratega Atletico che già sostituisce l'intero contributo di Forza. Nessun recupero con armatura flessibile o Forza sufficiente.
+- L1.6 B1345. `printSheet.ts` e `PrintSheet.tsx` leggono il massimo della scheda. Player Core p. 254 e JSON Diehard, morte a Morente 5. Ferito segue il massimo base meno uno come in Difesa.
+- L1.7 B1346. `IntBonusSkillModal.tsx` conserva la fotografia delle scelte iniziali, confronta le proprietà ricevute e rilegge l'archivio alla conferma anche prima della notifica. Un conflitto avvisa e ferma il salvataggio.
+
+- L1.8 B1347 e L1.9 B1348. `intBonusSkills.ts` ricalcola gli addestramenti del 1° prima del controllo dei doppioni. Il piano segnala la casella successiva come incompleta. Nella finestra compare il nome da sostituire. Si può deselezionare e sostituire la scelta, anche una Sapienza. Le opzioni obbligatorie del 1° restano disponibili e il testo libero viene accettato. Player Core p. 29, un incremento del modificatore di Intelligenza dà un addestramento aggiuntivo. Un aumento successivo a esperto rimane valido.
+- L1.10 B1349. `situationalDuration.ts` distingue la preda dalle configurazioni giornaliere da mantenere. Player Core p. 154 e JSON Hunt Prey, la designazione scade ai preparativi successivi. Adeguate le due attese precedenti in `longRest.test.ts` e `CharacterSheetPage.seguitiG4.dom.test.tsx` che la classificavano fra le scelte da conservare.
+- L1.11 B1350. `ResourcesPanel.tsx` controlla anche le risorse ricordate, come fa già il comando che le ripristina. Stesso criterio per frequenza, anche per il pulsante a incontro.
+
+Altri lettori controllati: `recalculateHP`, `prepareStoredCharacter`, `updateFocusPool`, `withFocusPoints`, `ensureDomainInitiateGrants`, `getFamiliarAbilityLimit`, `calculateSkills`, `getOptionalRollModifiers`, `setArmedModifier`, `stackOptionalBonus`, `ActiveConditions`, `buildPrintPage1`, `buildLevelSections`, `MobileBuild`, `CharacterSheetPage`, `endEncounterStatesOnRest`, `applyEncounterEndEffects`, `setResources`. Aggiornata la mappa dei lettori.
+
+## Test visti rossi prima del fix
+- `IntBonusSkillModal.conflitti.dom.test.tsx` › il background rende Religione gratuita, Applica attivo. `intBonusSkills.test.ts` › il piano segnala (classe, Sapienza libera e talento), tre conflitti dati per completi.
+- `longRest.test.ts` › la preda dura oltre lo scontro, rimaneva anche di notte. `ResourcesPanel.usiRicordati.dom.test.tsx` › Reset Daily con la sola spesa nascosta, pulsante spento.
+- `investigatorVials.test.ts` › Atletica con tratto attacco, mancava il +2 sulla manovra. `PrintSheet.test.tsx` › caselle di Morente e Ferito, 4 e 3 invece di 5 e 4.
+- `IntBonusSkillModal.conflitti.dom.test.tsx` › Applica rilegge e Applica avvisa, in entrambi i casi inviava Arcano al posto di Medicina.
+- `drainedHitPoints.test.ts` › a 0/1 il secondo calcolo e la riapertura conservano i PF del livello alto, prima 0/32 anziché 32/32.
+- `focusPoolSources.test.ts` › oggetto personale tolto e rimesso e il punto segue il dono ripetibile, entrambi 1/1 anziché 0/1.
+- `familiarAbilityLimit.test.ts` › Animista con Famiglio Incredibile, 4 invece di 6.
+
+## Comandi eseguiti
+Vitest con `--no-cache --poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2`. Primo gruppo, 400/401 prima della correzione della concessione rigenerata, poi 69/69 su fonti di focalizzazione e sequenze di concessione. Secondo gruppo, 4/4 prove mirate.
+Terzo giro, 175/175 su 11 file compresi i 9 test di `importCycles.test.ts`. TypeScript 5.6.3 con il programma del progetto e diagnostica limitata ai 23 file TS e TSX del diff, zero errori.
+
+`npm run check:delegato -- --base e7e8a1ef0 --no-tsc --allow …` verde sui 26 file in elenco. ESLint pulito su 23 file, fixture QA e 22 file di test vicini verdi. Nessun audit. Usato `limite.cjs` nello scratchpad per imporre a Vitest anche qui due processi al massimo e nessuna cache.
+
+Dopo questo controllo ho allineato la ricerca del genitore di Domain Initiate a `getOwnedFeatEntries` per escludere le concessioni sospese. La variante di L1.3 con il solo `choiceMap` è un controllo aggiuntivo, già verde prima di questo allineamento. Ripetuti `focusCalculator.test.ts`, `focusPoolSources.test.ts` e `importCycles.test.ts` con 87/87 verdi, ESLint sui due file ritoccati e TypeScript su tutti e 23. `bugRegistryAreas.test.ts` 2/2 e `git diff --check` pulito.
+
+`test:guardie` non eseguito. Nessuna PR prevista dal brief. Esclusi anche audit, suite completa, build e `tsc -b`.
+
+## Checklist
+1. Sì, prove rosse elencate sopra. N2 è un confronto verde.
+2. Sì, nuove chiavi in entrambi i dizionari.
+3. Sì, nomi delle abilità e delle Sapienze dai lettori localizzati.
+4. Sì, slug e id per Animista, Tenace e Listener's Boon.
+5. Sì, sotto e sopra livello, incluse riaperture.
+6. Sì, il modificatore è opzionale sul tiro e restituisce la penalità effettiva.
+7. Sì, nessun valore derivato scritto nell'inventario.
+8. Finestra e piano condivisi, verifiche sotto.
+9. Sì, manovra e Stratega Atletico si escludono nei due ordini.
+10. Conteggi per comando, senza sommare le repliche.
+11. Sì, fonti e regole parafrasate secondo il brief.
+12. Sì, trasferimento con figlio ricreato, cambio della scelta a finestra aperta, riapertura con spese nascoste, Sapienza libera e ultima scelta obbligatoria.
+13. Non applicabile, nessuna estensione a gruppi di talenti.
+14. Test mirati sui percorsi toccati, esclusi gli audit e le suite pesanti.
+15. Lettori elencati sopra.
+16. Provati scambio della fonte, esclusione delle due spunte e conflitti tra schede.
+
+## Misure CSS
+Nessun CSS toccato. Letta la lista in CSS-MAPPA. La finestra riusa il riquadro di selezione e la stampa riusa le caselle esistenti.
+Scatti prima e dopo con Chromium in sessione finta sulla porta 5196, IT ed EN, a 1440×900 e 375×812. Prima Applica era attivo e la stampa mostrava 7 caselle. Dopo la finestra indica Religione, Applica è disabilitato e le caselle sono 9. Eccedenza orizzontale misurata nella finestra e nel tracciato pari a 0 px in tutti e quattro i casi. A 375 px salvata anche Acrobazia al posto di Religione, confermata nel piano in entrambe le lingue.
+
+## Da ricontrollare nel browser
+In `scratchpad/qa-codex/seguiti-l1` si trovano `probe.mjs`, 16 scatti e le schede `L1-*.json` di `ricette.mjs`. Caricare una scheda alla volta in `pf2e-characters` come array di un elemento nella sessione finta locale e aprire `/sheet/<id>`. Per le modifiche dirette al salvataggio usare soltanto questa copia locale e riaprire la scheda.
+
+- L1.1 — `L1-40.json`. Mago 12°, PF pieni. Impostare Risucchiato 1 (32/32), scendere all'8°, portarlo a 4 (0/1), riaprire due volte. Ancora 0/1. Ridurre a 1 e risalire al 12°, attesi 32/32.
+- L1.2 — `L1-41.json`. Guerriero con Gemma indossata. Aprire a 1/1, simulare la spesa portando `spellcasting.focusPool.current` a 0 nella scheda salvata e riaprire a 0/1. Togliere Gemma, riaprire e indossarla ancora. Atteso 0/1, poi 1/1 dopo il riposo lungo. Un oggetto appena creato con un altro id dà subito 1/1.
+- L1.3 — `L1-42.json`. Spendere il punto del dominio del fuoco di Listener's Boon. Nella copia salvata simulare il risultato del trasferimento sul talento, livello 14 e `innateOrigin` uguale a `10:class`, lasciando invariata la spesa. Riaprire due volte, atteso 0/1 anche dopo la rigenerazione di Domain Initiate. Il trasferimento vero fra due genitori di prova è coperto da `focusPoolSources.test.ts`.
+- L1.4 — `L1-43.json`. Aprire il famiglio dell'Animista al 10°, attese sei capacità di base. Scendere al 9° e risalire, attese quattro e poi sei.
+- L1.5 — `L1-44.json`. Con corazza di piastre, Forza 10 e Atletica addestrata al 4°, provare prima il tiro ordinario (+4), poi il tiro con la spunta per il tratto attacco (+6). Con Forza 16 la spunta scompare. Indebolito 1 abbassa entrambi i risultati di uno a Forza 10.
+- L1.6 — `L1-45.json`. Aprire la stampa e contare Morente 5 e Ferito 4. Togliere Tenace, riaprire la stampa e contare 4 e 3.
+- L1.7 — `L1-46.json` in due schede dello stesso profilo. Nella prima aprire il bonus INT del 5° con Arcano. Nella seconda cambiarlo in Medicina e salvare. Nella prima premere Applica. Attesi avviso di riapertura e Medicina ancora salvata.
+- L1.8 — `L1-46.json`. Sostituire Arcano con Religione, poi scegliere il background Accolito. Riaprire il bonus INT del 5°. Religione è segnalata e Applica è spento. Deselezionarla, scegliere Acrobazia e applicare. Acrobazia occupa il bonus e Religione resta addestrata. Per il doppione con la classe usare direttamente `L1-45.json`.
+- L1.9 — `L1-48.json`. Al 1° scegliere Atletica del Guerriero. Restano offerte sia Atletica che Acrobazia, il bonus del 5° è da completare. Passando ad Acrobazia il conflitto si sposta al 10°. Scrivere a mano `Sandpoint Lore` nel background Night Watch. Il testo resta salvato e il bonus del 15° va sostituito. Con `Legal Lore` la segnalazione del 15° scompare.
+- L1.10 — `scripts/qa/fixtures/DCP14-ranger-fitta-lupo-L5.json`. Attivare Hunt Prey e terminare l'incontro. La spunta resta accesa. Completare il riposo lungo e riaprire, attesa spunta spenta.
+- L1.11 — `scripts/qa/fixtures/Q12-bardo-composizioni-L20.json`. Lasciare piene le altre risorse giornaliere, consumare Studious Capacity e scendere al 15°. Reset giornaliero resta attivo. Usarlo, riaprire e tornare al 20°, atteso 1/1. Ripetendo con il solo reset dell'incontro, atteso 0/1.
+- N2 — Da `L1-46.json` impostare Costituzione base 14 e partire a 68/68, 61/68 o 40/68. Con Risucchiato 2 duplicare il salvataggio. Cambiare in Chierico direttamente oppure passando per Mago con riapertura. Confrontare i PF in Chierico e poi di nuovo in Guerriero. Attesi risultati identici fra i percorsi e rispettivamente 58/58, 51/58 o 30/58 al ritorno.
+
+## Non verificato
+Le ricette sono per il QA successivo. Gli scatti coprono L1.6 e il doppione da classe di L1.8, con sostituzione sul telefono. Le altre sequenze sono state provate con test automatici, senza dispositivi reali o sincronizzazione remota. Per N2 manca la sequenza originale del banco. Non si può escludere un diverso caso limite.
+
+## Decisioni richieste
+Nessuna. Per L1.9 il giocatore può completare il 1° anche se richiede di rivedere il piano futuro. Per L1.5 attiva la casella solo chi effettua una prova con il tratto attacco. Per L1.7 si richiede la riapertura anche se la versione in archivio è cambiata e la scheda a video è ancora indietro.
+
+## Lezione nuova / Candidato hook / Candidato strumento
+In questo worktree mancavano `fast-check` e `pure-rand`. Usate offline le stesse versioni dal worktree vicino senza aggiornare manifest o lockfile. Per Vite usato il caricatore `runner` con cache nello scratchpad. Sarebbe utile permettere a `check:delegato` di ricevere direttamente il limite di due processi e l'opzione senza cache.
