@@ -1,0 +1,487 @@
+{
+ "Bard Spellcasting": {
+  "status": "A",
+  "priority": "-",
+  "note": "SPELLCASTER_CLASSES: occulta, spontaneo, Car, slot BARD_PROGRESSION (verificata riga per riga con la tabella: 2/3 per rango, 10° rango 1 slot a 19-20); competenza incantesimi da classProgressions e copiata in spellcasting.proficiency (recalcDefenses). Corretto: getSpellsKnown da' 2 incantesimi di 10° rango a liv 19-20 (Magnum Opus)"
+ },
+ "Composition Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "Counter Performance (focus) e Courageous Anthem (cantrip) assegnati; riserva focus 1; Courageous Anthem: +1 status a colpire e ai danni come modificatore opzionale sul tiro (getCourageousAnthemModifiers); toggle composizione attiva. Gli effetti sugli alleati e la durata (aure/bersagli) restano al tavolo, descrizione nell'incantesimo"
+ },
+ "Enigma": {
+  "status": "A",
+  "priority": "L",
+  "note": "muse_enigma in classSpecializations: talento di muse assegnato e bloccato (classGrantedFeats) e Sure Strike iniettato nel repertorio (getBardMuseSpell, limite rango 1 +1 in SpellsPanel). descrizione UI della scelta corretta (talento e incantesimo reali)"
+ },
+ "Maestro": {
+  "status": "A",
+  "priority": "L",
+  "note": "muse_maestro in classSpecializations: talento di muse assegnato e bloccato (classGrantedFeats) e Soothe iniettato nel repertorio (getBardMuseSpell, limite rango 1 +1 in SpellsPanel). descrizione UI della scelta corretta (talento e incantesimo reali)"
+ },
+ "Polymath": {
+  "status": "A",
+  "priority": "L",
+  "note": "vedi Muses; talento Versatile Performance concesso"
+ },
+ "Warrior": {
+  "status": "A",
+  "priority": "L",
+  "note": "muse_warrior in classSpecializations: talento di muse assegnato e bloccato (classGrantedFeats) e Fear iniettato nel repertorio (getBardMuseSpell, limite rango 1 +1 in SpellsPanel). descrizione UI della scelta corretta (talento e incantesimo reali)"
+ },
+ "Zoophonia": {
+  "status": "A",
+  "priority": "L",
+  "note": "muse_zoophonia in classSpecializations: talento di muse assegnato e bloccato (classGrantedFeats) e Summon Animal iniettato nel repertorio (getBardMuseSpell, limite rango 1 +1 in SpellsPanel). descrizione UI della scelta corretta (talento e incantesimo reali)"
+ },
+ "Muses": {
+  "status": "A",
+  "priority": "L",
+  "note": "scelta muse via classSpecializationId (bard_muses): GrantItem del talento e incantesimo applicati come sopra; descrizioni BARD_MUSES corrette (Lingering Composition, Martial Performance, Versatile Performance, Phantasmal Minion)"
+ },
+ "Spell Repertoire": {
+  "status": "A",
+  "priority": "-",
+  "note": "cantrip 5 e incantesimi noti per rango (getCantripsKnown/getSpellsKnown) usati come limiti in SpellsPanel; muse +1 al rango 1; 10° rango 2 a liv 19-20; lo scambio (swap) e' libero nel pannello perche' la scheda e' anche il builder (nessun vincolo di retraining tracciato, deciso al tavolo)"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: Riflessi esperto a 3 (verificato)"
+ },
+ "Signature Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle signature + innalzamento libero (SpellsPanel, spellHeightening); limite = 1 per rango disponibile, solo da liv 3 (rimosso l'extra inventato in getExtraSignatureSpellsFromClass)"
+ },
+ "Expert Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "FULL_CASTER: spellcasting prog(1,[7,2]) in classProgressions, copiato in spellcasting.proficiency e usato per CD/attacco incantesimi"
+ },
+ "Fortitude Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: Tempra esperta a 9 (verificato)"
+ },
+ "Performer's Heart": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' maestra a 9 (progressione) e successo->critico via saveDegreeUpgrades.getSaveDegreeAdjustments (rank>=maestro per qualsiasi classe, fonte etichettata generica 'Class feature')"
+ },
+ "Bard Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza esperta a 11 (classProgressions); specializzazione critica con composizione attiva: toggle self:effect:bard-composition (WeaponsPanel + pannello situazionale, bardComposition.ts) che mostra l'effetto del gruppo dell'arma"
+ },
+ "Perception Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: Percezione maestra a 11 (verificato)"
+ },
+ "Light Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions: armature leggere/senza armatura esperto a 13 (verificato)"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "Bard in CASTER_LEVELS (liv 13) di weaponSpecialization.ts, +2/+3/+4 per competenza esperto/maestro/leggendario usata in damageBreakdown e pf2e-math"
+ },
+ "Master Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "FULL_CASTER maestro a 15 (classProgressions)"
+ },
+ "Greater Performer's Heart": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' leggendaria a 17; critico fallimento->fallimento e meta' danno su fallimento da getSaveDegreeAdjustments"
+ },
+ "Legendary Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "FULL_CASTER leggendario a 19 (classProgressions)"
+ },
+ "Magnum Opus": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot di 10° rango (1 a liv 19-20) in BARD_PROGRESSION; repertorio di 10° rango limitato a 2 (getSpellsKnown); slot non utilizzabile con abilita' che danno slot extra: non modellato"
+ },
+ "Bardic Lore": {
+  "status": "A",
+  "priority": "-",
+  "note": "ActiveEffectLike: abilita' Bardic Lore Int creata in recalcAbilitiesSkills (bardicLore.ts), addestrata, esperta con Occultismo leggendario; uso solo Recall Knowledge non imposto (testo)"
+ },
+ "Hymn of Healing": {
+  "status": "A",
+  "priority": "-",
+  "note": "devotionSpellSources: focus spell + punto focus; effetto della composizione non calcolato"
+ },
+ "Lingering Composition": {
+  "status": "A",
+  "priority": "-",
+  "note": "devotionSpellSources: focus spell + punto focus; durata estesa della composizione non tracciata"
+ },
+ "Martial Performance": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (estensione durata di 1 round al danno con Strike); concesso dalla muse Guerriero. bardSimpleFeats.ts non e' importato"
+ },
+ "Versatile Performance": {
+  "status": "B",
+  "priority": "L",
+  "note": "prerequisiti con Performance (prereqValidator) e azioni Impressione/Intimidire/Impersonare elencate in SkillActionsModal con Performance al posto della prova; la scelta dell'abilita' usata e il tiro si gestiscono al tavolo (decisione utente)"
+ },
+ "Well-Versed": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier +1 circostanza vs tratti uditivo/illusione/linguistico/sonoro/visivo su saving-throw: modificatore opzionale per tiro (situationalEffects, selettore all-saves). Il badge 'WV' di activeFeatBonuses e' solo indicatore"
+ },
+ "Zoophonic Communication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (Richiedere/Comandare un animale con Performance)"
+ },
+ "Bestial Snarling": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Directed Audience": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (area delle composizioni)"
+ },
+ "Emotional Push": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Esoteric Polymath": {
+  "status": "A",
+  "priority": "-",
+  "note": "libro di incantesimi occulti, preparazione giornaliera e EsotericPolymathModal; l'incantesimo del libro e' signature se nel repertorio; se non e' nel repertorio SpellsPanel lo elenca come se lo fosse (getEffectiveRepertoire) con limite del rango +1"
+ },
+ "Loremaster's Etude": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: focus spell + 1 punto focus"
+ },
+ "Multifarious Muse": {
+  "status": "A",
+  "priority": "-",
+  "note": "ChoiceSet muse (escluso il proprio, getChoiceOptions) + ChoiceSet talento di 1° livello + GrantItem gestiti dal flusso generico dei talenti (parseFeatChoices/featPlanChoices, come Bard Dedication); prereqValidator riconosce la muse scelta (choiceMap.muse o choices[0]) per i talenti che la richiedono. Solo i talenti, non le capacita' iniziali della muse (come da testo)"
+ },
+ "Song of Strength": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: cantrip di composizione (nessun punto focus)"
+ },
+ "Uplifting Overture": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: cantrip di composizione (nessun punto focus)"
+ },
+ "Combat Reading": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Courageous Advance": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato)"
+ },
+ "In Tune": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato)"
+ },
+ "Melodious Spell": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato); il tratto subtle si applica al tavolo"
+ },
+ "Rallying Anthem": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: cantrip di composizione (nessun punto focus)"
+ },
+ "Ritual Researcher": {
+  "status": "A",
+  "priority": "-",
+  "note": "+2 circostanza offerto come modificatore opzionale sui tiri di abilita' (condizione ritual primary/secondary check): il giocatore lo conferma sulla prova del rituale, che si tira come prova di abilita'"
+ },
+ "Triple Time": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: cantrip di composizione (nessun punto focus)"
+ },
+ "Versatile Signature": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: le signature si cambiano liberamente nel pannello incantesimi (nessun vincolo giornaliero); versatileSignature.ts raggiungibile solo da bardSimpleFeats.ts (non importato)"
+ },
+ "Zoophonic Composition": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Assured Knowledge": {
+  "status": "A",
+  "priority": "-",
+  "note": "SubstituteRoll: nel modale azioni di abilita' (SkillActionsModal) Ricordare Conoscenze mostra il risultato 10 + competenza (getAssuredKnowledgeResult) quando il talento e' presente; Automatic Knowledge via esperto: meetsAutomaticKnowledgePrerequisiteViaAssuredKnowledge"
+ },
+ "Defensive Coordination": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato)"
+ },
+ "Dirge of Doom": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: cantrip di composizione (nessun punto focus)"
+ },
+ "Educate Allies": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Harmonize": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato)"
+ },
+ "Song of Marching": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: cantrip di composizione (nessun punto focus)"
+ },
+ "Accompany": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Call and Response": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato)"
+ },
+ "Ears of the Forest": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (sensi degli animali con Cercare)"
+ },
+ "Eclectic Skill": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza per abilita' non addestrate = livello (sheetStats, hasEclecticSkill); SkillActionsModal usa getEclecticSkillEffectiveProficiency: azioni che richiedono addestramento (o esperto con Occultismo leggendario) disponibili anche se non addestrato"
+ },
+ "Fortissimo Composition": {
+  "status": "A",
+  "priority": "-",
+  "note": "devotionSpellSources: focus spell spellshape + punto focus"
+ },
+ "Reflexive Courage": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Songbird's Call": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: focus spell di composizione + 1 punto focus"
+ },
+ "Soulsight (Bard)": {
+  "status": "A",
+  "priority": "-",
+  "note": "recalculateSenses aggiunge spiritsense impreciso 60 ft (bardFeatEffects.hasBardSoulsight)"
+ },
+ "Annotate Composition": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Courageous Assault": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato)"
+ },
+ "House of Imaginary Walls": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats/devotionSpellSources danno il cantrip di composizione; rimosso il punto focus errato (grantsFocusPoint false)"
+ },
+ "Ode to Ouroboros": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: focus spell di composizione + 1 punto focus"
+ },
+ "Symphony of the Unfettered Heart": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: focus spell di composizione + 1 punto focus"
+ },
+ "Unusual Composition": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato)"
+ },
+ "Chorus Companion": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Eclectic Polymath": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (scambio incantesimo di Esoteric Polymath)"
+ },
+ "Enigma's Knowledge": {
+  "status": "C",
+  "priority": "L",
+  "note": "GrantItem Automatic Knowledge: promemoria nell'azione Ricordare Conoscenze di ogni abilita' (SkillActionsModal, hasEnigmasKnowledge); l'uso 1/round e Assurance sono gestiti al tavolo"
+ },
+ "Inspirational Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "RestModal.handleRefocus: con il talento il Rifocalizzare riempie tutta la riserva di Focus (hasInspirationalFocus)"
+ },
+ "Reverberate": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Shared Assault": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Silver's Refrain": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: cantrip di composizione (nessun punto focus)"
+ },
+ "Allegro": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: cantrip di composizione (nessun punto focus)"
+ },
+ "Earworm": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Musical Summons": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Soothing Ballad": {
+  "status": "A",
+  "priority": "-",
+  "note": "devotionSpellSources: focus spell + punto focus"
+ },
+ "Triumphant Inspiration": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "True Hypercognition": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (5 Ricordare Conoscenze); trueHypercognition.ts raggiungibile solo da bardSimpleFeats.ts (non importato)"
+ },
+ "Vigorous Anthem": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato); i PF temporanei (3 + Car) restano un promemoria nel testo"
+ },
+ "Courageous Onslaught": {
+  "status": "C",
+  "priority": "L",
+  "note": "talento-azione che modifica la prossima composizione, giocata al tavolo: elencato come azione con la descrizione completa in ActionsPanel (nessun valore numerico da calcolare sulla scheda, nessun bersaglio/area tracciato)"
+ },
+ "Resounding Finale": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Studious Capacity": {
+  "status": "A",
+  "priority": "-",
+  "note": "applyBardStudiousCapacity (classSpellExtras): risorsa giornaliera 1/giorno nel pannello Risorse, ripristinata dal riposo; il rango e lo slot si scelgono al tavolo (non del rango piu' alto)"
+ },
+ "All in My Head": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Deep Lore": {
+  "status": "A",
+  "priority": "-",
+  "note": "deepLore.applyDeepLoreEffects in characterRecalculator aggiunge un incantesimo scelto per ogni rango al repertorio (DeepLoreModal, SpellsPanel); meetsDeepLorePrerequisites confronta 'enigma' con l'id reale 'muse_enigma' ma non e' usata"
+ },
+ "Discordant Voice": {
+  "status": "B",
+  "priority": "L",
+  "note": "+1d6 sonico ai Strike degli ALLEATI sotto Courageous Anthem: non riguarda i tiri del Bardo ne' la sua scheda (alleati e bersagli sono al tavolo); descrizione completa nel talento"
+ },
+ "Eternal Composition": {
+  "status": "B",
+  "priority": "L",
+  "note": "Quickened permanente con azione extra usabile solo per un cantrip di composizione da 1 azione: azione extra giocata al tavolo (la scheda non tiene il contatore delle azioni), descrizione completa nel talento; nessun valore sulla scheda da calcolare"
+ },
+ "Impossible Polymath": {
+  "status": "A",
+  "priority": "-",
+  "note": "`polymathTraditionFilter` ammette nel libro le tradizioni abilitate da Arcano, Natura e Religione. `polymathPreparation` concede il prestito come occulto fino al riposo e lo sospende se manca il requisito."
+ },
+ "Pack Performance": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Fatal Aria": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: focus spell di composizione + 1 punto focus"
+ },
+ "Head of the Night Parade": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Perfect Encore": {
+  "status": "A",
+  "priority": "-",
+  "note": "bardFeatEffects.applyBardPerfectEncore (via processClassSpellExtras): secondo slot di 10° rango a liv 20 con il talento"
+ },
+ "Pied Piping": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: focus spell di composizione + 1 punto focus"
+ },
+ "Ringmaster's Introduction": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione/reazione senza calcolo)"
+ },
+ "Song of the Fallen": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: focus spell di composizione + 1 punto focus (testo: +1 alla riserva)"
+ },
+ "Symphony of the Muse": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (nessun limite alle composizioni e' tracciato)"
+ },
+ "Ultimate Polymath": {
+  "status": "A",
+  "priority": "-",
+  "note": "ultimatePolymath.applyUltimatePolymathEffects (characterRecalculator) imposta signatureSpells = repertorio; isSignatureSpell lo legge nella UI di innalzamento"
+ }
+}
