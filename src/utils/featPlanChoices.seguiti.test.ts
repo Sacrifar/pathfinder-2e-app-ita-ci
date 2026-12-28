@@ -1,0 +1,182 @@
+import { afterEach, expect, it } from 'vitest';
+import { ancestries, getFeatById, getHeritages } from '../data';
+import { getClassIdByName } from '../data/classMetadata';
+import { createEmptyCharacter, type Character, type CharacterFeat } from '../types';
+import { recalculateCharacter as calc } from './characterRecalculator';
+import { prepareStoredCharacter } from './prepareStoredCharacter';
+import { applyFeatSelection } from './featSelection';
+import { parseGrantedItems } from './featChoiceParsing';
+import { getFeatPlanChoices, setFeatPlanChoice } from './featPlanChoices';
+import { makePrintTranslator } from './printSheet';
+import { resetPlanRecalcMemo } from './planRecalc';
+import { getEffectiveFeats } from './featSlotUsage';
+
+afterEach(() => resetPlanRecalcMemo());
+const sheet = (name = 'Human', heritage?: string) => calc({ ...createEmptyCharacter(), level: 10,
+    classId: getClassIdByName('Fighter')!, ancestryId: ancestries.find(a => a.name === name)!.id,
+    heritageId: heritage && getHeritages().find(h => h.name === heritage)!.id });
+const def = (id: string) => getFeatById(id)!;
+const slug = (f: CharacterFeat) => def(f.featId)?.id;
+const take = (c: Character, id: string, level = 1, slotType: CharacterFeat['slotType'] = 'ancestry') =>
+    applyFeatSelection(c, { feat: def(id), level, slotType, source: slotType as CharacterFeat['source'], grantedItems: parseGrantedItems(def(id)) }, 0)!;
+const open = (c: Character) => prepareStoredCharacter(JSON.parse(JSON.stringify(c)));
+const index = (c: Character, id: string) => c.feats.findIndex(f => slug(f) === id);
+const plan = (c: Character, id: string, language: 'en' | 'it' = 'en') => getFeatPlanChoices(c, {
+    language, t: makePrintTranslator(language), getName: e => language === 'it' && e.nameIt || e.name,
+}, index(c, id));
+const pick = (c: Character, id: string, flag: string, value: string) => setFeatPlanChoice(c, index(c, id), flag, value);
+const assured = (c: Character) => c.skills.filter(s => s.assuranceRanks).map(s => s.name);
+
+it('L5.1 Weight of Experience segue la scelta e non salva il modello', () => {
+    const id = 'weight-of-experience';
+    const c = take(sheet(), id, 5);
+    expect.soft(c.feats[index(c, 'assurance')].choices?.[0] ?? '').toBe('');
+    const started = pick(c, id, 'skill', 'arcana');
+    const changed = pick(open(started), id, 'skill', 'nature');
+    expect(assured(started)).toEqual(['Arcana']);
+    expect(assured(changed)).toEqual(['Nature']);
+    const low = open({ ...changed, level: 4 });
+    expect(assured(low)).toEqual([]);
+    expect(assured(calc({ ...low, level: 5 }))).toEqual(['Nature']);
+    expect(plan(changed, 'assurance')).toHaveLength(0);
+});
+
+it('L5.2 Gnome Obsession applica Assurance alla Conoscenza scelta e poi cambiata', () => {
+    const c = take(sheet('Gnome'), 'gnome-obsession');
+    const chosen = pick(c, 'additional-lore', 'lore', 'Sailing');
+    expect(assured(chosen)).toEqual(['Sailing Lore']);
+    expect(assured(open(pick(chosen, 'additional-lore', 'lore', 'Baking Lore')))).toEqual(['Baking Lore']);
+    expect(assured(pick(chosen, 'additional-lore', 'lore', ''))).toEqual([]);
+    expect(plan(chosen, 'assurance')).toHaveLength(0);
+});
+
+it('L5.3 Gnome Obsession chiede una sola Conoscenza obbligatoria', () => {
+    const c = open(take(sheet('Gnome'), 'gnome-obsession'));
+    const slots = plan(c, 'additional-lore');
+    expect(slots).toHaveLength(1);
+    expect(slots[0]).toMatchObject({ text: true, value: '' });
+    expect(slots[0].optional).toBeFalsy();
+    expect(plan(c, 'assurance')).toHaveLength(0);
+});
+
+it('L5.2 una seconda Garanzia personale non ripristina «lore» su quella incompleta', () => {
+    const c = take(sheet('Gnome'), 'gnome-obsession');
+    const manual: CharacterFeat = { featId: 'assurance', source: 'skill', level: 2, choices: ['athletics'] };
+    const reopened = open({ ...c, feats: [...c.feats, manual] });
+    expect(reopened.feats.find(f => slug(f) === 'assurance' && f.grantedBy)?.choices?.[0] ?? '').toBe('');
+    expect(assured(reopened)).toEqual(['Athletics']);
+});
+
+for (const [ancestry, parent, child, value] of [
+    ['Merfolk', 'seasong', 'virtuosic-performer', 'singing'],
+    ['Anadi', 'web-weaver', 'specialty-crafting', 'weaving'],
+]) it('L5.11 ' + parent + ' ripristina solo la copia concessa vuota', () => {
+    const c = take(sheet(ancestry), parent);
+    const old = { ...c, feats: c.feats.map(f => slug(f) === child ? { ...f, choices: undefined, choiceMap: undefined } : f) };
+    const flag = parent === 'seasong' ? 'performanceType' : 'specialtyCrafting';
+    const blank = { ...old, feats: old.feats.map(f => slug(f) === child ? { ...f, choiceMap: { [child + '_' + flag + '_0']: '' } } : f) };
+    for (const restored of [calc(old), open(old), open(open(old)), open(blank)]) {
+        expect(restored.feats[index(restored, child)].choices?.[0]).toBe(value);
+    }
+    const saved = { ...old, feats: old.feats.map(f => slug(f) === child ? { ...f, choices: [parent === 'seasong' ? 'acting' : 'alchemy'] } : f) };
+    expect(open(saved).feats[index(saved, child)].choices).toEqual(saved.feats[index(saved, child)].choices);
+});
+
+const box = (c: Character, flag: string) => plan(c, 'pet', 'it').find(p => p.id.endsWith('-' + flag))!;
+it('L5.4 Friend of the Sea conserva due scelte oltre a Scurovisione e Resistente', () => {
+    const c = take(sheet('Elf'), 'friend-of-the-sea');
+    expect(plan(c, 'pet').map(p => p.value)).toEqual(expect.arrayContaining(['aquatic', 'darkvision', 'tough']));
+    for (const id of ['darkvision', 'tough']) {
+        expect(box(c, 'petAbility1').options.map(o => o.value)).not.toContain(id);
+        expect(box(c, 'petAbility2').select(c, id)).toBe(c);
+    }
+    const old = { ...c, feats: c.feats.map(f => slug(f) === 'pet' ? { ...f, choiceMap: { petAbility1: 'tough' } } : f) };
+    expect(box(open(old), 'petAbility1')).toMatchObject({ duplicate: true, value: '' });
+    expect(open(old).feats[index(old, 'pet')].choiceMap?.petAbility1).toBe('tough');
+});
+
+it("L5.5 Pirate's Pet ha una terza scelta ampliata distinta, anche a menu aperto", () => {
+    const c = take(take(sheet(), 'pirate-dedication', 2, 'class'), "pirate's-pet", 4, 'class');
+    const third = box(c, 'petAbility3');
+    expect(third?.options).toHaveLength(16);
+    const first = box(c, 'petAbility1');
+    expect(first.options).toHaveLength(10);
+    expect(first.select(c, 'valet')).toBe(c);
+    const changed = first.select(c, 'flier');
+    expect(third.select(changed, 'flier')).toBe(changed);
+    const done = third.select(changed, 'valet');
+    const low = open({ ...done, level: 2 });
+    expect(box(calc({ ...low, level: 4 }), 'petAbility3').value).toBe('valet');
+});
+
+it('L5.6 Movimento Rapido offre solo le Velocità da 7,5 m e ricorda la risposta', () => {
+    const c = take(sheet(), 'pet', 3, 'general');
+    const fast = pick(pick(pick(c, 'pet', 'petHabitat', 'aquatic'), 'pet', 'petAbility1', 'fast-movement'), 'pet', 'petAbility2', 'flier');
+    const speed = box(fast, 'petSpeed');
+    expect(speed?.options.map(o => o.value)).toEqual(['swim', 'fly']);
+    const chosen = speed.select(fast, 'fly');
+    const changed = pick(chosen, 'pet', 'petAbility2', 'burrower');
+    expect(box(changed, 'petSpeed')).toMatchObject({ value: '' });
+    expect(speed.select(changed, 'fly')).toBe(changed);
+    expect(box(open(pick(changed, 'pet', 'petAbility2', 'flier')), 'petSpeed').value).toBe('fly');
+    expect(box(pick(fast, 'pet', 'petAbility1', 'amphibious'), 'petSpeed')).toBeUndefined();
+});
+
+it('L5.14 Nano dell’Incudine, due specialità diverse anche a menu aperto', () => {
+    const c = sheet('Dwarf', 'Anvil Dwarf');
+    const slots = (pg: Character) => getFeatPlanChoices(pg, { language: 'en', t: makePrintTranslator('en'), getName: e => e.name })
+        .filter(p => p.id.endsWith('-specialtyCrafting'));
+    const [a, b] = slots(c);
+    const first = a.select(c, 'alchemy');
+    expect(slots(first)[1].options.map(o => o.value)).not.toContain('alchemy');
+    expect(b.select(first, 'alchemy')).toBe(first);
+    const both = open(b.select(first, 'weaving'));
+    expect(slots(both).map(p => p.value)).toEqual(['alchemy', 'weaving']);
+    expect(slots(both)[0].options.map(o => o.value)).not.toContain('weaving');
+});
+
+it('L5.8 Aquatic Adaptation del Lucertoloide dà Controllo del Respiro solo finché resta la stirpe', () => {
+    const c = sheet('Lizardfolk');
+    const count = (pg: Character) => getEffectiveFeats(pg).filter(f => slug(f) === 'breath-control').length;
+    expect(count(c)).toBe(1);
+    expect(count(open(c))).toBe(1);
+    const human = calc({ ...c, ancestryId: sheet().ancestryId });
+    expect(count(human)).toBe(0);
+    const again = calc({ ...human, ancestryId: c.ancestryId });
+    expect(count(again)).toBe(1);
+    const manual = take(sheet(), 'breath-control', 3, 'general');
+    expect(count(calc({ ...manual, ancestryId: c.ancestryId }))).toBe(1);
+    expect(count(calc({ ...manual, ancestryId: c.ancestryId, level: 1 }))).toBe(1);
+});
+
+it('L5.9 tra copie manuali non ripetibili prevale quella compilata in gioco', () => {
+    const c = sheet();
+    c.feats = [{ featId: 'pet', level: 3, source: 'general' },
+        { featId: def('pet').rawId!, level: 7, source: 'general', choiceMap: { petType: 'bird' } }];
+    expect(getEffectiveFeats(c)[0].choiceMap?.petType).toBe('bird');
+    expect(getEffectiveFeats({ ...c, level: 3 })).toEqual([c.feats[0]]);
+});
+
+it('L5.12 Choir Politic addestra in Religione con la Dedizione della Strega', () => {
+    for (const featId of ['witch-dedication', def('witch-dedication').rawId!]) {
+        const c = calc({ ...sheet(), feats: [{ featId, level: 2, source: 'class', choiceMap: { patron: 'choir-politic' } }] });
+        const trained = (pg: Character) => pg.skills.filter(s => s.proficiency !== 'untrained').map(s => s.name);
+        expect(trained(c)).toContain('Religion');
+        expect(trained(c)).not.toContain('Society');
+        expect(trained(calc({ ...c, level: 1 }))).not.toContain('Religion');
+    }
+});
+
+for (const [heritage, first, second] of [
+    ['Elytron Surki', 'Ali Luminose', 'Membrane Risonanti'],
+    ['Hardshell Surki', 'Carapace Rinforzato', 'Campo Smorzante'],
+    ['Lantern Surki', 'Raggio della Lanterna', 'Strobo della Lanterna'],
+]) it('D10 Grand Metamorphosis mostra i nomi di ' + heritage, () => {
+    const id = 'grand-metamorphosis';
+    const c = take(sheet('Surki', heritage), id, 9);
+    const slot = plan(c, id, 'it')[0];
+    expect(slot.options.map(o => o.label)).toEqual(expect.arrayContaining([first, second]));
+    const saved = open(slot.select(c, slot.options[0].value));
+    expect(plan(saved, id, 'it')[0].value).toBe(slot.options[0].value);
+    expect(plan(saved, id)[0].options.every(o => !o.label.includes('-'))).toBe(true);
+});
