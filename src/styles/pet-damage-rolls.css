@@ -1,0 +1,124 @@
+/* Tiro dei danni dei Colpi di compagni, eidolon e costrutto (PetAttackRolls.tsx), sotto il tiro per colpire: stesso aspetto (pet-attack-rolls.css).
+   File a parte: la riga del tiro per colpire resta con i suoi tre pulsanti. */
+.pet-damage-rolls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.pet-damage-rolls-label {
+    color: var(--text-secondary, #888);
+}
+
+/* Ranger con la Precisione: danno contro la preda, una riga per colpo a segno; Dilaniare dello squalo, un danno a parte */
+.pet-damage-rolls-prey,
+.pet-damage-rolls-separate {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.pet-damage-rolls .pet-damage-roll,
+.pet-area-damage .pet-damage-roll {
+    min-width: 44px;
+    min-height: 28px;
+    padding: 4px 8px;
+    background: var(--bg-tertiary, #333);
+    border: 1px solid var(--border-primary, #333);
+    border-radius: 6px;
+    color: var(--text-primary, #fff);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pet-damage-rolls .pet-damage-roll:hover,
+.pet-area-damage .pet-damage-roll:hover {
+    border-color: var(--accent);
+}
+
+/* Danni ad area del compagno (PetAreaDamageRolls.tsx): un riquadro per effetto, con i pulsanti dei tre esiti del tiro salvezza */
+.pet-area-damage {
+    margin-top: 12px;
+}
+
+.pet-area-damage-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--text-secondary, #888);
+}
+
+.pet-area-damage-row {
+    margin-bottom: 6px;
+    padding: 8px 12px;
+    background: var(--bg-secondary, #2a2a2a);
+    border: 1px solid var(--border-primary, #333);
+    border-radius: 6px;
+    color: var(--text-secondary, #888);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.pet-area-damage-name {
+    color: var(--text-primary, #fff);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pet-area-damage-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 4px;
+}
+
+.pet-area-damage-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+}
+
+.pet-area-damage-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+/* Spunte delle capacità del compagno sul tiro (cariche, Furia del Tasso, Colpo Furioso…), sopra il tiro per colpire */
+.pet-strike-ticks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.pet-strike-tick {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    color: var(--text-primary, #fff);
+    cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+    .pet-damage-rolls .pet-damage-roll,
+    .pet-area-damage .pet-damage-roll,
+    .pet-area-damage-options label,
+    .pet-area-damage-options select,
+    .pet-strike-tick {
+        min-height: 44px;
+    }
+}
