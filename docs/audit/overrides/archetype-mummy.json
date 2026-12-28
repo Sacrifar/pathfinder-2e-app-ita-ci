@@ -1,0 +1,57 @@
+{
+ "Channel Rot": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Desiccating Inhalation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ensnaring Wrappings": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Grave Mummification": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Greater Despair": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Mummy Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "ActorTraits/Strike/ItemAlteration/Weakness non letti; nessun riferimento; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Mummy's Despair": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "One with the Land": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Semblance of Life": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Storm Shroud": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Terrain Form": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
