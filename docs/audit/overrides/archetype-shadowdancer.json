@@ -1,0 +1,37 @@
+{
+ "Additional Shadow Magic": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta focus spell aggiuntivo in archetypeSpellFeats"
+ },
+ "Shadow Illusion": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Shadow Magic": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta focus spell in archetypeSpellFeats/featChoiceParsing"
+ },
+ "Shadow Master": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Shadow Power": {
+  "status": "D",
+  "priority": "L",
+  "note": "competenza senza voce di lancio; Shadow Blast innato non registrato"
+ },
+ "Shadow Sneak Attack": {
+  "status": "P",
+  "priority": "M",
+  "note": "ActiveEffectLike attacco furtivo 1d6 (come Sneak Attacker); verifica del livello fisso non dedicata"
+ },
+ "Shadowdancer Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "visione oscura superiore 30 ft (subfeatures); FlatModifier furtivita' con predicato opzionale"
+ }
+}

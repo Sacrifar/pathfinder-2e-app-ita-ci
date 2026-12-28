@@ -1,0 +1,31 @@
+/* Righe dei numeri nella griglia a due colonne della carta del compagno e dell'eidolon */
+.pets-panel .pet-stat-line {
+    color: var(--text-secondary, #888);
+}
+
+.pets-panel .pet-stat-wide {
+    grid-column: 1 / -1;
+}
+
+.pets-panel .pet-stat-note {
+    font-size: 11px;
+}
+
+/* Nome della carta del compagno di classe nella scheda Compagni (si scrive direttamente nel titolo) */
+.pets-panel .pet-class-name {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 8px;
+    font: inherit;
+    color: var(--desktop-text);
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: var(--radius-md);
+}
+
+@media (max-width: 767.98px) {
+    .pets-panel .pet-class-name {
+        min-height: 44px;
+    }
+}

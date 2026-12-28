@@ -1,0 +1,417 @@
+/**
+ * Il Firestore finto si comporta come l'SDK e come firestore.rules nei casi da cui dipendono le prove della sessione. Senza queste, una prova
+ * verde sulla vendita divisa potrebbe dare per buona un'app che col server vero si blocca.
+ */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { moduloAuth, moduloFirestore as fs, rete } from './firestoreFintoTestUtils';
+
+const TAVOLO = 'gmSessions/TAVOLO01';
+const dono = (uid: string, id = 'coin_vendita-1') => fs.doc({}, 'gmSessions', 'TAVOLO01', 'members', uid, 'gifts', id);
+const monete = (copper: number, da = 'io', id = 'coin_vendita-1') =>
+    ({ id, copper, fromUid: da, fromName: 'Valeros', createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() });
+const oggetto = (id = 'tesoro-1') => ({ id, item: { name: 'Dagger' }, fromName: 'GM', createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() });
+const rame = (uid: string) => rete.raccolta(`${TAVOLO}/members/${uid}/gifts`).map(d => d.dati.copper);
+/** Il documento del giocatore collegato, che puo' scrivere e leggere. */
+const mio = () => fs.doc({}, TAVOLO, 'members', 'io');
+const segna = (hp: number) => fs.updateDoc(mio(), { hp, updatedAt: fs.serverTimestamp() });
+const giro = async () => { for (let i = 0; i < 3; i++) await new Promise(r => setTimeout(r, 0)); };
+/** Com'e' finita una scrittura: 'attesa' se nessuno ha risposto. */
+function esito(promessa: Promise<unknown>) {
+    const e = { stato: 'attesa' };
+    promessa.then(() => { e.stato = 'riuscita'; }, (err: { code: string }) => { e.stato = err.code; });
+    return e;
+}
+function gruppo(...quote: [string, number][]) {
+    const batch = fs.writeBatch();
+    quote.forEach(([uid, copper]) => batch.set(dono(uid), monete(copper)));
+    return batch.commit();
+}
+
+beforeEach(() => {
+    rete.azzera();
+    rete.scrivi(TAVOLO, { gmUid: 'gm' });
+    for (const uid of ['io', 'kyra', 'merisiel']) rete.scrivi(`${TAVOLO}/members/${uid}`, { uid });
+    rete.entra('io');
+});
+
+describe('validazione locale prima della coda', () => {
+    it.each([[[[1], []]], [[{ valore: undefined }]], [[undefined]]])('rifiuta %j anche negli aggiornamenti e nei gruppi', async valore => {
+        const errore = { name: 'FirebaseError', code: 'invalid-argument' };
+        const dati = { interno: { valore } };
+        const campo = new fs.FieldPath('a', 'b');
+        expect(() => fs.setDoc(mio(), dati)).toThrowError(expect.objectContaining(errore));
+        expect(() => fs.updateDoc(mio(), dati)).toThrowError(expect.objectContaining(errore));
+        expect(() => fs.updateDoc(mio(), campo, valore)).toThrowError(expect.objectContaining(errore));
+        expect(() => fs.updateDoc(mio(), 'a', fs.arrayUnion(...valore))).toThrowError(expect.objectContaining(errore));
+        expect(() => fs.writeBatch().set(mio(), dati)).toThrowError(expect.objectContaining(errore));
+        expect(() => fs.writeBatch().update(mio(), dati)).toThrowError(expect.objectContaining(errore));
+        for (const metodo of ['set', 'update'] as const) {
+            await expect(fs.runTransaction({}, async tx => {
+                (tx as Record<typeof metodo, (r: unknown, d: unknown) => void>)[metodo](mio(), dati);
+            })).rejects.toMatchObject(errore);
+        }
+        expect(rete.tentativi).toHaveLength(0);
+    });
+
+    it('una mappa tra due elenchi è valida', async () => {
+        await fs.updateDoc(mio(), { righe: [{ valori: [null, 1] }], updatedAt: fs.serverTimestamp() });
+    });
+});
+
+describe('senza rete', () => {
+    it('un gruppo non fallisce: aspetta, e parte quando la rete torna', async () => {
+        rete.stacca();
+        const e = esito(gruppo(['kyra', 41], ['merisiel', 41]));
+        await giro();
+        expect([e.stato, rame('kyra'), rame('merisiel')]).toEqual(['attesa', [], []]);
+        rete.riattacca();
+        await giro();
+        expect([e.stato, rame('kyra'), rame('merisiel')]).toEqual(['riuscita', [41], [41]]);
+    });
+
+    it('dopo una ricarica la coda c\'e\' ancora e viene scritta, ma chi aspettava la risposta non la riceve', async () => {
+        rete.stacca();
+        const e = esito(gruppo(['kyra', 41]));
+        rete.ricarica();
+        await giro();
+        expect(rame('kyra')).toEqual([]);
+        rete.riattacca();
+        await giro();
+        expect([e.stato, rame('kyra')]).toEqual(['attesa', [41]]);
+    });
+
+    it.each([['setDoc', () => fs.setDoc(dono('kyra'), monete(5))], ['deleteDoc', () => fs.deleteDoc(dono('io'))], ['updateDoc', () => segna(2)]])(
+        'anche %s aspetta', async (_nome, scrivi) => {
+            rete.stacca();
+            const e = esito(scrivi());
+            await giro();
+            expect(e.stato).toBe('attesa');
+            rete.riattacca();
+            await giro();
+            expect(e.stato).toBe('riuscita');
+        });
+
+    it('la coda va in ordine: una scrittura ferma trattiene quelle dopo, ma non quelle degli altri', async () => {
+        rete.guasta('commit', 'appeso');
+        const primo = esito(gruppo(['kyra', 41]));
+        const secondo = esito(segna(2));
+        rete.entra('gm');
+        const delGm = esito(fs.setDoc(dono('io', 'tesoro-1'), oggetto()));
+        rete.entra('io');
+        await giro();
+        expect([primo.stato, secondo.stato, delGm.stato]).toEqual(['attesa', 'attesa', 'riuscita']);
+        rete.sblocca();
+        await giro();
+        expect([primo.stato, secondo.stato]).toEqual(['riuscita', 'riuscita']);
+    });
+
+    it('una transazione fallisce subito e non resta in coda', async () => {
+        rete.stacca();
+        const e = esito(fs.runTransaction({}, async t => { (t as { set: typeof fs.setDoc }).set(dono('kyra'), monete(5)); }));
+        await giro();
+        expect(e.stato).toBe('unavailable');
+        rete.riattacca();
+        await giro();
+        expect(rame('kyra')).toEqual([]);
+    });
+});
+
+describe('transazioni', () => {
+    const con = (lavoro: (t: { set: (r: unknown, d: unknown) => void }) => void) => fs.runTransaction({}, async t => { lavoro(t as never); });
+    it('se il lavoro lancia un errore non resta scritto nulla', async () => {
+        await expect(con(t => { t.set(dono('kyra'), monete(5)); throw new Error('ripensamento'); })).rejects.toThrow('ripensamento');
+        expect(rame('kyra')).toEqual([]);
+    });
+    it('se le regole rifiutano una scrittura non resta scritta nemmeno l\'altra', async () => {
+        await expect(con(t => { t.set(dono('kyra'), monete(5)); t.set(dono('io'), monete(5)); })).rejects.toMatchObject({ code: 'permission-denied' });
+        expect(rame('kyra')).toEqual([]);
+    });
+    it('puo\' scrivere e perdere la risposta', async () => {
+        rete.guasta('transazione', 'scrive-e-tace');
+        await expect(con(t => t.set(dono('kyra'), monete(5)))).rejects.toMatchObject({ code: 'unavailable' });
+        expect(rame('kyra')).toEqual([5]);
+    });
+    it('appesa: scrive e risponde allo sblocco, fallisce se intanto la rete e\' caduta', async () => {
+        rete.guasta('transazione', 'appeso');
+        const prima = esito(con(t => t.set(dono('kyra'), monete(5))));
+        await giro();
+        expect([prima.stato, rame('kyra')]).toEqual(['attesa', []]);
+        rete.sblocca();
+        await giro();
+        expect([prima.stato, rame('kyra')]).toEqual(['riuscita', [5]]);
+
+        rete.guasta('transazione', 'appeso');
+        const seconda = esito(con(t => t.set(dono('merisiel'), monete(5))));
+        await giro();
+        rete.stacca();
+        rete.sblocca();
+        await giro();
+        expect([seconda.stato, rame('merisiel')]).toEqual(['unavailable', []]);
+    });
+    it('appesa: la pagina di chi l\'ha mandata non scrive, non legge e non ascolta finche\' il server non risponde; gli altri si\'', async () => {
+        const hp = () => rete.leggi(`${TAVOLO}/members/io`)!.hp;
+        const visti: unknown[] = [];
+        fs.onSnapshot(mio(), (foto: unknown) => { visti.push((foto as { data: () => { hp?: number } }).data().hp); });
+        await giro();
+        rete.guasta('transazione', 'appeso');
+        const prima = esito(con(t => t.set(dono('kyra'), monete(5))));
+        await giro();
+        const dopo = [segna(2), gruppo(['merisiel', 5]), fs.getDoc(mio()), con(t => t.set(dono('kyra', 'coin_vendita-2'), monete(7, 'io', 'coin_vendita-2')))].map(esito);
+        let nuovo = 'niente';
+        fs.onSnapshot(mio(), () => { nuovo = 'visto'; });
+        rete.entra('gm');
+        await fs.setDoc(dono('io', 'tesoro-1'), oggetto());
+        rete.scrivi(`${TAVOLO}/members/nuovo`, { uid: 'nuovo' });
+        await giro();
+        expect([prima, ...dopo].map(e => e.stato)).toEqual(Array(5).fill('attesa'));
+        expect([hp(), rame('merisiel'), nuovo, visti]).toEqual([undefined, [], 'niente', [undefined]]);
+        rete.sblocca();
+        await giro();
+        expect([prima, ...dopo].map(e => e.stato)).toEqual(Array(5).fill('riuscita'));
+        // Due volte: prima la scrittura in coda, poi la stessa con l'ora del server
+        expect([hp(), rame('kyra'), rame('merisiel'), nuovo, visti]).toEqual([2, [5, 7], [5], 'visto', [undefined, 2, 2]]);
+    });
+    it('appesa e pagina ricaricata: puo\' ancora arrivare al server, ma nessuno riceve la conferma; quello che aspettava e\' perso', async () => {
+        rete.guasta('transazione', 'appeso');
+        const e = esito(con(t => t.set(dono('kyra'), monete(5))));
+        await giro();
+        const persa = esito(segna(2));
+        let avvisi = 0;
+        fs.onSnapshot(mio(), () => { avvisi++; });
+        rete.ricarica();
+        // La pagina nuova non aspetta la transazione di quella vecchia
+        await fs.setDoc(dono('merisiel'), monete(5));
+        expect([e.stato, rame('kyra')]).toEqual(['attesa', []]);
+        rete.guasta('transazione', 'appeso');
+        const nuova = esito(con(t => t.set(dono('merisiel', 'coin_vendita-2'), monete(7, 'io', 'coin_vendita-2'))));
+        await giro();
+        rete.sblocca();
+        await giro();
+        expect([e.stato, persa.stato, nuova.stato]).toEqual(['attesa', 'attesa', 'riuscita']);
+        expect([rame('kyra'), rame('merisiel'), rete.leggi(`${TAVOLO}/members/io`)!.hp, avvisi]).toEqual([[5], [5, 7], undefined, 0]);
+    });
+    it('appesa in un\'altra scheda: questa va avanti e, anche ricaricata, non toglie la risposta all\'altra', async () => {
+        rete.guasta('transazione', 'appeso-altrove');
+        const e = esito(con(t => t.set(dono('kyra'), monete(5))));
+        await giro();
+        await con(t => t.set(dono('merisiel'), monete(5)));
+        rete.ricarica();
+        await giro();
+        expect([e.stato, rame('kyra'), rame('merisiel')]).toEqual(['attesa', [], [5]]);
+        rete.sblocca();
+        await giro();
+        expect([e.stato, rame('kyra')]).toEqual(['riuscita', [5]]);
+    });
+    it.each([false, true])('`rifiuta` vale anche per le transazioni, finche\' la prova non accetta (appesa: %s)', async appesa => {
+        const manda = async () => {
+            if (appesa) rete.guasta('transazione', 'appeso');
+            const e = esito(con(t => t.set(dono('kyra'), monete(5))));
+            await giro();
+            rete.sblocca();
+            await giro();
+            return e.stato;
+        };
+        rete.rifiuta('transazione', 'coin_altra-9');
+        expect(await manda()).toBe('riuscita');
+        rete.rifiuta('transazione', 'coin_vendita-1');
+        expect([await manda(), await manda()]).toEqual(['permission-denied', 'permission-denied']);
+        rete.accetta();
+        expect(await manda()).toBe('riuscita');
+    });
+});
+
+describe('regole dei doni, uguali per scrittura singola, gruppo e transazione', () => {
+    const modi: [string, (uid: string, dati: ReturnType<typeof monete>) => Promise<unknown>][] = [
+        ['singola', (uid, dati) => fs.setDoc(dono(uid), dati)],
+        ['gruppo', (uid, dati) => { const b = fs.writeBatch(); b.set(dono(uid), dati); return b.commit(); }],
+        ['transazione', (uid, dati) => fs.runTransaction({}, async t => { (t as { set: typeof fs.setDoc }).set(dono(uid), dati); })],
+    ];
+    it.each(modi)('%s: un dono di monete si rimanda uguale, non con un altro importo ne\' da un altro', async (_nome, scrivi) => {
+        await scrivi('kyra', monete(41));
+        await scrivi('kyra', monete(41));
+        await expect(scrivi('kyra', monete(83))).rejects.toMatchObject({ code: 'permission-denied' });
+        rete.entra('merisiel');
+        await expect(scrivi('kyra', monete(41, 'merisiel'))).rejects.toMatchObject({ code: 'permission-denied' });
+        expect(rame('kyra')).toEqual([41]);
+    });
+    it.each(modi)('%s: niente monete a se stessi, a chi non e\' al tavolo, a nome d\'altri o a sessione in chiusura', async (_nome, scrivi) => {
+        await expect(scrivi('io', monete(5))).rejects.toMatchObject({ code: 'permission-denied' });
+        await expect(scrivi('nessuno', monete(5))).rejects.toMatchObject({ code: 'permission-denied' });
+        await expect(scrivi('kyra', monete(5, 'gm'))).rejects.toMatchObject({ code: 'permission-denied' });
+        rete.scrivi(TAVOLO, { gmUid: 'gm', deleting: true });
+        await expect(scrivi('kyra', monete(5))).rejects.toMatchObject({ code: 'permission-denied' });
+    });
+    it('nel gruppo un solo importo cambiato annulla tutto', async () => {
+        await gruppo(['kyra', 41]);
+        await expect(gruppo(['merisiel', 83], ['kyra', 83])).rejects.toMatchObject({ code: 'permission-denied' });
+        expect([rame('kyra'), rame('merisiel')]).toEqual([[41], []]);
+    });
+    it('un oggetto lo manda solo il GM e non si riscrive nemmeno uguale; lo toglie solo chi lo riceve', async () => {
+        await expect(fs.setDoc(dono('kyra', 'tesoro-1'), oggetto())).rejects.toMatchObject({ code: 'permission-denied' });
+        rete.entra('gm');
+        await fs.setDoc(dono('kyra', 'tesoro-1'), oggetto());
+        await expect(fs.setDoc(dono('kyra', 'tesoro-1'), oggetto())).rejects.toMatchObject({ code: 'permission-denied' });
+        await expect(fs.deleteDoc(dono('kyra', 'tesoro-1'))).rejects.toMatchObject({ code: 'permission-denied' });
+        rete.entra('kyra');
+        await fs.deleteDoc(dono('kyra', 'tesoro-1'));
+        expect(rete.raccolta(`${TAVOLO}/members/kyra/gifts`)).toEqual([]);
+    });
+});
+
+describe('regole degli altri documenti', () => {
+    const adesso = () => ({ createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() });
+    const tocca = () => ({ updatedAt: fs.serverTimestamp() });
+    const sotto = (...parti: string[]) => fs.doc({}, TAVOLO, ...parti);
+    const tiro = (id: string, uid: string, visibility: string) => ({ id, uid, visibility, kind: 'initiative', total: 12, ...adesso() });
+    const come = async (uid: string, lavoro: () => Promise<unknown>) => {
+        if (uid) rete.entra(uid); else rete.esce();
+        return lavoro().then(() => 'passa', (e: { code: string }) => e.code);
+    };
+    const NO = 'permission-denied';
+
+    it('i dati di un account li legge e li scrive solo lui', async () => {
+        const pg = () => fs.doc({}, 'users', 'io', 'characters', 'pg');
+        const elenco = () => fs.getDocsFromServer(fs.collection({}, 'users', 'io', 'characters'));
+        expect([await come('io', () => fs.setDoc(pg(), { id: 'pg' })), await come('io', elenco)]).toEqual(['passa', 'passa']);
+        expect([await come('kyra', () => fs.setDoc(pg(), { id: 'pg' })), await come('kyra', elenco), await come('', elenco)]).toEqual([NO, NO, NO]);
+    });
+
+    it('il tavolo lo cambia solo il suo GM; senza GM ogni membro cambia solo l\'iniziativa', async () => {
+        const cambia = (campi: object) => () => fs.updateDoc(fs.doc({}, TAVOLO), { ...campi, ...tocca() });
+        expect([await come('gm', cambia({ round: 2 })), await come('io', cambia({ round: 3 })), await come('gm', cambia({ gmUid: 'io' }))]).toEqual(['passa', NO, NO]);
+        rete.scrivi(TAVOLO, { gmUid: '', gmless: true });
+        expect([await come('io', cambia({ round: 3 })), await come('io', cambia({ showRolls: false })), await come('estraneo', cambia({ round: 4 }))]).toEqual(['passa', NO, NO]);
+        rete.scrivi(TAVOLO, { gmUid: 'gm', deleting: true });
+        expect(await come('gm', cambia({ round: 2 }))).toBe(NO);
+    });
+
+    it('al tavolo ci si siede da soli, e solo il GM fa alzare qualcuno', async () => {
+        const siedi = (uid: string) => () => fs.setDoc(sotto('members', uid), { uid, ...adesso() });
+        expect([await come('nuovo', siedi('nuovo')), await come('nuovo', siedi('altro')), await come('gm', siedi('gm'))]).toEqual(['passa', NO, NO]);
+        const alza = (uid: string) => () => fs.deleteDoc(sotto('members', uid));
+        expect([await come('io', alza('io')), await come('io', alza('kyra')), await come('gm', alza('kyra'))]).toEqual([NO, NO, 'passa']);
+    });
+
+    it.each([['gmRolls', tiro('t1', 'gm', 'gm')], ['rollSecrets', { ...tiro('t1', 'gm', 'public'), initiativeSkill: 'stealth' }]])(
+        '%s: un giocatore non lo legge, nemmeno in ascolto', async (raccolta, dati) => {
+            expect(await come('gm', () => fs.setDoc(sotto(raccolta, 't1'), dati))).toBe('passa');
+            const leggi = () => fs.getDocs(fs.collection({}, TAVOLO, raccolta));
+            expect([await come('io', leggi), await come('gm', leggi)]).toEqual([NO, 'passa']);
+            const visto: unknown[] = [];
+            rete.entra('io');
+            fs.onSnapshot(fs.collection({}, TAVOLO, raccolta), () => { visto.push('dati'); }, (e: { code: string }) => { visto.push(e.code); });
+            await giro();
+            expect(visto).toEqual([NO]);
+        });
+
+    it('un tiro segreto o a nome d\'altri non entra fra quelli pubblici, e un giocatore non ne cancella', async () => {
+        const manda = (dati: { id: string }) => () => fs.setDoc(sotto('rolls', dati.id), dati);
+        expect([await come('io', manda(tiro('a', 'io', 'public'))), await come('io', manda(tiro('b', 'io', 'gm'))), await come('io', manda(tiro('c', 'kyra', 'public'))), await come('kyra', manda(tiro('a', 'kyra', 'public')))])
+            .toEqual(['passa', NO, NO, NO]);
+        const togli = () => fs.deleteDoc(sotto('rolls', 'a'));
+        expect([await come('io', togli), await come('gm', togli)]).toEqual([NO, 'passa']);
+    });
+
+    it('chi perde il posto perde l\'ascolto del tavolo e l\'errore arriva una volta sola', async () => {
+        const visto: string[] = [];
+        fs.onSnapshot(fs.collection({}, TAVOLO, 'rolls'), () => { visto.push('dati'); }, (e: { code: string }) => { visto.push(e.code); });
+        await giro();
+        rete.entra('gm');
+        await fs.deleteDoc(sotto('members', 'io'));
+        await fs.setDoc(sotto('rolls', 'a'), tiro('a', 'gm', 'public'));
+        await giro();
+        expect(visto).toEqual(['dati', NO]);
+    });
+
+    it('un campo dentro una mappa cambia da solo; un elenco cresce senza doppioni; un documento che manca non si aggiorna', async () => {
+        rete.entra('gm');
+        const pf = sotto('gmState', 'monsterStats');
+        const segnaPf = (id: string, hp: number) => () => fs.updateDoc(pf, new fs.FieldPath('stats', id), { hp }, 'updatedAt', fs.serverTimestamp());
+        expect(await come('gm', segnaPf('orco', 5))).toBe('not-found');
+        await fs.setDoc(pf, { stats: { orco: { hp: 9 }, lupo: { hp: 4 } }, ...tocca() });
+        expect(await come('gm', segnaPf('orco', 5))).toBe('passa');
+        expect(rete.leggi(`${TAVOLO}/gmState/monsterStats`)!.stats).toEqual({ orco: { hp: 5 }, lupo: { hp: 4 } });
+        for (const uid of ['kyra', 'io', 'kyra']) await fs.updateDoc(fs.doc({}, TAVOLO), { removedUids: fs.arrayUnion(uid), ...tocca() });
+        expect(rete.leggi(TAVOLO)!.removedUids).toEqual(['kyra', 'io']);
+        await fs.updateDoc(fs.doc({}, TAVOLO), { removedUids: fs.arrayRemove('kyra'), ...tocca() });
+        expect(rete.leggi(TAVOLO)!.removedUids).toEqual(['io']);
+    });
+});
+
+describe('accesso', () => {
+    it('l\'app sa dell\'utente dopo l\'abbonamento e a ogni cambio, anche diretto; non quando resta lo stesso', async () => {
+        const visti: (string | null)[] = [];
+        const smetti = moduloAuth.onAuthStateChanged(null, u => { visti.push(u?.uid ?? null); });
+        expect(visti).toEqual([]);
+        await giro();
+        for (const cambia of [() => rete.accede('kyra'), () => rete.accede('kyra'), () => rete.esce()]) { cambia(); await giro(); }
+        smetti();
+        rete.accede('io');
+        await giro();
+        expect(visti).toEqual(['io', 'kyra', null]);
+    });
+    it('la finestra di Google: l\'account scelto entra, chiusa lascia tutto com\'era', async () => {
+        await expect(moduloAuth.signInWithPopup()).rejects.toMatchObject({ code: 'auth/popup-closed-by-user' });
+        expect(rete.auth.currentUser!.uid).toBe('io');
+        rete.sceltaGoogle = 'kyra';
+        expect((await moduloAuth.signInWithPopup()).user.uid).toBe('kyra');
+        await moduloAuth.signOut();
+        expect(rete.auth.currentUser).toBeNull();
+    });
+    it('l\'attesa delle scritture finisce quando il server ha risposto a quelle gia\' in coda', async () => {
+        rete.stacca();
+        void segna(3);
+        const e = esito(fs.waitForPendingWrites());
+        await giro();
+        expect(e.stato).toBe('attesa');
+        rete.riattacca();
+        await giro();
+        expect(e.stato).toBe('riuscita');
+    });
+});
+
+describe('ascolti', () => {
+    const doniMiei = () => fs.collection({}, 'gmSessions', 'TAVOLO01', 'members', 'io', 'gifts');
+    const ids = (foto: unknown) => (foto as { docs: { id: string }[] }).docs.map(d => d.id).join();
+    beforeEach(() => rete.scrivi(`${TAVOLO}/members/io/gifts/coin_regalo-1`, { copper: 5 }));
+
+    it('si svegliano solo se cambia quello che vedono', async () => {
+        const visti: string[] = [];
+        fs.onSnapshot(doniMiei(), (foto: unknown) => { visti.push(ids(foto)); });
+        await giro();
+        await segna(7);
+        await giro();
+        expect(visti).toEqual(['coin_regalo-1']);
+        // Sparisce subito dalla vista; la conferma del server non e' un altro cambiamento
+        await fs.deleteDoc(dono('io', 'coin_regalo-1'));
+        await giro();
+        expect(visti).toEqual(['coin_regalo-1', '']);
+    });
+
+    it('una cancellazione rifiutata: prima l\'errore a chi l\'ha chiesta, poi il documento ricompare', async () => {
+        const diario: string[] = [];
+        fs.onSnapshot(doniMiei(), (foto: unknown) => { diario.push(`vede ${ids(foto) || 'niente'}`); });
+        await giro();
+        rete.rifiuta('delete', 'coin_regalo-1');
+        fs.deleteDoc(dono('io', 'coin_regalo-1')).catch(() => { diario.push('errore'); });
+        await giro();
+        expect(diario.indexOf('errore')).toBeLessThan(diario.lastIndexOf('vede coin_regalo-1'));
+        expect(diario.at(-1)).toBe('vede coin_regalo-1');
+    });
+
+    it('senza rete non si vedono le scritture degli altri, le proprie si\'', async () => {
+        let visto = '';
+        fs.onSnapshot(doniMiei(), (foto: unknown) => { visto =ids(foto); });
+        await giro();
+        rete.stacca();
+        rete.scrivi(`${TAVOLO}/members/io/gifts/coin_regalo-2`, { copper: 5 });
+        await giro();
+        expect(visto).toBe('coin_regalo-1');
+        void fs.deleteDoc(dono('io', 'coin_regalo-1'));
+        await giro();
+        expect(visto).toBe('');
+        rete.riattacca();
+        await giro();
+        expect(visto).toBe('coin_regalo-2');
+    });
+});
