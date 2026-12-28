@@ -1,0 +1,8 @@
+diff --git a/src/utils/recalcModifiers.ts b/src/utils/recalcModifiers.ts
+--- a/src/utils/recalcModifiers.ts
++++ b/src/utils/recalcModifiers.ts
+@@ -124,3 +124,3 @@ const EQUIPMENT_SELECTORS: Record<string, string> = {
+     // Every Strike attack roll (own selector: spell attacks and impulses must not get it) / only ranged Strikes (Devil's Bargain, Large Bore Modifications)
+-    'strike-attack-roll': 'strike-attack',
++    'strike-attack-roll': 'attack',
+     'ranged-strike-attack-roll': 'ranged-attack',
