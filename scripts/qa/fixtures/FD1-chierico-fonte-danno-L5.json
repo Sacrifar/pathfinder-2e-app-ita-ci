@@ -1,0 +1,71 @@
+{
+  "id": "fd000001-0000-4000-8000-00000000fd01",
+  "name": "Chierico Fonte Danno QA",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "",
+  "classId": "EizrWvUPMS67Pahd",
+  "classSpecializationId": "doctrine_cloistered",
+  "deityId": "deity-abadar",
+  "divineFontChoice": "harm",
+  "level": 5,
+  "abilityScores": { "str": 10, "dex": 10, "con": 10, "int": 10, "wis": 12, "cha": 10 },
+  "abilityBoosts": { "ancestry": [], "background": [], "class": "wis", "free": [], "levelUp": {} },
+  "hitPoints": { "current": 48, "max": 48, "temporary": 0 },
+  "heroPoints": 1,
+  "skills": [
+    { "name": "Religion", "ability": "wis", "proficiency": "trained" }
+  ],
+  "saves": { "fortitude": "expert", "reflex": "trained", "will": "expert" },
+  "perception": "expert",
+  "armorClass": { "base": 10, "proficiency": "trained", "itemBonus": 0 },
+  "speed": { "land": 25 },
+  "weaponProficiencies": [
+    { "category": "simple", "proficiency": "trained" },
+    { "category": "unarmed", "proficiency": "trained" }
+  ],
+  "armorProficiencies": [{ "category": "unarmored", "proficiency": "trained" }],
+  "feats": [
+    { "featId": "domain-initiate", "level": 1, "source": "bonus", "slotType": "class", "grantedBy": "doctrine:cloistered" }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": { "cp": 0, "sp": 0, "gp": 15, "pp": 0 },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "createdAt": "2026-12-08T00:00:00.000Z",
+  "updatedAt": "2026-12-08T00:00:00.000Z",
+  "spellcasting": {
+    "builtForClassId": "EizrWvUPMS67Pahd",
+    "tradition": "divine",
+    "spellcastingType": "prepared",
+    "keyAbility": "wis",
+    "proficiency": "trained",
+    "spellSlots": { "1": { "max": 3, "used": 0 }, "2": { "max": 3, "used": 0 }, "3": { "max": 2, "used": 0 } },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": { "current": 1, "max": 1 },
+    "focusSpells": [],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "itemGrantedSpells": [],
+    "restrictedSlots": [{ "source": "divine-font", "rank": 3, "max": 5, "used": 0, "allowed": ["harm"] }]
+  }
+}
