@@ -1,0 +1,22 @@
+{
+ "Cross the Threshold": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Disrupting Strikes": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ghost Eater Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "AdjustStrike/ItemAlteration non lette; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Reach Beyond": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

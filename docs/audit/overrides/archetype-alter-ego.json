@@ -1,0 +1,57 @@
+{
+ "Illusory Identity": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Borrow Memories": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "It Was Me All Along!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Alter Ego Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Inganno esperto (ActiveEffectLike) e GrantItem; Assume a Role solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "We're on the List": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Change of Face": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fake It Till You Make It": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "In Plain Sight": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sound Mirror": {
+  "status": "B",
+  "priority": "L",
+  "note": "subfeatures spellcasting rank senza incantesimo innato registrato (Silence): solo testo"
+ },
+ "Muscle Mimicry": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Swap Reflections": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
