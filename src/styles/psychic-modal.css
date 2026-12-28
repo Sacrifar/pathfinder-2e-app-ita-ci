@@ -1,0 +1,556 @@
+/* Psychic Modal Styles */
+
+.psychic-modal-content {
+    padding: 20px;
+    max-width: 1000px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+/* Tab Navigation */
+.psychic-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid #2c3e50;
+    padding-bottom: 8px;
+}
+
+.psychic-tab {
+    padding: 10px 16px;
+    background: #34495e;
+    border: none;
+    border-radius: 8px 8px 0 0;
+    color: #ecf0f1;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.psychic-tab:hover {
+    background: #4a6785;
+}
+
+.psychic-tab.active {
+    background: var(--desktop-accent-blue-strong);
+    color: var(--desktop-text);
+}
+
+.psychic-tab .badge {
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.psychic-tab .badge.active {
+    background: var(--desktop-accent-green-strong);
+}
+
+/* Tab Content */
+:where(.psychic-modal-content) .overview-tab,
+:where(.psychic-modal-content) .mind-tab,
+:where(.psychic-modal-content) .psyche-tab,
+:where(.psychic-modal-content) .feats-tab {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Empty State */
+:where(.psychic-modal-content) .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #7f8c8d;
+}
+
+:where(.psychic-modal-content) .empty-state-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+:where(.psychic-modal-content) .empty-state-text {
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+:where(.psychic-modal-content) .empty-state-hint {
+    font-size: 14px;
+    color: #95a5a6;
+}
+
+/* Mind Info */
+.mind-info {
+    background: var(--color-neutral-800);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 2px solid #5dade2;
+}
+
+.mind-info h3 {
+    margin: 0 0 12px 0;
+    color: #5dade2;
+    font-size: 18px;
+}
+
+:where(.psychic-modal-content) .mind-description {
+    color: #ecf0f1;
+    margin: 0 0 12px 0;
+    line-height: 1.6;
+}
+
+:where(.psychic-modal-content) .mind-source {
+    margin-top: 8px;
+}
+
+.source-badge {
+    background: rgba(93, 173, 226, 0.2);
+    color: #85c1e9;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    border: 1px solid #5dade2;
+}
+
+/* Psyche Status */
+.psyche-status {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 2px solid #e74c3c;
+}
+
+.psyche-status h3 {
+    margin: 0 0 16px 0;
+    color: var(--color-primary-400);
+    font-size: 18px;
+}
+
+.psyche-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.psyche-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #7f8c8d;
+    box-shadow: 0 0 8px rgba(127, 140, 141, 0.5);
+    transition: all 0.3s;
+}
+
+.psyche-dot.active {
+    background: #e74c3c;
+    box-shadow: 0 0 16px rgba(231, 76, 60, 0.8);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.psyche-text {
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.psyche-duration {
+    color: #95a5a6;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.psyche-bonus {
+    color: #27ae60;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.btn-unleash {
+    width: 100%;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+}
+
+.btn-unleash:hover {
+    background: linear-gradient(135deg, #a93226 0%, #922b21 100%);
+    transform: scale(1.02);
+}
+
+.btn-unleash-large {
+    width: 100%;
+    padding: 16px 32px;
+    background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 24px 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: 0 4px 16px rgba(231, 76, 60, 0.4);
+    transition: all 0.2s;
+}
+
+.btn-unleash-large:hover {
+    background: linear-gradient(135deg, #a93226 0%, #922b21 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(231, 76, 60, 0.6);
+}
+
+/* Mental Buffer Info */
+.mental-buffer-info {
+    background: var(--desktop-accent-green-strong);
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.mental-buffer-info h3 {
+    margin: 0 0 8px 0;
+    color: #fff;
+    font-size: 16px;
+}
+
+.mental-buffer-info p {
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Psi Cantrips Section */
+.psi-cantrips-section,
+.granted-spells-section,
+.all-minds-section {
+    margin-bottom: 24px;
+}
+
+.psi-cantrips-section h3,
+.granted-spells-section h3,
+.all-minds-section h3 {
+    color: #5dade2;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+:where(.psychic-modal-content) .cantrips-grid,
+:where(.psychic-modal-content) .spells-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+:where(.psychic-modal-content) .cantrip-item,
+.granted-spell {
+    background: rgba(52, 73, 94, 0.5);
+    color: #ecf0f1; /* `.cantrip-item` della finestra d'archetipo è globale e li faceva azzurri (4,1:1) */
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #5dade2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Numeri dell'amp: una riga ciascuno col suo «Tira danni» accanto (in linea il testo e i tasti andavano a capo a metà frase) */
+:where(.psychic-modal-content) .amp-numeric {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 4px 0;
+}
+
+:where(.psychic-modal-content) .amp-numeric > button {
+    flex: 0 0 auto;
+}
+
+:where(.psychic-modal-content) .spell-level-badge {
+    background: var(--desktop-accent-blue-strong);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cantrip-name,
+:where(.psychic-modal-content) .spell-name {
+    color: #ecf0f1;
+    font-size: 14px;
+}
+
+/* Conscious Minds Grid */
+.minds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+:where(.psychic-modal-content) .mind-card {
+    background: rgba(52, 73, 94, 0.3);
+    padding: 16px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+:where(.psychic-modal-content) .mind-card:hover {
+    background: rgba(52, 73, 94, 0.5);
+    border-color: #5dade2;
+}
+
+:where(.psychic-modal-content) .mind-card.selected {
+    background: rgba(93, 173, 226, 0.2);
+    border-color: #5dade2;
+    box-shadow: 0 0 16px rgba(93, 173, 226, 0.3);
+}
+
+.mind-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.mind-card-name {
+    color: #5dade2;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.mind-card-source {
+    color: #95a5a6;
+    font-size: 11px;
+}
+
+.mind-card-description {
+    color: #bdc3c7;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Psyche Tab Styles */
+.psyche-info-section {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.psyche-description {
+    color: #ecf0f1;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.psyche-state-display {
+    padding: 24px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.psyche-state-display.active {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    box-shadow: 0 4px 20px rgba(231, 76, 60, 0.4);
+}
+
+.psyche-state-display.inactive {
+    background: rgba(52, 73, 94, 0.5);
+    border: 2px solid #7f8c8d;
+}
+
+.state-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.state-icon {
+    font-size: 32px;
+}
+
+.state-name {
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.psyche-state-display.active .state-name {
+    color: #fff;
+}
+
+.psyche-state-display.inactive .state-name {
+    color: #7f8c8d;
+}
+
+.state-details {
+    color: #fff;
+}
+
+.state-details p {
+    margin: 8px 0;
+    font-size: 16px;
+}
+
+.state-details .recovering {
+    color: #f39c12;
+    font-weight: 600;
+}
+
+.psyche-feats-section {
+    margin-top: 32px;
+}
+
+.psyche-feats-section h4 {
+    color: #5dade2;
+    margin-bottom: 12px;
+}
+
+.psyche-feats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.psyche-feat {
+    display: flex;
+    justify-content: space-between;
+    background: rgba(52, 73, 94, 0.3);
+    padding: 12px 16px;
+    border-radius: 8px;
+}
+
+.psyche-feat .feat-name {
+    color: #ecf0f1;
+    font-weight: 600;
+}
+
+.psyche-feat .feat-effect {
+    color: #27ae60;
+    font-size: 14px;
+}
+
+/* Feats Tab */
+:where(.psychic-modal-content) .feats-section {
+    max-width: 900px;
+}
+
+:where(.psychic-modal-content) .feats-section h3 {
+    color: #5dade2;
+    margin-bottom: 20px;
+}
+
+:where(.psychic-modal-content) .feat-category {
+    margin-bottom: 24px;
+}
+
+:where(.psychic-modal-content) .feat-category h4 {
+    color: #95a5a6;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+:where(.psychic-modal-content) .feat-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+:where(.psychic-modal-content) .feat-badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+:where(.psychic-modal-content) .feat-badge.has {
+    background: rgba(39, 174, 96, 0.2);
+    border: 1px solid #27ae60;
+}
+
+:where(.psychic-modal-content) .feat-badge.has .feat-name {
+    color: #2ecc71;
+}
+
+:where(.psychic-modal-content) .feat-badge.missing {
+    background: rgba(127, 140, 141, 0.2);
+    border: 1px solid #7f8c8d;
+}
+
+:where(.psychic-modal-content) .feat-badge.missing .feat-name {
+    color: #95a5a6;
+}
+
+:where(.psychic-modal-content) .feat-badge .feat-name {
+    font-weight: 600;
+}
+
+:where(.psychic-modal-content) .feat-badge .feat-effect {
+    color: #5dade2;
+    font-size: 12px;
+}
+
+/* Responsive Design */
+@media (max-width: 767.98px) {
+    .psychic-tabs {
+        flex-wrap: wrap;
+    }
+
+    .psychic-tab {
+        flex: 1;
+        min-width: 120px;
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+
+    .minds-grid {
+        grid-template-columns: 1fr;
+    }
+
+    :where(.psychic-modal-content) .cantrips-grid,
+    :where(.psychic-modal-content) .spells-grid {
+        grid-template-columns: 1fr;
+    }
+}
