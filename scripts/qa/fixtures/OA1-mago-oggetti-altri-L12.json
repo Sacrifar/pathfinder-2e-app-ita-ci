@@ -1,0 +1,390 @@
+{
+  "id": "qa000271-0000-4000-8000-000000000271",
+  "name": "Mago Oggetti Altri QA L12",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "RwjIZzIxzPpUglnK",
+  "level": 12,
+  "abilityScores": {
+    "str": 10,
+    "dex": 19,
+    "con": 16,
+    "int": 20,
+    "wis": 16,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "int",
+      "dex"
+    ],
+    "background": [
+      "int",
+      "dex"
+    ],
+    "class": "int",
+    "free": [
+      "int",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "int",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 116,
+    "max": 116,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "expert"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "untrained",
+    "itemBonus": 0,
+    "acBonus": 1,
+    "dexCap": 4
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "LJdbVTOZog39EEbi",
+      "instanceId": "qa-0",
+      "name": "Longsword",
+      "bulk": 1,
+      "runes": {
+        "potencyRune": 1,
+        "strikingRune": "striking",
+        "propertyRunes": [
+          "flickering"
+        ]
+      },
+      "wielded": {
+        "hands": 1
+      },
+      "quantity": 1
+    },
+    {
+      "id": "4tIVTg9wj56RrveA",
+      "instanceId": "qa-1",
+      "name": "Leather Armor",
+      "bulk": 1,
+      "runes": {
+        "potencyRune": 1,
+        "resilientRune": 1,
+        "propertyRunes": [
+          "invisibility"
+        ]
+      },
+      "quantity": 1
+    },
+    {
+      "id": "rj5tlZn0yGXG5KVH",
+      "instanceId": "qa-2",
+      "name": "Fan of Soothing Winds",
+      "bulk": 0.1,
+      "quantity": 1
+    },
+    {
+      "id": "babiGiHQwY6Bg4XP",
+      "instanceId": "qa-3",
+      "name": "Dawnlight (Greater)",
+      "bulk": 0.1,
+      "quantity": 1
+    },
+    {
+      "id": "akVtwAW1b2TQRbRp",
+      "instanceId": "qa-4",
+      "name": "Jabali's Dice",
+      "bulk": 0,
+      "quantity": 1
+    },
+    {
+      "id": "MPwrN4KBPycME0tl",
+      "instanceId": "qa-5",
+      "name": "The Hollow Star",
+      "bulk": 1,
+      "quantity": 1
+    },
+    {
+      "id": "dipcMOtBFxtmsjkS",
+      "instanceId": "qa-6",
+      "name": "Cloak of the Bat",
+      "bulk": 0.1,
+      "worn": true,
+      "invested": true,
+      "quantity": 1
+    },
+    {
+      "id": "JWFR4O5V06UUvx6W",
+      "instanceId": "qa-7",
+      "name": "Beastmaster's Sigil",
+      "bulk": 0,
+      "affixedTo": "qa-1",
+      "quantity": 1
+    }
+  ],
+  "equippedArmor": "4tIVTg9wj56RrveA",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [
+    {
+      "id": "equipment:dipcMOtBFxtmsjkS:skill-stealth",
+      "name": "Cloak of the Bat",
+      "bonus": 2,
+      "type": "item",
+      "selector": "skill-stealth",
+      "source": "equipment:Cloak of the Bat",
+      "slug": "cloak-of-the-bat"
+    }
+  ],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [
+    {
+      "id": "wizard-drain-bonded-item",
+      "name": "Drain Bonded Item",
+      "max": 1,
+      "current": 1,
+      "frequency": "daily",
+      "description": "Azione: oggetto legato su di te; in questo turno lanci senza slot un incantesimo preparato oggi e gia lanciato. / Bonded item on you: this turn, cast one spell you prepared today and already cast, without a slot."
+    }
+  ],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "equippedArmorInstanceId": "qa-1",
+  "spellcasting": {
+    "builtForClassId": "RwjIZzIxzPpUglnK",
+    "tradition": "arcane",
+    "spellcastingType": "prepared",
+    "keyAbility": "int",
+    "proficiency": "expert",
+    "spellSlots": {
+      "1": {
+        "max": 3,
+        "used": 0
+      },
+      "2": {
+        "max": 3,
+        "used": 0
+      },
+      "3": {
+        "max": 3,
+        "used": 0
+      },
+      "4": {
+        "max": 3,
+        "used": 0
+      },
+      "5": {
+        "max": 3,
+        "used": 0
+      },
+      "6": {
+        "max": 3,
+        "used": 0
+      }
+    },
+    "knownSpells": [],
+    "preparedSlots": {},
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "focusSpells": [],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "itemGrantedSpells": []
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "int",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 6,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}

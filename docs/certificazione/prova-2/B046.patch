@@ -1,0 +1,12 @@
+diff --git a/src/components/desktop/ActiveConditions.tsx b/src/components/desktop/ActiveConditions.tsx
+--- a/src/components/desktop/ActiveConditions.tsx
++++ b/src/components/desktop/ActiveConditions.tsx
+@@ -197,7 +197,3 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
+     const conditionLabel = (slug: string) => (language === 'it' && getConditionNameIt(slug)) || allConditions.find(c => getConditionSlug(c.id) === slug)?.name || slug;
+-    const grantedChips = getGrantedConditions(withDerivedConditions(character, character.conditions.filter(c => c.id !== 'rage'))).map(g => ({
+-        id: g.slug,
+-        name: conditionLabel(g.slug),
+-        grantedBy: conditionLabel(g.grantedBy),
+-    }));
++    const grantedChips: { id: string; name: string; grantedBy: string }[] = [];
+

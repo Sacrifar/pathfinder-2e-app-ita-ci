@@ -1,0 +1,97 @@
+import { expect, it, vi } from 'vitest';
+import { createEmptyCharacter, type Character } from '../../types/character';
+import { getPsychicArchetype } from '../../utils/psychicArchetype';
+import { senzaVolatili, VOLATILI } from './volatili';
+
+function esempio(n: number) {
+    const pg = createEmptyCharacter();
+    pg.feats = [
+        { featId: 'prima', source: 'class', level: 2, planChoiceId: 'prima:class:2:' + n },
+        { featId: 'seconda', source: 'class', level: 4, planChoiceId: 'seconda:class:4:' + (n + 1) },
+        { featId: 'figlia', source: 'bonus', level: 2, choiceParentId: 'prima:class:2:' + n, grantedBy: 'prima', choices: ['a','b'] },
+    ];
+    pg.equipment = [{ id: 'armor', instanceId: 'a' + n }, { id: 'armor', instanceId: 'b' + n }] as Character['equipment'];
+    pg.equippedArmorInstanceId = 'a' + n;
+    pg.grantedItemLedger = { prima: 'a' + n };
+    pg.pets = [{ id: 'pet' + n, name: 'Fido' }] as Character['pets'];
+    return pg;
+}
+
+it('riconosce istanze diverse senza mutare i dati o perdere i riferimenti', () => {
+    const a = esempio(0), b = esempio(3);
+    const prima = JSON.stringify(a);
+    expect(Object.keys(VOLATILI)).toHaveLength(14);
+    expect(senzaVolatili(a)).toEqual(senzaVolatili(b));
+    expect(JSON.stringify(a)).toBe(prima);
+    b.feats[2].choiceParentId = b.feats[1].planChoiceId;
+    expect(senzaVolatili(a)).not.toEqual(senzaVolatili(b));
+});
+
+it('due costruzioni dello Psichico differiscono solo per l’orario ISO della dedizione', () => {
+    function costruisci(ora: string) {
+        vi.setSystemTime(new Date(ora));
+        const pg = esempio(0);
+        pg.psychicArchetype = getPsychicArchetype(pg);
+        expect(pg.psychicArchetype.lastUpdated).toBe(ora);
+        return pg;
+    }
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+        const a = costruisci('2026-12-18T16:11:42.494Z');
+        const b = costruisci('2026-12-18T16:13:37.375Z');
+        const atteso = senzaVolatili(a);
+        expect(senzaVolatili(b)).toEqual(atteso);
+        expect(b.psychicArchetype!.lastUpdated).toBe('2026-12-18T16:13:37.375Z');
+        b.psychicArchetype!.selectedPsiCantrips.push('altro');
+        expect(senzaVolatili(b)).not.toEqual(atteso);
+        b.psychicArchetype!.selectedPsiCantrips.pop();
+        const altroA = { ...a, altro: { lastUpdated: a.psychicArchetype!.lastUpdated } };
+        const altroB = { ...b, altro: { lastUpdated: b.psychicArchetype!.lastUpdated } };
+        expect(senzaVolatili(altroB)).not.toEqual(senzaVolatili(altroA));
+        delete b.psychicArchetype!.lastUpdated;
+        expect(() => senzaVolatili(b)).toThrow('psychicArchetype.lastUpdated');
+        for (const data of ['ieri', '2026-02-30T00:00:00.000Z', '2026-12-18']) {
+            b.psychicArchetype!.lastUpdated = data;
+            expect(() => senzaVolatili(b)).toThrow('psychicArchetype.lastUpdated');
+        }
+    } finally { vi.useRealTimers(); }
+});
+
+it('conserva identificativi di gioco, ordine delle risposte, copie equipaggiate e campi nuovi', () => {
+    const a = esempio(0);
+    for (const cambia of [
+        (c: Character) => c.feats[2].choices!.reverse(),
+        (c: Character) => { c.equipment[0].id = 'altro'; },
+        (c: Character) => { c.equippedArmorInstanceId = 'b0'; },
+        (c: Character) => { c.grantedItemLedger!.prima = 'b0'; },
+        (c: Character) => { c.pets![0].name = 'Altro'; },
+        (c: Character) => Object.assign(c, { futuro: { id: 'presente' } }),
+    ]) {
+        const b = esempio(0);
+        cambia(b);
+        expect(senzaVolatili(a)).not.toEqual(senzaVolatili(b));
+    }
+});
+
+it('rifiuta due istanze con lo stesso identificativo', () => {
+    const a = esempio(0);
+    a.equipment[1].instanceId = a.equipment[0].instanceId;
+    expect(() => senzaVolatili(a)).toThrow('duplicato');
+});
+
+it('23 collega le applicazioni e le armi designate alla copia esatta', () => {
+    const conArma = (n: number) => {
+        const c = esempio(n);
+        c.equipment[1].affixedTo = 'a' + n;
+        c.feats.push({ featId: 'signature-weapon', source: 'class', level: 2,
+            choices: ['a' + n], choiceMap: { weapon: 'a' + n } });
+        return c;
+    };
+    const a = conArma(0), b = conArma(1);
+    expect(senzaVolatili(a)).toEqual(senzaVolatili(b));
+    b.equipment[1].affixedTo = 'orfano';
+    expect(senzaVolatili(a)).not.toEqual(senzaVolatili(b));
+    b.equipment[1].affixedTo = 'a1';
+    b.feats[3].choiceMap!.weapon = 'b1';
+    expect(senzaVolatili(a)).not.toEqual(senzaVolatili(b));
+});
