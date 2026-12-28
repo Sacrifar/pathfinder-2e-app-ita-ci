@@ -1,0 +1,1045 @@
+{
+ "id": "379a0044-307f-4238-a94f-30b847886547",
+ "name": "Taren Voss",
+ "ancestryId": "IiG7DgeLWYrSNXuX",
+ "backgroundId": "ZdhPKEY9FfaOS8Wy",
+ "classId": "RggQN3bX5SEcsffR",
+ "level": 20,
+ "abilityScores": {
+  "str": 18,
+  "dex": 16,
+  "con": 22,
+  "int": 14,
+  "wis": 20,
+  "cha": 14
+ },
+ "abilityBoosts": {
+  "ancestry": [
+   "con",
+   "wis"
+  ],
+  "background": [
+   "con",
+   "dex"
+  ],
+  "class": "con",
+  "free": [],
+  "levelUp": {
+   "1": [
+    "wis",
+    "dex",
+    "str",
+    "con"
+   ],
+   "2": [
+    "con"
+   ],
+   "3": [
+    "str"
+   ],
+   "4": [
+    "wis"
+   ],
+   "5": [
+    "dex"
+   ],
+   "7": [
+    "con"
+   ],
+   "8": [
+    "str"
+   ],
+   "9": [
+    "wis"
+   ],
+   "10": [
+    "int"
+   ],
+   "12": [
+    "str"
+   ],
+   "13": [
+    "con"
+   ],
+   "14": [
+    "wis"
+   ],
+   "15": [
+    "cha"
+   ],
+   "17": [
+    "con"
+   ],
+   "18": [
+    "wis"
+   ],
+   "19": [
+    "cha"
+   ],
+   "20": [
+    "int"
+   ]
+  }
+ },
+ "hitPoints": {
+  "current": 308,
+  "max": 308,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "expert"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "master"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "expert"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Herbalism Lore",
+   "ability": "int",
+   "proficiency": "trained"
+  }
+ ],
+ "saves": {
+  "fortitude": "legendary",
+  "reflex": "master",
+  "will": "master"
+ },
+ "perception": "expert",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "master",
+  "itemBonus": 0,
+  "acBonus": 1,
+  "dexCap": 3
+ },
+ "speed": {
+  "land": 30
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "expert"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "expert"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "master"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "master"
+  }
+ ],
+ "feats": [
+  {
+   "featId": "weapon-infusion",
+   "level": 1,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "wind-pillow",
+   "level": 1,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "powerful-leap",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "ancestry",
+   "grantedBy": "wind-pillow"
+  },
+  {
+   "featId": "four-winds",
+   "level": 1,
+   "source": "class",
+   "slotType": "impulse",
+   "planChoiceId": "kinetic-gate-impulse-0"
+  },
+  {
+   "featId": "aerial-boomerang",
+   "level": 1,
+   "source": "class",
+   "slotType": "impulse",
+   "planChoiceId": "kinetic-gate-impulse-1"
+  },
+  {
+   "featId": "battle-medicine",
+   "level": 2,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "extended-kinesis",
+   "level": 2,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "herbalist-dedication",
+   "level": 2,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "alchemical-crafting",
+   "level": 2,
+   "source": "bonus",
+   "slotType": "archetype",
+   "grantedBy": "herbalist-dedication"
+  },
+  {
+   "featId": "toughness",
+   "level": 3,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "titan-wrestler",
+   "level": 4,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "lightning-dash",
+   "level": 4,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "poultice-preparation",
+   "level": 4,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "air-shroud",
+   "level": 5,
+   "source": "class",
+   "slotType": "impulse",
+   "planChoiceId": "kinetic-threshold-5-impulse"
+  },
+  {
+   "featId": "swift",
+   "level": 5,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "continual-recovery",
+   "level": 6,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "clear-as-air",
+   "level": 6,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "advanced-herbalism",
+   "level": 6,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "incredible-initiative",
+   "level": 7,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "risky-surgery",
+   "level": 8,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "cyclonic-ascent",
+   "level": 8,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "endemic-herbs",
+   "level": 8,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "storm-spiral",
+   "level": 9,
+   "source": "class",
+   "slotType": "impulse",
+   "planChoiceId": "kinetic-threshold-9-impulse"
+  },
+  {
+   "featId": "cloud-gazer",
+   "level": 9,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "ward-medic",
+   "level": 10,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "aura-shaping",
+   "level": 10,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "rogue-dedication",
+   "level": 10,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "",
+    "bon-mot"
+   ],
+   "choiceMap": {
+    "rogue-dedication_skillFeat_0": "bon-mot"
+   }
+  },
+  {
+   "featId": "bon-mot",
+   "level": 10,
+   "source": "bonus",
+   "slotType": "archetype",
+   "grantedBy": "rogue-dedication"
+  },
+  {
+   "featId": "canny-acumen",
+   "level": 11,
+   "source": "general",
+   "slotType": "general",
+   "choices": [
+    "system.saves.will.rank"
+   ],
+   "choiceMap": {
+    "canny-acumen_cannyAcumen_0": "system.saves.will.rank"
+   }
+  },
+  {
+   "featId": "discreet-inquiry",
+   "level": 12,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "effortless-impulse",
+   "level": 12,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "skill-mastery",
+   "level": 12,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "",
+    "",
+    "unusual-treatment"
+   ],
+   "choiceMap": {
+    "skill-mastery_skillMastery_0": "unusual-treatment"
+   }
+  },
+  {
+   "featId": "unusual-treatment",
+   "level": 12,
+   "source": "bonus",
+   "slotType": "archetype",
+   "grantedBy": "skill-mastery"
+  },
+  {
+   "featId": "ghosts-in-the-storm",
+   "level": 13,
+   "source": "class",
+   "slotType": "impulse",
+   "planChoiceId": "kinetic-threshold-13-impulse"
+  },
+  {
+   "featId": "summon-air-elemental",
+   "level": 13,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "group-impression",
+   "level": 14,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "safe-elements",
+   "level": 14,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "basic-trickery",
+   "level": 14,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "mobility"
+   ],
+   "choiceMap": {
+    "basic-trickery_basicTrickery_0": "mobility"
+   }
+  },
+  {
+   "featId": "mobility",
+   "level": 14,
+   "source": "bonus",
+   "slotType": "class",
+   "grantedBy": "basic-trickery"
+  },
+  {
+   "featId": "diehard",
+   "level": 15,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "lie-to-me",
+   "level": 16,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "chain-infusion",
+   "level": 16,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "uncanny-dodge",
+   "level": 16,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "body-of-air",
+   "level": 17,
+   "source": "class",
+   "slotType": "impulse",
+   "planChoiceId": "kinetic-threshold-17-impulse"
+  },
+  {
+   "featId": "heroic-presence",
+   "level": 17,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "dubious-knowledge",
+   "level": 18,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "crowned-in-tempest's-fury",
+   "level": 18,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "advanced-trickery",
+   "level": 18,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "nimble-dodge"
+   ],
+   "choiceMap": {
+    "advanced-trickery_advancedTrickery_0": "nimble-dodge"
+   }
+  },
+  {
+   "featId": "nimble-dodge",
+   "level": 18,
+   "source": "bonus",
+   "slotType": "class",
+   "grantedBy": "advanced-trickery"
+  },
+  {
+   "featId": "untrained-improvisation",
+   "level": 19,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "legendary-negotiation",
+   "level": 20,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "kinetic-pinnacle",
+   "level": 20,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "skill-mastery",
+   "level": 20,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "",
+    "",
+    "shameless-request"
+   ],
+   "choiceMap": {
+    "skill-mastery_skillMastery_0": "shameless-request"
+   }
+  },
+  {
+   "featId": "shameless-request",
+   "level": 20,
+   "source": "bonus",
+   "slotType": "archetype",
+   "grantedBy": "skill-mastery"
+  },
+  {
+   "featId": "experienced-smuggler",
+   "level": 9,
+   "source": "bonus",
+   "slotType": "skill",
+   "grantedBy": "kineticist-junction-9"
+  },
+  {
+   "featId": "natural-medicine",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "general"
+  }
+ ],
+ "skillIncreases": {
+  "0": "thievery",
+  "3": "diplomacy",
+  "5": "medicine",
+  "7": "diplomacy",
+  "9": "nature",
+  "11": "society",
+  "13": "deception",
+  "15": "diplomacy",
+  "17": "medicine",
+  "19": "nature"
+ },
+ "intBonusSkills": {},
+ "equipment": [
+  {
+   "id": "zBYEU9E7034ENCmh",
+   "instanceId": "inst-mwe35mlh-1e-mw916l",
+   "name": "Padded Armor",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": true
+  },
+  {
+   "id": "zBYEU9E7034ENCmh",
+   "instanceId": "inst-mwe35mlh-1f-aftjyy",
+   "name": "Padded Armor",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false
+  },
+  {
+   "id": "3lgwjrFEsQVKzhh7",
+   "instanceId": "inst-mwe35mlh-1g-q1jj3h",
+   "name": "Backpack",
+   "bulk": 0,
+   "invested": false,
+   "worn": true,
+   "isContainer": true,
+   "capacity": 4
+  },
+  {
+   "id": "fagzYdmfYyMQ6J77",
+   "instanceId": "inst-mwe35mli-1h-29t9kd",
+   "name": "Bedroll",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35mlh-1g-q1jj3h"
+  },
+  {
+   "id": "xShIDyydOMkGvGNb",
+   "instanceId": "inst-mwe35mli-1i-l7pj6o",
+   "name": "Chalk",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "quantity": 10,
+   "isContainer": false,
+   "containerId": "inst-mwe35mlh-1g-q1jj3h"
+  },
+  {
+   "id": "UlIxxLm71UdRgCFE",
+   "instanceId": "inst-mwe35mlj-1j-5pw5an",
+   "name": "Flint and Steel",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35mlh-1g-q1jj3h"
+  },
+  {
+   "id": "fyYnQf1NAx9fWFaS",
+   "instanceId": "inst-mwe35mll-1k-qbemus",
+   "name": "Rope",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35mlh-1g-q1jj3h"
+  },
+  {
+   "id": "L9ZV076913otGtiB",
+   "instanceId": "inst-mwe35mln-1l-8yaku9",
+   "name": "Rations",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false,
+   "containerId": "inst-mwe35mlh-1g-q1jj3h"
+  },
+  {
+   "id": "8Jdw4yAzWYylGePS",
+   "instanceId": "inst-mwe35mlv-1m-3jmr34",
+   "name": "Torch",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 5,
+   "isContainer": false,
+   "containerId": "inst-mwe35mlh-1g-q1jj3h"
+  },
+  {
+   "id": "VnPh324pKwd2ZB66",
+   "instanceId": "inst-mwe35mlz-1n-c6o73u",
+   "name": "Waterskin",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35mlh-1g-q1jj3h"
+  },
+  {
+   "id": "81aHsD27HFGnq1Nt",
+   "instanceId": "inst-mwe35mm4-1o-cmqisp",
+   "name": "Soap",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35mlh-1g-q1jj3h"
+  },
+  {
+   "id": "s1vB3HdXjMigYAnY",
+   "instanceId": "inst-mwe35mmf-1p-oh4wjr",
+   "name": "Healer's Toolkit",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "2RuepCemJhrpKKao",
+   "instanceId": "inst-mwe35mmg-1q-jug1f6",
+   "name": "Healing Potion (Minor)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 3,
+   "isContainer": false,
+   "containerId": "inst-mwe35mmx-1z-yg8s7n"
+  },
+  {
+   "id": "e0vSAQfxhHauiAoD",
+   "instanceId": "inst-mwe35mmk-1r-ftz4tc",
+   "name": "Healing Potion (Lesser)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35mmx-1z-yg8s7n"
+  },
+  {
+   "id": "zC7LipQPHRYw2RXx",
+   "instanceId": "inst-mwe35mmm-1s-uj6scd",
+   "name": "Oak Potion",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "T6Appwwl6nUl56Xj",
+   "instanceId": "inst-mwe35mmq-1t-zk5rb9",
+   "name": "Glue Bomb (Lesser)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false
+  },
+  {
+   "id": "txmX5ghhPS72GKXy",
+   "instanceId": "inst-mwe35mmr-1u-l7c1xe",
+   "name": "Giant Centipede Venom",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 3,
+   "isContainer": false
+  },
+  {
+   "id": "ioiMUDqv85BI4shY",
+   "instanceId": "inst-mwe35mms-1v-exqofj",
+   "name": "Gate Attenuator",
+   "bulk": 0,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "l8wky2NQduHYsY9B",
+   "instanceId": "inst-mwe35mmu-1w-84azmi",
+   "name": "Lover's Knot",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false
+  },
+  {
+   "id": "J5MqY1P3JWrezcQX",
+   "instanceId": "inst-mwe35mmw-1x-q9a5bs",
+   "name": "Primeval Mistletoe",
+   "bulk": 0,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "4owFeOy4zxy8rv7W",
+   "instanceId": "inst-mwe35mmx-1y-v81eb8",
+   "name": "Feather Token (Tree)",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false
+  },
+  {
+   "id": "3lgwjrFEsQVKzhh7",
+   "instanceId": "inst-mwe35mmx-1z-yg8s7n",
+   "name": "Backpack",
+   "bulk": 0,
+   "invested": false,
+   "worn": true,
+   "isContainer": true,
+   "capacity": 4
+  }
+ ],
+ "equippedArmor": "zBYEU9E7034ENCmh",
+ "equippedShield": "",
+ "currency": {
+  "cp": 0,
+  "sp": 4,
+  "gp": 282,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [
+  {
+   "id": "feat:swift:speed",
+   "name": "Swift",
+   "bonus": 5,
+   "type": "circumstance",
+   "selector": "speed",
+   "source": "feat:Swift"
+  },
+  {
+   "id": "feat:incredible-initiative:initiative",
+   "name": "Incredible Initiative",
+   "bonus": 2,
+   "type": "circumstance",
+   "selector": "initiative",
+   "source": "feat:Incredible Initiative"
+  },
+  {
+   "id": "feat:untrained-improvisation:skill-*",
+   "name": "Untrained Improvisation",
+   "bonus": 20,
+   "type": "circumstance",
+   "selector": "skill-*",
+   "source": "feat:Untrained Improvisation"
+  },
+  {
+   "id": "equipment:ioiMUDqv85BI4shY:impulse-attack",
+   "name": "Gate Attenuator",
+   "bonus": 1,
+   "type": "item",
+   "selector": "impulse-attack",
+   "source": "equipment:Gate Attenuator"
+  },
+  {
+   "id": "equipment:J5MqY1P3JWrezcQX:skill-nature",
+   "name": "Primeval Mistletoe",
+   "bonus": 1,
+   "type": "item",
+   "selector": "skill-nature",
+   "source": "equipment:Primeval Mistletoe"
+  }
+ ],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [],
+ "kineticistJunctions": {
+  "5": {
+   "choice": "expand_the_portal",
+   "junctionIds": [
+    "air_gate_aura_junction"
+   ],
+   "gateId": "X11Y3T1IzmtNqGMV",
+   "newElementImpulseId": "air-shroud"
+  },
+  "9": {
+   "choice": "expand_the_portal",
+   "junctionIds": [
+    "air_gate_skill_junction"
+   ],
+   "gateId": "X11Y3T1IzmtNqGMV",
+   "newElementImpulseId": "storm-spiral"
+  },
+  "13": {
+   "choice": "expand_the_portal",
+   "junctionIds": [
+    "air_gate_critical_blast"
+   ],
+   "gateId": "X11Y3T1IzmtNqGMV",
+   "newElementImpulseId": "ghosts-in-the-storm"
+  },
+  "17": {
+   "choice": "expand_the_portal",
+   "junctionIds": [
+    "air_gate_elemental_resistance"
+   ],
+   "gateId": "X11Y3T1IzmtNqGMV",
+   "newElementImpulseId": "body-of-air"
+  },
+  "baseJunctions": [
+   "air_impulse_junction"
+  ]
+ },
+ "variantRules": {
+  "freeArchetype": true,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": true,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T21:54:31.266Z",
+ "updatedAt": "2026-11-12T21:54:31.266Z",
+ "biography": {
+  "age": "30",
+  "gender": "Male"
+ },
+ "xp": 0,
+ "formulas": [
+  "hDLbR56Id2OtU318"
+ ],
+ "heritageId": "G8jfMayPv4vZvAVr",
+ "classSpecializationId": "X11Y3T1IzmtNqGMV",
+ "kineticistGateMode": "single",
+ "classDCProficiency": "legendary",
+ "classKeyAbility": "con",
+ "classDCs": [
+  {
+   "classType": "rogue",
+   "proficiency": "trained",
+   "ability": "dex",
+   "dedicated": false
+  }
+ ],
+ "senses": [
+  "low-light-vision"
+ ],
+ "senseDetails": [
+  {
+   "type": "low-light-vision",
+   "source": "Sylph"
+  }
+ ],
+ "languages": [
+  "Common",
+  "Sussuran"
+ ],
+ "unassignedLanguageSlots": 2,
+ "generalStats": {
+  "dyingMax": 5,
+  "recoveryDcModifier": -1,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "spellcasting": {
+  "tradition": "primal",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "cha",
+  "proficiency": "expert",
+  "spellSlots": {},
+  "knownSpells": [
+   "TFitdEOpQC4SzKQQ",
+   "EE7Q5BHIrfWNCPtT",
+   "dileJ0Yxqg76LMvu"
+  ],
+  "focusPool": {
+   "current": 0,
+   "max": 0
+  },
+  "innateSpells": [
+   {
+    "spellId": "lpT6LotUaQPfinjj",
+    "uses": 1,
+    "maxUses": 1,
+    "source": "Summon Air Elemental (Evocare Elementale dell'Aria)",
+    "sourceType": "feat",
+    "tradition": "primal",
+    "heightenedRank": 5
+   }
+  ],
+  "itemGrantedSpells": [
+   "TFitdEOpQC4SzKQQ",
+   "EE7Q5BHIrfWNCPtT",
+   "dileJ0Yxqg76LMvu"
+  ]
+ },
+ "archetypeDedications": {
+  "herbalist": {
+   "dedicationLevel": 2,
+   "featsCount": 4
+  },
+  "rogue": {
+   "dedicationLevel": 10,
+   "featsCount": 6
+  }
+ },
+ "backgroundLoreChoice": "Herbalism Lore",
+ "manualSkillTraining": [
+  "arcana",
+  "athletics",
+  "deception",
+  "diplomacy",
+  "intimidation",
+  "medicine",
+  "religion",
+  "society",
+  "stealth",
+  "survival"
+ ],
+ "chosenLanguages": [
+  "Sussuran"
+ ]
+}
