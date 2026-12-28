@@ -1,0 +1,13 @@
+diff --git a/src/components/desktop/spells/InnateSpellsTab.tsx b/src/components/desktop/spells/InnateSpellsTab.tsx
+--- a/src/components/desktop/spells/InnateSpellsTab.tsx
++++ b/src/components/desktop/spells/InnateSpellsTab.tsx
+@@ -240,9 +240,2 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
+                                     <span className="spell-row-damage" data-label={spellDamageCellLabel(spell, innateDamageText, { damage: t('spell.damage'), healing: t('spell.healingLabel') })} title={spellDamageCellTitle(spell, innateDamageText, { damage: t('spell.damage'), healing: t('spell.healingLabel') })}>
+-                                        {innateVariant && (
+-                                            <SpellVariantSelect
+-                                                value={variantActions[spellVariantKey(spell.id, 'other', variantKey)] || 1}
+-                                                max={getVariantMaxActions(spell)}
+-                                                onChange={n => onVariantActionsChange(prev => ({ ...prev, [spellVariantKey(spell.id, 'other', variantKey)]: n }))}
+-                                            />
+-                                        )}
+                                         <DamageFormula text={summarizeDamageCell(innateDamageText, t)} language={language} persistentWords />

@@ -1,0 +1,57 @@
+{
+ "Expert Captivator Spellcasting": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet di incantesimi + competenza (subfeatures); non verificato oltre"
+ },
+ "Reactive Charm": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Beguiling Aura": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Effortless Captivation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Master Captivator Spellcasting": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet di incantesimi + competenza (subfeatures); non verificato oltre"
+ },
+ "Look Again": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Captivator Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "abilita' (ActiveEffectLike/ChoiceSet), competenza di lancio e scelte incantesimi (featChoiceOptions); captivator NON e' in DEDICATION_SPELLCASTING: nessuna voce di lancio verificata; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Basic Captivator Spellcasting": {
+  "status": "P",
+  "priority": "H",
+  "note": "ChoiceSet di incantesimi innati occulti (featChoiceOptions); voce di lancio non verificata"
+ },
+ "Heightened Captivation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Captivating Intensity": {
+  "status": "A",
+  "priority": "L",
+  "note": "+1 uso/giorno degli incantesimi innati occulti captivator (captivatorFeats.getEffectiveInnateSpellMaxUses, RestModal)"
+ },
+ "Countercharm": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

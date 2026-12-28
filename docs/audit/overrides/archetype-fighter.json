@@ -1,0 +1,32 @@
+{
+ "Advanced Maneuver": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo contatore flag: scelta del talento combattente (meta' livello) non offerta"
+ },
+ "Basic Maneuver": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento combattente 1-2; filtro livello non verificato"
+ },
+ "Diverse Weapon Expert": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenze armi semplici/marziali esperte e avanzate addestrate (subfeatures, featProficiencies)"
+ },
+ "Fighter Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "CD di classe combattente + armi marziali (subfeatures), abilita' (ChoiceSet/ActiveEffectLike), contatore flag; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Fighter Resiliency": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier hp +3 per talento archetipo (flag fighterDedicationCount, recalculateHP)"
+ },
+ "Reactive Striker": {
+  "status": "C",
+  "priority": "M",
+  "note": "GrantItem dell'azione Reactive Strike (non risolta: solo talenti/incantesimi); nessuna reazione dedicata per l'archetipo"
+ }
+}
