@@ -1,0 +1,72 @@
+{
+ "Breath of the Dragon (Dragon Disciple)": {
+  "status": "A",
+  "priority": "M",
+  "note": "Dragon Breath come incantesimo focus (devotionSpellSources)"
+ },
+ "Claws of the Dragon": {
+  "status": "P",
+  "priority": "M",
+  "note": "artigli in dragonDisciple.ts/DragonDiscipleModal; non verificato il calcolo"
+ },
+ "Cloud Walk": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Deflecting Cloud": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier CA con predicato (reazione, opzionale)"
+ },
+ "Disciple's Breath": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Draconic Scent (Dragon Disciple)": {
+  "status": "A",
+  "priority": "L",
+  "note": "Sense scent impreciso (regola letta da recalculateSenses)"
+ },
+ "Dragon Arcana": {
+  "status": "P",
+  "priority": "M",
+  "note": "riferimento in dragonDisciple.ts; effetto sulla tradizione non verificato"
+ },
+ "Dragon Disciple Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "scelta draghi e resistenza (dragonDisciple.ts, DragonDiscipleModal), FlatModifier TS con predicato, competenza di lancio; applicazione automatica della resistenza non verificata; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Mighty Dragon Shape": {
+  "status": "P",
+  "priority": "L",
+  "note": "dragonDisciple.ts; non verificato"
+ },
+ "Mighty Wings": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed fly letta da recalcMovementSenses"
+ },
+ "Scales of the Dragon": {
+  "status": "P",
+  "priority": "M",
+  "note": "AdjustModifier/Resistance: scaglie in dragonDisciple.ts; CA calcolata non verificata"
+ },
+ "Shape of the Cloud Dragon": {
+  "status": "P",
+  "priority": "L",
+  "note": "dragonDisciple.ts; forma solo come azione/testo"
+ },
+ "Shape of the Dragon": {
+  "status": "P",
+  "priority": "L",
+  "note": "DragonDiscipleModal/dragonDisciple.ts; forma non calcolata sulla scheda"
+ },
+ "Wings of the Dragon": {
+  "status": "P",
+  "priority": "L",
+  "note": "dragonDisciple.ts; velocita' di volo non verificata"
+ }
+}
