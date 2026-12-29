@@ -1,0 +1,135 @@
+diff --git a/src/data/pf2e-loader.ts b/src/data/pf2e-loader.ts
+index 018c46fa9..2d6ebbe22 100644
+--- a/src/data/pf2e-loader.ts
++++ b/src/data/pf2e-loader.ts
+@@ -18,5 +18,4 @@ import { resolveItemRankInDice } from '../utils/itemRankDice';
+ import { withSupplementRules, withSupplementPrerequisites } from './featSupplementRules';
+ import { agreeItalianArticleBeforeTemplate, checkDcWords, cleanAndParseDescription, cleanInlineCommands, dropRepeatedLeadingWord, dropSaidPersistentType, englishHealing,followsEnglishSaveLabel, isSaveCheckType, labelEnglishActionLinks, labelEnglishFlatChecks,italianPersistentDamage, italianSaveWordsAfter, ITALIAN_SAVE_HEAD, ITALIAN_TRANSLATIONS, normalizeFlatCheckHead, tightenAfterAnnotation, parseCheckAnnotation, parseDamageAnnotation, parseUUIDAnnotation, repeatedCheckNameLength, uuidItemName, journalPageLinkText, resolveJournalPageLinks, replaceFoundryAnnotation, separateAdjacentChecks, dropEffectOnlyParagraphs } from '../utils/pf2eAnnotationParser';
+-import { resolveEmbeds } from '../utils/embedResolver';
+ import { stripFoundryUiNotes } from '../utils/foundryUiNotes';
+ import { getContentNameIt, getContentDescriptionIt } from './translations';
+@@ -1833,5 +1832,5 @@ function cleanCheckReferences(text: string, italian = false): string {
+             },
+         };
+-    });
++    }, true);
+ }
+ 
+@@ -1852,5 +1851,5 @@ function cleanDamageReferences(text: string, italian = false): string {
+         const consumeAfter = after.length - dropRepeatedLeadingWord(shown, following).length;
+         return consumeAfter ? { text: shown, consumeAfter } : shown;
+-    });
++    }, true);
+ }
+ 
+@@ -1860,5 +1859,5 @@ function cleanDamageReferences(text: string, italian = false): string {
+  */
+ function cleanLocalizeReferences(text: string, italian = false): string {
+-    return replaceFoundryAnnotation(text, 'Localize', (_content, label) => label || (italian ? '[Speciale]' : '[Special]'));
++    return replaceFoundryAnnotation(text, 'Localize', (_content, label) => label || (italian ? '[Speciale]' : '[Special]'), true);
+ }
+ 
+@@ -1888,5 +1887,5 @@ function cleanTemplateReferences(text: string, italian = false): string {
+         }
+         return distance ? `${distance}-foot ${type}` : type;
+-    });
++    }, true);
+ }
+ 
+@@ -1910,5 +1909,5 @@ export function stripHtml(html: string, italian = false): string {
+     // First, clean all FoundryVTT references
+     const noted = stripFoundryUiNotes(html);
+-    let cleaned = cleanUuidReferences(resolveEmbeds(italian ? dropEffectOnlyParagraphs(noted) : noted, italian ? 'it' : 'en'), italian);
++    let cleaned = cleanUuidReferences(italian ? dropEffectOnlyParagraphs(noted) : noted, italian);
+     cleaned = cleanActionLinks(cleaned, italian);
+     cleaned = cleanCheckReferences(cleaned, italian);
+diff --git a/src/utils/pf2eAnnotationParser.ts b/src/utils/pf2eAnnotationParser.ts
+index b4949c5d4..180ecb19e 100644
+--- a/src/utils/pf2eAnnotationParser.ts
++++ b/src/utils/pf2eAnnotationParser.ts
+@@ -12,5 +12,4 @@ import { creatureNameIt } from './creatureNames';
+ import type { ContentCategory } from '../data/i18n';
+ import { humanizeFoundryFormula, humanizeResidualFormulas, RAW_FORMULA_PATTERN } from './foundryFormulaText';
+-import { resolveEmbeds } from './embedResolver';
+ import { stripFoundryUiNotes } from './foundryUiNotes';
+ import { skills as SKILL_DEFINITIONS } from '../data/skills';
+@@ -186,5 +185,5 @@ function extractBracketContent(fullText: string, tag: string, startIndex?: numbe
+  * Shared by this parser and the loader's plain-text cleaners so a label is never left behind as `{label}`.
+  */
+-export function replaceFoundryAnnotation(text: string, tag: string, replacer: (content: string, label: string | undefined, after: string, before: string, allBefore: string) =>string | { text: string; consumeAfter: number; trimBefore?: boolean; rewriteBefore?: (kept: string) => string }): string {
++export function replaceFoundryAnnotation(text: string, tag: string, replacer: (content: string, label: string | undefined, after: string, before: string, allBefore: string) =>string | { text: string; consumeAfter: number; trimBefore?: boolean; rewriteBefore?: (kept: string) => string }, plain = false): string {
+     const opener = `@${tag}[`;
+     let result = '';
+@@ -196,5 +195,5 @@ export function replaceFoundryAnnotation(text: string, tag: string, replacer: (c
+         if (content === null) break;
+         let end = start + opener.length + content.length + 1;
+-        const labelMatch = /^\{([^}]*)\}/.exec(text.slice(end));
++        const labelMatch = plain && (tag !== 'Damage' || content.includes('[')) ? null : /^\{([^}]*)\}/.exec(text.slice(end));
+         if (labelMatch) end += labelMatch[0].length;
+         const replacement = replacer(content, labelMatch?.[1].trim() ? collapseRepeatedWords(labelMatch[1].trim()) : undefined, text.slice(end), text.slice(Math.max(0, start - 80), start), text.slice(0, start));
+@@ -1129,13 +1128,10 @@ function processAnnotations(text: string, language: ParseLanguage, characterLeve
+             if (content !== null) {
+                 const fullMatch = `@Damage[${content}]`;
+-                // Optional display label right after the bracket: @Damage[...]{Label}. As in Foundry the label wins.
+-                const labelMatch = /^\{([^}]*)\}/.exec(result.substring(damageMatch + fullMatch.length));
+-                const label = labelMatch?.[1].trim() ? collapseRepeatedWords(labelMatch[1].trim()) : undefined;
+-                let parsed = label || parseDamageAnnotation(content, language, characterLevel, scaling, featLevel);
+-                let following = result.substring(damageMatch + fullMatch.length + (labelMatch ? labelMatch[0].length : 0));
+-                if (!label && language === 'it') ({ parsed, following } = italianPersistentDamage(parsed, following, content, result.substring(0, damageMatch)));
++                let parsed = parseDamageAnnotation(content, language, characterLevel, scaling, featLevel);
++                let following = result.substring(damageMatch + fullMatch.length);
++                if (language === 'it') ({ parsed, following } = italianPersistentDamage(parsed, following, content, result.substring(0, damageMatch)));
+                 // «persistent poison damage equal to @Damage[…[persistent,poison]]» (Spider Gun): the type is already said before the formula
+-                if (!label && language === 'en') parsed = dropSaidPersistentType(result.substring(0, damageMatch), parsed);
+-                if (!label && language === 'en' && !options.keepHealingType) parsed = englishHealing(parsed, following, content, result.substring(0, damageMatch));
++                if (language === 'en') parsed = dropSaidPersistentType(result.substring(0, damageMatch), parsed);
++                if (language === 'en' && !options.keepHealingType) parsed = englishHealing(parsed, following, content, result.substring(0, damageMatch));
+                 // "@Damage[3d4[healing]] healing": the text after the annotation may repeat the last word it produced
+                 const afterDamage = dropRepeatedLeadingWord(parsed, following);
+@@ -1151,12 +1147,4 @@ function processAnnotations(text: string, language: ParseLanguage, characterLeve
+             if (content !== null) {
+                 const fullMatch = `@Check[${content}]`;
+-                // Optional display label right after the bracket: @Check[perception]{Perception check}. The label wins.
+-                const checkLabelMatch = /^\{([^}]*)\}/.exec(result.substring(checkMatch + fullMatch.length));
+-                const checkLabel = checkLabelMatch?.[1].trim();
+-                if (checkLabelMatch) {
+-                    result = result.substring(0, checkMatch) + (checkLabel || parseCheckAnnotation(content, language)) + result.substring(checkMatch + fullMatch.length + checkLabelMatch[0].length);
+-                    processed = true;
+-                    continue;
+-                }
+                 const parsed = parseCheckAnnotation(content, language, result.substring(Math.max(0, checkMatch - 80), checkMatch));
+                 // The Italian text often names the save before the annotation ("un tiro salvezza su Tempra @Check[fortitude...]"),
+@@ -1305,7 +1293,6 @@ function processAnnotations(text: string, language: ParseLanguage, characterLeve
+             if (content !== null) {
+                 const fullMatch = `@Localize[${content}]`;
+-                const localizeLabelMatch = /^\{([^}]*)\}/.exec(result.substring(localizeMatch + fullMatch.length));
+-                const parsed = localizeLabelMatch?.[1].trim() || parseLocalizeAnnotation(content, language);
+-                result = result.substring(0, localizeMatch) + parsed + result.substring(localizeMatch + fullMatch.length + (localizeLabelMatch ? localizeLabelMatch[0].length : 0));
++                const parsed = parseLocalizeAnnotation(content, language);
++                result = result.substring(0, localizeMatch) + parsed + result.substring(localizeMatch + fullMatch.length);
+                 processed = true;
+             }
+@@ -1396,5 +1383,5 @@ export function cleanAndParseDescription(html: string, language: ParseLanguage =
+     // Block-level tags become a space; inline tags (em, strong, a, span...) just vanish, as in HTML, so "<em>Heal</em>, " never reads "Heal , ".
+     const noted = stripFoundryUiNotes(html);
+-    let cleaned = resolveEmbeds(language === 'it' ? dropEffectOnlyParagraphs(noted) : noted, language)
++    let cleaned = (language === 'it' ? dropEffectOnlyParagraphs(noted) : noted)
+         .replace(/(?:<\/?(?:p|li|ul|ol|h[1-6]|tr|td|th|table|thead|tbody|div|section|blockquote)\b[^>]*>|<br\s*\/?>|<hr\s*\/?>)+/gi, ' ')
+         .replace(/<[^>]*>/g, '');
+diff --git a/src/utils/richDescription.ts b/src/utils/richDescription.ts
+index 4f07d4f86..d7bd6a14a 100644
+--- a/src/utils/richDescription.ts
++++ b/src/utils/richDescription.ts
+@@ -14,5 +14,4 @@
+  */
+ import { breakDegreeOfSuccessLines, dropEffectOnlyParagraphs, labelEnglishActionLinks, labelEnglishFlatChecks,parsePF2EAnnotations, type ParseLanguage } from './pf2eAnnotationParser';
+-import { resolveEmbeds } from './embedResolver';
+ import { stripFoundryUiNotes } from './foundryUiNotes';
+ import { resolveItemRankInDice } from './itemRankDice';
+@@ -132,5 +131,5 @@ export function parseDescriptionBlocks(html: string, language: ParseLanguage = '
+     const clean = language === 'it' ? dropEffectOnlyParagraphs(noted) : noted;
+     const ranked = itemRank !== undefined && itemRank > 0 ? resolveItemRankInDice(clean, itemRank) : clean;
+-    let source = italicSpellLinks(markActionGlyphs(resolveEmbeds(ranked, language)));
++    let source = italicSpellLinks(markActionGlyphs(ranked));
+     // «reduce the flat check … to @Check[flat|dc:5]» → «to DC 5» (QA n242 FL7)
+     if (language === 'en') source = labelEnglishActionLinks(labelEnglishFlatChecks(source));

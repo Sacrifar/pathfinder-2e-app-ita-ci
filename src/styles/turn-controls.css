@@ -1,0 +1,24 @@
+/* Turn buttons of the sheet without a session (TurnControls.tsx), above the active conditions and effects */
+.turn-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.turn-controls > button {
+    flex: 1 1 auto;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.8125rem;
+}
+
+.turn-controls > .turn-controls-confirm {
+    border-color: var(--color-danger, #ef4444);
+}
+
+@media (max-width: 767.98px) {
+    .turn-controls > button {
+        min-height: 44px;
+    }
+}
