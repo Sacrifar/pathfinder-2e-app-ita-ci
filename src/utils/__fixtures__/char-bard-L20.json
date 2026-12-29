@@ -1,0 +1,901 @@
+{
+ "id": "fe0c4425-ecb2-47ca-a591-113b1b00f469",
+ "name": "Kobold Bard Blessed One / Captivator",
+ "ancestryId": "7oQxL6wgsokD3QXG",
+ "backgroundId": "4KCa67gyxUn60zdf",
+ "classId": "3gweRQ5gn7szIWAv",
+ "level": 20,
+ "abilityScores": {
+  "str": 12,
+  "dex": 20,
+  "con": 18,
+  "int": 14,
+  "wis": 18,
+  "cha": 22
+ },
+ "abilityBoosts": {
+  "ancestry": [
+   "cha"
+  ],
+  "background": [
+   "dex",
+   "con"
+  ],
+  "class": "cha",
+  "free": [],
+  "levelUp": {
+   "1": [
+    "cha",
+    "dex",
+    "wis",
+    "con"
+   ],
+   "2": [
+    "dex"
+   ],
+   "3": [
+    "con"
+   ],
+   "4": [
+    "int"
+   ],
+   "5": [
+    "cha"
+   ],
+   "7": [
+    "cha"
+   ],
+   "8": [
+    "con"
+   ],
+   "9": [
+    "wis"
+   ],
+   "10": [
+    "dex"
+   ],
+   "12": [
+    "dex"
+   ],
+   "13": [
+    "con"
+   ],
+   "14": [
+    "wis"
+   ],
+   "15": [
+    "cha"
+   ],
+   "17": [
+    "cha"
+   ],
+   "18": [
+    "wis"
+   ],
+   "19": [
+    "str"
+   ],
+   "20": [
+    "int"
+   ]
+  }
+ },
+ "hitPoints": {
+  "current": 266,
+  "max": 266,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "expert"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Story Tells Lore",
+   "ability": "int",
+   "proficiency": "trained"
+  }
+ ],
+ "saves": {
+  "fortitude": "expert",
+  "reflex": "expert",
+  "will": "legendary"
+ },
+ "perception": "master",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "expert",
+  "itemBonus": 0,
+  "acBonus": 1,
+  "dexCap": 4
+ },
+ "speed": {
+  "land": 30
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "expert"
+  },
+  {
+   "category": "martial",
+   "proficiency": "expert"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "expert"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "expert"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "expert"
+  }
+ ],
+ "feats": [
+  {
+   "featId": "versatile-performance",
+   "level": 1,
+   "source": "class",
+   "slotType": "class",
+   "grantedBy": "specialization:muse_polymath"
+  },
+  {
+   "featId": "scamper",
+   "level": 1,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "bon-mot",
+   "level": 2,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "esoteric-polymath",
+   "level": 2,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "blessed-one-dedication",
+   "level": 2,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "fleet",
+   "level": 3,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "magical-shorthand",
+   "level": 4,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "hymn-of-healing",
+   "level": 4,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "captivator-dedication",
+   "level": 4,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "diplomacy-expert",
+    "4gBIw4IDrSfFHik4",
+    "0zU8CPejjQFnhZFI"
+   ],
+   "choiceMap": {
+    "captivator-dedication_captivatorDedication_0": "diplomacy-expert",
+    "captivator-dedication_cantrip1_0": "4gBIw4IDrSfFHik4",
+    "captivator-dedication_cantrip2_0": "0zU8CPejjQFnhZFI"
+   }
+  },
+  {
+   "featId": "grovel",
+   "level": 5,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "half-truths",
+   "level": 6,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "melodious-spell",
+   "level": 6,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "basic-captivator-spellcasting",
+   "level": 6,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "2oH5IufzdESuYxat",
+    "Mkbq9xlAUxHUHyR2"
+   ],
+   "choiceMap": {
+    "basic-captivator-spellcasting_spell1_0": "2oH5IufzdESuYxat",
+    "basic-captivator-spellcasting_spell2_0": "Mkbq9xlAUxHUHyR2"
+   }
+  },
+  {
+   "featId": "feather-step",
+   "level": 7,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "courtly-graces",
+   "level": 8,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "eclectic-skill",
+   "level": 8,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "captivating-intensity",
+   "level": 8,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "evolved-spellhorn",
+   "level": 9,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "calm-and-centered",
+   "level": 10,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "house-of-imaginary-walls",
+   "level": 10,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "expert-captivator-spellcasting",
+   "level": 10,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "toughness",
+   "level": 11,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "break-curse",
+   "level": 12,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "eclectic-polymath",
+   "level": 12,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "blessed-denial",
+   "level": 12,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "resplendent-spellhorn",
+   "level": 13,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "trick-magic-item",
+   "level": 14,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "soothing-ballad",
+   "level": 14,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "effortless-captivation",
+   "level": 14,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "robust-health",
+   "level": 15,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "root-magic",
+   "level": 16,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "effortless-concentration",
+   "level": 16,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "master-captivator-spellcasting",
+   "level": 16,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "benefactor's-majesty",
+   "level": 17,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "legendary-performer",
+   "level": 18,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "impossible-polymath",
+   "level": 18,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "look-again",
+   "level": 18,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "diehard",
+   "level": 19,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "scare-to-death",
+   "level": 20,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "ultimate-polymath",
+   "level": 20,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "rejuvenating-touch",
+   "level": 20,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "virtuosic-performer",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "general"
+  }
+ ],
+ "skillIncreases": {
+  "0": "society",
+  "3": "occultism",
+  "5": "performance",
+  "7": "diplomacy",
+  "9": "occultism",
+  "11": "performance",
+  "13": "acrobatics",
+  "15": "diplomacy",
+  "17": "occultism",
+  "19": "performance"
+ },
+ "intBonusSkills": {},
+ "equipment": [
+  {
+   "id": "rQWaJhI5Bko5x14Z",
+   "instanceId": "inst-mwe35nw5-20-udzni8",
+   "name": "Dagger",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   }
+  },
+  {
+   "id": "UCH4myuFnokGv0vF",
+   "instanceId": "inst-mwe35nwc-21-frlnjv",
+   "name": "Sling",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   }
+  },
+  {
+   "id": "4tIVTg9wj56RrveA",
+   "instanceId": "inst-mwe35nwc-22-a66jfl",
+   "name": "Leather Armor",
+   "bulk": 1,
+   "invested": false,
+   "worn": true
+  },
+  {
+   "id": "3lgwjrFEsQVKzhh7",
+   "instanceId": "inst-mwe35nwd-23-i8d060",
+   "name": "Backpack",
+   "bulk": 0,
+   "invested": false,
+   "worn": true,
+   "isContainer": true,
+   "capacity": 4
+  },
+  {
+   "id": "fagzYdmfYyMQ6J77",
+   "instanceId": "inst-mwe35nwd-24-1q4lro",
+   "name": "Bedroll",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35nwd-23-i8d060"
+  },
+  {
+   "id": "xShIDyydOMkGvGNb",
+   "instanceId": "inst-mwe35nwe-25-yy7h8z",
+   "name": "Chalk",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "quantity": 10,
+   "isContainer": false,
+   "containerId": "inst-mwe35nwd-23-i8d060"
+  },
+  {
+   "id": "UlIxxLm71UdRgCFE",
+   "instanceId": "inst-mwe35nwf-26-0y83m7",
+   "name": "Flint and Steel",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35nwd-23-i8d060"
+  },
+  {
+   "id": "fyYnQf1NAx9fWFaS",
+   "instanceId": "inst-mwe35nwh-27-9ziy9w",
+   "name": "Rope",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35nwd-23-i8d060"
+  },
+  {
+   "id": "L9ZV076913otGtiB",
+   "instanceId": "inst-mwe35nwj-28-r6pap4",
+   "name": "Rations",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35nwd-23-i8d060"
+  },
+  {
+   "id": "8Jdw4yAzWYylGePS",
+   "instanceId": "inst-mwe35nwl-29-67flbx",
+   "name": "Torch",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 5,
+   "isContainer": false,
+   "containerId": "inst-mwe35nwd-23-i8d060"
+  },
+  {
+   "id": "VnPh324pKwd2ZB66",
+   "instanceId": "inst-mwe35nwo-2a-d8qx7r",
+   "name": "Waterskin",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35nwd-23-i8d060"
+  },
+  {
+   "id": "81aHsD27HFGnq1Nt",
+   "instanceId": "inst-mwe35nwq-2b-ck0wdd",
+   "name": "Soap",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35nwd-23-i8d060"
+  },
+  {
+   "id": "MKSeXwUm56c15MZa",
+   "instanceId": "inst-mwe35nws-2c-w0l1cd",
+   "name": "Sling Bullets",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 20,
+   "isContainer": false
+  },
+  {
+   "id": "MPv5Yx4w7scZGj2Y",
+   "instanceId": "inst-mwe35nwt-2d-91or29",
+   "name": "Musical Instrument (Handheld)",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "2RuepCemJhrpKKao",
+   "instanceId": "inst-mwe35nwt-2e-crq0s8",
+   "name": "Healing Potion (Minor)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false
+  },
+  {
+   "id": "e0vSAQfxhHauiAoD",
+   "instanceId": "inst-mwe35nwu-2f-ux7trt",
+   "name": "Healing Potion (Lesser)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  }
+ ],
+ "equippedArmor": "4tIVTg9wj56RrveA",
+ "equippedShield": "",
+ "currency": {
+  "cp": 8,
+  "sp": 5,
+  "gp": 70,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [
+  {
+   "id": "feat:fleet:speed",
+   "name": "Fleet",
+   "bonus": 5,
+   "type": "circumstance",
+   "selector": "speed",
+   "source": "feat:Fleet"
+  }
+ ],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": true,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": true,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T21:54:33.199Z",
+ "updatedAt": "2026-11-12T21:54:33.199Z",
+ "xp": 0,
+ "heritageId": "VRyX00OuPGsJSurM",
+ "spellcasting": {
+  "builtForClassId": "3gweRQ5gn7szIWAv",
+  "tradition": "occult",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "cha",
+  "proficiency": "legendary",
+  "spellSlots": {
+   "1": {
+    "max": 3,
+    "used": 0
+   },
+   "2": {
+    "max": 3,
+    "used": 0
+   },
+   "3": {
+    "max": 3,
+    "used": 0
+   },
+   "4": {
+    "max": 3,
+    "used": 0
+   },
+   "5": {
+    "max": 3,
+    "used": 0
+   },
+   "6": {
+    "max": 3,
+    "used": 0
+   },
+   "7": {
+    "max": 3,
+    "used": 0
+   },
+   "8": {
+    "max": 3,
+    "used": 0
+   },
+   "9": {
+    "max": 3,
+    "used": 0
+   },
+   "10": {
+    "max": 1,
+    "used": 0
+   }
+  },
+  "knownSpells": [
+   "iYRDFxeVpJ5KIjmr",
+   "mAMEt4FFbdqoRnkN",
+   "4gBIw4IDrSfFHik4",
+   "gpzpAAAJ1Lza2JVl",
+   "TVKNbcgTee19PXZR",
+   "szIyEsvihc5e1w8n",
+   "2oH5IufzdESuYxat",
+   "r8g7oSumKOHDqJsd",
+   "xqmHD8JIjak15lRk",
+   "Mkbq9xlAUxHUHyR2",
+   "WPu3UE3kTXSLqO40",
+   "b515AZlB0sridKSq",
+   "8cuqRFB3mWBOgy61",
+   "qJGW6BbIcU6sfA1d",
+   "I0j56TNRmGcTyoqJ"
+  ],
+  "focusPool": {
+   "current": 1,
+   "max": 3
+  },
+  "focusSpells": [
+   "WILXkjU5Yq3yw10r",
+   "IAjvwqgiDr3qGYxY",
+   "zNN9212H2FGfM7VS",
+   "gSUQlTDYoLDGAsCP",
+   "PEfSofHm73IT3Khc",
+   "0JigNJDRwevZOyjI"
+  ],
+  "rituals": [],
+  "innateSpells": [
+   {
+    "spellId": "kBhaPuzLUSwS6vVf",
+    "uses": 999,
+    "maxUses": 999,
+    "source": "Spellhorn Kobold (Kobold Corno Incantato)",
+    "sourceType": "heritage",
+    "tradition": "arcane"
+   },
+   {
+    "spellId": "4gBIw4IDrSfFHik4",
+    "uses": 1,
+    "maxUses": 1,
+    "source": "Feat: Captivator Dedication",
+    "sourceType": "feat"
+   },
+   {
+    "spellId": "0zU8CPejjQFnhZFI",
+    "uses": 1,
+    "maxUses": 1,
+    "source": "Feat: Captivator Dedication",
+    "sourceType": "feat"
+   },
+   {
+    "spellId": "2oH5IufzdESuYxat",
+    "uses": 1,
+    "maxUses": 1,
+    "source": "Feat: Basic Captivator Spellcasting",
+    "sourceType": "feat"
+   },
+   {
+    "spellId": "Mkbq9xlAUxHUHyR2",
+    "uses": 1,
+    "maxUses": 1,
+    "source": "Feat: Basic Captivator Spellcasting",
+    "sourceType": "feat"
+   }
+  ],
+  "signatureSpells": [
+   "iYRDFxeVpJ5KIjmr",
+   "mAMEt4FFbdqoRnkN",
+   "4gBIw4IDrSfFHik4",
+   "gpzpAAAJ1Lza2JVl",
+   "TVKNbcgTee19PXZR",
+   "szIyEsvihc5e1w8n",
+   "2oH5IufzdESuYxat",
+   "r8g7oSumKOHDqJsd",
+   "xqmHD8JIjak15lRk",
+   "Mkbq9xlAUxHUHyR2",
+   "WPu3UE3kTXSLqO40",
+   "b515AZlB0sridKSq",
+   "8cuqRFB3mWBOgy61",
+   "qJGW6BbIcU6sfA1d",
+   "I0j56TNRmGcTyoqJ"
+  ],
+  "itemGrantedSpells": [],
+  "archetypeFocusSpells": [],
+  "devotionFocusSpells": [
+   "zNN9212H2FGfM7VS",
+   "gSUQlTDYoLDGAsCP",
+   "PEfSofHm73IT3Khc",
+   "0JigNJDRwevZOyjI"
+  ]
+ },
+ "classSpecializationId": "muse_polymath",
+ "classDCProficiency": "trained",
+ "classKeyAbility": "cha",
+ "classDCs": [],
+ "senses": [
+  "darkvision"
+ ],
+ "senseDetails": [
+  {
+   "type": "darkvision",
+   "source": "Kobold"
+  }
+ ],
+ "languages": [
+  "Common",
+  "Sakvroth"
+ ],
+ "unassignedLanguageSlots": 2,
+ "generalStats": {
+  "dyingMax": 5,
+  "recoveryDcModifier": -1,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "archetypeDedications": {
+  "blessed one": {
+   "dedicationLevel": 2,
+   "featsCount": 3
+  },
+  "captivator": {
+   "dedicationLevel": 4,
+   "featsCount": 7
+  }
+ },
+ "backgroundLoreChoice": "Story Tells Lore",
+ "manualSkillTraining": [
+  "diplomacy",
+  "acrobatics",
+  "arcana",
+  "deception",
+  "intimidation",
+  "nature"
+ ],
+ "heritageChoice": "kBhaPuzLUSwS6vVf",
+ "spellcastingFromFeats": [
+  "Blessed One Dedication",
+  "Captivator Dedication",
+  "Expert Captivator Spellcasting",
+  "Master Captivator Spellcasting"
+ ]
+}
