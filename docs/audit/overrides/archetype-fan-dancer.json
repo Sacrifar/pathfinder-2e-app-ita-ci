@@ -1,0 +1,72 @@
+{
+ "Close Formation": {
+  "status": "C",
+  "priority": "L",
+  "note": "Sense tremorsense con predicato (toggle) non verificato"
+ },
+ "Dizzying Spin Dance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Dragon's Journey": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fan Dancer Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Esibizione esperta (ActiveEffectLike a formula, featSkillEffects); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Fluttering Distraction": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fluttering Misdirection": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier con predicato (opzionale)"
+ },
+ "Peony's Flourish": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Petal Step": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Furtivita' con predicato (opzionale)"
+ },
+ "Pushing Wind": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Solo Dancer": {
+  "status": "P",
+  "priority": "L",
+  "note": "iniziativa con Esibizione (initiativeSkill); EphemeralEffect non letta"
+ },
+ "Sweeping Fan Block": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier CA con predicato (reazione, opzionale)"
+ },
+ "Sweeping Fan Redirection": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Twirl Through": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Twirling Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
