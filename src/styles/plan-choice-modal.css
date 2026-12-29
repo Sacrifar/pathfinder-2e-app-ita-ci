@@ -1,0 +1,49 @@
+/* Descriptive plan choices reuse the browser layout (.feat-browser-modal, .browser-*); only the description text is specific. */
+
+.selection-modal.plan-choice-modal:not(.plan-choice-modal-descriptive) {
+    max-width: 520px;
+    overflow: hidden;
+}
+
+.plan-choice-modal > .modal-header,
+.plan-choice-modal > .modal-footer {
+    flex-shrink: 0;
+}
+
+.plan-choice-modal .plan-choice-list > .browser-item {
+    width: 100%;
+    text-align: left;
+}
+
+.plan-choice-modal .feat-choice {
+    display: grid;
+    gap: 6px;
+}
+
+.plan-choice-detail h3 {
+    margin: 0 0 16px;
+}
+
+.plan-choice-description {
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+@media (max-width: 767.98px) {
+    /* Two independent scroll areas. A long preview must never cover the focused option. */
+    html body:has(.mobile-sheet-host) .modal-overlay .plan-choice-modal .plan-choice-list {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        scroll-padding-block: 6px;
+    }
+
+    html body:has(.mobile-sheet-host) .modal-overlay .plan-choice-modal .plan-choice-detail {
+        position: static;
+        max-height: min(30dvh, 45%);
+    }
+
+    .selection-modal.plan-choice-modal:not(.plan-choice-modal-descriptive) {
+        width: 100%;
+        max-height: 90dvh;
+    }
+}

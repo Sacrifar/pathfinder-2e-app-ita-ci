@@ -1,0 +1,13 @@
+diff --git a/src/data/archetypeAdditionalFeats.ts b/src/data/archetypeAdditionalFeats.ts
+--- a/src/data/archetypeAdditionalFeats.ts
++++ b/src/data/archetypeAdditionalFeats.ts
+@@ -23,3 +23,3 @@ export interface ArchetypeAdditionalFeat {
+
+-export const ARCHETYPE_ADDITIONAL_FEATS: Record<string, ArchetypeAdditionalFeat[]> = {
++const ALL_ADDITIONAL_FEATS: Record<string, ArchetypeAdditionalFeat[]> = {
+     'archaeologist': [
+@@ -454,2 +454,4 @@ export const ARCHETYPE_ADDITIONAL_FEATS: Record<string, ArchetypeAdditionalFeat[
+
++export const ARCHETYPE_ADDITIONAL_FEATS: Record<string, ArchetypeAdditionalFeat[]> = { 'palatine detective': ALL_ADDITIONAL_FEATS['palatine detective'] };
++
+ /** The archetype offer for a feat (by English name), restricted to the archetypes in `archetypes` (lower case). */

@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "class": { "name": "Rogue", "slug": "rogue", "id": "LO9STvskJemPkiAI", "source": "Player Core" },
+  "rankValues": { "0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary" },
+  "base": {
+    "hpPerLevel": 8,
+    "keyAbility": ["dex"],
+    "trainedSkills": { "fixed": ["stealth"], "additionalBeforeInt": 7, "plus": "racket skills" },
+    "classDCKey": "rogue",
+    "firstLevelBoosts": { "free": 4, "also": ["ancestry", "background", "class key attribute"] }
+  },
+  "levels": [
+    { "level": 1, "gains": { "features": [{ "name": "Rogue's Racket", "slug": "rogues-racket", "id": "uGuCGQvUmioFV2Bd" }, { "name": "Sneak Attack", "slug": "sneak-attack", "id": "j1JE61quDxdge4mg" }, { "name": "Surprise Attack", "slug": "surprise-attack", "id": "w6rMqmGzhUahdnA7" }], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 1 }, "skillIncreases": 0, "attributeBoosts": 4, "classFeatOptions": { "all": 7, "remaster": 7 }, "choices": [{ "what": "racket", "count": 1, "from": "rackets" }, { "what": "keyAbility", "count": 1, "from": "dex or racket option" }, { "what": "trainedSkills", "count": "7+Int (Avenger 3+Int)", "from": "any skill or Lore" }] }, "state": { "classHP": 8, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "1d6", "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [] } },
+    { "level": 2, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "classFeatOptions": { "all": 17, "remaster": 15 }, "choices": [] }, "state": { "classHP": 16, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "1d6", "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [] } },
+    { "level": 3, "gains": { "features": [{ "name": "Deny Advantage", "slug": "deny-advantage", "id": "PNpmVmD21zViDtGC" }], "feats": { "class": 0, "skill": 1, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 24, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "1d6", "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [] } },
+    { "level": 4, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "classFeatOptions": { "all": 33, "remaster": 27 }, "choices": [] }, "state": { "classHP": 32, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "1d6", "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [] } },
+    { "level": 5, "gains": { "features": [{ "name": "Weapon Tricks", "slug": "weapon-tricks", "id": "v8UNEJR5IDKi8yqa" }], "feats": { "class": 0, "skill": 1, "general": 0, "ancestry": 1 }, "skillIncreases": 1, "attributeBoosts": 4, "choices": [] }, "state": { "classHP": 40, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "2d6", "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [] } },
+    { "level": 6, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "classFeatOptions": { "all": 47, "remaster": 38 }, "choices": [] }, "state": { "classHP": 48, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "2d6", "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [] } },
+    { "level": 7, "gains": { "features": [{ "name": "Evasive Reflexes", "slug": "evasive-reflexes", "id": "oa3TJpPnvL98EUHh" }, { "name": "Perception Mastery", "slug": "perception-mastery", "id": "0npO4rPscGm0dX13" }, { "name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt" }], "feats": { "class": 0, "skill": 1, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 56, "ranks": { "perception": 3, "fortitude": 1, "reflex": 3, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "2d6", "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["reflex:successToCritical"] } },
+    { "level": 8, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "classFeatOptions": { "all": 65, "remaster": 52 }, "choices": [] }, "state": { "classHP": 64, "ranks": { "perception": 3, "fortitude": 1, "reflex": 3, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "2d6", "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["reflex:successToCritical"] } },
+    { "level": 9, "gains": { "features": [{ "name": "Debilitating Strike", "slug": "debilitating-strike", "id": "9SruVg2lZpNaYLOB" }, { "name": "Rogue Resilience", "slug": "rogue-resilience", "id": "fMHYzXEUMoWskKMF" }], "feats": { "class": 0, "skill": 1, "general": 0, "ancestry": 1 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [{ "what": "debilitation (in play)", "count": 1, "from": "debilitations" }] }, "state": { "classHP": 72, "ranks": { "perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "2d6", "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"] } },
+    { "level": 10, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 4, "classFeatOptions": { "all": 76, "remaster": 60 }, "choices": [] }, "state": { "classHP": 80, "ranks": { "perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "2d6", "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"] } },
+    { "level": 11, "gains": { "features": [{ "name": "Rogue Expertise", "slug": "rogue-expertise", "id": "f3Dh32EU4VsHu01b" }], "feats": { "class": 0, "skill": 1, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 88, "ranks": { "perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "3d6", "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"] } },
+    { "level": 12, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "classFeatOptions": { "all": 86, "remaster": 68 }, "choices": [] }, "state": { "classHP": 96, "ranks": { "perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0 }, "sneakAttack": "3d6", "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"] } },
+    { "level": 13, "gains": { "features": [{ "name": "Greater Rogue Reflexes", "slug": "greater-rogue-reflexes", "id": "BTpL6XvMk4jvVYYJ" }, { "name": "Light Armor Expertise", "slug": "light-armor-expertise", "id": "pZYkb12t5DSwtts7" }, { "name": "Master Tricks", "slug": "master-tricks", "id": "myvcir1LEkaVxOlE" }, { "name": "Perception Legend", "slug": "perception-legend", "id": "nLwPMPLRne1HnL00" }], "feats": { "class": 0, "skill": 1, "general": 0, "ancestry": 1 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 104, "ranks": { "perception": 4, "fortitude": 2, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0 }, "sneakAttack": "3d6", "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"] } },
+    { "level": 14, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "classFeatOptions": { "all": 91, "remaster": 73 }, "choices": [] }, "state": { "classHP": 112, "ranks": { "perception": 4, "fortitude": 2, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0 }, "sneakAttack": "3d6", "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"] } },
+    { "level": 15, "gains": { "features": [{ "name": "Double Debilitation", "slug": "double-debilitation", "id": "W1FkMHYVDg3yTU5r" }, { "name": "Greater Weapon Specialization", "slug": "greater-weapon-specialization", "id": "Z7HX6TeFsaup7Dx9" }], "feats": { "class": 0, "skill": 1, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 4, "choices": [{ "what": "debilitation (in play)", "count": 2, "from": "debilitations" }] }, "state": { "classHP": 120, "ranks": { "perception": 4, "fortitude": 2, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0 }, "sneakAttack": "3d6", "weaponSpecialization": { "expert": 4, "master": 6, "legendary": 8 }, "maxSkillRank": 4, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"] } },
+    { "level": 16, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "classFeatOptions": { "all": 100, "remaster": 81 }, "choices": [] }, "state": { "classHP": 128, "ranks": { "perception": 4, "fortitude": 2, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0 }, "sneakAttack": "3d6", "weaponSpecialization": { "expert": 4, "master": 6, "legendary": 8 }, "maxSkillRank": 4, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"] } },
+    { "level": 17, "gains": { "features": [{ "name": "Agile Mind", "slug": "agile-mind", "id": "xmZ7oeTDcQVXegUP" }], "feats": { "class": 0, "skill": 1, "general": 0, "ancestry": 1 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 136, "ranks": { "perception": 4, "fortitude": 2, "reflex": 4, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0 }, "sneakAttack": "4d6", "weaponSpecialization": { "expert": 4, "master": 6, "legendary": 8 }, "maxSkillRank": 4, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure", "will:successToCritical"] } },
+    { "level": 18, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "classFeatOptions": { "all": 105, "remaster": 86 }, "choices": [] }, "state": { "classHP": 144, "ranks": { "perception": 4, "fortitude": 2, "reflex": 4, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0 }, "sneakAttack": "4d6", "weaponSpecialization": { "expert": 4, "master": 6, "legendary": 8 }, "maxSkillRank": 4, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure", "will:successToCritical"] } },
+    { "level": 19, "gains": { "features": [{ "name": "Light Armor Mastery", "slug": "light-armor-mastery", "id": "SHpjmM4A3Sw4GgDz" }, { "name": "Master Strike", "slug": "master-strike", "id": "SUUdWG0t33VKa5q4" }], "feats": { "class": 0, "skill": 1, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 152, "ranks": { "perception": 4, "fortitude": 2, "reflex": 4, "will": 3, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 0, "heavy": 0 }, "sneakAttack": "4d6", "weaponSpecialization": { "expert": 4, "master": 6, "legendary": 8 }, "maxSkillRank": 4, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure", "will:successToCritical"] } },
+    { "level": 20, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 4, "classFeatOptions": { "all": 111, "remaster": 89 }, "choices": [] }, "state": { "classHP": 160, "ranks": { "perception": 4, "fortitude": 2, "reflex": 4, "will": 3, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 0, "heavy": 0 }, "sneakAttack": "4d6", "weaponSpecialization": { "expert": 4, "master": 6, "legendary": 8 }, "maxSkillRank": 4, "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure", "will:successToCritical"] } }
+  ],
+  "subclassTag": "rogue-racket",
+  "subclasses": [
+    {
+      "name": "Mastermind", "slug": "mastermind", "id": "RyOkmu0W9svavuAB", "source": "Player Core", "remaster": true,
+      "keyAbilityOptions": ["int"],
+      "trainedSkills": { "fixed": ["society"], "chooseOne": ["arcana", "nature", "occultism", "religion"] },
+      "rankOverlay": {},
+      "grants": [],
+      "effects": ["after identifying a creature with Recall Knowledge it is off-guard to your attacks until the start of your next turn (critical success: 1 minute)"],
+      "classFeats": [{ "slug": "clever-gambit", "id": "D1o7GUraoFFzjaub", "level": 2 }, { "slug": "methodical-debilitations", "id": "CkK7WwaWnrLXK9sW", "level": 10 }]
+    },
+    {
+      "name": "Ruffian", "slug": "ruffian", "id": "3KPZ7svIO6kmmEKH", "source": "Player Core", "remaster": true,
+      "keyAbilityOptions": ["str"],
+      "trainedSkills": { "fixed": ["intimidation"] },
+      "rankOverlay": { "medium": { "1": 1, "13": 2, "19": 3 } },
+      "grants": [],
+      "effects": ["sneak attack with any weapon, except simple above d8 and martial or advanced above d6", "critical specialization with those weapons against off-guard targets"],
+      "classFeats": [{ "slug": "brutal-beating", "id": "DYUlMxh7TDgEh9xB", "level": 2 }, { "slug": "vicious-debilitations", "id": "zt5CWn3UrPViwaB3", "level": 10 }]
+    },
+    {
+      "name": "Scoundrel", "slug": "scoundrel", "id": "ZvfxtUMtfIOLYHyg", "source": "Player Core", "remaster": true,
+      "keyAbilityOptions": ["cha"],
+      "trainedSkills": { "fixed": ["deception", "diplomacy"] },
+      "rankOverlay": {},
+      "grants": [],
+      "effects": ["successful Feint: target off-guard to your melee attacks until the end of your next turn (critical success: to all melee attacks)", "free-action Step immediately after a Feint, successful or not, while wielding an agile or finesse melee weapon"],
+      "classFeats": [{ "slug": "distracting-feint", "id": "hLYoIjH8gPEVXyWG", "level": 2 }, { "slug": "tactical-debilitations", "id": "Xdmz09kzLjIxWz9C", "level": 10 }]
+    },
+    {
+      "name": "Thief", "slug": "thief", "id": "wAh2riuFRzz0edPl", "source": "Player Core", "remaster": true,
+      "keyAbilityOptions": [],
+      "trainedSkills": { "fixed": ["thievery"] },
+      "rankOverlay": {},
+      "grants": [],
+      "effects": ["Dexterity instead of Strength to damage with finesse melee weapons and finesse unarmed attacks"],
+      "classFeats": [{ "slug": "unbalancing-blow", "id": "4f65nrWVzTG8Njj8", "level": 2 }, { "slug": "precise-debilitations", "id": "wvJBIzgS298ZRp6w", "level": 10 }]
+    },
+    {
+      "name": "Eldritch Trickster", "slug": "eldritch-trickster", "id": "D8qtAo2w4jsqjBrM", "source": "Advanced Player's Guide", "remaster": false,
+      "keyAbilityOptions": ["int", "wis", "cha"],
+      "keyAbilityRule": "only the spellcasting attribute of the chosen dedication",
+      "trainedSkills": { "fixed": [] },
+      "rankOverlay": {},
+      "grants": [{ "level": 1, "type": "feat", "name": "chosen spellcasting multiclass dedication", "choiceList": "eldritchDedications" }],
+      "effects": ["the dedication ignores its level prerequisite but not the other prerequisites", "the dedication brings its own trained skills and, except Summoner Dedication (eidolon only, no spellcasting), spellcasting", "Magical Trickster is available at level 2 instead of 4"],
+      "classFeats": [{ "slug": "eldritch-debilitations", "id": "kUv9eiP8Zhck70WZ", "level": 10 }]
+    },
+    {
+      "name": "Avenger", "slug": "avenger", "id": "ONKUKCdsbGwhVoUb", "source": "War of Immortals", "remaster": true, "classArchetype": true,
+      "keyAbilityOptions": ["str"],
+      "trainedSkills": { "replaceBase": true, "fixed": ["intimidation", "religion", "stealth"], "deityDivineSkill": "trained; if already trained, another skill of your choice", "additionalBeforeInt": 3 },
+      "rankOverlay": { "medium": { "1": 1, "13": 2, "19": 3 }, "deityFavoredWeapon": { "1": 1, "5": 2, "13": 3 } },
+      "suppresses": ["surprise-attack"],
+      "grants": [{ "level": 1, "type": "action", "name": "Hunt Prey", "slug": "hunt-prey", "id": "JYi4MnsdFu618hPm" }],
+      "forcedFeats": [{ "level": 2, "slot": "class", "name": "Avenger Dedication", "slug": "avenger-dedication", "id": "qgn9YpmmmnB17mzD" }],
+      "choices": [{ "level": 1, "what": "deity", "count": 1, "from": "deities" }],
+      "effects": ["sneak attack with the deity's favored weapon against your off-guard hunted prey", "critical specialization with the favored weapon against off-guard targets"],
+      "classFeats": [],
+      "additionalClassFeats": [
+        { "slug": "twin-takedown", "id": "Gw0wGXikhAhiGoud", "takenAt": 4 },
+        { "slug": "twin-parry", "id": "Y8LHfkzGyOhPlUou", "takenAt": 6 },
+        { "slug": "twin-riposte", "id": "GJIAecRq1bD2r8O0", "takenAt": 12 },
+        { "slug": "second-sting", "id": "COe0bYyVCyC78rzP", "takenAt": 14 },
+        { "slug": "improved-twin-riposte-fighter", "id": "w2v5LZmpJy0MBxo5", "takenAt": 16 }
+      ],
+      "archetypeFeats": [
+        { "slug": "zealous-inevitability", "id": "eaw645inkbHNylgC", "level": 6 },
+        { "slug": "silence-the-profane", "id": "BZU4aLXnlASKisr3", "level": 8 },
+        { "slug": "shadow-of-death", "id": "oDM3vxR2uI5DssuO", "level": 10 },
+        { "slug": "slay", "id": "tDd3I3H4ISJ3Izrw", "level": 12 }
+      ]
+    }
+  ],
+  "situations": [
+    { "source": "sneak-attack", "from": 1, "when": "the target is off-guard and the Strike uses an agile or finesse melee weapon or unarmed attack, a ranged weapon or ranged unarmed attack (thrown melee weapons must also be agile or finesse)", "changes": "+sneakAttack precision damage" },
+    { "source": "surprise-attack", "from": 1, "when": "first round of combat, initiative rolled with Deception or Stealth, creatures that have not acted", "changes": "those creatures are off-guard to you" },
+    { "source": "deny-advantage", "from": 3, "when": "hidden, undetected or flanking creatures, or surprise attack, of your level or lower", "changes": "you are not off-guard to them" },
+    { "source": "weapon-tricks", "from": 5, "when": "critical success against an off-guard creature with an agile or finesse weapon or unarmed attack", "changes": "critical specialization effect" },
+    { "source": "evasive-reflexes", "from": 7, "when": "success on a Reflex save", "changes": "critical success instead" },
+    { "source": "rogue-resilience", "from": 9, "when": "success on a Fortitude save", "changes": "critical success instead" },
+    { "source": "debilitating-strike", "from": 9, "when": "free action when a Strike hits an off-guard creature and deals damage; lasts until the end of your next turn; a new debilitation replaces the old one", "changes": "one option of choiceLists.debilitations (two at once from level 15; removing either one removes both)" },
+    { "source": "greater-rogue-reflexes", "from": 13, "when": "critical failure on a Reflex save; failure against a damaging effect", "changes": "failure instead of critical failure; half damage on a failure" },
+    { "source": "agile-mind", "from": 17, "when": "success on a Will save", "changes": "critical success instead" },
+    { "source": "master-strike", "from": 19, "when": "free action when a Strike hits an off-guard creature and deals damage", "changes": "incapacitation; Fortitude save against class DC: critical success unaffected; success enfeebled 2 until the end of your next turn; failure paralyzed for 4 rounds; critical failure, your choice of paralyzed for 4 rounds, unconscious for 2 hours or killed; then immune to your Master Strike for 1 day" },
+    { "source": "thief", "from": 1, "when": "melee Strike with a finesse weapon or finesse unarmed attack", "changes": "Dexterity modifier may replace Strength modifier to damage" },
+    { "source": "ruffian", "from": 1, "when": "critical success against an off-guard target with a simple weapon up to a d8 damage die, or a martial or advanced weapon up to a d6 (die size after any alteration; not unarmed attacks)", "changes": "critical specialization effect" },
+    { "source": "scoundrel", "from": 1, "when": "successful Feint", "changes": "target off-guard to your melee attacks until the end of your next turn (critical success: to all melee attacks)" },
+    { "source": "scoundrel", "from": 1, "when": "Feint, successful or not, while wielding an agile or finesse melee weapon", "changes": "Step as a free action immediately after the Feint" },
+    { "source": "mastermind", "from": 1, "when": "successful Recall Knowledge to identify a creature", "changes": "it is off-guard to your attacks until the start of your next turn (critical success: 1 minute)" },
+    { "source": "avenger", "from": 1, "when": "Strike with the deity's favored weapon against your hunted prey while the prey is off-guard", "changes": "+sneakAttack precision damage with that weapon" },
+    { "source": "ruffian", "from": 1, "when": "sneak attack conditions with any simple weapon up to a d8 damage die, or martial or advanced weapon up to a d6", "changes": "+sneakAttack precision damage (not only the weapons of the base sneak attack)" },
+    { "source": "avenger", "from": 1, "when": "critical success with the deity's favored weapon against an off-guard target", "changes": "critical specialization effect" },
+    { "source": "hunt-prey", "from": 1, "when": "Avenger: one creature designated with Hunt Prey (1 action); you must see or hear it, or be tracking it in exploration; the designation lasts until your next daily preparations or a new Hunt Prey", "changes": "+2 circumstance to Perception to Seek it and to Survival to Track it; no penalty for ranged attacks in the second range increment against it" }
+  ],
+  "classArchetypes": [],
+  "excludedClassArchetypes": [
+    { "slug": "elemental-magic", "reason": "needs a spellcasting class feature with arcane or primal spells" },
+    { "slug": "flexible-spell-preparation", "reason": "needs prepared spells" },
+    { "slug": "wellspring-magic", "reason": "needs a class with a spell repertoire" }
+  ],
+  "interpretations": [
+    { "path": "levels[].state.maxSkillRank", "value": "cap of a skill increase at that level (2 up to 6, 3 from 7, 4 from 15)", "alternative": "no value at level 1, where there is no skill increase", "reason": "definition of the field, not a sheet value" },
+    { "path": "levels[].gains.classFeatOptions", "value": "counts every class feat, uncommon and rare included", "alternative": "common only", "commonOnlyAtLevel20": 91, "reason": "uncommon and rare feats need access: an app that hides them shows fewer options" }
+  ],
+  "choiceLists": {
+    "rackets": ["avenger", "eldritch-trickster", "mastermind", "ruffian", "scoundrel", "thief"],
+    "eldritchDedications": [
+      { "slug": "animist-dedication", "id": "5hFFM5TmhKYSQwtG", "ability": ["wis"] },
+      { "slug": "bard-dedication", "id": "dIH771mt4PcVTyAs", "ability": ["cha"] },
+      { "slug": "cleric-dedication", "id": "smCDaPlpRDA47xjK", "ability": ["wis"] },
+      { "slug": "druid-dedication", "id": "vhw3n86TEs6laopA", "ability": ["wis"] },
+      { "slug": "magus-dedication", "id": "TxKWgxor49xntDlU", "ability": ["int"] },
+      { "slug": "necromancer-dedication", "id": "Tt6WVxyR4YjmvZLO", "ability": ["int"] },
+      { "slug": "oracle-dedication", "id": "OUNj8nXTHwGcEdlh", "ability": ["cha"] },
+      { "slug": "psychic-dedication", "id": "OW3W2vMARiojda7e", "ability": ["int", "cha"] },
+      { "slug": "sorcerer-dedication", "id": "5UQagWB13Z8xR5Z6", "ability": ["cha"] },
+      { "slug": "summoner-dedication", "id": "SwzPqEsLzZpNufvm", "ability": ["cha"] },
+      { "slug": "witch-dedication", "id": "y0vdu6DGhKKElmE6", "ability": ["int"] },
+      { "slug": "wizard-dedication", "id": "oQ6EZRFXbHWCx08C", "ability": ["int"] }
+    ],
+    "debilitations": [
+      { "key": "speed-penalty", "effect": "-10-foot status penalty to Speeds", "requires": null },
+      { "key": "enfeebled", "effect": "enfeebled 1", "requires": null },
+      { "key": "weakness", "effect": "weakness 5 to bludgeoning, piercing or slashing (your choice)", "requires": { "name": "Vicious Debilitations", "slug": "vicious-debilitations", "id": "zt5CWn3UrPViwaB3", "level": 10, "racket": "ruffian" } },
+      { "key": "clumsy", "effect": "clumsy 1", "requires": { "name": "Vicious Debilitations", "slug": "vicious-debilitations", "id": "zt5CWn3UrPViwaB3", "level": 10, "racket": "ruffian" } },
+      { "key": "prevent-reactions", "effect": "cannot use reactions", "requires": { "name": "Tactical Debilitations", "slug": "tactical-debilitations", "id": "Xdmz09kzLjIxWz9C", "level": 10, "racket": "scoundrel" } },
+      { "key": "prevent-flanking", "effect": "cannot flank or contribute to flanking", "requires": { "anyOf": ["tactical-debilitations", "methodical-debilitations"], "level": 10, "racket": "scoundrel or mastermind" } },
+      { "key": "precision-damage", "effect": "additional 2d6 precision damage from your attacks", "requires": { "name": "Precise Debilitations", "slug": "precise-debilitations", "id": "wvJBIzgS298ZRp6w", "level": 10, "racket": "thief" } },
+      { "key": "off-guard", "effect": "off-guard", "requires": { "name": "Precise Debilitations", "slug": "precise-debilitations", "id": "wvJBIzgS298ZRp6w", "level": 10, "racket": "thief" } },
+      { "key": "reduce-cover", "effect": "no circumstance bonus to AC from Raise a Shield, lesser or standard cover; +2 only from greater cover or Take Cover", "requires": { "name": "Methodical Debilitations", "slug": "methodical-debilitations", "id": "CkK7WwaWnrLXK9sW", "level": 10, "racket": "mastermind" } },
+      { "key": "stupefied", "effect": "stupefied 1", "requires": { "name": "Eldritch Debilitations", "slug": "eldritch-debilitations", "id": "kUv9eiP8Zhck70WZ", "level": 10, "racket": "eldritch-trickster" } },
+      { "key": "prevent-step", "effect": "cannot Step", "requires": { "name": "Eldritch Debilitations", "slug": "eldritch-debilitations", "id": "kUv9eiP8Zhck70WZ", "level": 10, "racket": "eldritch-trickster" } },
+      { "key": "weakness-heartless", "effect": "weakness 5 to bleed and poison", "requires": { "name": "Heartless Debilitations", "slug": "heartless-debilitations", "id": "30iI5riJ2E2UHyhL", "level": 10 } },
+      { "key": "frightened", "effect": "frightened 1", "requires": { "name": "Heartless Debilitations", "slug": "heartless-debilitations", "id": "30iI5riJ2E2UHyhL", "level": 10 } },
+      { "key": "bloody", "effect": "3d6 persistent bleed damage", "requires": { "name": "Bloody Debilitation", "slug": "bloody-debilitation", "id": "QicYF43HqgpOBLzo", "level": 12, "skill": "medicine trained" } },
+      { "key": "critical", "effect": "Fortitude save against class DC: slowed 1 / slowed 2 / paralyzed, until the end of your next turn; incapacitation", "requires": { "name": "Critical Debilitation", "slug": "critical-debilitation", "id": "lPTcPIshChHWz4J6", "level": 12, "trigger": "critical success on the Strike" } }
+    ]
+  }
+}
