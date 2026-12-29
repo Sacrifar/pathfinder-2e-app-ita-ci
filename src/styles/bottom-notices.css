@@ -1,0 +1,124 @@
+/* Notices fixed at the bottom of the screen that stay until the player acts and take the tap: the storage error (storage-error-notice.css) and «update available» / «content not
+   loaded» (pwa-update-notice.css). Nothing clickable may be stuck under them:
+   - a bar already at the bottom (phone navigation, GM views): the notices sit above it;
+   - a dialog: it ends above the notices;
+   - a panel that scrolls (sheet, menu, page): room at its end, so the last row scrolls above them.
+   The 3 s action notice is not here: with a dialog open it moves to the top (action-notice.css). Imported by App.tsx. */
+
+body {
+    --bottom-bar-h: 0px;
+    --storage-room: 0px;
+    --pwa-room: 0px;
+    --stacked-pwa-room: 0px;
+    /* Wide screens: one notice at the left, one at the right */
+    --notices-room: max(var(--storage-room), var(--pwa-room));
+}
+
+/* --storage-notice-h: written by StorageErrorNotice; --pwa-notice-h: written by utils/noticeClearance.ts */
+html[data-storage-notice] body { --storage-room: calc(var(--storage-notice-h, 0px) + 0.5rem); }
+body:has(.pwa-notice-stack > .pwa-update-notice) { --pwa-room: calc(var(--pwa-notice-h, 10rem) + 0.5rem); }
+
+body .storage-error-notice,
+body .pwa-notice-stack { bottom: calc(1rem + var(--bottom-bar-h) + env(safe-area-inset-bottom, 0px)); }
+
+/* Narrow screens: the two notices are as wide as the screen, so the update one goes above the storage error instead of under it (its «Reload» was hidden) */
+@media (max-width: 895.98px) {
+    body {
+        --notices-room: calc(var(--storage-room) + var(--pwa-room));
+        --stacked-pwa-room: var(--pwa-room);
+    }
+    body .pwa-notice-stack { margin-bottom: var(--storage-room); }
+}
+
+@media (max-width: 767.98px) {
+    body:has(.mobile-nav) { --bottom-bar-h: var(--mobile-nav-height); }
+    body:has(.gm-mobile-bar) { --bottom-bar-h: var(--gm-mobile-bar-height, 60px); }
+    /* A dialog covers the bar: the notices go back to the bottom edge (after the two rules above, same specificity) */
+    body:has(.modal-overlay, .hp-modal-overlay) { --bottom-bar-h: 0px; }
+
+    /* GM bottom sheets («+ Creature», «⋯»): they sit on the view bar, so they rise above the notices */
+    html[data-storage-notice] body .app-container--gm-mobile :is(.gm-add-creature-panel, .gm-tools-panel),
+    body:has(.pwa-notice-stack > .pwa-update-notice) .app-container--gm-mobile :is(.gm-add-creature-panel, .gm-tools-panel) {
+        bottom: calc(var(--gm-mobile-bar-height, 60px) + 1rem + var(--notices-room) + env(safe-area-inset-bottom, 0px));
+        max-height: calc(100dvh - var(--gm-mobile-header-height, 44px) - var(--gm-mobile-bar-height, 60px) - var(--notices-room) - 2rem - env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Dialogs end above the notices. Inner padding, not a shorter overlay: the backdrop keeps covering the whole screen, so nothing behind can be tapped */
+html[data-storage-notice] body :is(.modal-overlay, .hp-modal-overlay, .spell-browser-overlay, .share-qr-overlay),
+body:has(.pwa-notice-stack > .pwa-update-notice) :is(.modal-overlay, .hp-modal-overlay, .spell-browser-overlay, .share-qr-overlay) {
+    box-sizing: border-box;
+    padding-bottom: calc(1rem + var(--notices-room) + env(safe-area-inset-bottom, 0px));
+}
+
+/* While a dialog is open the storage error leaves it about 24rem (header, search, a few rows, footer): it gets shorter and scrolls inside */
+body:has(.modal-overlay, .hp-modal-overlay) .storage-error-notice:not(.storage-error-notice--compact) {
+    box-sizing: border-box;
+    max-height: max(7rem, min(50vh, calc(100dvh - 26rem - var(--stacked-pwa-room))));
+    overflow-y: auto;
+}
+
+/* ...and their panel is never taller than the space left; on very short screens it scrolls as a whole, so the footer stays reachable */
+html[data-storage-notice] body :is(.modal-overlay, .hp-modal-overlay, .spell-browser-overlay, .share-qr-overlay) > *,
+body:has(.pwa-notice-stack > .pwa-update-notice) :is(.modal-overlay, .hp-modal-overlay, .spell-browser-overlay, .share-qr-overlay) > * {
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+/* Scrolling panels of the sheet: same list as the spacer of the storage error (storage-error-notice.css), for the update notice too. With both up, this one wins and holds their sum */
+body:has(.pwa-notice-stack > .pwa-update-notice) :is(
+    .skills-list-box > .skills-list,
+    .level-sections-container,
+    .impulse-panel,
+    .spells-tab-content:where(:not(.phone-sheet *)),
+    .phone-sheet > .mobile-tab-spells,
+    :is(.main-content-area, .mobile-sheet-content):not(:has(.impulse-panel, .spells-tab-content))
+)::after {
+    content: '';
+    display: block;
+    flex: none;
+    height: var(--notices-room);
+    max-height: max(1rem, calc(100% - 3rem));
+}
+
+/* The main menu scrolls inside itself (its styles are inline: only a pseudo-element can add room) */
+html[data-storage-notice] body .main-menu-sidebar::after,
+body:has(.pwa-notice-stack > .pwa-update-notice) .main-menu-sidebar::after {
+    content: '';
+    display: block;
+    height: calc(var(--notices-room) + 1rem);
+}
+
+/* From 768 px the app sidebar is fixed at the left, where the storage error sits: its footer (sign in, language) moves up */
+@media (min-width: 768px) {
+    html[data-storage-notice] body .main-sidebar {
+        padding-bottom: calc(var(--storage-room) + 1rem);
+        overflow-y: auto;
+    }
+}
+
+/* The home: its language button is fixed at the bottom, so with the storage error it joins the page flow (as it does for the update notice) */
+@media (max-width: 1023.98px) {
+    html[data-storage-notice] body .home-page-minimal,
+    /* both notices: above the update-only rule of pwa-update-notice.css */
+    html[data-storage-notice] body:has(.pwa-notice-stack > .pwa-update-notice) .home-page-minimal { padding-bottom: calc(var(--notices-room) + 1rem); }
+    html[data-storage-notice] body .language-toggle-container {
+        position: static;
+        transform: none;
+        margin-top: var(--space-6);
+    }
+}
+
+/* Pages that scroll as a whole (characters, browse, builder, GM). The sheet has its own panels; the home its own rules (above and pwa-update-notice.css) */
+html[data-storage-notice] body:not(:has(.desktop-layout, .mobile-sheet-host, .home-page-minimal)),
+body:has(.pwa-notice-stack > .pwa-update-notice):not(:has(.desktop-layout, .mobile-sheet-host, .home-page-minimal)) {
+    padding-bottom: var(--notices-room);
+}
+
+/* The session initiative panel is fixed at the bottom right from 768 px up (under 768 it is in the page flow): it rises above the notices. Once dragged it has its own place */
+@media (min-width: 768px) {
+    body:has(.pwa-notice-stack > .pwa-update-notice) .sheet-initiative {
+        margin-bottom: var(--notices-room);
+        max-height: calc(100vh - 100px - var(--notices-room));
+    }
+}
