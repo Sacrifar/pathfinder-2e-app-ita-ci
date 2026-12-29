@@ -1,0 +1,417 @@
+{
+ "Ancestors": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Società dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Ashes": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: resistenze/immunità al fuoco derivate soppresse (le voci manuali restano); incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Occultismo dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Battle": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: resistenze/immunità agli incantesimi derivate soppresse (le voci manuali restano); incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Atletica dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Blight": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Natura dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Bones": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: resistenze/immunità a vitalità e vuoto derivate soppresse (le voci manuali restano); incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Medicina dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Cosmos": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Natura dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Flames": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: Maledizione Fiamme: traccia visibile del danno persistente da fuoco (chip di sola lettura in ActiveConditions, testo con il valore); resistenze/immunità al fuoco derivate soppresse (le voci manuali restano); incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Acrobazia dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Life": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: malus alla guarigione magica = livello (min 1) x cursebound, casella nel pannello PF (HPManageModal desktop e mobile); incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Medicina dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Lore": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Occultismo (la Conoscenza a scelta non è modellata) dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Tempest": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: resistenze/immunità all'elettricità derivate soppresse (le voci manuali restano); incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Natura dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Time": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: calcolati: incantesimi garantiti per rango (getSorcererGiftSpells), incantesimo di rivelazione iniziale (+ avanzato/maggiore con i talenti) nel pool focus, addestramento Occultismo dal mistero (getSpecializationTrainedSkills), maledizione del mistero (oracleCurseEffects); talento di maledizione gratuito aggiunto in automatico (oracleMysteryFeat, sostituito se cambia il mistero, mai duplicato); NON calcolati: guarigione/trattamenti altrui e limiti linguistici delle maledizioni minori; testi di maledizione e domini correlati corretti sui dati Foundry"
+ },
+ "Mystery": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: scelta via classSpecializationId; spell, focus, addestramento del mistero e maledizione calcolati; descrizioni UI dei misteri corrette sui dati Foundry; il talento di maledizione gratuito viene aggiunto in automatico al livello 1 (oracleMysteryFeat)"
+ },
+ "Curse of Ancestral Meddling": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: Impacciato pari al valore cursebound come condizione derivata (getEffectiveConditions); il valore cursebound e tracciato in Character.oracleCurse (recalculateOracleCurse ora chiamato dal recalculator) e modificabile da OracleModal"
+ },
+ "Curse of Creeping Ashes": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: debolezza fuoco 2 / 5+liv a cursebound 3, -2 circostanza ai tiri a distanza (>=2), -10 Velocita (4); immunita/resistenze al fuoco derivate soppresse (le manuali restano); il valore cursebound e tracciato in Character.oracleCurse (recalculateOracleCurse ora chiamato dal recalculator) e modificabile da OracleModal"
+ },
+ "Curse of Engulfing Flames": {
+  "status": "A",
+  "priority": "M",
+  "note": "come deciso dall'utente si traccia soltanto: condizione derivata Danni persistenti con il valore cursebound (chip di sola lettura in ActiveConditions, testo \"N danni da fuoco\"), nessun tiro di danno automatico; immunita/resistenze al fuoco derivate soppresse (le voci manuali restano); il valore cursebound resta il tracker manuale di OracleModal"
+ },
+ "Curse of Inclement Headwinds": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: debolezza elettricita 2 / 5+liv, -2 circostanza ai tiri a distanza (>=2), -10 Velocita (4); resistenze/immunita all'elettricita derivate soppresse; NON: trattamento come metallo; il valore cursebound e tracciato in Character.oracleCurse (recalculateOracleCurse ora chiamato dal recalculator) e modificabile da OracleModal"
+ },
+ "Curse of Inevitable Rot": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: debolezza acido/veleno 2 / 2xliv, malus di status ai TS contro malattie e veleni come modificatore opzionale (condition); NON: penalita a chi ti cura; il valore cursebound e tracciato in Character.oracleCurse (recalculateOracleCurse ora chiamato dal recalculator) e modificabile da OracleModal"
+ },
+ "Curse of Outpouring Life": {
+  "status": "A",
+  "priority": "M",
+  "note": "malus alla guarigione magica = livello (min 1) x valore cursebound (getOracleMagicalHealingPenalty); nel pannello PF (HPManageModal, desktop e mobile) la casella \"Guarigione magica\" lo sottrae alla cura (minimo 0) nei pulsanti slider/valore libero, perche non tutta la guarigione e magica (riposo, Curare Ferite); il valore cursebound resta il tracker manuale di OracleModal"
+ },
+ "Curse of the Living Death": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: debolezza vitalita/vuoto 2 / 5+liv, malus di status -1/-2 a Tempra (>=2 / 4); resistenze/immunita a vitalita e vuoto derivate soppresse; NON: bersaglio di guarigione/danni; il valore cursebound e tracciato in Character.oracleCurse (recalculateOracleCurse ora chiamato dal recalculator) e modificabile da OracleModal"
+ },
+ "Curse of the Mortal Warrior": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: debolezza agli incantesimi 2 / livello, malus di status ai TS contro incantesimi come modificatore opzionale; resistenze/immunita agli incantesimi derivate soppresse (se presenti come tipo \"spell\"); il valore cursebound e tracciato in Character.oracleCurse (recalculateOracleCurse ora chiamato dal recalculator) e modificabile da OracleModal"
+ },
+ "Curse of the Sky's Call": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: Indebolito pari al valore (condizione derivata) e malus di status ai TS contro movimento forzato come modificatore opzionale; NON: CD contro movimento forzato; il valore cursebound e tracciato in Character.oracleCurse (recalculateOracleCurse ora chiamato dal recalculator) e modificabile da OracleModal"
+ },
+ "Curse of Torrential Knowledge": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: malus di status a Percezione e Volonta pari al valore, Stupefatto 1 a cursebound 4; NON: impossibilita di parlare a cursebound 4; il valore cursebound e tracciato in Character.oracleCurse (recalculateOracleCurse ora chiamato dal recalculator) e modificabile da OracleModal"
+ },
+ "Curse of Turbulent Moments": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: malus di status alla CA (contro reazioni/azioni gratuite) e ai TS contro Affaticato/Rallentato come modificatori opzionali (condition); il toggle RollOption del Foundry non e letto; il valore cursebound e tracciato in Character.oracleCurse (recalculateOracleCurse ora chiamato dal recalculator) e modificabile da OracleModal"
+ },
+ "Oracular Curse": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: Character.oracleCurse inizializzato e riallineato dal recalculator, valore modificabile da OracleModal (Usa abilita vincolata / Rifocalizza -1, entrambi ricalcolano), effetti dei 9 misteri su 11 applicati (vedi le singole maledizioni); il valore non sale da solo usando i talenti cursebound (nessun modello di uso dei talenti); il talento di maledizione gratuito del mistero e aggiunto in automatico (oracleMysteryFeat)"
+ },
+ "Oracle Spellcasting": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot spontanei divini 3->4 (SORCERER_PROGRESSION, spellSlotProgression), Carisma, tradizione divina, rango di competenza FULL_CASTER (trained 1, expert 7, master 15, legendary 19) in classProgressions; slot di 10 grado a liv 19"
+ },
+ "Revelation Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "pool focus da focusCalculator (Oracle); incantesimo iniziale/avanzato/maggiore ricostruiti da zero in classSpellExtras + sorcererBloodlineSpells (testati); heightening focus e Rifocalizza +1 generici"
+ },
+ "Spell Repertoire": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: slot e limite di incantesimi conosciuti per grado (spellsKnownLimits in SpellsPanel) calcolati; il repertorio e' gestito a mano e i limiti sono solo mostrati; scambio incantesimi non modellato; ItemAlteration solo testo"
+ },
+ "Signature Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "limite di incantesimi firma = uno per grado di slot (getSignatureSpellLimit in spellHeightening, UI SpellsPanel); non verificato il livello di sblocco (3) nella UI"
+ },
+ "Expert Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango attacco/CD incantesimi expert a 7 (FULL_CASTER in classProgressions)"
+ },
+ "Master Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango attacco/CD incantesimi master a 15 (FULL_CASTER in classProgressions)"
+ },
+ "Legendary Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango attacco/CD incantesimi legendary a 19 (FULL_CASTER in classProgressions)"
+ },
+ "Mysterious Resolve": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' master a 7 (classProgressions); upgrade successo->critico come modificatore opzionale sul TS Volonta con nota di grado (saveDegreeAdjust.getSaveDegreeAdjustModifiers, letto da situationalEffects); stesso pattern di Majestic Will; testato in saveDegreeAdjust.test"
+ },
+ "Greater Mysterious Resolve": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' legendary a 17; tre note di grado opzionali sul TS Volonta (successo->critico, fallimento critico->fallimento, meta' danni su fallimento) da saveDegreeAdjust; testato in saveDegreeAdjust.test"
+ },
+ "Magical Fortitude": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra expert a 9 (classProgressions fortitude [9,2]; livello 9 confermato dal JSON della classe)"
+ },
+ "Divine Access": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta divinita (compatibile con i domini del mistero) e fino a 3 incantesimi da chierico in OracleModal (Character.oracleChoices, oracleChoices.getDivineAccessSpellIds); aggiunti al repertorio/grantedSpells da classSpellExtras solo per i ranghi lanciabili, ricostruiti a ogni ricalcolo; testato in oracleChoices.test"
+ },
+ "Major Curse": {
+  "status": "A",
+  "priority": "-",
+  "note": "class feature a livello 11: massimo cursebound 3 (getOracleMaxCurseboundValue per livello; prima cercava un talento inesistente)"
+ },
+ "Extreme Curse": {
+  "status": "A",
+  "priority": "-",
+  "note": "class feature a livello 17: massimo cursebound 4 (getOracleMaxCurseboundValue per livello)"
+ },
+ "Oracular Senses": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione expert a 11 (classProgressions perception [11,2])"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "semplici e senz'armi expert a 11 (classProgressions)"
+ },
+ "Light Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armatura leggera e senza armatura expert a 13 (classProgressions)"
+ },
+ "Premonition Reflexes": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi expert a 13 (classProgressions reflex [13,2])"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "CASTER_LEVELS spec 13 in weaponSpecialization.ts per Oracle (bonus danno per rango di competenza)"
+ },
+ "Oracular Clarity": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente P: slot di 10 grado a liv 19 presente (SORCERER_PROGRESSION); i due incantesimi di 10 grado nel repertorio non sono imposti"
+ },
+ "Foretell Harm": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: senza regole; solo testo: danni pari al doppio del grado a inizio turno del bersaglio non calcolati; descrizioni dei detector in oracleSimpleFeats corrette sul testo Foundry; isCurseboundFeat ora legge il tratto cursebound"
+ },
+ "Glean Lore": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo, azione di conoscenza senza numeri; detector senza effetto"
+ },
+ "Nudge the Scales": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: cura e scelta vita/morte (void healing) non modellate; toggle RollOption nudge-the-scales non letto; negativeHealing in SurvivalHeader non e' pilotato dal talento"
+ },
+ "Oracular Warning": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: +2/+3/+4 iniziativa e PF temporanei agli alleati (effetto sugli altri); commento in oracleSimpleFeats corretto sul testo Foundry"
+ },
+ "Trance of Celerity": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: bonus di stato +5/+10/+15/+20 ft alle Velocita' (dipende dal valore cursebound) non calcolato; nessun toggle"
+ },
+ "Whispers of Weakness": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: +2 stato al prossimo attacco non applicato come modificatore opzionale; commento in oracleSimpleFeats corretto sul testo Foundry"
+ },
+ "Divine Aegis": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: reazione +1 circostanza ai TS contro magia non divina / -1 contro divina non calcolata (nessun toggle situazionale); commento in oracleSimpleFeats corretto sul testo Foundry"
+ },
+ "Domain Acumen": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta del dominio del mistero (optionsSource oracleDomains), incantesimo iniziale del dominio nel pool focus + punti focus, per ogni scelta; testato in classFeatFocusSpells.test"
+ },
+ "Meddling Futures": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: bonus di stato dipendenti da d4 e cursebound non calcolati; commento in oracleSimpleFeats corretto sul testo Foundry"
+ },
+ "Knowledge of Shapes": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo spellshape testuale (Widen/Reach gratuito), nessun toggle calcolato"
+ },
+ "Thousand Visions": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo (percezione/bersagliare nascosti)"
+ },
+ "Advanced Revelation": {
+  "status": "A",
+  "priority": "-",
+  "note": "aggiunge l'incantesimo di rivelazione avanzato del mistero al pool focus (getSorcererBloodlineFocusSpells con il talento)"
+ },
+ "Greater Revelation": {
+  "status": "A",
+  "priority": "-",
+  "note": "aggiunge l'incantesimo di rivelazione maggiore del mistero al pool focus (stesso meccanismo)"
+ },
+ "Gifted Power": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot extra del grado piu' alto come slot ristretto (RestrictedSlot oracle-gifted-power) che accetta solo i Doni del mistero (oracleExtras.buildOracleGiftedPowerSlot, classSpellExtras); uso conservato; testato in oracleExtras.test; NON: lancio da divine access / Mysterious Repertoire (questi talenti non sono modellati)"
+ },
+ "Spiritual Sense": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo (prove segrete del GM)"
+ },
+ "Debilitating Dichotomy": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: danni condivisi e scalata non calcolati"
+ },
+ "Read Disaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo (divinazione narrativa)"
+ },
+ "Surging Might": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: ignorare resistenze pari al livello non calcolato; spellshape ItemAlteration non letta"
+ },
+ "Water Walker": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo; dipende da cursebound"
+ },
+ "On Borrowed Time": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo, DamageAlteration non letta; dadi dipendenti da cursebound"
+ },
+ "Roll the Bones of Fate": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo (tiro d4 con effetti fortuna/sfortuna)"
+ },
+ "The Dead Walk": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: numero di guerrieri dipende da cursebound"
+ },
+ "Trial by Skyfire": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: area e danni dipendono da cursebound"
+ },
+ "Waters of Creation": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: guarigione ad area dipendente da cursebound"
+ },
+ "Domain Fluency": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo avanzato del dominio scelto nel pool focus (domainFluency, archetypeSpellFeats); testato in classFeatFocusSpells.test"
+ },
+ "Epiphany at the Crossroads": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo (frequenza giornaliera, PF recuperati e rialzarsi)"
+ },
+ "Forestall Curse": {
+  "status": "C",
+  "priority": "L",
+  "note": "oracleCurse.ts crea una risorsa giornaliera forestall-curse (initializeForestallCurseResource) ma il valore cursebound non viene mai modificato dal gioco, quindi nessun effetto"
+ },
+ "Lighter than Air": {
+  "status": "A",
+  "priority": "M",
+  "note": "SheetFacts.cursebound: il predicato self:condition:cursebound ora si valuta; Velocita di volo = max(20, terra) da cursebound 1 e +10 di status da cursebound 3 (recalculateSpeed); la penalita -10 Velocita di Ceneri/Tempesta (cursebound 4) ora colpisce anche il volo (recalculateSpeed)"
+ },
+ "Mysterious Repertoire": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo: un incantesimo di altra tradizione nel repertorio non gestito"
+ },
+ "Revelation's Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "Rifocalizza in RestModal riempie tutta la riserva di focus (hasOracleRevelationsFocus, slug e _id); testato in oracleExtras.test"
+ },
+ "Conduit of Void and Vitality": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo, ItemAlteration non letta; dadi extra dipendenti da cursebound"
+ },
+ "Diverse Mystery": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta della rivelazione iniziale/avanzata di un altro mistero in OracleModal, nel pool focus (oracleChoices); gli effetti cursebound 1 del mistero ospite e le condizioni che impediscono il lancio: gestiti al tavolo (decisione utente); testato in oracleChoices.test"
+ },
+ "Portentous Spell": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo; spellshape non applicata"
+ },
+ "Blaze of Revelation": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo (richiede cursebound 4; PF gratuiti per i turni)"
+ },
+ "Divine Effusion": {
+  "status": "C",
+  "priority": "-",
+  "note": "risorsa giornaliera 2/giorno nel pannello Risorse (applyOracleFreeCasts, ricostruita a ogni ricalcolo, uso conservato); il lancio e il vincolo dei ranghi diversi restano al giocatore; testato in oracleExtras.test"
+ },
+ "Mystery Conduit": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo, ItemAlteration (cursebound sugli incantesimi, slot non speso) non letta"
+ },
+ "Oracular Providence": {
+  "status": "A",
+  "priority": "-",
+  "note": "secondo slot di 10 grado a liv 20 (getOracleExtraTenthSlots, classSpellExtras); testato in oracleExtras.test"
+ },
+ "Paradoxical Mystery": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta della rivelazione iniziale/avanzata di un altro mistero in OracleModal, nel pool focus (oracleChoices); gli incantesimi di dominio selezionabili dal talento e il cambio alla preparazione giornaliera: gestiti al tavolo (decisione utente); testato in oracleChoices.test"
+ },
+ "Scapegoat Parallel Self": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo; dipende dal valore cursebound, non attivo"
+ },
+ "Nudging Whisper": {
+  "status": "A",
+  "priority": "-",
+  "note": "Gestita al tavolo (decisione dell'utente, 2026-11-07), nessuno strumento aggiuntivo. Stato precedente B: solo testo"
+ }
+}
