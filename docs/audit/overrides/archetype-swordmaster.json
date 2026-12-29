@@ -1,0 +1,102 @@
+{
+ "Armored Exercise": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Armored Rest": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Death's Door": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Emergency Medical Assistance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Focus Ally": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Forceful Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Harrying Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Improvised Crafting": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Martial Exercise": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Physical Training": {
+  "status": "A",
+  "priority": "L",
+  "note": "Acrobazia/Atletica con ActiveEffectLike"
+ },
+ "Practiced Defender": {
+  "status": "P",
+  "priority": "L",
+  "note": "riferimento a travel-speed (velocita' di viaggio); resto testo"
+ },
+ "Protect Ally": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Quick Stow (Swordmaster)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Recollect Studies": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reflexive Grip": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier CD Riflessi con predicato (opzionale)"
+ },
+ "Rugged Survivalist": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Shoulder Catastrophe": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stave off Catastrophe": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Swordmaster Dedication": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier CD Riflessi con predicato (opzionale)"
+ },
+ "Tense Negotiator": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustDegreeOfSuccess non letta"
+ }
+}
