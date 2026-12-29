@@ -1,0 +1,27 @@
+{
+ "Avalanche Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Clear the Way": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Hammer Quake": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mauler Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "MartialProficiency/CriticalSpecialization non lette (armi a due mani come marziali): nessun effetto; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Shoving Sweep": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
