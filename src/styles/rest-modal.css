@@ -1,0 +1,172 @@
+/* Rest Modal Styles */
+
+.rest-modal-container {
+    background: var(--desktop-bg-secondary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    animation: modalSlideIn 0.2s ease;
+    overflow: hidden;
+}
+
+.rest-modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+/* Tab Navigation - uses shared .modal-tabs/.modal-tab from desktop.css */
+
+/* Sections */
+.rest-section {
+    margin-bottom: 24px;
+}
+
+.rest-section h3 {
+    color: var(--desktop-text);
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.rest-section p {
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+    margin: 0 0 12px 0;
+    line-height: 1.5;
+}
+
+/* Form Controls */
+.rest-form-group {
+    margin-bottom: 12px;
+}
+
+.rest-form-group label {
+    color: var(--desktop-text-secondary);
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.rest-select {
+    width: 100%;
+    padding: 10px;
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: 6px;
+    color: var(--desktop-text);
+    font-size: 14px;
+}
+
+/* Info Boxes */
+.rest-info-box {
+    padding: 12px;
+    background: var(--desktop-bg-tertiary);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--desktop-text-secondary);
+}
+
+.rest-info-box strong {
+    color: var(--desktop-accent-green);
+}
+
+.rest-info-box.focus strong {
+    color: var(--desktop-accent-blue);
+}
+
+/* Cooldown Warning */
+.rest-cooldown-warning {
+    padding: 12px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    color: #ef4444;
+    font-size: 14px;
+}
+
+/* Restore Preview */
+.rest-restore-preview {
+    padding: 16px;
+    background: var(--desktop-bg-tertiary);
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.rest-restore-preview h4 {
+    color: var(--desktop-text);
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.rest-restore-preview ul {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--desktop-text-secondary);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* Buttons */
+.rest-action-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    transition: opacity 0.2s;
+}
+
+.rest-action-btn.primary {
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+}
+
+.rest-action-btn.success {
+    background: var(--desktop-accent-green-strong);
+    color: white;
+    font-weight: 600;
+}
+
+/* Spento: colori propri a piena opacità, il testo resta leggibile. Dopo .primary e .success, di pari peso */
+.rest-action-btn:disabled {
+    background: var(--desktop-card);
+    color: var(--desktop-text-muted);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+/* Footer */
+.rest-modal-footer {
+    padding: 16px;
+    border-top: 1px solid var(--desktop-border);
+}
+
+.rest-modal-footer .rest-action-btn {
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+    border: 1px solid var(--desktop-border);
+}
+
+.rest-modal-footer .rest-action-btn:hover {
+    background: var(--desktop-card);
+}
+
+/* Mobile: the shared full-screen overlay stretches children to the top-left; center the dialog. */
+@media (max-width: 767.98px) {
+    .modal-overlay > .rest-modal-container {
+        width: calc(100% - 32px);
+        max-width: 500px;
+        margin: auto;
+        max-height: calc(100dvh - 32px);
+    }
+}

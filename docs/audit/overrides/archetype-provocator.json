@@ -1,0 +1,32 @@
+{
+ "Cartwheel Dodge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Flourishing Finish": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Murderer's Circle": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Performance Weapon Expert": {
+  "status": "A",
+  "priority": "L",
+  "note": "competenza esperta armi semplici/marziali (subfeatures)"
+ },
+ "Pin to the Spot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Provocator Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "competenza armi semplici/marziali e Esibizione (subfeatures, ActiveEffectLike); arma avanzata e specializzazione critica non lette"
+ }
+}
