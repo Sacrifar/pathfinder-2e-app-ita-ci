@@ -1,0 +1,52 @@
+{
+ "Blessed Medicine": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Frighten Undead": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Gear Up": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem x2 non letti"
+ },
+ "Hunter's Sanctum": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Necromantic Resistance (Undead Slayer)": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale); Resistance a formula"
+ },
+ "Necromantic Resistance": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale); Resistance a formula"
+ },
+ "Slayer's Blessing": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Slayer's Presence": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Slayer's Strike": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Undead Slayer Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "due Lore (featSkillGrants); GrantItem (Slayer's Identification) non letto"
+ }
+}

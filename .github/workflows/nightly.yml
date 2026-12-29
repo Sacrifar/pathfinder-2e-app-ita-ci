@@ -1,0 +1,210 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Seme della suite mescolata (vuoto per estrarlo a caso)'
+        required: false
+        default: ''
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+  # Elenco del workflow di CI_BASE, indipendente dagli strumenti della punta.
+  CI_LAVORI: >-
+    piano-suite-1 piano-suite-2 piano-audit piano-isolati
+    suite-1 suite-2 suite-3 suite-4 audit-1 audit-2 audit-3 audit-4 isolati k9 k10
+
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrice: ${{ steps.piano.outputs.matrice }}
+      seme: ${{ steps.piano.outputs.seme }}
+    steps:
+      - name: Rifiuta i rilanci dello stesso run
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo run"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - id: piano
+        env:
+          INPUT_SEME: ${{ inputs.seed }}
+        run: node scripts/ci-matrice/matrice.mjs
+      - id: controlla_matrice
+        env:
+          MATRICE: ${{ steps.piano.outputs.matrice }}
+        run: |
+          node <<'NODE'
+          const attesi = process.env.CI_LAVORI.split(' ');
+          require('node:assert/strict').deepEqual(JSON.parse(process.env.MATRICE), { id: attesi });
+          NODE
+
+  prove:
+    needs: piano
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.piano.outputs.matrice) }}
+    env:
+      CI_ID: ${{ matrix.id }}
+      CI_SEME: ${{ needs.piano.outputs.seme }}
+    steps:
+      - name: Rifiuta i rilanci dello stesso run
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo run"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run generate:pf2e-data
+      - name: Risorse del runner
+        run: |
+          nproc
+          free -m
+          node -e "console.log('heap_size_limit MB:', require('v8').getHeapStatistics().heap_size_limit/1048576)"
+      - name: Raccogli il piano o esegui le prove
+        run: node scripts/ci-matrice/pacchetto.mjs
+      - uses: actions/upload-artifact@v6
+        if: always() && github.run_attempt == '1'
+        with:
+          name: ci-${{ matrix.id }}
+          path: risultati/
+          if-no-files-found: error
+
+  verifica:
+    name: Lingua, smoke e hook
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Rifiuta i rilanci dello stesso run
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo run"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run generate:pf2e-data
+      - name: Prova il finale su artefatti sintetici
+        run: node --test scripts/ci-matrice/finale.test.mjs
+      # Playwright NON è nel repo (docs/QA-PLAYBOOK.md): si installa fuori, con Chromium.
+      - name: Playwright (fuori dal repo)
+        if: github.run_attempt == '1' && !cancelled()
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y
+          npm i playwright@1.64.1
+          npx playwright install --with-deps chromium
+          echo "QA_PLAYWRIGHT_DIR=$RUNNER_TEMP/pw" >> "$GITHUB_ENV"
+
+      - name: QA lingua
+        if: github.run_attempt == '1' && !cancelled()
+        run: |
+          npx vite --port 5181 --strictPort > "$RUNNER_TEMP/vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill $VITE_PID 2>/dev/null || true' EXIT
+          UP=0
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:5181/ > /dev/null; then UP=1; break; fi
+            sleep 2
+          done
+          if [ "$UP" != "1" ]; then
+            echo "::error::vite non è partito entro 120 s"
+            cat "$RUNNER_TEMP/vite.log"
+            exit 1
+          fi
+          npm run qa:lingua
+
+      - name: Smoke della build
+        if: github.run_attempt == '1' && !cancelled()
+        run: npm run smoke:build
+
+      - name: Test degli hook
+        if: github.run_attempt == '1' && !cancelled()
+        run: node .claude/hooks/hooks.test.cjs
+
+  finale:
+    name: Nightly
+    needs: [piano, prove, verifica]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Rifiuta i rilanci dello stesso run
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo run"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: ci-*
+          path: pacchetti
+      # Come nel giro del banco, v7 estrae un solo artefatto direttamente in pacchetti/.
+      - id: pacchetto_unico
+        if: always() && github.run_attempt == '1'
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const attesi = process.env.CI_LAVORI.split(' ');
+          if (fs.existsSync('pacchetti/esito.json')) {
+            const { id } = require('./pacchetti/esito.json');
+            if (!attesi.includes(id)) throw new Error('Pacchetto non valido');
+            const dir = 'pacchetti/ci-' + id;
+            fs.mkdirSync(dir);
+            for (const file of fs.readdirSync('pacchetti', { withFileTypes: true })) {
+              if (file.isFile()) fs.renameSync('pacchetti/' + file.name, dir + '/' + file.name);
+            }
+          }
+          // Anche un finale modificato dalla punta deve ricevere tutti i pacchetti.
+          const mancanti = attesi.filter(id => !fs.existsSync('pacchetti/ci-' + id + '/esito.json'));
+          if (mancanti.length) throw new Error('Pacchetti mancanti: ' + mancanti.join(', '));
+          NODE
+      - name: Provenienza degli strumenti
+        id: provenienza
+        if: always() && github.run_attempt == '1'
+        run: |
+          punta=$GITHUB_SHA
+          base=$GITHUB_SHA
+          strumenti=originale
+          if [[ "$GITHUB_REF" == refs/heads/ci/* ]]; then
+            punta=$(git log -1 --format='%(trailers:key=CI-Punta,valueonly)')
+            base=$(git log -1 --format='%(trailers:key=CI-Base,valueonly)')
+            strumenti=$(git log -1 --format='%(trailers:key=CI-Strumenti,valueonly)')
+          fi
+          [[ "$punta" =~ ^[0-9a-f]{40}$ && "$base" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$strumenti" == originale || "$strumenti" == innestato ]]
+          echo "CI-Punta: $punta · CI-Base: $base · CI-Strumenti: $strumenti" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verifica tutti i lavori, i file e i test
+        if: always() && github.run_attempt == '1'
+        env:
+          CI_NEEDS: ${{ toJSON(needs) }}
+        run: node scripts/ci-matrice/finale.mjs
