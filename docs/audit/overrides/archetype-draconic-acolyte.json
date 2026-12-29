@@ -1,0 +1,62 @@
+{
+ "Benefactor's Wings": {
+  "status": "C",
+  "priority": "L",
+  "note": "BaseSpeed fly con predicato (toggle) non verificato"
+ },
+ "Call Draconic Ally": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Deepening Devotion": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustModifier non letta"
+ },
+ "Draconic Acolyte Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenza curata (featSkillGrants) e GrantItem; dono draconico/Channel Draconic Essence assenti; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Draconic Familiar": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem familiare; abilita' familiare extra (ActiveEffectLike) non verificate"
+ },
+ "Draconic Fury": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Draconic Resilience": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Essence Overflow": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration/DamageAlteration non lette"
+ },
+ "Frightening Power": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Hidden Hoard": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reactive Resilience": {
+  "status": "C",
+  "priority": "L",
+  "note": "Resistance con predicato: situazionale, non verificato"
+ },
+ "Reflexive Devotion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
