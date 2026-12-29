@@ -1,0 +1,27 @@
+{
+ "Dual Onslaught": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Dual Thrower": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Dual-Weapon Blitz": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Dual-Weapon Warrior Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "GrantItem Double Slice risolto come talento; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Flensing Slice": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

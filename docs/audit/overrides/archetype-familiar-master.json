@@ -1,0 +1,32 @@
+{
+ "Familiar Conduit": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Familiar Mascot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Familiar Master Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "GrantItem + ActiveEffectLike familiarAbilities.value (numero di abilita' del famiglio non letto da questa regola; PetsPanel gestisce famigli); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Improved Familiar (Familiar Master)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Incredible Familiar (Familiar Master)": {
+  "status": "P",
+  "priority": "L",
+  "note": "ActiveEffectLike familiarAbilities.value non verificato"
+ },
+ "Mutable Familiar": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
