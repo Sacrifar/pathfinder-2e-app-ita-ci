@@ -1,0 +1,27 @@
+{
+ "Devastating Manifestation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Soulforger Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: arma/armatura animica senza codice"
+ },
+ "Soul Flare": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rapid Manifestation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Soul Arsenal": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

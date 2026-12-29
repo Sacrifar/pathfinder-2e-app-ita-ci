@@ -1,0 +1,3 @@
+.css-damage { border: 1px solid var(--desktop-border-light); border-radius: 4px; margin: 8px 0; padding: 6px 8px; }
+.css-damage legend { font-size: 0.85rem; padding: 0 4px; }
+.css-editor .cpm-toolbar { margin: 6px 0; }
