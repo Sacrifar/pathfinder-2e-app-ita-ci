@@ -1,0 +1,47 @@
+{
+ "Multifaceted Will": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Patron Reborn": {
+  "status": "P",
+  "priority": "L",
+  "note": "visione del buio e vista vera 60 ft (subfeatures); resto testo"
+ },
+ "Patron's Glamour": {
+  "status": "A",
+  "priority": "L",
+  "note": "incantesimi innati registrati in innateSpellSourcesArchetype"
+ },
+ "Patron's Whisper": {
+  "status": "A",
+  "priority": "L",
+  "note": "incantesimi innati registrati in innateSpellSourcesArchetype"
+ },
+ "Seneschal Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Seneschal Witch Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem (Witch's Charge) e riferimento witchPatron; non verificato oltre"
+ },
+ "Spiritual Secret": {
+  "status": "D",
+  "priority": "L",
+  "note": "DamageAlteration/ItemAlteration non lette"
+ },
+ "Unstable Patronage": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Watcher on the Wall": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
