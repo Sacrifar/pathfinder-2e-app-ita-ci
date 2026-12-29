@@ -1,0 +1,47 @@
+{
+ "Dispute Terms": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Devil's Wings": {
+  "status": "A",
+  "priority": "L",
+  "note": "BaseSpeed fly letta da recalcMovementSenses"
+ },
+ "Hellbound Aspirant Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Resistance + GrantItem; applicazione della resistenza non verificata; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Fiendish Arms": {
+  "status": "D",
+  "priority": "L",
+  "note": "regole Strike non lette"
+ },
+ "Unholy Pact": {
+  "status": "D",
+  "priority": "M",
+  "note": "ActorTraits/Weakness/GrantItem non letti; competenza di lancio senza voce"
+ },
+ "Devil in Disguise": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Inganno/CD con predicato (opzionale)"
+ },
+ "Infernal Magic": {
+  "status": "A",
+  "priority": "L",
+  "note": "Divine Lance a volonta' + Fear + Spiritual Armament (innateSpellSourcesArchetype)"
+ },
+ "Call Hellfire": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Infernal Anguish": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
