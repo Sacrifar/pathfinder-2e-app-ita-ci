@@ -1,0 +1,7 @@
+diff --git a/src/utils/spellHeightening.ts b/src/utils/spellHeightening.ts
+--- a/src/utils/spellHeightening.ts
++++ b/src/utils/spellHeightening.ts
+@@ -158,3 +158,2 @@ export function heightenDamageString(
+         // modifier ("1d6+0" -> "1d6+3"), so the heightened hit stays "dice + modifier" at every rank
+-        if (count > 0 && flat === 0 && base.count === 0 && base.flat === 0 && /^0$/.test(formula)) out += '+0';
+         return `${out}${type ? ' ' + type : ''}`.trim();

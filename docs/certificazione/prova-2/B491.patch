@@ -1,0 +1,8 @@
+diff --git a/src/utils/characterRecalculator.ts b/src/utils/characterRecalculator.ts
+--- a/src/utils/characterRecalculator.ts
++++ b/src/utils/characterRecalculator.ts
+@@ -162,3 +162,3 @@ function recalculatePreparedPlan(plan: Character, skillBaselines?: SkillBaseline
+     // Items granted by feats / heritage / background (Clan Pistol, Orc Warmask, Tough Skin): granted once, kept inactive below the level
+-    const character = shelveVerdantSeed(applyGrantedArmorAlterations(syncGrantedItems(plan, invalidFeats)), invalidFeats);
++    const character = shelveVerdantSeed(applyGrantedArmorAlterations(plan), invalidFeats);
+     // Inactive granted items keep their state but take no part in the recalculation: same view trick as the invalid feats
