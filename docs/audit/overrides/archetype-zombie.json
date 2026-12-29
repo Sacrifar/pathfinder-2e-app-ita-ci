@@ -1,0 +1,57 @@
+{
+ "Ankle Biter": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Atletica con predicato (opzionale)"
+ },
+ "Brains!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Feast": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Festering Wounds": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Numb": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustModifier/AdjustDegreeOfSuccess/GrantItem non letti"
+ },
+ "Out of Hand": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Ravenous Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Seize": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Shamble": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unkillable": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Zombie Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActorTraits, Strike, ItemAlteration, GrantItem non letti; FlatModifier velocita' -5 senza lettura verificata"
+ }
+}
