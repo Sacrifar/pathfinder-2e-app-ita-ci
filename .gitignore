@@ -1,0 +1,90 @@
+# Credenziali OAuth di Google (mai nel repo)
+client_secret*.json
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Production
+dist/
+# Uscite del bench di avvio (npm run bench:avvio, scripts/bench)
+bench-out/
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Caches and Temp
+.eslintcache
+.stylelintcache
+.vite/
+.firebase/
+.parcel-cache
+.cache/
+.temp/
+tmp/
+tmpclaude*
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.user
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Large media or backups (if any)
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.bak
+*.log
+nul
+
+# local scratch output
+errors*.txt
+final_check.txt
+staged_diff.patch
+staged_files.txt
+tsc_errors.txt
+unused_vars.txt
+.claude/settings.local.json
+
+# Effect audit raw output (npm run audit:effects)
+audit-out/
+
+# Copie doppie che il postinstall di @3d-dice/dice-box ricrea (rimosse da scripts/clean-dice-box-copies.mjs; le copie vere stanno in public/assets/dice-box/)
+/public/assets/ammo/
+/public/assets/themes/
+
+# Generated PF2e bundle (npm run generate:pf2e-data)
+/src/data/generated/pf2e-data.generated.js
+/src/data/generated/pf2e-data.generated.js.*.tmp
+
+# Generated creature archive (scripts/generate-creature-index.mjs, run by npm run generate:pf2e-data)
+/src/data/generated/creature-index.generated.js
+/src/data/generated/creatures/
+/src/data/generated/.creature-index.stamp
