@@ -1,0 +1,42 @@
+{
+ "Cellular Reconstruction": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Chaining Mutation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Deadly Mutation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ostilli Host Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "GrantItem non letti; compagno ostilli assente; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Propulsive Mutation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spraying Mutation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tactile Magic Feedback": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Versatile Mutation": {
+  "status": "D",
+  "priority": "L",
+  "note": "ChoiceSet/DamageAlteration non lette"
+ }
+}
