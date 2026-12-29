@@ -1,0 +1,57 @@
+{
+ "Hook 'Em": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pirate Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Bitter Taste of Betrayal": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier CA/Riflessi con predicato (opzionale)"
+ },
+ "Broadside Buckos": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Inner Sea Privateer": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Into The Storm": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Pirate Combat Training": {
+  "status": "D",
+  "priority": "L",
+  "note": "MartialProficiency/CriticalSpecialization non lette"
+ },
+ "Pirate's Pet": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Rope Runner": {
+  "status": "D",
+  "priority": "L",
+  "note": "BaseSpeed climb con predicato e AdjustDegreeOfSuccess non letti"
+ },
+ "Sharkskin Grip": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier prove con predicato (opzionale)"
+ },
+ "Walk the Plank": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
