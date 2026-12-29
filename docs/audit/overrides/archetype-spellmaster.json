@@ -1,0 +1,72 @@
+{
+ "Absorb Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Communal Sustain": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Familiar Form": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Glyph Expert": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Master's Counterspell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mobile Magical Combat": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Recover Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Retain Absorbed Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spellmaster Dedication": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Identificare Magia con predicato (opzionale)"
+ },
+ "Spellmaster's Resilience": {
+  "status": "P",
+  "priority": "L",
+  "note": "ChoiceSet tradizione + Resistance/FlatModifier TS con predicato; non verificato oltre"
+ },
+ "Spellmaster's Tenacity": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spellmaster's Ward": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Surreptitious Spellcaster": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Ward Casting": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

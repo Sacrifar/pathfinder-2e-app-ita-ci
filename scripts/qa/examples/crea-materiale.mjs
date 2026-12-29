@@ -1,0 +1,31 @@
+import { launch, done, ready, shot, txt, openPack, tab } from '../lib.mjs';
+import { testo } from '../testi-app.mjs';
+const { ctx, page, logs } = await launch();
+try {
+await ready(page); await openPack(page);
+await tab(page, /Materiali/);
+await page.getByRole('button', { name: /^\+ Nuovo/ }).click(); await page.waitForTimeout(400);
+const m = page.locator('.custom-pack-modal');
+await m.getByLabel('Nome', { exact: true }).fill('Test-Alloy');
+await m.getByLabel('Qualità standard: Durezza').fill('8');
+await m.getByLabel('Qualità standard: PF', { exact: true }).fill('32');
+await m.getByLabel('Qualità standard: Soglia di rottura').fill('16');
+await m.getByLabel('Qualità alta: Disponibile in questa qualità').check(); await page.waitForTimeout(300);
+await m.getByLabel('Qualità alta: Durezza').fill('12');
+await m.getByLabel('Qualità alta: PF', { exact: true }).fill('48');
+await m.getByLabel('Qualità alta: Soglia di rottura').fill('24');
+const addEff = m.getByRole('button', { name: 'Aggiungi effetto' });
+const effSel = m.locator('select[aria-label="Aggiungi effetto"]');
+await effSel.nth(1).selectOption('resistance'); await addEff.nth(1).click(); await page.waitForTimeout(250);
+await effSel.nth(2).selectOption('bonus'); await addEff.nth(2).click(); await page.waitForTimeout(250);
+await m.getByRole('button', { name: 'Aggiungi attivazione' }).nth(0).click(); await page.waitForTimeout(250);
+await m.getByLabel("Qualità standard · Armi: Nome dell'attivazione").fill('Scarica di Test');
+await m.getByLabel('Qualità standard · Armi: Usi (0 = illimitati)').fill('1');
+await m.getByLabel('Qualità standard · Armi: Effetto').fill('Infligge 1d6 danni da fuoco.');
+await m.getByLabel(testo('customEffect.condition'), { exact: true }).last().fill('contro creature magiche');
+await shot(page, 'material-filled2');
+await page.getByRole('button', { name: /^Salva$/ }).click(); await page.waitForTimeout(700);
+console.log((await txt(page, '.custom-pack-modal')).replace(/\n/g, ' | ').slice(0, 900));
+await shot(page, 'material-saved');
+} catch (e) { console.log('ERR', String(e).slice(0, 800)); await shot(page, 'err'); }
+await done(ctx, logs, 'mat-save');
