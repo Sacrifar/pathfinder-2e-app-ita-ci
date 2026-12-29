@@ -1,0 +1,37 @@
+{
+ "Advanced Hallowed Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Consecrated Aura": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Death Warden": {
+  "status": "P",
+  "priority": "L",
+  "note": "Resistance + FlatModifier TS con predicato (opzionale); copertura delle resistenze non verificata"
+ },
+ "Hallowed Initiate": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Hallowed Necromancer Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo devozionale + punto focus (devotionSpellSources); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Positive Luminance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sacred Spells": {
+  "status": "A",
+  "priority": "L",
+  "note": "lista, repertorio e firme (spontanei), preparabili da libro: utils/sacredSpells (sacredSpells.test.ts)"
+ }
+}
