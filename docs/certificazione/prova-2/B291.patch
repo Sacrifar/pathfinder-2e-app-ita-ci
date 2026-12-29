@@ -1,0 +1,10 @@
+diff --git a/src/components/desktop/FeatsPanel.tsx b/src/components/desktop/FeatsPanel.tsx
+--- a/src/components/desktop/FeatsPanel.tsx
++++ b/src/components/desktop/FeatsPanel.tsx
+@@ -224,5 +224,3 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
+     const categoryLabel = (category: string): string => {
+-        const key = 'label.' + category;
+-        const label = t(key);
+-        return label && label !== key ? label : category;
++        return category;
+     };

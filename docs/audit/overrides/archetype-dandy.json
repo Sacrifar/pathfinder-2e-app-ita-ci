@@ -1,0 +1,87 @@
+{
+ "Bloom Cabaret Entrance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Flower Street Infamy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Do You Know Who I Am?": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Intimidire con predicato (opzionale); AdjustModifier non letta"
+ },
+ "Play to the Crowd (Dandy)": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem concede il talento Play to the Crowd"
+ },
+ "Dandy Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Inganno e Societa' (ChoiceSet+ActiveEffectLike, featSkillEffects, upgrade se gia' addestrate) + GrantItem; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Ivy District Influencer": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Distracting Flattery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Gossip Lore": {
+  "status": "P",
+  "priority": "L",
+  "note": "ActiveEffectLike skills.gossip-lore (Lore): lettura del Lore non verificata"
+ },
+ "Ivy Playhouse Strike": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno mischia con predicato (opzionale); AdjustStrike non letta"
+ },
+ "Such a Disgrace!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Feeling Your Oats": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sundown Street Posturing": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fabricated Connections": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Party Crasher": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Petal District Socialite": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Magpie Manor Recovery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Statement Strut": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
