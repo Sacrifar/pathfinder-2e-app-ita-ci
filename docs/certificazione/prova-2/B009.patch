@@ -1,0 +1,10 @@
+diff --git a/src/utils/situationalToggles.ts b/src/utils/situationalToggles.ts
+--- a/src/utils/situationalToggles.ts
++++ b/src/utils/situationalToggles.ts
+@@ -272,5 +272,3 @@ function setLinkedToggle(character: Character, atom: string, on: boolean): Chara
+         if (!on && has) {
+-            // Through removeConditionWithGrants: what it granted goes with it, except the detached grants (Unconscious → Prone stays)
+-            const ids = [...new Set(conditions.filter(c => getConditionSlug(c.id) === cond[1]).map(c => c.id))];
+-            return { ...character, conditions: ids.reduce((list, id) => removeConditionWithGrants(list, id), conditions) };
++            return { ...character, conditions: conditions.filter(c => getConditionSlug(c.id) !== cond[1]) };
+         }

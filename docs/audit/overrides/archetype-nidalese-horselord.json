@@ -1,0 +1,57 @@
+{
+ "Horselord's Bond": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustDegreeOfSuccess non letta"
+ },
+ "Shadowpiercing Charge": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Defy Chains": {
+  "status": "D",
+  "priority": "L",
+  "note": "EphemeralEffect non letta"
+ },
+ "Gallop Across Shadow": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Nidalese Horselord Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessuna regola: visione del buio e bonus di stato (te e cavallo) assenti; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Face Your Fears": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Repel Darkness": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fear No Pain!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Swift Support": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Dismounting Strike": {
+  "status": "C",
+  "priority": "L",
+  "note": "DamageDice con predicato (opzionale)"
+ },
+ "Swallow Pain": {
+  "status": "C",
+  "priority": "L",
+  "note": "Resistance non verificata"
+ }
+}
