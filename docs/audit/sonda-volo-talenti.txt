@@ -1,0 +1,111 @@
+PROBE
+R | Animal Fleetness (L4, archetype) | fly=- cond=-
+R | Arcane Propulsion (L9, arcane,automaton) | fly=- cond=25
+R | Ascend (L14, mythic) | fly=25 cond=-
+R | Beating Wings (L5, gremlin) | fly=- cond=25
+R | Benefactor's Wings (L8, archetype) | fly=- cond=-
+R | Bloodline Mutation (L20, sorcerer) | fly=- cond=25
+R | Celestial Form (L18, champion) | fly=25 cond=-
+R | Devil's Wings (L16, archetype) | fly=25 cond=-
+R | Dragon's Flight (L5, dragonblood) | fly=- cond=-
+R | Dragon's Rage Wings (L12, barbarian,morph,rage) | fly=- cond=-
+R | Elemental Apotheosis (L18, kineticist) | fly=- cond=80/20
+R | Eternal Wings (Nephilim) (L17, nephilim) | fly=25 cond=-
+R | Eternal Wings (Sylph) (L17, sylph) | fly=25 cond=-
+R | Evanescent Wings (L1, sprite) | fly=- cond=-
+R | Fiendish Form (L18, champion) | fly=25 cond=-
+R | Fledgling Flight (L1, strix) | fly=- cond=-
+R | Full Flight (L9, awakened-animal) | fly=25 cond=-
+R | Fully Flighted (L9, strix) | fly=25 cond=35
+R | Ghost Dedication (L2, archetype,dedication) | fly=25 cond=-
+R | Gremlin Aviator (L9, gremlin) | fly=25 cond=-
+R | Gremlin Flight (L1, gremlin) | fly=- cond=-
+R | Hero's Wings (L9, sprite) | fly=25 cond=-
+R | Implement's Flight (L16, primal,thaumaturge) | fly=- cond=-
+R | Into the Sky (L9, dragonet) | fly=25 cond=-
+R | Lighter than Air (L14, divine,oracle) | fly=- cond=-
+R | Mighty Wings (L18, archetype) | fly=25 cond=-
+R | Mortal Ascension (L14, archetype) | fly=25 cond=-
+R | Sentinel's Orbit (L14, archetype) | fly=- cond=-
+R | Sky Master Mask (L20, archetype,druid,wizard) | fly=25 cond=-
+R | Soaring Armor (L14, inventor,modification) | fly=- cond=-
+R | Soaring Dynamo (L18, archetype) | fly=- cond=-
+R | Soaring Flight (L5, tengu) | fly=- cond=-
+R | Soaring Form (L9, tengu) | fly=20 cond=-
+R | Soaring Poppet (L17, poppet) | fly=15 cond=-
+R | Swamp Gas Form (L13, bugbear) | fly=- cond=-
+R | Take Flight (L1, awakened-animal) | fly=- cond=-
+R | Take Wing (L1, dragonet) | fly=- cond=-
+R | True Dragon's Flight (L9, dragonblood) | fly=20 cond=-
+R | Vessel's Form (L16, archetype,concentrate,polymorph) | fly=- cond=-
+R | Werecreature Dedication (L2, archetype,dedication) | fly=- cond=-
+R | Winglet Flight (L9, kobold) | fly=- cond=-
+R | Wings of Bone and Sinew (L8, necromancer,occult) | fly=- cond=-
+R | Wyrmling Flight (L17, kobold) | fly=25 cond=-
+R | Zip! Zoom! (L5, dragonet) | fly=- cond=25
+T | A Little Bird Told Me... (L8, archetype,concentrate,manipulate) | fly=- cond=-
+T | Acclimated Mount (L4, champion) | fly=- cond=-
+T | Aerobatics Mastery (L7, general,skill) | fly=- cond=-
+T | Airborne Form (L12, evolution,summoner) | fly=- cond=-
+T | Ash Strider (L6, air,composite,fire) | fly=- cond=-
+T | Auspicious Mount (L16, champion) | fly=- cond=-
+T | Bombing Run (L14, archetype) | fly=- cond=-
+T | Bone Swarm (L17, concentrate,polymorph,skeleton) | fly=- cond=-
+T | Buzzing Death Cicadas (L12, archetype,flourish) | fly=- cond=-
+T | Carried with the Swarm (L8, archetype) | fly=- cond=-
+T | Constant Levitation (L16, psychic) | fly=25 cond=-
+T | Coursing Weave (L17, strix) | fly=- cond=-
+T | Cratering Drop (L14, archetype) | fly=- cond=-
+T | Creature of Myth (L18, mythic) | fly=- cond=-
+T | Critter Shape (L1, beastkin) | fly=- cond=-
+T | Crowned in Tempest's Fury (L18, air,electricity,impulse) | fly=- cond=-
+T | Cyclonic Ascent (L8, air,impulse,kineticist) | fly=- cond=-
+T | Disperse Into Petals (L10, deviant,magical,plant) | fly=- cond=-
+T | Distant Wandering (L10, deviant,magical) | fly=- cond=-
+T | Divine Wings (L9, divine,morph,nephilim) | fly=- cond=-
+T | Dragon Transformation (L16, barbarian,concentrate,polymorph) | fly=- cond=-
+T | Energize Wings (L5, concentrate,morph,primal) | fly=- cond=-
+T | Falcon Swoop (L10, archetype,flourish) | fly=- cond=-
+T | Favored Terrain (L2, ranger) | fly=- cond=-
+T | Fey Ascension (L9, ) | fly=- cond=-
+T | Flinging Updraft (L6, air,impulse,kineticist) | fly=- cond=-
+T | Flock as One (L17, polymorph,primal,strix) | fly=- cond=-
+T | Fly on Shadowed Wings (L10, animist,apparition) | fly=- cond=-
+T | Four Winds (L1, air,impulse,kineticist) | fly=- cond=-
+T | Furnace Form (L12, fire,impulse,kineticist) | fly=- cond=-
+T | Geomancer Dedication (L2, archetype,dedication) | fly=- cond=-
+T | Ghost Flight (L8, archetype) | fly=- cond=-
+T | Ghostly Stride (L4, necromancer,occult,spirit) | fly=- cond=-
+T | Glory on High (L18, archetype,mental,visual) | fly=- cond=-
+T | Journey of the Sky Chariot (L10, exemplar,ikon) | fly=- cond=-
+T | Juvenile Flight (L5, strix) | fly=- cond=-
+T | Kishin Rage (L17, hungerseed,morph,primal) | fly=- cond=-
+T | Klingegeist (L10, archetype,concentrate,possession) | fly=- cond=-
+T | Liberating Dive (L14, air,composite,impulse) | fly=- cond=-
+T | Lightning Dash (L4, air,electricity,impulse) | fly=- cond=-
+T | Miraculous Flight (L18, archetype,magical) | fly=- cond=-
+T | Mobile Thralls (L4, necromancer) | fly=- cond=-
+T | Night Terror (L16, mythic) | fly=- cond=-
+T | Pet (L1, general) | fly=- cond=-
+T | Prompt Pratfall (L5, sprite) | fly=- cond=-
+T | Propulsive Leap (L10, deviant,magical) | fly=- cond=-
+T | Pushing Wind (L8, air,archetype,aura) | fly=- cond=-
+T | Rise Up! (L12, archetype,auditory,concentrate) | fly=- cond=-
+T | Rising Hurricane (L6, air,composite,impulse) | fly=- cond=-
+T | Sanguine Evasion (L18, occult,rogue) | fly=- cond=-
+T | Shory Aerialist (L13, human) | fly=- cond=-
+T | Sonic Strafe (L16, air,archetype,sonic) | fly=- cond=-
+T | Soulforger Dedication (L2, archetype,dedication) | fly=- cond=-
+T | Strafing Breath (L12, archetype) | fly=- cond=-
+T | Strong of Wing (L5, awakened-animal) | fly=- cond=-
+T | Swift Paragon (L20, champion) | fly=- cond=-
+T | Thunderous Landing (L12, archetype) | fly=- cond=-
+T | Unlimited Ghost Flight (L14, archetype) | fly=- cond=-
+T | Uplifting Winds (L12, druid) | fly=- cond=-
+T | Wing Bounce (L4, archetype) | fly=- cond=-
+T | Wing Rider (L10, archetype) | fly=- cond=-
+T | Winged Warrior Dedication (L2, archetype,dedication) | fly=- cond=-
+T | Wings of Air (L9, morph,primal,sylph) | fly=- cond=-
+T | Wings of the Moon (L12, archetype) | fly=- cond=-
+T | Witch's Broom (L12, witch) | fly=- cond=-
+
