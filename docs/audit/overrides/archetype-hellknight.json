@@ -1,0 +1,102 @@
+{
+ "Gaze of Veracity": {
+  "status": "A",
+  "priority": "L",
+  "note": "Glimpse the Truth in archetypeSpellFeats"
+ },
+ "Advanced Order Training": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessun codice per gli ordini Hellknight"
+ },
+ "Order Cross-Training": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessun codice per gli ordini Hellknight"
+ },
+ "Hellknight Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "Intimidire (ActiveEffectLike), Resistance, GrantItem, contatore flag; benefici d'ordine assenti; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Armiger's Protection": {
+  "status": "D",
+  "priority": "M",
+  "note": "MartialProficiency non letta"
+ },
+ "Hellknight Mobility": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier velocita' con predicato; AdjustModifier non letta"
+ },
+ "Order Training": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessun codice per gli ordini Hellknight (solo contatore flag)"
+ },
+ "Shackles of Law": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Devil Allies": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Locate Lawbreakers": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Blessing of the Five": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Trailblazing Stride": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Bestiary Secrets": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "The Harder They Fall (Hellknight)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spiritual Disruption": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Silence Heresy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fear No Law, Fear No One": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Seek Injustice": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Free the Bound": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unbound Torrent": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

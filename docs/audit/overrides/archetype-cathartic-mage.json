@@ -1,0 +1,37 @@
+{
+ "Basic Cathartic Spellcasting": {
+  "status": "A",
+  "priority": "H",
+  "note": "slot rango 1/2/3 spontanei (dedicationSpellcasting cathartic)"
+ },
+ "Cathartic Focus Spell": {
+  "status": "D",
+  "priority": "M",
+  "note": "incantesimo focus dell'emozione: non registrato (nessun riferimento in archetypeSpellFeats/devotionSpellSources)"
+ },
+ "Cathartic Mage Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "competenza di lancio (subfeatures) e voce di incantesimi (dedicationSpellcasting 'cathartic', con Basic Cathartic Spellcasting); GrantItem delle emozioni: concessione non verificata; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Expert Cathartic Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Infectious Emotions": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Master Cathartic Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Work Yourself Up": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
