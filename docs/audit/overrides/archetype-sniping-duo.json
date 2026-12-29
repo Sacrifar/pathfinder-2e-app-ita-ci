@@ -1,0 +1,47 @@
+{
+ "Concentrated Assault": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Duo's Aim": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier attacco a distanza con predicato (opzionale)"
+ },
+ "Eagle Eyes": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Exploit Opening": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Sniping Duo Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: osservatore senza codice"
+ },
+ "Tag Team": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Targeted Redirection": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Triangulate": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustModifier/RollOption non letti (increment di gittata solo in 714-range-increment-res)"
+ },
+ "Vantage Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

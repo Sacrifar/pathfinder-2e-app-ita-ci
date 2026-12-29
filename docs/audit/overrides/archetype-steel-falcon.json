@@ -1,0 +1,52 @@
+{
+ "Eye for Smugglers": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Percezione con predicato (opzionale)"
+ },
+ "Liberty's Devotion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Perplex": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Frightening Indignation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Steel Falcon Dedication": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Size Up) non letto"
+ },
+ "Denounce Tyranny": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Gray Corsair Training": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (Pirate Dedication) non letto"
+ },
+ "Liberty's Promise": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Salt Kissed": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Uncanny Prediction": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
