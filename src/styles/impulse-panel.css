@@ -1,0 +1,235 @@
+/* Impulse Panel Styles */
+
+/* Dettaglio dell'impulso: la finestra è una colonna flex ad altezza limitata, il Chiudi non deve schiacciarsi */
+.impulse-modal > .modal-close {
+    flex-shrink: 0;
+}
+
+.impulse-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-y: auto;
+    padding: 0;
+    background: var(--desktop-bg);
+    /* Hide scrollbar while maintaining scroll functionality */
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* IE and Edge */
+}
+
+.impulse-panel::-webkit-scrollbar {
+    display: none;
+    /* Chrome, Safari, Opera */
+}
+
+/* Telefono: il pannello sta in fondo alla linguetta Attacco, dentro lo scorrimento della pagina (.mobile-sheet-content). È alto quanto il contenuto:
+   un secondo scorrimento, senza barra, nascondeva che sotto c'era altro. */
+@media (max-width: 767.98px) {
+    .impulse-panel {
+        height: auto;
+        overflow: visible;
+    }
+}
+
+/* ... existing code ... */
+
+/* Impulse detail modal: attack bonus and damage */
+.impulse-roll-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--desktop-bg-secondary);
+    border-radius: 6px;
+}
+
+.impulse-roll-stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.impulse-roll-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.impulse-roll-value {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* Impulse Panel Trait Badges - Override for minimal style */
+.impulse-panel .trait-badge,
+.impulse-panel .impulse-traits .trait-badge {
+    font-size: 11px;
+    padding: 2px 0;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--desktop-text-secondary);
+    margin-right: 8px;
+}
+
+/* ===== Blast Card Specifics ===== */
+.blast-card-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    margin-bottom: 8px;
+}
+
+.blast-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-width: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--desktop-border);
+}
+
+.blast-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.blast-card .blast-dice-buttons {
+    margin-top: auto;
+}
+
+/*
+ * Tiri a parte (terreno, mantenimento, cura, alternative): ognuno su una riga propria, con l'etichetta a capo fra le
+ * parole. Nella riga con il bottone principale restavano 85 px (a 1440) o meno (375): "Danno al mantenimento" veniva
+ * tagliato o spezzato dentro la parola.
+ */
+.impulse-card .blast-dice-buttons {
+    flex-wrap: wrap;
+}
+
+.blast-dice-buttons .blast-dice-btn.impulse-secondary-roll,
+.impulse-roll-stats .blast-dice-btn.impulse-secondary-roll {
+    flex: 1 1 100%;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.blast-card .blast-options {
+    margin-bottom: 8px;
+}
+
+.blast-option-checkbox select {
+    min-width: 0;
+    max-width: 100%;
+    padding: 2px 6px;
+    font-size: 12px;
+    border-radius: 4px;
+}
+
+.blast-option-checkbox input[type="checkbox"] {
+    flex: 0 0 auto;
+}
+
+.blast-option-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--desktop-text-secondary);
+    cursor: pointer;
+}
+
+.blast-option-checkbox input {
+    cursor: pointer;
+    accent-color: var(--desktop-accent-orange);
+}
+
+/* Mobile: etichetta sopra la select, a tutta larghezza, senza troncamenti */
+html body:has(.mobile-sheet-host) .mobile-sheet-host .blast-option-checkbox:has(select) {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    white-space: normal;
+}
+
+html body:has(.mobile-sheet-host) .mobile-sheet-host .blast-option-checkbox:has(select) > span {
+    flex: 0 0 auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+html body:has(.mobile-sheet-host) .mobile-sheet-host .blast-option-checkbox:has(select) select {
+    width: 100%;
+    max-width: 100%;
+}
+
+/*
+ * Mobile: la regola dei 24 px di desktop.css vale solo sotto .desktop-layout; l'etichetta restava alta 18 px (102x18).
+ * Bersaglio touch di 44 px di altezza (la riga resta cliccabile in tutta la larghezza dell'etichetta).
+ */
+@media (max-width: 767.98px) {
+    html body:has(.mobile-sheet-host) .mobile-sheet-host .blast-option-checkbox {
+        min-height: 44px;
+    }
+
+    html body:has(.mobile-sheet-host) .mobile-sheet-host .blast-option-checkbox input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+.blast-roll-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px;
+    background: var(--desktop-bg);
+    border: 1px solid var(--desktop-border);
+    color: var(--desktop-text-secondary);
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+}
+
+.blast-roll-btn:hover {
+    background: var(--desktop-bg-tertiary);
+    color: var(--desktop-text);
+    border-color: var(--desktop-border-light);
+}
+
+.roll-icon {
+    font-size: 14px;
+}
+
+/* Stance Bonuses */
+.active-stance-bonuses {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stance-bonus-item {
+    font-size: 11px;
+    color: var(--desktop-accent-gold);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
