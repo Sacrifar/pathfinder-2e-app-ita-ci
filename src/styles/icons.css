@@ -1,0 +1,9 @@
+/* Opt-in stylesheet for the future integration. Geometry also works without it. */
+.pf2e-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  max-width: none; /* contro la regola globale svg { max-width: 100% } */
+  vertical-align: -0.125em;
+  color: inherit;
+}
+

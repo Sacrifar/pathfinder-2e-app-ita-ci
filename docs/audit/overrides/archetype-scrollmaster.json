@@ -1,0 +1,67 @@
+{
+ "Bestiary Scholar": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cautious Delver": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio; incantesimi innati non registrati"
+ },
+ "Determined Lore Seeker": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Font of Knowledge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Foolproof Instructions": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Innate Magical Intuition": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Lore Seeker": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio; incantesimi innati non registrati"
+ },
+ "Magic Finder": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio; incantesimi innati non registrati"
+ },
+ "Masterful Obfuscation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Scrollmaster Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: memoria dei fatti senza codice"
+ },
+ "Transcribe Moment": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ },
+ "Unravel Mysteries": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ward Mind": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
