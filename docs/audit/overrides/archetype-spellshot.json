@@ -1,0 +1,32 @@
+{
+ "Black Powder Embodiment": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Call Gun": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Fulminating Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Phase Bullet": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spell-Woven Shot": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem (azione) non letto"
+ },
+ "Spellshot Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenza di lancio e Arcano (subfeatures/ActiveEffectLike); libro e preparazione cantrip senza voce di lancio dedicata"
+ }
+}
