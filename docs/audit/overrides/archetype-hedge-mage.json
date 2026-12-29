@@ -1,0 +1,57 @@
+{
+ "Keepsake of Power": {
+  "status": "D",
+  "priority": "L",
+  "note": "resources.investiture.max non letta"
+ },
+ "Expert Hedge Mage Spellcasting": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio"
+ },
+ "Community Needs": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Master Hedge Mage Spellcasting": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza in subfeatures senza voce di lancio"
+ },
+ "Hedge Mage Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "competenze curate (featSkillGrants) e competenza di lancio; 'hedge-mage' NON in DEDICATION_SPELLCASTING: nessuna voce di lancio; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Basic Hedge Mage Spellcasting": {
+  "status": "D",
+  "priority": "H",
+  "note": "nessun riferimento: slot da Hedge Mage non calcolati"
+ },
+ "Peer Past the Hedge": {
+  "status": "P",
+  "priority": "L",
+  "note": "registro innato dell'archetipo (cantrip del feticcio); vedi note in innateSpellSourcesArchetype"
+ },
+ "Tender Ministrations": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Humble Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cantrip Supremacy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Simple Mastery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
