@@ -1,0 +1,57 @@
+{
+ "Accurate Swing": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno con predicato (opzionale)"
+ },
+ "Discerning Gaze": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Percezione con predicato; RollTwice non letta"
+ },
+ "Execution": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption"
+ },
+ "Executioner Weapon Training": {
+  "status": "D",
+  "priority": "M",
+  "note": "ActiveEffectLike proficiencies.attacks.weapon-base-* scritto in weaponProficiencies da featProficiencies ma nessun lettore (solo modulo legacy)"
+ },
+ "Frightful Condemnation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Gardener's Resolve": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Harsh Judgement": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reminder of the Greater Fear": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Strident Command": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Terrifying Countenance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Voice of Authority": {
+  "status": "B",
+  "priority": "L",
+  "note": "EphemeralEffect non letta"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "Blood Calls Blood": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Bloodrager Dedication": {
+  "status": "P",
+  "priority": "H",
+  "note": "abilita' di sangue via ChoiceSet+ActiveEffectLike; 'bloodrager' NON e' in DEDICATION_SPELLCASTING: nessun repertorio/voce di lancio per l'archetipo; ItemAlteration non letta; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Exultant Blood Magic": {
+  "status": "D",
+  "priority": "M",
+  "note": "idem: competenza maestra senza voce di lancio"
+ },
+ "Hematocritical": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rising Blood Magic": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessuna voce di lancio per Bloodrager (dedicationSpellcasting non lo copre); AdjustModifier non letta"
+ },
+ "Siphon Magic": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spelldrinker": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Surging Blood Magic": {
+  "status": "D",
+  "priority": "M",
+  "note": "idem: competenza esperta solo in subfeatures, nessuna voce di lancio"
+ }
+}

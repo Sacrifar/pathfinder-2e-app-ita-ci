@@ -1,0 +1,52 @@
+{
+ "Cultivator Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "Occultismo (ActiveEffectLike) + incantesimo devozionale e punto focus (devotionSpellSources); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Cultivator's Keen Eye": {
+  "status": "A",
+  "priority": "L",
+  "note": "subfeatures.senses lifesense impreciso 30 ft (recalcMovementSenses)"
+ },
+ "Ghost-Path Epiphany": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActorTraits non letta"
+ },
+ "Immortal Lightness": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Lotus Above the Wind": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "The Bitter Scholar's Promotion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "The Immortal Attains the Summit": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Three Clear Breaths": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem x3: concessione non verificata"
+ },
+ "Three Pecks of Dew": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActorTraits non letta"
+ },
+ "Wisteria-and-Peony Reunion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
