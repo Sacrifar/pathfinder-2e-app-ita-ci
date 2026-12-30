@@ -1,0 +1,67 @@
+{
+ "Swift Sower": {
+  "status": "P",
+  "priority": "L",
+  "note": "FlatModifier land-speed (+10 sostituisce +5: non verificato il non-cumulo); bonus ai membri del raccolto solo testo"
+ },
+ "Tiller's Aid": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Cut the Bonds": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fumigate": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Bellflower Tiller Dedication": {
+  "status": "A",
+  "priority": "L",
+  "note": "FlatModifier land-speed +5 (stato) letto da recalculateSpeed; 'raccolto' solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Crop Protection": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Harvest Moon": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unassuming Laborer": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Inganno/CD con predicato (opzionale per tiro)"
+ },
+ "Quick Harvest": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Silo Crop": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Garden Path": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Practiced Guidance": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustDegreeOfSuccess non letta"
+ },
+ "Scarecrow": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier danno arma con predicato (opzionale)"
+ }
+}
