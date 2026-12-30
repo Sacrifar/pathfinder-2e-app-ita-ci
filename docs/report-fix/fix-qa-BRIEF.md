@@ -1,0 +1,33 @@
+# Brief: lotto di fix dopo il QA desktop + mobile (2026-11-12 notte)
+
+Implementazione. Regole comuni: `AGENTS.md` (sezione delegati) e `docs/DELEGA.md`; prima leggi `docs/LEZIONI-AGENTI.md`, alla fine aggiungi lì gli ostacoli nuovi. Chi tocca un CSS legge prima `docs/CSS-MAPPA.md`.
+
+- **Coordinatore** (unico destinatario di report e domande): `local_7520f03c-434e-41f4-b9b8-2a63ee4faf55`. Se finisci il budget, scrivi subito il report parziale e manda un messaggio al coordinatore.
+- **Stato**: worktree condiviso, branch `claude/coordinamento-progetto-0e2de3`, moltissime modifiche NON committate di altri: non annullarle, niente git che scrive (commit, stash, checkout, reset).
+- **Altre due sessioni scrivono in parallelo** su aree diverse (vedi sotto). File condivisi `src/i18n/en.ts` / `it.ts` e `src/data/translations.ts`: solo aggiunte o modifiche puntuali, rileggi la zona subito prima di ogni Edit.
+- **Origine dei difetti**: `docs/report-fix/qa-desktop.md` e `docs/report-fix/qa-mobile.md` (leggi i percorsi citati). Fixture in `scripts/qa/fixtures/`.
+- **Verifiche**: test pertinenti durante il lavoro; alla fine `npm run check:delegato`. Niente suite completa, niente browser (lo fa il ricontrollo QA).
+- **Lista dei passi**: tieni aggiornato `update_plan` passo per passo (piano completo al primo messaggio).
+- **Report**: file indicato sotto, con esito per punto, file cambiati, comandi ed esito, cosa NON è verificato, righe "Da ricontrollare nel browser" (percorso preciso: fixture, clic, atteso).
+- Prima di correggere, VERIFICA nel codice che il difetto esista: il QA descrive ciò che ha visto, non la causa.
+
+## Fix 1 — logica (report `docs/report-fix/fix-qa-1.md`)
+Area: `src/utils/weaponOptionalModifiers.ts`, `weaponOwnRules.ts`, `itemRuleChoices.ts`, pannello armi/opzioni arma, `featSupplementRules.ts` e la riga di scelta dei talenti, `src/utils/situationalEffects.ts` (solo per il punto 3; la sessione Fix 2 tocca lo stesso file per le etichette: modifiche puntuali).
+1. **Chimera's Claw: scelta della testa irraggiungibile** (qa-desktop P8; gravità alta se confermata). L'arma aggiunta da Armi mostra il modificatore "(solo se: Dragon Head)" ma l'utente non trova dove scegliere la testa. Il lotto E (`docs/report-fix/lotto-e.md`, test `src/utils/itemModes.test.ts`) dichiara la modalità gestita: capire perché dalla UI delle armi non si raggiunge e renderla sceglibile (stesso select delle modalità, in "Opzioni arma" o nel dettaglio). Prova attesa: test che, scelta la testa di drago su un'arma in `character.weapons`, il modificatore diventa applicabile; senza scelta resta non applicato.
+2. **Spell Trickster Dedication: "Scelta richiesta" sulla seconda scelta facoltativa** (qa-mobile P4, `featSupplementRules.ts` ~404 `optional`). La riga facoltativa non deve dire "Scelta richiesta" né contare tra le scelte mancanti, su desktop e mobile. Prova attesa: test sull'helper che calcola l'etichetta/lo stato "mancante" con `optional: true` → non richiesta.
+3. **Do You Know Who I Am?: "+1 Intimidire" offerto anche con "— nessuna —"** (qa-desktop P7). Leggi la descrizione completa del talento nel JSON: se senza città/metropoli il bonus non spetta, senza scelta non va offerto nessun modificatore. Prova attesa: test in `featOptionPicks.test.ts`: nessuna scelta → 0 modificatori opzionali del talento; Città → +1; Metropoli → +2.
+4. (solo verifica, correggi se è un difetto) **Icona del Punto Focus già "used" appena la riserva nasce** (qa-desktop P4: Blessing of the Sun Gods su guerriero senza focus): la riserva nuova deve partire piena? Riporta cosa hai trovato.
+
+## Fix 2 — etichette delle scelte e del pannello situazionale (report `docs/report-fix/fix-qa-2.md`)
+Area: `src/utils/situationalEffects.ts` (etichette di bersagli e predicati), `SituationalEffectsPanel.tsx`, etichette delle modalità degli oggetti (GearPanel / `itemRuleChoices.ts`), `archetypeSpellFeats.ts` (etichette nel modale di scelta), `it.ts`/`en.ts`, `translations.ts`.
+1. **Modalità degli oggetti in inglese** (qa-mobile P6, qa-desktop P8): voci del select ("Spring/Summer/Fall/Winter", "Pierce the night / Reveal the unseen / See through death", teste di Chimera's Claw), toggle "Current Season", "12d6 spirit danni" nella descrizione della Visiera. Serve un meccanismo di traduzione delle etichette di scelta (tabella IT per etichetta, con ripiego sull'inglese), non stringhe sparse.
+2. **Pannello situazionale** (qa-mobile P5, qa-desktop P8): "Initiative Perception" come bersaglio non tradotto; "solo se: Webbing / Spring / Current Season / Dragon Head" (predicato in inglese); "solo se: Solo con azione: …" (prefisso doppio).
+3. **Devout Magic**: il modale di scelta e la riga mostrano "Lay on Hands" / "Shields of the Spirit" in inglese (qa-mobile P7), mentre tra i focus il nome è italiano: usare il nome localizzato dell'incantesimo.
+Prova attesa: test che, in italiano, le etichette dei punti 1-3 escono tradotte (almeno un caso per punto) e in inglese restano invariate.
+
+## Fix 3 — inglese residuo in divinità e modali di classe, più un vuoto di layout (report `docs/report-fix/fix-qa-3.md`)
+Area: `src/components/browse/ContentBrowser.tsx`, `src/components/desktop/DeityBrowser.tsx`, `SummonerModal.tsx`, `NecromancerModal.tsx`, CSS del selettore talenti, `it.ts`/`en.ts`. NON toccare `situationalEffects.ts`, `featSupplementRules.ts`, file delle armi.
+1. **Divinità**: in `/browse` → Divinità "Arma preferita" e "Fonte divina" in inglese (il selettore della scheda le traduce già: riusare la stessa funzione); "Incantesimi del chierico" con nomi inglesi nel selettore e in `/browse` (usare il nome localizzato dell'incantesimo); voce di elenco "Atheists and Free Agents". (La descrizione lunga in inglese citata dai QA è già stata rimossa: controlla solo che non compaia.)
+2. **Modali di classe**: Gestione Evocatore → Panoramica mostra la descrizione dell'eidolon in inglese (dalla riga "Eidolon" del piano livelli è in italiano: stessa fonte localizzata); "CD DEL EVOCATORE / CD DEL STREGA" (articolo: riformulare, es. "CD di classe (Evocatore)" o equivalente senza preposizione articolata); modale Necromante: tab "Thrall", "Incantesimi grave", "Necrotic Bomb" (coerenti con `translations.ts` e `docs/GLOSSARIO-IT.md`).
+3. **Selettore talenti**: vuoto di ~130 px tra l'avviso "Altri risultati…" e la prima riga (qa-mobile P1, 375 px); tab "Divinità" tagliata nella strip delle categorie di `/browse` a 1440 px (se è solo scorrimento orizzontale voluto, lascia e scrivilo).
+Prova attesa: test per i punti 1 e 2 dove esiste una funzione pura (nome localizzato dell'arma preferita/fonte/incantesimo; etichetta della CD); per i punti di solo aspetto, la riga "Da ricontrollare nel browser".

@@ -1,0 +1,12 @@
+/* Elenco dei personaggi: Duplica ed Elimina nell'angolo della carta. La misura minima sta qui e non in linea perche' sul telefono sale a 44 px. */
+.character-card-actions > .btn {
+    min-width: 40px;
+    min-height: 40px;
+}
+
+@media (max-width: 767.98px) {
+    .character-card-actions > .btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

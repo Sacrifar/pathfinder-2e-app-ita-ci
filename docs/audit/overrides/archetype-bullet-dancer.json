@@ -1,0 +1,27 @@
+{
+ "Black Powder Blaze": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Bullet Dancer Burn": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Bullet Dancer Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "GrantItem di un'azione (Stance) non risolto e MartialProficiency non letta; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Bullet Dancer Reload": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Ranged Disarm": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
