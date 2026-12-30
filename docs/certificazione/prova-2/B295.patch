@@ -1,0 +1,37 @@
+diff --git a/src/styles/mobile-character-sheet.css b/src/styles/mobile-character-sheet.css
+--- a/src/styles/mobile-character-sheet.css
++++ b/src/styles/mobile-character-sheet.css
+@@ -531,4 +531,4 @@
+        tutte visibili, niente scroll orizzontale, la strip non si restringe ne' taglia; bersagli touch >= 44px. */
+-    body:has(.mobile-sheet-host) .modal-overlay .detail-modal :is([class$="-tabs"], [class*="-tabs "]) { display: flex; flex-direction: row; flex-wrap: wrap; flex: 0 0 auto; flex-shrink: 0; height: auto; min-height: min-content; overflow: visible; max-width: 100%; gap: 4px; padding-bottom: 6px; }
+-    body:has(.mobile-sheet-host) .modal-overlay .detail-modal :is([class$="-tabs"], [class*="-tabs "]) > :is(button, [role="tab"]) { flex: 1 1 auto; justify-content: center; min-height: 44px; white-space: nowrap; padding-inline: 10px; font-size: 13px; margin-bottom: 0; transform: none; }
++    body:has(.mobile-sheet-host) .modal-overlay .detail-modal [class$="-tabs"] { flex-wrap: wrap; }
++    body:has(.mobile-sheet-host) .modal-overlay .detail-modal :is(.rogue-tabs, .fighter-tabs, .witch-tabs, .gunslinger-tabs, .swashbuckler-tabs, .guardian-tabs) { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+     body:has(.mobile-sheet-host) .modal-overlay [class$="-modal-content"] { max-width: 100%; padding: 12px; }
+diff --git a/src/styles/desktop.css b/src/styles/desktop.css
+--- a/src/styles/desktop.css
++++ b/src/styles/desktop.css
+@@ -11998,14 +11998,11 @@ h4.rich-description-heading { font-size: 0.95em; color: var(--desktop-text); tex
+ /* Tab delle modali di classe: mai troncate a meta' parola; vanno a capo su piu' righe quando non ci stanno (niente scroll nascosto) */
+-.detail-modal :is([class$="-tabs"], [class*="-tabs "]) {
+-    flex-wrap: wrap;
+-    flex-shrink: 0;
+-    overflow: visible;
+-    max-width: 100%;
+-    padding-bottom: 4px;
+-}
+-.detail-modal :is([class$="-tabs"], [class*="-tabs "]) > :is(button, [role="tab"]) {
+-    flex: 0 0 auto;
+-    white-space: nowrap;
+-    padding-inline: 10px;
+-}
++.detail-modal :is(.rogue-tabs, .fighter-tabs, .witch-tabs, .gunslinger-tabs, .swashbuckler-tabs, .guardian-tabs) {
++    overflow-x: auto;
++    scrollbar-width: thin;
++}
++.detail-modal :is(.rogue-tab, .fighter-tab, .witch-tab, .gunslinger-tab, .swashbuckler-tab, .guardian-tab) {
++    flex-shrink: 0;
++    white-space: nowrap;
++    padding-inline: 8px;
++}
+ /* These class panels scroll without top or side padding. Leave the active underline visible. */
