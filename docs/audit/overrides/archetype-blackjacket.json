@@ -1,0 +1,42 @@
+{
+ "Battlefield Agility": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Belay That!": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Blackjacket Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenze curate in featSkillGrants + GrantItem; FlatModifier Intimidire con predicato (opzionale); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Close Contract": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Lead by Example": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier tiro per colpire con predicato (opzionale)"
+ },
+ "Mercenary Motivation": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Percezione/prove con predicato (opzionale per tiro)"
+ },
+ "Nothing Personal": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Opportune Opening": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption/EphemeralEffect (non lette)"
+ }
+}
