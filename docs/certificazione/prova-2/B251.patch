@@ -1,0 +1,16 @@
+diff --git a/src/components/desktop/SpellsPanel.tsx b/src/components/desktop/SpellsPanel.tsx
+--- a/src/components/desktop/SpellsPanel.tsx
++++ b/src/components/desktop/SpellsPanel.tsx
+@@ -1265,3 +1265,3 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
+                                         <span className="stat-label">{isHealingSpell(viewingSpell) ? (t('spell.healingLabel') || 'Healing') : (t('spell.damage') || 'Damage')}</span>
+-                                        <span className="stat-value damage-text">{spellDamageDisplay(viewingSpell, applySpellshapeDamageType(character, viewingSpell, applySpellcastingModifier(getDisplayedSpellDamage(viewingSpell, character.level || 1), keyModForSpell(viewingSpell)), { classSpell: true, origin: 'any' }), undefined, '', isHealingSpell(viewingSpell) ? 'healing' : 'damage')}</span>
++                                        <span className="stat-value damage-text">{spellDamageDisplay(viewingSpell, applySpellshapeDamageType(character, viewingSpell, applySpellcastingModifier(viewingSpell.damage, keyModForSpell(viewingSpell)), { classSpell: true, origin: 'any' }), undefined, '', isHealingSpell(viewingSpell) ? 'healing' : 'damage')}</span>
+                                     </div>
+diff --git a/src/components/desktop/spells/SpellBrowserModal.tsx b/src/components/desktop/spells/SpellBrowserModal.tsx
+--- a/src/components/desktop/spells/SpellBrowserModal.tsx
++++ b/src/components/desktop/spells/SpellBrowserModal.tsx
+@@ -209,3 +209,3 @@ export const SpellBrowserModal: React.FC<SpellBrowserModalProps> = ({
+                                         <span className="stat-label">{isHealingSpell(selectedSpell) ? (t('spell.healingLabel') || 'Healing') : (t('spell.damage') || 'Damage')}</span>
+-                                        <span className="stat-value damage-text">{spellDamageDisplay(selectedSpell, applySpellcastingModifier(getDisplayedSpellDamage(selectedSpell, character.level || 1), keyMod), undefined, '', isHealingSpell(selectedSpell) ? 'healing' : 'damage')}</span>
++                                        <span className="stat-value damage-text">{spellDamageDisplay(selectedSpell, applySpellcastingModifier(selectedSpell.damage, keyMod), undefined, '', isHealingSpell(selectedSpell) ? 'healing' : 'damage')}</span>
+                                     </div>
