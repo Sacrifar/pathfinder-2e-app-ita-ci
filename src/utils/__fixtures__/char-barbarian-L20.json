@@ -1,0 +1,998 @@
+{
+ "id": "ee7cdf1b-80cb-4913-9aa3-a3d09bd96403",
+ "name": "Thandrin Garnom",
+ "ancestryId": "IiG7DgeLWYrSNXuX",
+ "backgroundId": "6UmhTxOQeqFnppxx",
+ "classId": "YDRiP7uVvr9WRhOI",
+ "level": 20,
+ "abilityScores": {
+  "str": 22,
+  "dex": 16,
+  "con": 22,
+  "int": 11,
+  "wis": 20,
+  "cha": 16
+ },
+ "abilityBoosts": {
+  "ancestry": [
+   "con",
+   "wis"
+  ],
+  "background": [
+   "con",
+   "str"
+  ],
+  "class": "str",
+  "free": [
+   "str",
+   "dex",
+   "con",
+   "wis"
+  ],
+  "levelUp": {
+   "1": [
+    "str",
+    "dex",
+    "con",
+    "int",
+    "wis"
+   ],
+   "5": [
+    "cha",
+    "con",
+    "str",
+    "dex"
+   ],
+   "10": [
+    "str",
+    "wis",
+    "con",
+    "cha"
+   ],
+   "15": [
+    "str",
+    "wis",
+    "cha",
+    "con"
+   ],
+   "20": [
+    "str",
+    "wis",
+    "con",
+    "cha"
+   ]
+  }
+ },
+ "hitPoints": {
+  "current": 408,
+  "max": 408,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "legendary",
+   "assuranceRanks": 1
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Warfare Lore",
+   "ability": "int",
+   "proficiency": "trained"
+  }
+ ],
+ "saves": {
+  "fortitude": "legendary",
+  "reflex": "master",
+  "will": "master"
+ },
+ "perception": "master",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "master",
+  "itemBonus": 0,
+  "acBonus": 4,
+  "dexCap": 1
+ },
+ "speed": {
+  "land": 40
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "master"
+  },
+  {
+   "category": "martial",
+   "proficiency": "master"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "master"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "master"
+  },
+  {
+   "category": "medium",
+   "proficiency": "master"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "master"
+  }
+ ],
+ "feats": [
+  {
+   "featId": "adopted-ancestry",
+   "level": 1,
+   "source": "heritage",
+   "slotType": "ancestry",
+   "choices": [
+    "dwarf"
+   ],
+   "choiceMap": {
+    "adopted-ancestry_ancestry_0": "dwarf"
+   },
+   "grantedBy": "hFBwsVcSnNCJoimo"
+  },
+  {
+   "featId": "sudden-charge",
+   "level": 1,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "raging-intimidation",
+   "level": 1,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "intimidating-glare",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "class",
+   "grantedBy": "raging-intimidation"
+  },
+  {
+   "featId": "unconventional-weaponry",
+   "level": 1,
+   "source": "ancestry",
+   "slotType": "ancestry",
+   "choices": [
+    "Dwarven War Axe"
+   ],
+   "choiceMap": {
+    "unconventional-weaponry_weapon_0": "Dwarven War Axe"
+   }
+  },
+  {
+   "featId": "titan-wrestler",
+   "level": 2,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "adrenaline-rush",
+   "level": 2,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "incredible-initiative",
+   "level": 3,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "hefty-hauler",
+   "level": 4,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "general-training",
+   "level": 5,
+   "source": "ancestry",
+   "slotType": "ancestry",
+   "choices": [
+    "diehard"
+   ],
+   "choiceMap": {
+    "general-training_feat_0": "diehard"
+   }
+  },
+  {
+   "featId": "diehard",
+   "level": 5,
+   "source": "bonus",
+   "slotType": "ancestry",
+   "grantedBy": "general-training"
+  },
+  {
+   "featId": "assurance",
+   "level": 6,
+   "source": "skill",
+   "slotType": "skill",
+   "choices": [
+    "Athletics"
+   ],
+   "choiceMap": {
+    "assurance_assurance_0": "Athletics"
+   }
+  },
+  {
+   "featId": "reactive-strike",
+   "level": 6,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "toughness",
+   "level": 7,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "group-coercion",
+   "level": 8,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "raging-athlete",
+   "level": 8,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "mountain's-stoutness",
+   "level": 9,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "intimidating-prowess",
+   "level": 10,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "silencing-strike",
+   "level": 10,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "canny-acumen",
+   "level": 11,
+   "source": "general",
+   "slotType": "general",
+   "choices": [
+    "system.saves.reflex.rank"
+   ],
+   "choiceMap": {
+    "canny-acumen_cannyAcumen_0": "system.saves.reflex.rank"
+   }
+  },
+  {
+   "featId": "lasting-coercion",
+   "level": 12,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "instinctive-strike",
+   "level": 12,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "advanced-general-training",
+   "level": 13,
+   "source": "ancestry",
+   "slotType": "ancestry",
+   "choices": [
+    "numb-to-death"
+   ],
+   "choiceMap": {
+    "advanced-general-training_advancedGeneralTraining_0": "numb-to-death"
+   }
+  },
+  {
+   "featId": "numb-to-death",
+   "level": 13,
+   "source": "bonus",
+   "slotType": "ancestry",
+   "grantedBy": "advanced-general-training"
+  },
+  {
+   "featId": "powerful-leap",
+   "level": 14,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "whirlwind-strike",
+   "level": 14,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "fleet",
+   "level": 15,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "terrified-retreat",
+   "level": 16,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "furious-vengeance",
+   "level": 16,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "bounce-back",
+   "level": 17,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "cloud-jump",
+   "level": 18,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "perfect-clarity",
+   "level": 18,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "battle-cry",
+   "level": 19,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "lead-climber",
+   "level": 20,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "quaking-stomp",
+   "level": 20,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "quick-coercion",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "general"
+  },
+  {
+   "featId": "scare-to-death",
+   "level": 17,
+   "source": "bonus",
+   "slotType": "general"
+  }
+ ],
+ "skillIncreases": {
+  "3": "athletics",
+  "5": "intimidation",
+  "7": "stealth",
+  "9": "athletics",
+  "11": "intimidation",
+  "13": "stealth",
+  "15": "athletics",
+  "17": "intimidation",
+  "19": "stealth"
+ },
+ "intBonusSkills": {},
+ "equipment": [
+  {
+   "id": "6I4YJAQUbTAqbpsI",
+   "instanceId": "inst-mwe35kx1-1-uh1oux",
+   "name": "Pick",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   },
+   "runes": {
+    "potencyRune": 1,
+    "strikingRune": "striking"
+   },
+   "customization": {
+    "material": "coldIron",
+    "materialGrade": "standard"
+   }
+  },
+  {
+   "id": "62nnVQvGhoVLLl2K",
+   "instanceId": "inst-mwe35kx7-2-pf80nv",
+   "name": "Crossbow",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 2
+   },
+   "runes": {
+    "potencyRune": 1,
+    "strikingRune": "striking"
+   }
+  },
+  {
+   "id": "8COlYvHe6hKCXY8x",
+   "instanceId": "inst-mwe35kxe-3-7s2huu",
+   "name": "Greataxe",
+   "bulk": 2,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 2
+   },
+   "runes": {
+    "potencyRune": 2,
+    "strikingRune": "greaterStriking",
+    "propertyRunes": [
+     "impactful",
+     "frost"
+    ]
+   },
+   "customization": {
+    "material": "dawnsilver",
+    "materialGrade": "standard"
+   }
+  },
+  {
+   "id": "7tKkkF8eZ4iCLJtp",
+   "instanceId": "inst-mwe35kxk-4-c7yz32",
+   "name": "Shortsword",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   },
+   "runes": {
+    "potencyRune": 1,
+    "strikingRune": "striking"
+   }
+  },
+  {
+   "id": "MYnh7w7EL3AcQT41",
+   "instanceId": "inst-mwe35kxp-5-mggejh",
+   "name": "Dwarven War Axe",
+   "bulk": 2,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   },
+   "runes": {
+    "propertyRunes": [
+     "keen",
+     "shockGreater",
+     "holy"
+    ]
+   },
+   "customization": {
+    "material": "adamantine",
+    "materialGrade": "high"
+   }
+  },
+  {
+   "id": "FibwLZ12EIEwLGhw",
+   "instanceId": "inst-mwe35kxv-6-chhv5l",
+   "name": "Light Hammer",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   },
+   "runes": {
+    "potencyRune": 1,
+    "strikingRune": "striking",
+    "propertyRunes": [
+     "returning"
+    ]
+   }
+  },
+  {
+   "id": "rQWaJhI5Bko5x14Z",
+   "instanceId": "inst-mwe35ky2-7-d2xwpj",
+   "name": "Dagger",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   },
+   "runes": {
+    "potencyRune": 2,
+    "strikingRune": "greaterStriking"
+   }
+  },
+  {
+   "id": "r0ifJfoz8aqf0mwk",
+   "instanceId": "inst-mwe35ky8-8-r49hdw",
+   "name": "Breastplate",
+   "bulk": 2,
+   "invested": true,
+   "worn": true,
+   "runes": {
+    "potencyRune": 2,
+    "resilientRune": 2,
+    "propertyRunes": [
+     "winged",
+     "fortification"
+    ]
+   }
+  },
+  {
+   "id": "6KdYdFovFBivwI8M",
+   "instanceId": "inst-mwe35kyh-9-jfjcyb",
+   "name": "Striking Snare",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-q-s3rdvo"
+  },
+  {
+   "id": "wBeljBAAFsvgkRMy",
+   "instanceId": "inst-mwe35kyi-a-c6o98s",
+   "name": "Handcuffs (Average)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-o-l2n08i"
+  },
+  {
+   "id": "zvLyCVD8g2PdHJAc",
+   "instanceId": "inst-mwe35kyk-b-fd5fht",
+   "name": "Thieves' Toolkit",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-o-l2n08i"
+  },
+  {
+   "id": "uiJAR3jQbQHhiP3Q",
+   "instanceId": "inst-mwe35kyk-c-4bctim",
+   "name": "Charlatan's Cape",
+   "bulk": 0.1,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "s1vB3HdXjMigYAnY",
+   "instanceId": "inst-mwe35kyl-d-ll6qti",
+   "name": "Healer's Toolkit",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-o-l2n08i"
+  },
+  {
+   "id": "G4cmHHhAChAlypFN",
+   "instanceId": "inst-mwe35kyn-e-m30a3t",
+   "name": "Rope of Climbing (Lesser)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-o-l2n08i"
+  },
+  {
+   "id": "nNtakXnSrcXWndBV",
+   "instanceId": "inst-mwe35kyp-f-dwowye",
+   "name": "Traveler's Any-Tool",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-o-l2n08i"
+  },
+  {
+   "id": "G7haQ5gDt30ftJLC",
+   "instanceId": "inst-mwe35kyq-g-07jzn4",
+   "name": "Healing Potion (Moderate)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-q-s3rdvo"
+  },
+  {
+   "id": "XWkeL34yJK6t5qUE",
+   "instanceId": "inst-mwe35kyq-h-npi0qt",
+   "name": "Antidote (Greater)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-o-l2n08i"
+  },
+  {
+   "id": "ecqz1iUGtyQEkZwy",
+   "instanceId": "inst-mwe35kyq-i-7ucu1v",
+   "name": "Boots of Bounding",
+   "bulk": 0.1,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "14rbefsoClgClRQ8",
+   "instanceId": "inst-mwe35kyr-j-bgqn2p",
+   "name": "Ring of Sustenance",
+   "bulk": 0,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "KlJSw919hpN6V9oK",
+   "instanceId": "inst-mwe35kys-k-v51vmb",
+   "name": "Potion of Flying (Standard)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-o-l2n08i"
+  },
+  {
+   "id": "bTLmJMATrrtq8NuT",
+   "instanceId": "inst-mwe35kys-l-0ndrhg",
+   "name": "Dragonscale Amulet",
+   "bulk": 0,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "mJSCOIJllj2GtACC",
+   "instanceId": "inst-mwe35kyt-m-f9mny8",
+   "name": "Grinning Pugwampi",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "rXZxM7SbqEnvXyal",
+   "instanceId": "inst-mwe35kyu-n-gq9b5u",
+   "name": "Clothing (High-Fashion Fine)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35kyw-o-l2n08i"
+  },
+  {
+   "id": "jkb2WNby4mjcYqq9",
+   "instanceId": "inst-mwe35kyw-o-l2n08i",
+   "name": "Spacious Pouch (Type III)",
+   "bulk": 1,
+   "invested": false,
+   "worn": true,
+   "quantity": 1,
+   "isContainer": true,
+   "capacity": 100
+  },
+  {
+   "id": "ANzB9WzlGQXDn76G",
+   "instanceId": "inst-mwe35kyw-p-mgpalm",
+   "name": "Antidote (Major)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "3lgwjrFEsQVKzhh7",
+   "instanceId": "inst-mwe35kyw-q-s3rdvo",
+   "name": "Backpack",
+   "bulk": 0,
+   "invested": false,
+   "worn": true,
+   "isContainer": true,
+   "capacity": 4
+  },
+  {
+   "id": "jkb2WNby4mjcYqq9",
+   "instanceId": "inst-mwe35kyw-r-jc7nmy",
+   "name": "Spacious Pouch (Type III)",
+   "bulk": 1,
+   "invested": false,
+   "worn": true,
+   "isContainer": true,
+   "capacity": 100
+  }
+ ],
+ "equippedArmor": "r0ifJfoz8aqf0mwk",
+ "equippedShield": "",
+ "currency": {
+  "cp": 0,
+  "sp": 0,
+  "gp": 906,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [
+  {
+   "id": "feat:incredible-initiative:initiative",
+   "name": "Incredible Initiative",
+   "bonus": 2,
+   "type": "circumstance",
+   "selector": "initiative",
+   "source": "feat:Incredible Initiative"
+  },
+  {
+   "id": "feat:fleet:speed",
+   "name": "Fleet",
+   "bonus": 5,
+   "type": "circumstance",
+   "selector": "speed",
+   "source": "feat:Fleet"
+  },
+  {
+   "id": "equipment:uiJAR3jQbQHhiP3Q:skill-deception",
+   "name": "Charlatan's Cape",
+   "bonus": 2,
+   "type": "item",
+   "selector": "skill-deception",
+   "source": "equipment:Charlatan's Cape"
+  },
+  {
+   "id": "equipment:ecqz1iUGtyQEkZwy:speed",
+   "name": "Boots of Bounding",
+   "bonus": 5,
+   "type": "item",
+   "selector": "speed",
+   "source": "equipment:Boots of Bounding"
+  }
+ ],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [
+  {
+   "id": "derived:item:bTLmJMATrrtq8NuT:Resistance:acid",
+   "type": "acid",
+   "value": 5,
+   "origin": "derived",
+   "source": {
+    "kind": "item",
+    "name": "Dragonscale Amulet"
+   }
+  },
+  {
+   "id": "derived:item:bTLmJMATrrtq8NuT:Resistance:cold",
+   "type": "cold",
+   "value": 5,
+   "origin": "derived",
+   "source": {
+    "kind": "item",
+    "name": "Dragonscale Amulet"
+   }
+  },
+  {
+   "id": "derived:item:bTLmJMATrrtq8NuT:Resistance:electricity",
+   "type": "electricity",
+   "value": 5,
+   "origin": "derived",
+   "source": {
+    "kind": "item",
+    "name": "Dragonscale Amulet"
+   }
+  },
+  {
+   "id": "derived:item:bTLmJMATrrtq8NuT:Resistance:fire",
+   "type": "fire",
+   "value": 5,
+   "origin": "derived",
+   "source": {
+    "kind": "item",
+    "name": "Dragonscale Amulet"
+   }
+  },
+  {
+   "id": "derived:item:bTLmJMATrrtq8NuT:Resistance:poison",
+   "type": "poison",
+   "value": 5,
+   "origin": "derived",
+   "source": {
+    "kind": "item",
+    "name": "Dragonscale Amulet"
+   }
+  },
+  {
+   "id": "derived:barbarian:raging-resistance:physical",
+   "type": "physical",
+   "value": 9,
+   "exceptions": [
+    "non-weapon damage"
+   ],
+   "origin": "derived",
+   "source": {
+    "kind": "feat",
+    "name": "Raging Resistance",
+    "nameIt": "Resistenza Furiosa"
+   },
+   "conditional": true
+  }
+ ],
+ "immunities": [],
+ "customResources": [],
+ "pets": [],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": false,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": false,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T21:54:28.210Z",
+ "updatedAt": "2026-11-12T21:54:28.211Z",
+ "biography": {
+  "age": "45",
+  "gender": "Male"
+ },
+ "xp": 0,
+ "heritageId": "hFBwsVcSnNCJoimo",
+ "classSpecializationId": "instinct_fury",
+ "abilityBaseScores": {
+  "int": 9,
+  "cha": 8
+ },
+ "classDCProficiency": "master",
+ "classKeyAbility": "str",
+ "classDCs": [],
+ "senses": [],
+ "languages": [
+  "Common",
+  "Dwarven"
+ ],
+ "unassignedLanguageSlots": 0,
+ "generalStats": {
+  "dyingMax": 5,
+  "recoveryDcModifier": -4,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "spellcasting": {
+  "tradition": "arcane",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "cha",
+  "proficiency": "trained",
+  "spellSlots": {},
+  "knownSpells": [
+   "VlNcjmYyu95vOUe8"
+  ],
+  "focusPool": {
+   "current": 0,
+   "max": 0
+  },
+  "innateSpells": [],
+  "itemGrantedSpells": [
+   "VlNcjmYyu95vOUe8"
+  ]
+ },
+ "archetypeDedications": {},
+ "backgroundLoreChoice": "Warfare Lore",
+ "manualSkillTraining": [
+  "society",
+  "stealth",
+  "survival"
+ ],
+ "chosenLanguages": [
+  "Dwarven"
+ ]
+}

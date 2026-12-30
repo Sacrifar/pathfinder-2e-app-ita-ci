@@ -1,0 +1,557 @@
+{
+ "Rage": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle activeRage, +2/+1 danno mischia, PF temp (immunita' PF temp non tracciata)"
+ },
+ "Instinct": {
+  "status": "P",
+  "priority": "M",
+  "note": "tutti i 10 istinti selezionabili (aggiunti Superstition, Decay, Ligneous, Bloodrager); scelte per Raging Resistance (energia Gigante, tradizioni Superstizione) nel modale Barbaro; descrizioni inventate sostituite"
+ },
+ "Quick-Tempered": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo azione libera nel pannello"
+ },
+ "Animal Instinct": {
+  "status": "A",
+  "priority": "-",
+  "note": "Bestial Rage: attacchi disarmati dell'animale scelto (22 animali, gruppo rissa) solo in furia al posto di armi e Pugno, dado +1 passo dal 7o, Furia 5/12 su quegli attacchi (barbarianAnimalInstinct.ts, scelta nel modale); non generata la ragnatela del ragno (nessun danno); divieto di armi applicato via lista attacchi"
+ },
+ "Dragon Instinct": {
+  "status": "A",
+  "priority": "-",
+  "note": "danno 4/8/16 e tipo ok; Dragon's Rage Breath ora gestito nel modale Barbaro; Dragon's Rage Wings gestita"
+ },
+ "Elemental Instinct": {
+  "status": "A",
+  "priority": "-",
+  "note": "tipo danno e Raging Resistance ok; Elemental Evolution gestita (secondo tipo scelto nel modale, usato con l'opzione istinto sul pulsante Furia)"
+ },
+ "Fury Instinct": {
+  "status": "A",
+  "priority": "-",
+  "note": "danno 3/7/13 ok; Raging Resistance ok; il talento bonus di 1o livello si sceglie nel modale Barbaro (barbarianInstinctChoice.furyFeat) ed e' concesso come voce 'bonus' di classe (grantedBy instinct:fury), ricostruita a ogni ricalcolo, senza duplicati; rif: barbarianFuryFeat, BarbarianModal"
+ },
+ "Giant Instinct": {
+  "status": "P",
+  "priority": "L",
+  "note": "danno con toggle arma piu' grande ok (6/10/18); con il toggle in furia si applica Goffo 1 non rimovibile (condizione derivata in getEffectiveConditions); Raging Resistance ok; Titan Mauler (testo del manuale: accesso a un'arma di una taglia superiore, di qualunque tipo disponibile alla creazione, con Prezzo e Ingombro normali per quella taglia): l'arma si aggiunge a mano in inventario e si segna con l'opzione 'Arma Large' di WeaponOptionsModal; nessuna concessione automatica"
+ },
+ "Spirit Instinct": {
+  "status": "A",
+  "priority": "-",
+  "note": "danno 3/7/13 spirito con toggle; Ghost Touch non ha un valore numerico: resta l'etichetta sull'arma, da gestire al tavolo; Raging Resistance (vuoto + non morti) ok"
+ },
+ "Superstition Instinct": {
+  "status": "P",
+  "priority": "L",
+  "note": "selezionabile; danno Rage 3/7/13 (toggle bersaglio visto lanciare 4/8/16) e Raging Resistance ok; +2 stato TS contro magia dalla regola Foundry (modificatore opzionale); recupero PF 1/10 min e Frightened al tavolo"
+ },
+ "Decay Instinct": {
+  "status": "A",
+  "priority": "-",
+  "note": "Furia Marcescente (veleno, toggle istinto) e Raging Resistance ok; danno a fine turno 1/5/10 applicato da tickRage (PF temporanei prima) con opzione istinto attiva"
+ },
+ "Ligneous Instinct": {
+  "status": "A",
+  "priority": "-",
+  "note": "Furia Lignea (6/10/18, toggle istinto) con -10 Velocita' terrestre applicato; Raging Resistance (perforante/tagliente, debolezza fuoco 3+Con) ok"
+ },
+ "Bloodrager": {
+  "status": "P",
+  "priority": "L",
+  "note": "selezionabile; danno Rage 2/4/8 e Raging Resistance ok; sanguinamento persistente 1/2/4 come modificatore opzionale sul Colpo (getBloodragerBleed); danno Furia agli incantesimi con attacco e Bloodrager Dedication non modellati"
+ },
+ "Furious Footfalls": {
+  "status": "A",
+  "priority": "-",
+  "note": "recalcMovementSenses (FlatModifier + AdjustModifier)"
+ },
+ "Brutality": {
+  "status": "A",
+  "priority": "-",
+  "note": "rank armi ok; specializzazione critica per attacchi in mischia e disarmati mentre si e' in furia (hasBrutalityCritSpec, mostrata nel pannello armi)"
+ },
+ "Juggernaut": {
+  "status": "A",
+  "priority": "-",
+  "note": "successo -> critico in Tempra dal rango maestro (saveDegreeUpgrades: tooltip del TS), verificato"
+ },
+ "Greater Juggernaut": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra leggendaria: fallimento critico -> fallimento e meta danno sul fallimento (saveDegreeUpgrades), verificato"
+ },
+ "Indomitable Will": {
+  "status": "A",
+  "priority": "-",
+  "note": "successo -> critico in Volonta' dal rango maestro (saveDegreeUpgrades), verificato"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts condiviso"
+ },
+ "Greater Weapon Specialization (Barbarian)": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts condiviso"
+ },
+ "Raging Resistance": {
+  "status": "A",
+  "priority": "-",
+  "note": "resistenze 3+Con per istinto (8+Con con Unstoppable Juggernaut) scritte in recalculateResistances come voci situazionali (furia), debolezza al fuoco ligneo; rimosso il rilevatore di un talento inesistente e i valori segnaposto"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions"
+ },
+ "Mighty Rage": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD classe ok; bonus danno primo Strike senza toggle"
+ },
+ "Medium Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions"
+ },
+ "Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions"
+ },
+ "Perception Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions"
+ },
+ "Heightened Senses": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions"
+ },
+ "Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions"
+ },
+ "Revitalizing Rage": {
+  "status": "D",
+  "priority": "L",
+  "note": "nessun tracking cooldown PF temp"
+ },
+ "Devastator": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD master ok; resistenze ignorate non modellate"
+ },
+ "Acute Vision": {
+  "status": "A",
+  "priority": "-",
+  "note": "Sense in rage"
+ },
+ "Adrenaline Rush": {
+  "status": "A",
+  "priority": "-",
+  "note": "bulk con predicato rage"
+ },
+ "Draconic Arrogance": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale sul tiro"
+ },
+ "Moment of Clarity": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Raging Intimidation": {
+  "status": "B",
+  "priority": "L",
+  "note": "detector solo in file morto"
+ },
+ "Raging Thrower": {
+  "status": "A",
+  "priority": "-",
+  "note": "usato in getRageStrikeDamage"
+ },
+ "Acute Scent": {
+  "status": "A",
+  "priority": "-",
+  "note": "Sense in rage"
+ },
+ "Bashing Charge": {
+  "status": "A",
+  "priority": "L",
+  "note": "FlatModifier opzionale"
+ },
+ "Elemental Evolution": {
+  "status": "A",
+  "priority": "-",
+  "note": "secondo tipo di danno scelto nel modale (opzioni per elemento come ChoiceSet Foundry), usato con l'opzione istinto sul pulsante Furia"
+ },
+ "Furious Finish": {
+  "status": "A",
+  "priority": "-",
+  "note": "pulsante nel modale (tab Furia): bonus circostanza al danno = round rimasti (max 10) per un round, termina la Furia e aggiunge Affaticato"
+ },
+ "No Escape": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Second Wind": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Shake it Off": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Ghost Wrangler": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto Ghost Touch sui pugni e prove di Forza contro incorporei: nessun valore numerico, al tavolo"
+ },
+ "Oversized Throw": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Raging Athlete": {
+  "status": "A",
+  "priority": "-",
+  "note": "BaseSpeed climb/swim in rage"
+ },
+ "Scars of Steel": {
+  "status": "C",
+  "priority": "L",
+  "note": "Resistance su RollOption; reazione senza toggle"
+ },
+ "Spiritual Guides": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Supernatural Senses": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Wounded Rage": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Animal Skin": {
+  "status": "A",
+  "priority": "-",
+  "note": "in furia senza armatura: +2 oggetto alla CA (+3 con Greater Juggernaut), cumulativo con le altre voci oggetto, limite Des +3 (getAnimalSkinAc in sheetStats)"
+ },
+ "Brutal Bully": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Cleave": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Dragon's Rage Breath": {
+  "status": "A",
+  "priority": "-",
+  "note": "cono 30 ft, (livello)d6 del tipo del drago, TS Riflessi base contro CD di classe, 1 uso ogni 10 minuti da ripristinare a mano; nel modale Barbaro (barbarianRageBlasts): danno, CD di classe e uso tracciato; il tiro si fa al tavolo"
+ },
+ "Elemental Explosion": {
+  "status": "A",
+  "priority": "-",
+  "note": "emanazione 15 ft, (livello)d8 del tipo della furia elementale, TS Riflessi base contro CD di classe, richiede Furia e un uso per Furia (segno in activeRage); nel modale Barbaro (barbarianRageBlasts): danno, CD di classe e uso tracciato; il tiro si fa al tavolo"
+ },
+ "Giant's Stature": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle: taglia Large e Goffo 1 (stato -1 a CA, Riflessi, Acrobazia, Furtivita', Furto); portata +5 ft non modellata (nessuna portata calcolata)"
+ },
+ "Inner Strength": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Mage Hunter": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Nocturnal Senses": {
+  "status": "A",
+  "priority": "-",
+  "note": "Sense in rage"
+ },
+ "Scouring Rage": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Spirits' Interference": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Animal Rage": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Animalistic Brutality": {
+  "status": "D",
+  "priority": "L",
+  "note": "dipende dagli attacchi animali inesistenti"
+ },
+ "Disarming Assault": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Follow-Up Assault": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Friendly Toss": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Furious Bully": {
+  "status": "A",
+  "priority": "-",
+  "note": "+2 Athletics in rage"
+ },
+ "Instinctive Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Invulnerable Rager": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza armatura pesante addestrata (esperta dal 13, maestra dal 19) dalla regola Foundry; Quick-Tempered con armatura pesante al tavolo"
+ },
+ "Renewed Vigor": {
+  "status": "A",
+  "priority": "-",
+  "note": "due pulsanti nel modale (senza/con attacco): PF temporanei meta livello + Cos o livello + Cos, il valore piu' alto resta"
+ },
+ "Share Rage": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Thrash": {
+  "status": "B",
+  "priority": "L",
+  "note": "verificato a mano (pilota)"
+ },
+ "Come and Get Me": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle: Off-Guard (-2 circostanza CA); +2 al danno subito e PF temporanei sui colpi a segno dipendono dall'avversario, al tavolo"
+ },
+ "Dragon's Rage Wings": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle: velocita' di volo pari a quella terrestre mentre si e' in furia"
+ },
+ "Desperate Wrath": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle: +2 circostanza ai tiri per colpire, -1 a CA e TS"
+ },
+ "Brutal Critical": {
+  "status": "A",
+  "priority": "-",
+  "note": "DamageDice critical senza dieSize: 1 dado dell'arma (fatale se c'e') come modificatore opzionale solo critico e 2 dadi di sanguinamento persistente come pulsante del persistente (weaponOptionalModifiers.ts)"
+ },
+"Perfect Clarity": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier opzionale"
+ },
+ "Unstoppable Juggernaut": {
+  "status": "A",
+  "priority": "-",
+  "note": "resistenza 3+Con a tutti i danni (regola Foundry) e Raging Resistance 8+Con applicata; reazione a 0 PF solo testo"
+ },
+ "Armor of Fury": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza leggera/media/senza armatura master al 19 in classProgressions (prog [19,3]); la feature Foundry non ha regole"
+ },
+ "Determined Dash": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (2/3 Falcate) solo testo; nessun codice, nessuna regola Foundry"
+ },
+ "Furious Sprint": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione (Falcate in linea retta) solo testo; nessun codice"
+ },
+ "Great Cleave": {
+  "status": "B",
+  "priority": "L",
+  "note": "estende Cleave (a sua volta solo testo): solo testo"
+ },
+ "Impressive Landing": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione su caduta: area 5 ft/5 danni/Off-Guard solo testo"
+ },
+ "Knockback": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione Shove 5 ft solo testo (altri riferimenti nel codice sono Monk)"
+ },
+ "Resounding Blow": {
+  "status": "B",
+  "priority": "L",
+  "note": "Strike con Deafened solo testo; nessun codice"
+ },
+ "Silencing Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "Strike + TS Tempra vs CD di classe (Stunned 1/3) solo testo"
+ },
+ "Tangle of Battle": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione Grapple su critico solo testo"
+ },
+ "Terrifying Howl": {
+  "status": "B",
+  "priority": "L",
+  "note": "Demoralize ad area 30 ft solo testo"
+ },
+ "Embrace the Pain": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione Grapple/Disarm solo testo"
+ },
+ "Furious Grab": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione Grabbed dopo Strike solo testo"
+ },
+ "Predator's Pounce": {
+  "status": "B",
+  "priority": "L",
+  "note": "Stride + Strike (armatura leggera/nessuna) solo testo"
+ },
+ "Spirit's Wrath": {
+  "status": "A",
+  "priority": "-",
+  "note": "attacco dello spettro entro 120 ft: bonus competenza marziale + For + 2, 4d8 + Cos spirito senza danno Furia, critico doppio e Spaventato 1; mostrato nel modale Barbaro (nessuno Strike generato: la penalita' ad attacchi multipli si applica a mano)"
+ },
+ "Sunder Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "Strike + controincantesimo (rango meta livello) solo testo"
+ },
+ "Titan's Stature": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle aggiuntivo: taglia Huge (con Giant's Stature acceso)"
+ },
+ "Unbalancing Sweep": {
+  "status": "B",
+  "priority": "L",
+  "note": "Shove/Trip su 3 nemici solo testo"
+ },
+ "Awesome Blow": {
+  "status": "B",
+  "priority": "L",
+  "note": "estende Knockback (solo testo): solo testo"
+ },
+ "Giant's Lunge": {
+  "status": "B",
+  "priority": "-",
+  "note": "portata 10 ft di tutte le armi finche la furia dura: nessun calcolo della portata nell'app; da gestire al tavolo"
+ },
+ "Impaling Thrust": {
+  "status": "B",
+  "priority": "L",
+  "note": "Strike con Grabbed e sanguinamento persistente solo testo"
+ },
+ "Meditate on This!": {
+  "status": "B",
+  "priority": "L",
+  "note": "accesso Tian Xia; TS Volonta vs CD di classe e paura solo testo"
+ },
+ "Sunder Enchantment": {
+  "status": "B",
+  "priority": "L",
+  "note": "estende Sunder Spell (solo testo): solo testo"
+ },
+ "Vengeful Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione richiede Come and Get Me (solo detector/C); nessun codice proprio"
+ },
+ "Collateral Thrash": {
+  "status": "B",
+  "priority": "L",
+  "note": "estende Thrash (solo testo): TS Riflessi basic vs CD di classe non calcolato"
+ },
+ "Dragon Transformation": {
+  "status": "B",
+  "priority": "-",
+  "note": "polimorfia Large (Forma di Drago 6o rango): nessun sistema di forme; da gestire al tavolo"
+ },
+ "Furious Vengeance": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione Strike su critico in mischia solo testo"
+ },
+ "Penetrating Projectile": {
+  "status": "B",
+  "priority": "L",
+  "note": "Strike a distanza in linea 30 ft solo testo"
+ },
+ "Shattering Blows": {
+  "status": "B",
+  "priority": "L",
+  "note": "ignora 5/10 Durezza di oggetti in furia: nessuna lettura della Durezza nei danni; solo testo"
+ },
+ "Vicious Evisceration": {
+  "status": "B",
+  "priority": "L",
+  "note": "Strike con Drained 1/2 solo testo"
+ },
+ "Whirlwind Toss": {
+  "status": "B",
+  "priority": "L",
+  "note": "Thrash + Collateral Thrash ad area (solo testo)"
+ },
+ "Annihilating Swing": {
+  "status": "B",
+  "priority": "L",
+  "note": "Strike che ignora le resistenze: nessun codice, resistenze ignorate non modellate (come Devastator)"
+ },
+ "Contagious Rage": {
+  "status": "B",
+  "priority": "L",
+  "note": "estende Share Rage (solo testo): solo testo"
+ },
+ "Quaking Stomp": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto Earthquake con CD di classe, frequenza 1/10 min: solo testo"
+ }
+}

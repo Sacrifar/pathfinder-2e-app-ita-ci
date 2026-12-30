@@ -1,0 +1,35 @@
+{
+    "_id": "customZerkStg002",
+    "name": "Effect: Zerk (Stage 2)",
+    "type": "effect",
+    "system": {
+        "description": {
+            "value": "<p>Granted by @UUID[Compendium.pf2e.equipment-srd.Item.Zerk]</p>\n<p>Stage 2 (1 hour; maximum duration of the drug 1 hour). Switching it on puts Drained 1 among your conditions; Drained stays after the drug ends and goes down with a full night's rest, as normal.</p>"
+        },
+        "duration": {
+            "expiry": "turn-start",
+            "sustained": false,
+            "unit": "hours",
+            "value": 1
+        },
+        "level": {
+            "value": 4
+        },
+        "rules": [
+            {
+                "key": "GrantItem",
+                "alterations": [
+                    {
+                        "mode": "override",
+                        "property": "badge-value",
+                        "value": 1
+                    }
+                ],
+                "onDeleteActions": {
+                    "grantee": "detach"
+                },
+                "uuid": "Compendium.pf2e.conditionitems.Item.Drained"
+            }
+        ]
+    }
+}
