@@ -1,0 +1,49 @@
+diff --git a/src/components/desktop/FeatBrowser.tsx b/src/components/desktop/FeatBrowser.tsx
+index 011564ff8..32993b6ab 100644
+--- a/src/components/desktop/FeatBrowser.tsx
++++ b/src/components/desktop/FeatBrowser.tsx
+@@ -7,7 +7,7 @@ import {
+     additionalOfferFor, checkSlotFeatPrerequisites, featLevelFor, getPickedFeatSource, getPrerequisiteCharacter, getSlotFeats,
+     classSlotVersion, isSlotFeatSelectable, type FeatCategory,
+ } from '../../utils/featOffers';
+-import { localizePrerequisiteLine, localizePrerequisiteList, localizeUnmetPrerequisites } from '../../utils/spellText';
++import { localizePrerequisiteLine, localizePrerequisiteList } from '../../utils/spellText';
+ import { customTraitLabel } from '../../utils/customTerms';
+ import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+ import { useLanguage, useLocalizedName, useLocalizedRawDescription } from '../../hooks/useLanguage';
+@@ -462,7 +462,6 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
+     const rowTooltip = (feat: LoadedFeat, prereqResult: PrereqResult, tooHighLevel: boolean): string => {
+         const reasons: string[] = [];
+         if (tooHighLevel) reasons.push(t('feats.levelTooHigh').replace('{level}', String(feat.level)));
+-        if (!prereqResult.met && prereqResult.unmet?.length) reasons.push(`${t('feats.prereqUnmet')}: ${localizeUnmetPrerequisites(prereqResult.unmet, language)}`);
+         return reasons.join(' · ');
+     };
+ 
+@@ -743,11 +742,6 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
+                                                     {t('feats.levelTooHigh').replace('{level}', String(feat.level))}
+                                                 </span>
+                                             )}
+-                                            {!prereqResult.met && !!prereqResult.unmet?.length && (
+-                                                <span className="item-level-warning item-prereq-missing">
+-                                                    {t('feats.prereqMissingShort').replace('{list}', localizeUnmetPrerequisites(prereqResult.unmet, language))}
+-                                                </span>
+-                                            )}
+                                             {prereqResult.met && !!(prereqResult as PrereqResult).warnings?.length && (() => {
+                                                 // VA6 (QA giro 2): il prerequisito non verificabile si vede anche nella riga, non solo nel dettaglio
+                                                 const text = `${t('feats.prereqUnverifiable')}: ${localizePrerequisiteList((prereqResult as PrereqResult).warnings, language)}`;
+@@ -853,15 +847,6 @@ export const FeatBrowser: React.FC<FeatBrowserProps> = ({
+                                 </div>
+                             )}
+ 
+-                            {character && (() => {
+-                                const unmet = checkFeatPrereqs(selectedFeat).unmet;
+-                                return unmet && unmet.length > 0 ? (
+-                                    <div className="detail-prereqs detail-prereqs-unmet" style={{ color: 'var(--desktop-accent-red, #e74c3c)' }}>
+-                                        <Icon name="prohibited" /> {t('feats.prereqUnmet')}: {localizeUnmetPrerequisites(unmet, language)}
+-                                    </div>
+-                                ) : null;
+-                            })()}
+-
+                             {/* The sheet's level below the feat's level also blocks «Select» (heritage picker, whose slot level is a placeholder) */}
+                             {(featLevelFor(character, selectedFeat, archetypeOnly) > characterLevel
+                                 || (!!character && checkFeatPrereqs(selectedFeat).levelRequired !== undefined)) && (

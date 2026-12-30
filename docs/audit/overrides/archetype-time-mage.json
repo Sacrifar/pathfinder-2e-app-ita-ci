@@ -1,0 +1,47 @@
+{
+ "Chronocognizance": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Chronomancer's Secrets": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Future Spell Learning": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Into the Future": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Purge of Moments": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spell Acceleration": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem non letto"
+ },
+ "Time Mage Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "incantesimo di dominio Delay Consequence (devotionSpellSources); Rifocalizzare testo"
+ },
+ "Timeline-Splitting Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "What Could Have Been": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ }
+}
