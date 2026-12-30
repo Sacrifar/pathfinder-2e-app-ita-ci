@@ -1,0 +1,22 @@
+{
+ "Big Game Trapper": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Game Hunter Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Sopravvivenza (ActiveEffectLike condizionata), RollOption/FlatModifier Furtivita' con predicato; azione Hunt Prey (GrantItem) non risolta; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Keep Pace": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Quick Positioning": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

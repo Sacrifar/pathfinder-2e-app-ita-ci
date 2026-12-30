@@ -1,0 +1,54 @@
+{
+  "rogue": {
+    "nome": "Rogue", "pg": 41, "chiave": "dex", "partenza": "racket_thief",
+    "varianti": {
+      "Avenger": ["dex", "str"], "Eldritch Trickster": [], "Mastermind": ["dex", "int"],
+      "Ruffian": ["dex", "str"], "Scoundrel": ["cha", "dex"], "Thief": []
+    }
+  },
+  "bard": {
+    "nome": "Bard", "pg": 24, "chiave": "cha", "partenza": "muse_maestro",
+    "varianti": { "Enigma": [], "Maestro": [], "Polymath": [], "Trickster": [], "Warrior": [], "Zoophonia": [] }
+  },
+  "cleric": {
+    "nome": "Cleric", "pg": 10, "chiave": "wis", "partenza": "doctrine_cloistered",
+    "varianti": { "Battle Creed": [], "Cloistered Cleric": [], "Warpriest": [] },
+    "rotazione": { "resto": 0, "abilitaDaScegliere": [], "conGruppi": false, "conDivinita": true },
+    "preparati": true
+  },
+  "fighter": {
+    "nome": "Fighter", "pg": 12, "chiave": "dex", "partenza": "",
+    "varianti": { "Fighter": ["dex", "str"], "Warrior of Legend": [] },
+    "rotazione": { "resto": 1, "abilitaDaScegliere": ["acrobatics", "athletics"], "conGruppi": true }
+  },
+  "wizard": {
+    "nome": "Wizard", "pg": 12, "chiave": "int", "partenza": "E4GZDMn4DYk6qSEV",
+    "varianti": {
+      "School of Battle Magic": [], "Red Mantis Magic School": [],
+      "School of Ars Grammatica": [], "School of Corentyn Armada": [],
+      "School of Civic Wizardry": [], "School of Gates": [],
+      "School of Mentalism": [], "School of Kalistrade": [],
+      "School of Protean Form": [], "School of Keen Inquiry": [],
+      "School of the Boundary": [], "School of Nexian Spaces": [],
+      "School of Rooted Wisdom": [], "School of Quantic Control": [],
+      "School of Magical Technologies": [], "School of Shadow Veils": [],
+      "School of Unified Magical Theory": [], "School of the Reclamation": [],
+      "Runelord": [], "School of Breathtaking Influence": []
+    },
+    "rotazione": {
+      "resto": 0, "abilitaDaScegliere": [], "conGruppi": false,
+      "secondaria": "wizard-arcane-thesis",
+      "scuolaArchetipo": { "Runelord": "School of Thassilonian Rune Magic" },
+      "principali": ["School of Battle Magic", "School of Rooted Wisdom", "School of Unified Magical Theory", "Runelord"]
+    },
+    "preparati": true
+  },
+  "ranger": {
+    "nome": "Ranger", "pg": 12, "chiave": "dex", "partenza": "edge_flurry",
+    "varianti": { "Flurry": ["dex", "str"], "Outwit": ["dex", "str"], "Precision": ["dex", "str"], "Vindicator": ["dex", "str"] },
+    "rotazione": {
+      "resto": 1, "abilitaDaScegliere": [], "conGruppi": false,
+      "abilitaBase": "nature", "sostituzioni": { "Vindicator": "religion" }
+    }
+  }
+}
