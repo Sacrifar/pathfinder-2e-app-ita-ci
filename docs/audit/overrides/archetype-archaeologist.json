@@ -1,0 +1,32 @@
+{
+ "Greater Magical Scholastics": {
+  "status": "A",
+  "priority": "L",
+  "note": "incantesimi innati registrati in innateSpellSourcesArchetype"
+ },
+ "Archaeologist Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Societa' e Furtivita' esperte (ActiveEffectLike); FlatModifier +1 a prove di conoscenza con predicato (opzionale); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Magical Scholastics": {
+  "status": "A",
+  "priority": "L",
+  "note": "incantesimi innati registrati in innateSpellSourcesArchetype"
+ },
+ "Settlement Scholastics": {
+  "status": "P",
+  "priority": "L",
+  "note": "GrantItem Additional Lore + slot lingua (subfeatures.languages); scelta insediamento"
+ },
+ "Scholastic Identification": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Archaeologist's Luck": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
