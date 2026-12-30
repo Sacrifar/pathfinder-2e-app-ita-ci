@@ -1,0 +1,132 @@
+{
+ "Agile Hand": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Animate Net": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Barrier Shield": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Beacon Mark": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Choking Smoke": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Confounding Image": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Directed Poison": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Disk Rider": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Drenching Mist": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Forceful Push": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Larcenous Hand": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Lingering Flames": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Obscured Terrain": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Scattered Fire": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Shining Arms": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Siphoning Touch": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Smoldering Explosion": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Spell Trickster Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo: nessun codice per le modifiche agli incantesimi"
+ },
+ "Steal Vitality": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Summon Ensemble": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Surrounding Flames": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Toppling Tentacles": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Tracing Sigil": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Uneasy Rest": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Volatile Grease": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ },
+ "Wild Lights": {
+  "status": "D",
+  "priority": "L",
+  "note": "modifica dell'incantesimo via ItemAlteration/RollOption non letta"
+ }
+}
