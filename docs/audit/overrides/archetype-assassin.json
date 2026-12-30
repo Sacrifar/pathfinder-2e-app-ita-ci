@@ -1,0 +1,42 @@
+{
+ "Angel of Death": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustStrike non letta"
+ },
+ "Assassinate": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo RollOption"
+ },
+ "Assassin Dedication": {
+  "status": "B",
+  "priority": "M",
+  "note": "GrantItem di un'azione (Mark for Death): solo talenti/incantesimi vengono risolti (featChoiceParsing), azione non concessa; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Angel of Vindication": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Eclipsed Vitality": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Expert Backstabber": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustModifier non letta"
+ },
+ "Surprise Attack": {
+  "status": "P",
+  "priority": "L",
+  "note": "iniziativa con Inganno/Furtivita' (initiativeSkill, rogueSimpleFeats); off-guard sui nemici non agiti solo testo"
+ },
+ "Public Execution": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

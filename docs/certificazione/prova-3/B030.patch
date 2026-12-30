@@ -1,0 +1,16 @@
+diff --git a/src/utils/conditionModifiers.ts b/src/utils/conditionModifiers.ts
+index e0930539b..0b9a5663f 100644
+--- a/src/utils/conditionModifiers.ts
++++ b/src/utils/conditionModifiers.ts
+@@ -411,9 +411,8 @@ export function getDyingMax(character: { generalStats?: { dyingMax?: number } })
+  * The value at which you die with the Doomed condition (doomed.json: "The dying value at which you die is reduced by your
+  * doomed value"): `baseMax` minus the Doomed value, never below 1 (the text would kill at 0; the sheet keeps a minimum of 1).
+  */
+-export function effectiveDyingMax(conditions: { id: string; value?: number }[], baseMax = DEFAULT_DYING_MAX): number {
+-    const doomed = conditions.filter(c => getConditionSlug(c.id) === 'doomed').reduce((max, c) => Math.max(max, c.value ?? 1), 0);
+-    return Math.max(1, baseMax - doomed);
++export function effectiveDyingMax(_conditions: { id: string; value?: number }[], baseMax = DEFAULT_DYING_MAX): number {
++    return baseMax;
+ }
+ 
+ /**

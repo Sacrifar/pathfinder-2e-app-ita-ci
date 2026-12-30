@@ -1,0 +1,31 @@
+diff --git a/src/utils/conditionModifiers.ts b/src/utils/conditionModifiers.ts
+index e0930539b..b6eeb235d 100644
+--- a/src/utils/conditionModifiers.ts
++++ b/src/utils/conditionModifiers.ts
+@@ -378,7 +378,7 @@ export function loseDyingCondition<T extends { id: string; value?: number }>(con
+         // Unconscious stays (Dying granted it): Prone, Off-Guard and Blinded keep coming from it
+         result = conditions.filter(c => c.id !== dyingId);
+         const unconscious = all.find(c => getConditionSlug(c.id) === 'unconscious');
+-        if (unconscious && !result.some(c => slugOf(c) === 'unconscious')) result = [...result, { id: unconscious.id } as T];
++        if (unconscious && !result.some(c => slugOf(c) === 'unconscious')) result = [...result, { id: unconscious.id, source: 'dying' } as T];
+     } else {
+         result = removeConditionWithGrants(conditions, dyingId);
+     }
+@@ -472,7 +472,7 @@ export function updateConditionValue<T extends { id: string; value?: number }>(c
+  * (the long rest of RestModal); `options.event` ('damage' | 'healing', from the HP manager) wakes even when the HP are unchanged;
+  * going from 0 HP to 1 or more is handled as before in both cases. Dying never lasts above 0 HP.
+  */
+-export function restoreHitPoints<T extends { id: string; value?: number }>(conditions: T[], previousHP: number, currentHP: number, dyingMax = DEFAULT_DYING_MAX, options: { naturalHealing?: boolean; event?: 'damage' | 'healing' } = {}): T[] {
++export function restoreHitPoints<T extends { id: string; value?: number; source?: string }>(conditions: T[], previousHP: number, currentHP: number, dyingMax = DEFAULT_DYING_MAX, options: { naturalHealing?: boolean; event?: 'damage' | 'healing' } = {}): T[] {
+     if (currentHP < 1) return conditions;
+     if (previousHP >= 1) {
+         // `options.event`: the caller applied damage or healing, so it counts even when the HP did not change (damage absorbed by
+@@ -490,7 +490,7 @@ export function restoreHitPoints<T extends { id: string; value?: number }>(condi
+     let result = dying
+         ? loseDyingCondition(conditions.filter(c => c === dying || getConditionSlug(c.id) !== 'dying'), dying.id, currentHP, dyingMax)
+         : conditions;
+-    for (let unconscious = result.find(c => getConditionSlug(c.id) === 'unconscious'); unconscious; unconscious = result.find(c => getConditionSlug(c.id) === 'unconscious')) {
++    for (let unconscious = result.find(c => getConditionSlug(c.id) === 'unconscious' && c.source === 'dying'); unconscious; unconscious = result.find(c => getConditionSlug(c.id) === 'unconscious' && c.source === 'dying')) {
+         result = removeConditionWithGrants(result, unconscious.id);
+     }
+     return result;
