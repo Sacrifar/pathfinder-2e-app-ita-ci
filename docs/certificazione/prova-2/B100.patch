@@ -1,0 +1,24 @@
+diff --git a/src/data/i18n/deities/080-159.it.json b/src/data/i18n/deities/080-159.it.json
+--- a/src/data/i18n/deities/080-159.it.json
++++ b/src/data/i18n/deities/080-159.it.json
+@@ -553,3 +553,3 @@
+     "title": "Il Vento e le Onde",
+-    "areasOfConcern": "natura, mare, clima",
++    "areasOfConcern": "natura, mare, tempo atmosferico",
+     "edicts": "amare, proteggere e rispettare la natura in tutte le sue forme",
+diff --git a/src/data/i18n/deities/240-319.it.json b/src/data/i18n/deities/240-319.it.json
+--- a/src/data/i18n/deities/240-319.it.json
++++ b/src/data/i18n/deities/240-319.it.json
+@@ -471,3 +471,3 @@
+     "title": "La Signora delle Tombe",
+-    "areasOfConcern": "nascita, morte, fato, profezia, tempo",
++    "areasOfConcern": "nascita, morte, destino, profezia, tempo",
+     "edicts": "sforzarsi di comprendere le antiche profezie, distruggere i non morti, dare riposo ai corpi",
+diff --git a/src/data/i18n/deities/000-079.it.json b/src/data/i18n/deities/000-079.it.json
+--- a/src/data/i18n/deities/000-079.it.json
++++ b/src/data/i18n/deities/000-079.it.json
+@@ -622,3 +622,3 @@
+     "sacredAnimal": "segugio",
+-    "sacredColors": "argento, marrone chiaro"
++    "sacredColors": "argento, beige"
+   },
