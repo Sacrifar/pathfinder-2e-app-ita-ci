@@ -1,0 +1,612 @@
+{
+ "Blessed Armament": {
+  "status": "A",
+  "priority": "-",
+  "note": "championData.blessedArmament {itemId, rune} scelto nella tab Benedizioni (arma equipaggiata o fasce; lista rune per Radiant Armament / Armament Paragon / santificazione): applyBlessedArmamentRune aggiunge la runa agli effetti (fuori dal massimo) in WeaponsPanel e hasBlessedArmamentCritSpec la specializzazione critica; cambio giornaliero a mano; test championBlessings.test.ts"
+ },
+ "Blessed Shield": {
+  "status": "A",
+  "priority": "-",
+  "note": "getBlessedShieldStats: runa Reinforcing del livello (1..6 a 3/7/10/13/16/19), Durezza +1 se lo scudo ha gia' la runa giusta, mostrata in DefensePanel e nella tab Benedizioni; Sturdy Shield pari non distinto dalle rune (promemoria)"
+ },
+ "Blessed Swiftness": {
+  "status": "A",
+  "priority": "-",
+  "note": "+5 status velocita' a terra (recalculateSpeed); alla cavalcatura se in sella e +2 status agli alleati contro reazioni da movimento nell'aura sono promemoria nel testo della benedizione (niente mappa/token)"
+ },
+ "Blessing of the Devoted": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta salvata in championData.blessingSelections (tab Benedizioni, getBlessingSlots); effetti: Blessed Swiftness in velocita', Blessed Armament e Blessed Shield in armi e difese"
+ },
+ "Second Blessing": {
+  "status": "A",
+  "priority": "-",
+  "note": "secondo slot benedizione all'8 (getBlessingSlots); effetti come Blessing of the Devoted"
+ },
+ "Cause": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta via classSpecializationId filtrata per sanctification (featChoiceParsing champion-cause); il GrantItem concede la causa specifica (Desecration, Grandeur, ...), che e' la voce dedicata e coincide con la scelta; la reazione concessa e' gestita da ChampionModal (tab Reazione con contatore usi) e dai toggle del supplement; devozione di default (Desecration/Iniquity -> Touch of the Void)"
+ },
+ "Champion's Aura": {
+  "status": "C",
+  "priority": "H",
+  "note": "raggio 15/30 ft calcolato solo per ChampionModal; flag aura, azione sopprimi/riprendi e gli effetti Aura su alleati/nemici non esistono nella pipeline (chiave Aura non letta); getChampionAuraRadius duplicato in championReactionSystem e championAuraSystem"
+ },
+ "Champion's Reaction": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle self:effect:champions-extra-damage (danno spirito extra, +raddoppio Gruesome Strike) e self:effect:selfish-shield nel supplement della class feature Cause; contatore usi per round (championData.reactionUsesThisRound, pulsanti Usa/Nuovo round) nella tab Reazione di ChampionModal; resistenza agli alleati e Strike della reazione dipendono da bersaglio/posizione: restano promemoria nel testo (niente mappa/token)"
+ },
+ "Deific Weapon": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponFamiliarity.isChampionFavoredWeapon/championDeificWeaponRank + clericWeapon.applyDeadlySimplicityDamage: arma semplice (o a mani nude d4) favorita dal dio con dado +1 passo (d4->d6 se disarmata), arma avanzata favorita = competenza marziale; test championDeificWeapon.test.ts. Accesso a armi uncommon: nessun filtro uncommon nel builder (non modellato, nota di tavolo)"
+ },
+ "Deity (Champion)": {
+  "status": "A",
+  "priority": "-",
+  "note": "deityId: sanctification (tratto holy/unholy agli Strike = AdjustStrike, e agli ActorTraits in getChampionActorTraits), font della devozione, anathema; skill divina trained (applyChampionDivineSkill in recalcAbilitiesSkills); se gia' trained altrove la skill extra e' a scelta del giocatore tra le skill libere"
+ },
+ "Desecration": {
+  "status": "C",
+  "priority": "M",
+  "note": "causa scelta e registrata (default devozione = Touch of the Void); reazione (Selfish Shield / Destructive Vengeance) e upgrade Relentless/Exalted solo testo in ChampionModal"
+ },
+ "Iniquity": {
+  "status": "C",
+  "priority": "M",
+  "note": "causa scelta e registrata (default devozione = Touch of the Void); reazione (Selfish Shield / Destructive Vengeance) e upgrade Relentless/Exalted solo testo in ChampionModal"
+ },
+ "Grandeur": {
+  "status": "C",
+  "priority": "M",
+  "note": "causa scelta e registrata; la reazione concessa e i suoi upgrade (Relentless/Exalted) sono solo testo in ChampionModal, nessun effetto calcolato"
+ },
+ "Justice": {
+  "status": "C",
+  "priority": "M",
+  "note": "causa scelta e registrata; la reazione concessa e i suoi upgrade (Relentless/Exalted) sono solo testo in ChampionModal, nessun effetto calcolato"
+ },
+ "Liberation": {
+  "status": "C",
+  "priority": "M",
+  "note": "causa scelta e registrata; la reazione concessa e i suoi upgrade (Relentless/Exalted) sono solo testo in ChampionModal, nessun effetto calcolato"
+ },
+ "Obedience": {
+  "status": "C",
+  "priority": "M",
+  "note": "causa scelta e registrata; la reazione concessa e i suoi upgrade (Relentless/Exalted) sono solo testo in ChampionModal, nessun effetto calcolato"
+ },
+ "Redemption": {
+  "status": "C",
+  "priority": "M",
+  "note": "causa scelta e registrata; la reazione concessa e i suoi upgrade (Relentless/Exalted) sono solo testo in ChampionModal, nessun effetto calcolato"
+ },
+ "Devotion Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "championDevotion.ts + recalcSpells: focus spell per font del dio (Lay on Hands/Touch of the Void) o Shields of the Spirit via championDevotionChoice (featurePlanChoices), focus pool, key Carisma, rank incantesimi expert 9/master 17 (classProgressions)"
+ },
+ "Shield Block": {
+  "status": "B",
+  "priority": "M",
+  "note": "solo descrizione: il feat generale Shield Block non viene concesso (GrantItem non applicato) e nessuna reazione/riduzione danni dello scudo calcolata per Champion (altri file lo citano per Guardian/Magus/Thaumaturge)"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classProgressions champion: semplici/marziali/disarmati expert al 5; nessuna critical specialization per Champion (predicate Foundry solo swashbuckler)"
+ },
+ "Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "rank expert al 7 (classProgressions) + specializzazione armatura media/pesante (armorSpecialization.ts: resistenza per gruppo con potency, recalcDefenses); test championBlessings.test.ts"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts DEFAULT_LEVELS 7/15 con rank expert/master/legendary -> +2/3/4, raddoppiato al 15; usato da damageBreakdown"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts DEFAULT_LEVELS 7/15 con rank expert/master/legendary -> +2/3/4, raddoppiato al 15; usato da damageBreakdown"
+ },
+ "Champion Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "classDC e rank spellcasting dalla progressione (expert 9, master 17), applicati da recalculateClassDC / recalculateSpellcastingProficiency"
+ },
+ "Champion Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "classDC e rank spellcasting dalla progressione (expert 9, master 17), applicati da recalculateClassDC / recalculateSpellcastingProficiency"
+ },
+ "Reflex Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi expert al 9 in classProgressions champion (reflex prog(1,[9,2]))"
+ },
+ "Perception Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione expert all'11 da classProgressions (recalculateSavesAndPerception)"
+ },
+ "Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "rank armature master 13 / legendary 17 da classProgressions"
+ },
+ "Legendary Armor": {
+  "status": "A",
+  "priority": "-",
+  "note": "rank armature master 13 / legendary 17 da classProgressions"
+ },
+ "Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "rank armi master al 13 da classProgressions"
+ },
+ "Martial Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "rank armi master al 13 da classProgressions"
+ },
+ "Relentless Reaction": {
+  "status": "C",
+  "priority": "M",
+  "note": "testo per causa fedele (championReactionSystem CHAMPION_REACTIONS); getReactionResistance calcola la resistenza di Selfish Shield con Relentless (Cha+meta' livello se Cha>=+3); danno spirito persistente = mod Carisma esposto da getReactionPersistentDamage ma nessun tracciamento uso/applicazione automatica; class feature fuori da APPLIED_CLASS_FEATURES; rimosso il commento errato sul riuso della reazione"
+ },
+ "Exalted Reaction": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo testo ChampionModal (hasExaltedReaction = livello>=11, descrizione '+1 uso' inventata); ItemAlteration non letto"
+ },
+ "Sacred Body": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra master al 9 da classProgressions; successo -> critico sui TS Tempra applicato da saveDegreeUpgrades.getSaveDegreeAdjustments (fonte Sacred Body, test in saveDegreeUpgrades.test.ts)"
+ },
+ "Divine Will": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' master all'11 da classProgressions; successo -> critico sui TS Volonta' applicato da saveDegreeUpgrades.getSaveDegreeAdjustments (fonte Divine Will, test in saveDegreeUpgrades.test.ts)"
+ },
+ "Hero's Defiance": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats.getArchetypeFeatFocusGrants: al 19 concede la devotion spell Hero's Defiance e +1 punto focus (pool add, assunzione: stessa regola delle altre devotion spell)"
+ },
+ "Brilliant Flash": {
+  "status": "B",
+  "priority": "L",
+  "note": "ItemAlteration solo descrizione sulla reazione Flash of Grandeur; nessun effetto"
+ },
+ "Deity's Domain": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: scelta dominio (ChoiceSet deitysDomain) -> focus spell iniziale/avanzato concesso e +1 focus pool"
+ },
+ "Advanced Deity's Domain": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: scelta dominio (ChoiceSet deitysDomain) -> focus spell iniziale/avanzato concesso e +1 focus pool"
+ },
+ "Light of Revelation": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats ARCHETYPE_SPELL_FEATS: concede la devotion spell e +1 focus point (pool add)"
+ },
+ "Sun Blade": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats ARCHETYPE_SPELL_FEATS: concede la devotion spell e +1 focus point (pool add)"
+ },
+ "Spectral Advance": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats ARCHETYPE_SPELL_FEATS: concede la devotion spell e +1 focus point (pool add)"
+ },
+ "Desperate Prayer": {
+  "status": "B",
+  "priority": "M",
+  "note": "solo detector: nessun focus point temporaneo una volta al giorno"
+ },
+ "Faithful Steed": {
+  "status": "A",
+  "priority": "-",
+  "note": "fonte compagno 'champion' (animalCompanion.ts, championCompanion): tab Destriero in ChampionModal e scelta tipo in featurePlanChoices; stadi da Loyal Warhorse (maturo), Imposing Destrier (agile/selvaggio), Auspicious Mount (specializzato); holy/unholy della cavalcatura e dei suoi Strike sono un promemoria nella nota"
+ },
+ "Iron Repercussions": {
+  "status": "B",
+  "priority": "L",
+  "note": "RollOption toggle senza regole di calcolo: ItemAlteration sulla descrizione della reazione, nessun effetto"
+ },
+ "Weight of Guilt": {
+  "status": "B",
+  "priority": "L",
+  "note": "RollOption toggle senza regole di calcolo: ItemAlteration sulla descrizione della reazione, nessun effetto"
+ },
+ "Nimble Reprisal": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo ItemAlteration di descrizione della reazione; nessun effetto calcolato"
+ },
+ "Unimpeded Step": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo ItemAlteration di descrizione della reazione; nessun effetto calcolato"
+ },
+ "Ongoing Selfishness": {
+  "status": "B",
+  "priority": "L",
+  "note": "Note su damage-received non letta; resistenza residua (meta' Selfish Shield) non calcolata"
+ },
+ "Accelerating Touch": {
+  "status": "B",
+  "priority": "M",
+  "note": "ItemAlteration solo di descrizione di Lay on Hands: bonus Velocita'/TS/attacco/PF temporanei per gli alleati non calcolati"
+ },
+ "Resilient Touch": {
+  "status": "B",
+  "priority": "M",
+  "note": "ItemAlteration solo di descrizione di Lay on Hands: bonus Velocita'/TS/attacco/PF temporanei per gli alleati non calcolati"
+ },
+ "Amplifying Touch": {
+  "status": "B",
+  "priority": "M",
+  "note": "ItemAlteration solo di descrizione di Lay on Hands: bonus Velocita'/TS/attacco/PF temporanei per gli alleati non calcolati"
+ },
+ "Rejuvenating Touch": {
+  "status": "B",
+  "priority": "M",
+  "note": "ItemAlteration solo di descrizione di Lay on Hands: bonus Velocita'/TS/attacco/PF temporanei per gli alleati non calcolati"
+ },
+ "Oath of the Avenger": {
+  "status": "B",
+  "priority": "M",
+  "note": "toggle RollOption + DamageAlteration/ItemAlteration non letti: Lay on Hands con danno spirito/tratto holy non calcolato"
+ },
+ "Vengeful Oath": {
+  "status": "B",
+  "priority": "M",
+  "note": "toggle RollOption + DamageAlteration/ItemAlteration non letti: Lay on Hands con danno spirito/tratto holy non calcolato"
+ },
+ "Acclimated Mount": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/detector; terreno non tracciato"
+ },
+ "Aura of Courage": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo ChampionModal; getFrightenedReduction/hasAuraOfCourage usano per errore lo slug anchoring-aura (bug in championAuraSystem); riduzione frightened non applicata alle condizioni"
+ },
+ "Aura of Despair": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo ChampionModal: chiave Aura/effetti non letti dalla pipeline; i bonus in championAuraSystem sono in parte inventati/errati (Aura of Faith/Righteousness resistenze fisiche/malvagie, Aura of Life 'negative' invece di void)"
+ },
+ "Aura of Faith": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo ChampionModal: chiave Aura/effetti non letti dalla pipeline; i bonus in championAuraSystem sono in parte inventati/errati (Aura of Faith/Righteousness resistenze fisiche/malvagie, Aura of Life 'negative' invece di void)"
+ },
+ "Aura of Determination": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo ChampionModal: chiave Aura/effetti non letti dalla pipeline; i bonus in championAuraSystem sono in parte inventati/errati (Aura of Faith/Righteousness resistenze fisiche/malvagie, Aura of Life 'negative' invece di void)"
+ },
+ "Aura of Life": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo ChampionModal: chiave Aura/effetti non letti dalla pipeline; i bonus in championAuraSystem sono in parte inventati/errati (Aura of Faith/Righteousness resistenze fisiche/malvagie, Aura of Life 'negative' invece di void)"
+ },
+ "Aura of Righteousness": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo ChampionModal: chiave Aura/effetti non letti dalla pipeline; i bonus in championAuraSystem sono in parte inventati/errati (Aura of Faith/Righteousness resistenze fisiche/malvagie, Aura of Life 'negative' invece di void)"
+ },
+ "Aura of Vengeance": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo ChampionModal: chiave Aura/effetti non letti dalla pipeline; i bonus in championAuraSystem sono in parte inventati/errati (Aura of Faith/Righteousness resistenze fisiche/malvagie, Aura of Life 'negative' invece di void)"
+ },
+ "Anchoring Aura": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo ChampionModal: chiave Aura/effetti non letti dalla pipeline; i bonus in championAuraSystem sono in parte inventati/errati (Aura of Faith/Righteousness resistenze fisiche/malvagie, Aura of Life 'negative' invece di void)"
+ },
+ "Expand Aura": {
+  "status": "C",
+  "priority": "L",
+  "note": "raggio 30 ft solo per ChampionModal; toggle expand-aura e durata 1 min/10/16 non gestiti"
+ },
+ "Cruelty": {
+  "status": "B",
+  "priority": "M",
+  "note": "toggle/ItemAlteration di descrizione sugli incantesimi devozione: versione a 2 azioni non calcolata"
+ },
+ "Greater Cruelty": {
+  "status": "B",
+  "priority": "M",
+  "note": "toggle/ItemAlteration di descrizione sugli incantesimi devozione: versione a 2 azioni non calcolata"
+ },
+ "Security": {
+  "status": "B",
+  "priority": "M",
+  "note": "toggle/ItemAlteration di descrizione sugli incantesimi devozione: versione a 2 azioni non calcolata"
+ },
+ "Greater Security": {
+  "status": "B",
+  "priority": "M",
+  "note": "toggle/ItemAlteration di descrizione sugli incantesimi devozione: versione a 2 azioni non calcolata"
+ },
+ "Mercy": {
+  "status": "B",
+  "priority": "M",
+  "note": "scelta salvata dove presente (Mercy ChoiceSet) ma nessun effetto: controincantesimo delle condizioni non modellato"
+ },
+ "Greater Mercy": {
+  "status": "B",
+  "priority": "M",
+  "note": "scelta salvata dove presente (Mercy ChoiceSet) ma nessun effetto: controincantesimo delle condizioni non modellato"
+ },
+ "Affliction Mercy": {
+  "status": "B",
+  "priority": "M",
+  "note": "scelta salvata dove presente (Mercy ChoiceSet) ma nessun effetto: controincantesimo delle condizioni non modellato"
+ },
+ "Ultimate Mercy": {
+  "status": "B",
+  "priority": "M",
+  "note": "scelta salvata dove presente (Mercy ChoiceSet) ma nessun effetto: controincantesimo delle condizioni non modellato"
+ },
+ "Loyal Warhorse": {
+  "status": "A",
+  "priority": "-",
+  "note": "companionStage: stadio compagno mature/incredible e specializzazione auspice (pets.ts) calcolati; richiedono che il compagno esista (vedi Faithful Steed)"
+ },
+ "Imposing Destrier": {
+  "status": "A",
+  "priority": "-",
+  "note": "companionStage: stadio compagno mature/incredible e specializzazione auspice (pets.ts) calcolati; richiedono che il compagno esista (vedi Faithful Steed)"
+ },
+ "Auspicious Mount": {
+  "status": "A",
+  "priority": "-",
+  "note": "stadio e specializzazione auspice calcolati da companionStage sul compagno Faithful Steed (ora esistente)"
+ },
+ "Smite": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle manuali (featSupplementRules): smite +3, smite-master +4, smite-opposed +4, smite-opposed-master +6 status al danno; vvince il piu' alto; il giocatore sceglie al tavolo bersaglio e tratto opposto"
+ },
+ "Faithful Stride": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/effetto della cavalcatura solo descrittivo"
+ },
+ "Steed's Toppling Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/effetto della cavalcatura solo descrittivo"
+ },
+ "Pale Horse": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/effetto della cavalcatura solo descrittivo"
+ },
+ "Heal Mount": {
+  "status": "B",
+  "priority": "L",
+  "note": "toggle spellcasting + AdjustModifier (non letto per i feat): cura 10 PF per grado sulla cavalcatura non calcolata"
+ },
+ "Sacrifice Armor": {
+  "status": "A",
+  "priority": "-",
+  "note": "getSacrificeArmorInfo (championFeatEffects): livello armatura = massimo tra armatura base e rune (potency, resilient, property); riduzione = 2 x livello mostrata nella tab Reazione di ChampionModal con tasto Usa/Ripara (championData.sacrificedArmorId = armatura Broken); i PF dell'armatura e la penalita' da Broken non sono modellati; test championBlessings.test.ts"
+ },
+ "Sense Holiness": {
+  "status": "B",
+  "priority": "L",
+  "note": "senso vago narrativo, nessun numero"
+ },
+ "Sense Unholiness": {
+  "status": "B",
+  "priority": "L",
+  "note": "senso vago narrativo, nessun numero"
+ },
+ "Devoted Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "RestModal.handleRefocus: con Devoted Focus (liv. 10) Refocus riempie tutto il pool (championFeatEffects.hasChampionFeatSlug)"
+ },
+ "Radiant Armament": {
+  "status": "A",
+  "priority": "-",
+  "note": "allarga la lista rune di Blessed Armament (astral, brilliant, holy/unholy per santificazione); cambio runa in 10 minuti indicato nella tab Benedizioni; rimossa la regola inventata del +1 danno"
+ },
+ "Armament Paragon": {
+  "status": "A",
+  "priority": "-",
+  "note": "aggiunge animated, fearsome maggiore, grievous, keen, vitalizing maggiore (e astral/brilliant maggiori con Radiant Armament) alla lista di Blessed Armament; cambio runa a 1 azione; rimossa la regola inventata"
+ },
+ "Shield of Reckoning": {
+  "status": "B",
+  "priority": "L",
+  "note": "testo corretto: Shield Block + reazione del campione sullo stesso innesco (1 volta a round) come promemoria in ChampionModal; usi della reazione non tracciati"
+ },
+ "Shield of Grace": {
+  "status": "B",
+  "priority": "L",
+  "note": "testo corretto: dopo Shield Block per un alleato, danno residuo diviso equamente tra alleato e te (promemoria; il danno all'alleato non e' sulla scheda)"
+ },
+ "Shield Paragon": {
+  "status": "C",
+  "priority": "L",
+  "note": "solo testo ChampionModal; nessuna reazione Shield Block/scudo sempre alzato calcolata"
+ },
+ "Divine Reflexes": {
+  "status": "B",
+  "priority": "L",
+  "note": "testo corretto: reazione extra a inizio turno solo per la reazione del campione (promemoria; rimosso il +2 Riflessi inventato)"
+ },
+ "Swift Paragon": {
+  "status": "B",
+  "priority": "L",
+  "note": "testo corretto: Quickened permanente (azione extra solo Step/Stride/Fly) e movimento degli alleati nell'aura senza reazioni (promemoria; rimossa l'immunita' inventata); lo stato Rapido non e' applicato automaticamente"
+ },
+ "Blessed Counterstrike": {
+  "status": "A",
+  "priority": "-",
+  "note": "RollOption blessed-counterstrike diventa toggle nel pannello situazionale e il DamageDice senza dieSize aggiunge un dado dell'arma (readDamageDice con weaponDie, WeaponsPanel.getAppliedDamageDice): l'audit precedente era obsoleto; debolezza pari a meta' livello contro il bersaglio: effetto sul nemico/alleati, promemoria nel testo del talento"
+ },
+ "Champion's Sacrifice": {
+  "status": "A",
+  "priority": "-",
+  "note": "archetypeSpellFeats: concede la devotion spell Champion's Sacrifice e +1 punto focus (pool add)"
+ },
+ "Divine Wall": {
+  "status": "B",
+  "priority": "L",
+  "note": "terreno difficile attorno a se' solo narrativo"
+ },
+ "Enforce Oath": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle manuali (featSupplementRules): enforce-oath +1 status CA/TS/attacchi contro il nemico giurato; enforce-oath-others -1 contro gli altri; fine dell'effetto gestita dal giocatore"
+ },
+ "Gruesome Strike": {
+  "status": "A",
+  "priority": "-",
+  "note": "toggle self:effect:gruesome-strike (solo se il talento c'e', liv. 12) raddoppia il danno extra spirito della reazione (toggle self:effect:champions-extra-damage nel supplement della class feature Cause, classFeatureChoices); la Strike e il TS Tempra contro Drained 1 sono tavolo; test championFeatEffects.test.ts"
+ },
+ "Lasting Doubt": {
+  "status": "B",
+  "priority": "L",
+  "note": "estensioni testuali della reazione; nessun effetto calcolato"
+ },
+ "Liberating Stride": {
+  "status": "B",
+  "priority": "L",
+  "note": "estensioni testuali della reazione; nessun effetto calcolato"
+ },
+ "Greater Interpose": {
+  "status": "B",
+  "priority": "L",
+  "note": "estensioni testuali della reazione; nessun effetto calcolato"
+ },
+ "Retributive Focus": {
+  "status": "B",
+  "priority": "L",
+  "note": "estensioni testuali della reazione; nessun effetto calcolato"
+ },
+ "Swift Retribution": {
+  "status": "B",
+  "priority": "L",
+  "note": "estensioni testuali della reazione; nessun effetto calcolato"
+ },
+ "Instrument of Slaughter": {
+  "status": "A",
+  "priority": "-",
+  "note": "getChampionCriticalDiceModifiers: 2 dadi dell'arma di sanguinamento persistente, pulsante del persistente del Colpo, solo su critico e non raddoppiato; test championBlessings.test.ts"
+ },
+ "Instrument of Zeal": {
+  "status": "A",
+  "priority": "-",
+  "note": "getChampionCriticalDiceModifiers (weaponOptionalModifiers): modificatore opzionale solo critico con 1 dado dell'arma, dopo il raddoppio, tra i tick del tiro danno (tasto critico); Slowed 1 nel nome come promemoria; test championBlessings.test.ts"
+ },
+ "Celestial Form": {
+  "status": "A",
+  "priority": "-",
+  "note": "fly Speed = velocita' a terra (Foundry), scurovisione (supplement), tratti celestial + archon/angel/azata in getChampionActorTraits con scelta nella panoramica di ChampionModal"
+ },
+ "Fiendish Form": {
+  "status": "A",
+  "priority": "-",
+  "note": "fly Speed = velocita' a terra (Foundry), scurovisione (supplement), tratti fiend + daemon/demon/devil in getChampionActorTraits con scelta nella panoramica di ChampionModal"
+ },
+ "Banishing Blow": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione senza numeri tracciati"
+ },
+ "Everdistant Defense": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione/reazione senza numeri tracciati"
+ },
+ "Sacred Defender": {
+  "status": "A",
+  "priority": "-",
+  "note": "supplement featSupplementRules (sostituisce le regole custom di Foundry): resistenza 5 bludgeoning/piercing/slashing sempre, 10 con il toggle self:effect:sacred-defender-opposed (santificazione opposta); nat 20 senza upgrade del grado non e' un tiro sulla scheda (promemoria)"
+ },
+ "Destructive Vengeance": {
+  "status": "C",
+  "priority": "H",
+  "note": "reazione solo testo/UI in ChampionModal (CHAMPION_REACTIONS): niente tracciamento uso, niente resistenza 2+livello/danno spirito calcolato, nessuno Strike"
+ },
+ "Flash of Grandeur": {
+  "status": "C",
+  "priority": "H",
+  "note": "reazione solo testo/UI in ChampionModal (CHAMPION_REACTIONS): niente tracciamento uso, niente resistenza 2+livello/danno spirito calcolato, nessuno Strike"
+ },
+ "Glimpse of Redemption": {
+  "status": "C",
+  "priority": "H",
+  "note": "reazione solo testo/UI in ChampionModal (CHAMPION_REACTIONS): niente tracciamento uso, niente resistenza 2+livello/danno spirito calcolato, nessuno Strike"
+ },
+ "Iron Command": {
+  "status": "C",
+  "priority": "H",
+  "note": "reazione solo testo/UI in ChampionModal (CHAMPION_REACTIONS): niente tracciamento uso, niente resistenza 2+livello/danno spirito calcolato, nessuno Strike"
+ },
+ "Liberating Step": {
+  "status": "C",
+  "priority": "H",
+  "note": "reazione solo testo/UI in ChampionModal (CHAMPION_REACTIONS): niente tracciamento uso, niente resistenza 2+livello/danno spirito calcolato, nessuno Strike"
+ },
+ "Retributive Strike": {
+  "status": "C",
+  "priority": "H",
+  "note": "reazione solo testo/UI in ChampionModal (CHAMPION_REACTIONS): niente tracciamento uso, niente resistenza 2+livello/danno spirito calcolato, nessuno Strike"
+ },
+ "Selfish Shield": {
+  "status": "C",
+  "priority": "H",
+  "note": "reazione solo testo/UI in ChampionModal (CHAMPION_REACTIONS): niente tracciamento uso, niente resistenza 2+livello/danno spirito calcolato, nessuno Strike"
+ },
+ "Divine Health": {
+  "status": "A",
+  "priority": "-",
+  "note": "+2 status ai TS contro malattie/veleni: FlatModifier Foundry letta come modificatore opzionale (item:trait:disease/poison); successo->critico e, con Sacred Body (liv. 9), critico-fallimento->fallimento: saveDegreeUpgrades (condizione disease-poison), test championFeatEffects.test.ts. Bonus +1 agli alleati nell'aura e tiri piatti contro il veleno persistente: solo alleati/tavolo"
+ },
+ "Oath of the Slayer": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1/+2 (liv. 7)/+3 (liv. 14) spirito a Strike e incantesimi devozione danneggianti contro il tratto scelto: FlatModifier letta come modificatore opzionale sul danno; raddoppio quando una creatura del tratto ha innescato la reazione: toggle self:effect:oath-of-the-slayer-double (supplement featSupplementRules); test championFeatEffects.test.ts"
+ },
+ "Divine Grace": {
+  "status": "A",
+  "priority": "-",
+  "note": "+2 circostanza ai TS contro un incantesimo (reazione, predicato divine-grace): FlatModifier letta come modificatore opzionale sui tiri salvezza (test championFeatEffects.test.ts)"
+ },
+ "Exalted Greatness": {
+  "status": "A",
+  "priority": "-",
+  "note": "Desecration: toggle self:effect:exalted-reaction-desecrator (+2 status ai TS contro effetti di nemici nell'aura, supplement featSupplementRules); le altre cause modificano testo/danno della reazione (Iniquity: dadi della Destructive Vengeance dopo la meta', Justice -2 invece di -5, ecc.) e sono promemoria sulla reazione"
+ },
+ "Vicious Vengeance": {
+  "status": "B",
+  "priority": "L",
+  "note": "bonus di circostanza al danno della Destructive Vengeance pari ai dadi della reazione: il danno della reazione non e' un tiro della scheda (nessun tiro Strike), quindi resta testo/promemoria; verificato a mano"
+ },
+ "Oath of the Defender": {
+  "status": "B",
+  "priority": "L",
+  "note": "resistenza 2/3/4/5 solo per gli alleati nell'aura (non per il Campione) e +5 quando la reazione concede resistenza contro la creatura del tratto: nessun effetto sul Campione stesso, promemoria di tavolo; verificato a mano"
+ }
+}

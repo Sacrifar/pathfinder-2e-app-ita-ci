@@ -1,0 +1,27 @@
+{
+ "Greater Magical Edification": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Loremaster Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "ActiveEffectLike skills.loremaster-lore (Lore) + FlatModifier lore bardico con predicato; lettura del Lore non verificata; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Magical Edification": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Orthographic Mastery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Quick Study": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

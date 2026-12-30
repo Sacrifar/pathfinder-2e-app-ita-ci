@@ -1,0 +1,42 @@
+{
+ "Additional Servings": {
+  "status": "D",
+  "priority": "L",
+  "note": "ActiveEffectLike resources.versatileVials.max non letta: nessuna risorsa fiale per l'archetipo"
+ },
+ "Cosmic Cocktail": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Feast Planner": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Food Preservation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Morning Side Dishes": {
+  "status": "P",
+  "priority": "L",
+  "note": "CraftingAbility letta da craftingSlots; nessuna UI dedicata"
+ },
+ "Packed with Flavor": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Regional Specialty": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wandering Chef Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "Artigianato e CraftingAbility (craftingSlots, alchemicalCraftingFormulas); cibi alchemici e risorsa speciale senza UI dedicata"
+ }
+}
