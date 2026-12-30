@@ -1,0 +1,411 @@
+{
+  "id": "4ed35a1b-0e94-4342-ae36-ad098049860d",
+  "name": "",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "classId": "RwjIZzIxzPpUglnK",
+  "level": 1,
+  "abilityScores": {
+    "str": 10,
+    "dex": 10,
+    "con": 10,
+    "int": 12,
+    "wis": 10,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [],
+    "background": [],
+    "class": "int",
+    "free": [],
+    "levelUp": {}
+  },
+  "hitPoints": {
+    "current": 14,
+    "max": 14,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "trained",
+    "reflex": "trained",
+    "will": "expert"
+  },
+  "perception": "trained",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "trained",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "trained"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "trained"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "unarmored",
+      "proficiency": "trained"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "custom:qa-spada",
+      "instanceId": "inst-mwd1pvls-1-ngkw9h",
+      "name": "QA-Lega (Grado alto) QA Spada",
+      "bulk": 1,
+      "invested": false,
+      "worn": false,
+      "wielded": {
+        "hands": 1
+      },
+      "weaponData": {
+        "id": "custom:qa-spada",
+        "name": "QA Spada",
+        "category": "simple",
+        "group": "sword",
+        "damage": "1d8",
+        "damageType": "slashing",
+        "traits": [],
+        "rarity": "common",
+        "hands": 1,
+        "bulk": 1,
+        "priceGp": 0,
+        "range": null,
+        "reload": "-",
+        "level": 0,
+        "description": "",
+        "rules": []
+      },
+      "isTwoHanded": false,
+      "isFist": false,
+      "isShieldBash": false,
+      "isGranted": false,
+      "runes": {},
+      "customization": {
+        "material": "custom:qa-lega",
+        "materialGrade": "high"
+      },
+      "quantity": 1
+    }
+  ],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "activeCompositions": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [
+    {
+      "id": "wizard-drain-bonded-item",
+      "name": "Drain Bonded Item",
+      "max": 1,
+      "current": 1,
+      "frequency": "daily",
+      "description": "Azione: oggetto legato su di te; in questo turno lanci senza slot un incantesimo preparato oggi e gia lanciato. / Bonded item on you: this turn, cast one spell you prepared today and already cast, without a slot."
+    }
+  ],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-12T04:26:07.057Z",
+  "updatedAt": "2026-11-12T04:27:22.567Z",
+  "heritageId": "",
+  "classDCProficiency": "trained",
+  "classKeyAbility": "int",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "spellcasting": {
+    "focusPool": {
+      "current": 0,
+      "max": 0
+    },
+    "focusSpells": [],
+    "rituals": [],
+    "innateSpells": [],
+    "itemGrantedSpells": [],
+    "builtForClassId": "RwjIZzIxzPpUglnK",
+    "tradition": "arcane",
+    "spellcastingType": "prepared",
+    "keyAbility": "int",
+    "proficiency": "trained",
+    "spellSlots": {
+      "1": {
+        "max": 2,
+        "used": 0
+      }
+    },
+    "knownSpells": [
+      "custom:qa-fuoco"
+    ],
+    "preparedSlots": {
+      "1": [
+        {
+          "spellId": "custom:qa-fuoco"
+        }
+      ]
+    },
+    "heightenedSpells": [],
+    "signatureSpells": []
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  },
+  "customPack": {
+    "feats": [],
+    "heritages": [],
+    "specials": [],
+    "backgrounds": [],
+    "materials": [
+      {
+        "id": "custom:qa-lega",
+        "name": "QA-Lega",
+        "description": "",
+        "traits": [
+          "precious"
+        ],
+        "level": 1,
+        "rarity": "common",
+        "grades": {
+          "standard": {
+            "minLevel": 0,
+            "priceGp": 0,
+            "hardness": 8,
+            "hp": 32,
+            "weapon": {
+              "effects": [],
+              "activations": [
+                {
+                  "id": "act-02slwb",
+                  "name": "Scarica di Test",
+                  "actions": "1",
+                  "traits": [],
+                  "frequency": {
+                    "max": 2,
+                    "per": "day"
+                  },
+                  "description": "Infligge 1d6 danni da fuoco."
+                }
+              ]
+            },
+            "armor": {
+              "effects": [
+                {
+                  "kind": "bonus",
+                  "target": "ac",
+                  "bonusType": "status",
+                  "value": 1,
+                  "condition": "contro creature magiche"
+                }
+              ],
+              "activations": []
+            }
+          },
+          "high": {
+            "minLevel": 0,
+            "priceGp": 0,
+            "hardness": 12,
+            "hp": 48
+          }
+        }
+      }
+    ],
+    "spells": [
+      {
+        "id": "custom:qa-fuoco",
+        "name": "QA Fuoco",
+        "nameIt": "Fuoco QA",
+        "action": "2",
+        "level": 1,
+        "lists": [
+          "arcane"
+        ],
+        "traits": [],
+        "range": "30 piedi",
+        "target": "1 creatura",
+        "area": "",
+        "duration": "",
+        "save": "",
+        "description": "Palla di fuoco.",
+        "descriptionIt": "Palla di fuoco IT.",
+        "damage": {
+          "formula": "3d6",
+          "type": "fire",
+          "heightenPerRank": "1d6",
+          "heightenInterval": 1
+        }
+      }
+    ],
+    "weapons": [
+      {
+        "id": "custom:qa-spada",
+        "name": "QA Spada",
+        "description": "",
+        "traits": [],
+        "effects": [],
+        "level": 0,
+        "priceGp": 0,
+        "bulk": 1,
+        "category": "simple",
+        "group": "sword",
+        "diceNumber": 1,
+        "die": 8,
+        "damageType": "slashing",
+        "hands": 1,
+        "range": null,
+        "reload": ""
+      }
+    ]
+  }
+}

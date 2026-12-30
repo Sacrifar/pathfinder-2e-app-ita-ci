@@ -1,0 +1,8 @@
+diff --git a/src/utils/conditionModifiers.ts b/src/utils/conditionModifiers.ts
+--- a/src/utils/conditionModifiers.ts
++++ b/src/utils/conditionModifiers.ts
+@@ -510,3 +510,3 @@ export function calculateConditionPenalties(
+
+-    for (const active of withGrantedConditions(activeConditions)) {
++    for (const active of activeConditions) {
+         if (getConditionSlug(active.id) === 'petrified') {
