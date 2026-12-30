@@ -1,0 +1,28 @@
+diff --git a/src/data/i18n/deities/080-159.it.json b/src/data/i18n/deities/080-159.it.json
+index 2038e74db..31c8e3174 100644
+--- a/src/data/i18n/deities/080-159.it.json
++++ b/src/data/i18n/deities/080-159.it.json
+@@ -596,8 +596,8 @@
+   },
+   "deity-graveladys-guard": {
+     "areasOfConcern": "distruggere i non morti, guarigione, fato, battaglia, morte",
+-    "edicts": "distruggere i non morti, dare riposo ai corpi, combattere i mali della necromanzia",
+-    "anathema": "creare non morti, praticare la necromanzia, profanare un cadavere, tirarsi indietro dalla battaglia"
++    "edicts": "distruggere i non morti, dare riposo ai corpi, combattere i mali della negromanzia",
++    "anathema": "creare non morti, praticare la negromanzia, profanare un cadavere, tirarsi indietro dalla battaglia"
+   },
+   "deity-green-faith": {
+     "areasOfConcern": "venerazione del mondo naturale",
+diff --git a/src/data/i18n/deities/240-319.it.json b/src/data/i18n/deities/240-319.it.json
+index c9dd77616..09e9a6744 100644
+--- a/src/data/i18n/deities/240-319.it.json
++++ b/src/data/i18n/deities/240-319.it.json
+@@ -396,7 +396,7 @@
+     "sacredColors": "nessuno"
+   },
+   "deity-orcus": {
+-    "edicts": "diventare non morti per scelta e abilità, padroneggiare la magia necromantica, creare non morti",
++    "edicts": "diventare non morti per scelta e abilità, padroneggiare la magia negromantica, creare non morti",
+     "anathema": "diventare un vampiro o un non morto accidentale, dare soccorso a fedi che cercano di distruggere i non morti"
+   },
+   "deity-orgesh": {

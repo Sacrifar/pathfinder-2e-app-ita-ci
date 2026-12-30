@@ -1,0 +1,38 @@
+diff --git a/src/data/pf2e-loader.ts b/src/data/pf2e-loader.ts
+index 018c46fa9..66442068f 100644
+--- a/src/data/pf2e-loader.ts
++++ b/src/data/pf2e-loader.ts
+@@ -574,23 +574,11 @@ function mapConditionSelector(rawSelector: string): ConditionRuleSelector | null
+         case 'reflex': return 'reflex';
+         case 'speed':
+         case 'all-speeds': return 'speed';
+-        case 'saving-throw':
+-        case 'saving-throws':
+-        case 'save':
+-        case 'saves': return 'saving-throw';
+         default:
+-            // Anything else (`hp`, `str-damage`, `fortitude`...) is not modelled here: skipped, never widened to all saves
+-            return null;
++            return s.includes('save') || s.includes('saving') ? 'saving-throw' : null;
+     }
+ }
+ 
+-const CONDITION_RULE_TYPES: ReadonlySet<string> = new Set(['status', 'circumstance', 'item', 'untyped']);
+-
+-/** Foundry FlatModifier `type`; a missing or unknown type is `untyped` (Foundry's default), not `status`: Encumbered's -10 ft has none. */
+-function mapConditionRuleType(rawType: unknown): ConditionRule['type'] {
+-    return typeof rawType === 'string' && CONDITION_RULE_TYPES.has(rawType) ? rawType as ConditionRule['type'] : 'untyped';
+-}
+-
+ export interface LoadedCondition extends LocalizedContentFields {
+     id: string;
+     name: string;
+@@ -1238,7 +1226,7 @@ function transformCondition(raw: RawPF2eItem): LoadedCondition | null {
+                 const conditional = Array.isArray(rule.predicate) ? rule.predicate.length > 0 : !!rule.predicate;
+ 
+                 // Parse type
+-                const ruleType = mapConditionRuleType(rule.type);
++                const ruleType = (rule.type || 'status') as ConditionRule['type'];
+ 
+                 // Parse value - handle formulas like "-@item.badge.value"
+                 let value = 0;
