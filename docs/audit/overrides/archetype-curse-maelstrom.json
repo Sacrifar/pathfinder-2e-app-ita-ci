@@ -1,0 +1,42 @@
+{
+ "Accursed Magic": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza di lancio in subfeatures ma nessun incantesimo/voce di lancio"
+ },
+ "Counter Curse": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Curse Maelstrom Dedication": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna regola ne riferimento: maledizione solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Familiar Oddities": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier con predicato (opzionale)"
+ },
+ "Reverse Curse": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Share Burden": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (riferimento clericDomainSystem casuale)"
+ },
+ "Torrential Backlash": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unnerving Expansion": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

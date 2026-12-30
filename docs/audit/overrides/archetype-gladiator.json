@@ -1,0 +1,47 @@
+{
+ "Big Debut": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Call Your Shot": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fancy Moves": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Gladiator Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Gladiatorial Lore (featSkillGrants); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Gladiator's Roar": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Living for the Applause": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Performative Weapons Training": {
+  "status": "D",
+  "priority": "L",
+  "note": "MartialProficiency/CriticalSpecialization non lette"
+ },
+ "Play to the Crowd": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stage Fighting": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
