@@ -1,0 +1,82 @@
+{
+ "Burning Surge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Extend Surge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Galvanize Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Imbue Spell": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Invigorating Surge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mana Detonation": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mystic Life Force": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mystical Flare": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mythic Counter": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Mythic Heightening": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rapid Switch": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Recharging Transference": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Spell Network": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Surging Interference": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Thundering Surge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Wildspell Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus Spellsurge (devotionSpellSources)"
+ }
+}

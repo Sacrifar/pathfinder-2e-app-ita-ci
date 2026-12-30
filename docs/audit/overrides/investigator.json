@@ -1,0 +1,422 @@
+{
+ "Alchemical Sciences Methodology": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta metodologia, Artigianato addestrato e Alchemical Crafting concesso; fiale versatili tracciate (Character.investigatorVials.used, max mod Int + Alchemical Discoveries, ripristino al riposo lungo); Quick Tincture dal modale; formulario: scelta nel modale di elisir/strumenti alchemici comuni (isAlchemicalElixirOrTool: niente bombe, veleni, droghe, mutageni, pozioni, cibo alchemico), le prime 2 di 1° livello poi fino al proprio livello, tetto 2 + 1 per livello (2 con Discoveries), copiate in Character.formulas (investigatorFormulas); test investigatorVials.test.ts"
+ },
+ "Devise a Stratagem": {
+  "status": "P",
+  "priority": "L",
+  "note": "vedi class feature: Int al posto di For/Des + dadi Strategic Strike come modificatori opzionali con condizione manuale; le regole dell'azione (RollOption target:mark, FlatModifier) non sono lette da getActiveRules, la logica sta in weaponOptionalModifiers Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Empiricism Methodology": {
+  "status": "P",
+  "priority": "L",
+  "note": "scelta metodologia ok; abilita' Int addestrata scelta (Arcano/Artigianato/Occultismo/Societa') in Character.empiricismSkill (scelta di piano + riepilogo in InvestigatorModal, letta da specializationSkills e getMethodologySkill, test esoterica.test.ts); That's Odd concesso in classGrantedFeats; Expeditious Inspection (azione) non concessa Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Forensic Medicine Methodology": {
+  "status": "P",
+  "priority": "L",
+  "note": "Medicina addestrata calcolata (specializationSkills); Forensic Acumen e Battle Medicine non concessi (classGrantedFeats ha solo Esoterica); +livello PF con Battle Medicine e immunita' 1 ora mostrati solo in InvestigatorModal (getBattleMedicineBonus), non applicati ai tiri | concessione Forensic Acumen e Battle Medicine ora in classGrantedFeats (esoterica.test.ts) Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Interrogation Methodology": {
+  "status": "P",
+  "priority": "L",
+  "note": "Diplomazia addestrata calcolata (specializationSkills); No Cause for Alarm e Pointed Question non concessi come dato; Pursue a Lead mentre si fa Make an Impression solo testo | concessione No Cause for Alarm ora in classGrantedFeats (esoterica.test.ts) Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Methodology": {
+  "status": "P",
+  "priority": "L",
+  "note": "la scelta tra le 4 metodologie (+ Esoterica) funziona via classSpecializationId/lookupBySpecialization e addestra l'abilita' di 3 su 4 (+Esoterica); la regola GrantItem non e' applicata: nessun talento/azione concesso tranne Quick Identification per Esoterica (classGrantedFeats); descrizioni in classSpecializations.ts corrette | concessione talenti di abilita' di ogni metodologia ora in classGrantedFeats (esoterica.test.ts) Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "On the Case": {
+  "status": "P",
+  "priority": "L",
+  "note": "Pursue a Lead: bonus di indagine +1 (+2 dal liv. 9) circostanza a Percezione e abilita' come toggle manuale 'self:effect:pursue-a-lead' (il GM decide quali prove valgono; supplement in classFeatureChoices); Pursue a Lead spostata in actions/class/investigator/ (era in inventor/) e quindi elencata nel pannello azioni dell'Investigatore; Clue In elencata, solo testo Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Palatine Detective": {
+  "status": "A",
+  "priority": "L",
+  "note": "Esoterica completo: Occultismo/Religione addestrato (specializationSkills + esoterica.skill), Quick Identification (classGrantedFeats), 1 trucchetto divino + 1 occulto innati a volonta' con Int (getEsotericaCantrips in recalcSpells), test esoterica.test.ts; Palatine Detective Dedication al liv.2 non verificata"
+ },
+ "Strategic Strike": {
+  "status": "A",
+  "priority": "-",
+  "note": "dadi d6 precisione da classAbilityProgressions (1d6, +1 a 5/9/13/17) offerti come modificatore opzionale al danno con condizione 'devise-a-stratagem' solo su armi che qualificano (getStratagemStrikeModifiers); dadi verificati contro la formula floor((lv+3)/4); niente tracciamento 'primo Strike del round'"
+ },
+ "Keen Recollection": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier livello su Ricordare Conoscenze non addestrato: offerto come modificatore opzionale (class feature in APPLIED_CLASS_FEATURES); test in classFeatureStrikes.test.ts"
+ },
+ "Skillful Lessons": {
+  "status": "P",
+  "priority": "L",
+  "note": "slot talento di abilita' a ogni livello dal 2 e aumenti di abilita' ogni livello dal 2 corretti (classProgressions); restrizione ad abilita' Int/Sag/Car o a quella della metodologia non applicata"
+ },
+ "Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici/marziali/senza armi esperto a 5 da classProgressions (weaponProficiencies); nessuna critical specialization per l'Investigatore (e' solo dello Schermidore), coerente"
+ },
+ "Perception Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione maestra a 7 (perception prog(2,[7,3],[13,4]) in classProgressions)"
+ },
+ "Vigilant Senses": {
+  "status": "A",
+  "priority": "-",
+  "note": "il file Foundry non esiste, ma Percezione maestra a 7 e' nella progressione di classe"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts: livelli di default 7/15, +2/+3/+4 per competenza esperta/maestra/leggendaria"
+ },
+ "Fortitude Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "Tempra esperta a 9 (fortitude prog(1,[9,2]))"
+ },
+ "Investigator Expertise": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD di classe esperta a 9 calcolata; bonus di Pursue a Lead +2 dal liv. 9 applicato dal toggle di On the Case Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Deductive Improvisation": {
+  "status": "D",
+  "priority": "L",
+  "note": "nessun codice: competenze 'come se addestrato/esperto' per i requisiti dei tiri e dei prerequisiti non gestite Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Dogged Will": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' maestra a 11 (will prog [11,3]); successo->critico calcolato da saveDegreeUpgrades (tooltip dei tiri salvezza, etichetta generica 'Class feature'), generico su rango salvezza"
+ },
+ "Incredible Senses": {
+  "status": "A",
+  "priority": "-",
+  "note": "il file Foundry non esiste, ma Percezione leggendaria a 13 e' nella progressione di classe"
+ },
+ "Light Armor Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armatura leggera e senza armatura esperte a 13 (armorProficiencies light/unarmored)"
+ },
+ "Martial Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "voce generica non dell'Investigatore: il Weapon Mastery vero e' maestro a 13 per semplici/marziali/senza armi (weaponProficiencies)"
+ },
+ "Weapon Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici/marziali/senza armi maestre a 13 (weaponProficiencies)"
+ },
+ "Greater Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "weaponSpecialization.ts raddoppia il bonus a 15 (+4/+6/+8) con i livelli di default; rif. rogueSimpleFeats solo detector"
+ },
+ "Greater Weapon Specialization (Level 15)": {
+  "status": "A",
+  "priority": "-",
+  "note": "file mancante ma il bonus raddoppiato a 15 e' calcolato (weaponSpecialization.ts)"
+ },
+ "Savvy Reflexes": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi maestri a 15 (reflex prog(2,[15,3])); successo->critico via saveDegreeUpgrades"
+ },
+ "Greater Dogged Will": {
+  "status": "A",
+  "priority": "-",
+  "note": "Volonta' leggendaria a 17; successo->critico, critico fallito->fallimento e meta' danno sul fallimento via saveDegreeUpgrades (rank >= leggendario)"
+ },
+ "Greater Resolve": {
+  "status": "A",
+  "priority": "-",
+  "note": "voce generica non dell'Investigatore (l'Investigatore ha Greater Dogged Will): stesso calcolo rank-based di saveDegreeUpgrades"
+ },
+ "Light Armor Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "armatura leggera e senza armatura maestre a 19 (armorProficiencies); rif. rogueSimpleFeats solo detector"
+ },
+ "Light Armor Mastery (Level 19)": {
+  "status": "A",
+  "priority": "-",
+  "note": "file mancante ma il rango maestro a 19 e' nella progressione di classe"
+ },
+ "Master Detective": {
+  "status": "P",
+  "priority": "L",
+  "note": "CD di classe maestra a 19 calcolata; il resto (il GM segnala la presenza di indizi) e' narrativo"
+ },
+ "Eliminate Red Herrings": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustDegreeOfSuccess (critico fallito->fallimento su Ricordare Conoscenze di un'indagine) non letto; solo detector in investigatorSimpleFeats Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Flexible Studies": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta giornaliera dell'abilita' tra le 16 standard dal pannello situazionale (featDailyPicks, suboptions config 'skills'), salvata in choiceMap.flexibleStudies; recalcAbilitiesSkills la addestra se non addestrata; test esoterica.test.ts; non vale come prerequisito permanente (non verificato)"
+ },
+ "Known Weaknesses": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (ItemAlteration sulla descrizione); +1 circostanza agli alleati su crit di Ricordare Conoscenze: nessun calcolo"
+ },
+ "Takedown Expert": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi del gruppo clava a una mano abilitano Int sull'attacco dello stratagemma (canUseIntForStratagemStrike); attacchi non letali senza -2: modificatore opzionale 'Takedown Expert' sui tiri di attacco (nota spuntabile, getInvestigatorSituationalModifiers); test investigatorVials.test.ts"
+ },
+ "That's Odd": {
+  "status": "B",
+  "priority": "L",
+  "note": "narrativo (il GM indica un dettaglio sospetto)"
+ },
+ "Undead Spotter": {
+  "status": "A",
+  "priority": "-",
+  "note": "FlatModifier +1 circostanza su skill-check con predicato action:recall-knowledge e 'undead-spotter': modificatore opzionale sui tiri di abilita' (selettore skill-*), spuntato a mano"
+ },
+ "Underworld Investigator": {
+  "status": "P",
+  "priority": "L",
+  "note": "Underworld Lore addestrata (featSkillGrants); il bonus di indagine a Furtivita' (Thievery) non esiste perche' il bonus di Pursue a Lead non e' applicato"
+ },
+ "Athletic Strategist": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale su Atletica (skill-athletics) pari a Int meno For, da spuntare quando il tiro di Devise a Stratagem sostituisce il d20 di Disarmare/Afferrare/Riposizionare/Spingere/Sgambettare; la sostituzione del d20 e l'obbligo sul primo attacco ammissibile restano manuali; test investigatorVials.test.ts"
+ },
+ "Certain Stratagem": {
+  "status": "A",
+  "priority": "-",
+  "note": "modificatore opzionale per arma 'Certain Stratagem (miss)': se spuntato, il tiro danni sul mancato tira solo i dadi di Strategic Strike e mostra il totale dimezzato (halfOnMiss, DiceRoll.halved); tipo di danno dell'arma non applicato"
+ },
+ "Exploit Blunder": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione Step: solo testo"
+ },
+ "Person of Interest": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con frequenza: solo testo, nessuna meccanica tracciata"
+ },
+ "Personalized Poisoning": {
+  "status": "B",
+  "priority": "L",
+  "note": "narrativo/crafting: nessun codice"
+ },
+ "Shared Stratagem": {
+  "status": "B",
+  "priority": "L",
+  "note": "Note: l'alleato fuori guardia e' solo testo"
+ },
+ "Solid Lead": {
+  "status": "B",
+  "priority": "L",
+  "note": "gestione indagini: solo testo"
+ },
+ "Alchemical Discoveries": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1/+2/+3 fiale per rango Artigianato nel massimo delle fiale tracciate; 2 formule per livello nel tetto del formulario (addInvestigatorFormula); test investigatorVials.test.ts"
+ },
+ "Detective's Readiness": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 (+2 dal liv. 9) circostanza ai tiri salvezza con il toggle Pursue a Lead di On the Case (supplement in featSupplementRules); il +1 opzionale di Foundry resta come modificatore al tiro (non si cumula, stesso tipo); corretti anche gli id dei talenti con apostrofo (slug) nei detector"
+ },
+ "Lie Detector": {
+  "status": "P",
+  "priority": "L",
+  "note": "+1 circostanza Percezione per Sense Motive e +1 a Inganno/Diplomazia/Intimidire/Esibirsi contro bugiardo noto come modificatori opzionali (predicati action:sense-motive, known-liar); il +1 aggiuntivo al bonus di Pursue a Lead non e' modellato"
+ },
+ "Ongoing Investigation": {
+  "status": "B",
+  "priority": "L",
+  "note": "esplorazione: solo testo"
+ },
+ "Scalpel's Point": {
+  "status": "A",
+  "priority": "L",
+  "note": "DamageDice 1d6 bleed solo su critico, predicati check:substitution:devise-a-stratagem e danno perforante/tagliente: sanguinamento persistente, pulsante del persistente del Colpo (solo su critico, non raddoppiato) con le condizioni scritte sul pulsante; mai nel totale del danno"
+ },
+ "Strategic Assessment": {
+  "status": "B",
+  "priority": "L",
+  "note": "informazioni date dal GM: solo testo"
+ },
+ "Strategic Repose": {
+  "status": "P",
+  "priority": "L",
+  "note": "promemoria opzionale sul danno (selettore damage, armi che qualificano) 'il danno di precisione di Strategic Strike diventa vitalita'', spuntato per tiro; il tipo di danno non e' cambiato nel calcolo dei dadi; test investigatorVials.test.ts"
+ },
+ "Connect the Dots": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con prova manuale; bonus all'alleato non tracciato"
+ },
+ "Deadly Casework": {
+  "status": "B",
+  "priority": "L",
+  "note": "gestione indagini: solo testo"
+ },
+ "Predictive Purchase (Investigator)": {
+  "status": "D",
+  "priority": "L",
+  "note": "GrantItem Prescient Planner/Prescient Consumable non applicato; solo il detector in investigatorSimpleFeats Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Read the Dust": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione informativa: solo testo"
+ },
+ "Thorough Research": {
+  "status": "B",
+  "priority": "L",
+  "note": "Note di informazioni aggiuntive su Ricordare Conoscenze: solo testo; rimosso il +2 circostanza inventato (getThoroughResearchBonus e testo del modale); rif: InvestigatorModal, investigatorSimpleFeats"
+ },
+ "Clue Them All In": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Defensive Stratagem": {
+  "status": "A",
+  "priority": "-",
+  "note": "regola supplementare (featSupplementRules): toggle self:effect:defensive-stratagem = +1 circostanza a CA e tiri salvezza; il restante (niente Strike al bersaglio) manuale"
+ },
+ "Whodunnit?": {
+  "status": "B",
+  "priority": "L",
+  "note": "domande al GM: narrativo"
+ },
+ "Just One More Thing": {
+  "status": "P",
+  "priority": "L",
+  "note": "modificatore opzionale (+1, +2 dal liv. 9) su Inganno/Diplomazia/Intimidire per il tiro ripetuto con bersaglio di un'indagine attiva (raddoppio del bonus di Pursue a Lead); azione e immunita' di 1 giorno restano manuali; test investigatorVials.test.ts"
+ },
+ "Ongoing Strategy": {
+  "status": "A",
+  "priority": "-",
+  "note": "danno di precisione piatto pari ai dadi di Strategic Strike come modificatore opzionale (alternativo ai dadi dello stratagemma, spuntato a mano) sulle armi qualificanti"
+ },
+ "Suspect of Opportunity": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione che usa Person of Interest: solo testo"
+ },
+ "Empiricist's Eye": {
+  "status": "B",
+  "priority": "L",
+  "note": "ItemAlteration su tratti di Point Out: solo testo"
+ },
+ "Foresee Danger": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione: CD Percezione al posto della CA, non calcolata"
+ },
+ "Just as Planned": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione libera con frequenza: solo testo"
+ },
+ "Make 'Em Sweat": {
+  "status": "B",
+  "priority": "L",
+  "note": "Note su Pointed Question (spaventato 1/2): solo testo; hasMakeEmSweat e' solo detector"
+ },
+ "Reason Rapidly": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione: solo testo"
+ },
+ "Share Tincture": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione: solo testo (Quick Tincture assente) Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Surgical Shock": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con prova di Medicina: solo testo, condizioni non applicate"
+ },
+ "Forensic Countermeasures": {
+  "status": "B",
+  "priority": "L",
+  "note": "narrativo"
+ },
+ "Plot the Future": {
+  "status": "B",
+  "priority": "L",
+  "note": "narrativo"
+ },
+ "Strategic Bypass": {
+  "status": "D",
+  "priority": "L",
+  "note": "ignora resistenze pari al mod Int sul colpo con stratagemma: solo Note, danno non toccato dalle resistenze del bersaglio Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Didactic Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "alleati: 2d6 precisione e fuori guardia solo testo"
+ },
+ "Implausible Purchase (Investigator)": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector, nessun effetto"
+ },
+ "Deduce Habits": {
+  "status": "B",
+  "priority": "L",
+  "note": "narrativo"
+ },
+ "Lead Investigator": {
+  "status": "B",
+  "priority": "L",
+  "note": "bonus di indagine agli alleati: solo testo (il bonus di Pursue a Lead non esiste)"
+ },
+ "All the Time in the World": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione 3 con frequenza: solo testo"
+ },
+ "Everyone's a Suspect": {
+  "status": "B",
+  "priority": "L",
+  "note": "indagini automatiche: solo testo"
+ },
+ "Just the Facts": {
+  "status": "D",
+  "priority": "L",
+  "note": "Quickened permanente (GrantItem) e Ricordare Conoscenze con un grado di successo migliore (AdjustDegreeOfSuccess) non letti Gestita con toggle/promemoria manuale (nessun effetto automatico per la direttiva sul tavolo fisico)."
+ },
+ "Clue In": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione: bonus circostanza pari al bonus di indagine all'alleato, solo testo"
+ },
+ "Expeditious Inspection": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione libera con frequenza: solo testo | elencata nel pannello azioni solo con la metodologia che la concede (isInvestigatorActionAvailable); effetti restano testo"
+ },
+ "Pointed Question": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione con prova di Diplomazia contro Volonta' e effetti: solo testo | elencata nel pannello azioni solo con la metodologia che la concede (isInvestigatorActionAvailable); effetti restano testo"
+ },
+ "Quick Tincture": {
+  "status": "A",
+  "priority": "-",
+  "note": "dal modale: scelta di un elisir/strumento alchemico di cui si conosce la formula (Character.formulas), consuma una fiala e aggiunge l'oggetto agli oggetti giornalieri del pannello Artigianato (applyQuickTincture, investigatorVials.ts); pulsante separato per usare una fiala senza oggetto; elencata solo con la metodologia che la concede; test investigatorVials.test.ts"
+ }
+}
