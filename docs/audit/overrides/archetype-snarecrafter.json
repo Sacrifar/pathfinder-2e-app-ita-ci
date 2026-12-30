@@ -1,0 +1,57 @@
+{
+ "Broad Snare": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Giant Snare": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Lightning Snares": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Plentiful Snares": {
+  "status": "A",
+  "priority": "L",
+  "note": "ActiveEffectLike snarecrafter.maxSlots raddoppiato letto da craftingSlots"
+ },
+ "Domino Effect": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Snarecrafter Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "CraftingAbility e slot snarecrafter (craftingSlots, sheetTabs); CD trappole e Creare rapido solo testo"
+ },
+ "Brastlewark Snare Engineering": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Surprise Snare": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Barricade Snare": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Remote Trigger": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Remote Detonation (Snarecrafter)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

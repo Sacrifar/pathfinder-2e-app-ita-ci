@@ -1,0 +1,18 @@
+diff --git a/src/components/mobile/MobileCharacterSheet.tsx b/src/components/mobile/MobileCharacterSheet.tsx
+--- a/src/components/mobile/MobileCharacterSheet.tsx
++++ b/src/components/mobile/MobileCharacterSheet.tsx
+@@ -485,3 +485,2 @@ export function MobileCharacterSheet({ character, onCharacterUpdate, onLevelChan
+             <h1 title={title}>{title}</h1>
+-            <span className="mobile-header-size" title={`${t('stats.size')}: ${sizeLabel}`} aria-label={`${t('stats.size')}: ${sizeLabel}`}>{sizeLabel}</span>
+             <FreeDiceRoller />
+diff --git a/src/components/mobile/MobileSheetControls.tsx b/src/components/mobile/MobileSheetControls.tsx
+--- a/src/components/mobile/MobileSheetControls.tsx
++++ b/src/components/mobile/MobileSheetControls.tsx
+@@ -123,5 +123,4 @@ export function MobileProfileStats({ character, onCharacterUpdate }: Props) {
+         <dt>{t('builder.xp')}</dt><dd>{character.xp ?? 0}</dd>
+-        <dt>{t('stats.size')}</dt><dd>{ancestrySizeOptions.length > 1
+-            ? <select aria-label={t('stats.size')} value={character.ancestrySize || characterSize} onChange={event => onCharacterUpdate({ ...character, ancestrySize: event.currentTarget.value as Character['ancestrySize'] })}>{ancestrySizeOptions.map(size => <option value={size} key={size}>{t(`pets.size.${size.toLowerCase()}`)}</option>)}</select>
+-            : sizeLabel}</dd>
++        {ancestrySizeOptions.length > 1 && <><dt>{t('stats.size')}</dt><dd>
++            <select aria-label={t('stats.size')} value={character.ancestrySize || characterSize} onChange={event => onCharacterUpdate({ ...character, ancestrySize: event.currentTarget.value as Character['ancestrySize'] })}>{ancestrySizeOptions.map(size => <option value={size} key={size}>{t(`pets.size.${size.toLowerCase()}`)}</option>)}</select></dd></>}
+         <dt>{t('stats.speed')}</dt><dd>{formatSpeedLine(character.speed.land, character.speed, t, language)}

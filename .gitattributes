@@ -1,0 +1,15 @@
+* text=auto
+*.png binary
+*.webp binary
+*.jpg binary
+# righe aggiunte in coda da più delegati: unione senza conflitti.
+# Non su docs/LEZIONI-AGENTI.md (lista breve, solo il coordinatore): l'unione vi rimetterebbe righe tolte.
+docs/lezioni/*.md merge=union
+
+# temi di @3d-dice/dice-box (public/assets/dice-box/themes) con fine riga LF: senza conversione CRLF il checkout coincide byte per byte,
+# cosi' lo sha256 di scripts/check-dist-assets.mjs non dipende da core.autocrlf.
+public/assets/dice-box/themes/**/*.json -text
+# fixture QA generate da qaFixtures.test.ts (writeFileSync, LF): il test confronta il file byte per byte con quello rigenerato.
+scripts/qa/fixtures/*.json -text
+# report scritto dall'audit (writeFileSync, LF): stessa ragione.
+docs/audit/archetype-testmatrix.md -text
