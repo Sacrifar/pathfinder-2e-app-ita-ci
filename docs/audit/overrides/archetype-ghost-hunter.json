@@ -1,0 +1,32 @@
+{
+ "Ghost Hunter Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Spirit Lore o Haunt Lore (featSkillGrants); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Ghost Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Grave's Voice": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Investigate Haunting": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier prove con predicato (opzionale)"
+ },
+ "Peer Beyond": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale)"
+ },
+ "Spirit Spells": {
+  "status": "D",
+  "priority": "M",
+  "note": "ChoiceSet senza incantesimi concessi/registrati"
+ }
+}

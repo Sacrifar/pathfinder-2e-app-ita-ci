@@ -1,0 +1,20 @@
+{
+  "base": "TG1-cure-nel-testo-L14.json",
+  "out": "TG2-tiri-dal-testo-L14.json",
+  "set": {
+    "id": "qa000998-0000-4000-8000-000000000998",
+    "name": "Tiri dal testo QA L14",
+    "spellcasting.focusSpells": [
+      "zNN9212H2FGfM7VS",
+      "Hb8GdAhP0zBCv3zU",
+      "nQS4vPm5zprqkzFZ",
+      "9kOI14Jep97TzGO7",
+      "BINaRykHRLGn4Qfm",
+      "HEuvZAjD1q0J8Y5i",
+      "floDCUOSzT0F6r77"
+    ]
+  },
+  "addFeats": [
+    { "featId": "heal-mount", "level": 8, "slotType": "class" }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+    "_id": "AYXqqeLSqCYhgUY7",
+    "folder": "6ZNOJCnImnivuJJN",
+    "img": "icons/sundries/books/book-red-exclamation.webp",
+    "name": "Core Attunement",
+    "system": {
+        "actionType": {
+            "value": "passive"
+        },
+        "actions": {
+            "value": null
+        },
+        "category": "ancestry",
+        "description": {
+            "value": "<p>Your core allows you to draw more power from it. Select one 1st-rank arcane spell and one 2nd-rank or lower arcane spell, to which you have access. You can cast your chosen spells as arcane innate spells each once per day.</p>\n<p><strong>Enhancement</strong> Your attunement grows stronger. Select one 5th-rank or lower arcane spell and one 6th-rank or lower arcane spell, to which you have access. You can cast them as arcane innate spells each once per day, in addition to the original spells.</p>"
+        },
+        "level": {
+            "value": 9
+        },
+        "prerequisites": {
+            "value": [
+                {
+                    "value": "mage automaton"
+                }
+            ]
+        },
+        "publication": {
+            "license": "ORC",
+            "remaster": true,
+            "title": "Pathfinder Guns & Gears"
+        },
+        "rules": [
+            {
+                "adjustName": false,
+                "choices": {
+                    "filter": [
+                        "item:level:1",
+                        "item:tradition:arcane"
+                    ],
+                    "itemType": "spell"
+                },
+                "flag": "base1",
+                "key": "ChoiceSet",
+                "prompt": "Choose 1st-rank arcane innate spell"
+            },
+            {
+                "adjustName": false,
+                "choices": {
+                    "filter": [
+                        "item:level:2",
+                        "item:tradition:arcane"
+                    ],
+                    "itemType": "spell"
+                },
+                "flag": "base2",
+                "key": "ChoiceSet",
+                "prompt": "Choose 2nd-rank or lower arcane innate spell"
+            },
+            {
+                "adjustName": false,
+                "choices": {
+                    "filter": [
+                        "item:level:5",
+                        "item:tradition:arcane"
+                    ],
+                    "itemType": "spell"
+                },
+                "flag": "enhance1",
+                "key": "ChoiceSet",
+                "prompt": "Choose 5th-rank or lower arcane innate spell (enhancement)"
+            },
+            {
+                "adjustName": false,
+                "choices": {
+                    "filter": [
+                        "item:level:6",
+                        "item:tradition:arcane"
+                    ],
+                    "itemType": "spell"
+                },
+                "flag": "enhance2",
+                "key": "ChoiceSet",
+                "prompt": "Choose 6th-rank or lower arcane innate spell (enhancement)"
+            },
+            {
+                "key": "ActiveEffectLike",
+                "mode": "add",
+                "path": "flags.system.automaton.enhancements.greater",
+                "value": {
+                    "label": "PF2E.SpecificRule.Automaton.EnhanceableFeats.CoreAttunement",
+                    "value": "core-attunement"
+                }
+            }
+        ],
+        "traits": {
+            "rarity": "common",
+            "value": [
+                "automaton"
+            ]
+        }
+    },
+    "type": "feat"
+}
