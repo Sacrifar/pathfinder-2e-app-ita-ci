@@ -1,0 +1,7 @@
+{
+  "_info": "Elenco noto di `npm run qa:lingua-layout` (cricchetto): difetti di layout e di lingua presenti oggi, NON corretti. Chiave: schermata@larghezza|tipo|elemento (per la lingua: |lingua-regola|testo); n = casi (elementi, o punti dello schermo con quella stringa), g = gravità, es = esempio, nota = facoltativa (resta con --aggiorna). Una voce nuova o un n più alto fa uscire il comando con 1; quando un difetto è corretto si abbassa con --abbassa. Non scrivere voci a mano: si usa --aggiorna sulle schermate interessate.",
+  "voci": {
+    "arma-opzioni@768|testo-piccolo|span.trait-tag": {"n":83,"g":"bassa","es":"«Nano» 10px ;; «Magico» 10px ;; «Acqua» 10px","nota":"voluto: a 11 px con Inter, fra 768 e 799 px, i gruppi di tratti vanno su una riga in più"},
+    "scheda-azioni@768|testo-piccolo|span.action-source-tag.action-source-skill": {"n":8,"g":"bassa","es":"«Intimidazione» 10px ;; «Diplomazia» 10px ;; «Inganno» 10px","nota":"voluto: a 11 px con Inter, fra 768 e 799 px, le carte con la durata vanno su una riga in più"}
+  }
+}
