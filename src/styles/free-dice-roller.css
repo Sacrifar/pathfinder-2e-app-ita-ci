@@ -1,0 +1,23 @@
+.free-dice-roller { position: relative; display: inline-flex; }
+.free-dice-roller__toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: none; cursor: pointer; padding: 4px; border-radius: 6px;
+}
+.free-dice-roller__toggle:hover { background: rgba(255, 255, 255, 0.12); }
+.free-dice-roller__panel {
+    position: absolute; top: 100%; right: 0; margin-top: 6px; z-index: 1000;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px;
+    background: var(--bg-secondary, #1e1e1e); border: 1px solid #555;
+    border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.free-dice-roller__die {
+    min-width: 48px; min-height: 36px; padding: 4px 8px; cursor: pointer; font-weight: 700;
+    white-space: nowrap; /* «d10», «d12», «d20» non vanno a capo nella cella stretta del telefono */
+    color: var(--text-primary, #eee); background: var(--bg-tertiary, #2c2c2c);
+    border: 1px solid #555; border-radius: 6px;
+}
+.free-dice-roller__die:hover { border-color: #e8801a; }
+@media (max-width: 767.98px) {
+    .free-dice-roller__toggle, .free-dice-roller__die { min-height: 44px; min-width: 44px; }
+    .free-dice-roller__die { padding-inline: 4px; }
+}
