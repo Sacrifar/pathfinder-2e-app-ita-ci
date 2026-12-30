@@ -1,0 +1,13 @@
+diff --git a/src/types/character.ts b/src/types/character.ts
+index 2c9661904..912f7f6f3 100644
+--- a/src/types/character.ts
++++ b/src/types/character.ts
+@@ -3154,7 +3154,7 @@ export function migrateCharacter(data: object | null | undefined): Character {
+                 current: storedNumber(pool.current, 0),
+                 max: storedNumber(pool.max, 0),
+                 // Preserve the reference pool across reloads at a different maximum.
+-                ...(typeof pool.dormantCurrent === 'number' && Number.isFinite(pool.dormantCurrent) ? { dormantCurrent: pool.dormantCurrent } : {}),
++                ...(storedNumber(pool.max, 0) > 0 && typeof pool.dormantCurrent === 'number' && Number.isFinite(pool.dormantCurrent) ? { dormantCurrent: pool.dormantCurrent } : {}),
+                 ...(typeof pool.dormantMax === 'number' && Number.isFinite(pool.dormantMax) && pool.dormantMax > 0 ? { dormantMax: pool.dormantMax } : {}),
+                 ...(isCount(pool.dormantNew) && pool.dormantNew > 0 ? { dormantNew: pool.dormantNew } : {}),
+                 ...(typeof pool.spentBeyondMax === 'number' && Number.isFinite(pool.spentBeyondMax) && pool.spentBeyondMax > 0 ? { spentBeyondMax: pool.spentBeyondMax } : {}),

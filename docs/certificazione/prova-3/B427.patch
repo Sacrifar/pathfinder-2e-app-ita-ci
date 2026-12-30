@@ -1,0 +1,21 @@
+diff --git a/src/components/desktop/levelSections.ts b/src/components/desktop/levelSections.ts
+index be739dabb..ff7b191ee 100644
+--- a/src/components/desktop/levelSections.ts
++++ b/src/components/desktop/levelSections.ts
+@@ -5,7 +5,6 @@ import { getKineticistPlanChoices } from '../../utils/kineticistPlanChoices';
+ import { dedicationFolioGrowsAt, getLearnedTacticIds, getTacticsFolioSize } from '../../utils/commanderTactics';
+ import { getFeatById } from '../../data/pf2e-loader';
+ import { isPlanChoiceRequired } from '../../utils/planChoiceRequired';
+-import { stripTrailingPunctuation } from '../../utils/planChoiceSummaryLabel';
+ import { getClassFeatureByName } from '../../data/classFeatures';
+ import { getSpecializationById } from '../../data/classSpecializations';
+ import { getClassFeatureAction } from '../../utils/classFeatureAction';
+@@ -756,7 +755,7 @@ export function buildLevelSections(ctx: LevelSectionsContext) {
+             const duplicateLabel = slot.duplicate && !slot.value ? slot.valueLabel : undefined;
+             const row = {
+                 id: slot.id, parentId: slot.parentId,
+-                type: 'generalFeat', label: `${stripTrailingPunctuation(slot.label)} — ${slot.prompt}`,
++                type: 'generalFeat', label: `${slot.label} — ${slot.prompt}`,
+                 // A saved value no longer among the options (a feat picked before its prerequisite changed) still shows its translated feat name, not the raw id
+                 value: duplicateLabel ? '' : slot.text && slot.value ? slot.valueLabel ?? loreDisplayName(slot.value, language)
+                     : (slot.options.find(o => o.value === slot.value)?.label || slot.valueLabel || (slot.value && getFeatById(slot.value) ? getFeatName(slot.value) : slot.value)),

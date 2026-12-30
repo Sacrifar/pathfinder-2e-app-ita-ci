@@ -1,0 +1,26 @@
+diff --git a/src/i18n/it.ts b/src/i18n/it.ts
+index 7b47e7725..6fd6631df 100644
+--- a/src/i18n/it.ts
++++ b/src/i18n/it.ts
+@@ -2793,7 +2793,7 @@ export const it: Record<string, string> = {
+     'cryHavoc.roll': 'Tira il danno',
+     'cryHavoc.name': 'Dare il Segnale di Strage!',
+     'damage.force': 'Forza',
+-    'damage.vitality': 'Vitalità',
++    'damage.vitality': 'Vitale',
+     'damage.void': 'Vuoto',
+     'damage.spirit': 'Spirituale',
+     'damage.spells': 'Incantesimi',
+diff --git a/src/utils/spellText.ts b/src/utils/spellText.ts
+index 29cff139f..2e337c0ef 100644
+--- a/src/utils/spellText.ts
++++ b/src/utils/spellText.ts
+@@ -16,7 +16,7 @@ import { getContentNameIt, heritageTranslations, ancestryTranslations, loreSubty
+ 
+ // I tipi di danno vengono da data/damageTypes.ts (tabella e tipi fuori tabella); qui restano solo le altre parole del testo di danno
+ const DAMAGE_IT: Record<string, string> = {
+-    ...DAMAGE_TYPE_IT_MAP,
++    ...DAMAGE_TYPE_IT_MAP, spirit: 'spirito',
+     ...OTHER_DAMAGE_TYPE_IT,
+     persistent: 'persistente', splash: 'spargimento', healing: 'guarigione', chaotic: 'caotico', lawful: 'legale',
+ };
