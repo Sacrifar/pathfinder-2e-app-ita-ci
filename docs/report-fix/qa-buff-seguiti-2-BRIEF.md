@@ -1,0 +1,19 @@
+# Brief: QA nel browser, seguiti buff 2 (lotti Q, R, S, 2026-11-13)
+
+QA, solo report: nessun fix, nessuna modifica a `src/`, niente git che scrive, NON lanciare `npm install` (node_modules c'è). Kit e metodo: `docs/QA-PLAYBOOK.md` (leggilo prima) e `docs/LEZIONI-AGENTI.md`. Per fixture e seed riusa `docs/report-fix/qa-buff-seguiti.md` (giro precedente) e `scripts/qa/fixtures/`; i buff che l'interfaccia non permette di creare si seminano in `localStorage` (`buffs`). Cosa è cambiato: `docs/report-fix/buff-Q.md`, `buff-R.md`, `buff-S.md`.
+
+- **Stato**: worktree condiviso, branch `fix/buff-seguiti-2` (l'oggetto del test).
+- **Ambiente**: dev server sulla porta **5220** (se occupata, la prima libera sopra; chiudilo alla fine e verifica che la porta sia libera), un solo Chromium, lingua **italiano**. Desktop **1440×900 impostato esplicitamente**; 375×812 dove indicato.
+- **Lista chiusa**: niente esplorazione libera; anomalie di passaggio in "Fuori lista", una riga.
+- **Budget**: per ogni percorso al massimo due tentativi di preparazione, poi "NON PROVATO" con il motivo e avanti. Non indagare le cause.
+- **Report**: `docs/report-fix/qa-buff-seguiti-2.md`, scritto percorso per percorso appena concluso (esito OK/KO/NON PROVATO, passi, valori prima/dopo, screenshot in `docs/report-fix/qa-buff-seguiti-2-shots/`, file sospetto, gravità), più errori di console (`pageerror`).
+
+## Percorsi
+- **V1 Condizioni concesse.** Privo di sensi → CA −6 rispetto al base, Percezione −4, Riflessi −4, Tempra/Volontà invariate; Prono → CA −2 e tiro per colpire −2. Privo di sensi + Prono + Impreparato insieme → CA −6 (non di più).
+- **V2 Assordato.** Assordato + tiro d'iniziativa con Percezione: nella finestra dadi compare la spunta "−2 Assordato"; armata il totale scende di 2. Con Assordato + Spaventato 1, una prova di Diplomazia con la spunta uditiva armata → −2 totale rispetto al base (non −3). Nome "Assordato" in italiano nel pannello e nel tiro. Iniziativa tirata con Furtività (se l'app lo permette) → la spunta uditiva non si applica.
+- **V3 Bonus personalizzato.** +Bonus → "Bonus personalizzato": "Applica a" contiene "Tiri per colpire dei Colpi" e "CD degli incantesimi"; con Colpi "Salva come modello" è disabilitato e il passaggio del mouse spiega perché; con CD è attivo. Un buff creato su Colpi cambia l'attacco delle armi, non quello degli incantesimi. Ripeti il menu a 375×812.
+- **V4 Indebolito.** Spada lunga con Infiacchito 2: la riga Danno scende di 2 e il tiro coincide; Arco corto: danno invariato.
+- **V5 Impulsi di metallo.** Cineticista di metallo con Consume Power (seminato): spunta "Consuma Potere" → un impulso di metallo con danno (es. Molten Wire / Rain of Razors) mostra il bonus nella formula e nel tiro; con Inno Coraggioso +1 di stato non si sommano. Cineticista 18° con Hell of 1,000,000 Needles: formula numerica (`13d6`, non `ternary(...)`); Rain of Razors 12°/14°: parte numerica.
+- **V6 Danno persistente.** Impulso con danno persistente (Retch Rust 8° o Turn the Wheel of Seasons 18°) + buff +1 di stato ai danni: il +1 sta sul danno iniziale, il persistente resta senza modifiche (card).
+- **V7 Guarigione.** Chierico (o altro) con Guarigione e buff "+1 stato ai danni": riga → `1d8 … · Danni: 1d8+1 …`; finestra dadi con bottoni "Danno" (con +1) e "Cura" (senza +1), titolo "Cura: Guarigione". Guarigione a 2 azioni rango 3 → Cura `3d8+24`, Danno senza +24. Ripeti la riga a 375×812 (testo non tagliato).
+- **V8 Potenza e Psiche.** Stregone con lo stesso buff e Guarigione da slot: due spunte Potenza (danno ridotta, cura intera), armare quella cura e premere "Cura" → +rango, suffisso "Potenza Stregonesca" in italiano. Psichico 7° con Psiche scatenata attiva: riga di un incantesimo con varianti d'azione, riga di un innato e modale di dettaglio mostrano il +2×rango e coincidono col tiro.

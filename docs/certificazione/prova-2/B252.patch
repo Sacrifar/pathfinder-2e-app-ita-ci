@@ -1,0 +1,13 @@
+diff --git a/src/utils/featurePlanChoices.ts b/src/utils/featurePlanChoices.ts
+--- a/src/utils/featurePlanChoices.ts
++++ b/src/utils/featurePlanChoices.ts
+@@ -512,3 +512,3 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
+                 add(`deep-lore-${rank}`, `feat-${index}`, getName(feat), `${t('spell.rank')} ${rank}`, saved,
+-                    options.map(spell => ({ ...entityOption(spell), description: `<p><em>${rankText}</em></p>${describe(spell) || ''}` })), (c, value) => {
++                    options.map(spell => entityOption(spell)), (c, value) => {
+                         const previous = c.spellbook?.deepLore?.extraSpells?.[rank];
+@@ -526,3 +526,3 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
+                         };
+-                    }, Math.max(entry.level, rank * 2 - 1), false, rankText);
++                    }, Math.max(entry.level, rank * 2 - 1), false, localizedText(feat));
+             }
