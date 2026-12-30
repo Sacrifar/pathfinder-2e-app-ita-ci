@@ -1,0 +1,62 @@
+{
+ "Empowered Onslaught": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tandem Auras": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Aura Expertise": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Greater Armament": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Battle Harbinger Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "abilita' addestrata via ChoiceSet+ActiveEffectLike (featSkillEffects) e GrantItem; aura/benefici di credo solo testo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Live the Creed": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Aura Enhancement": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Tandem Onslaught": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Exigent Aura": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Harbinger's Protection": {
+  "status": "A",
+  "priority": "M",
+  "note": "armatura pesante addestrata (ActiveEffectLike + subfeatures, featProficiencies)"
+ },
+ "Creed Magic": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Harbinger's Armament": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
