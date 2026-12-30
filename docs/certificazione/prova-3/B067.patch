@@ -1,0 +1,37 @@
+diff --git a/src/utils/initiativeSkill.ts b/src/utils/initiativeSkill.ts
+index 7b89f7526..25fa890cc 100644
+--- a/src/utils/initiativeSkill.ts
++++ b/src/utils/initiativeSkill.ts
+@@ -7,7 +7,7 @@ import { getLoreNameFromId, getLoreNameIt, getSkillNameEn } from '../data/transl
+ import type { ExistingBonuses } from './optionalRollStore';
+ import { getCharacterAbpSkillPotency } from './sheetSkillDefinitions';
+ import { getABPBonuses } from './pf2e-math';
+-import { NO_CONDITION_PENALTY, calculateConditionPenalties, getConditionSlug, getEffectiveConditions, getPerceptionPenaltyParts, getSkillPenaltyParts } from './conditionModifiers';
++import { NO_CONDITION_PENALTY, calculateConditionPenalties, getEffectiveConditions, getPerceptionPenaltyParts, getSkillPenaltyParts } from './conditionModifiers';
+ import { hasParagonBenefit } from './thaumaturgeImplement';
+ import { hasAvengerRacket } from './rogueAvenger';
+ import { classViewOf, hasClassFeatureOf } from './classFeatureOf';
+@@ -178,10 +178,6 @@ export function getInitiativeCheck(character: Character, perception: number, ski
+     if (id === 'esoteric-lore' && character.initiativeContext !== 'gm' && character.initiativeRequirementsMet && canChooseParagonTome(character)) {
+         initiativeBuffs.push({ id: 'initiative:paragon-tome', name: 'Paragon Benefit (Tome)', source: 'initiative:paragon-tome', type: 'circumstance', selector: 'initiative', bonus: 3 });
+     }
+-    // Deafened: «You take a –2 status penalty to Perception checks for initiative» (Player Core): always, so it is in the number and not a tick
+-    if (id === 'perception' && getEffectiveConditions(character).some(c => getConditionSlug(c.id) === 'deafened')) {
+-        initiativeBuffs.push({ id: 'initiative:deafened', name: 'Deafened', source: 'initiative:deafened', type: 'status', selector: 'initiative', bonus: -2 });
+-    }
+     const abpItem = character.variantRules?.automaticBonusProgression
+         ? id === 'perception' ? getABPBonuses(character.level).perception : getCharacterAbpSkillPotency(character)[skill!.id.toLowerCase()] ?? 0
+         : 0;
+diff --git a/src/utils/situationalEffects.ts b/src/utils/situationalEffects.ts
+index 66ae91bda..4e2f675fd 100644
+--- a/src/utils/situationalEffects.ts
++++ b/src/utils/situationalEffects.ts
+@@ -2130,8 +2130,6 @@ export function getDeafenedRollModifiers(character: Character): OptionalRollModi
+         conditions: ['deafened:sound-other-senses'], exclusiveWith: ['condition:deafened:auditory-degree'],
+     };
+     return [
+-        // Skill checks only: an initiative rolled with a skill (selectors `initiative` + `skill-x`) never takes it
+-        { ...base, id: 'condition:deafened:auditory', selectors: ['skill-*'], excludeSelectors: ['initiative'], conditions: ['item:trait:auditory'] },
+         // Perception checks with the auditory trait: any result becomes a critical failure (condition rule `all -> to-critical-failure`, predicate item:trait:auditory).
+         // A tick the player confirms, like the -2: the roll shows "Critical failure (Deafened)" against the typed DC; no DC on an initiative
+         degreeTick,

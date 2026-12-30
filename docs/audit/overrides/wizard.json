@@ -1,0 +1,482 @@
+{
+  "Arcane School": {
+    "status": "A",
+    "priority": "M",
+    "note": "regole: ChoiceSet+GrantItem; scelta via classSpecializationId; curriculum e incantesimi di scuola (iniziale/avanzato) parsati dalla descrizione Foundry (wizardArcaneSchool); +1 slot per rango (1-9) riservato al curriculum (ultimo slot libero del rango, wizardCurriculumSlot) e +1 cantrip; avanzato solo col talento Advanced School Spell; niente slot di curriculum al rango 10 e con Unified Magical Theory; Elemental School modellata: scelta dell'elemento nel piano (wizardElement, blocco Wizard di featurePlanChoices), curriculum = incantesimi non focus e non rituali col tratto dell'elemento (air/earth/fire/metal/water/wood), incantesimo iniziale/avanzato = focus elementali dell'elemento da Rage of Elements (Updraft/Powerful Inhalation, Crushing Ground/Stone Lance, Wildfire/Combustion, Serrate/Repel Metal, Rising Surf/Pulverizing Cascade, Arms of Nature/Wood Walk), campo ripulito al cambio classe; test wizardArcaneSchool; rif: WizardModal, classSpecializations, classSpellExtras, featurePlanChoices"
+  },
+  "School of Ars Grammatica": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Battle Magic": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Breathtaking Influence": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Civic Wizardry": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Corentyn Armada": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Gates": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Kalistrade": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Keen Inquiry": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Magical Technologies": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Mentalism": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Nexian Spaces": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Protean Form": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Quantic Control": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Shadow Veils": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of the Boundary": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of the Reclamation": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "Red Mantis Magic School": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; stesso flusso generico di tutte le scuole: curriculum e incantesimi di scuola letti dalla descrizione (wizardArcaneSchool), curriculum nello spellbook, +1 slot per rango e +1 cantrip, incantesimo iniziale in focusSpells; lo slot extra e di curriculum: l'ultimo slot libero di ogni rango (1-9) accetta solo incantesimi di curriculum (wizardCurriculumSlot, filtro nel selettore di SpellsPanel) e un avviso segnala i ranghi senza curriculum; verificato che tutte le scuole del selettore vengono salvate e applicate (anche quelle non importate in classSpecializations); test wizardCurriculumSlot"
+  },
+  "School of Rooted Wisdom": {
+    "status": "A",
+    "priority": "M",
+    "note": "tronco primario come le altre scuole + scelta del ramo secondario nel tab Scuola del modale Mago (character.wizardRootedBranch): il curriculum aggiuntivo del ramo, parsato dalla descrizione Foundry, entra nel curriculum e nello spellbook (wizardArcaneSchool.getRootedWisdomBranches); test wizardBond"
+  },
+  "Cascade Bearers": {
+    "status": "A",
+    "priority": "M",
+    "note": "ramo secondario della Scuola della Saggezza Radicata: selezionabile nel modale Mago, il curriculum aggiuntivo (cantrip e ranghi 1-9) viene letto dalla descrizione Foundry e aggiunto al curriculum/spellbook; test wizardBond"
+  },
+  "Emerald Boughs": {
+    "status": "A",
+    "priority": "M",
+    "note": "ramo secondario della Scuola della Saggezza Radicata: selezionabile nel modale Mago, il curriculum aggiuntivo (cantrip e ranghi 1-9) viene letto dalla descrizione Foundry e aggiunto al curriculum/spellbook; test wizardBond"
+  },
+  "Rain-Scribes": {
+    "status": "A",
+    "priority": "M",
+    "note": "ramo secondario della Scuola della Saggezza Radicata: selezionabile nel modale Mago, il curriculum aggiuntivo (cantrip e ranghi 1-9) viene letto dalla descrizione Foundry e aggiunto al curriculum/spellbook; test wizardBond"
+  },
+  "Tempest-Sun Mages": {
+    "status": "A",
+    "priority": "M",
+    "note": "ramo secondario della Scuola della Saggezza Radicata: selezionabile nel modale Mago, il curriculum aggiuntivo (cantrip e ranghi 1-9) viene letto dalla descrizione Foundry e aggiunto al curriculum/spellbook; test wizardBond"
+  },
+  "Uzunjati": {
+    "status": "A",
+    "priority": "M",
+    "note": "ramo secondario della Scuola della Saggezza Radicata: selezionabile nel modale Mago, il curriculum aggiuntivo (cantrip e ranghi 1-9) viene letto dalla descrizione Foundry e aggiunto al curriculum/spellbook; test wizardBond"
+  },
+  "School of Unified Magical Theory": {
+    "status": "A",
+    "priority": "M",
+    "note": "regole: ChoiceSet+GrantItem; niente curriculum, incantesimi di scuola parsati; Drain Bonded Item una volta per rango lanciabile (risorsa); scelte nel piano (featurePlanChoices + wizardUnifiedTheory): talento di mago di 1o livello extra (talento bonus con grantedBy della scuola) e incantesimo di 1o rango extra (aggiunto allo spellbook, wizardUmtSpell), ripuliti cambiando scuola; test wizardUnifiedTheory"
+  },
+  "School of Thassilonian Rune Magic": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "Envy": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "Gluttony": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "Greed": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "Lust": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "Pride": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "Sloth": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "Wrath": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "Runelord": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "War Magic": {
+    "status": "B",
+    "priority": "-",
+    "note": "variante di classe non prevista, fuori ambito (decisione utente): il Runelord/War Mage e un class archetype che sostituisce tesi e bond; non si modella, nessun codice. War Magic: scambio gratuito con Sure Strike, Shield Block, armature leggere/medie, senza Arcane Bond/Thesis. [chiusa su decisione dell'utente: variante di classe (Runelord/War Mage) fuori ambito, si gestisce al tavolo]"
+  },
+  "Arcane Bond": {
+    "status": "A",
+    "priority": "H",
+    "note": "oggetto legato fisico da tavolo (nessun tracciamento dell'oggetto); Drain Bonded Item e' una risorsa giornaliera con pulsante 'Usa' nel modale Mago (risorsa giornaliera in customResources (wizardBond.applyWizardBondResources, chiamata da processClassSpellExtras) e pulsanti nel modale Mago); rif: wizardBond, WizardModal"
+  },
+  "Drain Bonded Item": {
+    "status": "A",
+    "priority": "M",
+    "note": "1/giorno (+1 Superior Bond; con Teoria Magica Unificata uno per rango lanciabile): risorsa giornaliera in customResources (wizardBond.applyWizardBondResources, chiamata da processClassSpellExtras) e pulsanti nel modale Mago; la scelta dell'incantesimo gia' lanciato resta al tavolo; test wizardBond"
+  },
+  "Arcane Thesis": {
+    "status": "A",
+    "priority": "M",
+    "note": "regole: ChoiceSet+GrantItem; tesi salvata in character.wizardArcaneThesis (featurePlanChoices) e mostrata in WizardModal; testi riscritti dal testo Foundry; effetti delle cinque tesi modellati ciascuno nella propria voce (Experimental Spellshaping, Improved Familiar Attunement, Spell Blending, Spell Substitution, Staff Nexus); rif: WizardModal, wizardArcaneThesis, wizardThesisTools"
+  },
+  "Experimental Spellshaping": {
+    "status": "A",
+    "priority": "M",
+    "note": "senza regole; scelta nel piano: talento di plasmaggio di mago di 1o livello (talento bonus, grantedBy) e dal 4o livello il talento giornaliero fino a meta livello (wizardDailySpellshape, anche selezionabile nel tab Tesi); il talento giornaliero conta in hasWizardSpellshape, quindi compare nella barra Plasmaggio; test wizardThesisTools"
+  },
+  "Improved Familiar Attunement": {
+    "status": "A",
+    "priority": "M",
+    "note": "regole: ActiveEffectLike+GrantItem+ItemAlteration; la tesi concede il talento Familiar (talento bonus, ensureImprovedFamiliarFeat in processClassSpellExtras; tolto cambiando tesi, non duplicato se gia preso) e il limite di abilita del famiglio include +1 (e +1 a 6/12/18) in getFamiliarAbilityLimit (PetsPanel/petStats); il famiglio in se si crea a mano nel pannello Compagni; Drain Familiar coincide con Drain Bonded Item (stessa risorsa); test wizardThesisTools"
+  },
+  "Spell Blending": {
+    "status": "A",
+    "priority": "M",
+    "note": "senza regole; scambi di slot guidati nel tab Tesi del modale Mago (WizardThesisPanels): due slot dello stesso rango -> un bonus slot fino a +2 ranghi (uno per rango, solo ranghi lanciabili) e un solo slot -> 2 trucchetti extra; applicati a ogni ricalcolo in classSpellExtras (wizardThesisTools.applySpellBlendingToSlots), scambi non piu validi ignorati; i trucchetti extra alzano il limite in SpellsPanel; test wizardThesisTools"
+  },
+  "Spell Substitution": {
+    "status": "A",
+    "priority": "M",
+    "note": "senza regole; scambio di uno slot preparato con un altro incantesimo del libro: la preparazione e libera per singolo slot e il pulsante di ripristino in SpellRow la riapre, quindi lo scambio e coperto; i 10 minuti e l'interruzione sono regola da tavolo (nessun limite giornaliero nel testo Foundry); rif: wizardArcaneThesis, SpellRow"
+  },
+  "Staff Nexus": {
+    "status": "A",
+    "priority": "M",
+    "note": "senza regole; contatore delle cariche nel tab Tesi (wizardStaffNexus): 1/2/3 incantesimi spesi (livello 1/8/16, getStaffPreparationCapacity), cariche = somma dei ranghi, svaniscono dopo 24 ore dalla preparazione (getStaffCharges), pulsante -1; il bastone improvvisato come oggetto e gli incantesimi che contiene sono da tavolo; test wizardThesisTools"
+  },
+  "Wizard Spellcasting": {
+    "status": "A",
+    "priority": "-",
+    "note": "tradizione arcana, Int, preparato: spellSlotProgression (WIZARD_PROGRESSION = Bard, 2->3, 10o rango al 19), 5 cantrip, CD/attacco da recalculateSpellcastingProficiency; spellbook senza limiti e Learn a Spell non modellato (libro solo manuale)"
+  },
+  "Reflex Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions Wizard: Riflessi esperto al 5 (test classProgressions)"
+  },
+  "Magical Fortitude": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions Wizard: Tempra esperta al 9"
+  },
+  "Perception Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions Wizard: Percezione esperta all'11"
+  },
+  "Defensive Robes": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions Wizard: armatura 'unarmored' esperta al 13"
+  },
+  "Weapon Expertise": {
+    "status": "A",
+    "priority": "-",
+    "note": "classProgressions Wizard: armi semplici e senz'armi esperte all'11 (testo Foundry: Witch, Wizard)"
+  },
+  "Wizard Weapon Expertise": {
+    "status": "B",
+    "priority": "L",
+    "note": "non e' nella lista item della classe (usa Weapon Expertise generico); la variante per arma specifica (clava, balestra, daga, bastone) non e' modellata: il motore da' esperto in tutte le armi semplici"
+  },
+  "Weapon Specialization": {
+    "status": "A",
+    "priority": "-",
+    "note": "weaponSpecialization.ts: Wizard CASTER_LEVELS (13), +2/+3/+4 per rango; righe di calcolo danni non rilette una per una"
+  },
+  "Expert Spellcaster": {
+    "status": "A",
+    "priority": "-",
+    "note": "getSpellcastingProficiencyAtLevel / recalculateSpellcastingProficiency: esperto al 7 (test classProgressions.test.ts)"
+  },
+  "Master Spellcaster": {
+    "status": "A",
+    "priority": "-",
+    "note": "stessa progressione: maestro al 15"
+  },
+  "Legendary Spellcaster": {
+    "status": "A",
+    "priority": "-",
+    "note": "stessa progressione: leggendario al 19"
+  },
+  "Prodigious Will": {
+    "status": "A",
+    "priority": "-",
+    "note": "Volonta' maestro al 17 (classProgressions); successo->successo critico sui Will gestito da saveDegreeUpgrades (regola generica rango maestro, ora con nome 'Prodigious Will', test)"
+  },
+  "Archwizard's Spellcraft": {
+    "status": "A",
+    "priority": "-",
+    "note": "slot di 10o rango al 19 dalla tabella slot; corretto: nessuno slot di curriculum al 10o rango (getSlotsWithClassExtras)"
+  },
+  "Spellbook Prodigy": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo detector: Magical Shorthand non concesso, Learn a Spell non modellato, nessun AdjustDegreeOfSuccess"
+  },
+  "Elemental Defense": {
+    "status": "A",
+    "priority": "M",
+    "note": "barra 'Plasmaggio' nella tab Incantesimi (solo Mago con il talento): si arma prima del lancio; il tasto Lancia (slot preparato, slot, trucchetto, focus) legge tratti e rango dell'incantesimo lanciato e aggiunge resistenze manuali 2 x rango agli elementi dell'incantesimo (wizardSpellshape.applyWizardSpellshapeOnCast); la durata (fino all'inizio del turno successivo) si termina a mano; test wizardSpellshape"
+  },
+  "Energy Ablation": {
+    "status": "A",
+    "priority": "M",
+    "note": "stessa barra Plasmaggio: al lancio di un incantesimo con tratto energetico aggiunge resistenza pari al rango a un tipo di energia (primo tratto energetico, cambiabile con il selettore); durata (fine del turno successivo) terminata a mano; funzioni inventate in wizardSimpleFeats gia' rimosse; test wizardSpellshape"
+  },
+  "Nonlethal Spell": {
+    "status": "B",
+    "priority": "L",
+    "note": "tratto non letale: nessun effetto"
+  },
+  "Call Wizardly Tools": {
+    "status": "B",
+    "priority": "L",
+    "note": "narrativo (teletrasporto oggetto legato)"
+  },
+  "Incriminating Spell": {
+    "status": "B",
+    "priority": "L",
+    "note": "narrativo/sociale"
+  },
+  "Linked Focus": {
+    "status": "A",
+    "priority": "M",
+    "note": "risorsa 1/giorno + pulsante 'Drain su incantesimo di curriculum' che spende un Drain e rigenera 1 PF (tetto alla riserva); test wizardBond"
+  },
+  "Spell Protection Array": {
+    "status": "A",
+    "priority": "M",
+    "note": "toggle manuale 'dentro il cerchio' (+1 di status ai tiri salvezza, featSupplementRules self:effect:spell-protection-array); il tiro e' contro magia: il toggle si accende solo per quei tiri; test wizardBond"
+  },
+  "Convincing Illusion": {
+    "status": "B",
+    "priority": "L",
+    "note": "reazione con prova contro CD Percezione: solo testo (descrizione in wizardSimpleFeats inventata)"
+  },
+  "Explosive Arrival": {
+    "status": "A",
+    "priority": "M",
+    "note": "regole: ItemAlteration+RollOption+ActiveEffectLike; promemoria al lancio di un incantesimo col tratto summon: {rango}d4 fuoco (o altro tipo se la creatura ha il tratto) in emanazione di 10 ft; test wizardSpellshape"
+  },
+  "Irresistible Magic": {
+    "status": "C",
+    "priority": "M",
+    "note": "senza regole; passivo: riga fissa nella barra Plasmaggio (i bonus di status ai TS dei bersagli contro i tuoi incantesimi sono ridotti di 1; il bersaglio e al tavolo)"
+  },
+  "Shrink Spell": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo con Counterspell"
+  },
+  "Split Slot": {
+    "status": "A",
+    "priority": "M",
+    "note": "PreparedSlot.altSpellId (campo opzionale, solo Mago con il talento: getSecondSpellMode): nella tab Incantesimi uno slot sotto il rango massimo (uno solo) accetta un secondo incantesimo; 'Lancia questo' lancia il secondo, il lancio normale il primo, l'altro svanisce; test wizardBond"
+  },
+  "Advanced School Spell": {
+    "status": "A",
+    "priority": "-",
+    "note": "getAdvancedSchoolSpell: con il talento e livello>=8 l'incantesimo avanzato di scuola entra in focusSpells; scuole senza incantesimo parsabile (Unified, Elemental, Thassilonian) non ne ottengono"
+  },
+  "Bond Conservation": {
+    "status": "A",
+    "priority": "M",
+    "note": "regole: ItemAlteration+RollOption; dopo Drain Bonded Item col talento compare nel modale Mago l'avviso dell'uso extra (incantesimo di almeno 2 ranghi inferiori, entro la fine del turno successivo) con pulsante 'Usato / scaduto'; non consuma usi giornalieri; test wizardThesisTools; rif: wizardBond, WizardThesisPanels"
+  },
+  "Form Retention": {
+    "status": "B",
+    "priority": "L",
+    "note": "preparare polimorfismo con slot +2 ranghi: non supportato, solo testo"
+  },
+  "Knockback Spell": {
+    "status": "A",
+    "priority": "L",
+    "note": "senza regole; promemoria al lancio di un incantesimo ad area (burst/cone/emanation/line) senza durata con TS Riflessi o Tempra: spinta di 5 ft (10 ft sul fallimento critico); il movimento e al tavolo; test wizardSpellshape"
+  },
+  "Knowledge is Power (Wizard)": {
+    "status": "B",
+    "priority": "L",
+    "note": "penalita' -1 sul bersaglio dopo successo critico di Conoscenze: nessun effetto (getWizardCircumstanceBonuses inventa -1 TS, inutilizzato); funzioni/descrizioni inventate in wizardSimpleFeats rimosse o corrette"
+  },
+  "Spellbinding Speech": {
+    "status": "B",
+    "priority": "L",
+    "note": "prova di Arcana contro Volonta': solo testo"
+  },
+  "Scroll Adept": {
+    "status": "C",
+    "priority": "M",
+    "note": "risorsa giornaliera con 2/3/4 pergamene (competenza esperto/maestro/leggendario) per segnare le usate; la creazione delle pergamene (oggetti) e' da tavolo"
+  },
+  "Shared Focus": {
+    "status": "B",
+    "priority": "L",
+    "note": "PF temporaneo a un alleato: nessun effetto"
+  },
+  "Spatial Awareness": {
+    "status": "B",
+    "priority": "L",
+    "note": "+1 circostanza al contrasto di teletrasporti: solo testo"
+  },
+  "Clever Counterspell": {
+    "status": "B",
+    "priority": "L",
+    "note": "Counterspell con incantesimo nel libro: solo testo"
+  },
+  "Forcible Energy": {
+    "status": "A",
+    "priority": "M",
+    "note": "regole: ItemAlteration+RollOption; barra Plasmaggio: si arma il plasmaggio e al Lancia di un incantesimo con danno acid/cold/electricity/fire/sonic compare il promemoria 'debolezza 5' al tipo (da chiudere con la x); il bersaglio e al tavolo; test wizardSpellshape"
+  },
+  "Keen Magical Detection": {
+    "status": "B",
+    "priority": "L",
+    "note": "iniziativa doppia in esplorazione: solo testo (getWizardCircumstanceBonuses inventa +2 Percezione, inutilizzato); funzioni/descrizioni inventate in wizardSimpleFeats rimosse o corrette"
+  },
+  "Redirect Teleportation": {
+    "status": "B",
+    "priority": "L",
+    "note": "reazione, solo testo"
+  },
+  "Bonded Focus": {
+    "status": "A",
+    "priority": "M",
+    "note": "Refocus (RestModal) riempie tutta la riserva di Focus con il talento attivo (hasBondedFocusActive); l'oggetto legato in possesso e' da tavolo; test wizardBond"
+  },
+  "Dizzying Spell": {
+    "status": "A",
+    "priority": "M",
+    "note": "senza regole; promemoria al lancio di un incantesimo con TS Volonta a bersaglio singolo: Stupefied 2 per 1 round, 3 sul fallimento critico; test wizardSpellshape"
+  },
+  "Secondary Detonation Array": {
+    "status": "A",
+    "priority": "M",
+    "note": "regole: ItemAlteration+RollOption+ActiveEffectLike; promemoria al lancio di un incantesimo ad area, con danno e senza durata: il cerchio detona all'inizio del tuo prossimo turno per {rango}d6 (tipo dell'incantesimo, altrimenti force), Riflessi base; test wizardSpellshape"
+  },
+  "Shift Spell": {
+    "status": "B",
+    "priority": "L",
+    "note": "sposta area: solo testo"
+  },
+  "Superior Bond": {
+    "status": "A",
+    "priority": "M",
+    "note": "+1 uso di Drain Bonded Item al giorno (rango <= massimo - 2, promemoria nella descrizione della risorsa); attivo solo al livello del talento; test wizardBond"
+  },
+  "Spell Tinker": {
+    "status": "B",
+    "priority": "L",
+    "note": "cambio scelta incantesimo su di se': solo testo"
+  },
+  "Infinite Possibilities": {
+    "status": "C",
+    "priority": "M",
+    "note": "risorsa giornaliera (1 uso) in customResources; lo slot 'infinito' non e' rappresentabile in preparedSlots (nessun tipo di slot aperto): si prepara a mano e si segna l'uso"
+  },
+  "Reprepare Spell": {
+    "status": "B",
+    "priority": "M",
+    "note": "riprepara dopo 10 minuti: nessuna azione per ripristinare lo slot"
+  },
+  "Second Thoughts": {
+    "status": "B",
+    "priority": "L",
+    "note": "reazione, solo testo"
+  },
+  "Archwizard's Might": {
+    "status": "A",
+    "priority": "-",
+    "note": "+1 slot di 10o rango (livello 19+, con il talento) aggiunto in processClassSpellExtras; rimosse le funzioni inventate di wizardSimpleFeats (getBonusSpellSlots, getWizardFocusPointMax, getWizardCircumstanceBonuses)"
+  },
+  "Reclaim Spell": {
+    "status": "B",
+    "priority": "L",
+    "note": "solo detector (hasReclaimSpell) mostrato nel modale; nessun ripristino slot"
+  },
+  "Spell Combination": {
+    "status": "P",
+    "priority": "M",
+    "note": "slot 0 di ogni rango >= 3 accetta un secondo incantesimo di almeno 2 ranghi inferiori (altSpellId + combined, solo Mago con il talento); entrambi restano nello slot e il lancio lo consuma. La risoluzione combinata (un bersaglio, stesso tiro/TS, intervallo piu' corto, effetti di entrambi) e i requisiti dei due incantesimi non sono verificati: da tavolo; test wizardBond"
+  },
+  "Spell Mastery": {
+    "status": "C",
+    "priority": "M",
+    "note": "solo WizardModal mostra signatureSpells e getAutoPreparedSpells; i 4 incantesimi non sono preparati automaticamente negli slot (signatureSpells e' un concetto diverso)"
+  },
+  "Worldsphere Gravity": {
+    "status": "B",
+    "priority": "L",
+    "note": "effetti planari su incantesimi di 5o rango+: nessun toggle"
+  }
+}
