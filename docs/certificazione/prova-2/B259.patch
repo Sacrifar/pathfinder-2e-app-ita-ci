@@ -1,0 +1,8 @@
+diff --git a/src/utils/pf2eAnnotationParser.ts b/src/utils/pf2eAnnotationParser.ts
+--- a/src/utils/pf2eAnnotationParser.ts
++++ b/src/utils/pf2eAnnotationParser.ts
+@@ -524,3 +524,3 @@ export function separateAdjacentChecks(text: string): string {
+  */
+-export const ITALIAN_SAVE_HEAD = /\b(?:tiro salvezza|salvezza|tiro)(?:\s+base(?![A-Za-zÀ-ÿ]))?\s*(?:(?:di|su|sulla|sulle|sul|sui)\s*)?(?:(?:Tempra|Riflessi|Volont[àa])\s*)?(?:base(?![A-Za-zÀ-ÿ])\s*)?$/i;
++export const ITALIAN_SAVE_HEAD = /\b(?:tiro salvezza|salvezza|tiro)\s*(?:(?:di|su|sulla|sulle|sul|sui)\s*)?(?:(?:Tempra|Riflessi|Volont[àa])\s*)?$/i;
+
