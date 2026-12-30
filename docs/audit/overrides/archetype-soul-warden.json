@@ -1,0 +1,42 @@
+{
+ "Cycle Spell": {
+  "status": "A",
+  "priority": "L",
+  "note": "incantesimi innati registrati in innateSpellSourcesArchetype"
+ },
+ "Enhanced Psychopomp Familiar": {
+  "status": "P",
+  "priority": "L",
+  "note": "ActiveEffectLike familiarAbilities non verificata"
+ },
+ "Expand Spiral": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo; nessun codice"
+ },
+ "Liberate Soul": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione); nessun codice"
+ },
+ "Psychopomp Familiar": {
+  "status": "P",
+  "priority": "L",
+  "note": "ActiveEffectLike familiarAbilities non verificata"
+ },
+ "Safeguard Soul": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale)"
+ },
+ "Soul Warden Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "competenza di lancio (subfeatures); sigillo e TokenLight solo testo; flag soulWarden.featCount non letto"
+ },
+ "Spiral Sworn": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo (azione); nessun codice"
+ }
+}

@@ -1,0 +1,121 @@
+diff --git a/src/utils/spellText.ts b/src/utils/spellText.ts
+index 29cff139f..074be3890 100644
+--- a/src/utils/spellText.ts
++++ b/src/utils/spellText.ts
+@@ -240,20 +240,6 @@ const FIXED_PREREQUISITES_IT: Record<string, string> = {
+     'any non-evil alignment': 'qualsiasi allineamento non malvagio',
+     // Pre-Remaster name of Summon Undead (remasterAliases): the sheet shows the new one
+-    'able to cast animate dead with a spell slot': 'capacità di lanciare Evoca Non Morto con uno slot incantesimo',
+-    'good alignment': 'allineamento buono',
+-    'evil alignment': 'allineamento malvagio',
+-    'you have a familiar': 'Hai un famiglio.',
+     'trained in at least one skill': "addestrato in almeno un'abilità",
+-    'trained in at least one skill to decipher writing': "addestrato in almeno un'abilità per Decifrare Scritti",
+-    'trained in nature, charisma +1': 'addestrato in Natura, Carisma +1',
+-    'trained in diplomacy as well as either arcana, nature occultism, or religion': 'addestrato in Diplomazia e in Arcano, Natura, Occultismo o Religione',
+-    'trained in arcana, nature, occultism, or religion': 'addestrato in Arcano, Natura, Occultismo o Religione',
+-    'trained in deception and at least one firearm': "addestrato in Inganno e in almeno un'arma da fuoco",
+     'at least one firearm': "addestrato in almeno un'arma da fuoco",
+-    'trained in at least one type of one-handed firearm': 'addestrato in almeno un tipo di arma da fuoco a una mano',
+-    'trained in at least one type of weapon in the bow or firearm groups': 'addestrato in almeno un tipo di arma dei gruppi archi o armi da fuoco',
+-    'expert in at least one weapon from the bow or crossbow weapon group': "esperto in almeno un'arma del gruppo archi o balestre",
+-    'expert with at least one type of firearm': 'esperto in almeno un tipo di arma da fuoco',
+-    'at least one spell with the air, cold, earth, fire, plant, or water trait': 'almeno un incantesimo con il tratto aria, freddo, terra, fuoco, vegetale o acqua',
+     // Feybound (8.7.0)
+     'trained in either nature or fey lore': `addestrato in Natura o in Sapienza (${loreSubtypeTranslations.Fey})`,
+@@ -333,48 +319,4 @@ function localizeHeritagePrerequisite(t: string): string | undefined {
+ }
+ 
+-/** Armor / weapon / defense proficiency subjects of "trained in medium armor and martial weapons" (preposition included) */
+-const PROFICIENCY_SUBJECT_IT: Record<string, string> = {
+-    'unarmored defense': 'nella difesa senza armatura',
+-    'light armor': 'nelle armature leggere',
+-    'medium armor': 'nelle armature medie',
+-    'heavy armor': 'nelle armature pesanti',
+-    'simple weapons': 'nelle armi semplici',
+-    'martial weapons': 'nelle armi marziali',
+-    'advanced weapons': 'nelle armi avanzate',
+-    'all martial weapons': 'in tutte le armi marziali',
+-    'unarmed attacks': "negli attacchi senz'armi",
+-    perception: 'in Percezione',
+-};
+-
+-const SPELL_TRADITION_IT: Record<string, string> = { arcane: 'arcani', divine: 'divini', occult: 'occulti', primal: 'primevi' };
+-const SPELL_SCHOOL_IT: Record<string, string> = {
+-    abjuration: 'abiurazione', conjuration: 'evocazione', divination: 'divinazione', enchantment: 'ammaliamento',
+-    evocation: 'invocazione', illusion: 'illusione', necromancy: 'necromanzia', transmutation: 'trasmutazione',
+-};
+-
+-/** "ability to cast spells from spell slots", "able to cast divine spells", "ability to cast summon undead" -> Italian, or undefined */
+-function localizeCastingPrerequisite(t: string): string | undefined {
+-    const m = /^(?:you(?:['’]re| are) )?(?:ability to cast|able to cast)\s+(.+?)\.?$/i.exec(t);
+-    if (!m) return undefined;
+-    const body = m[1].trim().toLowerCase();
+-    const base = 'capacità di lanciare';
+-    if (body === 'spells') return `${base} incantesimi`;
+-    if (/^spells (?:from|using) spell slots$/.test(body)) return `${base} incantesimi con slot incantesimo`;
+-    const ranked = /^(\d+)(?:st|nd|rd|th)-rank or higher spells from spell slots$/.exec(body);
+-    if (ranked) return `${base} incantesimi di grado ${ranked[1]} o superiore con slot incantesimo`;
+-    const tradition = /^(arcane|divine|occult|primal) spells$/.exec(body);
+-    if (tradition) return `${base} incantesimi ${SPELL_TRADITION_IT[tradition[1]]}`;
+-    const school = /^at least one (\w+) spell$/.exec(body);
+-    if (school && SPELL_SCHOOL_IT[school[1]]) return `${base} almeno un incantesimo di ${SPELL_SCHOOL_IT[school[1]]}`;
+-    // A named spell ("summon undead", "animate dead with a spell slot")
+-    const named = /^(.+?)( with a spell slot)?$/.exec(body);
+-    if (named) {
+-        const spellName = named[1].replace(/\b[a-z]/g, c => c.toUpperCase());
+-        const spellIt = getContentNameIt('spell', spellName);
+-        if (spellIt && spellIt !== spellName) return `${base} ${spellIt}${named[2] ? ' con uno slot incantesimo' : ''}`;
+-    }
+-    return undefined;
+-}
+-
+ /** Localizes structured prerequisites ("Charisma +3", "trained in Acrobatics"); free text is left untouched. */
+ export function localizePrerequisite(text: string, language: string): string {
+@@ -386,5 +328,5 @@ export function localizePrerequisite(text: string, language: string): string {
+         if (fixed) return fixed;
+     }
+-    const ability = /^(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma|Str|Dex|Con|Int|Wis|Cha)(\s+[+-]?\d+)$/.exec(t);
++    const ability = /^(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)(\s+[+-]?\d+)$/.exec(t);
+     if (ability) return `${ABILITY_IT[ability[1]]}${ability[2]}`;
+     // "Intelligence, Wisdom or Charisma +2" / "Strength, Dexterity, or Constitution +2" (Oxford comma included)
+@@ -398,8 +340,4 @@ export function localizePrerequisite(text: string, language: string): string {
+     const fixed = FIXED_PREREQUISITES_IT[t.toLowerCase().replace(/\.$/, '')];
+     if (fixed) return fixed;
+-    const casting = localizeCastingPrerequisite(t);
+-    if (casting) return casting;
+-    const worshipper = /^worshipper of (.+?)\.?$/i.exec(t);
+-    if (worshipper) return /^a specific deity$/i.test(worshipper[1]) ? 'adoratore di una divinità specifica' : `adoratore di ${worshipper[1]}`;
+     if (/^(?:expert|trained|master|legendary) in any lore skill$/i.test(t)) {
+         return `${PROFICIENCY_IT[t.split(' ')[0].toLowerCase()]} in una qualsiasi abilità di Sapienza`;
+@@ -464,19 +402,4 @@ export function localizePrerequisite(text: string, language: string): string {
+     const prof = /^(trained|expert|master|legendary) in (.+)$/i.exec(t);
+     if (prof) {
+-        // Armor / weapon categories, alone or mixed with skills ("medium armor and martial weapons", "martial weapons and either Diplomacy or Intimidation")
+-        const either = /^(.+?) and either (.+)$/i.exec(prof[2]);
+-        const subjectText = either ? either[1] : prof[2];
+-        const subjectParts = subjectText.split(/\s*,\s*(?:(?:and|or)\s+)?|\s+(and|or)\s+/).filter((p): p is string => !!p && p !== 'and' && p !== 'or');
+-        const skillIt = (name: string) => skillDefs.find(s => s.name.toLowerCase() === name.trim().toLowerCase())?.nameIt;
+-        const rendered = subjectParts.map(p => PROFICIENCY_SUBJECT_IT[p.trim().toLowerCase()] ?? (skillIt(p) ? `in ${skillIt(p)}` : undefined));
+-        if (subjectParts.some(p => PROFICIENCY_SUBJECT_IT[p.trim().toLowerCase()]) && rendered.every(Boolean)) {
+-            let result = `${PROFICIENCY_IT[prof[1].toLowerCase()]} ${rendered.join(/\s+or\s+/.test(subjectText) ? ' o ' : ' e ')}`;
+-            if (either) {
+-                const alternatives = either[2].split(/\s*,\s*(?:or\s+)?|\s+or\s+/).map(skillIt);
+-                if (!alternatives.every(Boolean)) return text;
+-                result += ` e in ${alternatives.join(' o ')}`;
+-            }
+-            return result;
+-        }
+         const skill = skillDefs.find(s => s.name.toLowerCase() === prof[2].trim().toLowerCase());
+         if (skill) return `${PROFICIENCY_IT[prof[1].toLowerCase()]} in ${skill.nameIt}`;
+@@ -507,10 +430,4 @@ export function localizePrerequisite(text: string, language: string): string {
+     const subclass = subclassPhrase(t);
+     if (subclass) return subclass;
+-    // Alternatives of localizable prerequisites ("Charisma +2 or ability to cast spells from spell slots")
+-    const orParts = t.split(/\s*,?\s+or\s+/i);
+-    if (orParts.length > 1) {
+-        const localizedParts = orParts.map(c => localizePrerequisite(c, language));
+-        if (localizedParts.every((c, i) => c !== orParts[i])) return localizedParts.join(' o ');
+-    }
+     // A feat named as prerequisite ("Vicious Swing", "Power Attack or Vicious Swing"): its Italian name
+     const single = featNameIt(t);

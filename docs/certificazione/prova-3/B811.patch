@@ -1,0 +1,48 @@
+diff --git a/src/utils/recalcAbilitiesSkills.ts b/src/utils/recalcAbilitiesSkills.ts
+index f767c9780..983e5ca5e 100644
+--- a/src/utils/recalcAbilitiesSkills.ts
++++ b/src/utils/recalcAbilitiesSkills.ts
+@@ -38,7 +38,7 @@ import { KINETICIST_GATES_THRESHOLD_LEVELS } from '../data/classSpecializationRu
+ import { applyClericDivineSkill } from './clericDivineFont';
+ import { getSecondClassTrainedSkills } from './secondClassSkills';
+ import { hasClassFeatureOf } from './classFeatureOf';
+-import { getFeatSkillGrantByName, grantRankReading } from '../data/featSkillGrants';
++import { getFeatSkillGrantByName } from '../data/featSkillGrants';
+ import { buildWalkContext, quahTraining } from './featSkillGrantWalk';
+ import { applyCustomProficiencies } from './customEffects';
+ import { withValidFeats } from './ignoredFeats';
+@@ -145,16 +145,8 @@ export function getKeptIntBonusSlots(character: Character, level: number): numbe
+  * pick instead («if already trained, another skill»); in the list order within each group.
+  */
+ 
+-/** The group of a feat's curated grant in that order. Without a grant only a Dedication whose text says «already trained» has
+- * one, that of the picks: two of them at one level would each see the other. The test is on those words only: it expects a
+- * replacement («another skill») and would also take «or expert if already trained». Captivator and Marshal, which say that, have
+- * a grant with no steps marked `readsRank` (second group): their menu offers the rank that follows from the sheet. */
+-function judgingGroup(entry: CharacterFeat): number | undefined {
+-    const feat = getFeatById(entry.featId);
+-    const grant = getFeatSkillGrantByName(feat?.name);
+-    if (grant) return grantRankReading(grant);
+-    return feat?.traits.includes('dedication') && /already trained/i.test(feat.description ?? '') ? 2 : undefined;
+-}
++const askedSkills = (entry: CharacterFeat): string[] =>
++    (getFeatSkillGrantByName(getFeatById(entry.featId)?.name)?.steps ?? []).flatMap(s => (s.already && s.skill && !s.skill.startsWith('@') ? [s.skill] : []));
+ 
+ /**
+  * The build that criterion judges the feat `entry` on (the level plan recalculates it too). `atLeast` raises that level when
+@@ -168,13 +160,12 @@ export function characterWithoutEntry(character: Character, entry: CharacterFeat
+     const increasesBelow = upgrades ? level + 1 : level;
+     const before = <T,>(byLevel?: Record<number, T>) => byLevel && Object.fromEntries(Object.entries(byLevel).filter(([l]) => Number(l) < increasesBelow)) as Record<number, T>;
+     const feats = character.feats ?? []; // feats-grezzo: build ipotetica, la filtra il ricalcolo
+-    const group = judgingGroup(entry);
++    const asked = askedSkills(entry);
+     const armorStep = armorStepOrder(entry);
+     const index = feats.indexOf(entry);
+     const judgedLater = (f: CharacterFeat, i: number) => {
+         if (armorStep && f.level === level) return armorStepOrder(f) > armorStep;
+-        const other = Math.max(1, f.level ?? 1) === level ? judgingGroup(f) : undefined;
+-        return group !== undefined && other !== undefined && (other > group || (other === group && i > index));
++        return i > index && Math.max(1, f.level ?? 1) === level && askedSkills(f).some(s => asked.includes(s));
+     };
+     // feats-grezzo: build ipotetica, l'indice conta sull'elenco intero
+     const gone = new Set([entry, ...feats.filter(judgedLater)]);
