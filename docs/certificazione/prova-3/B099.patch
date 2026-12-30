@@ -1,0 +1,49 @@
+diff --git a/src/data/translations.ts b/src/data/translations.ts
+index b47141a98..4e653f79f 100644
+--- a/src/data/translations.ts
++++ b/src/data/translations.ts
+@@ -3927,14 +3927,4 @@ export const foundryOptionLabelTranslationsIt: Record<string, string> = {
+     'PF2E.SpecificRule.HouseOfPerfection.UnfoldingWind': 'Vento Dispiegato',
+     'PF2E.SpecificRule.HouseOfPerfection.UntwistingIron': 'Ferro Dipanato',
+-    // Virtuosic Performer specialties: the Italian names of the feat's own specialty table (feats.it.json)
+-    'PF2E.SpecificRule.VirtuosicPerformer.Acting': 'Recitazione',
+-    'PF2E.SpecificRule.VirtuosicPerformer.Comedy': 'Commedia',
+-    'PF2E.SpecificRule.VirtuosicPerformer.Dance': 'Danza',
+-    'PF2E.SpecificRule.VirtuosicPerformer.Keyboards': 'Tastiere',
+-    'PF2E.SpecificRule.VirtuosicPerformer.Oratory': 'Oratoria',
+-    'PF2E.SpecificRule.VirtuosicPerformer.Percussion': 'Percussioni',
+-    'PF2E.SpecificRule.VirtuosicPerformer.Singing': 'Canto',
+-    'PF2E.SpecificRule.VirtuosicPerformer.Strings': 'Archi',
+-    'PF2E.SpecificRule.VirtuosicPerformer.Winds': 'Fiati',
+     // Vishkanya venom debilitations: the single table above (venomDebilitationNamesIt) feeds the picker label
+     ...Object.fromEntries(Object.entries(venomDebilitationNamesIt).map(([id, name]) => [`PF2E.SpecificRule.VishkanyaVenom.${id.charAt(0).toUpperCase()}${id.slice(1)}`, name])),
+diff --git a/src/utils/choiceLabel.ts b/src/utils/choiceLabel.ts
+index a6eacfac7..705ff07d8 100644
+--- a/src/utils/choiceLabel.ts
++++ b/src/utils/choiceLabel.ts
+@@ -38,14 +38,4 @@ export const CHOICE_LABEL_IT: Record<string, string> = {
+     'charging-horns': "Corna all'Assalto",
+     'charging-horns-used': "Corna all'Assalto usate",
+-    // Specialità dell'Intrattenitore Virtuoso (predicato "action:perform:<specialità>")
+-    acting: 'Recitazione',
+-    comedy: 'Commedia',
+-    dance: 'Danza',
+-    keyboards: 'Tastiere',
+-    oratory: 'Oratoria',
+-    percussion: 'Percussioni',
+-    singing: 'Canto',
+-    strings: 'Archi',
+-    winds: 'Fiati',
+     // Esibizione del Ballerino Virtuoso ("action:perform:opera" / "action:perform:act")
+     opera: 'Opera',
+diff --git a/src/utils/rollAtomLabel.ts b/src/utils/rollAtomLabel.ts
+index 3bf14ba03..4f403493f 100644
+--- a/src/utils/rollAtomLabel.ts
++++ b/src/utils/rollAtomLabel.ts
+@@ -163,5 +163,5 @@ export function formatRollAtom(rawAtom: string, ctx: RollAtomContext): string {
+             const fromDict = dictKey ? ctx.t(dictKey) : undefined;
+             // "action:perform:acting": the action and its qualifier (a pick of the feat that grants the bonus), each named on its own
+-            const colon = kind.entity === 'action' ? slug.indexOf(':') : -1;
++            const colon = kind.entity === 'action' && !/^perform:(acting|comedy|dance|keyboards|oratory|percussion|singing|strings|winds)$/.test(slug) ? slug.indexOf(':') : -1;
+             // "action:trait:downtime": a trait of the action, not an action called "trait"
+             const actionTrait = colon > 0 && slug.slice(0, colon) === 'trait';

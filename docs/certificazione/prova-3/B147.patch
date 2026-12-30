@@ -1,0 +1,29 @@
+diff --git a/src/components/desktop/spells/ArchetypeSpellEntry.tsx b/src/components/desktop/spells/ArchetypeSpellEntry.tsx
+index baa544388..0f424c519 100644
+--- a/src/components/desktop/spells/ArchetypeSpellEntry.tsx
++++ b/src/components/desktop/spells/ArchetypeSpellEntry.tsx
+@@ -134,5 +134,5 @@ export const ArchetypeSpellEntry: React.FC<ArchetypeSpellEntryProps> = ({
+                 <span>{t('stats.spellDC') || 'Spell DC'} {entryStats.spellDC}</span>
+                 <span className="separator">|</span>
+-                <span>{t(`proficiency.${entryStats.proficiency}`)}</span>
++                <span>{entryStats.proficiency}</span>
+             </div>
+             {!archetypeEntry.readOnly && <div className="spell-actions-row">
+diff --git a/src/components/desktop/spells/InnateSpellsTab.tsx b/src/components/desktop/spells/InnateSpellsTab.tsx
+index 48d1d1b20..aa7aba18c 100644
+--- a/src/components/desktop/spells/InnateSpellsTab.tsx
++++ b/src/components/desktop/spells/InnateSpellsTab.tsx
+@@ -115,5 +115,5 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
+                         <span>{t('stats.spellDC') || 'Spell DC'} {row.stats.spellDC}</span>
+                         <span className="separator">|</span>
+-                        <span>{t(`proficiency.${row.stats.proficiency}`)}</span>
++                        <span>{row.stats.proficiency}</span>
+                     </div>
+                 ));
+@@ -130,5 +130,5 @@ export const InnateSpellsTab: React.FC<InnateSpellsTabProps> = ({
+                     <span>{t('stats.spellDC') || 'Spell DC'} {st.spellDC}</span>
+                     <span className="separator">|</span>
+-                    <span>{t(mythic ? 'proficiency.mythic' : `proficiency.${st.proficiency}`)}</span>
++                    <span>{mythic ? t('proficiency.mythic') : st.proficiency}</span>
+                 </div>
+             ))}

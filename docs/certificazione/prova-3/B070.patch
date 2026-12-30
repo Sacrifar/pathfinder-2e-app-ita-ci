@@ -1,0 +1,19 @@
+diff --git a/src/data/pf2e-loader.ts b/src/data/pf2e-loader.ts
+index 018c46fa9..710e8e763 100644
+--- a/src/data/pf2e-loader.ts
++++ b/src/data/pf2e-loader.ts
+@@ -1228,10 +1228,10 @@ function transformCondition(raw: RawPF2eItem): LoadedCondition | null {
+             }
+             if (rule.key === 'FlatModifier' && rule.selector && rule.value) {
+                 // A Foundry rule can list several selectors: one ConditionRule per known selector
+-                const rawSelectors = (Array.isArray(rule.selector) ? rule.selector : [rule.selector]).map(String);
+-                const selectors = rawSelectors
+-                    .map(mapConditionSelector)
+-                    .filter((s): s is ConditionRuleSelector => s !== null);
++                const rawSelector = String(rule.selector);
++                const single = mapConditionSelector(rawSelector);
++                const selectors: ConditionRuleSelector[] = single ? [single] : Array.isArray(rule.selector)
++                    ? [/sav(e|ing)/i.test(rawSelector) ? 'saving-throw' : 'all'] : [];
+                 if (selectors.length === 0) continue;
+ 
+                 // A predicate (initiative, auditory checks...) makes the rule situational
