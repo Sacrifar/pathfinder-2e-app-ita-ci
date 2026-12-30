@@ -1,0 +1,215 @@
+diff --git a/src/data/i18n/backgrounds.it.json b/src/data/i18n/backgrounds.it.json
+index 5a33824d3..9f8f9e0c3 100644
+--- a/src/data/i18n/backgrounds.it.json
++++ b/src/data/i18n/backgrounds.it.json
+@@ -104,5 +104,5 @@
+     "Cursed Family": "Discendente Maledetto",
+     "Dauntless": "Intrepido",
+-    "Deckhand": "Mozzo",
++    "Deckhand": "Marinaio",
+     "Dedicated Delver": "Scavatore Devoto",
+     "Deep-Sea Diver": "Palombaro",
+diff --git a/src/data/i18n/feats.it.json b/src/data/i18n/feats.it.json
+index 5d6f2cf6b..d3bff2ddf 100644
+--- a/src/data/i18n/feats.it.json
++++ b/src/data/i18n/feats.it.json
+@@ -144,5 +144,5 @@
+     "Animal Companion (Ranger)": "Compagno Animale (Ranger)",
+     "Animal Empathy (Ranger)": "Empatia Animale (Ranger)",
+-    "Animal Fleetness": "Velocità Animale",
++    "Animal Fleetness": "Rapidità Animale",
+     "Animal Rage": "Furia Animale",
+     "Animal Skin": "Pelle Animale",
+@@ -665,5 +665,5 @@
+     "Claws of the Dragon": "Artigli del Drago",
+     "Clean Take": "Presa Pulita",
+-    "Cleansing Spell": "Incantesimo Mondante",
++    "Cleansing Spell": "Incantesimo Purificante",
+     "Clear as Air": "Limpido come l'Aria",
+     "Clear the Way": "Fate Largo",
+@@ -872,5 +872,5 @@
+     "Debilitating Bomb": "Bomba Debilitante",
+     "Debilitating Dichotomy": "Dicotomia Debilitante",
+-    "Debilitating Shot": "Tiro Debilitante",
++    "Debilitating Shot": "Colpo Debilitante",
+     "Deceptive Tactics": "Tattiche Ingannevoli",
+     "Deceptive Worship": "Culto Ingannevole",
+@@ -1310,5 +1310,5 @@
+     "Fabricate Truth": "Fabbricare la Verità",
+     "Fabricated Connections": "Connessioni Fabbricate",
+-    "Fading": "Dissolvenza",
++    "Fading": "Svanire",
+     "Faith in the Fallen": "Fede nei Caduti",
+     "Faithful Steed": "Destriero Fedele",
+@@ -1412,5 +1412,5 @@
+     "Flashy Roll": "Capriola Sgargiante",
+     "Fleeing Diversion": "Diversivo in Fuga",
+-    "Fleet": "Agile",
++    "Fleet": "Rapido",
+     "Fleet Tempo": "Ritmo Rapido",
+     "Fleeting Shadow": "Ombra Fuggente",
+@@ -2209,5 +2209,5 @@
+     "Merciless Rend": "Squarcio Spietato",
+     "Mercy": "Misericordia",
+-    "Mesmerizing Gaze": "Sguardo Ammaliante",
++    "Mesmerizing Gaze": "Sguardo Ipnotico",
+     "Metabolize Element": "Metabolizzare l'Elemento",
+     "Metal Carapace": "Carapace di Metallo",
+@@ -2381,5 +2381,5 @@
+     "One Life, Two Vessels": "Una Vita, Due Recipienti",
+     "One With the Earth": "Un Tutt'Uno con la Terra",
+-    "One with the Land": "Uno con il Territorio",
++    "One with the Land": "Uno con la Terra",
+     "One with the Spirits": "Uno con gli Spiriti",
+     "One-Inch Punch": "Pugno da un Pollice",
+@@ -3034,5 +3034,5 @@
+     "Shameless Request": "Richiesta Spudorata",
+     "Shape of the Cloud Dragon": "Forma del Drago delle Nuvole",
+-    "Shape of the Dragon": "Sembianze del Drago",
++    "Shape of the Dragon": "Forma del Drago",
+     "Shaped Contaminant": "Contaminante Modellato",
+     "Shard Strike": "Colpo di Scheggia",
+@@ -3814,5 +3814,5 @@
+     "Voice Cold as Death": "Voce Fredda come la Morte",
+     "Voice of Authority": "Voce dell'Autorità",
+-    "Voice of Elements": "Voce Elementale",
++    "Voice of Elements": "Voce degli Elementi",
+     "Void Siphon": "Risucchio del Vuoto",
+     "Volatile Grease": "Grasso Volatile",
+diff --git a/src/data/translations.ts b/src/data/translations.ts
+index b47141a98..0d6ec2ed6 100644
+--- a/src/data/translations.ts
++++ b/src/data/translations.ts
+@@ -901,4 +901,6 @@ export const spellTranslations: Record<string, { nameIt: string; descriptionIt?:
+ // Feat translations (Bard feats)
+ export const featTranslations: Record<string, { nameIt: string; descriptionIt?: string }> = {
++    'Blood And Spirit': { nameIt: 'Sangue e Spirito' },
++    'Debilitating Strike': { nameIt: 'Colpo Debilitante' },
+     'Bardic Lore': { nameIt: 'Sapienza dei Bardi', descriptionIt: 'I tuoi studi ti rendono informato su ogni argomento. Sei addestrato nella Sapienza dei Bardi, una speciale abilità di Sapienza che può essere usata solo per Ricordare Conoscenze, ma su qualsiasi argomento. Se hai competenza leggendaria in Occultismo, ottieni competenza esperta nella Sapienza dei Bardi, ma non puoi aumentare il tuo grado di competenza nella Sapienza dei Bardi con altri mezzi.' },
+     'Eclectic Skill': { nameIt: 'Abilità Eclettica', descriptionIt: 'Le tue ampie esperienze si traducono in una gamma di abilità. Il tuo bonus di competenza per i tiri di abilità senza addestramento è pari al tuo livello. Puoi tentare qualsiasi tiro di abilità che normalmente richiede di essere addestrato, anche se sei senza addestramento. Se hai competenza leggendaria in Occultismo, puoi tentare qualsiasi tiro di abilità che normalmente richiede competenza esperta, anche se sei senza addestramento o addestrato.' },
+@@ -1154,5 +1156,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Friendform': { nameIt: 'Forma Amica' },
+     'Hunter\'s Fangs': { nameIt: 'Zanne del Cacciatore' },
+-    'Hybrid Shape': { nameIt: 'Sembianze Ibride' },
++    'Hybrid Shape': { nameIt: 'Forma Ibrida' },
+     'Disorienting Venom': { nameIt: 'Veleno Disorientante' },
+     'Strand Strider': { nameIt: 'Passo sui Fili' },
+@@ -1276,5 +1278,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Water Strider': { nameIt: 'Pattinatore d\'Acqua' },
+     'Cat Nap': { nameIt: 'Pisolino da Gatto' },
+-    'Catfolk Dance': { nameIt: 'Danza dei Felinidi' },
++    'Catfolk Dance': { nameIt: 'Danza Felina' },
+     'Catfolk Lore': { nameIt: 'Sapienza Felina' },
+     'Catfolk Weapon Familiarity': { nameIt: 'Familiarità con le Armi Feline' },
+@@ -1324,5 +1326,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Herbal Forager': { nameIt: 'Foraggiatore di Erbe' },
+     'Mentor of Legends': { nameIt: 'Mentore di Leggende' },
+-    'Ride On': { nameIt: 'Galoppata Instancabile' },
++    'Ride On': { nameIt: 'Cavalcare' },
+     'Speaker\'s Defense': { nameIt: 'Difesa dell\'Oratore' },
+     'Stubborn Defiance': { nameIt: 'Sfida Ostinata' },
+@@ -1356,5 +1358,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Jealous Grip': { nameIt: 'Presa Gelosa' },
+     'Zip! Zoom!': { nameIt: 'Zip! Zum!' },
+-    'Bond Companion': { nameIt: 'Legame col Compagno' },
++    'Bond Companion': { nameIt: 'Compagno Legato' },
+     'Ferocious Will': { nameIt: 'Volontà Feroce' },
+     'Into the Sky': { nameIt: 'Verso il Cielo' },
+@@ -1424,5 +1426,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Traditional Ways': { nameIt: 'Vie Tradizionali' },
+     'Unwavering Mien': { nameIt: 'Contegno Risoluto' },
+-    'Wildborn Magic': { nameIt: 'Magia Selvatica' },
++    'Wildborn Magic': { nameIt: 'Magia Selvaggia' },
+     'Woodcraft': { nameIt: 'Abilità nei Boschi' },
+     'Anchoring Arrow': { nameIt: 'Freccia Ancorante' },
+@@ -1644,5 +1646,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Intuitive Cooperation': { nameIt: 'Cooperazione Intuitiva' },
+     'Prairie Rider': { nameIt: 'Cavaliere della Prateria' },
+-    'Sure Feet': { nameIt: 'Piede Saldo' },
++    'Sure Feet': { nameIt: 'Passo Sicuro' },
+     'Titan Slinger': { nameIt: 'Fromboliere dei Titani' },
+     'Unassuming Dedication': { nameIt: 'Dedizione Discreta' },
+@@ -1895,5 +1897,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Iruxi Glide': { nameIt: 'Planata Iruxi' },
+     'Shed Tail': { nameIt: 'Coda Mutata' },
+-    'Swift Swimmer': { nameIt: 'Nuotatore Rapido' },
++    'Swift Swimmer': { nameIt: 'Nuotatore Veloce' },
+     'Tongue Disarm': { nameIt: 'Disarmo con la Lingua' },
+     'Ancestral Form': { nameIt: 'Forma Ancestrale' },
+@@ -1941,5 +1943,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Puzzle Solver': { nameIt: 'Enigmista' },
+     'Stretching Reach': { nameIt: 'Portata Estesa' },
+-    'Friendly Fling': { nameIt: 'Lancio Amichevole' },
++    'Friendly Fling': { nameIt: 'Lancio tra Amici' },
+     'Goring Charge': { nameIt: 'Incornata in Carica' },
+     'Siphon Torment': { nameIt: 'Assorbire Tormento' },
+@@ -1992,5 +1994,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Mask of Power': { nameIt: 'Maschera del Potere' },
+     'Mask of Rejection': { nameIt: 'Maschera del Rifiuto' },
+-    'Scar-Thick Skin': { nameIt: 'Cicatrici Spesse' },
++    'Scar-Thick Skin': { nameIt: 'Pelle Sfregiata' },
+     'Spell Survivor': { nameIt: 'Sopravvissuto agli Incantesimi' },
+     'Victorious Vigor': { nameIt: 'Vigore Vittorioso' },
+@@ -2256,5 +2258,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Jungle Runner': { nameIt: 'Corridore della Giungla' },
+     'Ragdya\'s Revelry': { nameIt: 'Baldoria di Ragdya' },
+-    'Skillful Climber': { nameIt: 'Scalatore Esperto' },
++    'Skillful Climber': { nameIt: 'Scalatore Abile' },
+     'Tail Snatch': { nameIt: 'Furto con la Coda' },
+     'Vanara Weapon Trickery': { nameIt: 'Inganno con le Armi Vanara' },
+@@ -2465,5 +2467,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Extraplanar Supplication': { nameIt: 'Supplica Extraplanare' },
+     'Faultspawn': { nameIt: 'Generato dalla Faglia' },
+-    'Fiendish Magic': { nameIt: 'Magia Nefanda' },
++    'Fiendish Magic': { nameIt: 'Magia Infernale' },
+     'Fiendish Strikes': { nameIt: 'Colpi Nefandi' },
+     'Final Form': { nameIt: 'Forma Finale' },
+@@ -2562,5 +2564,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Djinni Magic': { nameIt: 'Magia dei Djinni' },
+     'Eternal Wings (Sylph)': { nameIt: 'Ali Eterne (Silfo)' },
+-    'Fumesoul': { nameIt: 'Anima di Fumi' },
++    'Fumesoul': { nameIt: 'Anima di Fumo' },
+     'Inner Breath': { nameIt: 'Respiro Interiore' },
+     'Slip with the Breeze': { nameIt: 'Scivolare con la Brezza' },
+@@ -2672,5 +2674,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Brilliant Vision': { nameIt: 'Visione Brillante' },
+     'Forever Among Humanity': { nameIt: 'Per Sempre tra gli Umani' },
+-    'Quick Recovery': { nameIt: 'Ripresa Veloce' },
++    'Quick Recovery': { nameIt: 'Ripresa Rapida' },
+     'Unleash Yaoguai Might': { nameIt: 'Scatenare la Potenza Yaoguai' },
+     // --- Auto-added Italian names (Foundry pf2e 8.6.1) ---
+@@ -2722,5 +2724,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Submerged Stillness': { nameIt: 'Immobilità Sommersa' },
+     'Umbra Ally': { nameIt: 'Alleato dell\'Umbra' },
+-    'Become as Shadow': { nameIt: 'Divenire come Ombra' },
++    'Become as Shadow': { nameIt: 'Diventare Ombra' },
+     'Appraiser’s Eye': { nameIt: 'Occhio del Valutatore' },
+     'Spray Ink': { nameIt: 'Spruzzo d\'Inchiostro' },
+@@ -3031,5 +3033,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Exploding Bullet': { nameIt: 'Proiettile Esplosivo' },
+     'Recharging Flurry': { nameIt: 'Raffica di Ricarica' },
+-    'Running Recharge': { nameIt: 'Riattivazione in Corsa' },
++    'Running Recharge': { nameIt: 'Ricarica in Movimento' },
+     'Spell Crash': { nameIt: 'Schianto Magico' },
+     'Spell Retaliation': { nameIt: 'Ritorsione Magica' },
+@@ -3064,5 +3066,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Anatomical Quartering': { nameIt: 'Squartamento Anatomico' },
+     'Beckoning Dirge': { nameIt: 'Lamento Chiamante' },
+-    'Desperate Revival': { nameIt: 'Risveglio Disperato' },
++    'Desperate Revival': { nameIt: 'Rianimazione Disperata' },
+     'Flesh Tsunami': { nameIt: 'Tsunami di Carne' },
+     'Temporary Possession': { nameIt: 'Possessione Temporanea' },
+@@ -3330,5 +3332,5 @@ export const featTranslations: Record<string, { nameIt: string; descriptionIt?:
+     'Fantastic Leap': { nameIt: 'Balzo Fantastico' },
+     'Far Throw': { nameIt: 'Lancio Lontano' },
+-    'Felling Shot': { nameIt: 'Abbattere con un Colpo' },
++    'Felling Shot': { nameIt: 'Atterrare con un Colpo' },
+     'Gang Up': { nameIt: 'Rissa' },
+     'Grand Dance': { nameIt: 'Grande Danza' },
+@@ -3511,5 +3513,5 @@ export const druidFeatTranslations: Record<string, { nameIt: string; description
+     // ============================================
+     'Defensive Dismissal': { nameIt: 'Interruzione Difensiva', descriptionIt: 'Puoi interrompere la tua Forma Selvaggia per evitare il danno. Quando lasci la forma, puoi ignorare il danno dell\'attacco che l\'ha interrotta.' },
+-    'Dragon Shape': { nameIt: 'Forma di Drago',descriptionIt: 'Puoi trasformarti in un drago potente. Aggiungi le forme dell\'Incantesimo Forma di Drago alla tua lista di Forma Selvaggia.' },
++    'Dragon Shape': { nameIt: 'Forma del Drago',descriptionIt: 'Puoi trasformarti in un drago potente. Aggiungi le forme dell\'Incantesimo Forma di Drago alla tua lista di Forma Selvaggia.' },
+     'Explosive Metamorphosis': { nameIt: 'Metamorfosi Esplosiva', descriptionIt: 'Quando lasci la Forma Selvaggia, puoi infliggere danni ai nemici vicini. I nemici subiscono danni da elementi.' },
+     'Garland Spell': { nameIt: 'Incantesimo Vegetale', descriptionIt: 'I tuoi incantesimi vegetali sono più potenti. I tuoi incantesimi di piante hanno effetti duraturi.' },
