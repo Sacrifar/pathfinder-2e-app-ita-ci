@@ -1,0 +1,27 @@
+{
+ "Armor Rune Shifter": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Crystal Keeper Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "AdjustDegreeOfSuccess/Resistance con predicato non letti; nessun riferimento; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Crystal Ward Spells": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza di lancio in subfeatures ma incantesimi focus/ward non registrati"
+ },
+ "Simple Crystal Magic": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Weapon-Rune Shifter": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

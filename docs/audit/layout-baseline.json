@@ -1,0 +1,19 @@
+{
+  "_info": "Ratchet dei controlli di layout (scripts/qa/layout.mjs): ogni voce è schermata@larghezza|tipo|elemento con il numero di elementi (n). Una voce nuova o un n più alto fa fallire il controllo; si abbassa con --abbassa quando un difetto viene corretto. Difetti voluti: scripts/qa/layout-whitelist.json.",
+  "soglie": {"bersaglio":24,"fontPx":11,"contrastoNormale":4.5,"contrastoGrande":3},
+  "voci": {
+    "browse-equip@360|contrasto|a.mobile-nav-item > span": {"n":5,"gravita":"media"},
+    "browse-equip@360|ellissi|a.mobile-nav-item > span": {"n":1,"gravita":"bassa"},
+    "browse-equip@360|ellissi|h3.card-title": {"n":9,"gravita":"bassa"},
+    "browse-equip@375|ellissi|a.mobile-nav-item > span": {"n":1,"gravita":"bassa"},
+    "browse-equip@375|ellissi|h3.card-title": {"n":8,"gravita":"bassa"},
+    "browse-equip@768|ellissi|h3.card-title": {"n":10,"gravita":"bassa"},
+    "classe-witch@360|testo-piccolo|span.stat-label": {"n":1,"gravita":"bassa"},
+    "classe-witch@375|testo-piccolo|span.stat-label": {"n":1,"gravita":"bassa"},
+    "difesa@360|contrasto|button.hp-btn.damage": {"n":2,"gravita":"media"},
+    "impulsi-tiri-a-parte@360|bersaglio-piccolo|label.blast-option-checkbox > input": {"n":2,"gravita":"media"},
+    "impulsi-tiri-a-parte@360|contrasto|span.impulse-level": {"n":6,"gravita":"media"},
+    "impulsi@360|bersaglio-piccolo|label.blast-option-checkbox > input": {"n":2,"gravita":"media"},
+    "impulsi@360|contrasto|span.impulse-level": {"n":5,"gravita":"media"}
+  }
+}

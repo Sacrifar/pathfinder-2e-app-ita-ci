@@ -1,0 +1,7 @@
+{
+  "base": "Q06-ladro-presa-L16.json",
+  "out": "css1/CSS1-ladro-debilitazioni-L10.json",
+  "set": { "id": "qa-css1-ladro", "name": "Ladro CSS1 L10", "level": 10 },
+  "removeFeats": ["minor-magic", "dread-striker", "magical-trickster", "precise-debilitations", "execution", "sawtooth-grapple", "cutthroat-grapple"],
+  "addFeats": [{ "featId": "methodical-debilitations", "level": 10, "source": "class", "slotType": "class" }]
+}
