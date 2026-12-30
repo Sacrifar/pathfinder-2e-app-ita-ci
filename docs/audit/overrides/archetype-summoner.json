@@ -1,0 +1,47 @@
+{
+ "Advanced Synergy": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento evocatore (meta' livello) non offerta"
+ },
+ "Basic Summoner Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot rango 1/2/3 spontanei (dedicationSpellcasting)"
+ },
+ "Basic Synergy": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento evocatore 1-2; filtro livello non verificato"
+ },
+ "Expert Combat Eidolon": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Expert Summoner Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Initial Eidolon Ability": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Master Summoner Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Signature Synergy": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Summoner Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "GrantItem (eidolon, Manifest Eidolon) senza UI dedicata verificata per l'archetipo"
+ }
+}
