@@ -1,0 +1,41 @@
+diff --git a/src/components/desktop/DefensePanel.tsx b/src/components/desktop/DefensePanel.tsx
+--- a/src/components/desktop/DefensePanel.tsx
++++ b/src/components/desktop/DefensePanel.tsx
+@@ -555,37 +555,2 @@ export const DefensePanel: React.FC<DefensePanelProps> = React.memo(({
+
+-            {/* ===== ARMOR PROFICIENCIES ===== */}
+-            <div className="weapon-proficiencies-header">
+-                <div className="weapon-proficiencies-grid">
+-                    {([
+-                        ...([
+-                            { key: 'unarmored', label: t('armorProficiency.unarmored') || 'Unarmored' },
+-                            { key: 'light', label: t('armorProficiency.light') || 'Light' },
+-                            { key: 'medium', label: t('armorProficiency.medium') || 'Medium' },
+-                            { key: 'heavy', label: t('armorProficiency.heavy') || 'Heavy' },
+-                        ]).map(row => ({ ...row, rankName: (character.armorProficiencies ?? []).find(p => p.category === row.key || p.category === 'all')?.proficiency })),
+-                        // The armors with a rank of their own above their category (Armiger's Protection: the Hellknight armors)
+-                        ...listArmorItemProficiencies(character).map(({ armor, proficiency }) => ({ key: armor.id, label: ln(armor), rankName: proficiency })),
+-                    ]).map(({ key, label, rankName }) => {
+-                        const rank = rankName === 'trained' ? ProficiencyRank.Trained
+-                            : rankName === 'expert' ? ProficiencyRank.Expert
+-                            : rankName === 'master' ? ProficiencyRank.Master
+-                            : rankName === 'legendary' ? ProficiencyRank.Legendary
+-                            : ProficiencyRank.Untrained;
+-                        const bonus = calculateProficiencyBonusWithVariant(character.level, rank, character.variantRules?.proficiencyWithoutLevel);
+-                        const badgeCount = rank / 2;
+-                        return (
+-                            <div key={key} className="weapon-prof-item">
+-                                <span className="weapon-prof-label">{label}</span>
+-                                <div className="proficiency-badges">
+-                                    {(['trained', 'expert', 'master', 'legendary'] as const).map((prof, idx) => (
+-                                        <span key={prof} className={`prof-badge ${idx + 1 <= badgeCount ? 'active' : ''}`}>{t('prof.short.' + prof)}</span>
+-                                    ))}
+-                                </div>
+-                                <span className="prof-total">{bonus >= 0 ? `+${bonus}` : `${bonus}`}</span>
+-                            </div>
+-                        );
+-                    })}
+-                </div>
+-            </div>
+-
+             {/* AC Section - Hidden (already displayed in header) */}
