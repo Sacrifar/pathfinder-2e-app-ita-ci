@@ -1,0 +1,1699 @@
+{
+  "schemaVersion": 1,
+  "class": {"name": "Sorcerer", "slug": "sorcerer", "id": "15Yc1r6s9CEhSTMe", "source": "Player Core 2"},
+  "rankValues": {"0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary"},
+  "base": {
+    "hpPerLevel": 6,
+    "keyAbility": ["cha"],
+    "trainedSkills": {"fixed": [], "additionalBeforeInt": 2},
+    "classDCKey": "sorcerer",
+    "firstLevelBoosts": {"free": 4, "also": ["ancestry", "background", "class key attribute"]},
+    "spellcasting": {"tradition": "bloodline", "ability": "cha", "type": "spontaneous repertoire"},
+    "focus": {
+      "poolRule": "One per focus spell known, maximum 3. Refocus restores 1 in 10 minutes without a special activity. Daily preparations refill the pool.",
+      "rank": "half level rounded up",
+      "classSpells": []
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "gains": {
+        "features": [
+          {"name": "Spell Repertoire", "slug": "spell-repertoire", "id": "1RfnAiyQ5FR7vnuH"},
+          {"name": "Sorcerous Potency", "slug": "sorcerous-potency", "id": "yBvGqA6Edp6ImaR3"},
+          {"name": "Sorcerer Spellcasting", "slug": "sorcerer-spellcasting", "id": "gmnx7e1g08bppbqt"},
+          {"name": "Bloodline", "slug": "bloodline", "id": "2goYo6VNbwC6aKF1"},
+          {"name": "Bloodline Spells", "slug": "bloodline-spells", "id": "H6ziAPvCipTPG8SH"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "choices": [
+          {"what": "bloodline", "count": 1, "from": "bloodlines"},
+          {"what": "trainedSkills", "count": "2+Int", "from": "any skill or Lore"},
+          {"what": "cantrips", "count": 4, "from": "accessible bloodline tradition cantrips"},
+          {"what": "1st-rank spells", "count": 2, "from": "accessible bloodline tradition spells"}
+        ],
+        "repertoire": {"cantrips": 4, "rank": 1, "count": 2}
+      },
+      "state": {
+        "classHP": 6,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 1,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 1,
+          "spellDC": 1,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 1,
+        "slots": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "signatureSpells": 0,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 2,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 14, "remaster": 10},
+        "choices": [{"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true}],
+        "repertoire": {"rank": 1, "count": 1}
+      },
+      "state": {
+        "classHP": 12,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 1,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 1,
+          "spellDC": 1,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 1,
+        "slots": [4, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "signatureSpells": 0,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 3,
+      "gains": {
+        "features": [{"name": "Signature Spells", "slug": "signature-spells", "id": "VKRjmXxBFLrJK01c"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true},
+          {"what": "signature spells", "count": 2, "from": "one per accessible rank"}
+        ],
+        "repertoire": {"rank": 2, "count": 2}
+      },
+      "state": {
+        "classHP": 18,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 1,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 1,
+          "spellDC": 1,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 2,
+        "slots": [4, 3, 0, 0, 0, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+        "signatureSpells": 2,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 4,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 21, "remaster": 16},
+        "choices": [{"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true}],
+        "repertoire": {"rank": 2, "count": 1}
+      },
+      "state": {
+        "classHP": 24,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 1,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 1,
+          "spellDC": 1,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 2,
+        "slots": [4, 4, 0, 0, 0, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 0, 0, 0, 0, 0, 0, 0, 0],
+        "signatureSpells": 2,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 5,
+      "gains": {
+        "features": [{"name": "Magical Fortitude", "slug": "magical-fortitude", "id": "70jqXP2eS4tRZ0Ok"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": [
+          {"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true},
+          {"what": "signature spells", "count": 1, "from": "new rank"}
+        ],
+        "repertoire": {"rank": 3, "count": 2}
+      },
+      "state": {
+        "classHP": 30,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 1,
+          "spellDC": 1,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 3,
+        "slots": [4, 4, 3, 0, 0, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 2, 0, 0, 0, 0, 0, 0, 0],
+        "signatureSpells": 3,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 6,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 30, "remaster": 22},
+        "choices": [{"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true}],
+        "repertoire": {"rank": 3, "count": 1}
+      },
+      "state": {
+        "classHP": 36,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 1,
+          "spellDC": 1,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 3,
+        "slots": [4, 4, 4, 0, 0, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 0, 0, 0, 0, 0, 0, 0],
+        "signatureSpells": 3,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 7,
+      "gains": {
+        "features": [{"name": "Expert Spellcaster", "slug": "expert-spellcaster", "id": "cD3nSupdCvONuHiE"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true},
+          {"what": "signature spells", "count": 1, "from": "new rank"}
+        ],
+        "repertoire": {"rank": 4, "count": 2}
+      },
+      "state": {
+        "classHP": 42,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 2,
+          "spellDC": 2,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 4,
+        "slots": [4, 4, 4, 3, 0, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 2, 0, 0, 0, 0, 0, 0],
+        "signatureSpells": 4,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 8,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 36, "remaster": 25},
+        "choices": [{"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true}],
+        "repertoire": {"rank": 4, "count": 1}
+      },
+      "state": {
+        "classHP": 48,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 2,
+          "spellDC": 2,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 4,
+        "slots": [4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+        "signatureSpells": 4,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 9,
+      "gains": {
+        "features": [{"name": "Reflex Expertise", "slug": "reflex-expertise", "id": "TUOeATt52P43r5W0"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true},
+          {"what": "signature spells", "count": 1, "from": "new rank"}
+        ],
+        "repertoire": {"rank": 5, "count": 2}
+      },
+      "state": {
+        "classHP": 54,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 2,
+          "spellDC": 2,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 5,
+        "slots": [4, 4, 4, 4, 3, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 2, 0, 0, 0, 0, 0],
+        "signatureSpells": 5,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 10,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 43, "remaster": 30},
+        "choices": [{"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true}],
+        "repertoire": {"rank": 5, "count": 1}
+      },
+      "state": {
+        "classHP": 60,
+        "ranks": {
+          "perception": 1,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 2,
+          "spellDC": 2,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 5,
+        "slots": [4, 4, 4, 4, 4, 0, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 0, 0, 0, 0, 0],
+        "signatureSpells": 5,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 11,
+      "gains": {
+        "features": [
+          {"name": "Perception Expertise", "slug": "perception-expertise", "id": "JCqACxgrm5ixX0Jy"},
+          {"name": "Weapon Expertise", "slug": "weapon-expertise", "id": "9XLUh9iMepZesdmc"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true},
+          {"what": "signature spells", "count": 1, "from": "new rank"}
+        ],
+        "repertoire": {"rank": 6, "count": 2}
+      },
+      "state": {
+        "classHP": 66,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 2,
+          "spellDC": 2,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 6,
+        "slots": [4, 4, 4, 4, 4, 3, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 2, 0, 0, 0, 0],
+        "signatureSpells": 6,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 12,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 51, "remaster": 36},
+        "choices": [{"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true}],
+        "repertoire": {"rank": 6, "count": 1}
+      },
+      "state": {
+        "classHP": 72,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 2,
+          "spellDC": 2,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 6,
+        "slots": [4, 4, 4, 4, 4, 4, 0, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 3, 0, 0, 0, 0],
+        "signatureSpells": 6,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 13,
+      "gains": {
+        "features": [
+          {"name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt"},
+          {"name": "Defensive Robes", "slug": "defensive-robes", "id": "gU7epgcPSm0TD1UK"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true},
+          {"what": "signature spells", "count": 1, "from": "new rank"}
+        ],
+        "repertoire": {"rank": 7, "count": 2}
+      },
+      "state": {
+        "classHP": 78,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 2,
+          "spellDC": 2,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 7,
+        "slots": [4, 4, 4, 4, 4, 4, 3, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 3, 2, 0, 0, 0],
+        "signatureSpells": 7,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 14,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 58, "remaster": 41},
+        "choices": [{"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true}],
+        "repertoire": {"rank": 7, "count": 1}
+      },
+      "state": {
+        "classHP": 84,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 2,
+          "spellDC": 2,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 7,
+        "slots": [4, 4, 4, 4, 4, 4, 4, 0, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 3, 3, 0, 0, 0],
+        "signatureSpells": 7,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 15,
+      "gains": {
+        "features": [{"name": "Master Spellcaster", "slug": "master-spellcaster", "id": "l1InYvhnQSz6Ucxc"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": [
+          {"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true},
+          {"what": "signature spells", "count": 1, "from": "new rank"}
+        ],
+        "repertoire": {"rank": 8, "count": 2}
+      },
+      "state": {
+        "classHP": 90,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 3,
+          "spellDC": 3,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 8,
+        "slots": [4, 4, 4, 4, 4, 4, 4, 3, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 3, 3, 2, 0, 0],
+        "signatureSpells": 8,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 16,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 62, "remaster": 45},
+        "choices": [{"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true}],
+        "repertoire": {"rank": 8, "count": 1}
+      },
+      "state": {
+        "classHP": 96,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 3,
+          "spellDC": 3,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": [],
+        "cantrips": 5,
+        "cantripRank": 8,
+        "slots": [4, 4, 4, 4, 4, 4, 4, 4, 0, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+        "signatureSpells": 8,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 17,
+      "gains": {
+        "features": [{"name": "Majestic Will", "slug": "majestic-will", "id": "7D8duG4ARFxLLm9F"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true},
+          {"what": "signature spells", "count": 1, "from": "new rank"}
+        ],
+        "repertoire": {"rank": 9, "count": 2}
+      },
+      "state": {
+        "classHP": 102,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 1,
+          "spellAttack": 3,
+          "spellDC": 3,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical"],
+        "cantrips": 5,
+        "cantripRank": 9,
+        "slots": [4, 4, 4, 4, 4, 4, 4, 4, 3, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 3, 3, 3, 2, 0],
+        "signatureSpells": 9,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 18,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 64, "remaster": 47},
+        "choices": [{"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true}],
+        "repertoire": {"rank": 9, "count": 1}
+      },
+      "state": {
+        "classHP": 108,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 1,
+          "spellAttack": 3,
+          "spellDC": 3,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical"],
+        "cantrips": 5,
+        "cantripRank": 9,
+        "slots": [4, 4, 4, 4, 4, 4, 4, 4, 4, 0],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+        "signatureSpells": 9,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 19,
+      "gains": {
+        "features": [
+          {"name": "Bloodline Paragon", "slug": "bloodline-paragon", "id": "feCnVrPPlKhl701x"},
+          {"name": "Legendary Spellcaster", "slug": "legendary-spellcaster", "id": "Hfaa7TuLn3nE8lr3"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "swap one spell or cantrip of the repertoire for another of the same rank", "count": 1, "optional": true},
+          {"what": "10th-rank spells", "count": 2, "from": "common bloodline tradition 10th-rank spells"},
+          {"what": "signature spells", "count": 1, "from": "new rank"}
+        ],
+        "repertoire": {"rank": 10, "count": 2}
+      },
+      "state": {
+        "classHP": 114,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 1,
+          "spellAttack": 4,
+          "spellDC": 4,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical"],
+        "cantrips": 5,
+        "cantripRank": 10,
+        "slots": [4, 4, 4, 4, 4, 4, 4, 4, 4, 1],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 3, 3, 3, 3, 2],
+        "signatureSpells": 10,
+        "focusPoints": 1
+      }
+    },
+    {
+      "level": 20,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 71, "remaster": 51},
+        "choices": []
+      },
+      "state": {
+        "classHP": 120,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 1,
+          "spellAttack": 4,
+          "spellDC": 4,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 0,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 0,
+          "medium": 0,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical"],
+        "cantrips": 5,
+        "cantripRank": 10,
+        "slots": [4, 4, 4, 4, 4, 4, 4, 4, 4, 1],
+        "repertoireBeforeBloodline": [3, 3, 3, 3, 3, 3, 3, 3, 3, 2],
+        "signatureSpells": 10,
+        "focusPoints": 1
+      }
+    }
+  ],
+  "subclassTag": "sorcerer-bloodline",
+  "subclasses": [
+    {
+      "name": "Bloodline: Aberrant",
+      "slug": "bloodline-aberrant",
+      "id": "3qqvnC2U8W26yae7",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "occult",
+      "trainedSkills": {"fixed": ["intimidation", "occultism"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Daze", "slug": "daze", "id": "4gBIw4IDrSfFHik4"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Phantom Pain", "slug": "phantom-pain", "id": "R8bqnYiThB6MYTxD"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Stupefy", "slug": "stupefy", "id": "CQb8HtQ1BPeZmu9h"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Vampiric Feast", "slug": "vampiric-feast", "id": "N1Z1oLPdBxaSgrEE"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Confusion", "slug": "confusion", "id": "LiGbewa9pO0yjbsY"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Slither", "slug": "slither", "id": "xFp4EwVcYwSG336t"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Never Mind", "slug": "never-mind", "id": "5BbU1V6wGSGbrmRD"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Warp Mind", "slug": "warp-mind", "id": "8kJbiBEjMWG4VUjs"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Uncontrollable Dance", "slug": "uncontrollable-dance", "id": "Jvyy6oVIQsD34MHB"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Unfathomable Song", "slug": "unfathomable-song", "id": "FmNDwqMEjeTEGPrY"},
+        {"level": 1, "type": "focusSpell", "name": "Tentacular Limbs", "slug": "tentacular-limbs", "id": "i8PBZsnoCrK7IWph"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Aberrant Whispers", "slug": "aberrant-whispers", "id": "qhJfRnkCRrMI4G1O"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Unusual Anatomy", "slug": "unusual-anatomy", "id": "ddKBoCjmSyPSHcws"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Aesir",
+      "slug": "bloodline-aesir",
+      "id": "TFihgf3jDhmKd0fa",
+      "source": "Battlecry!",
+      "remaster": true,
+      "tradition": "divine",
+      "trainedSkills": {"fixed": ["intimidation", "religion"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Shield", "slug": "shield", "id": "TVKNbcgTee19PXZR"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Mystic Armor", "slug": "mystic-armor", "id": "aAbfKn8maGjJjk2W"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Spiritual Armament", "slug": "spiritual-armament", "id": "WPu3UE3kTXSLqO40"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Heroism", "slug": "heroism", "id": "KqvqNAfGIE5a9wSv"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Seal Fate", "slug": "seal-fate", "id": "gfKhtVsXF3HKSdmY"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Invoke Spirits", "slug": "invoke-spirits", "id": "hghGRzOSzEl4UXdS"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Blinding Fury", "slug": "blinding-fury", "id": "NhGXgmI3AjkkwnPk"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Execute", "slug": "execute", "id": "Z9OrRXKgAPv6Hn5l"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Spirit Song", "slug": "spirit-song", "id": "Ht35SDf9PDStJfoC"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Massacre", "slug": "massacre", "id": "10VcmSYNBrvBphu1"},
+        {"level": 1, "type": "focusSpell", "name": "Barbed Spear", "slug": "barbed-spear", "id": "dQ7LrD2HxJoCzi2M"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Wings of the Valkyrie", "slug": "wings-of-the-valkyrie", "id": "9ZwpT9RDwCxhYQXd"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Let Not the Fallen Rest", "slug": "let-not-the-fallen-rest", "id": "USKnG2ZSzVs4xn85"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Angelic",
+      "slug": "bloodline-angelic",
+      "id": "vhW3glAaEfq2DKrw",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "divine",
+      "trainedSkills": {"fixed": ["diplomacy", "religion"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Light", "slug": "light", "id": "WBmvzNDfpwka3qT4"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Heal", "slug": "heal", "id": "rfZpqmj0AIIdkVIs"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Spiritual Armament", "slug": "spiritual-armament", "id": "WPu3UE3kTXSLqO40"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Holy Light", "slug": "holy-light", "id": "DyiD239dNS7RIxZE"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Divine Wrath", "slug": "divine-wrath", "id": "hVU9msO9yGkxKZ3J"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Divine Immolation", "slug": "divine-immolation", "id": "A16eFTRh82xIjMu8"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Blessed Boundary", "slug": "blessed-boundary", "id": "jj5d830iUi2ZlQfs"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Divine Decree", "slug": "divine-decree", "id": "sX2o0HH4RjJDAZ8C"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Moment of Renewal", "slug": "moment-of-renewal", "id": "4MOew29Z1oCX8O28"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Foresight", "slug": "foresight", "id": "qsNeG9KZpODSACMq"},
+        {"level": 1, "type": "focusSpell", "name": "Angelic Halo", "slug": "angelic-halo", "id": "w3uGXDVEdbLFZVO0"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Angelic Wings", "slug": "angelic-wings", "id": "kRsmUlSWhi6PJvZ7"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Celestial Brand", "slug": "celestial-brand", "id": "9WlTR9JlEcjRmGiD"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Demonic",
+      "slug": "bloodline-demonic",
+      "id": "w5koctOVrEcpxTIq",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "divine",
+      "trainedSkills": {"fixed": ["intimidation", "religion"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Caustic Blast", "slug": "caustic-blast", "id": "thAHF1zxNplLCJPO"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Fear", "slug": "fear", "id": "4koZzrnMXhhosn0D"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Enlarge", "slug": "enlarge", "id": "wzctak6BxOW8xvFV"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Slow", "slug": "slow", "id": "WsUwpfmhKrKwoIe3"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Divine Wrath", "slug": "divine-wrath", "id": "hVU9msO9yGkxKZ3J"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Blister", "slug": "blister", "id": "59NR1hA2jPSgg2sW"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Disintegrate", "slug": "disintegrate", "id": "r7ihOgKv19eJQnik"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Divine Decree", "slug": "divine-decree", "id": "sX2o0HH4RjJDAZ8C"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Canticle of Everlasting Grief", "slug": "canticle-of-everlasting-grief", "id": "qlxM7Ik3uUeUIOcv"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Implosion", "slug": "implosion", "id": "4WS7HrFjwNvTn8T2"},
+        {"level": 1, "type": "focusSpell", "name": "Glutton's Jaws", "slug": "gluttons-jaws", "id": "SdXFiQ4Py8761sNO"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Swamp of Sloth", "slug": "swamp-of-sloth", "id": "iQD8OhhkwhvD8Blw"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Chthonian Wrath", "slug": "chthonian-wrath", "id": "crF4g9jRN1y84MSD"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Diabolic",
+      "slug": "bloodline-diabolic",
+      "id": "o39zQMIdERWtmBSB",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "divine",
+      "trainedSkills": {"fixed": ["deception", "religion"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Ignition", "slug": "ignition", "id": "6DfLZBl8wKIV03Iq"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Charm", "slug": "charm", "id": "vLA0q0WOK2YPuJs6"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Floating Flame", "slug": "floating-flame", "id": "2ZdHjnpEQJuqOYSG"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Enthrall", "slug": "enthrall", "id": "IihxWhRfpsBgQ5jS"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Suggestion", "slug": "suggestion", "id": "qwlh6aDgi86U3Q7H"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Wave of Despair", "slug": "wave-of-despair", "id": "GaRQlC9Yw1BGKHfN"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Truesight", "slug": "truesight", "id": "uqlxMQQeSGWEVjki"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Divine Decree", "slug": "divine-decree", "id": "sX2o0HH4RjJDAZ8C"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Divine Inspiration", "slug": "divine-inspiration", "id": "KtTGLbLG9nqMbUYL"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Falling Stars", "slug": "falling-stars", "id": "jrBa9deU2ULFWvSl"},
+        {"level": 1, "type": "focusSpell", "name": "Diabolic Edict", "slug": "diabolic-edict", "id": "Vctwx1ewa8HUOA94"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Embrace the Pit", "slug": "embrace-the-pit", "id": "ilGsyGLGjjIPHbyP"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Hellfire Plume", "slug": "hellfire-plume", "id": "9LHr9SuDLTicdbXs"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Draconic",
+      "slug": "bloodline-draconic",
+      "id": "ZHabYxSgYK0XbjhM",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "exemplar",
+      "trainedSkills": {"fixed": ["intimidation"], "chooseOne": ["arcana", "religion", "occultism", "nature"], "note": "Determined by exemplar tradition."},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Shield", "slug": "shield", "id": "TVKNbcgTee19PXZR"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Fear", "slug": "fear", "id": "4koZzrnMXhhosn0D"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "arcane", "name": "Blazing Bolt", "slug": "blazing-bolt", "id": "ZxHC7V7HtjUsB8zH"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "divine", "name": "Augury", "slug": "augury", "id": "41TZEjhO6D1nWw2X"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "occult", "name": "Blood Vendetta", "slug": "blood-vendetta", "id": "TaaMEYdZXQXF0Sks"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "primal", "name": "Shatter", "slug": "shatter", "id": "1xbFBQDRs0hT5xZ9"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "adamantine", "name": "Shatter", "slug": "shatter", "id": "1xbFBQDRs0hT5xZ9"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "conspirator", "name": "Paranoia", "slug": "paranoia", "id": "Mkbq9xlAUxHUHyR2"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "diabolic", "name": "Blood Vendetta", "slug": "blood-vendetta", "id": "TaaMEYdZXQXF0Sks"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "empyreal", "name": "Share Life", "slug": "share-life", "id": "d7Lwx6KAs47MtF0q"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "fortune", "name": "Invisibility", "slug": "invisibility", "id": "XXqE1eY3w3z6xJCB"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "horned", "name": "One with Plants", "slug": "one-with-plants", "id": "dileJ0Yxqg76LMvu"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "mirage", "name": "See the Unseen", "slug": "see-the-unseen", "id": "jwK43yKsHTkJQvQ9"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "omen", "name": "Status", "slug": "status", "id": "HTou8cG05yuSkesj"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Haste", "slug": "haste", "id": "o6YCGx4lycsYpww4"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Fly", "slug": "fly", "id": "A2JfEKe6BZcTG1S8"},
+        {
+          "level": 9,
+          "type": "repertoireSpell",
+          "rank": 5,
+          "when": "arcane",
+          "name": "Subconscious Suggestion",
+          "slug": "subconscious-suggestion",
+          "id": "GP3wewkQXEPrLxYj"
+        },
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "divine", "name": "Divine Immolation", "slug": "divine-immolation", "id": "A16eFTRh82xIjMu8"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "occult", "name": "Slither", "slug": "slither", "id": "xFp4EwVcYwSG336t"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "primal", "name": "Howling Blizzard", "slug": "howling-blizzard", "id": "xxWhyl81w3ckslAU"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "adamantine", "name": "Impaling Spike", "slug": "impaling-spike", "id": "oXeEbcUdgJGWHGEJ"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "conspirator", "name": "Synaptic Pulse", "slug": "synaptic-pulse", "id": "BilnTGuXrof9Dt9D"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "diabolic", "name": "Divine Immolation", "slug": "divine-immolation", "id": "A16eFTRh82xIjMu8"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "empyreal", "name": "Breath of Life", "slug": "breath-of-life", "id": "Hnc7eGi7vyZenAIm"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "fortune", "name": "Howling Blizzard", "slug": "howling-blizzard", "id": "xxWhyl81w3ckslAU"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "horned", "name": "Toxic Cloud", "slug": "toxic-cloud", "id": "MlpbeZ61Euhl0d60"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "mirage", "name": "Hallucination", "slug": "hallucination", "id": "U58aQWJ47VrI36yP"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "omen", "name": "Wave of Despair", "slug": "wave-of-despair", "id": "GaRQlC9Yw1BGKHfN"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Dragon Form", "slug": "dragon-form", "id": "5c692cCcTDXjSEzk"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Mask of Terror", "slug": "mask-of-terror", "id": "O6VQC1Bs4aSYDa6R"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "arcane", "name": "Quandary", "slug": "quandary", "id": "Oj1PJBMQD9vuwCv7"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "divine", "name": "Divine Inspiration", "slug": "divine-inspiration", "id": "KtTGLbLG9nqMbUYL"},
+        {
+          "level": 15,
+          "type": "repertoireSpell",
+          "rank": 8,
+          "when": "occult",
+          "name": "Unrelenting Observation",
+          "slug": "unrelenting-observation",
+          "id": "y2cQYLr5mljDSu1G"
+        },
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "primal", "name": "Earthquake", "slug": "earthquake", "id": "x7SPrsRxGb2Vy2nu"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "adamantine", "name": "Earthquake", "slug": "earthquake", "id": "x7SPrsRxGb2Vy2nu"},
+        {
+          "level": 15,
+          "type": "repertoireSpell",
+          "rank": 8,
+          "when": "conspirator",
+          "name": "Unrelenting Observation",
+          "slug": "unrelenting-observation",
+          "id": "y2cQYLr5mljDSu1G"
+        },
+        {
+          "level": 15,
+          "type": "repertoireSpell",
+          "rank": 8,
+          "when": "diabolic",
+          "name": "Canticle of Everlasting Grief",
+          "slug": "canticle-of-everlasting-grief",
+          "id": "qlxM7Ik3uUeUIOcv"
+        },
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "empyreal", "name": "Divine Inspiration", "slug": "divine-inspiration", "id": "KtTGLbLG9nqMbUYL"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "fortune", "name": "Uncontrollable Dance", "slug": "uncontrollable-dance", "id": "Jvyy6oVIQsD34MHB"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "horned", "name": "Desiccate", "slug": "desiccate", "id": "M0jQlpQYUr0pp2Sv"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "mirage", "name": "Disappearance", "slug": "disappearance", "id": "wfleiawxsfhpRRwf"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "omen", "name": "Quandary", "slug": "quandary", "id": "Oj1PJBMQD9vuwCv7"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Overwhelming Presence", "slug": "overwhelming-presence", "id": "fkDeKktdmbeplYRY"},
+        {"level": 1, "type": "focusSpell", "name": "Flurry of Claws", "slug": "flurry-of-claws", "id": "K8vvrOgW4bGakXxm"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Dragon Breath", "slug": "dragon-breath", "id": "JcobNl4iE9HmMYtE"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Dragon Wings", "slug": "dragon-wings", "id": "HWJODX2zPg5cg34F"}
+      ],
+      "effects": [
+        "Fix exemplar at level 1. Specific exemplars replace ranks 2, 5 and 8 with GM agreement. Dragon Form must match. Counts as Wyrmblessed for access and prerequisites.",
+        "Flurry of Claws deals rank d8 slashing plus rank d4 of tradition damage to each hit. Two attacks before MAP increases. Dragon Breath deals 5d6 + 2d6 per rank above 3, 30-foot cone, basic Reflex. Arcane force, divine spirit, occult mental, primal fire."
+      ],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": [],
+      "variants": {
+        "arcane": {"tradition": "arcane", "skill": "arcana"},
+        "divine": {"tradition": "divine", "skill": "religion"},
+        "occult": {"tradition": "occult", "skill": "occultism"},
+        "primal": {"tradition": "primal", "skill": "nature"},
+        "adamantine": {"tradition": "primal", "skill": "nature"},
+        "conspirator": {"tradition": "occult", "skill": "occultism"},
+        "diabolic": {"tradition": "divine", "skill": "religion"},
+        "empyreal": {"tradition": "divine", "skill": "religion"},
+        "fortune": {"tradition": "arcane", "skill": "arcana"},
+        "horned": {"tradition": "primal", "skill": "nature"},
+        "mirage": {"tradition": "arcane", "skill": "arcana"},
+        "omen": {"tradition": "occult", "skill": "occultism"}
+      }
+    },
+    {
+      "name": "Bloodline: Elemental",
+      "slug": "bloodline-elemental",
+      "id": "RXRnJcG4XSabZ35a",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "primal",
+      "trainedSkills": {"fixed": ["intimidation", "nature"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "when": "air", "name": "Gale Blast", "slug": "gale-blast", "id": "dDiOnjcsBFbAvP6t"},
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "when": "earth", "name": "Scatter Scree", "slug": "scatter-scree", "id": "zA0jNIBRgLsyTpbm"},
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "when": "fire", "name": "Ignition", "slug": "ignition", "id": "6DfLZBl8wKIV03Iq"},
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "when": "metal", "name": "Electric Arc", "slug": "electric-arc", "id": "kBhaPuzLUSwS6vVf"},
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "when": "water", "name": "Frostbite", "slug": "frostbite", "id": "IxhGEKl63R4QBvkj"},
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "when": "wood", "name": "Tangle Vine", "slug": "tangle-vine", "id": "uZK2BYzPnxUBnDjr"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "when": "air", "name": "Tailwind", "slug": "tailwind", "id": "KcLVELhCUcKXxiKE"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "when": "earth", "name": "Pummeling Rubble", "slug": "pummeling-rubble", "id": "Rn2LkoSq1XhLsODV"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "when": "fire", "name": "Breathe Fire", "slug": "breathe-fire", "id": "y6rAdMK6EFlV6U0t"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "when": "metal", "name": "Thunderstrike", "slug": "thunderstrike", "id": "zDJS8E66UI0himqV"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "when": "water", "name": "Hydraulic Push", "slug": "hydraulic-push", "id": "jfVCuOpzC6mUrf6f"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "when": "wood", "name": "Cleanse Cuisine", "slug": "cleanse-cuisine", "id": "qXTB7Ec9yYh5JPPV"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Resist Energy", "slug": "resist-energy", "id": "Fr58LDSrbndgld9n"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "when": "air", "name": "Wall of Wind", "slug": "wall-of-wind", "id": "it4ZsAi6XgvGcodc"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "when": "earth", "name": "Earthbind", "slug": "earthbind", "id": "gPvtmKMRpg9I9D7H"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "when": "fire", "name": "Fireball", "slug": "fireball", "id": "sxQZ6yqTn0czJxVd"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "when": "metal", "name": "Lightning Bolt", "slug": "lightning-bolt", "id": "9AAkVUCwF6WVNNY2"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "when": "water", "name": "Aqueous Orb", "slug": "aqueous-orb", "id": "oUDNCArkQTdhllxD"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "when": "wood", "name": "Wall of Thorns", "slug": "wall-of-thorns", "id": "KsWhliKfUs3IpW3c"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Unfettered Movement", "slug": "unfettered-movement", "id": "aqRYNoSvxsVfqglH"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Elemental Form", "slug": "elemental-form", "id": "1K6AYGisvo9gqdhs"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "when": "air", "name": "Chain Lightning", "slug": "chain-lightning", "id": "TDNlDWbYb58Y55Da"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "when": "earth", "name": "Petrify", "slug": "petrify", "id": "znv4ECL7ZtuiagtA"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "when": "fire", "name": "Tree of Seasons", "slug": "tree-of-seasons", "id": "u5FAOOXuqK7fLqKW"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "when": "metal", "name": "Chain Lightning", "slug": "chain-lightning", "id": "TDNlDWbYb58Y55Da"},
+        {
+          "level": 11,
+          "type": "repertoireSpell",
+          "rank": 6,
+          "when": "water",
+          "name": "Scintillating Safeguard",
+          "slug": "scintillating-safeguard",
+          "id": "9W2Qv0wXLg6tQg3y"
+        },
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "when": "wood", "name": "Tangling Creepers", "slug": "tangling-creepers", "id": "JbAcSLu62TU1OgNF"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Energy Aegis", "slug": "energy-aegis", "id": "m2xFMNyQiUKQDRaj"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Earthquake", "slug": "earthquake", "id": "x7SPrsRxGb2Vy2nu"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Wrathful Storm", "slug": "wrathful-storm", "id": "yLJROsQtyrPIKcDx"},
+        {"level": 1, "type": "focusSpell", "name": "Elemental Toss", "slug": "elemental-toss", "id": "0JUOgbbFCapp3HlW"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Elemental Motion", "slug": "elemental-motion", "id": "B8aCUMCHCIMUCEVK"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Elemental Blast", "slug": "elemental-blast", "id": "Qlp8G3knwLGhAxQ0"}
+      ],
+      "effects": [
+        "Choose once at level 1. Elemental Form restricted to influence. Tree of Seasons uses only summer pods. Toss and Blast match influence trait and damage. Motion gives air/fire fly, water swim and underwater breathing, wood climb at Speed, earth/metal burrow 10 ft. Status +10 ft to Speeds at rank 6, +20 at 9."
+      ],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": [],
+      "variants": {
+        "air": {"damage": "slashing"},
+        "earth": {"damage": "bludgeoning"},
+        "fire": {"damage": "fire"},
+        "metal": {"damage": "piercing"},
+        "water": {"damage": "bludgeoning"},
+        "wood": {"damage": "bludgeoning"}
+      }
+    },
+    {
+      "name": "Bloodline: Fey",
+      "slug": "bloodline-fey",
+      "id": "eW3cfCH7Wpx2vik2",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "primal",
+      "trainedSkills": {"fixed": ["deception", "nature"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Figment", "slug": "figment", "id": "0zU8CPejjQFnhZFI"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Charm", "slug": "charm", "id": "vLA0q0WOK2YPuJs6"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Laughing Fit", "slug": "laughing-fit", "id": "tlSE7Ly8vi1Dgddv"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Enthrall", "slug": "enthrall", "id": "IihxWhRfpsBgQ5jS"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Suggestion", "slug": "suggestion", "id": "qwlh6aDgi86U3Q7H"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Hallucination", "slug": "hallucination", "id": "U58aQWJ47VrI36yP"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Mislead", "slug": "mislead", "id": "WPXzPl7YbMEIGWfi"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Visions of Danger", "slug": "visions-of-danger", "id": "jBGAYmR0BkkbpJvG"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Uncontrollable Dance", "slug": "uncontrollable-dance", "id": "Jvyy6oVIQsD34MHB"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Metamorphosis", "slug": "metamorphosis", "id": "pswdik31kuHEvdno"},
+        {"level": 1, "type": "focusSpell", "name": "Faerie Dust", "slug": "faerie-dust", "id": "IkS3lDGUpIOMug7v"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Fey Disappearance", "slug": "fey-disappearance", "id": "mBojKJatf9PTYC38"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Fey Glamour", "slug": "fey-glamour", "id": "DdXKfIjDtORUtUvY"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Genie",
+      "slug": "bloodline-genie",
+      "id": "tYOMBiH3HbViNWwn",
+      "source": "Advanced Player's Guide",
+      "remaster": false,
+      "tradition": "arcane",
+      "trainedSkills": {"fixed": ["arcana", "deception"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Detect Magic", "slug": "detect-magic", "id": "gpzpAAAJ1Lza2JVl"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Illusory Disguise", "slug": "illusory-disguise", "id": "i35dpZFI7jZcRoBo"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "janni", "name": "Create Food", "slug": "create-food", "id": "Mt6ZzkVX8Q4xigFq"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "jaathoom", "name": "Invisibility", "slug": "invisibility", "id": "XXqE1eY3w3z6xJCB"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "ifrit", "name": "Enlarge", "slug": "enlarge", "id": "wzctak6BxOW8xvFV"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "faydhaan", "name": "Water Walk", "slug": "water-walk", "id": "Seaah9amXg70RKw2"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "when": "jabali", "name": "Revealing Light", "slug": "revealing-light", "id": "0qaqksrGGDj74HXE"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Enthrall", "slug": "enthrall", "id": "IihxWhRfpsBgQ5jS"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Creation", "slug": "creation", "id": "TUj8eugNqAvB1vVR"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "janni", "name": "Banishment", "slug": "banishment", "id": "bay4AfSu2iIozNNW"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "jaathoom", "name": "Illusory Scene", "slug": "illusory-scene", "id": "Ucf8eynbZMfUucjE"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "ifrit", "name": "Elemental Form", "slug": "elemental-form", "id": "1K6AYGisvo9gqdhs"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "faydhaan", "name": "Control Water", "slug": "control-water", "id": "zfn5RqAdF63neqpP"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "when": "jabali", "name": "Wall of Stone", "slug": "wall-of-stone", "id": "kOa055FIrO9Smnya"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Truesight", "slug": "truesight", "id": "uqlxMQQeSGWEVjki"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Energy Aegis", "slug": "energy-aegis", "id": "m2xFMNyQiUKQDRaj"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "janni", "name": "Confusing Colors", "slug": "confusing-colors", "id": "uEyfLoFQsRKBRIcB"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "jaathoom", "name": "Punishing Winds", "slug": "punishing-winds", "id": "wi405lBjPcbF1DeR"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "ifrit", "name": "Quandary", "slug": "quandary", "id": "Oj1PJBMQD9vuwCv7"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "faydhaan", "name": "Desiccate", "slug": "desiccate", "id": "M0jQlpQYUr0pp2Sv"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "when": "jabali", "name": "Earthquake", "slug": "earthquake", "id": "x7SPrsRxGb2Vy2nu"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Resplendent Mansion", "slug": "resplendent-mansion", "id": "KPDHmmjJiw7PhTYF"},
+        {"level": 1, "type": "focusSpell", "name": "Genie's Veil", "slug": "genies-veil", "id": "OyiKIbWllLZC6sGz"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Heart's Desire", "slug": "hearts-desire", "id": "PVXqMko4yGgw90uo"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Wish-Twisted Form", "slug": "wish-twisted-form", "id": "B3tbO85GBpzQ3u8l"}
+      ],
+      "effects": ["Fix genie type at level 1. Ifrit grants Elemental Form for fire only."],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": [],
+      "variants": {
+        "janni": {"tradition": "arcane"},
+        "jaathoom": {"tradition": "arcane"},
+        "ifrit": {"tradition": "arcane"},
+        "faydhaan": {"tradition": "arcane"},
+        "jabali": {"tradition": "arcane"}
+      }
+    },
+    {
+      "name": "Bloodline: Hag",
+      "slug": "bloodline-hag",
+      "id": "O0uXZRWMNliDbkxU",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "occult",
+      "trainedSkills": {"fixed": ["deception", "occultism"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Daze", "slug": "daze", "id": "4gBIw4IDrSfFHik4"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Illusory Disguise", "slug": "illusory-disguise", "id": "i35dpZFI7jZcRoBo"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Stupefy", "slug": "stupefy", "id": "CQb8HtQ1BPeZmu9h"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Blindness", "slug": "blindness", "id": "VosLNn2M8S7JH67D"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Outcast's Curse", "slug": "outcasts-curse", "id": "KSAEhNfZyXMO7Z7V"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Mariner's Curse", "slug": "mariners-curse", "id": "z2mfh3oPnfYqXflY"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Cursed Metamorphosis", "slug": "cursed-metamorphosis", "id": "dN8QBNuTiaBHCKUe"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Warp Mind", "slug": "warp-mind", "id": "8kJbiBEjMWG4VUjs"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Quandary", "slug": "quandary", "id": "Oj1PJBMQD9vuwCv7"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Phantasmagoria", "slug": "phantasmagoria", "id": "MJx7DmjsWYzDZ3a4"},
+        {"level": 1, "type": "focusSpell", "name": "Jealous Hex", "slug": "jealous-hex", "id": "kvm68hVtmADiIvN4"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Horrific Visage", "slug": "horrific-visage", "id": "aZg3amDcrXz3cLCz"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "You're Mine", "slug": "youre-mine", "id": "x2LALaHXO7644GQA"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Harrow",
+      "slug": "bloodline-harrow",
+      "id": "b6hyZTs1rVGHDexz",
+      "source": "Stolen Fate Player's Guide",
+      "remaster": false,
+      "tradition": "occult",
+      "trainedSkills": {"fixed": ["occultism", "performance"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Detect Magic", "slug": "detect-magic", "id": "gpzpAAAJ1Lza2JVl"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Ill Omen", "slug": "ill-omen", "id": "6ZIKB0151LUR19Rw"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Augury", "slug": "augury", "id": "41TZEjhO6D1nWw2X"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Wanderer's Guide", "slug": "wanderers-guide", "id": "ppA1StEigPLKEQqR"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Suggestion", "slug": "suggestion", "id": "qwlh6aDgi86U3Q7H"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Shadow Siphon", "slug": "shadow-siphon", "id": "tcwT97RWKxsJiefG"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Truesight", "slug": "truesight", "id": "uqlxMQQeSGWEVjki"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Retrocognition", "slug": "retrocognition", "id": "rsZ5c0AUyywe5yoK"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Unrelenting Observation", "slug": "unrelenting-observation", "id": "y2cQYLr5mljDSu1G"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Weird", "slug": "weird", "id": "qDjeG6dxT4aEEC6J"},
+        {"level": 1, "type": "focusSpell", "name": "Unraveling Blast", "slug": "unraveling-blast", "id": "PaHxcqXihXkkXPsB"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Invoke the Harrow", "slug": "invoke-the-harrow", "id": "82gDiXTKsCmdIF6Q"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Rewrite Possibility", "slug": "rewrite-possibility", "id": "BAu5AgqoO556clyK"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Imperial",
+      "slug": "bloodline-imperial",
+      "id": "ZEtJJ5UOlV5oTWWp",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "arcane",
+      "trainedSkills": {"fixed": ["arcana", "society"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Detect Magic", "slug": "detect-magic", "id": "gpzpAAAJ1Lza2JVl"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Force Barrage", "slug": "force-barrage", "id": "gKKqvLohtrSJj3BM"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Dispel Magic", "slug": "dispel-magic", "id": "9HpwDN4MYQJnW0LG"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Haste", "slug": "haste", "id": "o6YCGx4lycsYpww4"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Translocate", "slug": "translocate", "id": "VlNcjmYyu95vOUe8"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Scouting Eye", "slug": "scouting-eye", "id": "Ek5XI0aEdZhBgm21"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Disintegrate", "slug": "disintegrate", "id": "r7ihOgKv19eJQnik"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Retrocognition", "slug": "retrocognition", "id": "rsZ5c0AUyywe5yoK"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Quandary", "slug": "quandary", "id": "Oj1PJBMQD9vuwCv7"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Implosion", "slug": "implosion", "id": "4WS7HrFjwNvTn8T2"},
+        {"level": 1, "type": "focusSpell", "name": "Ancestral Memories", "slug": "ancestral-memories", "id": "dtOUkMC57izf93z5"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Extend Blood Magic", "slug": "extend-blood-magic", "id": "LyqqvufOUIh8U25d"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Arcane Countermeasure", "slug": "arcane-countermeasure", "id": "h47yv6j6x1pUtzlr"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Nymph",
+      "slug": "bloodline-nymph",
+      "id": "5Wxjghw7lHuCxjZz",
+      "source": "Advanced Player's Guide",
+      "remaster": false,
+      "tradition": "primal",
+      "trainedSkills": {"fixed": ["diplomacy", "nature"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Tangle Vine", "slug": "tangle-vine", "id": "uZK2BYzPnxUBnDjr"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Charm", "slug": "charm", "id": "vLA0q0WOK2YPuJs6"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Calm", "slug": "calm", "id": "b515AZlB0sridKSq"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Animal Vision", "slug": "animal-vision", "id": "1HfusQ8NDWutGvMx"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Vital Beacon", "slug": "vital-beacon", "id": "ikSb3LRGnrwXJBVX"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Wave of Despair", "slug": "wave-of-despair", "id": "GaRQlC9Yw1BGKHfN"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Repulsion", "slug": "repulsion", "id": "yrZA4k2VAqEP8xx7"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Unfettered Pack", "slug": "unfettered-pack", "id": "bVtkBJvGLP69qVGI"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Moment of Renewal", "slug": "moment-of-renewal", "id": "4MOew29Z1oCX8O28"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Overwhelming Presence", "slug": "overwhelming-presence", "id": "fkDeKktdmbeplYRY"},
+        {"level": 1, "type": "focusSpell", "name": "Nymph's Token", "slug": "nymphs-token", "id": "pHrVvoTKygXeczVG"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Blinding Beauty", "slug": "blinding-beauty", "id": "Q56HLIHVKY6bC5W3"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Establish Ward", "slug": "establish-ward", "id": "XlQBVvlDWGrGlApl"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Phoenix",
+      "slug": "bloodline-phoenix",
+      "id": "TWR1wbPJuCLnGdFZ",
+      "source": "#168: King of the Mountain",
+      "remaster": false,
+      "tradition": "primal",
+      "trainedSkills": {"fixed": ["diplomacy", "nature"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Detect Magic", "slug": "detect-magic", "id": "gpzpAAAJ1Lza2JVl"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Breathe Fire", "slug": "breathe-fire", "id": "y6rAdMK6EFlV6U0t"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "See the Unseen", "slug": "see-the-unseen", "id": "jwK43yKsHTkJQvQ9"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Fireball", "slug": "fireball", "id": "sxQZ6yqTn0czJxVd"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Cleanse Affliction", "slug": "cleanse-affliction", "id": "SUKaxVZW2TlM8lu0"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Breath of Life", "slug": "breath-of-life", "id": "Hnc7eGi7vyZenAIm"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Disintegrate", "slug": "disintegrate", "id": "r7ihOgKv19eJQnik"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Contingency", "slug": "contingency", "id": "WG91Z5TiR6oO5FOw"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Moment of Renewal", "slug": "moment-of-renewal", "id": "4MOew29Z1oCX8O28"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Falling Stars", "slug": "falling-stars", "id": "jrBa9deU2ULFWvSl"},
+        {"level": 1, "type": "focusSpell", "name": "Rejuvenating Flames", "slug": "rejuvenating-flames", "id": "lZx8jZfKrMEtyGY0"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Shroud of Flame", "slug": "shroud-of-flame", "id": "Q1OWufw6dUiY8yEI"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Cleansing Flames", "slug": "cleansing-flames", "id": "tf4PMMMzR5xxJDun"}
+      ],
+      "effects": ["Access after completing Fists of the Ruby Phoenix. Learn Cleanse Affliction at rank 4."],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Psychopomp",
+      "slug": "bloodline-psychopomp",
+      "id": "PpzH9tJULk5ksX9w",
+      "source": "Advanced Player's Guide",
+      "remaster": false,
+      "tradition": "divine",
+      "trainedSkills": {"fixed": ["intimidation", "religion"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Vitality Lash", "slug": "vitality-lash", "id": "kcelf6IHl3L9VXXg"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Heal", "slug": "heal", "id": "rfZpqmj0AIIdkVIs"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Calm", "slug": "calm", "id": "b515AZlB0sridKSq"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Holy Light", "slug": "holy-light", "id": "DyiD239dNS7RIxZE"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Planar Tether", "slug": "planar-tether", "id": "ksLCg62cLOojw3gN"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Death Ward", "slug": "death-ward", "id": "YvXKGlHOt7mdW2jZ"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Spirit Blast", "slug": "spirit-blast", "id": "PHVHBbdHeQRfjLmE"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Execute", "slug": "execute", "id": "Z9OrRXKgAPv6Hn5l"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Spirit Song", "slug": "spirit-song", "id": "Ht35SDf9PDStJfoC"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Massacre", "slug": "massacre", "id": "10VcmSYNBrvBphu1"},
+        {"level": 1, "type": "focusSpell", "name": "Sepulchral Mask", "slug": "sepulchral-mask", "id": "3mINzPzup2m9qzFU"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Spirit Veil", "slug": "spirit-veil", "id": "pQ3NIzZXeIIcU81C"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Shepherd of Souls", "slug": "shepherd-of-souls", "id": "SzKkzq3Rr6vKIxbp"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Shadow",
+      "slug": "bloodline-shadow",
+      "id": "uoQOm41BVdSo6pAS",
+      "source": "Advanced Player's Guide",
+      "remaster": false,
+      "tradition": "occult",
+      "trainedSkills": {"fixed": ["occultism", "stealth"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Void Warp", "slug": "void-warp", "id": "mAMEt4FFbdqoRnkN"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Grim Tendrils", "slug": "grim-tendrils", "id": "k34hDOfIIMAxNL4a"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Darkness", "slug": "darkness", "id": "4GE2ZdODgIQtg51c"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Chilling Darkness", "slug": "chilling-darkness", "id": "sRfSBHWHdbIa0aGc"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Phantasmal Killer", "slug": "phantasmal-killer", "id": "tlcrVRqW1MSKJ5IC"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Shadow Siphon", "slug": "shadow-siphon", "id": "tcwT97RWKxsJiefG"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Collective Transposition", "slug": "collective-transposition", "id": "c3XygMbzrZMgV1y3"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Duplicate Foe", "slug": "duplicate-foe", "id": "73rToy0v5Ra9NvL6"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Disappearance", "slug": "disappearance", "id": "wfleiawxsfhpRRwf"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Weird", "slug": "weird", "id": "qDjeG6dxT4aEEC6J"},
+        {"level": 1, "type": "focusSpell", "name": "Dim the Light", "slug": "dim-the-light", "id": "6UafOE1ZUbHamsZJ"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Steal Shadow", "slug": "steal-shadow", "id": "0chL1b4OFIZxpN3v"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Consuming Darkness", "slug": "consuming-darkness", "id": "HMTloW1hvRFJ5Z2D"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Undead",
+      "slug": "bloodline-undead",
+      "id": "7WBZ2kkhZ7JorWu2",
+      "source": "Player Core 2",
+      "remaster": true,
+      "tradition": "divine",
+      "trainedSkills": {"fixed": ["intimidation", "religion"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Void Warp", "slug": "void-warp", "id": "mAMEt4FFbdqoRnkN"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Harm", "slug": "harm", "id": "wdA52JJnsuQWeyqz"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "See the Unseen", "slug": "see-the-unseen", "id": "jwK43yKsHTkJQvQ9"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Bind Undead", "slug": "bind-undead", "id": "GUeRTriJkMlMlVrk"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Talking Corpse", "slug": "talking-corpse", "id": "FM3SmEW8N1FCRjqt"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Invoke Spirits", "slug": "invoke-spirits", "id": "hghGRzOSzEl4UXdS"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Vampiric Exsanguination", "slug": "vampiric-exsanguination", "id": "fd31tAHSSGXyOxW6"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Execute", "slug": "execute", "id": "Z9OrRXKgAPv6Hn5l"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Canticle of Everlasting Grief", "slug": "canticle-of-everlasting-grief", "id": "qlxM7Ik3uUeUIOcv"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Wails of the Damned", "slug": "wails-of-the-damned", "id": "FEsuyf203wTNE2et"},
+        {"level": 1, "type": "focusSpell", "name": "Undeath's Blessing", "slug": "undeaths-blessing", "id": "FedTjedva2rYk33r"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Drain Life", "slug": "drain-life", "id": "cqdmSmQnM0q6wbWG"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Grasping Grave", "slug": "grasping-grave", "id": "2YIr0S2Gt14PMMQp"}
+      ],
+      "effects": [],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Bloodline: Wyrmblessed",
+      "slug": "bloodline-wyrmblessed",
+      "id": "dKTb959aCQIzSIXj",
+      "source": "Lost Omens The Mwangi Expanse",
+      "remaster": false,
+      "tradition": "divine",
+      "trainedSkills": {"fixed": ["intimidation", "religion"]},
+      "grants": [
+        {"level": 1, "type": "repertoireSpell", "rank": 0, "name": "Read Aura", "slug": "read-aura", "id": "OhD2Z6rIGGD5ocZA"},
+        {"level": 1, "type": "repertoireSpell", "rank": 1, "name": "Mystic Armor", "slug": "mystic-armor", "id": "aAbfKn8maGjJjk2W"},
+        {"level": 3, "type": "repertoireSpell", "rank": 2, "name": "Resist Energy", "slug": "resist-energy", "id": "Fr58LDSrbndgld9n"},
+        {"level": 5, "type": "repertoireSpell", "rank": 3, "name": "Haste", "slug": "haste", "id": "o6YCGx4lycsYpww4"},
+        {"level": 7, "type": "repertoireSpell", "rank": 4, "name": "Reflective Scales", "slug": "reflective-scales", "id": "Mv5L4201uk8hnAtD"},
+        {"level": 9, "type": "repertoireSpell", "rank": 5, "name": "Cloak of Colors", "slug": "cloak-of-colors", "id": "TCk2MDwf5L5OYjFC"},
+        {"level": 11, "type": "repertoireSpell", "rank": 6, "name": "Repulsion", "slug": "repulsion", "id": "yrZA4k2VAqEP8xx7"},
+        {"level": 13, "type": "repertoireSpell", "rank": 7, "name": "Mask of Terror", "slug": "mask-of-terror", "id": "O6VQC1Bs4aSYDa6R"},
+        {"level": 15, "type": "repertoireSpell", "rank": 8, "name": "Divine Inspiration", "slug": "divine-inspiration", "id": "KtTGLbLG9nqMbUYL"},
+        {"level": 17, "type": "repertoireSpell", "rank": 9, "name": "Overwhelming Presence", "slug": "overwhelming-presence", "id": "fkDeKktdmbeplYRY"},
+        {"level": 1, "type": "focusSpell", "name": "Flurry of Claws", "slug": "flurry-of-claws", "id": "K8vvrOgW4bGakXxm"},
+        {"level": 6, "type": "focusSpell", "when": "advanced-bloodline", "name": "Dragon Breath", "slug": "dragon-breath", "id": "JcobNl4iE9HmMYtE"},
+        {"level": 10, "type": "focusSpell", "when": "greater-bloodline", "name": "Dragon Wings", "slug": "dragon-wings", "id": "HWJODX2zPg5cg34F"}
+      ],
+      "effects": [
+        "Fix dragon at level 1. Counts as Draconic for access and prerequisites. Dragon Breath uses the chosen type and area. Brine line 60 ft, cloud/crystal/forest/magma/sovereign/umbral cone 30 ft, sea/sky/underworld burst 10 ft within 30 ft."
+      ],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    }
+  ],
+  "situations": [
+    {"source": "bloodline-spells", "from": 1, "when": "Spend a Focus Point on a bloodline spell or a slot on a sorcerous gift, excluding at-will cantrips", "changes": "Choose one known blood magic effect before resolution. For an area choose yourself or one target in it at casting. Apply after initial checks, against a foe only on a hit or failed save. Use cast rank and combine matching initial damage before weakness and resistance."},
+    {"source": "sorcerous-potency", "from": 1, "when": "Damage or HP restoration at casting from a spell slot", "changes": "Status bonus equal to cast rank once per creature per spell. Exclude cantrips, focus, innate, later ticks and repeat hits on that creature. Use highest status bonus."},
+    {"source": "spell-repertoire", "from": 1, "when": "Level up and learn new spells", "changes": "May exchange one old spell or cantrip at the same rank. Gifts are locked. Downtime retraining is separate. Ordinary spells require each learned rank."},
+    {"source": "signature-spells", "from": 3, "when": "One chosen spell per accessible rank", "changes": "Can cast at every available rank from its minimum, including below the learned rank. Replacing the signature uses its learned rank. Independent retraining allowed."},
+    {"source": "majestic-will", "from": 17, "when": "Will success", "changes": "Critical success."},
+    {"source": "bloodline-paragon", "from": 19, "when": "Rank 10", "changes": "No free casting or extra slot abilities for this rank except Bloodline Perfection. No automatic increase at level 20."},
+    {"source": "bloodline-aberrant", "from": 1, "when": "Blood magic selected", "changes": "Target -1 status Will or self +2 status Will for 1 round."},
+    {"source": "bloodline-aesir", "from": 1, "when": "Blood magic selected", "changes": "Self +2 status Reflex for 1 round or target takes rank electricity."},
+    {"source": "bloodline-angelic", "from": 1, "when": "Blood magic selected", "changes": "Self or one target +1 status to all saves for 1 round."},
+    {"source": "bloodline-demonic", "from": 1, "when": "Blood magic selected", "changes": "Target -1 status AC or self +2 status Intimidation for 1 round."},
+    {"source": "bloodline-diabolic", "from": 1, "when": "Blood magic selected", "changes": "Target takes rank fire or self +2 status Deception for 1 round."},
+    {"source": "bloodline-draconic", "from": 1, "when": "Blood magic selected", "changes": "Self or one target +1 status AC for 1 round."},
+    {"source": "bloodline-elemental", "from": 1, "when": "Blood magic selected", "changes": "Self +2 status Intimidation for 1 round or target takes rank damage of the chosen influence."},
+    {"source": "bloodline-fey", "from": 1, "when": "Blood magic selected", "changes": "Self +2 status Performance or concealed for 1 round. Cannot Hide using this concealment."},
+    {"source": "bloodline-genie", "from": 1, "when": "Blood magic selected", "changes": "Self +1 status Deception or target -1 status Perception for 1 round."},
+    {"source": "bloodline-hag", "from": 1, "when": "Blood magic selected", "changes": "First creature damaging you before end of next turn takes 4 × rank mental (basic Will). If unused, consume for rank temporary HP at start of next turn until start of following turn."},
+    {"source": "bloodline-harrow", "from": 1, "when": "Blood magic selected", "changes": "Self concealed for 1 round. Cannot Hide using this concealment."},
+    {"source": "bloodline-imperial", "from": 1, "when": "Blood magic selected", "changes": "Self +1 status to AC or all saves until start of next turn."},
+    {"source": "bloodline-nymph", "from": 1, "when": "Blood magic selected", "changes": "Self +1 status Diplomacy or target -1 status Will for 1 round."},
+    {"source": "bloodline-phoenix", "from": 1, "when": "Blood magic selected", "changes": "Self or target gains rank temporary HP for 1 round or target takes rank fire."},
+    {"source": "bloodline-psychopomp", "from": 1, "when": "Blood magic selected", "changes": "Self +2 status Fortitude for 1 round or target takes rank void if living, vitality if undead."},
+    {"source": "bloodline-shadow", "from": 1, "when": "Blood magic selected", "changes": "Self or target +1 status Stealth or -1 status Perception for 1 round."},
+    {"source": "bloodline-undead", "from": 1, "when": "Blood magic selected", "changes": "Self gains rank temporary HP until start of next turn or target takes rank void."},
+    {"source": "bloodline-wyrmblessed", "from": 1, "when": "Blood magic selected", "changes": "Self +1 status Intimidation or target -1 status Will for 1 round."}
+  ],
+  "classArchetypes": [
+    {
+      "name": "Elemental Magic",
+      "slug": "elemental-magic",
+      "id": "pUkUC8HHom2DmYzz",
+      "source": "Rage of Elements",
+      "remaster": true,
+      "forcedFeats": [{"level": 2, "slot": "class", "name": "Elementalist Dedication", "slug": "elementalist-dedication", "id": "tx9pkrpmtqe4FnvS"}],
+      "slotModifier": {"perRank": 0, "cantrips": 0},
+      "effects": [
+        "Requires arcane or primal spellcasting. Keep tradition, replace spell list by universal elemental spells and those whose elemental traits are all in the philosophy. Cycle earth/fire/metal/water/wood, Inner Sea air/earth/fire/water. Restrict feats and abilities to available elements.",
+        "Only the elemental bloodline may independently replace its initial and advanced focus spells using elementalistFocusSpells for its influence. The greater spell stays the same. Repel Metal and Wood Walk have minimum rank 4."
+      ],
+      "choices": [{"level": 1, "what": "elemental philosophy", "count": 1, "options": ["elemental cycle", "inner sea elementalism"]}],
+      "additionalClassFeats": [{"slug": "familiar", "id": "bcxIg7wi8ZAhvhOD", "takenAt": 4}, {"slug": "enhanced-familiar", "id": "N7dTFxpjXGn4ddq8", "takenAt": 6}],
+      "archetypeFeats": [
+        {"slug": "dousing-spell", "id": "nroOy0PBeEUGdUXD", "level": 4},
+        {"slug": "elemental-familiar", "id": "KZJJ0WxcRd4RZKJR", "level": 4},
+        {"slug": "burning-spell", "id": "bVng7Mkrj4UnQzLo", "level": 6},
+        {"slug": "expanded-elemental-magic", "id": "iGtqth3aSMbAx9OM", "level": 6},
+        {"slug": "metabolize-element", "id": "URtcR1BU2OgfKHfm", "level": 8},
+        {"slug": "growth-spell", "id": "hRRxmIhRvg59RMqO", "level": 10},
+        {"slug": "reverberating-spell", "id": "SNgOGKUHAxgFJgxW", "level": 10},
+        {"slug": "rockslide-spell", "id": "U9SrWgLJ8JoAKIy0", "level": 10},
+        {"slug": "redirect-elements", "id": "AmV13b9ncALtWJFt", "level": 12},
+        {"slug": "wind-tossed-spell", "id": "TdA3oVj79KxOm2Kd", "level": 14}
+      ]
+    },
+    {
+      "name": "Wellspring Magic",
+      "slug": "wellspring-magic",
+      "id": "mRvyq7G0rqRP1EAr",
+      "source": "Secrets of Magic",
+      "remaster": false,
+      "forcedFeats": [{"level": 2, "slot": "class", "name": "Wellspring Mage Dedication", "slug": "wellspring-mage-dedication", "id": "Zyb3RMGyhsKfTjEG"}],
+      "slotModifier": {"perRank": -1, "cantrips": -1},
+      "effects": [
+        "Keep bloodline, gifts and normal ranked repertoire. One fewer free cantrip.",
+        "DC 6 flat check on non-trivial initiative or GM stress. Recover an expended slot temporarily. Critical success choose rank for 1 minute, surge if unused. Success random top three ranks for 3 rounds. Failure surge at random top-three rank. Use all ranks if fewer.",
+        "No expended slot of selected rank means no recovery. Limit twice per day until Dedication. Automatic failure while holding a temporary slot. Spell durations end with their temporary slot."
+      ],
+      "additionalClassFeats": [
+        {"slug": "energetic-resonance", "id": "yUpZcrQHrz4mflKQ", "takenAt": 8},
+        {"slug": "spell-relay", "id": "zwEaXGKqnlBTllfE", "takenAt": 8},
+        {"slug": "surging-might", "id": "YV4X9u5Yuf0xvoCh", "takenAt": 10},
+        {"slug": "scintillating-spell", "id": "DSmYJvCHMvZCP0aD", "takenAt": 16},
+        {"slug": "echoing-spell", "id": "NvEYf0jIETEu2LtP", "takenAt": 18}
+      ],
+      "archetypeFeats": [
+        {"slug": "wellspring-control", "id": "7nnEtLdUKmDljdhm", "level": 4},
+        {"slug": "urgent-upwelling", "id": "TCLDccG80M5GeqGw", "level": 6},
+        {"slug": "interfering-surge", "id": "aWHOcGLA7AhX4xpm", "level": 12}
+      ]
+    }
+  ],
+  "excludedClassArchetypes": [{"slug": "flexible-spell-preparation", "reason": "requires prepared spells"}],
+  "interpretations": [
+    {
+      "path": "levels[].gains.classFeatOptions",
+      "value": "all rarities before prerequisites",
+      "alternative": "common only",
+      "commonOnlyAtLevel20": 61,
+      "reason": "Access depends on the campaign."
+    },
+    {
+      "path": "levels[].state.repertoireBeforeBloodline",
+      "value": "Free ranked spells, excluding gifts. Cantrips in state include the gift.",
+      "alternative": "Use slot counts as free picks.",
+      "reason": "PC2 pp. 147–149 grants one of the first three automatically at ranks 1–9. Rank 10 gives two free picks with one slot."
+    },
+    {
+      "path": "subclasses[bloodline-draconic].tradition",
+      "value": "exemplar",
+      "alternative": "always arcane",
+      "reason": "The specific entry overrides the short Bloodline summary."
+    },
+    {
+      "path": "subclasses[bloodline-phoenix].grants",
+      "value": "Cleanse Affliction at 4",
+      "alternative": "minimum rank 2",
+      "reason": "The list specifies the learned rank."
+    },
+    {
+      "path": "subclasses[].grants",
+      "value": "Advanced and greater focus spells require their own feats at 6 and 10 or later.",
+      "alternative": "Automatically granted at levels 6 and 10.",
+      "reason": "Bloodline Spells and feat prerequisites. Greater does not require Advanced."
+    },
+    {
+      "path": "classArchetypes[wellspring-magic].slotModifier",
+      "value": "-1 per rank including 10",
+      "alternative": "protect rank 10 from reduction",
+      "reason": "Wellspring Magic reduces every rank. Bloodline Paragon explicitly forbids additional slots and free casting but does not exempt reductions."
+    }
+  ],
+  "choiceLists": {
+    "bloodlines": [
+      "bloodline-aberrant",
+      "bloodline-aesir",
+      "bloodline-angelic",
+      "bloodline-demonic",
+      "bloodline-diabolic",
+      "bloodline-draconic",
+      "bloodline-elemental",
+      "bloodline-fey",
+      "bloodline-genie",
+      "bloodline-hag",
+      "bloodline-harrow",
+      "bloodline-imperial",
+      "bloodline-nymph",
+      "bloodline-phoenix",
+      "bloodline-psychopomp",
+      "bloodline-shadow",
+      "bloodline-undead",
+      "bloodline-wyrmblessed"
+    ],
+    "wyrmblessedDragons": {
+      "brass": "fire",
+      "bronze": "electricity",
+      "copper": "acid",
+      "gold": "fire",
+      "silver": "cold",
+      "black": "acid",
+      "blue": "electricity",
+      "green": "poison",
+      "red": "fire",
+      "white": "cold",
+      "brine": "acid",
+      "cloud": "electricity",
+      "crystal": "piercing",
+      "magma": "fire",
+      "umbral": "void",
+      "forest": "piercing",
+      "sea": "bludgeoning",
+      "sky": "electricity",
+      "sovereign": "mental",
+      "underworld": "fire"
+    },
+    "elementalistFocusSpells": {
+      "air": {
+        "initial": {"name": "Updraft", "slug": "updraft", "id": "QozxgBbcmktLKdBs", "rank": 1},
+        "advanced": {"name": "Powerful Inhalation", "slug": "powerful-inhalation", "id": "v4QHuVOhFD1JMAqu", "rank": 3}
+      },
+      "earth": {
+        "initial": {"name": "Crushing Ground", "slug": "crushing-ground", "id": "AiWtiVmyasyL42J8", "rank": 1},
+        "advanced": {"name": "Stone Lance", "slug": "stone-lance", "id": "ECApRjIIxD0JogOa", "rank": 3}
+      },
+      "fire": {
+        "initial": {"name": "Wildfire", "slug": "wildfire", "id": "jks2h5pMsm8pCi8e", "rank": 1},
+        "advanced": {"name": "Combustion", "slug": "combustion", "id": "Z3kJty995FkrsZRb", "rank": 3}
+      },
+      "metal": {
+        "initial": {"name": "Serrate", "slug": "serrate", "id": "YKexU7BkwNq4ESCc", "rank": 1},
+        "advanced": {"name": "Repel Metal", "slug": "repel-metal", "id": "pZBovpzdBNLQQQmE", "rank": 4}
+      },
+      "water": {
+        "initial": {"name": "Rising Surf", "slug": "rising-surf", "id": "zTN6zuruDUKOea6h", "rank": 1},
+        "advanced": {"name": "Pulverizing Cascade", "slug": "pulverizing-cascade", "id": "E80SrXuBdZViPGiH", "rank": 3}
+      },
+      "wood": {
+        "initial": {"name": "Arms of Nature", "slug": "arms-of-nature", "id": "aHu20NHj7YIqxr80", "rank": 1},
+        "advanced": {"name": "Wood Walk", "slug": "wood-walk", "id": "Up4zLmZDgciUDpIv", "rank": 4}
+      }
+    }
+  },
+  "slotArrayOrder": "rank 1 to rank 10"
+}

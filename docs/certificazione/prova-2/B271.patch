@@ -1,0 +1,8 @@
+diff --git a/src/utils/characterAtLevel.ts b/src/utils/characterAtLevel.ts
+--- a/src/utils/characterAtLevel.ts
++++ b/src/utils/characterAtLevel.ts
+@@ -18,3 +18,3 @@ const cache = new WeakMap<Character, Map<string, Character>>();
+ export function characterAtLevel(character: Character, level: number, openSlotFeatIndex?: number): Character {
+-    const excluded = openSlotExclusions(character, openSlotFeatIndex);
++    const excluded = new Set<number>();
+     const hasLaterFeats = character.feats?.some(isLaterFeat(level)) ?? false;
