@@ -1,0 +1,1187 @@
+{
+ "id": "2dedf310-b746-4ffa-a467-090664451fa7",
+ "name": "Kertas Fendan",
+ "ancestryId": "IiG7DgeLWYrSNXuX",
+ "backgroundId": "EYPorNgoYcp37akm",
+ "classId": "LO9STvskJemPkiAI",
+ "level": 20,
+ "abilityScores": {
+  "str": 10,
+  "dex": 22,
+  "con": 19,
+  "int": 10,
+  "wis": 20,
+  "cha": 20
+ },
+ "abilityBoosts": {
+  "ancestry": [
+   "dex",
+   "cha"
+  ],
+  "background": [
+   "dex",
+   "wis"
+  ],
+  "class": "dex",
+  "free": [],
+  "levelUp": {
+   "1": [
+    "wis",
+    "cha",
+    "con",
+    "dex"
+   ],
+   "2": [
+    "cha"
+   ],
+   "3": [
+    "con"
+   ],
+   "4": [
+    "wis"
+   ],
+   "5": [
+    "dex"
+   ],
+   "7": [
+    "dex"
+   ],
+   "8": [
+    "con"
+   ],
+   "9": [
+    "wis"
+   ],
+   "10": [
+    "cha"
+   ],
+   "12": [
+    "cha"
+   ],
+   "13": [
+    "wis"
+   ],
+   "14": [
+    "con"
+   ],
+   "15": [
+    "dex"
+   ],
+   "17": [
+    "dex"
+   ],
+   "18": [
+    "cha"
+   ],
+   "19": [
+    "wis"
+   ],
+   "20": [
+    "con"
+   ]
+  }
+ },
+ "hitPoints": {
+  "current": 268,
+  "max": 268,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "expert"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "legendary"
+  },
+  {
+   "name": "Underworld Lore",
+   "ability": "int",
+   "proficiency": "trained"
+  }
+ ],
+ "saves": {
+  "fortitude": "expert",
+  "reflex": "legendary",
+  "will": "master"
+ },
+ "perception": "legendary",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "master",
+  "itemBonus": 0,
+  "acBonus": 0,
+  "dexCap": 5
+ },
+ "speed": {
+  "land": 40,
+  "fly": 40
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "master"
+  },
+  {
+   "category": "martial",
+   "proficiency": "master"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "master"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "master"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "master"
+  }
+ ],
+ "feats": [
+  {
+   "featId": "dubious-knowledge",
+   "level": 1,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "tumble-behind-rogue",
+   "level": 1,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "nephilim-eyes",
+   "level": 1,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "multilingual",
+   "level": 2,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "mobility",
+   "level": 2,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "bard-dedication",
+   "level": 2,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "polymath"
+   ],
+   "choiceMap": {
+    "bard-dedication_dedicationMuse_0": "polymath"
+   }
+  },
+  {
+   "featId": "toughness",
+   "level": 3,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "cat-fall",
+   "level": 3,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "subtle-theft",
+   "level": 4,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "magical-trickster",
+   "level": 4,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "basic-muse's-whispers",
+   "level": 4,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "versatile-performance"
+   ],
+   "choiceMap": {
+    "basic-muse's-whispers_basicMusesWhispers_0": "versatile-performance"
+   }
+  },
+  {
+   "featId": "versatile-performance",
+   "level": 4,
+   "source": "bonus",
+   "slotType": "class",
+   "grantedBy": "basic-muse's-whispers"
+  },
+  {
+   "featId": "charming-liar",
+   "level": 5,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "clever-improviser",
+   "level": 5,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "untrained-improvisation",
+   "level": 5,
+   "source": "bonus",
+   "slotType": "ancestry",
+   "grantedBy": "clever-improviser"
+  },
+  {
+   "featId": "streetwise",
+   "level": 6,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "skirmish-strike",
+   "level": 6,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "basic-bard-spellcasting",
+   "level": 6,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "fleet",
+   "level": 7,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "underground-network",
+   "level": 7,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "swift-sneak",
+   "level": 8,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "opportune-backstab",
+   "level": 8,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "shadowdancer-dedication",
+   "level": 8,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "foil-senses",
+   "level": 9,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "divine-wings",
+   "level": 9,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "group-impression",
+   "level": 10,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "advanced-muse's-whispers",
+   "level": 10,
+   "source": "class",
+   "slotType": "class",
+   "choices": [
+    "esoteric-polymath"
+   ],
+   "choiceMap": {
+    "advanced-muse's-whispers_advancedMusesWhispers_0": "esoteric-polymath"
+   }
+  },
+  {
+   "featId": "esoteric-polymath",
+   "level": 10,
+   "source": "bonus",
+   "slotType": "class",
+   "grantedBy": "advanced-muse's-whispers"
+  },
+  {
+   "featId": "occult-breadth",
+   "level": 10,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "disturbing-knowledge",
+   "level": 11,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "confabulator",
+   "level": 11,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "read-lips",
+   "level": 12,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "advanced-muse's-whispers",
+   "level": 12,
+   "source": "class",
+   "slotType": "class",
+   "choices": [
+    "melodious-spell"
+   ],
+   "choiceMap": {
+    "advanced-muse's-whispers_advancedMusesWhispers_0": "melodious-spell"
+   }
+  },
+  {
+   "featId": "melodious-spell",
+   "level": 12,
+   "source": "bonus",
+   "slotType": "class",
+   "grantedBy": "advanced-muse's-whispers"
+  },
+  {
+   "featId": "expert-bard-spellcasting",
+   "level": 12,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "kip-up",
+   "level": 13,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "nimble-hooves",
+   "level": 13,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "glad-hand",
+   "level": 14,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "gang-up",
+   "level": 14,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "advanced-muse's-whispers",
+   "level": 14,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "cantrip-expansion"
+   ],
+   "choiceMap": {
+    "advanced-muse's-whispers_advancedMusesWhispers_0": "cantrip-expansion"
+   }
+  },
+  {
+   "featId": "cantrip-expansion",
+   "level": 14,
+   "source": "bonus",
+   "slotType": "class",
+   "grantedBy": "advanced-muse's-whispers"
+  },
+  {
+   "featId": "legendary-sneak",
+   "level": 15,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "biographical-eye",
+   "level": 15,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "nimble-crawl",
+   "level": 16,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "shadow-magic",
+   "level": 16,
+   "source": "class",
+   "slotType": "class",
+   "choices": [
+    "Shadow Jump"
+   ],
+   "choiceMap": {
+    "shadowMagicSpell": "Shadow Jump"
+   }
+  },
+  {
+   "featId": "advanced-muse's-whispers",
+   "level": 16,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "eclectic-skill"
+   ],
+   "choiceMap": {
+    "advanced-muse's-whispers_advancedMusesWhispers_0": "eclectic-skill"
+   }
+  },
+  {
+   "featId": "eclectic-skill",
+   "level": 16,
+   "source": "bonus",
+   "slotType": "class",
+   "grantedBy": "advanced-muse's-whispers"
+  },
+  {
+   "featId": "magical-shorthand",
+   "level": 17,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "eternal-wings-nephilim",
+   "level": 17,
+   "source": "ancestry",
+   "slotType": "ancestry"
+  },
+  {
+   "featId": "legendary-negotiation",
+   "level": 18,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "additional-shadow-magic",
+   "level": 18,
+   "source": "class",
+   "slotType": "class",
+   "choices": [
+    "Dance of Darkness"
+   ],
+   "choiceMap": {
+    "shadowMagicSpell": "Dance of Darkness"
+   }
+  },
+  {
+   "featId": "master-bard-spellcasting",
+   "level": 18,
+   "source": "class",
+   "slotType": "archetype"
+  },
+  {
+   "featId": "true-perception",
+   "level": 19,
+   "source": "general",
+   "slotType": "general"
+  },
+  {
+   "featId": "distracting-performance",
+   "level": 19,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "legendary-codebreaker",
+   "level": 20,
+   "source": "skill",
+   "slotType": "skill"
+  },
+  {
+   "featId": "reactive-interference",
+   "level": 20,
+   "source": "class",
+   "slotType": "class"
+  },
+  {
+   "featId": "advanced-muse's-whispers",
+   "level": 20,
+   "source": "class",
+   "slotType": "archetype",
+   "choices": [
+    "quickened-casting"
+   ],
+   "choiceMap": {
+    "advanced-muse's-whispers_advancedMusesWhispers_0": "quickened-casting"
+   }
+  },
+  {
+   "featId": "quickened-casting",
+   "level": 20,
+   "source": "bonus",
+   "slotType": "class",
+   "grantedBy": "advanced-muse's-whispers"
+  },
+  {
+   "featId": "trick-magic-item",
+   "level": 1,
+   "source": "bonus",
+   "slotType": "general"
+  }
+ ],
+ "skillIncreases": {
+  "2": "acrobatics",
+  "3": "occultism",
+  "4": "performance",
+  "5": "society",
+  "6": "stealth",
+  "7": "thievery",
+  "8": "acrobatics",
+  "9": "occultism",
+  "10": "performance",
+  "11": "society",
+  "12": "stealth",
+  "13": "thievery",
+  "14": "deception",
+  "15": "acrobatics",
+  "16": "occultism",
+  "17": "performance",
+  "18": "society",
+  "19": "stealth",
+  "20": "thievery"
+ },
+ "intBonusSkills": {},
+ "equipment": [
+  {
+   "id": "rQWaJhI5Bko5x14Z",
+   "instanceId": "inst-mwe35ukk-3f-4l7d7w",
+   "name": "Dagger",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   },
+   "runes": {
+    "potencyRune": 1,
+    "strikingRune": "striking",
+    "propertyRunes": [
+     "returning"
+    ]
+   }
+  },
+  {
+   "id": "7tKkkF8eZ4iCLJtp",
+   "instanceId": "inst-mwe35ukv-3g-6myibj",
+   "name": "Shortsword",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   }
+  },
+  {
+   "id": "VitLIpdIAmKlGb7i",
+   "instanceId": "inst-mwe35ul5-3h-iqzcc4",
+   "name": "Sword Cane",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   },
+   "runes": {
+    "potencyRune": 3,
+    "strikingRune": "greaterStriking",
+    "propertyRunes": [
+     "corrosive",
+     "astral",
+     "keen"
+    ]
+   },
+   "customization": {
+    "material": "coldIron",
+    "materialGrade": "high"
+   }
+  },
+  {
+   "id": "UCH4myuFnokGv0vF",
+   "instanceId": "inst-mwe35ulf-3i-dqfbob",
+   "name": "Sling",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "wielded": {
+    "hands": 1
+   }
+  },
+  {
+   "id": "dDIPA1WE9ESF67EB",
+   "instanceId": "inst-mwe35ulf-3j-8s5x48",
+   "name": "Explorer's Clothing",
+   "bulk": 0.1,
+   "invested": true,
+   "worn": true,
+   "runes": {
+    "potencyRune": 2,
+    "resilientRune": 2
+   }
+  },
+  {
+   "id": "VnPh324pKwd2ZB66",
+   "instanceId": "inst-mwe35uli-3k-lx1iin",
+   "name": "Waterskin",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "8Jdw4yAzWYylGePS",
+   "instanceId": "inst-mwe35ulk-3l-12194f",
+   "name": "Torch",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 5,
+   "isContainer": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "fyYnQf1NAx9fWFaS",
+   "instanceId": "inst-mwe35ulm-3m-8lrlx5",
+   "name": "Rope",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "Sw7MBLASN3xK4Y44",
+   "instanceId": "inst-mwe35ulp-3n-qaqe61",
+   "name": "Thieves' Toolkit (Replacement Picks)",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "UlIxxLm71UdRgCFE",
+   "instanceId": "inst-mwe35ulq-3o-zyd23n",
+   "name": "Flint and Steel",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "zvLyCVD8g2PdHJAc",
+   "instanceId": "inst-mwe35ult-3p-6pxu4u",
+   "name": "Thieves' Toolkit",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false
+  },
+  {
+   "id": "fagzYdmfYyMQ6J77",
+   "instanceId": "inst-mwe35ult-3q-9r7kag",
+   "name": "Bedroll",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "3lgwjrFEsQVKzhh7",
+   "instanceId": "inst-mwe35ult-3r-ovxgdj",
+   "name": "Backpack",
+   "bulk": 0,
+   "invested": false,
+   "worn": true,
+   "isContainer": true,
+   "capacity": 4
+  },
+  {
+   "id": "L9ZV076913otGtiB",
+   "instanceId": "inst-mwe35ulv-3s-tjimek",
+   "name": "Rations",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 2,
+   "isContainer": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "Jvp0x2Sc82WVpExT",
+   "instanceId": "inst-mwe35ulw-3t-japkv1",
+   "name": "Disguise Kit",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "jJZbdMHMdh8UL2j8",
+   "instanceId": "inst-mwe35ulw-3u-zviyzn",
+   "name": "Clothing (Fine)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "ecqz1iUGtyQEkZwy",
+   "instanceId": "inst-mwe35ulw-3v-4mfmy6",
+   "name": "Boots of Bounding",
+   "bulk": 0.1,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "FOWF5f0tCaApv9RE",
+   "instanceId": "inst-mwe35ulz-3w-9dfud9",
+   "name": "Spellbook (Blank)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "isContainer": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "evBPzM1VsuYcoenn",
+   "instanceId": "inst-mwe35um2-3x-kbrimp",
+   "name": "Glue Bomb (Moderate)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 3,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "G7haQ5gDt30ftJLC",
+   "instanceId": "inst-mwe35um3-3y-6n281h",
+   "name": "Healing Potion (Moderate)",
+   "bulk": 0.1,
+   "invested": false,
+   "worn": false,
+   "quantity": 3,
+   "isContainer": false
+  },
+  {
+   "id": "fprUZviW8khm2BLo",
+   "instanceId": "inst-mwe35um5-3z-u6bne4",
+   "name": "Skeleton Key",
+   "bulk": 0,
+   "invested": false,
+   "worn": false,
+   "isContainer": false
+  },
+  {
+   "id": "9uhJ7OB65ZTdUc8b",
+   "instanceId": "inst-mwe35um6-40-c6p6zv",
+   "name": "Necklace of Knives",
+   "bulk": 0,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "fXD42N5cGUYCtvp2",
+   "instanceId": "inst-mwe35um7-41-h1sg6t",
+   "name": "Cloak of Feline Rest",
+   "bulk": 0.1,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "XSwEE8wjHr6UXzpw",
+   "instanceId": "inst-mwe35umb-42-l4r0r7",
+   "name": "Staff of Healing (Greater)",
+   "bulk": 1,
+   "invested": false,
+   "worn": false
+  },
+  {
+   "id": "Ab5EjJyoRSec5YrW",
+   "instanceId": "inst-mwe35ume-43-krym7p",
+   "name": "Staff of the Dead (Greater)",
+   "bulk": 1,
+   "invested": false,
+   "worn": false,
+   "containerId": "inst-mwe35umx-44-qdhunj"
+  },
+  {
+   "id": "jkb2WNby4mjcYqq9",
+   "instanceId": "inst-mwe35umx-44-qdhunj",
+   "name": "Spacious Pouch (Type III)",
+   "bulk": 1,
+   "invested": false,
+   "worn": true,
+   "isContainer": true,
+   "capacity": 100
+  },
+  {
+   "id": "OTeONq4r10Xm6gSy",
+   "instanceId": "inst-mwe35umz-45-d571dh",
+   "name": "Ring of Lies",
+   "bulk": 0,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  },
+  {
+   "id": "6jRXUXzYKIpm2uNp",
+   "instanceId": "inst-mwe35un0-46-e9zk0g",
+   "name": "Clandestine Cloak (Greater)",
+   "bulk": 0.1,
+   "invested": true,
+   "worn": true,
+   "isContainer": false
+  }
+ ],
+ "equippedArmor": "dDIPA1WE9ESF67EB",
+ "equippedShield": "",
+ "currency": {
+  "cp": 1,
+  "sp": 2,
+  "gp": 1239,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [
+  {
+   "id": "feat:untrained-improvisation:skill-*",
+   "name": "Untrained Improvisation",
+   "bonus": 20,
+   "type": "circumstance",
+   "selector": "skill-*",
+   "source": "feat:Untrained Improvisation"
+  },
+  {
+   "id": "feat:fleet:speed",
+   "name": "Fleet",
+   "bonus": 5,
+   "type": "circumstance",
+   "selector": "speed",
+   "source": "feat:Fleet"
+  },
+  {
+   "id": "feat:nimble-hooves:speed",
+   "name": "Nimble Hooves",
+   "bonus": 5,
+   "type": "circumstance",
+   "selector": "speed",
+   "source": "feat:Nimble Hooves"
+  },
+  {
+   "id": "equipment:ecqz1iUGtyQEkZwy:speed",
+   "name": "Boots of Bounding",
+   "bonus": 5,
+   "type": "item",
+   "selector": "speed",
+   "source": "equipment:Boots of Bounding"
+  },
+  {
+   "id": "equipment:OTeONq4r10Xm6gSy:skill-deception",
+   "name": "Ring of Lies",
+   "bonus": 2,
+   "type": "item",
+   "selector": "skill-deception",
+   "source": "equipment:Ring of Lies"
+  }
+ ],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": true,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": true,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T21:54:39.343Z",
+ "updatedAt": "2026-11-12T21:54:39.343Z",
+ "biography": {
+  "age": "30",
+  "gender": "Male"
+ },
+ "xp": 0,
+ "heritageId": "1oLMOmLpurfWTTff",
+ "classSpecializationId": "racket_scoundrel",
+ "classDCProficiency": "master",
+ "classKeyAbility": "dex",
+ "classDCs": [],
+ "senses": [
+  "greater-darkvision"
+ ],
+ "senseDetails": [
+  {
+   "type": "greater-darkvision",
+   "source": "Shadowdancer Dedication"
+  }
+ ],
+ "languages": [
+  "Common",
+  "Chthonian",
+  "Diabolic",
+  "Dwarven"
+ ],
+ "unassignedLanguageSlots": 2,
+ "generalStats": {
+  "dyingMax": 4,
+  "recoveryDcModifier": -1,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "spellcasting": {
+  "knownSpells": [
+   "JyxTmqjYYn63V5LY",
+   "60sgbuMWN0268dB7",
+   "gpzpAAAJ1Lza2JVl",
+   "Qw3fnUlaUbnn7ipC",
+   "EqdSKqr8Qj5TUhMR",
+   "qTr2oCgIXl703Whb",
+   "R8bqnYiThB6MYTxD",
+   "XXqE1eY3w3z6xJCB",
+   "j8vIoIEWElvpwkcI",
+   "o6YCGx4lycsYpww4",
+   "I0j56TNRmGcTyoqJ",
+   "A2JfEKe6BZcTG1S8",
+   "qJQADktwD0x8kLAy",
+   "R9xqCBblkS5KE4y7",
+   "5tpk4Q2QI3FVhm99",
+   "FgRpddPORsRFwNoX",
+   "Ucf8eynbZMfUucjE",
+   "vPWMEyVTreMOoFnm",
+   "uEyfLoFQsRKBRIcB"
+  ],
+  "focusPool": {
+   "current": 0,
+   "max": 2
+  },
+  "tradition": "occult",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "cha",
+  "proficiency": "master",
+  "spellSlots": {
+   "1": {
+    "max": 2,
+    "used": 0
+   },
+   "2": {
+    "max": 2,
+    "used": 0
+   },
+   "3": {
+    "max": 2,
+    "used": 0
+   },
+   "4": {
+    "max": 2,
+    "used": 0
+   },
+   "5": {
+    "max": 2,
+    "used": 0
+   },
+   "6": {
+    "max": 2,
+    "used": 0
+   },
+   "7": {
+    "max": 1,
+    "used": 0
+   },
+   "8": {
+    "max": 1,
+    "used": 0
+   }
+  },
+  "innateSpells": [],
+  "itemGrantedSpells": [
+   "JyxTmqjYYn63V5LY"
+  ],
+  "archetypeBaseline": {
+   "tradition": "arcane",
+   "spellcastingType": "spontaneous",
+   "keyAbility": "cha",
+   "proficiency": "trained"
+  },
+  "archetypeCasting": "Bard Archetype",
+  "heightenedSpells": [
+   {
+    "spellId": "Ucf8eynbZMfUucjE",
+    "heightenedLevel": 6
+   }
+  ],
+  "focusSpells": [
+   "5ttAVJbWg2GVKmrN",
+   "9BGEf9Sv5rgNBCk0"
+  ],
+  "archetypeFocusSpells": [
+   "5ttAVJbWg2GVKmrN",
+   "9BGEf9Sv5rgNBCk0"
+  ],
+  "rituals": [
+   "1QMjWGq1DPOQr4VL"
+  ]
+ },
+ "archetypeDedications": {
+  "bard": {
+   "dedicationLevel": 2,
+   "featsCount": 11
+  },
+  "shadowdancer": {
+   "dedicationLevel": 8,
+   "featsCount": 3
+  }
+ },
+ "backgroundLoreChoice": "Underworld Lore",
+ "manualSkillTraining": [
+  "acrobatics",
+  "medicine",
+  "nature",
+  "religion",
+  "society",
+  "thievery"
+ ],
+ "chosenLanguages": [
+  "Chthonian",
+  "Diabolic",
+  "Dwarven"
+ ],
+ "spellcastingFromFeats": [
+  "Bard Dedication",
+  "Expert Bard Spellcasting",
+  "Shadow Magic",
+  "Master Bard Spellcasting"
+ ]
+}
