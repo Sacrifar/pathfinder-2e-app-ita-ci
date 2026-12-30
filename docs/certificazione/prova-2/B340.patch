@@ -1,0 +1,8 @@
+diff --git a/src/i18n/it.ts b/src/i18n/it.ts
+--- a/src/i18n/it.ts
++++ b/src/i18n/it.ts
+@@ -4023,3 +4023,3 @@ export const it: Record<string, string> = {
+     'ui.levelShort': 'Liv.',
+-    'ui.levelAbbr': 'Liv.',
++    'ui.levelAbbr': 'Lv.',
+     'spell.actionsSpent': 'Azioni spese',

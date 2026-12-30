@@ -1,0 +1,665 @@
+{
+  "schemaVersion": 1,
+  "eccezioni": [
+    {
+      "id": "l7-piano-zealous-inevitability",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/zealous-inevitability",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-silence-the-profane",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/silence-the-profane",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-shadow-of-death",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/shadow-of-death",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-slay",
+      "classe": "rogue",
+      "controllo": "numeri",
+      "voce": "piano/slay",
+      "motivo": "Il piano L5 copre la Dedizione imposta del Vendicatore ma non pianifica questo talento aggiuntivo dell’archetipo.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-wellspring-mage-dedication",
+      "classe": "bard",
+      "controllo": "numeri",
+      "voce": "piano/wellspring-mage-dedication",
+      "motivo": "Il piano L5 non costruisce un Bardo con l’archetipo di classe Wellspring Magic.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-aura-enhancement",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/aura-enhancement",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-aura-expertise",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/aura-expertise",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-clear-the-way",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/clear-the-way",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-creed-magic",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/creed-magic",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-empowered-onslaught",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/empowered-onslaught",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-exigent-aura",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/exigent-aura",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-flexible-spellcaster-dedication",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/flexible-spellcaster-dedication",
+      "motivo": "Nessun copione usa la preparazione flessibile.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-greater-armament",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/greater-armament",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-griefs-fury",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/griefs-fury",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-harbingers-armament",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/harbingers-armament",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-harbingers-protection",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/harbingers-protection",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-hero-gods-bond",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/hero-gods-bond",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-heroic-defiance",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/heroic-defiance",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-know-thy-doom",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/know-thy-doom",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-live-the-creed",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/live-the-creed",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-martyrs-parry",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/martyrs-parry",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-only-my-doom-may-claim-me",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/only-my-doom-may-claim-me",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-piercing-doom",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/piercing-doom",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-razors-edge",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/razors-edge",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-fighter-spear-of-doom",
+      "classe": "fighter",
+      "controllo": "numeri",
+      "voce": "piano/spear-of-doom",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Warrior of Legend.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-tandem-auras",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/tandem-auras",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-cleric-tandem-onslaught",
+      "classe": "cleric",
+      "controllo": "numeri",
+      "voce": "piano/tandem-onslaught",
+      "motivo": "Il piano copre la Dedizione imposta ma non questo talento facoltativo di Battle Harbinger.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-sorcerer-wellspring-control",
+      "classe": "sorcerer",
+      "controllo": "numeri",
+      "voce": "piano/wellspring-control",
+      "motivo": "Wellspring Magic non è selezionabile come archetipo di classe. Manca il percorso con Dedizione al 2° e slot ridotti.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-sorcerer-urgent-upwelling",
+      "classe": "sorcerer",
+      "controllo": "numeri",
+      "voce": "piano/urgent-upwelling",
+      "motivo": "Wellspring Magic non è selezionabile come archetipo di classe. Manca il percorso con Dedizione al 2° e slot ridotti.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-sorcerer-interfering-surge",
+      "classe": "sorcerer",
+      "controllo": "numeri",
+      "voce": "piano/interfering-surge",
+      "motivo": "Wellspring Magic non è selezionabile come archetipo di classe. Manca il percorso con Dedizione al 2° e slot ridotti.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "piano-sorcerer-surging-might",
+      "classe": "sorcerer",
+      "controllo": "numeri",
+      "voce": "piano/surging-might",
+      "motivo": "Wellspring Magic non è selezionabile come archetipo di classe. Manca il percorso con Dedizione al 2° e slot ridotti.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-elementalist-dedication",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/elementalist-dedication",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-dousing-spell",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/dousing-spell",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-elemental-familiar",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/elemental-familiar",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-aeon-resonance",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/aeon-resonance",
+      "motivo": "Il piano del Mago esercita la Dedizione imposta da Runelord. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-instructive-strike",
+      "classe": "ranger",
+      "controllo": "numeri",
+      "voce": "piano/instructive-strike",
+      "motivo": "Il piano del Ranger esercita la Dedizione imposta da Vindicator. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-ongoing-investigation",
+      "classe": "ranger",
+      "controllo": "numeri",
+      "voce": "piano/ongoing-investigation",
+      "motivo": "Il piano del Ranger esercita la Dedizione imposta da Vindicator. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-burning-spell",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/burning-spell",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-expanded-elemental-magic",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/expanded-elemental-magic",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-rod-of-rule",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/rod-of-rule",
+      "motivo": "Il piano del Mago esercita la Dedizione imposta da Runelord. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-sinbladed-spell",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/sinbladed-spell",
+      "motivo": "Il piano del Mago esercita la Dedizione imposta da Runelord. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-interrogate",
+      "classe": "ranger",
+      "controllo": "numeri",
+      "voce": "piano/interrogate",
+      "motivo": "Il piano del Ranger esercita la Dedizione imposta da Vindicator. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-thorough-research",
+      "classe": "ranger",
+      "controllo": "numeri",
+      "voce": "piano/thorough-research",
+      "motivo": "Il piano del Ranger esercita la Dedizione imposta da Vindicator. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-metabolize-element",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/metabolize-element",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-sin-reservoir",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/sin-reservoir",
+      "motivo": "Il piano del Mago esercita la Dedizione imposta da Runelord. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-growth-spell",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/growth-spell",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-reverberating-spell",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/reverberating-spell",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-rockslide-spell",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/rockslide-spell",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-sin-counterspell",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/sin-counterspell",
+      "motivo": "Il piano del Mago esercita la Dedizione imposta da Runelord. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-vindicators-judgment",
+      "classe": "ranger",
+      "controllo": "numeri",
+      "voce": "piano/vindicators-judgment",
+      "motivo": "Il piano del Ranger esercita la Dedizione imposta da Vindicator. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-redirect-elements",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/redirect-elements",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-call-the-hunt",
+      "classe": "ranger",
+      "controllo": "numeri",
+      "voce": "piano/call-the-hunt",
+      "motivo": "Il piano del Ranger esercita la Dedizione imposta da Vindicator. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-wind-tossed-spell",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/wind-tossed-spell",
+      "motivo": "Archetipo opzionale Elementalist fuori dai percorsi di classe. Il piano non sceglie la filosofia elementale né la sua Dedizione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-orichalcum-bond",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/orichalcum-bond",
+      "motivo": "Il piano del Mago esercita la Dedizione imposta da Runelord. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "l7-piano-school-spell-redirection",
+      "classe": "wizard",
+      "controllo": "numeri",
+      "voce": "piano/school-spell-redirection",
+      "motivo": "Il piano del Mago esercita la Dedizione imposta da Runelord. Gli ulteriori talenti dell’archetipo non sono posti obbligatori e restano senza copione.",
+      "prova": {
+        "file": "src/certificazione/strati/numeri.cert.test.ts",
+        "test": "25 identifica le voci senza copione nel piano completo"
+      }
+    },
+    {
+      "id": "k3-talento-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: la voce concessa da un talento la scrive solo applyGrantedFeats quando il talento si prende. Nessuna funzione ensure* la ridà: un salvataggio che l’ha persa non la riha riaprendo.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-talento-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo talento senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-talento-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "la voce concessa da un talento vive solo nel salvataggio: la riapertura non la ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-rogue",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Limite dichiarato: il talento scelto dal retaggio lo scrive solo pickHeritageFeat. heritageChoice ne tiene il nome, ma nessuna funzione ensure* lo usa per ridare la voce.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-retaggio-bard",
+      "classe": "bard",
+      "controllo": "apertura",
+      "voce": "minimo tipo scelta del retaggio senza rigenerazione voce persa",
+      "motivo": "Stessa causa di k3-retaggio-rogue, che non dipende dalla classe.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "il talento scelto dal retaggio vive solo nel salvataggio: la riapertura non lo ridà"
+      }
+    },
+    {
+      "id": "k3-prescient",
+      "classe": "rogue",
+      "controllo": "apertura",
+      "voce": "minimo talento predictive-purchase-rogue voce.grantedBy,voce.slotType",
+      "motivo": "Predictive Purchase concede per due vie. Se la voce manca nel salvataggio, ensureRogueGrantedFeats la rigenera con fonte e posto diversi da quelli scritti da applyGrantedFeats alla presa. Nessun valore cambia.",
+      "prova": {
+        "file": "src/certificazione/contratti/apertura.cert.test.ts",
+        "test": "Prescient Planner e Prescient Consumable, tolti dal salvataggio, tornano da Predictive Purchase con un’altra etichetta"
+      }
+    }
+  ]
+}
