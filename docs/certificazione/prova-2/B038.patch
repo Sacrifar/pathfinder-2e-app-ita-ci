@@ -1,0 +1,8 @@
+diff --git a/src/utils/conditionModifiers.ts b/src/utils/conditionModifiers.ts
+--- a/src/utils/conditionModifiers.ts
++++ b/src/utils/conditionModifiers.ts
+@@ -357,3 +357,3 @@ export function removeConditionWithGrants<T extends { id: string; value?: number
+             if (data?.grantsDetached?.includes(grantedSlug)) {
+-                if (!stillPresent.has(grantedSlug)) { kept.push({ id: granted.id }); stillPresent.add(grantedSlug); }
++                continue;
+             } else {
