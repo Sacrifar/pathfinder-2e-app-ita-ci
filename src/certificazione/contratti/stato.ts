@@ -110,10 +110,12 @@ void elencoCompleto;
 /** Lo stesso per il blocco degli incantesimi: ciò che si spende, il parcheggio dell'app e il resto (decisioni e derivati). */
 type MagiaSpesa = 'spellSlots' | 'restrictedSlots' | 'archetypeEntry' | 'archetypeEntries' | 'apparitionEntry' | 'focusPool' | 'innateSpells'
     | 'preparedSlots' | 'lastPreparedSlots';
-type MagiaParcheggio = 'dormantSlotsUsed' | 'dormantSlotsFor' | 'dormantRestrictedUsed' | 'dormantArchetypeEntries' | 'dormantInnateSpells' | 'focusSpentSources';
+type MagiaParcheggio = 'dormantSlotsUsed' | 'dormantSlotsFor' | 'dormantRestrictedUsed' | 'dormantArchetypeEntries' | 'dormantInnateSpells' | 'focusSpentSources'
+    | 'withdrawnCurriculum'; // Formule ritirate ancora pronte, da ricontrollare al riposo.
 type MagiaNonSpesa = 'builtForClassId' | 'tradition' | 'spellcastingType' | 'keyAbility' | 'proficiency' | 'knownSpells' | 'preparedSpells'
     | 'focusSpells' | 'archetypeFocusSpells' | 'devotionFocusSpells' | 'grantedSpells' | 'itemGrantedSpells' | 'rituals' | 'reanimatorRitual'
-    | 'customFocusSpells' | 'heightenedSpells' | 'spellRanks' | 'signatureSpells' | 'archetypeCasting' | 'archetypeBaseline' | 'classFocusSpells' | 'classRituals';
+    | 'customFocusSpells' | 'heightenedSpells' | 'spellRanks' | 'signatureSpells' | 'archetypeCasting' | 'archetypeBaseline' | 'classFocusSpells' | 'classRituals'
+    | 'blendedCantrips'; // Derivato dagli slot effettivamente scambiati con Fusione di Incantesimi.
 const magiaCompleta: [Exclude<keyof Magia, MagiaSpesa | MagiaParcheggio | MagiaNonSpesa>] extends [never] ? true : never = true;
 void magiaCompleta;
 

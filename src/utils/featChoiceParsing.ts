@@ -12,7 +12,7 @@ import { PSYCHIC_CONSCIOUS_MINDS } from './psychicConsciousMind';
 import { SWASHBUCKLER_STYLES } from './swashbucklerPanache';
 import { THAUMATURGE_IMPLEMENTS } from './thaumaturgeImplement';
 import { getWitchLessons } from './witchSpells';
-import { getAllArcaneSchools } from './wizardArcaneSchool';
+import { wizardSchoolOptions } from './wizardArcaneSchool';
 import { getDruidOrderFeatures, getOracleMysteryFeatures, getHybridStudyOptions } from './archetypeChoiceOptions';
 import type { LoadedFeat } from '../data/pf2e-loader';
 import { hasSpellSelection } from '../data/innateSpellSources';
@@ -672,7 +672,7 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
             flag: 'school',
             prompt: 'Arcane School',
             type: 'string',
-            options: getAllArcaneSchools().map(sc => ({ label: sc.name, value: sc.id })),
+            options: wizardSchoolOptions().map(sc => ({ label: sc.name, value: sc.id })),
         });
     }
 
@@ -728,6 +728,14 @@ export function parseFeatChoices(feat: LoadedFeat): FeatChoice[] {
             prompt: 'Shadowdancer focus spell',
             type: 'string',
             options: [{ label: 'Dance of Darkness', value: 'Dance of Darkness' }, { label: 'Shadow Jump', value: 'Shadow Jump' }],
+        });
+    }
+
+    // The prey category is fixed when taking the feat, before any initiative roll.
+    if (feat.id === 'favored-prey' || feat.rawId === 'oGu9AtUAx0SpRXy8') {
+        choices.push({
+            flag: 'favoredPrey', prompt: 'Prey category', type: 'string',
+            options: ['animals', 'beasts', 'dragons', 'fungi-plants'].map(value => ({ value, label: value })),
         });
     }
 

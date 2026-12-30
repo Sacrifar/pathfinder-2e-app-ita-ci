@@ -15,7 +15,7 @@
  */
 
 import type { ArchetypeSpellcastingEntry, Character } from '../types/character';
-import { getArchetypeEntryView } from './spellListData';
+import { getArchetypeEntryView, bookCantrips } from './spellListData';
 import { damageTypeIt } from '../data/damageTypes';
 import { getSpellByStoredId } from './spellSlug';
 import { isReanimatorArchetypeSignature } from './reanimatorFeats';
@@ -139,11 +139,13 @@ export function getSpellstrikeOptions(character: Character, second = false): Spe
         if (!out.has(key)) out.set(key, { spellId: spell.id, rank, spell, key, source });
     };
     const autoRank = getAutoHeightenRank(character.level);
-    for (const id of sc.knownSpells || []) {
+    const daily = bookCantrips(character);
+    for (const id of daily ? [...daily.prepared, ...daily.automatic].map(s => s.id) : sc.knownSpells || []) {
         const spell = getSpellByStoredId(id);
         if (spell && (spell.rank === 0 || spell.traits.includes('cantrip'))) add(id, autoRank);
     }
     for (const [rank, slots] of Object.entries(sc.preparedSlots || {})) {
+        if (rank === '0') continue;
         for (const slot of slots) if (slot?.spellId && !slot.expended) add(slot.spellId, Number(rank));
     }
     for (const p of sc.preparedSpells || []) {

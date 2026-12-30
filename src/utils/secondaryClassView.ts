@@ -44,6 +44,8 @@ const KEY_OWNER: Record<keyof SpellcastingBlock, 'class' | 'shared'> = {
     spellRanks: 'class',
     preparedSpells: 'class',
     preparedSlots: 'class',
+    withdrawnCurriculum: 'class',
+    blendedCantrips: 'class',
     lastPreparedSlots: 'class',
     focusPool: 'shared',
     focusSpentSources: 'shared',
@@ -219,6 +221,6 @@ export function restoreSecondarySpellSlots(character: Character): Character {
     const block = character.secondarySpellcasting;
     if (!block) return character;
     const restored = restoreAllSlotUses(block);
-    const prepared = resetPreparedSlots({ ...character, spellcasting: restored }).spellcasting ?? restored;
+    const prepared = resetPreparedSlots({ ...character, classId: character.secondaryClassId ?? character.classId, spellcasting: restored }).spellcasting ?? restored;
     return { ...character, secondarySpellcasting: prepared };
 }

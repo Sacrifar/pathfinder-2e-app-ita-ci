@@ -4,6 +4,8 @@ import { getBoostBackground } from './backgroundBoosts';
 import { HARROW_CHOSEN_ID, HARROW_LED_ID, SIGN_BOUND_ID, ZODIAC_BOUND_ID } from './backgroundBoostRule';
 import { CARAVAN_SIGNS, HARROW_SUITS } from '../data/backgroundSigns';
 import { getSpellBySlug } from './spellSlug';
+import { getCurriculumChoices, initializeSpellbookWithCurriculum, selectCurriculumSpell } from './wizardSpellbook';
+import { keepReadyCantrips } from './spellListData';
 import { getSpells, getFeatById, getWeapons } from '../data/pf2e-loader';
 import { weaponOptions } from './featChoiceParsing';
 import { foundrySlug } from './foundrySlug';
@@ -45,7 +47,7 @@ import { abilityShortLabel } from './customPackLabels';
 import { getRageInstinct } from './barbarianRage';
 import { ANIMAL_INSTINCT_IDS, getAnimalChoice } from './barbarianAnimalInstinct';
 import { getAllArcaneTheses } from './wizardArcaneThesis';
-import { getAllArcaneSchools, getCharacterArcaneSchool, getCharacterArcaneSchoolId, ELEMENTAL_SCHOOL_ID, WIZARD_ELEMENTS, ELEMENT_NAME_IT } from './wizardArcaneSchool';
+import { wizardSchoolOptions, getCharacterArcaneSchool, getCharacterArcaneSchoolId, ELEMENTAL_SCHOOL_ID, WIZARD_ELEMENTS, ELEMENT_NAME_IT } from './wizardArcaneSchool';
 import { getAvailableSpellsForDeepLore, versionsAfterLearningBase } from './deepLore';
 import { hasExperimentalSpellshaping, getSpellshapeFeatOptions, getDailySpellshapeOptions, setDailySpellshape } from './wizardThesisTools';
 import { hasUnifiedMagicalTheory, getUmtFeatOptions, getUmtSpellOptions, getUmtFeatEntry, setUmtFeat, setUmtSpell, clearUmtExtras, umtFeatKey } from './wizardUnifiedTheory';
@@ -140,11 +142,12 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
     if (secondClassId && !['Animist', 'Necromancer', 'Kineticist'].includes(secondClassName || '')) {
         const storedSecond = [character.secondaryClassSpecializationId ?? []].flat();
         const secondTypes = secondClassName === 'Wizard'
-            ? [{ name: t('featChoice.arcaneSchool'), options: getAllArcaneSchools() }]
+            ? [{ name: t('featChoice.arcaneSchool'), options: wizardSchoolOptions(character, storedSecond[0]) }]
             : getSpecializationsForClass(secondClassId).map(type => ({ name: getName(type), options: type.options }));
         for (const type of secondTypes) {
             add('secondaryClassSpecialization', 'secondaryClass', type.name, t('builder.choice'), type.options.find(o => storedSecond.includes(o.id))?.id,
-                type.options.map(entityOption), (c, value) => applySecondaryClassSpecializationSelection(c, value));
+                type.options.map(entityOption), (c, value) => secondClassName === 'Wizard' && value && !wizardSchoolOptions(c).some(s => s.id === value)
+                    ? c : applySecondaryClassSpecializationSelection(c, value));
         }
     }
     /** Lore mystery: «one Lore skill of your choice», under the class that is the Oracle */
@@ -185,8 +188,32 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
     };
     // Dual Class: the second class's parts that live in the same top-level fields as the first class's (the first class is another class)
     const secondView = secondaryClassModalView(character);
+    const addCurriculum = (owner: Character, second = false) => {
+        for (const choice of getCurriculumChoices(owner)) {
+            const grade = choice.rank ? `${t('stats.spellRank')} ${choice.rank}` : t('builder.cantrip');
+            const label = `${t('wizard.curriculum')} · ${grade}${choice.rank === 1 ? ' (' + (choice.index + 1) + '/2)' : ''}`;
+            add(second ? 'second-' + choice.id : choice.id, second ? 'secondaryClassSpecialization' : 'wizard-school',
+                label, t('builder.choice'), choice.value, choice.options.map(entityOption), (c, value) => {
+                    const view = second ? secondaryClassView(c) : c;
+                    if (!view) return c;
+                    const selected = selectCurriculumSpell(view, choice, value);
+                    const updated = { ...c, wizardSpellbook: selected.wizardSpellbook };
+                    if (choice.rank || selected === view || view.spellcasting?.preparedSlots?.[0]?.length) return updated;
+                    // Preview the new book, but leave the previous rows for the normal withdrawal step.
+                    const preview = initializeSpellbookWithCurriculum(selected);
+                    const kept = keepReadyCantrips(view, preview);
+                    if (kept === preview) return updated;
+                    return { ...updated, [second ? 'secondarySpellcasting' : 'spellcasting']: {
+                        ...(second ? c.secondarySpellcasting : c.spellcasting), preparedSlots: kept.spellcasting!.preparedSlots,
+                    } };
+                }, Math.max(1, choice.rank * 2 - 1));
+        }
+    };
     if (secondView && secondClassName === 'Sorcerer') addSorcererExemplar(secondView, 'second-sorcerer-exemplar', 'secondaryClassSpecialization');
-    if (secondView && secondClassName === 'Wizard') addWizardElement(secondView, 'second-wizard-element', 'secondaryClassSpecialization');
+    if (secondView && secondClassName === 'Wizard') {
+        addWizardElement(secondView, 'second-wizard-element', 'secondaryClassSpecialization');
+        addCurriculum(secondView, true);
+    }
     // Psychic as second class: the subconscious mind (key attribute Int or Cha) is a top-level field, as for the first class (CharacterChoiceModal).
     // The class boost belongs to the first class. This choice only sets the second class's key.
     if (secondClassName === 'Psychic') {
@@ -301,13 +328,15 @@ export function getFeaturePlanChoices(character: Character, shown: PlanChoiceLab
         const theses = getAllArcaneTheses();
         const savedThesis = character.wizardArcaneThesis || theses.find(o => o.name === selectedSpec?.name)?.id;
         add('wizard-school', 'class', t('featChoice.arcaneSchool'), t('builder.choice'), getCharacterArcaneSchool(character)?.id,
-            getAllArcaneSchools().map(entityOption),
+            wizardSchoolOptions(character, getCharacterArcaneSchoolId(character)).map(entityOption),
             (c, value) => {
                 if (value === getCharacterArcaneSchoolId(c)) return c;
+                if (value && !wizardSchoolOptions(c).some(s => s.id === value)) return c;
                 const next = { ...applyClassSpecializationSelection(c, value), wizardArcaneSchool: undefined, wizardElement: undefined };
                 return hasUnifiedMagicalTheory(next) ? next : clearUmtExtras(next);
             });
         addWizardElement(character, 'wizard-element', 'wizard-school');
+        addCurriculum(character);
         add('wizard-thesis', 'class', t('builder.arcaneThesis'), t('builder.choice'), savedThesis,
             theses.map(entityOption), (c, value) => ({ ...c, wizardArcaneThesis: value }));
         if (hasExperimentalSpellshaping(character)) {

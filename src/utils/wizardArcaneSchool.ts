@@ -10,11 +10,13 @@
 
 import type { Character } from '../types/character';
 import { getSpells } from '../data/pf2e-loader';
+import { fixKnownClassFeatureDescription } from '../data/errataSystem';
 import { getClassFeatureFiles, anyOf, filesInFolder, filesNamed } from '../data/classFeatureFiles';
 import { FOUNDRY_SPEC_DESCRIPTIONS_IT } from '../data/classSpecializationDescriptionsIt';
 import { convertFeetInItalianText } from './formatDistance';
 import { parsePF2EAnnotations } from './pf2eAnnotationParser';
 import { getEffectiveFeats } from './featSlotUsage';
+import { characterHasEffectiveFeatId } from './featIdMatch';
 import { WIZARD_EXTRA_SCHOOL_NAMES_IT, WIZARD_EXTRA_SCHOOL_DESCRIPTIONS_IT } from '../data/wizardSchoolDescriptionsIt';
 
 // ============================================
@@ -112,20 +114,14 @@ export function parseSchoolDescription(html: string): {
     initial: string | null;
     advanced: string | null;
 } {
-    const curriculum = Object.fromEntries(RANK_KEYS.map(k => [k, [] as string[]])) as Record<keyof SchoolCurriculum, string[]>;
     const ci = html.search(/<p>\s*<strong>\s*Curriculum/i);
     const intro = ci >= 0 ? html.slice(0, ci) : html;
-    const rest = ci >= 0 ? html.slice(ci) : '';
+    const rest = ci >= 0 ? html.slice(ci) : html;
     const si = rest.search(/<strong>\s*School Spells/i);
     const curPart = si >= 0 ? rest.slice(0, si) : rest;
     const schoolPart = si >= 0 ? rest.slice(si) : '';
 
-    for (const li of curPart.match(/<li>[\s\S]*?<\/li>/g) || []) {
-        const label = (li.match(/<strong>\s*([^<:]+):?\s*<\/strong>/) || [])[1]?.toLowerCase() || '';
-        const num = label.match(/^(\d+)/);
-        const key: keyof SchoolCurriculum | undefined = label.startsWith('cantrip') ? 'cantrips' : num ? RANK_KEYS[parseInt(num[1], 10)] : undefined;
-        if (key) curriculum[key] = spellNames(li);
-    }
+    const curriculum = parseBranchCurriculum(curPart);
 
     const ai = schoolPart.search(/advanced:/i);
     const initial = spellNames(ai >= 0 ? schoolPart.slice(0, ai) : schoolPart)[0] ?? null;
@@ -151,10 +147,8 @@ export function getWizardArcaneSchools(): Record<string, WizardSchool> {
     for (const mod of Object.values(schoolModules())) {
         const data = mod.default;
         if (!data?._id || !data?.name) continue;
-        const parsed = parseSchoolDescription(data.system?.description?.value || '');
-        const curriculumSpells = Object.fromEntries(
-            RANK_KEYS.map(k => [k, parsed.curriculum[k].map(resolveSpellId)])
-        ) as unknown as SchoolCurriculum;
+        const parsed = parseSchoolDescription(fixKnownClassFeatureDescription(data.name, data.system?.description?.value || ''));
+        const curriculumSpells = resolveCurriculum(parsed.curriculum);
         const pub = data.system?.publication?.title || '';
         result[data._id] = {
             id: data._id,
@@ -196,16 +190,27 @@ const BRANCH_NAME_IT: Record<string, string> = {
 /** Foundry _id of the School of Rooted Wisdom (the only school with a secondary branch). */
 export const ROOTED_WISDOM_SCHOOL_ID = 'KGkWSv9rARpwWzXW';
 
-/** Parse the "Additional Curriculum" list of a branch (same <li> shape as a school curriculum). */
+/** Both schools and branches use labelled ranks, in paragraphs or list items, with optional links. */
 export function parseBranchCurriculum(html: string): Record<keyof SchoolCurriculum, string[]> {
     const curriculum = Object.fromEntries(RANK_KEYS.map(k => [k, [] as string[]])) as Record<keyof SchoolCurriculum, string[]>;
-    for (const li of html.match(/<li>[\s\S]*?<\/li>/g) || []) {
-        const label = (li.match(/<strong>\s*([^<:]+):?\s*<\/strong>/) || [])[1]?.toLowerCase() || '';
-        const num = label.match(/^(\d+)/);
-        const key: keyof SchoolCurriculum | undefined = label.startsWith('cantrip') ? 'cantrips' : num ? RANK_KEYS[parseInt(num[1], 10)] : undefined;
-        if (key) curriculum[key] = spellNames(li);
+    const rows = /<strong>\s*(cantrips?|[1-9](?:st|nd|rd|th))\s*:?\s*<\/strong>\s*:?([\s\S]*?)<\/(?:li|p)>/gi;
+    for (const [, label, body] of html.matchAll(rows)) {
+        const key = RANK_KEYS[parseInt(label, 10) || 0];
+        const names = body.replace(UUID_RE, '$1').replace(/<[^>]+>/g, '').split(',');
+        for (const name of names.map(n => n.trim())) {
+            if (name && name !== '—' && !name.startsWith('@') && !curriculum[key].includes(name)) curriculum[key].push(name);
+        }
     }
     return curriculum;
+}
+
+/** Unlinked names still need a real spell. Do not generate a selectable placeholder for Aquatic Arsenal. */
+function resolveCurriculum(parsed: SchoolCurriculum): SchoolCurriculum {
+    const spells = getSpells();
+    return Object.fromEntries(RANK_KEYS.map(key => [key, parsed[key].flatMap(name => {
+        const match = spells.find(s => s.name.toLowerCase() === name.toLowerCase());
+        return match ? [match.id] : [];
+    })])) as unknown as SchoolCurriculum;
 }
 
 let branchCache: RootedWisdomBranch[] | null = null;
@@ -218,7 +223,7 @@ export function getRootedWisdomBranches(): RootedWisdomBranch[] {
             id: d._id as string,
             name: d.name as string,
             nameIt: BRANCH_NAME_IT[d.name as string] || (d.name as string),
-            curriculumSpells: Object.fromEntries(RANK_KEYS.map(k => [k, parsed[k].map(resolveSpellId)])) as unknown as SchoolCurriculum,
+            curriculumSpells: resolveCurriculum(parsed),
         };
     });
     return branchCache;
@@ -295,6 +300,25 @@ export function getArcaneSchoolById(schoolId: string): WizardSchool | null {
  */
 export function getAllArcaneSchools(): WizardSchool[] {
     return Object.values(getWizardArcaneSchools());
+}
+
+/** Class and Dedication pickers share the restrictions, while keeping legacy answers readable. */
+export function wizardSchoolOptions(character?: Character, saved?: string) {
+    return getAllArcaneSchools().filter(school => {
+        if (school.id === saved) return true;
+        if (school.id === ELEMENTAL_SCHOOL_ID) return character && characterHasEffectiveFeatId(character, 'elementalist-dedication');
+        if (school.name === 'School of Thassilonian Rune Magic') return character && characterHasEffectiveFeatId(character, 'runelord-dedication');
+        return true;
+    });
+}
+
+/** Rebuild the school spells on a change of school, element, feat or level. */
+export function getSchoolFocusIds(): Set<string> {
+    const ids = getAllArcaneSchools().flatMap(s => [s.schoolSpells.initial, s.schoolSpells.advanced]);
+    for (const pair of Object.values(ELEMENTAL_SCHOOL_SPELLS)) {
+        ids.push(resolveSpellId(pair.initial), resolveSpellId(pair.advanced));
+    }
+    return new Set(ids.filter(Boolean));
 }
 
 /**

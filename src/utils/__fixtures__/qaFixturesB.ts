@@ -30,7 +30,7 @@ export const QA_SPECS_B: QaSpec[] = [
                 5: ['Summon Animal', 'Summon Animal'],
             },
         },
-        patch: () => learned([['Summon Animal', 1], ['Summon Undead', 1], ['Summon Fey', 1], ['Fireball', 3], ['Dimensional Steps', 4], ['Wall of Force', 5], ['Chain Lightning', 6], ['Force Barrage', 1], ['Disintegrate', 6]]),
+        patch: () => learned([['Summon Animal', 1], ['Summon Undead', 1], ['Summon Fey', 1], ['Fireball', 3], ['Dimensional Steps', 4], ['Wall of Force', 6], ['Chain Lightning', 6], ['Force Barrage', 1], ['Disintegrate', 6]]),
         effective: ['Spell Mastery', 'Cleric Dedication'],
         check: c => {
             expect(getSpellMasteryChoices(c)).toHaveLength(4); // «Select any four spells … each of a different rank» (Player Core 1, Spell Mastery)

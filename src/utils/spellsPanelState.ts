@@ -15,7 +15,7 @@ import { getDeityClericSpellNames } from './classSpellExtras';
 import { getAvailableWizardSpellshapes, getWizardSpellshapeResistances, hasIrresistibleMagic } from './wizardSpellshape';
 import { getSignatureRefusal } from './signatureSpellRules';
 import { getSpells, type LoadedSpell } from '../data/pf2e-loader';
-import { dirgeCantrips, updateArchetypeEntryOf, getSpellsKnownLimits, getValidKnownSpellIds, repertoireView } from './spellListData';
+import { dirgeCantrips, keepReadyCantrips, updateArchetypeEntryOf, getSpellsKnownLimits, getValidKnownSpellIds, repertoireView } from './spellListData';
 import { hasDeepLore, reservedDeepLoreSlot, versionsAfterLearningBase } from './deepLore';
 import { getSpellByStoredId } from './spellSlug';
 import { getFacelessTricksterSpells } from './facelessTrickster';
@@ -214,7 +214,7 @@ export function repertoireFilter(character: Character, target: 'class' | 'archet
     const caster = entry ?? character.spellcasting;
     const max = getMaxSlotRank(entry ? { spellcasting: entry } : character);
     const dirge = dirgeCantrips(character, entry);
-    const fullBook = dirge && dirge.known.length >= dirge.bookLimit;
+    const fullBook = dirge && dirge.bookLimit > 0 && dirge.known.length >= dirge.bookLimit;
     // Also protect the general Add button, which can bypass an empty row.
     const fullRanks = entry ? new Set<number>() : fullDeepLoreRanks(character);
     const forms = entry || character.spellcasting?.archetypeCasting ? getFacelessTricksterSpells(character, entry) : [];
@@ -264,11 +264,12 @@ export function addBrowserSpellTo(character: Character, spell: BrowserSpell, ctx
     // Learning a spell already supplied by an item makes it independent of the item.
     const items = character.spellcasting?.itemGrantedSpells;
     const versions = versionsAfterLearningBase(character, spell.id);
-    return { ...character, spellcasting: {
+    const next = { ...character, spellcasting: {
         ...character.spellcasting!, knownSpells: updatedKnownSpells,
         ...(items?.includes(spell.id) && { itemGrantedSpells: items.filter(id => id !== spell.id) }),
         ...(versions && { heightenedSpells: versions }),
     } };
+    return loaded?.rank === 0 ? keepReadyCantrips(character, next) : next;
 }
 
 // ── Preparazione giornaliera ───────────────────────────────────────────────
@@ -357,8 +358,11 @@ export function withoutDedicationSpell(entry: ArchetypeSpellcastingEntry | NonNu
 
 export function removeArchetypeSpellOf(character: Character, entry: ArchetypeSpellcastingEntry, spellId: string): Character {
     return updateArchetypeEntryOf(character, entry.archetypeSlug, e => {
-        const prepared = e.preparedSlots?.[0];
+        const saved = e.preparedSlots?.[0];
         const matches = (id: string | null) => id === spellId || getSpellByStoredId(id)?.id === spellId;
+        const daily = !saved?.length && dirgeCantrips(character, e);
+        const prepared = daily && daily.prepared.some(s => matches(s.id))
+            ? daily.slots.map(s => ({ spellId: s?.id ?? null })) : saved;
         return { ...e, ...withoutDedicationSpell(e, spellId),
             ...(prepared && { preparedSlots: { ...e.preparedSlots, 0: prepared.map(s => matches(s.spellId) ? { spellId: null } : s) } }) };
     });

@@ -8,12 +8,21 @@ import type { LoadedSpell } from '../data/pf2e-loader';
 import { getCantripsKnown } from '../data/spellSlotProgression';
 import { getClassNameById } from '../data/classSpecializations';
 import { getBardMuseSpell } from '../data/classGrantedSpells';
+import { getPreparationSource, isPreparedCaster } from './preparedSlots';
+import { getBookSpellIds, getSpellbookSpells } from './wizardSpellbook';
+import { getCurriculumSpellsForRank } from './wizardArcaneSchool';
+import { getWitchSpells } from './witchSpells';
+import { activeFamiliarAbilityIds } from './familiarEffects';
+import { getSecondaryCasterClassId } from './secondaryClassView';
+import { isProjection } from './projectionMark';
+import { isFamiliarPet } from './petStats';
 import { getFacelessTricksterSpells } from './facelessTrickster';
 import { archetypeRepertoire, borrowedPolymathSpell } from './esotericPolymath';
 import { getBaseRepertoireLimits, getSorcererGiftSpells } from './sorcererBloodlineSpells';
 import { getCrossbloodGiftPicks } from './sorcererCrossblood';
 import { getEvolutionPick, isArcaneLoan, getSorcererRepertoireBonus, getGiftCantripLimitBonus } from './sorcererEvolutions';
 import { getDedicationSpellcasting } from './dedicationSpellcasting';
+import { DEDICATION_SPELLCASTING } from './dedicationSpellcastingConfig';
 import { hasCantripExpansion } from './sorcererSimpleFeats';
 import { getSpellBlendingExtraCantrips } from './wizardThesisTools';
 import { getClassExtraCantrips, schoolGrantsCurriculum } from './classSpellExtras';
@@ -130,19 +139,71 @@ export function repertoireView(character: Character, knownIds: readonly string[]
     return { ...character, spellcasting: { ...sc, heightenedSpells } };
 }
 
-const DIRGE_BOOK_LIMIT = 4;
+function mainDedication(casting?: string) {
+    if (!casting) return undefined;
+    return Object.values(DEDICATION_SPELLCASTING).find(c => casting === c.archetype + ' Archetype');
+}
 
-/** Cantrip Expansion affects daily preparation only on the main casting source.
- * The Dedication teaches four cantrips independently of that daily limit. */
-export function dirgeCantrips(character: Character | undefined, entry?: ArchetypeSpellcastingEntry) {
+/** One connection per character. Prefer the first casting class, then the
+ * second casting class, otherwise the dedication in the main block. */
+function familiarCantripBonus(character: Character): number {
+    if ((isProjection(character) || character.spellcasting?.archetypeCasting) && getSecondaryCasterClassId(character)) return 0;
+    return character.pets?.some(pet => isFamiliarPet(pet)
+        && activeFamiliarAbilityIds(pet.data, character).has('fam-cantrip-connection')) ? 1 : 0;
+}
+
+/** Daily choices in preparedSlots[0]. A class book can grow through Learn a Spell.
+ * Each dedication tracks its own book and its own daily preparation. */
+export function bookCantrips(character: Character | undefined, entry?: ArchetypeSpellcastingEntry) {
     const sc = entry ?? character?.spellcasting;
-    if (!sc || (entry ? entry.archetypeSlug !== 'necromancer' : character?.spellcasting?.archetypeCasting !== 'Necromancer Archetype')) return undefined;
-    const cantrips = sc.knownSpells.map(getSpellByStoredId).filter((s): s is LoadedSpell => s?.rank === 0);
-    const known = [...new Map(cantrips.map(s => [s.id, s])).values()];
-    const limit = 2 + (!entry && character && hasCantripExpansion(character) ? 2 : 0);
-    const slots = Array.from({ length: limit }, (_, index) =>
-        known.find(s => s.id === sc.preparedSlots?.[0]?.[index]?.spellId));
-    return { known, limit, bookLimit: DIRGE_BOOK_LIMIT, slots, prepared: slots.filter((s): s is LoadedSpell => !!s) };
+    const caster = !entry && character && isPreparedCaster(character) && getPreparationSource(character) === 'book' ? character : undefined;
+    const dedication = entry ? DEDICATION_SPELLCASTING[entry.archetypeSlug] : mainDedication(character?.spellcasting?.archetypeCasting);
+    if (!sc || (!caster && !dedication?.bookCantrips)) return undefined;
+    const name = caster && getClassNameById(caster.classId);
+    const automatic = caster && name === 'Witch' ? resolveUnique(getWitchSpells(caster).cantrips, getSpellByStoredId) : [];
+    const known = resolveUnique(caster ? getBookSpellIds(caster) : sc.knownSpells, getSpellByStoredId)
+        .filter(s => s.rank === 0 && !automatic.includes(s));
+    const limit = caster ? getCantripsKnownLimit(caster) : dedication!.cantrips
+        + (!entry && character ? familiarCantripBonus(character) + (hasCantripExpansion(character) ? 2 : 0) : 0);
+    const protectedIds = new Set(caster ? getSpellbookSpells(caster).map(e => getSpellByStoredId(e.spellId)?.id) : []);
+    const curriculum = caster && name === 'Wizard' && schoolGrantsCurriculum(caster)
+        ? new Set(getCurriculumSpellsForRank(caster, 0)) : undefined;
+    // Older books have no daily choices. Keep the player's order. Legacy curriculum
+    // rows were added in bulk, so they remain selectable but never fill a slot here.
+    const saved = sc.preparedSlots?.[0];
+    let defaults: LoadedSpell[] | undefined;
+    // The Necromancer Dedication already had an explicit preparation before class books did.
+    if (!saved?.length && dedication?.archetype !== 'Necromancer') {
+        const ids = [...sc.knownSpells, ...(caster ? getSpellbookSpells(caster) : [])
+            .filter(e => e.source !== 'curriculum' || e.curriculumSlot).map(e => e.spellId)];
+        let free = limit - (curriculum ? 1 : 0);
+        defaults = resolveUnique(ids, getSpellByStoredId).filter(s => {
+            if (!known.includes(s)) return false;
+            if (curriculum?.has(s.id)) return true;
+            if (!free) return false;
+            free--;
+            return true;
+        });
+    }
+    const seen = new Set<string>();
+    let ordinary = 0;
+    const slots = Array.from({ length: limit }, (_, i) => {
+        const id = saved?.[i]?.spellId;
+        const spell = defaults ? defaults[i] : getSpellByStoredId(id);
+        // A withdrawn grant is still prepared today, but is no longer a book option.
+        if (spell?.rank !== 0 || seen.has(spell.id)) return undefined;
+        if (!known.includes(spell) && !(id && caster?.spellcasting?.withdrawnCurriculum?.includes(id))) return undefined;
+        if (curriculum && !curriculum.has(spell.id) && ++ordinary >= limit) return undefined;
+        seen.add(spell.id);
+        return spell;
+    });
+    const prepared = slots.filter((s): s is LoadedSpell => !!s);
+    const canPrepare = (index: number, spell: LoadedSpell) => {
+        const others = slots.filter((s, i) => i !== index && !!s);
+        return known.includes(spell) && !others.includes(spell) && (!curriculum || others.length < limit - 1
+            || curriculum.has(spell.id) || others.some(s => s && curriculum.has(s.id)));
+    };
+    return { known, limit, bookLimit: dedication?.bookCantrips ?? 0, slots, prepared, automatic, canPrepare, protectedIds };
 }
 
 export function updateArchetypeEntryOf(character: Character, slug: string, fn: (e: ArchetypeSpellcastingEntry) => ArchetypeSpellcastingEntry): Character {
@@ -152,13 +213,14 @@ export function updateArchetypeEntryOf(character: Character, slug: string, fn: (
     return { ...character, spellcasting: { ...sc, archetypeEntries: (sc.archetypeEntries ?? []).map(e => e.archetypeSlug === slug ? fn(e) : e) } };
 }
 
-export function setDirgeCantrip(character: Character, index: number, id: string | null, entry?: ArchetypeSpellcastingEntry): Character {
-    const dirge = dirgeCantrips(character, entry);
+export function setBookCantrip(character: Character, index: number, id: string | null, entry?: ArchetypeSpellcastingEntry): Character {
+    const dirge = bookCantrips(character, entry);
     const sc = character.spellcasting;
     if (!sc || !dirge || !Number.isInteger(index) || index < 0 || index >= dirge.limit) return character;
-    if (id && (!dirge.known.some(s => s.id === id) || dirge.prepared.some(s => s.id === id))) return character;
+    if (id && !dirge.known.some(s => s.id === id && dirge.canPrepare(index, s))) return character;
     const source = entry ?? sc;
-    const slots = [...(source.preparedSlots?.[0] ?? [])];
+    const saved = source.preparedSlots?.[0];
+    const slots = saved?.length ? [...saved] : dirge.slots.map(s => ({ spellId: s?.id ?? null }));
     while (slots.length <= index) slots.push({ spellId: null });
     slots[index] = { spellId: id };
     const preparedSlots = { ...source.preparedSlots, 0: slots };
@@ -166,14 +228,34 @@ export function setDirgeCantrip(character: Character, index: number, id: string 
     return { ...character, spellcasting: { ...sc, preparedSlots } };
 }
 
-/** Limite di trucchetti noti. */
+export { bookCantrips as dirgeCantrips, setBookCantrip as setDirgeCantrip };
+
+/** Only at a player edit, never on load. Let the implicit list grow until a
+ * change to the book would push out a cantrip that is already ready. */
+export function keepReadyCantrips(before: Character, next: Character): Character {
+    const sc = next.spellcasting;
+    if (!sc || !before.spellcasting || before.spellcasting.preparedSlots?.[0]?.length || sc.preparedSlots?.[0]?.length
+        || before.classId !== next.classId || before.spellcasting.archetypeCasting !== sc.archetypeCasting) return next;
+    const old = bookCantrips(before);
+    if (!old?.prepared.length) return next;
+    const current = bookCantrips(next);
+    if (!current || old.prepared.every(s => current.prepared.includes(s))
+        || (old.known.length === current.known.length && old.known.every((s, i) => s === current.known[i]))) return next;
+    const added = current.prepared.filter(s => !old.prepared.includes(s));
+    const slots = old.slots.map(s => ({ spellId: (s ?? added.shift())?.id ?? null }));
+    return { ...next, spellcasting: { ...sc, preparedSlots: { ...sc.preparedSlots, 0: slots } } };
+}
+
+/** Limite giornaliero per la classe che prepara, di repertorio per gli spontanei. */
 export function getCantripsKnownLimit(character: Character): number {
-    if (character.spellcasting?.archetypeCasting === 'Necromancer Archetype') return DIRGE_BOOK_LIMIT;
     if (character.spellcasting?.archetypeCasting) {
+        const bookLimit = mainDedication(character.spellcasting.archetypeCasting)?.bookCantrips;
+        if (bookLimit) return bookLimit;
         return (getDedicationSpellcasting(character)?.cantrips ?? 2)
             + (hasCantripExpansion(character) ? 2 : 0); // Cantrip Expansion: +2 cantrips also for archetype casting
     }
     return getCantripsKnown(character.classId, character.level || 1)
+        + familiarCantripBonus(character)
         + getGiftCantripLimitBonus(character, getSorcererGiftSpells(character).filter(g => g.rank === 0).length)
         + getClassExtraCantrips(getClassNameById(character.classId) ?? undefined, schoolGrantsCurriculum(character))
         + (hasCantripExpansion(character) ? 2 : 0) // Cantrip Expansion: +2 cantrips (prepared or repertoire)
@@ -314,7 +396,7 @@ export interface ArchetypeEntryView {
     preparation?: ReturnType<typeof archetypeRepertoire>['prep'];
     forms: string[];
     bardSignature: (id: string) => boolean;
-    dirge?: ReturnType<typeof dirgeCantrips>;
+    dirge?: ReturnType<typeof bookCantrips>;
     ranks: number[];
     cantrips: LoadedSpell[];
     /** Incantesimi con rango >= 1 mostrati sotto un rango: tutti quelli con rango <= r se la voce è `signature`, altrimenti quelli piazzati a r. */
@@ -327,7 +409,7 @@ export function getArchetypeEntryView(
     isSignature: (spellId: string) => boolean = () => false,
     character?: Character,
 ): ArchetypeEntryView {
-    const dirge = dirgeCantrips(character, entry);
+    const dirge = bookCantrips(character, entry);
     const ranks = Object.keys(entry.spellSlots).map(Number).sort((a, b) => a - b);
     const { ids, prep, forms } = archetypeRepertoire(character, entry);
     const bardSignature = (id: string) => forms.includes(id) || (prep?.id === id && prep.signature);

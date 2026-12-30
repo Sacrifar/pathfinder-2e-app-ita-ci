@@ -9,7 +9,7 @@ import { getFeats } from '../data/pf2e-loader';
 import { DEVOTION_SPELL_SOURCES } from '../data/devotionSpellSources';
 import { getGraveSpells } from './necromancerThralls';
 import { getConfluxSpellNames } from './magusSpellcasting';
-import { getCharacterArcaneSchoolId } from './wizardArcaneSchool';
+import { getAdvancedSchoolSpell, getCharacterArcaneSchoolId } from './wizardArcaneSchool';
 import { getArchetypeFeatFocusPoints, getQiFocusPoints } from './archetypeSpellFeats';
 import { getEffectiveFeats, getOwnedFeatEntries, isRepeatableFeatId } from './featSlotUsage';
 import { innateFeatSlot } from './innateRows';
@@ -210,6 +210,7 @@ function classHasOwnFocusSpell(className: string, character: Character): boolean
 
 /** Classes whose pool starts with more than 1 Focus Point (Psychic: 2) */
 function classExtraFocusPoints(character: Character): number {
+    if (character.classId && character.classId === getClassIdByName('Wizard')) return getAdvancedSchoolSpell(character) ? 1 : 0;
     // Cleric: one Focus Point per focus spell (initial and advanced domain spells), the first comes with the class; cap 3 by the caller
     if (character.classId && character.classId === getClassIdByName('Cleric')) return Math.max(0, getDomainSpells(character).length - 1);
     // Sorcerer and Oracle: one Focus Point per bloodline / revelation spell (initial, advanced with Advanced Bloodline, greater with Greater

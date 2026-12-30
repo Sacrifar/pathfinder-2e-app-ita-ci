@@ -867,9 +867,9 @@ function reachedOfClass(view: Character): RuleSource[] {
     const seen = new Set<string>();
     for (const { name, level, sourceName } of getOwnedClassFeatures(view, [...cls.classFeatures, ...getChosenClassFeatures(view)] as Array<{ name: string; level: number; sourceName?: string }>)) {
         if (level > view.level) continue;
-        // Keep the plan label, but read a missing definition by the class item's Foundry UUID.
+        // The UUID names the definition. A shorter plan label can name a different feature.
         // Which of its rules run in the generic pipeline remains controlled by APPLIED_CLASS_FEATURES.
-        const feature = getClassFeatureByName(name) ?? (sourceName ? getClassFeatureByName(sourceName) : undefined);
+        const feature = (sourceName ? getClassFeatureByName(sourceName) : undefined) ?? getClassFeatureByName(name);
         if (!feature || seen.has(feature.id)) continue;
         seen.add(feature.id);
         out.push({ kind: 'classFeature', id: feature.id, name: feature.name, slug: foundrySlug(feature.name), level });

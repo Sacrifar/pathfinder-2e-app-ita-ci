@@ -458,16 +458,27 @@ export function repeatLastPreparation(character: Character, isAvailable: (spellI
 export function resetPreparedSlots(character: Character): Character {
     const prepared = character.spellcasting?.preparedSlots;
     if (!prepared) return character;
+    const { withdrawnCurriculum, ...sc } = character.spellcasting!;
+    const lost = new Set(withdrawnCurriculum);
+    if (lost.size) {
+        const available = new Set([...getPreparableSpellIds(character), ...Object.values(character.wizardSpellbook?.curriculum?.picks ?? {})]
+            .map(id => resolveSpell(id)?.id ?? id));
+        for (const id of lost) if (available.has(resolveSpell(id)?.id ?? id)) lost.delete(id);
+    }
     const next: { [rank: number]: PreparedSlot[] } = {};
     for (const [rank, slots] of Object.entries(prepared)) {
         next[Number(rank)] = slots.map(s => {
+            const primary = s.swappedFrom ?? s.spellId;
+            const alternative = s.altSpellId;
+            if (primary && lost.has(primary)) return { spellId: alternative && !lost.has(alternative) ? alternative : null };
+            if (alternative && lost.has(alternative)) return { spellId: primary };
             if (!s.expended && !s.swappedFrom) return s;
             if (s.miraculous) return { spellId: null, miraculous: true };
             const { expended: _expended, swappedFrom, ...rest } = s;
             return swappedFrom ? { ...rest, spellId: swappedFrom } : rest;
         });
     }
-    return { ...character, spellcasting: { ...character.spellcasting!, preparedSlots: next } };
+    return { ...character, spellcasting: { ...sc, preparedSlots: next } };
 }
 
 /**

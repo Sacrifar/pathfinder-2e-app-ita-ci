@@ -436,7 +436,12 @@ describe('getCharacterActions / getPrintActions (print sheet: actions)', () => {
         count(cast({ knownSpells: [spellId], itemGrantedSpells: [spellId] }), action, 0);
         count(cast({ preparedSlots }), action, 1);
         count(cast({ preparedSpells: [{ spellId }], knownSpells: [spellId] }), action, 1);
-        count(cast({ archetypeEntries: [{ archetypeSlug: 'wizard', knownSpells: [], preparedSlots }] }), action, 1);
+        const dedication = (archetypeSlug: string, knownSpells: string[]) =>
+            cast({ archetypeEntries: [{ archetypeSlug, knownSpells, preparedSlots }] });
+        count(dedication('cleric', []), action, 1);
+        // A daily cantrip from the Wizard Dedication must still be in the book.
+        count(dedication('wizard', [spellId]), action, 1);
+        count(dedication('wizard', []), action, spell.rank ? 1 : 0);
         count(cast({ lastPreparedSlots: preparedSlots }), action, 0);
         if (spell.rank) count(cast({ preparedSlots, spellSlots: { [spell.rank]: { max: 0 } } }), action, 0);
     });

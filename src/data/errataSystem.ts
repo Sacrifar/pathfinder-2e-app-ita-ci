@@ -481,6 +481,7 @@ export function fixKnownFeatDescription(featName: string, html: string): string 
 
 /** Same, for the class features: words stuck together in Foundry («1spirit», Impossible Magic has the space; two sentences of the summoner's «Eidolon») and the stray «(Ad)» of the Undead Eidolon. */
 const CLASS_FEATURE_DESCRIPTION_FIXES: Record<string, ReadonlyArray<readonly [string, string]>> = {
+    'School of Shadow Veils': [['feats-srd.Item.Slither]', 'spells-srd.Item.Slither]']],
     'Demon Eidolon': [['additional 1spirit damage', 'additional 1 spirit damage']],
     'Eidolon': [['your actions.You and your', 'your actions. You and your']],
     // Rival Academies p. 115: the 6th-rank sin spells of sloth are collective transposition AND teleport (the data lacks the second)

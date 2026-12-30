@@ -22,6 +22,9 @@ export interface SpellBlendingState { trades: SpellBlendingTrade[]; cantripTrade
 
 export const hasSpellBlending = (c: Character) => isWizardClass(c) && hasArcaneThesis(c, 'spell-blending');
 
+/** Archwizard's Spellcraft excludes rank 10 from Spell Blending. */
+export const MAX_BLENDING_RANK = 9;
+
 /** Scambi validi, applicati in ordine; quelli non piu' validi (livello calato, slot insufficienti) vengono ignorati. */
 export function applySpellBlendingToSlots(character: Character, slots: SlotMap): { slots: SlotMap; extraCantrips: number } {
     const state = character.wizardSpellBlending;
@@ -29,7 +32,7 @@ export function applySpellBlendingToSlots(character: Character, slots: SlotMap):
     const result: SlotMap = {};
     for (const [r, s] of Object.entries(slots)) result[Number(r)] = { ...s };
     const castable = Object.keys(result).map(Number).filter(r => r >= 1 && result[r].max > 0);
-    const top = castable.length ? Math.max(...castable) : 0;
+    const top = Math.min(MAX_BLENDING_RANK, Math.max(0, ...castable));
     const bonusRanks = new Set<number>();
     const touch = (rank: number, delta: number) => {
         const cur = result[rank] ?? { max: 0, used: 0 };
@@ -37,7 +40,7 @@ export function applySpellBlendingToSlots(character: Character, slots: SlotMap):
         result[rank] = { max, used: Math.min(cur.used, max) };
     };
     for (const t of state.trades || []) {
-        if (t.from < 1 || t.to <= t.from || t.to > t.from + 2 || t.to > top || bonusRanks.has(t.to)) continue;
+        if (!Number.isInteger(t.to) || t.from < 1 || t.to <= t.from || t.to > t.from + 2 || t.to > top || !slots[t.to]?.max || bonusRanks.has(t.to)) continue;
         if ((result[t.from]?.max ?? 0) < 2) continue;
         touch(t.from, -2);
         touch(t.to, 1);
@@ -45,14 +48,13 @@ export function applySpellBlendingToSlots(character: Character, slots: SlotMap):
     }
     let extraCantrips = 0;
     const c = state.cantripTradeRank;
-    if (c && c >= 1 && (result[c]?.max ?? 0) >= 1) { touch(c, -1); extraCantrips = 2; }
+    if (c && c >= 1 && c <= top && (result[c]?.max ?? 0) >= 1) { touch(c, -1); extraCantrips = 2; }
     return { slots: result, extraCantrips };
 }
 
 export function getSpellBlendingExtraCantrips(character: Character): number {
-    // Le slot del personaggio sono gia' al netto degli scambi: qui interessa solo se lo scambio dei trucchetti e' attivo.
-    const rank = character.wizardSpellBlending?.cantripTradeRank;
-    return hasSpellBlending(character) && rank && rank >= 1 ? 2 : 0;
+    // The slot maxima already include the trades. Only the step that debited a slot can grant cantrips.
+    return hasSpellBlending(character) ? character.spellcasting?.blendedCantrips ?? 0 : 0;
 }
 
 /** Tutti gli scambi proposti dal giocatore (la validita' e' valutata a ogni ricalcolo). */

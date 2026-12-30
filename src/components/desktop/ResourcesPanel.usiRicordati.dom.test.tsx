@@ -220,7 +220,8 @@ async function esegui({ classe, seconda, unificata, livello, id, gesti }: Caso, 
     const massimo = (x: Contatore) => {
         if (!accesa || x.livello > c.level || (x.talento && !presi.has(x.talento))) return 0;
         if (x.talento || !conLegame) return x.massimo(c.level);
-        return (unificata ? Math.ceil(c.level / 2) : 1) + (presi.has(LEGAME.talento) && c.level >= LEGAME.livello ? 1 : 0);
+        // Archwizard's Spellcraft esclude il 10° anche con Teoria Unificata.
+        return (unificata ? Math.min(9, Math.ceil(c.level / 2)) : 1) + (presi.has(LEGAME.talento) && c.level >= LEGAME.livello ? 1 : 0);
     };
     const restano = (x: Contatore) => {
         const ultimo = lasciati.get(x.nome), max = massimo(x);

@@ -2,7 +2,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Character } from '../types';
 import { classes } from '../data';
-import { getSpecializationsForClass } from '../data/classSpecializations';
+import { getAllArcaneSchools } from '../utils/wizardArcaneSchool';
+import { getCurriculumChoices, selectCurriculumSpell } from '../utils/wizardSpellbook';
 import { localizeSpellDamage } from '../utils/spellText';
 import { buildPrintPage1 } from '../utils/printSheet';
 import { buildPrintPage4 } from '../utils/printSpellPage';
@@ -111,24 +112,28 @@ describe('audit K9: strumenti', () => {
         const wizard = classes.find(c => c.name === 'Wizard')!.id;
         const wizards = loadFixtureSubjects().subjects.filter(s => s.classId === wizard);
         expect(wizards.length).toBeGreaterThan(5);
-        // Le fixture non hanno una scuola. Ripartiamo senza libro in entrambi i ricalcoli.
-        const schools = getSpecializationsForClass(wizard).flatMap(type => type.options);
-        const withSchool = (c: Character, school: string): Character => ({ ...c, classSpecializationId: school, wizardSpellbook: undefined });
-        const hasCurriculum = (c: Character) => c.wizardSpellbook?.spells.some(e => e.source === 'curriculum');
-        const school = schools.find(o => hasCurriculum(recalculateCharacter(withSchool(wizards[0].build(), o.id))))?.id;
-        expect(school, 'nessuna scuola aggiunge il curriculum al libro').toBeDefined();
+        // Salviamo solo le risposte del giocatore. Le voci devono nascere nei due ricalcoli.
+        const school = getAllArcaneSchools().find(s => s.name === 'School of Battle Magic')!;
+        const withChoices = (c: Character) => {
+            let input: Character = { ...c, classSpecializationId: school.id, wizardSpellbook: undefined };
+            const choices = getCurriculumChoices(input);
+            expect(choices.length).toBeGreaterThanOrEqual(3);
+            for (const choice of choices) input = selectCurriculumSpell(input, choice, choice.options[choice.index].id);
+            expect(input.wizardSpellbook?.spells).toEqual([]);
+            return { input, count: choices.length };
+        };
         const read = (c: Character) => JSON.stringify({
             page1: buildPrintPage1(c, 'it'), page4: buildPrintPage4(c, 'it'), strikes: getStrikeRows(c, { language: 'it' }), block: generateStatBlock(c),
         });
-        const built = wizards.map(s => ({ name: s.name, character: s.build() }));
+        const built = wizards.map(s => ({ name: s.name, ...withChoices(s.build()) }));
         vi.useFakeTimers();
         try {
             for (const w of built) {
                 vi.setSystemTime(new Date('2020-01-01T00:00:00Z'));
-                const first = recalculateCharacter(withSchool(w.character, school!));
+                const first = recalculateCharacter(w.input);
                 vi.setSystemTime(new Date('2030-06-15T12:00:00Z'));
-                const second = recalculateCharacter(withSchool(w.character, school!));
-                expect(hasCurriculum(first), w.name).toBe(true);
+                const second = recalculateCharacter(w.input);
+                expect(first.wizardSpellbook?.spells.filter(e => e.source === 'curriculum'), w.name).toHaveLength(w.count);
                 expect(second.wizardSpellbook, w.name).toStrictEqual(first.wizardSpellbook);
                 expect(read(second), w.name).toBe(read(first));
             }

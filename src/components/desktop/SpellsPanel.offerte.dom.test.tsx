@@ -658,6 +658,56 @@ describe('browser degli incantesimi: offerte per destinazione', () => {
         expect(nomiMostrati()).not.toContain(escluso);
     });
 
+    it('il posto mostra il trucchetto ritirato ancora pronto oggi senza offrirlo di nuovo', async () => {
+        const c = fixture('Q21-mago-bastone-del-fuoco-L5');
+        const id = (name: string) => getSpells().find(s => s.name === name)!.id;
+        const spellId = id('Telekinetic Projectile');
+        const pg = prepareStoredCharacter({ ...c, wizardSpellbook: { spells: [] }, spellcasting: {
+            ...c.spellcasting!, knownSpells: [id('Shield')], preparedSlots: { 0: [{ spellId }] }, withdrawnCurriculum: [spellId],
+        } });
+        await monta(pg);
+        const slots = container.querySelectorAll<HTMLSelectElement>('.spell-actions-row select');
+        expect(slots[0].value).toBe(spellId);
+        expect(slots[0].querySelector<HTMLOptionElement>(`option[value="${spellId}"]`)?.disabled).toBe(true);
+        expect(slots[1].querySelector(`option[value="${spellId}"]`)).toBeNull();
+    });
+
+    it('il libro senza preparazione mostra subito i due trucchetti lanciabili', async () => {
+        const c = fixture('Q21-mago-bastone-del-fuoco-L5');
+        const knownSpells = ['Telekinetic Projectile', 'Protect Companion'].map(name => getSpells().find(s => s.name === name)!.id);
+        const pg = prepareStoredCharacter({ ...c, spellcasting: { ...c.spellcasting!, knownSpells, preparedSlots: {} } });
+        await monta(pg);
+        expect(container.querySelectorAll('#spell-rank-rows-0 .spell-row')).toHaveLength(2);
+        expect(getSpellPrintData(pg).entries[0].cantrips.spells.map(s => s.spell.id)).toEqual(knownSpells);
+    });
+
+    it('Magia Bellica, sei preparati su undici noti anche dopo riapertura', async () => {
+        const scuola = getAllArcaneSchools().find(s => s.name === 'School of Battle Magic')!;
+        const base = recalculateCharacter(applyClassSpecializationSelection(fixture('Q21-mago-bastone-del-fuoco-L5'), scuola.id));
+        const ordinary = getSpells().filter(s => !s.rank && s.traditions.includes('arcane') && !s.traits.includes('focus')
+            && !scuola.curriculumSpells.cantrips.includes(s.id)).slice(0, 10).map(s => s.id);
+        const school = scuola.curriculumSpells.cantrips[0];
+        let pg: Character = { ...base, spellcasting: { ...base.spellcasting!, knownSpells: ordinary },
+            wizardSpellbook: { spells: [{ spellId: school, source: 'curriculum', rank: 0 }] } };
+        const aggiorna = (next: Character) => { pg = prepareStoredCharacter(JSON.parse(JSON.stringify(next))); };
+        const ids = [...ordinary.slice(0, 5), school];
+        await monta(pg, aggiorna);
+        for (const [i, id] of ids.entries()) {
+            const slots = container.querySelectorAll<HTMLSelectElement>('select[aria-label^="' + t('spells.preparedCantrips') + '"]');
+            expect(slots).toHaveLength(6);
+            if (i === 5) expect([...slots[i].options].filter(o => o.value && !o.disabled).map(o => o.value)).toEqual([school]);
+            await act(async () => {
+                slots[i].value = id;
+                slots[i].dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            await monta(pg, aggiorna);
+        }
+        expect(container.textContent).toContain(t('stats.knownSpells') + ' 11');
+        expect(container.textContent).toContain(t('spells.preparedCantrips') + ' 6/6');
+        expect(container.querySelectorAll('#spell-rank-rows-0 .spell-row')).toHaveLength(6);
+        expect(getSpellPrintData(pg).entries[0].cantrips.spells.map(s => s.spell.id)).toEqual(ids);
+    });
+
     it('Mentalismo, ultimo posto di rango 1 con gli altri fuori curriculum', async () => {
         const scuola = getAllArcaneSchools().find(s => s.name === 'School of Mentalism')!;
         let c = recalculateCharacter(applyClassSpecializationSelection(fixture('Q21-mago-bastone-del-fuoco-L5'), scuola.id));

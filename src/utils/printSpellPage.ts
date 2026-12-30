@@ -157,12 +157,14 @@ function entryLines(e: PrintCastingEntry, language: PrintLanguage, compact: bool
         const book = e.cantrips.book;
         const t = makePrintTranslator(language);
         if (book) {
-            out.push({ kind: 'heading', id: 'cantrips', count: `${t('stats.knownSpells')} ${book.spells.length}/${book.limit}` });
+            const total = book.limit ? `${book.spells.length}/${book.limit}` : String(book.spells.length);
+            out.push({ kind: 'heading', id: 'cantrips', count: `${t('stats.knownSpells')} ${total}` });
             for (const r of book.spells) out.push(refLine(r, language));
         }
         const count = e.cantrips.limit > 0 ? `${e.cantrips.spells.length}/${e.cantrips.limit}` : String(e.cantrips.spells.length);
         out.push({ kind: 'heading', id: 'cantrips', count: book ? `${t('spells.preparedCantrips')} ${count}` : count });
         for (const r of e.cantrips.spells) out.push(refLine(r, language));
+        for (const r of e.cantrips.automatic ?? []) out.push(refLine(r, language));
         out.push(...blanksFor(e.cantrips.spells.length, e.cantrips.limit));
     }
     for (const rb of e.ranks) {

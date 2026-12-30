@@ -44,8 +44,9 @@ const drena = (c: Character, quanti = 1) => { let dopo = c; for (let i = 0; i < 
 const senza = (c: Character, f: CharacterFeat) => salva({ ...c, feats: c.feats.filter(x => getFeatById(x.featId)?.id !== getFeatById(f.featId)!.id) });
 const con = (c: Character, f: CharacterFeat) => salva({ ...c, feats: [...c.feats, f] });
 
-describe('Mago della Teoria Magica Unificata: un Drain per ogni rango lanciabile', () => {
-    const ranghi = (level: number) => Math.ceil(level / 2);
+describe('Mago della Teoria Magica Unificata: un Drain per ogni rango richiamabile', () => {
+    // Archwizard's Spellcraft esclude il 10° dagli usi senza consumo di slot.
+    const ranghi = (level: number) => Math.min(9, Math.ceil(level / 2));
 
     it('salendo un livello alla volta è sempre pieno', () => {
         let c = unificato(1);

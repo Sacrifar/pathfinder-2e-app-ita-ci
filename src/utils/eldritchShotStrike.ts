@@ -14,6 +14,7 @@
 import type { ArchetypeSpellcastingEntry, Character } from '../types/character';
 import type { LoadedSpell } from '../data/pf2e-loader';
 import { getSpellById, getSpells } from '../data/pf2e-loader';
+import { bookCantrips } from './spellListData';
 import { getEffectiveFeats } from './featSlotUsage';
 import type { OptionalRollModifier } from './situationalEffects';
 import { describeSpellSave, expendPreparedSpell, imbuedSpellDamage, isSpellstrikeCastTime, withSpellRolls } from './magusSpellstrikeStrike';
@@ -106,8 +107,9 @@ export function getEldritchShotOptions(character: Character): EldritchShotOption
     const mainLabel = sc.archetypeCasting || 'Spellcasting';
     // the effective rank (the one base statistic can be above the stored block: spellStats.ts), not the stored field
     const mainDC = getSpellcastingStats(character).spellDC;
-    const known = (sc.knownSpells || []).map(id => ({ id, spell: getSpellById(id) })).filter(k => !!k.spell);
-    for (const k of known) if (isCantrip(k.spell!)) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, k.id, autoRank);
+    const daily = bookCantrips(character);
+    const known = daily ? [...daily.prepared, ...daily.automatic] : (sc.knownSpells || []).map(id => getSpellById(id));
+    for (const spell of known) if (spell && isCantrip(spell)) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, spell.id, autoRank);
     const repertoire = repertoireSpellRanks(character);
     if (repertoire.size) {
         const free = Object.keys(sc.spellSlots).map(Number).filter(rank => slotFree(sc.spellSlots, rank));
@@ -124,6 +126,7 @@ export function getEldritchShotOptions(character: Character): EldritchShotOption
             if (!repertoire.has(resolveSpell(id)?.id ?? id)) add(ELDRITCH_SHOT_MAIN_SOURCE, mainLabel, mainDC, id, rank);
         };
         for (const [rank, slots] of Object.entries(sc.preparedSlots || {})) {
+            if (rank === '0') continue;
             for (const slot of slots) if (slot?.spellId && !slot.expended) addPrepared(slot.spellId, Number(rank));
         }
         for (const p of sc.preparedSpells || []) {
@@ -136,10 +139,15 @@ export function getEldritchShotOptions(character: Character): EldritchShotOption
     for (const e of entries) {
         const dc = getSpellcastingStats(character, { kind: 'archetype', entry: e }).spellDC;
         const { ids, prep } = archetypeRepertoire(character, e);
+        const dailyBook = bookCantrips(character, e);
+        for (const spell of dailyBook?.prepared ?? []) add(e.archetypeSlug, e.archetype, dc, spell.id, autoRank);
         for (const id of ids) {
             const spell = getSpellById(id);
             if (!spell) continue;
-            if (isCantrip(spell)) { add(e.archetypeSlug, e.archetype, dc, id, autoRank); continue; }
+            if (isCantrip(spell)) {
+                if (!dailyBook) add(e.archetypeSlug, e.archetype, dc, id, autoRank);
+                continue;
+            }
             if (prep?.id === id) {
                 for (const rank of Object.keys(e.spellSlots).map(Number)) {
                     if ((rank === spell.rank || (prep.signature && rank > spell.rank)) && slotFree(e.spellSlots, rank)) {

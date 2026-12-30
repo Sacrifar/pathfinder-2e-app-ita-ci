@@ -227,6 +227,7 @@ export function applyClassSpecializationSelection(character: Character, speciali
         ...character,
         classSpecializationId: mergedSpecId,
     };
+    if (className === 'Wizard') updateData.wizardArcaneSchool = undefined;
     // The Draconic exemplar / Genie type only applies to those bloodlines: drop it when the bloodline changes
     if (className === 'Sorcerer' && character.sorcererExemplar
         && character.classSpecializationId !== mergedSpecId) {

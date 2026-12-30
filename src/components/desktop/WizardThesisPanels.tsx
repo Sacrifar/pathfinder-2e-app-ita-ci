@@ -7,7 +7,7 @@ import type { Character } from '../../types/character';
 import { useLanguage } from '../../hooks/useLanguage';
 import { getStaffPreparationCapacity } from '../../utils/wizardArcaneThesis';
 import {
-    hasSpellBlending, setSpellBlending, hasStaffNexus, getStaffCharges, prepareStaff, spendStaffCharge,
+    hasSpellBlending, setSpellBlending, MAX_BLENDING_RANK, hasStaffNexus, getStaffCharges, prepareStaff, spendStaffCharge,
     hasExperimentalSpellshaping, getDailySpellshapeOptions, setDailySpellshape,
 } from '../../utils/wizardThesisTools';
 import { resolveBondConservation } from '../../utils/wizardBond';
@@ -37,10 +37,15 @@ export const WizardThesisPanels: React.FC<Props> = ({ character, onCharacterUpda
     const it = language === 'it';
     const top = getMaxSlotRank(character);
     const ranks = Array.from({ length: top }, (_, i) => i + 1);
+    const blendRanks = ranks.filter(r => r <= MAX_BLENDING_RANK);
     const [trade, setTrade] = useState({ from: 1, to: 2 });
     const [staffRanks, setStaffRanks] = useState<number[]>([1]);
 
-    const blending = character.wizardSpellBlending;
+    const saved = character.wizardSpellBlending;
+    const blending = saved && {
+        trades: (saved.trades ?? []).filter(tr => tr.to <= MAX_BLENDING_RANK && tr.from <= MAX_BLENDING_RANK),
+        cantripTradeRank: saved.cantripTradeRank && saved.cantripTradeRank <= MAX_BLENDING_RANK ? saved.cantripTradeRank : undefined,
+    };
     const staffCap = getStaffPreparationCapacity(character);
     const dailyOptions = getDailySpellshapeOptions(character);
 
@@ -70,17 +75,17 @@ export const WizardThesisPanels: React.FC<Props> = ({ character, onCharacterUpda
                     </div>
                     <div className="wizard-bond-actions">
                         <select value={trade.from} onChange={e => setTrade({ from: Number(e.target.value), to: Math.min(Number(e.target.value) + 1, top) })}>
-                            {ranks.slice(0, -1).map(r => <option key={r} value={r}>{it ? `2 slot di grado ${r}` : `2 rank-${r} slots`}</option>)}
+                            {blendRanks.slice(0, -1).map(r => <option key={r} value={r}>{it ? `2 slot di grado ${r}` : `2 rank-${r} slots`}</option>)}
                         </select>
                         <select value={trade.to} onChange={e => setTrade({ ...trade, to: Number(e.target.value) })}>
-                            {ranks.filter(r => r > trade.from && r <= trade.from + 2).map(r => <option key={r} value={r}>{it ? `→ 1 slot di grado ${r}` : `→ 1 rank-${r} slot`}</option>)}
+                            {blendRanks.filter(r => r > trade.from && r <= trade.from + 2).map(r => <option key={r} value={r}>{it ? `→ 1 slot di grado ${r}` : `→ 1 rank-${r} slot`}</option>)}
                         </select>
                         <button type="button" className="btn-secondary" onClick={() => onCharacterUpdate(setSpellBlending(character, { ...blending, trades: [...(blending?.trades || []), trade] }))}>
                             {it ? 'Scambia' : 'Trade'}
                         </button>
                         <select value={blending?.cantripTradeRank || ''} onChange={e => onCharacterUpdate(setSpellBlending(character, { trades: blending?.trades || [], cantripTradeRank: e.target.value ? Number(e.target.value) : undefined }))}>
                             <option value="">{it ? 'Nessuno slot → trucchetti' : 'No slot → cantrips'}</option>
-                            {ranks.map(r => <option key={r} value={r}>{it ? `1 slot di grado ${r} → 2 trucchetti` : `1 rank-${r} slot → 2 cantrips`}</option>)}
+                            {blendRanks.map(r => <option key={r} value={r}>{it ? `1 slot di grado ${r} → 2 trucchetti` : `1 rank-${r} slot → 2 cantrips`}</option>)}
                         </select>
                     </div>
                 </div>

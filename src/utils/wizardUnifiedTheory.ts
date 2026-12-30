@@ -8,7 +8,7 @@ import type { LoadedFeat, LoadedSpell } from '../data/pf2e-loader';
 import { getFeats, getSpells } from '../data/pf2e-loader';
 import { isWizardClass } from './wizardBond';
 import { getCharacterArcaneSchool } from './wizardArcaneSchool';
-import { addSpellToSpellbook, removeSpellFromSpellbook } from './wizardSpellbook';
+import { addSpellToSpellbook } from './wizardSpellbook';
 
 /** Foundry _id della scuola: marca i talenti concessi (CharacterFeat.grantedBy). */
 export const UMT_SCHOOL_ID = 'xYYhJtGhFSWNifcO';
@@ -49,9 +49,13 @@ export function setUmtFeat(character: Character, featId: string | undefined): Ch
 export function setUmtSpell(character: Character, spellId: string | undefined): Character {
     let c = character;
     const previous = c.wizardUmtSpell;
-    if (previous && previous !== spellId) c = removeSpellFromSpellbook(c, previous);
+    // A previous choice can coincide with a learned spell. Remove only the school's own entry.
+    const book = character.wizardSpellbook;
+    if (book && previous && previous !== spellId) {
+        c = { ...c, wizardSpellbook: { ...book, spells: book.spells.filter(e => e.schoolGrantId !== UMT_SCHOOL_ID) } };
+    }
     if (!spellId) { const { wizardUmtSpell: _s, ...rest } = c; return rest as Character; }
-    return { ...addSpellToSpellbook(c, spellId, 1, 'feat'), wizardUmtSpell: spellId };
+    return { ...addSpellToSpellbook(c, spellId, 1, 'feat', UMT_SCHOOL_ID), wizardUmtSpell: spellId };
 }
 
 /** Cambio scuola: le scelte della Teoria Magica Unificata non valgono piu'. */

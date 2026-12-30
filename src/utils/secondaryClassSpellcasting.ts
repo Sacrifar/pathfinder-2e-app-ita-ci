@@ -85,6 +85,7 @@ export function processSecondaryClassSpellcasting(character: Character): Charact
     };
     return {
         ...base,
+        ...(config.className === 'Wizard' && v.wizardSpellbook ? { wizardSpellbook: v.wizardSpellbook } : {}),
         spellcasting: {
             ...pickSpellcastingKeys(base.spellcasting, 'class'),
             ...pickSpellcastingKeys(result, 'shared'),

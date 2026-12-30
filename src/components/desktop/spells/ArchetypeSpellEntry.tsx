@@ -33,10 +33,11 @@ interface DirgeControlsProps {
 export function DirgeControls({ character, entry, dirge, onRemove, onCharacterUpdate }: DirgeControlsProps) {
     const { t } = useLanguage();
     const getName = useLocalizedName();
+    if (!dirge.known.length && !dirge.prepared.length) return null;
     return <>
         <div className="spell-actions-row">
-            <span>{t('stats.knownSpells')} {dirge.known.length}/{dirge.bookLimit}</span>
-            {dirge.known.map(s => <button key={s.id} className="spell-action-btn"
+            <span>{t('stats.knownSpells')} {dirge.known.length}{dirge.bookLimit > 0 && `/${dirge.bookLimit}`}</span>
+            {dirge.known.map(s => dirge.protectedIds.has(s.id) ? <span key={s.id}>{getName(s)}</span> : <button key={s.id} className="spell-action-btn"
                 title={t('actions.removeSpell')} onClick={e => onRemove(s.id, e)}>
                 {getName(s)} <Icon name="close" />
             </button>)}
@@ -47,8 +48,9 @@ export function DirgeControls({ character, entry, dirge, onRemove, onCharacterUp
                 aria-label={`${t('spells.preparedCantrips')} ${i + 1}`}
                 onChange={e => onCharacterUpdate(setDirgeCantrip(character, i, e.target.value || null, entry))}>
                 <option value="">{t('spell.notPrepared')}</option>
+                {spell && !dirge.known.includes(spell) && <option value={spell.id} disabled>{getName(spell)}</option>}
                 {dirge.known.map(s => <option key={s.id} value={s.id}
-                    disabled={spell !== s && dirge.prepared.includes(s)}>{getName(s)}</option>)}
+                    disabled={!dirge.canPrepare(i, s)}>{getName(s)}</option>)}
             </select>)}
         </div>
     </>;

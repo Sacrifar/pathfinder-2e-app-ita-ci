@@ -292,9 +292,9 @@ function addSpellActions(view: Character, names: Set<string>) {
     const levelRank = getAutoHeightenRank(view.level);
     for (const entry of [sc, ...getArchetypeEntries(sc)]) {
         const separate = 'archetypeSlug' in entry;
-        // Dedications use the learned rows even for prepared traditions. Only the
-        // Necromancer Dedication has a separate daily choice of cantrips.
+        // Class books and the Necromancer Dedication have daily choices.
         const dirge = dirgeCantrips(view, separate ? entry : undefined);
+        if (dirge) for (const spell of [...dirge.prepared, ...dirge.automatic]) add(spell.id);
         const prepared = !separate && !sc.archetypeCasting && getSpellcasterConfig(view.classId)?.type === 'prepared';
         // A class repertoire can be read before the slots have been initialized.
         // A dedication with no slots only has its cantrips.
@@ -302,7 +302,7 @@ function addSpellActions(view: Character, names: Set<string>) {
             ? levelRank : Math.min(levelRank, getMaxSlotRank({ spellcasting: entry }));
         const repertoire = separate ? archetypeRepertoire(view, entry).ids : getEffectiveRepertoire(view);
         const accepts = (spell: LoadedSpell) => {
-            if (spell.rank === 0) return !dirge || dirge.prepared.some(s => s.id === spell.id);
+            if (spell.rank === 0) return !dirge;
             return !prepared && learnedSpellRank(entry, spell) <= maxRank;
         };
         for (const id of repertoire) add(id, accepts);

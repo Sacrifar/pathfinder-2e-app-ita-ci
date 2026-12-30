@@ -16,7 +16,8 @@ import { parkEntrySlotUses, parkRestrictedUses } from './dormantSlots';
 import { getClassNameById } from '../data/classSpecializations';
 import { getSorcererGiftSpells, getSorcererBloodlineFocusSpells, getAllBloodlineFocusSpellIds } from './sorcererBloodlineSpells';
 import { getWitchSpells, getWitchPatronOf, getAllWitchManagedSpellIds } from './witchSpells';
-import { getInitialSchoolSpell, getAdvancedSchoolSpell, getCharacterArcaneSchoolId, getArcaneSchoolById } from './wizardArcaneSchool';
+import { getInitialSchoolSpell, getAdvancedSchoolSpell, getCharacterArcaneSchoolId, getArcaneSchoolById, getSchoolFocusIds } from './wizardArcaneSchool';
+import { isProjection } from './projectionMark';
 import { hasArchwizardsMight } from './wizardSimpleFeats';
 import { buildSpellMasterySlots, initializeSpellbookWithCurriculum } from './wizardSpellbook';
 import { VERSATILE_FONT_ID } from './clericDivineFont';
@@ -208,7 +209,9 @@ export function ensureClassSpellFeats(input: Character): Character {
 }
 
 function processClassSpellExtrasCore(input: Character, grantsSettled: boolean): Character {
-    const character = grantsSettled ? input : ensureClassSpellFeats(input);
+    const granted = grantsSettled ? input : ensureClassSpellFeats(input);
+    const character = granted.classId && getClassNameById(granted.classId) === 'Wizard'
+        ? initializeSpellbookWithCurriculum(granted) : granted;
     const sc = character.spellcasting;
     if (!sc || !character.classId) return character;
     const className = getClassNameById(character.classId);
@@ -328,8 +331,10 @@ function processClassSpellExtrasCore(input: Character, grantsSettled: boolean): 
     }
 
     // Wizard: Spell Blending (scambi di slot del giorno)
+    let blendedCantrips = 0;
     if (className === 'Wizard') {
         const blended = applySpellBlendingToSlots(character, spellSlots);
+        blendedCantrips = blended.extraCantrips;
         for (const [r, v] of Object.entries(blended.slots)) spellSlots[Number(r)] = v;
     }
 
@@ -346,14 +351,16 @@ function processClassSpellExtrasCore(input: Character, grantsSettled: boolean): 
     if (className === 'Wizard') restrictedSlots.push(...buildSpellMasterySlots(character, sc.restrictedSlots));
 
     // Necromancer grave spells are rebuilt from scratch (class grants + fascination + feats at or below level)
-    const managed = className === 'Necromancer' ? new Set(getAllManagedGraveSpellIds())
+    // The projected second class already drops its previous grants in secondaryClassSpellcasting.
+    const managed = className === 'Wizard' && !isProjection(character) ? getSchoolFocusIds()
+        : className === 'Necromancer' ? new Set(getAllManagedGraveSpellIds())
         : (className === 'Sorcerer' || className === 'Oracle') ? new Set(getAllBloodlineFocusSpellIds())
         : className === 'Witch' ? new Set(getAllWitchManagedSpellIds().focus)
         : className === 'Cleric' ? new Set(Object.values(DOMAINS).flatMap(d => [d.initialSpellId, d.advancedSpellId]))
         : className === 'Druid' ? new Set(getAllDruidOrderSpellIds()) : null;
     // updateSpellSlotsForLevel runs this step again after devotion and archetype grants.
     // A domain spell can belong to another source, which handles its own removals.
-    if (className === 'Cleric' && managed) {
+    if ((className === 'Cleric' || className === 'Wizard') && managed) {
         for (const ids of [sc.archetypeFocusSpells, sc.devotionFocusSpells, sc.customFocusSpells]) {
             for (const id of ids ?? []) managed.delete(id);
         }
@@ -363,7 +370,6 @@ function processClassSpellExtrasCore(input: Character, grantsSettled: boolean): 
         if (id && !focus.includes(id)) focus.push(id);
     };
 
-    let updated: Character = character;
     let knownSpells = sc.knownSpells;
     let grantedSpells: string[] | undefined = sc.grantedSpells;
     if (className === 'Magus') {
@@ -430,7 +436,6 @@ function processClassSpellExtrasCore(input: Character, grantsSettled: boolean): 
     if (className === 'Wizard' && hasSchool) {
         addFocus(getInitialSchoolSpell(character));
         addFocus(getAdvancedSchoolSpell(character));
-        updated = initializeSpellbookWithCurriculum(character);
     } else if (className === 'Sorcerer' || className === 'Oracle') {
         getSorcererBloodlineFocusSpells(character).forEach(addFocus);
         if (className === 'Oracle') getOracleChosenRevelationSpellIds(character).forEach(addFocus); // Diverse / Paradoxical Mystery
@@ -450,20 +455,22 @@ function processClassSpellExtrasCore(input: Character, grantsSettled: boolean): 
     }
 
     // Necromancer Undead Creator: the Create Undead ritual (rebuilt from scratch, only what this step added is removed)
-    let rituals = updated.spellcasting?.rituals ?? sc.rituals;
-    let undeadCreatorRitual = updated.necromancerData?.undeadCreatorRitual;
+    let rituals = sc.rituals;
+    let undeadCreatorRitual = character.necromancerData?.undeadCreatorRitual;
     if (className === 'Necromancer') {
         const ritualId = getSpells().find(sp => sp.isRitual && sp.name === 'Create Undead')?.id;
         const has = hasNecromancerFeat(character, NECROMANCER_FEAT_IDS.UNDEAD_CREATOR);
         if (ritualId && has && !(rituals || []).includes(ritualId)) { rituals = [...(rituals || []), ritualId]; undeadCreatorRitual = true; }
         else if (ritualId && !has && undeadCreatorRitual) { rituals = (rituals || []).filter(r => r !== ritualId); undeadCreatorRitual = false; }
     }
+    const { blendedCantrips: _previousTrade, ...casting } = sc;
     const result: Character = {
-        ...updated,
-        ...(className === 'Necromancer' && undeadCreatorRitual !== updated.necromancerData?.undeadCreatorRitual
-            ? { necromancerData: { ...updated.necromancerData, undeadCreatorRitual } } : {}),
+        ...character,
+        ...(className === 'Necromancer' && undeadCreatorRitual !== character.necromancerData?.undeadCreatorRitual
+            ? { necromancerData: { ...character.necromancerData, undeadCreatorRitual } } : {}),
         spellcasting: {
-            ...(updated.spellcasting || sc),
+            ...casting,
+            ...(blendedCantrips ? { blendedCantrips } : {}),
             ...(rituals !== undefined ? { rituals } : {}),
             spellSlots,
             ...(witchTradition ? { tradition: witchTradition } : {}),
@@ -473,7 +480,7 @@ function processClassSpellExtrasCore(input: Character, grantsSettled: boolean): 
             ...(className === 'Sorcerer' && sc.spellRanks && sc.grantedSpells?.length ? {
                 spellRanks: Object.fromEntries(Object.entries(sc.spellRanks).filter(([id]) => !sc.grantedSpells?.includes(id))),
             } : {}),
-            knownSpells: updated.spellcasting?.knownSpells === sc.knownSpells ? knownSpells : Array.from(new Set([...(updated.spellcasting?.knownSpells || []), ...knownSpells])),
+            knownSpells,
             restrictedSlots: restrictedSlots.length ? restrictedSlots : undefined,
         },
     };

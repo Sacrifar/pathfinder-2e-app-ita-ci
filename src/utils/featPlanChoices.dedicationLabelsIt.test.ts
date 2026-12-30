@@ -30,7 +30,10 @@ const withFeat = (featId: string): Character => ({
 
 describe('Dedizioni: etichette delle scelte in IT', () => {
     it('Dedizione del Mago: le scuole arcane usano i nomi IT della classe Mago, i value restano gli id', () => {
-        const slot = (language: 'en' | 'it') => getFeatPlanChoices(withFeat('wizard-dedication'), labels(language)).find(s => s.id === 'feat-0-school')!;
+        // Include both restricted schools in the localization check.
+        const c = withFeat('wizard-dedication');
+        const all = { ...c, feats: [...c.feats, ...['elementalist-dedication', 'runelord-dedication'].map(featId => ({ ...c.feats[0], featId }))] };
+        const slot = (language: 'en' | 'it') => getFeatPlanChoices(all, labels(language)).find(s => s.id === 'feat-0-school')!;
         const itSlot = slot('it');
         const schools = getAllArcaneSchools();
         expect(itSlot.options.length).toBe(schools.length);

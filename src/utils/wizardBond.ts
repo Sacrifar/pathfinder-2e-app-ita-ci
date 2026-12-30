@@ -59,7 +59,8 @@ export function isUnifiedMagicalTheory(character: Character): boolean {
 
 /** Usi giornalieri di Drain Bonded Item: 1; con la Teoria Magica Unificata uno per rango lanciabile; +1 con Superior Bond. */
 export function getDrainBondedItemUses(character: Character): number {
-    const base = isUnifiedMagicalTheory(character) ? Math.max(1, getMaxSlotRank(character)) : 1;
+    // Archwizard's Spellcraft excludes rank 10 from casting without expending a slot.
+    const base = isUnifiedMagicalTheory(character) ? Math.min(9, Math.max(1, getMaxSlotRank(character))) : 1;
     return base + (hasActive(character, IDS.superiorBond) ? 1 : 0);
 }
 

@@ -88,7 +88,7 @@ export interface PrintCastingEntry {
     stats: SpellcastingStats;
     /** La fonte rende distintivo l'intero repertorio, a prescindere dalle singole scelte. */
     allSignature?: boolean;
-    cantrips: { limit: number; spells: PrintSpellRef[]; book?: { limit: number; spells: PrintSpellRef[] } };
+    cantrips: { limit: number; spells: PrintSpellRef[]; automatic?: PrintSpellRef[]; book?: { limit: number; spells: PrintSpellRef[] } };
     ranks: PrintRankBlock[];
     /** Slot ristretti (Fonte Divina...), solo per la voce di classe. */
     restrictedSlots: RestrictedSlot[];
@@ -258,7 +258,8 @@ function classEntry(character: Character, allSpells: readonly LoadedSpell[], res
         stats,
         cantrips: dirge ? {
             limit: dirge.limit, spells: dirge.prepared.map(s => ref(s, 0)),
-            book: { limit: getCantripsKnownLimit(character), spells: dirge.known.map(s => ref(s, 0)) },
+            automatic: dirge.automatic.map(s => ref(s, 0)),
+            book: { limit: dirge.bookLimit, spells: dirge.known.map(s => ref(s, 0)) },
         } : { limit: getCantripsKnownLimit(character), spells: (byRank[0] || []).map(s => ref(s, 0)) },
         ranks,
         restrictedSlots: sc.restrictedSlots ?? [],

@@ -159,7 +159,10 @@ describe('Dual Class: la specializzazione scelta dopo, su un blocco che esiste g
     });
 
     it('Mago con la scuola elementale come seconda classe: la riga dell\'elemento compare sotto la scuola', () => {
-        const c = choose(dual('Fighter', 'Wizard', 3), ELEMENTAL_SCHOOL_ID);
+        expect(secondRows(dual('Fighter', 'Wizard', 3))[0].options.map(o => o.value)).not.toContain(ELEMENTAL_SCHOOL_ID);
+        const c = choose(dual('Fighter', 'Wizard', 3, {
+            feats: [{ featId: 'elementalist-dedication', source: 'class', level: 2 }],
+        }), ELEMENTAL_SCHOOL_ID);
         const element = getFeaturePlanChoices(c, labels).find(p => p.id === 'second-wizard-element');
         expect(element).toMatchObject({ parentId: 'secondaryClassSpecialization' });
         const fire = element!.select(c, 'fire');

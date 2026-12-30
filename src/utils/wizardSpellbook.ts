@@ -5,7 +5,7 @@
  * Wizard spellbook system:
  * - Spellbook contains all learned spells (separate from prepared spells)
  * - Spells can be added to spellbook through Learn a Spell activity
- * - Curriculum spells are automatically added to spellbook
+ * - School choices grant additional spells when the corresponding rank is reached
  * - Some feats grant additional spellbook slots or learning benefits
  */
 
@@ -13,7 +13,8 @@ import type { Character, RestrictedSlot } from '../types/character';
 import { getClassIdByName } from '../data/classMetadata';
 import { getSpellById, type LoadedSpell } from '../data/pf2e-loader';
 import { getSpellByStoredId } from './spellSlug';
-import { getAllCurriculumSpells, getCharacterArcaneSchoolId } from './wizardArcaneSchool';
+import { getCurriculumSpellsForRank, getCharacterArcaneSchoolId } from './wizardArcaneSchool';
+import { getAutoHeightenRank } from './spellRanks';
 import { characterHasEffectiveFeatId, featIdMatches } from './featIdMatch';
 import { isSuspendedFeatGrant } from './featSlotUsage';
 
@@ -28,17 +29,8 @@ const hasEffectiveFeat = characterHasEffectiveFeatId;
 // SPELLBOOK DATA TYPES
 // ============================================
 
-export interface WizardSpellbookEntry {
-    spellId: string;
-    rank: number;
-    source: 'curriculum' | 'learned' | 'feat' | 'thesis';
-    dateAdded?: string;
-}
-
-export interface WizardSpellbookData {
-    spells: WizardSpellbookEntry[];
-    signatureSpells?: string[]; // Signature spells (from feats like Spell Mastery)
-}
+export type WizardSpellbookData = NonNullable<Character['wizardSpellbook']>;
+export type WizardSpellbookEntry = WizardSpellbookData['spells'][number];
 
 // ============================================
 // UTILITY FUNCTIONS
@@ -89,7 +81,8 @@ export function addSpellToSpellbook(
     character: Character,
     spellId: string,
     rank: number,
-    source: WizardSpellbookEntry['source'] = 'learned'
+    source: WizardSpellbookEntry['source'] = 'learned',
+    schoolGrantId?: string,
 ): Character {
     const spellbook = getWizardSpellbook(character);
 
@@ -102,6 +95,7 @@ export function addSpellToSpellbook(
         spellId,
         rank,
         source,
+        ...(schoolGrantId ? { schoolGrantId } : {}),
         dateAdded: new Date().toISOString(),
     };
 
@@ -130,39 +124,69 @@ export function removeSpellFromSpellbook(character: Character, spellId: string):
     };
 }
 
-/**
- * Initialize spellbook with curriculum spells
- * This is called when a wizard selects their arcane school
- */
-export function initializeSpellbookWithCurriculum(character: Character): Character {
-    const curriculumSpells = getAllCurriculumSpells(character);
-    const spellbook = getWizardSpellbook(character);
-
-    // Add curriculum spells that aren't already in spellbook
-    const newEntries: WizardSpellbookEntry[] = [];
-    for (const spellId of curriculumSpells) {
-        if (!isSpellInSpellbook(character, spellId)) {
-            newEntries.push({
-                spellId,
-                rank: 1, // Default rank, will be updated as character levels
-                // Automatic entries have no learning date. A clock here makes two
-                // preparations of the same legacy sheet disagree during cloud sync.
-                source: 'curriculum',
-            });
+/** Player Core p. 198. The two first-rank choices must be distinct even after editing the first. */
+export function getCurriculumChoices(character: Character) {
+    const schoolId = getCharacterArcaneSchoolId(character);
+    if (!schoolId || !isWizard(character)) return [];
+    const saved = character.wizardSpellbook?.curriculum;
+    const picks = saved?.schoolId === schoolId ? saved.picks : {};
+    const choices = [];
+    for (let rank = 0; rank <= Math.min(9, getAutoHeightenRank(character.level)); rank++) {
+        const spells = [...new Set(getCurriculumSpellsForRank(character, rank))].map(resolveSpell)
+            .filter((s): s is LoadedSpell => !!s && s.rank === rank);
+        for (let index = 0; index < Math.min(spells.length, rank === 1 ? 2 : 1); index++) {
+            const prefix = 'wizard-curriculum-' + rank + '-';
+            const id = prefix + index;
+            const options = spells.filter(s => s.id !== picks[prefix + (1 - index)]);
+            const value = options.find(s => s.id === picks[id])?.id;
+            choices.push({ id, rank, index, schoolId, options, value });
         }
     }
+    return choices;
+}
 
-    if (newEntries.length === 0) {
-        return character;
+export function selectCurriculumSpell(character: Character, choice: { id: string; schoolId: string }, value: string): Character {
+    const current = getCurriculumChoices(character).find(c => c.schoolId === choice.schoolId && c.id === choice.id);
+    if (!current || (value && !current.options.some(s => s.id === value))) return character;
+    const book = getWizardSpellbook(character);
+    const picks = book.curriculum?.schoolId === choice.schoolId ? { ...book.curriculum.picks } : {};
+    if (value) picks[choice.id] = value;
+    else delete picks[choice.id];
+    return { ...character, wizardSpellbook: { ...book, curriculum: { schoolId: choice.schoolId, picks } } };
+}
+
+/** Keep all unmarked entries, including legacy curriculum rows. Neither source nor date proves ownership. */
+export function initializeSpellbookWithCurriculum(character: Character): Character {
+    const book = character.wizardSpellbook;
+    if (!book) return character;
+    const { curriculum, ...rest } = book;
+    const spells = book.spells.filter(e => !e.curriculumSlot).map(e => {
+        const spell = resolveSpell(e.spellId);
+        return spell && spell.rank !== e.rank ? { ...e, rank: spell.rank } : e;
+    });
+    const school = curriculum && curriculum.schoolId === getCharacterArcaneSchoolId(character) ? curriculum : undefined;
+    if (school) {
+        const stored = new Set(spells.map(e => resolveSpell(e.spellId)?.id));
+        for (const { id, rank, value } of getCurriculumChoices(character)) {
+            if (value && !stored.has(value)) spells.push({ spellId: value, rank, source: 'curriculum', curriculumSlot: id });
+        }
     }
-
-    return {
-        ...character,
-        wizardSpellbook: {
-            ...spellbook,
-            spells: [...spellbook.spells, ...newEntries],
-        },
-    };
+    const next = { ...character, wizardSpellbook: { ...rest, spells, ...(school ? { curriculum: school } : {}) } };
+    const sc = character.spellcasting;
+    if (!sc?.preparedSlots) return next;
+    // A lower level hides a grant but keeps its answer. A school change can
+    // withdraw even a hidden grant, so include the previous school's answers.
+    const kept = new Set(Object.values(school?.picks ?? {}));
+    const lost = new Set(book.spells.filter(e => e.curriculumSlot && !kept.has(e.spellId)).map(e => e.spellId));
+    if (!school && curriculum) for (const id of Object.values(curriculum.picks)) lost.add(id);
+    if (!lost.size) return next;
+    const pending = new Set(sc.withdrawnCurriculum);
+    for (const slot of Object.values(sc.preparedSlots).flat()) {
+        for (const id of [slot.swappedFrom ?? slot.spellId, slot.altSpellId]) {
+            if (id && lost.has(resolveSpell(id)?.id ?? id)) pending.add(id);
+        }
+    }
+    return pending.size ? { ...next, spellcasting: { ...sc, withdrawnCurriculum: [...pending] } } : next;
 }
 
 /**
@@ -220,8 +244,7 @@ export function getSpellbookCapacity(_character: Character): number {
 /**
  * Get number of spells learned from each source
  */
-export function getSpellbookSourceBreakdown(character: Character): Record<string, number> {
-    const spells = getSpellbookSpells(character);
+export function getSpellbookSourceBreakdown(character: Character, spells = getBookSpellEntries(character)): Record<string, number> {
     const breakdown: Record<string, number> = {
         curriculum: 0,
         learned: 0,
@@ -273,8 +296,8 @@ export function hasSpellMastery(character: Character): boolean {
 // Model: the picks are the spell ids in `choices` of the feat entry (nothing outside `character`); each valid pick becomes a restricted slot
 // (`restrictedSlots`, source 'spell-mastery', see buildSpellMasterySlots) of the spell's rank that only holds that spell. A pick is valid when
 // the spell is in the wizard's book (the same book the app prepares from: `spellcasting.knownSpells` plus `wizardSpellbook`, see
-// getBookSpellIds), is not a cantrip or ritual, has a rank 1-9 (from the spell DATA: the rank stored on a spellbook entry is a placeholder
-// for curriculum spells) and no later pick has the same rank (the last pick of a rank wins); at most four count. Picks that do not count (no longer in the book, same rank,
+// getBookSpellIds), is not a cantrip or ritual, has a rank 1-9 from the catalog and no later pick has the same rank
+// (the last pick of a rank wins); at most four count. Picks that do not count (no longer in the book, same rank,
 // beyond four) stay saved (builder invariant) but weigh on neither the limit of four nor the ranks: they can be removed from the modal.
 // The week of downtime to change the picks is not enforced.
 
@@ -482,9 +505,9 @@ export function getSpellbookStats(character: Character): {
     bySource: Record<string, number>;
     signatureSpells: number;
 } {
-    const spells = getSpellbookSpells(character);
+    const spells = getBookSpellEntries(character);
     const byRank: Record<number, number> = {};
-    const bySource = getSpellbookSourceBreakdown(character);
+    const bySource = getSpellbookSourceBreakdown(character, spells);
 
     spells.forEach(spell => {
         byRank[spell.rank] = (byRank[spell.rank] || 0) + 1;

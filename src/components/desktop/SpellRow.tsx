@@ -35,7 +35,7 @@ import { getDeepLoreSpellsForRepertoire } from '../../utils/deepLore';
 import { polymathPreparation } from '../../utils/esotericPolymath';
 import { isArcaneLoan } from '../../utils/sorcererEvolutions';
 import { isReanimatorSignature } from '../../utils/reanimatorFeats';
-import { clearPreparedSlot, castPreparedSlot, restorePreparedSlot } from '../../utils/preparedSlots';
+import { clearPreparedSlot, castPreparedSlot, restorePreparedSlot, isPreparedCaster, getPreparationSource } from '../../utils/preparedSlots';
 import { applySpellshapesOnCast } from '../../utils/spellshapeBar';
 import { castRestrictedSlotOf } from '../../utils/spellsPanelState';
 import { applySpellshapeDamageType } from '../../utils/spellshapeEffects';
@@ -383,7 +383,8 @@ export const SpellRow = React.memo(function SpellRow({
                 )}
 
                 {/* Remove button */}
-                {!isLockedSpell && !arcaneLoan && !restricted && !protectedByDeepLore && !freeRank && (
+                {!isLockedSpell && !arcaneLoan && !restricted && !protectedByDeepLore && !freeRank
+                    && !(isCantrip && isPreparedCaster(character) && getPreparationSource(character) === 'book') && (
                     <button
                         className="spell-remove-btn"
                         onClick={(e) => {

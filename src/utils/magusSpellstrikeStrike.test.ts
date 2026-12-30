@@ -27,7 +27,9 @@ function magus(level = 5): Character {
         spellcasting: {
             ...sc,
             knownSpells: [spell('Ray of Frost').id, spell('Electric Arc').id, spell('Fear').id],
-            preparedSlots: { 1: [{ spellId: spell('Fear').id }, { spellId: spell('Force Barrage').id }], 2: [{ spellId: spell('Acid Arrow').id, expended: true }, { spellId: spell('Dehydrate').id }], 3: [{ spellId: spell('Fireball').id }] },
+            spellcastingType: 'prepared',
+            preparedSlots: { 0: [{ spellId: spell('Ray of Frost').id }, { spellId: spell('Electric Arc').id }],
+                1: [{ spellId: spell('Fear').id }, { spellId: spell('Force Barrage').id }], 2: [{ spellId: spell('Acid Arrow').id, expended: true }, { spellId: spell('Dehydrate').id }], 3: [{ spellId: spell('Fireball').id }] },
         },
     };
 }

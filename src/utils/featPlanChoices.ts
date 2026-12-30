@@ -39,6 +39,7 @@ import { reconcileDedicationTracking, localizeArchetypeName } from './archetypeD
 import { classes, getAncestryById, getFeatById, getHeritageById, getHeritages, getSpellById, getSpells, getWeapons, heritages } from '../data';
 import { isPresetGrantedLore } from './grantedLore';
 import { getInvalidAncestryFeats, recalculateCharacter } from './characterRecalculator';
+import { keepReadyCantrips } from './spellListData';
 import { DRACONIC_EXEMPLARS, getDedicationBloodlineKey, isSorcererClass } from './bloodlineSkills';
 import { additionalLoreCopiesOf, buildWalkContext, isGrantLoreChoice, canonicalSkillName, getDedicationMystery, QUAH_SKILLS, quahSkill, quahTraining, replacesEarlierLore } from './featSkillGrantWalk';
 import { getMysteryById } from './oracleMystery';
@@ -69,7 +70,7 @@ import { getClassFeatureNameIt } from '../data/classFeatureNamesIt';
 import { getInventorSlotOptions, getUnfitModification, modificationName, withInventorModification } from './inventorModificationSlots';
 import { LIGHT_MORTAR_MODIFICATIONS } from './inventorLightMortar';
 import { getSelectedBlessings, blessingOfPick } from './championBlessingChoice';
-import { getArcaneSchoolById, getArcaneSchoolName } from './wizardArcaneSchool';
+import { getArcaneSchoolById, getArcaneSchoolName, wizardSchoolOptions } from './wizardArcaneSchool';
 import { getVerdantWeaponOptions, isVerdantWeaponFeatId, legacyVerdantPick } from './druidGaps';
 import { getIkonById } from './exemplarIkons';
 import { EPITHET_SPARK_GRANT } from './exemplarEpithets';
@@ -101,6 +102,7 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     const feat = entry && getFeatById(entry.featId);
     if (!feat) return character;
     const parsed = parseFeatChoices(feat);
+    if (feat.id === 'wizard-dedication' && flag === 'school' && value && !wizardSchoolOptions(character).some(s => s.id === value)) return character;
     const quahSubject = feat.id === 'quah-bond' && flag === 'quahLore';
     if (quahSubject) {
         // Only the subject field can clear a named Lore while keeping the category selected.
@@ -246,7 +248,7 @@ export function setFeatPlanChoice(character: Character, entryIndex: number, flag
     // The choice is the type; the flags and the silver weakness saved with it are only a cache (getWerecreatureArchetype always derives them)
     if (feat.id === 'werecreature-dedication' && flag === 'werecreatureDedication') updated = { ...updated, werecreatureArchetype: { ...savedWerecreatureState(character), selectedType: value as NonNullable<Character['werecreatureArchetype']>['selectedType'] } };
     // A Dedication this choice grants (Multitalented picks one) must be tracked, or its archetype feats stay hidden
-    return recalculateCharacter(reconcileDedicationTracking(updated));
+    return keepReadyCantrips(character, recalculateCharacter(reconcileDedicationTracking(updated)));
 }
 
 const SECRET_SOCIETIES = [
@@ -345,6 +347,7 @@ function choicePrompt(choice: FeatChoice, labels: PlanChoiceLabels): string {
         'Uncommon weapon (treated as simple, or martial if advanced)': 'featChoice.uncommonWeapon',
         // Prompts of choices built by hand in featChoiceParsing.ts (no ChoiceSet in the data)
         'Favored terrain': 'ranger.terrain.title', 'Warden spell': 'featChoice.wardenSpell', 'Focus spell': 'featChoice.focusSpell',
+        'Prey category': 'ranger.favoredPrey.category',
         'Monk qi spell': 'featChoice.qiSpell', 'Shadowdancer focus spell': 'featChoice.shadowdancerSpell',
         'Druidic Order': 'featChoice.druidicOrder', 'Hybrid Study (conflux spell)': 'featChoice.hybridStudy',
         "Deity's alternate domain": 'featChoice.altDomain', 'Domain (advanced domain spell)': 'featChoice.advancedDomain',
@@ -466,6 +469,7 @@ export function getFeatPlanChoices(plan: Character, shown: PlanChoiceLabels, onl
         const innate = getInnateSpellSource(feat.rawId || feat.id);
         const innateSelections = innate ? getSpellSelections(feat.rawId || feat.id, character) : [];
         const choiceSource = (flag: string) => feat.id === 'gunslinger-dedication' && flag === 'way' ? Object.values(GUNSLINGER_WAYS)
+                : feat.id === 'wizard-dedication' && flag === 'school' ? wizardSchoolOptions(character, getFeatChoiceValue(entry, feat, flag))
                 : feat.id === 'psychic-dedication' && flag === 'consciousMind' ? PSYCHIC_CONSCIOUS_MINDS
                 : feat.id === 'swashbuckler-dedication' && flag === 'swashbucklersStyle' ? Object.values(SWASHBUCKLER_STYLES)
                 : feat.id === 'thaumaturge-dedication' && flag === 'implement' ? THAUMATURGE_IMPLEMENTS
@@ -990,6 +994,7 @@ export function getFeatPlanChoices(plan: Character, shown: PlanChoiceLabels, onl
                 }
                 // Favored Terrain (Ranger): the value is the English slug, the label comes from the Ranger terrain names
                 if (choice.flag === 'terrain' && (FAVORED_TERRAINS as readonly string[]).includes(value)) return labels.t(`ranger.terrain.${value}`);
+                if (choice.flag === 'favoredPrey') return labels.t(`ranger.favoredPrey.${value}`);
                 // Spellcasting tradition options (Eldritch Archer / Cathartic Mage Dedication...): the tradition trait, localized
                 if (choice.flag === 'tradition' && TRADITIONS.includes(value.toLowerCase())) return localizeTrait(value.toLowerCase(), labels.language, labels.t, true);
                 // Sorcerer bloodlines (Crossblooded Evolution, Sorcerer Dedication): the class's Italian bloodline names

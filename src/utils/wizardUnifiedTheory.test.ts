@@ -47,7 +47,7 @@ describe('Teoria Magica Unificata: scelte nel piano', () => {
         c = slotsOf(c).find(s => s.id === 'wizard-umt-spell')!.select(c, second);
         expect(getSpellbookSpells(c).filter(e => e.source === 'feat').map(e => e.spellId)).toEqual([second]);
         // altra scuola: scelte ripulite
-        const other = getAllArcaneSchools().find(s => !/Unified/.test(s.name))!;
+        const other = getAllArcaneSchools().find(s => s.name === 'School of Battle Magic')!;
         const back = slotsOf(c).find(s => s.id === 'wizard-school')!.select(c, other.id);
         expect(getUmtFeatEntry(back)).toBeUndefined();
         expect(back.wizardUmtSpell).toBeUndefined();

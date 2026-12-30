@@ -3,6 +3,7 @@ import { FUSE_ID } from './fuseStance';
 import { getFeatSkillGrantByName } from '../data/featSkillGrants';
 import { LoadedFeat, getSpells, getFeatById as findFeat } from '../data/pf2e-loader';
 import { recalculateCharacter } from './characterRecalculator';
+import { keepReadyCantrips } from './spellListData';
 import { initializeArchetypeSpellcasting } from './spellcastingInitializer';
 import { reconcileCraftingChoices } from './alchemicalCraftingFormulas';
 import { completeLegacyGrants, linkGrantsForRemoval, reconcileDedicationTracking } from './archetypeDedication';
@@ -311,7 +312,7 @@ export function applyFeatSelection(character: Character, selection: FeatSelectio
     // Handle archetype spellcasting (for devotion spells from archetype dedications)
     // This must be after recalculateCharacter and after innate spell handling
     updatedCharacter = initializeArchetypeSpellcasting(updatedCharacter);
-    return reconcileCraftingChoices(character, updatedCharacter);
+    return reconcileCraftingChoices(character, keepReadyCantrips(character, updatedCharacter));
 }
 
 /**

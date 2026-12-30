@@ -1421,7 +1421,11 @@ export interface Character {
         /** Chosen rank when a dedication occupies the main block (same meaning as on its separate entry). */
         spellRanks?: Record<string, number>;
         preparedSpells?: PreparedSpell[];
-        /** Slot-by-slot preparation for prepared casters (index = slot, rank >= 1). May be longer than the current slot max (level went down) */
+        /** Curriculum spells still prepared today after a change of school or formula. Recheck their source at rest. */
+        withdrawnCurriculum?: string[];
+        /** Rebuilt with spellSlots, only for a paid Spell Blending trade. */
+        blendedCantrips?: number;
+        /** Slot-by-slot preparation (rank 0 for book cantrips). May be longer than the current slot max (level went down) */
         preparedSlots?: { [rank: number]: PreparedSlot[] };
         /** Last complete preparation (saved at the first slot spent of the day), for "Repeat last preparation"; never holds `expended` */
         lastPreparedSlots?: { [rank: number]: PreparedSlot[] };
@@ -1709,8 +1713,11 @@ export interface Character {
             spellId: string;  // Spell ID
             rank: number;  // Spell rank (0-9)
             source: 'curriculum' | 'learned' | 'feat' | 'thesis';  // How spell was added
+            curriculumSlot?: string; // Rebuilt from the plan, never inferred on legacy entries
+            schoolGrantId?: string; // School responsible for an extra spell outside the curriculum
             dateAdded?: string;  // ISO date string when spell was learned
         }>;
+        curriculum?: { schoolId: string; picks: Record<string, string> };
         signatureSpells?: string[];  // Spell IDs for signature spells (from Spell Mastery feat)
     };
 

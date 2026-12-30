@@ -996,7 +996,7 @@ export const SpellsPanel: React.FC<SpellsPanelProps> = React.memo(({
                 {/* Cantrips */}
                 {dirge ? <>
                     <DirgeControls character={character} dirge={dirge} onRemove={handleRemoveSpell} onCharacterUpdate={onCharacterUpdate} />
-                    {renderSpellLevelGroup(0, dirge.prepared, dirge.prepared.length)}
+                    {renderSpellLevelGroup(0, dirge.prepared, dirge.prepared.length, dirge.automatic)}
                 </> : renderSpellLevelGroup(0, knownSpellsByLevel[0] || [], cantripsKnownLimit)}
 
                 {/* Ranked Spells */}

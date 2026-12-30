@@ -10,6 +10,8 @@ export interface DedicationSpellcastingConfig {
     keyChoices?: [Ability, Ability];
     /** Cantrips that can be prepared / known from the dedication */
     cantrips: number;
+    /** For book dedications, the size of the starting selection, distinct from daily preparation. */
+    bookCantrips?: number;
     /** The dedication itself grants no spellcasting: it starts with the Basic Spellcasting feat (Summoner) */
     fromBasic?: boolean;
     /** Feat slugs when they don't follow `<slug>-dedication` / `<tier>-<slug>-spellcasting` */
@@ -32,17 +34,17 @@ export const tierFeats = (dedication: string, suffix: string) => ({
 
 /** Keyed by archetype slug (feat slugs: `<slug>-dedication`, `basic-<slug>-spellcasting`, ...) */
 export const DEDICATION_SPELLCASTING: Record<string, DedicationSpellcastingConfig> = {
-    wizard: { archetype: 'Wizard', tradition: 'arcane', type: 'prepared', keyAbility: 'int', cantrips: 2 },
+    wizard: { archetype: 'Wizard', tradition: 'arcane', type: 'prepared', keyAbility: 'int', cantrips: 2, bookCantrips: 4 },
     cleric: { archetype: 'Cleric', tradition: 'divine', type: 'prepared', keyAbility: 'wis', cantrips: 2 },
     druid: { archetype: 'Druid', tradition: 'primal', type: 'prepared', keyAbility: 'wis', cantrips: 2 },
     animist: { archetype: 'Animist', tradition: 'divine', type: 'prepared', keyAbility: 'wis', cantrips: 2 },
-    magus: { archetype: 'Magus', tradition: 'arcane', type: 'prepared', keyAbility: 'int', cantrips: 2 },
-    witch: { archetype: 'Witch', tradition: 'patron', type: 'prepared', keyAbility: 'int', cantrips: 1 },
+    magus: { archetype: 'Magus', tradition: 'arcane', type: 'prepared', keyAbility: 'int', cantrips: 2, bookCantrips: 4 },
+    witch: { archetype: 'Witch', tradition: 'patron', type: 'prepared', keyAbility: 'int', cantrips: 1, bookCantrips: 2 },
     sorcerer: { archetype: 'Sorcerer', tradition: 'bloodline', type: 'spontaneous', keyAbility: 'cha', cantrips: 2 },
     bard: { archetype: 'Bard', tradition: 'occult', type: 'spontaneous', keyAbility: 'cha', cantrips: 2 },
     oracle: { archetype: 'Oracle', tradition: 'divine', type: 'spontaneous', keyAbility: 'cha', cantrips: 2 },
     psychic: { archetype: 'Psychic', tradition: 'occult', type: 'spontaneous', keyAbility: 'choice', cantrips: 1 },
-    necromancer: { archetype: 'Necromancer', tradition: 'occult', type: 'prepared', keyAbility: 'int', cantrips: 2 },
+    necromancer: { archetype: 'Necromancer', tradition: 'occult', type: 'prepared', keyAbility: 'int', cantrips: 2, bookCantrips: 4 },
     summoner: { archetype: 'Summoner', tradition: 'choice', type: 'spontaneous', keyAbility: 'cha', cantrips: 2, fromBasic: true },
     pactbreaker: { archetype: 'Infernal Pactbreaker', tradition: 'divine', type: 'prepared', keyAbility: 'int', cantrips: 2, feats: tierFeats('infernal-pactbreaker-dedication', 'pactbreaker-spellcasting') },
     prophet: { archetype: 'Prophet of Kalistrade', tradition: 'occult', type: 'spontaneous', keyAbility: 'cha', cantrips: 2, feats: tierFeats('prophet-of-kalistrade-dedication', 'prophet-spellcasting') },
