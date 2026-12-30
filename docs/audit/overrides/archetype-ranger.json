@@ -1,0 +1,27 @@
+{
+ "Advanced Hunter's Trick": {
+  "status": "C",
+  "priority": "M",
+  "note": "nessun riferimento: scelta del talento ranger (meta' livello) non offerta"
+ },
+ "Basic Hunter's Trick": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento ranger 1-2; filtro livello non verificato"
+ },
+ "Master Spotter (Ranger)": {
+  "status": "A",
+  "priority": "M",
+  "note": "Percezione maestra (subfeatures)"
+ },
+ "Ranger Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "CD ranger e Sopravvivenza (subfeatures/ActiveEffectLike); Cacciare la preda e GrantItem non verificati per l'archetipo; flag rangerDedicationCount non letto"
+ },
+ "Ranger Resiliency": {
+  "status": "D",
+  "priority": "L",
+  "note": "FlatModifier PF a formula (rangerDedicationCount) non letto"
+ }
+}
