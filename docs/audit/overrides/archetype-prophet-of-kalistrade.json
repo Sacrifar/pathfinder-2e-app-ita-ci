@@ -1,0 +1,47 @@
+{
+ "Basic Prophet Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "slot rango 1/2/3 spontanei (dedicationSpellcasting)"
+ },
+ "Expert Prophet Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza esperta + slot 4-6 (dedicationSpellcasting)"
+ },
+ "Fortune's Favor": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier prove con predicato (opzionale); frequenza testo"
+ },
+ "Master Merchant": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Master Prophet Spellcasting": {
+  "status": "A",
+  "priority": "M",
+  "note": "competenza maestra + slot 7-8 (dedicationSpellcasting)"
+ },
+ "Prolific Prophet Spellcasting": {
+  "status": "D",
+  "priority": "L",
+  "note": "talento di ampiezza non registrato in ARCHETYPE_BREADTH_FEATS"
+ },
+ "Prophet of Kalistrade Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Societa' esperta (featSkillGrants) e competenza di lancio (dedicationSpellcasting)"
+ },
+ "Prophet's Lockbox": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Smile at Failure": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier iniziativa/prove con predicato (opzionale)"
+ }
+}
