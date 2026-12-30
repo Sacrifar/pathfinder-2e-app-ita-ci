@@ -1,0 +1,45 @@
+diff --git a/src/components/desktop/DetailModal.tsx b/src/components/desktop/DetailModal.tsx
+--- a/src/components/desktop/DetailModal.tsx
++++ b/src/components/desktop/DetailModal.tsx
+@@ -1,2 +1,3 @@
+-import { RichDescription } from '../common/RichDescription';
++import { DegreeOfSuccessText } from '../common/DegreeOfSuccessText';
++import { cleanDescriptionForDisplay } from '../../data/pf2e-loader';
+ import React, { useEffect, useRef, type ReactNode } from 'react';
+@@ -109,3 +110,3 @@ export const ActionDetailContent: React.FC<ActionDetailProps> = ({
+             </div>}
+-            <RichDescription className="action-full-description" html={rawDescription || description} language={language} />
++            <p className="action-full-description"><DegreeOfSuccessText text={cleanDescriptionForDisplay(rawDescription || description, language)} /></p>
+             {skill && (
+diff --git a/src/components/desktop/LevelSidebar.tsx b/src/components/desktop/LevelSidebar.tsx
+--- a/src/components/desktop/LevelSidebar.tsx
++++ b/src/components/desktop/LevelSidebar.tsx
+@@ -1,2 +1,3 @@
+-import { RichDescription } from '../common/RichDescription';
++import { DegreeOfSuccessText } from '../common/DegreeOfSuccessText';
++import { cleanDescriptionForDisplay } from '../../data/pf2e-loader';
+ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+@@ -335,3 +336,5 @@ export const LevelSidebar: React.FC<LevelSidebarProps> = React.memo(({
+                 {detailChoice?.featAction && <div className="action-cost-display"><span className="cost-icon"><FeatActionIcon {...detailChoice.featAction} /></span></div>}
+-                <RichDescription className="action-full-description" html={detailChoice?.description ?? ''} language={language} />
++                <p className="action-full-description" style={{ whiteSpace: 'pre-wrap' }}>
++                    <DegreeOfSuccessText text={detailChoice?.description ? cleanDescriptionForDisplay(detailChoice.description, language) : ''} />
++                </p>
+             </DetailModal>
+diff --git a/src/components/desktop/FeatsPanel.tsx b/src/components/desktop/FeatsPanel.tsx
+--- a/src/components/desktop/FeatsPanel.tsx
++++ b/src/components/desktop/FeatsPanel.tsx
+@@ -2,2 +2,3 @@ import { useBackToClose } from '../../hooks/useBackToClose';
+ import { RichDescription } from '../common/RichDescription';
++import { DegreeOfSuccessText } from '../common/DegreeOfSuccessText';
+ import { Icon } from '../common/Icon';
+@@ -15,3 +16,3 @@ import { getInvalidAncestryFeats } from '../../utils/characterRecalculator';
+ import { Character, CharacterFeat } from '../../types';
+-import { getFeats, LoadedFeat, getFeatById } from '../../data/pf2e-loader';
++import { getFeats, LoadedFeat, cleanDescriptionForDisplay, getFeatById } from '../../data/pf2e-loader';
+ import { getCustomPackRevision, isCustomId } from '../../utils/customPack';
+@@ -505,3 +506,3 @@ export const FeatsPanel: React.FC<FeatsPanelProps> = React.memo(({
+
+-                                    <RichDescription className="feat-description" html={lrd(selectedFeat)} language={language} characterLevel={character.level} featLevel={selectedFeat.level} />
++                                    <p className="feat-description"><DegreeOfSuccessText text={cleanDescriptionForDisplay(lrd(selectedFeat), language, character.level, selectedFeat.level)} /></p>
+
