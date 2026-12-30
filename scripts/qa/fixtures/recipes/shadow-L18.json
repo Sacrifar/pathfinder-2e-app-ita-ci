@@ -1,0 +1,1 @@
+{ "base": "utente-taren-voss-kineticist-L5.json", "out": "shadow-L18.json", "set": { "level": 18, "name": "Taren Shadow L18" }, "addFeats": [ { "featId": "fly-on-shadowed-wings", "level": 10, "source": "bonus" } ] }

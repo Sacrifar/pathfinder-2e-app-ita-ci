@@ -1,0 +1,102 @@
+{
+ "Aegis of Arnisant": {
+  "status": "B",
+  "priority": "L",
+  "note": "GrantItem azione non risolta"
+ },
+ "Body Barrier": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Divine Healing": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo devozionale (devotionSpellSources)"
+ },
+ "Emissary of Peace": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Empyreal Aura": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Endure Death's Touch": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier/Resistance con predicato: situazionale, non verificato"
+ },
+ "Guarded Advance (Knight Vigilant)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Instant Armor": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Instinctual Interception": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Interrupt Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Keep up the Good Fight": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo detector (guardianSimpleFeats), nessun effetto"
+ },
+ "Knight in Shining Armor": {
+  "status": "A",
+  "priority": "M",
+  "note": "armatura pesante esperta (subfeatures)"
+ },
+ "Knight Vigilant Dedication": {
+  "status": "A",
+  "priority": "M",
+  "note": "Religione esperta (ActiveEffectLike); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Lead the Way": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Preternatural Polish": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Rallying Charge (Knight Vigilant)": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Tower Shield Mastery": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Unshakable Idealism": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier TS con predicato (opzionale)"
+ },
+ "Vigilant Benediction": {
+  "status": "D",
+  "priority": "L",
+  "note": "flag/competenza di lancio senza incantesimi"
+ },
+ "Vigil's Walls Rise Anew": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
