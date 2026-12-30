@@ -1,0 +1,7 @@
+diff --git a/src/utils/archetypeDedication.ts b/src/utils/archetypeDedication.ts
+--- a/src/utils/archetypeDedication.ts
++++ b/src/utils/archetypeDedication.ts
+@@ -737,2 +737,3 @@ function evaluateDedications(
+         const dedication = isArchetypeDedication(feat) || isArchetypeEntryFeat(feat);
++        if (dedication && charFeat.source === 'bonus' && charFeat.grantedBy && getFeatById(charFeat.grantedBy)) continue;
+         const owner = dedication ? undefined : owningArchetype(character, charFeat, feat, dedications);

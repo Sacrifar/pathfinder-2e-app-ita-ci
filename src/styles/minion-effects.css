@@ -1,0 +1,113 @@
+/* Effetti e condizioni di un servitore (MinionEffects.tsx), dentro la scheda del compagno o dell'evocazione */
+.minion-effects {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    background: var(--desktop-bg-secondary);
+    border: 1px solid var(--desktop-border);
+    border-radius: var(--radius-md);
+    color: var(--desktop-text);
+    font-size: var(--font-size-sm);
+}
+
+.minion-effects .minion-effects-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.minion-effects .minion-effects-head h4 {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: var(--font-size-sm);
+}
+
+.minion-effects .minion-effects-add,
+.minion-effects .minion-effects-icon {
+    flex: 0 0 auto;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0 8px;
+    background: var(--desktop-bg-tertiary);
+    border: 1px solid var(--desktop-border);
+    border-radius: var(--radius-sm);
+    color: var(--desktop-text);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.minion-effects .minion-effects-list {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.minion-effects .minion-effects-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border-top: 1px solid var(--desktop-border);
+}
+
+.minion-effects .minion-effects-name {
+    flex: 1 1 8rem;
+    overflow-wrap: anywhere;
+}
+
+.minion-effects .minion-effects-from {
+    color: var(--desktop-text-secondary);
+}
+
+.minion-effects .minion-effects-warning,
+.minion-effects .minion-effects-note,
+.minion-effects .minion-effects-tick {
+    flex: 1 1 100%;
+    margin: 0;
+}
+
+.minion-effects .minion-effects-warning {
+    color: var(--color-warning);
+}
+
+.minion-effects .minion-effects-note {
+    color: var(--desktop-text-secondary);
+}
+
+.minion-effects .minion-effects-tick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    cursor: pointer;
+}
+
+.minion-effects .minion-effects-offers {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+.minion-effects .minion-effects-offers .minion-effects-tick {
+    flex: 0 0 auto;
+}
+
+.minion-effects .minion-effects-tick input {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+}
+
+@media (max-width: 767.98px) {
+    .minion-effects .minion-effects-add,
+    .minion-effects .minion-effects-icon {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .minion-effects .minion-effects-tick {
+        min-height: 44px;
+    }
+}
