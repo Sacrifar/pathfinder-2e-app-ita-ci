@@ -1,0 +1,32 @@
+{
+ "Splendid Companion": {
+  "status": "A",
+  "priority": "M",
+  "note": "compagno agile/selvaggio, Esibizione maestra (pets.ts)"
+ },
+ "Specialized Companion (Animal Trainer)": {
+  "status": "A",
+  "priority": "M",
+  "note": "specializzazione e Esibizione leggendaria (pets.ts)"
+ },
+ "Animal Trainer Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "compagno animale giovane con Esibizione al posto della sua abilita' (pets.ts, PetsPanel); limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Beast Speaker": {
+  "status": "P",
+  "priority": "L",
+  "note": "FlatModifier Diplomazia +2 con predicato (opzionale); incantesimo innato Speak with Animals non gestito (solo testo)"
+ },
+ "Mature Trained Companion": {
+  "status": "A",
+  "priority": "M",
+  "note": "compagno maturo con Esibizione esperta e manovra avanzata (pets.ts companionStage)"
+ },
+ "Insistent Command": {
+  "status": "D",
+  "priority": "L",
+  "note": "AdjustDegreeOfSuccess non letta"
+ }
+}
