@@ -1,0 +1,32 @@
+{
+ "Advanced Thaumaturgy": {
+  "status": "A",
+  "priority": "M",
+  "note": "thaumaturgeArchetype"
+ },
+ "Basic Thaumaturgy": {
+  "status": "A",
+  "priority": "M",
+  "note": "scelta del talento taumaturgo di 1-2 livello (thaumaturgeArchetype)"
+ },
+ "Implement Initiate": {
+  "status": "A",
+  "priority": "M",
+  "note": "beneficio dell'implemento (thaumaturgeArchetype)"
+ },
+ "Magical Knowledge": {
+  "status": "A",
+  "priority": "M",
+  "note": "thaumaturgeArchetype"
+ },
+ "Resolute": {
+  "status": "A",
+  "priority": "L",
+  "note": "Volonta' maestra (subfeatures; thaumaturgeArchetype)"
+ },
+ "Thaumaturge Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "implemento, esoterica, CD, abilita' (thaumaturgeArchetype, ThaumaturgeArchetypeModal, featSkillGrants)"
+ }
+}
