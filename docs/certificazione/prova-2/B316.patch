@@ -1,0 +1,9 @@
+diff --git a/src/utils/conditionModifiers.ts b/src/utils/conditionModifiers.ts
+--- a/src/utils/conditionModifiers.ts
++++ b/src/utils/conditionModifiers.ts
+@@ -479,3 +479,4 @@ export function restoreHitPoints<T extends { id: string; value?: number }>(condi
+         // temporary HP, healing at full HP or cancelled by a healing penalty): "You take damage" / "You receive healing" (p. 412)
+-        if (!options.event && (previousHP === currentHP || (options.naturalHealing && currentHP > previousHP))) return conditions;
++        if (options.event === 'healing' || currentHP > previousHP) return conditions;
++        if (!options.event && previousHP === currentHP) return conditions;
+         if (!conditions.some(c => getConditionSlug(c.id) === 'unconscious')) return conditions;
