@@ -1,0 +1,52 @@
+{
+    "_id": "Bnd1rCoreRuLbk0x",
+    "name": "Bandolier",
+    "system": {
+        "baseItem": null,
+        "bulk": {
+            "capacity": 0.8,
+            "heldOrStowed": 0.1,
+            "ignored": 0,
+            "value": 0.1
+        },
+        "collapsed": false,
+        "containerId": null,
+        "description": {
+            "value": "<p>A bandolier is a strap or belt fitted with loops and small pouches, worn across the chest or around the waist. It keeps up to 8 items of light Bulk within easy reach. If you dedicate a bandolier to a specific toolkit, you can draw that toolkit from it as part of the action that uses it.</p>"
+        },
+        "hardness": 0,
+        "hp": {
+            "max": 0,
+            "value": 0
+        },
+        "level": {
+            "value": 0
+        },
+        "material": {
+            "grade": null,
+            "type": null
+        },
+        "price": {
+            "value": {
+                "sp": 1
+            }
+        },
+        "publication": {
+            "license": "OGL",
+            "remaster": false,
+            "title": "Pathfinder Core Rulebook"
+        },
+        "quantity": 1,
+        "rules": [],
+        "size": "med",
+        "stowing": true,
+        "traits": {
+            "rarity": "common",
+            "value": []
+        },
+        "usage": {
+            "value": "worn"
+        }
+    },
+    "type": "backpack"
+}
