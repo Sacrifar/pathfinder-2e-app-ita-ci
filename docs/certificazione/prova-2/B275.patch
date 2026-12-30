@@ -1,0 +1,13 @@
+diff --git a/src/utils/prereqValidator.ts b/src/utils/prereqValidator.ts
+--- a/src/utils/prereqValidator.ts
++++ b/src/utils/prereqValidator.ts
+@@ -1730,9 +1730,2 @@ function checkSkillProficiency(
+     }
+-    // "trained in Lore about a specific terrain": any terrain Lore at that rank, whoever granted it
+-    if (TERRAIN_LORE_PATTERN.test(skillName.trim().toLowerCase())) {
+-        const requiredLoreIdx = PROFICIENCY_ORDER.indexOf(requiredProf);
+-        const hasTerrainLore = (character.skills ?? []).some(s =>
+-            isTerrainLoreName(s.name) && PROFICIENCY_ORDER.indexOf(s.proficiency) >= requiredLoreIdx);
+-        return hasTerrainLore ? { met: true } : { met: false, reason: `Requires ${requiredProf} in a Lore about a specific terrain` };
+-    }
+     const charSkill = character.skills.find(s =>

@@ -1,0 +1,130 @@
+# Rossi Chierico e Guerriero · 52696300962
+
+## Difetti dell’app in ordine di gravità
+
+Base `08a126f01`. C e G indicano cleric e fighter. Le quantità contano scarti distinti del giro, comprese ripetizioni per lingua, larghezza e livello. Probabilità qualitative condizionate alla presenza della voce, senza dati di utilizzo. Nessuna perdita di PG dimostrata.
+
+1. **Medio, frequente con bonus agli attacchi magici**. C01, Warpriest sacro L16 con Eternal Blessing. In Incantesimi il totale +26 è giusto, le parti sommano +25. Venti pannelli L16–20, due lingue e due viste. PC pp. 119–120 e [Bless](https://2e.aonprd.com/Spells.aspx?ID=1451), «+1 status bonus to attack rolls». In `SpellsPanel.tsx` 905–913 compaiono solo caratteristica, grado, livello e oggetto fisso a zero. Stessa riga per qualsiasi incantatore con bonus esterni, incluso Bless. Distinguere il bonus al tiro dalla CD. I 17 numeri, 3 situazioni e 21 oggetti di C01 sono invece attese del banco.
+2. **Medio per la duplicazione della fonte, frequente quando si usa la carta**. G06/G11/G12, Guerriero con Dueling Parry, attivare Effect: Dueling Parry. PC p. 142 e `dueling-parry.json`, «+2 circumstance bonus to AC until the start of your next turn», un’arma da mischia a una mano e altra mano libera. Trovati due contributi per lo stesso beneficio, `feat:dueling-parry:ac` e `effect:…:ac:circumstance`, 9 situazioni. Il predicato `self:effect:dueling-parry` del supplemento si accende con la carta. Una coppia confermata. Controllare anche Dueling Dance che mantiene lo stesso beneficio. Nessuna prova di +4 alla CA. Verificare anche senza arma, come nel giro. Il banco continua a controllare la duplicazione.
+3. **Minore, raro al tavolo**. C08, Claustrale, Domain Initiate da dottrina e Expanded Domain Initiate al 4°, poi Advanced Domain. Riaprire il salvataggio minimo senza la concessione oppure cambiare dottrina e ripristinarla. K3 richiede la stessa sequenza a parità di scelte. Cambiano i primi due indici già al 4°, tre nel confronto finale, anche dopo riapertura. 2 proprietà e 2 apertura, una sola delle tre dottrine ordinarie del piano con questa combinazione. PC pp. 112–114 e Divine Mysteries, i due talenti danno ciascuno un incantesimo di dominio. L’ordine è un vincolo di stabilità della scheda, non una regola di gioco. Nessuna prova di perdita di incantesimi. Verificare anche l’ordine di ricostruzione delle fonti di dominio in `recalcSpells.ts`.
+4. **Minori, ricorrenti nelle viste indicate**. Fonte italiana per nomi e testi in `translations.ts`, dizionari IT, glossario e regola di localizzazione del repo. Aprire il piano in italiano, salvo diversa indicazione. Le voci seguenti non giustificano deroghe al rilevatore.
+   - C09, Syncretism L12, scelta seconda divinità. 88 opzioni con nomi inglesi rilevati in due viste (176), da Atheists and Free Agents a Whispering Way, più 47 «Favored weapon» fra scheda e talento. Usare il nome localizzato dove esiste e «Arma preferita» secondo il dizionario. Verificare il catalogo di divinità e pantheon, non tradurre indiscriminatamente i nomi propri. C08 da L1, divinità con Jaws, «Jaws, Mazza Leggera» (40) e area del focalizzato «9 m cone» (42), attesi Fauci e cono. Lettori comuni delle armi delle divinità e delle aree a cono.
+   - G12, Strong Oak L1, aprire la selezione dei talenti di stirpe. Il requisito di Flexible Form è correttamente negativo, ma «tranne Strong oak» deve usare Quercia Forte (46). Un requisito con quel nome. G07 dal 5°, Prodigious Climber, «Stickytoe Tripkee» anziché Tripkee Dita Appiccicose (3 comandi, 16 scheda). G10 ai livelli 5 e 17, due Cerimonie citano Sunlight Healing anziché Guarigione alla Luce del Sole (6 comandi, 20 scheda).
+   - C02 dal 2°, False Faith «focus divino», 3 comandi e 19 scheda. Rivedere il termine con chi cura il glossario, il testo parla di un simbolo religioso. G08 L1 Exacting Strike «follow-up» (5), G04 L1 Scholar of the Sky Key «Silver Mount» (2). Una descrizione per voce, da verificare editorialmente prima di sostituire toponimi.
+   - C08 L4 e C09 L10 in inglese, aprire Ignite Ambition dai domini. In `ignite-ambition.json` manca lo spazio in «ambitions.The target», ripreso a video (6 comandi). Un incantesimo, due percorsi. È un refuso della fonte visibile, non una chiave Foundry.
+
+**Già assegnati, senza riaprire l’indagine.** B1807, gravità minore e combinazione rara, cambio classe con Risucchiato e PF dormienti in K1, 18 rimozioni su tutti i PG nuovi costruiti (PC p. 443). Gauntlight C01, background Ruin Delver 2, Class feature C01/06/09 sui TS 39, Di default G01/02/06–12 nella scelta del gruppo 54, minori ricorrenti nei rispettivi testi. Arma specifica come favorita, Aura Enhancement ed etichetta generalFeat restano alla stessa sessione. Nessuno scarto autonomo attribuibile con certezza a questi ultimi tre. «Non offerta» riguarda il copione.
+
+## Esito
+
+Smistati i 1.154 scarti di strato e due asserzioni aggiuntive sui dati del giro 52696300962. 577 scarti attribuiti all’app (incluse le voci editoriali da verificare), 577 al banco. Correzioni solo nel banco, nessuna nuova eccezione, nessuna modifica a generali o dati di gioco. Ramo `claude/codex-rossi-cg`, base `08a126f01`, nessun commit. Consegnato anche l’elenco iniziale `qa-codex/rossi-cg-difetti-app.md`.
+
+| Strato | PG sul totale di 87 | DIFETTO DELL’APP | LIMITE DEL BANCO |
+|---|---:|---:|---:|
+| Comandi | 83 | 471 | 60 |
+| Pannelli | 83 | 20 | 0 |
+| Proprietà | 77 | 2 | 6 |
+| Numeri | 87 | 0 | 254 |
+| Situazioni | 87 | 9 | 118 |
+| Scheda | 29 | 55 | 0 |
+| Rimozione K1 | 83 | 18 | 3 |
+| Salvataggio | 87 | 0 | 4 |
+| Stato K5 | 83 | 0 | 28 |
+| Apertura K3 | 83 | 2 | 3 |
+| Copie K4 | 83 | 0 | 9 |
+| Oggetti K7 | 83 | 0 | 92 |
+
+Il riepilogo conta anche i PG conclusi con errore. Numeri e situazioni condividono la stessa costruzione, quindi uno stesso arresto produce due scarti. Scelte e offerta a 77/87 senza scarti per PG, browser a 0/87, 405 prove distinte superate. Le parti interrotte lasciano fuori anche PG successivi. La scheda a 29/87 non dimostra che gli altri 58 abbiano un difetto. Nessuno scarto registrato sui Ladri o Bardi. Origine dei conteggi in `cibancocg1-ci.txt`, dettagli cercati per asserzione e per causa in `bancocg1-log.txt`. Il totale non comprende le due asserzioni K6 e RIDATE indipendenti dai PG.
+
+## File e comportamento
+
+### Limiti del banco per causa
+
+| Caso minimo, fonte e correzione | PG e scarti |
+|---|---|
+| Credo di Battaglia L2 senza Robustezza. La Dedizione la concede. Solo chi la possiede già sceglie un altro talento generale. [Divine Mysteries p. 274](https://2e.aonprd.com/Archetypes.aspx?ID=304), «If you already have this feat». `banco/inventario.ts` e `piano.ts` riconoscono il predicato sulla concessione e lo valutano prima di aggiungere i figli. In `contratti/offerta.ts` il posto manuale L1 rimane disponibile accanto a una voce bonus. `tipiDiVoce.ts` richiede che Robustezza torni al ricalcolo, come verificato dal censimento RIDATE. | C03/04/07/10, 4 numeri + 4 situazioni + 4 salvataggio, copertura a cascata. A parte, K6 non costruiva il positivo a L2 e RIDATE trovava 69 coppie contro 68. |
+| Togliere una concessione della maledizione del Guerriero Leggendario rimuove anche la sorella. [War of Immortals pp. 66–67](https://2e.aonprd.com/Archetypes.aspx?ID=286), Diehard al 1° e Dedizione al 2°. `strati/proprieta.ts` ammette l’uscita insieme di queste due voci della stessa fonte e continua a richiederne il ritorno. | G03/04, 4 proprietà. G03/04/05, 3 K3 e 3 K5. |
+| Ultimate Flexibility al 20° dà un terzo posto. Togliere la fonte spegne la proiezione, la scelta temporanea deve restare. La copia manuale di Vicious Swing allo stesso livello chiude l’offerta. Verificare che ricompaia dopo rimozione. PC p. 153 e contratto di unicità del selettore. | G04, 2 proprietà. |
+| Dottrina predefinita e Domain Initiate già al gesto Classe. Prima di scegliere la classe manca il menu. `contratti/copie.ts` confronta copia poi cambio dottrina con cambio dottrina poi copia, per ogni livello. PC pp. 112–114 e K4. | C02/05/08, 3 momenti a testa, 9 K4. |
+| Spendere e applicare una condizione può generare bonus di talento. K1/K5 tutelano lo stato giocato. `spendi.ts`, `stato.ts`, `rimozione.ts` distinguono gli identificativi e la fonte scritti da `recalcModifiers.ts`. Dopo la ripresa tornano i controlli anche sul contributo. | C02/G06/G12, 3 K1. C02 3, G06 e G12 8 ciascuno, G09 6 al cambio classe con Shield Block e abilità non addestrate, 25 K5. |
+| I privilegi sostitutivi fissano i gruppi e limitano le armature. In `strati/mostrato.ts` verificare i testi effettivi di Fighter Weapon Mastery, Weapon Legend, Armor Expertise e Armor Mastery contro le quattro chiavi EN/IT, come da War of Immortals pp. 66–67. | G03/04/05, 4 privilegi × 2 lingue × 2 viste, 48 comandi. |
+| Il glossario IT conserva i titoli di prodotti. In `strati/scheda.ts` analizzare il resto della frase anche in presenza di una citazione bibliografica con pagina o del nome della campagna organizzata. Il nome dell’organizzazione resta sotto controllo. | C02/05/06/08/09, Monster Core 359 in Forma Demoniaca, 10 comandi. G06 Pathfinder Society, 2 comandi. |
+
+### Limiti del banco nelle misure
+
+`strati/regoleClasse.ts`, `numeri.ts`, `situazioni.ts`, `tiriSituazioni.ts` e `contratti/oggetti.ts` applicano le attese ai valori effettivamente letti. PC indica Player Core. Le citazioni brevi sono dalle descrizioni JSON. Le righe indicate sono quelle dei manuali locali.
+
+| Caso minimo, atteso e osservato | PG e scarti |
+|---|---|
+| Eternal Blessing L16 parte attiva. [Bless](https://2e.aonprd.com/Spells.aspx?ID=1451), «+1 status bonus to attack rolls». Il totale di 26 invece di 25 vale anche per la magia, la CD resta ferma. Sospendere richiede −1 su tutti i tiri interessati. | C01, 15 letture a L16–20 e 2 differenze togliendo il talento, 3 situazioni, 21 K7. Pannello trattato sopra. |
+| [Guerriero](https://2e.aonprd.com/Classes.aspx?ID=35), PC pp. 138–140. Scegliere brawling a Weapon Legend porta anche il Pugno a leggendario. Al 13° attacco 26 e danno fisso 9 contro 24 e 8, fino al grado comune al 19°. | G02, 12 numeri. |
+| Root Leshy, PC riga 5623, «10 Hit Points from your ancestry instead of 8». Al 1° 22 anziché 20. Cryptomnesia, Tian Xia Character Guide riga 3753, +1 di circostanza alle prove non addestrate, es. Acrobazia 5 anziché 4. Grado invariato. | G03, 20 numeri. G09, 194 numeri. |
+| Agile Grace, PC riga 11558. Secondo e terzo attacco agile a −3/−6 anziché −4/−8, anche sul Pugno. Armi prive del tratto a −5/−10. | G05 dal 16°, 5 livelli e 2 differenze togliendo il talento, 7 numeri. 8 K7 su pugno, main-gauche, spiked-gauntlet e throwing-knife. |
+| War of Immortals pp. 66–67. Dedizione, gruppi lance e armi ad asta, senza scudo o armatura pesante. Il tratto parry va incluso. Dragonet, `ancestries/dragonet.json` ha `reach: 0`. La portata è zero in mischia, 5 con il tratto reach, nessun’aggiunta a distanza. | G03 4, G04 5, G05 7, totale 16 K7. G06, 44 armi senza reach e 3 con reach, 47 K7. |
+| Death’s Drums, Advanced Player’s Guide, `deaths-drums.json`, «persistent damage or your Wounded value is 1 or greater». Un unico FlatModifier associato a due gruppi. Se il pannello consuma il predicato, servono regola univoca, stesso selettore, valore e tipo, e le due alternative nello stesso OR. Tempra 29→31. Undying Conviction, Book of the Dead p. 33 e JSON aggiornato, +2 a Volontà contro controllo. Il predicato è `inflicts:controlled`, il parser usava «being». | C02, 69 segnalazioni di duplicato e 2 Tempra, più 1 Volontà, 72 situazioni. |
+| Emblazon Armament, PC riga 9121. Un solo oggetto. Scudo +1 Durezza oppure +1 di status ai danni con l’arma scelta. Controllare l’istanza, il pugno e gli incantesimi estranei, oltre al ramo scudo. | C06, 29 situazioni. |
+| Paragon’s Guard, PC riga 11687, richiede lo scudo. Il rifiuto a mani vuote è corretto. Verificare anche la CA con scudo d’acciaio. Strength of the Eight Legions, Tian Xia Character Guide riga 5859, +1 PF per livello (308→328). Enlarge, `spell-effect-enlarge.json`, «clumsy 1». Applicare −1 alle grandezze di Destrezza e mantenere il controllo sui danni. | G01 1, G08 1, G11 8, totale 10 situazioni. |
+
+Aggiornata la ricetta `docs/certificazione/aggiungere-una-classe.md` con i rami della concessione, i percorsi a confronto, i bersagli delle carte, le misure incrociate e la lettura delle parti interrotte.
+
+## Test visti rossi prima del fix
+
+- `banco/piano.test.ts` sul ramo Battle Harbinger senza Robustezza. Visto rosso localmente con la casella indebita. Dopo la correzione, 211 prove superate.
+- `strati/numeri.cert.test.ts` › «misura tutti i livelli, le copie dei talenti e le situazioni della parte», C03. Dopo lo sblocco del copione il confronto togliendo la Dedizione prevedeva 26 PF invece dei 28 letti. PC p. 263, Toughness, «Increase your maximum Hit Points by your level». A L2 sono due PF del figlio. Corretto il calcolo quando scompare l’ultima copia. La ripetizione passa.
+- Per gli altri scarti il rosso di partenza è la CI sulla base, nelle prove di strato e nelle asserzioni di K6 e RIDATE. Le prove ridotte in `strati/regoleClasse.test.ts` nascono insieme alla correzione, senza un passaggio rosso indipendente su ogni caso. Comprendono controprove con MAP errata, riga doppia nel medesimo gruppo, bonus a Tempra assente, attacco magico immutato e testo estraneo al titolo.
+
+## Checklist
+
+1. **Test rosso prima del fix** — No per tutti i nuovi test. Due riproduzioni locali e registri della CI per il resto, come sopra.
+2. **Stringhe in entrambe le lingue** — Non applicabile alle aggiunte nel banco. Per il privilegio sostitutivo sono usate le chiavi già presenti in entrambe le lingue.
+3. **Nomi inglesi nell’interfaccia italiana** — Sì per la distinzione tra citazione e organizzazione. Rilievi sui testi dell’app conservati.
+4. **Slug e identificativi Foundry** — Parziale. Ricerca via `getFeatById`, apostrofo del loader per Death’s Drums, identificativo grezzo nel predicato. Non ripetuta ogni combinazione con entrambe le forme.
+5. **Livello** — Sì per le soglie del Pugno, Agile Grace, Benedizione e la costruzione L1–20 di C03. Discese complete del catalogo in CI.
+6. **Righe inerti nel pannello situazionale** — Nessuna aggiunta all’app. Verifiche di valore e unicità mantenute. Dueling Parry resta segnalato.
+7. **Dati calcolati non salvati nell’inventario** — Non applicabile. Nessun campo salvato aggiunto.
+8. **Desktop e mobile** — Non applicabile al codice UI. I due formati nel registro sono distinti. Browser non eseguito.
+9. **Doppia applicazione** — Sì per la distinzione fra alternativa e duplicato. Nessuna deduplicazione della coppia talento/carta.
+10. **Corrispondenza fra report e codice** — Sì, conteggi incrociati per strato e causa. Il riepilogo è del giro iniziale.
+11. **Regola dal manuale** — Parziale. Fonti e casi minimi nelle tabelle. Nessuna nuova regola del motore. Non è stato esercitato ogni caso limite.
+12. **Giro di critica** — Sì. Il primo sblocco di C03 ha scoperto il contributo di Robustezza. Rivisto anche il confronto fra i due percorsi di K4 per renderli indipendenti.
+13. **Estensione ad altri oggetti** — Nessuna eccezione per oggetto. Gruppo, tratti, portata e competenze seguono la stessa regola su ogni arma del campione.
+14. **Test di tutta l’area** — No. Solo i controlli pertinenti autorizzati. Restano alla CI gli altri PG e gli strati completi.
+15. **Lettori dello stesso dato** — Parziale. Altri lettori controllati includono inventario e piano, concessioni, selettore di flessibilità, K1/K3/K4/K5/K6/K7, `readSheet`, `getStrikeRows`, `misuraSituazione`, `recalcModifiers`, modificatori opzionali e pannello incantesimi.
+16. **Collisioni e doppioni** — Sì per gli identificativi delle fonti, i due gruppi del predicato e le copie delle armi. Nessun intervento sulle chiavi React o su localStorage.
+
+## Da ricontrollare nel browser
+
+A 1440 e 375, Dedizione al 2° con e senza Robustezza, suggerimento del tiro magico con Benedizione, ordine dei domini di C08, testi segnalati in cima, stili con e senza scudo e terzo posto temporaneo al 20°. Nessun CSS toccato.
+
+## Non verificato
+
+Resta da ripetere in CI il giro a 87 PG con le parti prima interrotte, incluse le regressioni Ladro e Bardo, la riapertura minima, K4 e le viste. Nessuna attestazione di giro verde. Non eseguiti suite completa, build, audit, `tsc -b`, intero banco o browser. I rilievi editoriali sui singoli nomi richiedono revisione. Restano separati gli interventi sull’app già assegnati.
+
+## Decisioni richieste
+
+Nessuna per questo intervento sul banco.
+
+## Comandi eseguiti
+
+- Verificati ramo, base, stato iniziale e scrittura con una riga vuota rimossa subito. Consultati riepilogo, sole corrispondenze del registro, descrizioni JSON, manuali locali, Archives of Nethys e lettori interessati. `git diff --check` pulito.
+- Vitest diretto, `--poolOptions.forks.minForks=1 --poolOptions.forks.maxForks=2 --no-cache --no-file-parallelism`. `banco/piano.test.ts` 211 verdi. `strati/regoleClasse.test.ts` 11 verdi. Le due prove finali su scudo e simbolo hanno mostrato un generato locale precedente e una selezione errata nel test. Il catalogo attuale unifica entrambe le categorie sotto il flag `weapon` (`errataSystem.ts`). Verificata la Durezza dello scudo selezionato e il danno della singola arma.
+- `vitest.cert.config.ts`, solo «misura tutti i livelli» di `strati/numeri.cert.test.ts`, 87 parti, una per volta. Parte 67 C03 prima rossa, poi 5.891 confronti numerici e 18.178 situazionali, zero scarti, 3 e 47 attese mancanti. Parte 70 C06, 5.696 e 36.215, zero scarti, 0 e 46 attese mancanti. I mancanti comprendono anche condizioni e cambi di iniziativa privi di delta dichiarato. Per C03 il contatore segnala ancora Toughness, il figlio della Dedizione e Reactive Strike fuori tabella. Non vengono occultati.
+- Il generato locale ignorato da Git è privo di 9 effetti del catalogo, tra cui Paragon’s Guard. La prima verifica C03 e la prima prova del piano usavano quel file. Per le 11 prove finali, C06 e la chiusura, configurazioni originali con un caricatore temporaneo che esegue in memoria `generate-pf2e-data.mjs` fino alla creazione del contenuto, senza pubblicare il file. Generati 545 effetti. Pretest npm di scrittura escluso. Modulo temporaneo per imporre a Vitest massimo due fork e nessuna cache anche negli script. La sandbox ha impedito la lettura della cartella superiore dello scratchpad da esbuild. Usata per la configurazione temporanea la cartella ammessa `scripts/giro-banco`. Nessun dato dell’app riscritto.
+- Diagnostica TypeScript mirata ai 18 file TS del diff, in memoria con librerie ES2022 per i metodi già in uso nel banco. Nessun errore dopo aver esplicitato i campi del modificatore. Non equivale alla verifica del progetto. Il controllo dei processi con CIM e l’avvio della configurazione esterna con privilegi elevati non sono stati autorizzati dall’ambiente. Per la verifica del carico è bastato `Get-Process`.
+- **test:guardie: verde** in 559 s, una sola esecuzione di `npm.cmd --ignore-scripts run test:guardie -- --skip-audit`. Principale 106 file, 6.367 test superati e 33 saltati. Isolati 3 file e 15 test superati.
+- `npm.cmd run check:delegato -- --base 08a126f01 --no-tsc --allow "src/certificazione/**,docs/certificazione/**,scripts/giro-banco/**,docs/report/rossi-chierico-guerriero-codex.md"`, senza audit. 21 file al controllo incluso il caricatore temporaneo, 20 alla consegna. ESLint senza errori o nuovi avvisi su 18 file, fixture QA e 5 file della configurazione principale verdi. Il controllo finale non esegue le prove pesanti di copie, offerta, oggetti, rimozione, stato, tipiDiVoce, numeri, proprietà, scheda e situazioni. Le due riproduzioni numeriche sono state lanciate separatamente. Rimossi configurazione e script temporanei. Nessuna cache di risultati creata.
+
+`ESITO: VERDE, NON lanciate: 10 del banco`
+
+## Guardie della CI
+
+Seguito del giro 52704158855 su `5814c7629`. Riprodotte entrambe le prove rosse prima della correzione sul ramo `claude/codex-rossi-cg` a `a9476feef`, che include il lotto precedente in `19a641998`. Entrambe verdi dopo le modifiche. Guardie ed eccezioni invariate.
+
+- **Cecità dell’oracolo**. `oracolo/cecita.test.ts` › «nessun file importa da fuori della cartella» rilevava `tipi.ts: tipo ../atteso.schema`. In `oracolo/tipi.ts` il tipo locale `ClasseScelta` comprende le classi con tabella e quelle accettate senza tabella, Chierico e Guerriero. In `banco/piano.test.ts` un confronto statico con le chiavi di `classi.json` segnala eventuali divergenze. Aggiornata la ricetta per le prossime classi.
+- **Tipi di danno**. `src/audit/tipiDanno.audit.test.ts` › «nessun elenco con una voce che non è un tipo di danno del Remaster» trovava `assi.ts#FRASI|holy` e `assi.ts#FRASI|unholy`. Il lettore riconosce un array con almeno due parole spia anche dentro una funzione. `FRASI` interpreta prerequisiti di classe. I due valori sono tratti di santificazione. `banco/assi.ts` ora distingue un tratto preciso, qualsiasi santificazione e requisito assente. Solo l’ultimo ammette il profilo senza santificazione. Adeguata la lettura indipendente del piano. La nuova prova sui tre profili e quattro frasi passava già prima del cambio di rappresentazione e continua a passare.
+
+Verifiche locali in sequenza, con `--poolOptions.forks.maxForks=2`, `--no-cache` e senza parallelismo tra file. Passati i 14 test di `tipiDanno.audit.test.ts` con `vitest.audit.config.ts` e i 386 test ordinari negli 8 file di `oracolo/` e `banco/`, inclusi i 6 di `cecita.test.ts`. Diagnostica TypeScript in memoria sui 3 sorgenti modificati e 4 lettori, con librerie ES2022, senza errori. Nessuna suite completa, build, `tsc -b`, audit completo o giro dei PG. Nessun commit.
+
+`check:delegato --base a9476feef --no-tsc` senza audit, limitato ai cinque file del seguito. ESLint senza errori o nuovi avvisi sui tre file TypeScript, fixture QA e test associati verdi. Rimossi i due script temporanei dello scratchpad.
+
+`ESITO: VERDE`

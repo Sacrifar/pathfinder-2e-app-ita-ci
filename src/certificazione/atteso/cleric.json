@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "class": { "name": "Cleric", "slug": "cleric", "id": "EizrWvUPMS67Pahd", "source": "Player Core" },
+  "rankValues": { "0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary" },
+  "base": {
+    "hpPerLevel": 8,
+    "keyAbility": ["wis"],
+    "trainedSkills": { "fixed": ["religion"], "additionalBeforeInt": 2, "plus": "the divine skill of your deity (choiceLists.deities[].divineSkill; one of your choice if it lists more than one)" },
+    "classDCKey": "cleric",
+    "firstLevelBoosts": { "free": 4, "also": ["ancestry", "background", "class key attribute"] },
+    "spellcasting": { "tradition": "divine", "ability": "wis", "type": "prepared" },
+    "focus": {
+      "poolRule": "number of focus spells known (focus cantrips excluded), maximum 3",
+      "rank": "half level rounded up",
+      "classSpells": []
+    }
+  },
+  "slotArrayOrder": "rank 1 to rank 10",
+  "levels": [
+    { "level": 1, "gains": { "features": [{ "name": "Deity (Cleric)", "slug": "deity-cleric", "id": "DutW12WMFPHBoLTH" }, { "name": "Cleric Spellcasting", "slug": "cleric-spellcasting", "id": "AvNbdGSOTWNRgcxs" }, { "name": "Doctrine", "slug": "doctrine", "id": "tyrBwBTzo5t9Zho7" }, { "name": "First Doctrine", "slug": "first-doctrine", "id": "Qejo7FUWQtPTpgWH" }, { "name": "Divine Font", "slug": "divine-font", "id": "gblTFUOgolqFS9v4" }], "feats": { "class": 0, "skill": 0, "general": 0, "ancestry": 1 }, "skillIncreases": 0, "attributeBoosts": 4, "choices": [{ "what": "deity", "count": 1, "from": "deities" }, { "what": "sanctification", "count": 1, "from": "sanctification of the deity (or none)" }, { "what": "divine font", "count": 1, "from": "fonts of the deity" }, { "what": "doctrine", "count": 1, "from": "doctrines" }, { "what": "trainedSkills", "count": "2+Int", "from": "any skill or Lore" }] }, "state": { "classHP": 8, "ranks": { "perception": 1, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [], "cantrips": 5, "cantripRank": 1, "slots": [2, 0, 0, 0, 0, 0, 0, 0, 0, 0], "divineFont": { "slots": 4, "rank": 1 }, "focusPoints": 0 } },
+    { "level": 2, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": { "all": 19, "remaster": 16 }, "choices": [] }, "state": { "classHP": 16, "ranks": { "perception": 1, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [], "cantrips": 5, "cantripRank": 1, "slots": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0], "divineFont": { "slots": 4, "rank": 1 }, "focusPoints": 0 } },
+    { "level": 3, "gains": { "features": [{ "name": "Second Doctrine", "slug": "second-doctrine", "id": "OnfrrwCfDFCFw0tc" }], "feats": { "class": 0, "skill": 0, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 24, "ranks": { "perception": 1, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [], "cantrips": 5, "cantripRank": 2, "slots": [3, 2, 0, 0, 0, 0, 0, 0, 0, 0], "divineFont": { "slots": 4, "rank": 2 }, "focusPoints": 0 } },
+    { "level": 4, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": { "all": 29, "remaster": 23 }, "choices": [] }, "state": { "classHP": 32, "ranks": { "perception": 1, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [], "cantrips": 5, "cantripRank": 2, "slots": [3, 3, 0, 0, 0, 0, 0, 0, 0, 0], "divineFont": { "slots": 4, "rank": 2 }, "focusPoints": 0 } },
+    { "level": 5, "gains": { "features": [{ "name": "Perception Expertise", "slug": "perception-expertise", "id": "JCqACxgrm5ixX0Jy" }], "feats": { "class": 0, "skill": 0, "general": 0, "ancestry": 1 }, "skillIncreases": 1, "attributeBoosts": 4, "choices": [] }, "state": { "classHP": 40, "ranks": { "perception": 2, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [], "cantrips": 5, "cantripRank": 3, "slots": [3, 3, 2, 0, 0, 0, 0, 0, 0, 0], "divineFont": { "slots": 5, "rank": 3 }, "focusPoints": 0 } },
+    { "level": 6, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": { "all": 36, "remaster": 29 }, "choices": [] }, "state": { "classHP": 48, "ranks": { "perception": 2, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 2, "saveUpgrades": [], "cantrips": 5, "cantripRank": 3, "slots": [3, 3, 3, 0, 0, 0, 0, 0, 0, 0], "divineFont": { "slots": 5, "rank": 3 }, "focusPoints": 0 } },
+    { "level": 7, "gains": { "features": [{ "name": "Third Doctrine", "slug": "third-doctrine", "id": "gxNxfN9OBlQ1icus" }], "feats": { "class": 0, "skill": 0, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 56, "ranks": { "perception": 2, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 3, "saveUpgrades": [], "cantrips": 5, "cantripRank": 4, "slots": [3, 3, 3, 2, 0, 0, 0, 0, 0, 0], "divineFont": { "slots": 5, "rank": 4 }, "focusPoints": 0 } },
+    { "level": 8, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": { "all": 45, "remaster": 38 }, "choices": [] }, "state": { "classHP": 64, "ranks": { "perception": 2, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 3, "saveUpgrades": [], "cantrips": 5, "cantripRank": 4, "slots": [3, 3, 3, 3, 0, 0, 0, 0, 0, 0], "divineFont": { "slots": 5, "rank": 4 }, "focusPoints": 0 } },
+    { "level": 9, "gains": { "features": [{ "name": "Resolute Faith", "slug": "resolute-faith", "id": "0TjNGzs0FuD7JBf4" }], "feats": { "class": 0, "skill": 0, "general": 0, "ancestry": 1 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 72, "ranks": { "perception": 2, "fortitude": 1, "reflex": 1, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 3, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 5, "slots": [3, 3, 3, 3, 2, 0, 0, 0, 0, 0], "divineFont": { "slots": 5, "rank": 5 }, "focusPoints": 0 } },
+    { "level": 10, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 4, "classFeatOptions": { "all": 54, "remaster": 43 }, "choices": [] }, "state": { "classHP": 80, "ranks": { "perception": 2, "fortitude": 1, "reflex": 1, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 3, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 5, "slots": [3, 3, 3, 3, 3, 0, 0, 0, 0, 0], "divineFont": { "slots": 5, "rank": 5 }, "focusPoints": 0 } },
+    { "level": 11, "gains": { "features": [{ "name": "Reflex Expertise", "slug": "reflex-expertise", "id": "TUOeATt52P43r5W0" }, { "name": "Fourth Doctrine", "slug": "fourth-doctrine", "id": "o8nHreMyiLi64rZz" }], "feats": { "class": 0, "skill": 0, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 88, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 3, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 6, "slots": [3, 3, 3, 3, 3, 2, 0, 0, 0, 0], "divineFont": { "slots": 5, "rank": 6 }, "focusPoints": 0 } },
+    { "level": 12, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": { "all": 62, "remaster": 49 }, "choices": [] }, "state": { "classHP": 96, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": null, "maxSkillRank": 3, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 6, "slots": [3, 3, 3, 3, 3, 3, 0, 0, 0, 0], "divineFont": { "slots": 5, "rank": 6 }, "focusPoints": 0 } },
+    { "level": 13, "gains": { "features": [{ "name": "Divine Defense", "slug": "divine-defense", "id": "0mJTp4LdEHBLInoe" }, { "name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt" }], "feats": { "class": 0, "skill": 0, "general": 0, "ancestry": 1 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 104, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 7, "slots": [3, 3, 3, 3, 3, 3, 2, 0, 0, 0], "divineFont": { "slots": 5, "rank": 7 }, "focusPoints": 0 } },
+    { "level": 14, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": { "all": 71, "remaster": 56 }, "choices": [] }, "state": { "classHP": 112, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 3, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 7, "slots": [3, 3, 3, 3, 3, 3, 3, 0, 0, 0], "divineFont": { "slots": 5, "rank": 7 }, "focusPoints": 0 } },
+    { "level": 15, "gains": { "features": [{ "name": "Fifth Doctrine", "slug": "fifth-doctrine", "id": "Zb7DuGbFoLEp0H1K" }], "feats": { "class": 0, "skill": 0, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 4, "choices": [] }, "state": { "classHP": 120, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 4, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 8, "slots": [3, 3, 3, 3, 3, 3, 3, 2, 0, 0], "divineFont": { "slots": 6, "rank": 8 }, "focusPoints": 0 } },
+    { "level": 16, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": { "all": 76, "remaster": 61 }, "choices": [] }, "state": { "classHP": 128, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 4, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 8, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 0, 0], "divineFont": { "slots": 6, "rank": 8 }, "focusPoints": 0 } },
+    { "level": 17, "gains": { "features": [], "feats": { "class": 0, "skill": 0, "general": 0, "ancestry": 1 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 136, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 4, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 9, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 2, 0], "divineFont": { "slots": 6, "rank": 9 }, "focusPoints": 0 } },
+    { "level": 18, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": { "all": 82, "remaster": 67 }, "choices": [] }, "state": { "classHP": 144, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 4, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 9, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 0], "divineFont": { "slots": 6, "rank": 9 }, "focusPoints": 0 } },
+    { "level": 19, "gains": { "features": [{ "name": "Final Doctrine", "slug": "final-doctrine", "id": "urBGOPrUwBmkixAo" }, { "name": "Miraculous Spell", "slug": "miraculous-spell", "id": "3uf31A91h3ywmlqm" }], "feats": { "class": 0, "skill": 0, "general": 1, "ancestry": 0 }, "skillIncreases": 1, "attributeBoosts": 0, "choices": [] }, "state": { "classHP": 152, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 4, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 10, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1], "divineFont": { "slots": 6, "rank": 10 }, "focusPoints": 0 } },
+    { "level": 20, "gains": { "features": [], "feats": { "class": 1, "skill": 1, "general": 0, "ancestry": 0 }, "skillIncreases": 0, "attributeBoosts": 4, "classFeatOptions": { "all": 89, "remaster": 71 }, "choices": [] }, "state": { "classHP": 160, "ranks": { "perception": 2, "fortitude": 1, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0 }, "weaponSpecialization": { "expert": 2, "master": 3, "legendary": 4 }, "maxSkillRank": 4, "saveUpgrades": ["will:successToCritical"], "cantrips": 5, "cantripRank": 10, "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1], "divineFont": { "slots": 6, "rank": 10 }, "focusPoints": 0 } }
+  ],
+  "subclassTag": "cleric-doctrine",
+  "subclasses": [
+    {
+      "name": "Cloistered Cleric", "slug": "cloistered-cleric", "id": "ZZzLMOUAtBVgV1DF", "source": "Player Core", "remaster": true,
+      "rankOverlay": {
+        "fortitude": { "3": 2 },
+        "spellAttack": { "7": 2, "15": 3, "19": 4 },
+        "spellDC": { "7": 2, "15": 3, "19": 4 },
+        "unarmed": { "11": 2 },
+        "simple": { "11": 2 },
+        "deityFavoredWeapon": { "1": 1, "11": 2 }
+      },
+      "features": [
+        { "level": 1, "name": "First Doctrine (Cloistered Cleric)", "slug": "first-doctrine-cloistered-cleric", "id": "aiwxBj5MjnafCMyn" },
+        { "level": 3, "name": "Second Doctrine (Cloistered Cleric)", "slug": "second-doctrine-cloistered-cleric", "id": "sa7BWfnyCswAvBVa" },
+        { "level": 7, "name": "Third Doctrine (Cloistered Cleric)", "slug": "third-doctrine-cloistered-cleric", "id": "s8WEmc4GGZSHSC7q" },
+        { "level": 11, "name": "Fourth Doctrine (Cloistered Cleric)", "slug": "fourth-doctrine-cloistered-cleric", "id": "vxOf4LXZcqUG3P7a" },
+        { "level": 15, "name": "Fifth Doctrine (Cloistered Cleric)", "slug": "fifth-doctrine-cloistered-cleric", "id": "n9W8MjjRgPpUTvWf" },
+        { "level": 19, "name": "Final Doctrine (Cloistered Cleric)", "slug": "final-doctrine-cloistered-cleric", "id": "DgGefatQ4v6xT6f9" }
+      ],
+      "grants": [{ "level": 1, "feature": "first-doctrine-cloistered-cleric", "type": "feat", "name": "Domain Initiate", "slug": "domain-initiate", "id": "hT4INKGtly4QY8KN" }],
+      "effects": ["Domain Initiate gives one initial domain spell of your choice from your deity's domains and a focus pool of 1 Focus Point"],
+      "focusPointsAtFirstLevel": 1,
+      "classFeats": []
+    },
+    {
+      "name": "Warpriest", "slug": "warpriest", "id": "0Aocw3igLwna9cjp", "source": "Player Core", "remaster": true,
+      "rankOverlay": {
+        "fortitude": { "1": 2, "15": 3 },
+        "spellAttack": { "11": 2, "19": 3 },
+        "spellDC": { "11": 2, "19": 3 },
+        "unarmed": { "7": 2 },
+        "simple": { "7": 2 },
+        "martial": { "3": 1, "7": 2 },
+        "light": { "1": 1, "13": 2 },
+        "medium": { "1": 1, "13": 2 },
+        "deityFavoredWeapon": { "1": 1, "7": 2, "19": 3 }
+      },
+      "saveUpgradesOverlay": { "15": ["will:successToCritical", "fortitude:successToCritical"] },
+      "features": [
+        { "level": 1, "name": "First Doctrine (Warpriest)", "slug": "first-doctrine-warpriest", "id": "xxkszluN9icAiTO4" },
+        { "level": 3, "name": "Second Doctrine (Warpriest)", "slug": "second-doctrine-warpriest", "id": "D34mPo29r1J3DPaX" },
+        { "level": 7, "name": "Third Doctrine (Warpriest)", "slug": "third-doctrine-warpriest", "id": "Zp81uTBItG1xlH4O" },
+        { "level": 11, "name": "Fourth Doctrine (Warpriest)", "slug": "fourth-doctrine-warpriest", "id": "px3gVYp7zlEQIpcl" },
+        { "level": 15, "name": "Fifth Doctrine (Warpriest)", "slug": "fifth-doctrine-warpriest", "id": "kmimy4VOaoEOgOiQ" },
+        { "level": 19, "name": "Final Doctrine (Warpriest)", "slug": "final-doctrine-warpriest", "id": "N1ugDqZlslxbp3Uy" }
+      ],
+      "grants": [
+        { "level": 1, "feature": "first-doctrine-warpriest", "type": "feat", "name": "Shield Block", "slug": "shield-block", "id": "jM72TjJ965jocBV8" },
+        { "level": 1, "feature": "first-doctrine-warpriest", "when": "the deity's favored weapon is a simple weapon or an unarmed attack", "type": "feat", "name": "Deadly Simplicity", "slug": "deadly-simplicity", "id": "DfLkIIg2reyYW3a8" }
+      ],
+      "focusPointsAtFirstLevel": 0,
+      "classFeats": [{ "slug": "warpriests-armor", "id": "0XdK3BJBA66jBcbQ", "level": 2 }]
+    },
+    {
+      "name": "Battle Creed", "slug": "battle-creed", "id": "49CkgA3kj7Im6gZ5", "source": "Lost Omens Divine Mysteries", "remaster": true,
+      "classArchetype": true,
+      "suppresses": ["resolute-faith", "miraculous-spell", "first-doctrine", "second-doctrine", "third-doctrine", "fourth-doctrine", "fifth-doctrine", "final-doctrine"],
+      "rankOverlay": {
+        "fortitude": { "1": 2, "13": 3 },
+        "will": { "9": 2, "15": 3 },
+        "classDC": { "5": 2, "15": 3, "19": 4 },
+        "spellAttack": { "11": 2 },
+        "spellDC": { "11": 2 },
+        "unarmed": { "5": 2 },
+        "simple": { "5": 2 },
+        "martial": { "1": 1, "5": 2 },
+        "unarmored": { "19": 3 },
+        "light": { "1": 1, "13": 2, "19": 3 },
+        "medium": { "1": 1, "13": 2, "19": 3 },
+        "deityFavoredWeapon": { "1": 1, "5": 2, "13": 3 }
+      },
+      "saveUpgradesOverlay": { "9": [], "13": ["fortitude:successToCritical"] },
+      "slotsOverlay": {
+        "1": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "2": [2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "3": [2, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+        "4": [2, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+        "5": [0, 2, 2, 0, 0, 0, 0, 0, 0, 0],
+        "7": [0, 0, 2, 2, 0, 0, 0, 0, 0, 0],
+        "9": [0, 0, 0, 2, 2, 0, 0, 0, 0, 0],
+        "11": [0, 0, 0, 0, 2, 2, 0, 0, 0, 0],
+        "13": [0, 0, 0, 0, 0, 2, 2, 0, 0, 0],
+        "15": [0, 0, 0, 0, 0, 0, 2, 2, 0, 0],
+        "17": [0, 0, 0, 0, 0, 0, 0, 2, 2, 0]
+      },
+      "divineFontOverlay": { "19": { "slots": 6, "rank": 9 } },
+      "features": [
+        { "level": 1, "name": "Initial Creed", "slug": "initial-creed", "id": "BoZ3nSssFYcwuLIT" },
+        { "level": 5, "name": "Lesser Creed", "slug": "lesser-creed", "id": "rzuZSgunJCQqdOxv" },
+        { "level": 9, "name": "Moderate Creed", "slug": "moderate-creed", "id": "cs9SDe93GHTHlzTz" },
+        { "level": 11, "name": "Greater Creed", "slug": "greater-creed", "id": "eEh5QHawYBmbRjow" },
+        { "level": 13, "name": "Major Creed", "slug": "major-creed", "id": "kpdb5TJ0F5uCTX0F" },
+        { "level": 15, "name": "True Creed", "slug": "true-creed", "id": "QsnIuPG2O8VzRW4d" },
+        { "level": 19, "name": "Final Creed", "slug": "final-creed", "id": "11Prk28b1Ux9eBLR" }
+      ],
+      "grants": [
+        { "level": 1, "feature": "initial-creed", "when": "the deity's favored weapon is a simple weapon or an unarmed attack", "type": "feat", "name": "Deadly Simplicity", "slug": "deadly-simplicity", "id": "DfLkIIg2reyYW3a8" },
+        { "level": 9, "feature": "moderate-creed", "type": "feat", "name": "Reactive Strike", "slug": "reactive-strike", "id": "NMWXHGWUcZGoLDKb" }
+      ],
+      "forcedFeats": [{ "level": 2, "slot": "class", "name": "Battle Harbinger Dedication", "slug": "battle-harbinger-dedication", "id": "K7YK5ESDoreohCe8" }],
+      "effects": [
+        "battle font instead of divine font: the font slots accept only bane or bless (also benediction and malediction with Aura Enhancement), never heal or harm",
+        "battle auras (bane and bless from any slot) use your class DC instead of your spell DC",
+        "you still qualify for anything that needs spells of a rank below your two highest"
+      ],
+      "additionalClassFeats": [
+        { "slug": "vicious-swing", "id": "2xk4jdwcCfmasYfT", "takenAt": 2 },
+        { "slug": "intimidating-strike", "id": "lkcM4V3VDAtjlR9P", "takenAt": 4 },
+        { "slug": "bespell-strikes", "id": "tWBK7Zbt80JlPryC", "takenAt": 6 }
+      ],
+      "archetypeFeats": [
+        { "slug": "aura-enhancement", "id": "o1Bj8xvco9MtBVkl", "level": 4 },
+        { "slug": "tandem-onslaught", "id": "zz7hFuycrynz3tgG", "level": 4 },
+        { "slug": "exigent-aura", "id": "6aNBNGFDSWoaQALf", "level": 6 },
+        { "slug": "harbingers-protection", "id": "vIoZmlIzO7gkKEWY", "level": 6 },
+        { "slug": "creed-magic", "id": "hqasqwjrTzOFkDY3", "level": 8 },
+        { "slug": "harbingers-armament", "id": "KuLH3nG3chToIffB", "level": 8 },
+        { "slug": "empowered-onslaught", "id": "4evo0jTAKBhowyDG", "level": 12 },
+        { "slug": "tandem-auras", "id": "PMFmVchpuOyqiWPp", "level": 12 },
+        { "slug": "aura-expertise", "id": "SCplu0Ewfkf0W3xZ", "level": 16 },
+        { "slug": "greater-armament", "id": "Z91dIlVcJXoicbHj", "level": 16 },
+        { "slug": "live-the-creed", "id": "fUvV0zsNf1Rj0eox", "level": 20 }
+      ],
+      "focusPointsAtFirstLevel": 0,
+      "classFeats": []
+    }
+  ],
+  "situations": [
+    { "source": "deity-cleric", "from": 1, "when": "you are sanctified holy or unholy", "changes": "you gain that trait, and so do your sanctified actions and spells" },
+    { "source": "divine-font", "from": 1, "when": "preparing the font slots", "changes": "only the spell of your font (heal or harm); the choice between the two, if the deity allows both, is made once" },
+    { "source": "resolute-faith", "from": 9, "when": "success on a Will save", "changes": "critical success instead" },
+    { "source": "miraculous-spell", "from": 19, "when": "using the 10th-rank slot", "changes": "it does not work with abilities that give more spell slots or that let you cast without expending a slot" },
+    { "source": "fourth-doctrine-cloistered-cleric", "from": 11, "when": "critical success on an attack roll with your deity's favored weapon", "changes": "critical specialization effect; you can use your spell DC in place of your class DC" },
+    { "source": "third-doctrine-warpriest", "from": 7, "when": "critical success on an attack roll with your deity's favored weapon", "changes": "critical specialization effect; you can use your spell DC in place of your class DC" },
+    { "source": "fifth-doctrine-warpriest", "from": 15, "when": "success on a Fortitude save", "changes": "critical success instead" },
+    { "source": "lesser-creed", "from": 5, "when": "critical success on an attack roll with your deity's favored weapon", "changes": "critical specialization effect (class DC)" },
+    { "source": "major-creed", "from": 13, "when": "success on a Fortitude save", "changes": "critical success instead" }
+  ],
+  "classArchetypes": [
+    {
+      "name": "Flexible Spell Preparation", "slug": "flexible-spell-preparation", "id": "Upf1LXtWNJ6eB5sm", "source": "Secrets of Magic", "remaster": false,
+      "forcedFeats": [{ "level": 2, "slot": "class", "name": "Flexible Spellcaster Dedication", "slug": "flexible-spellcaster-dedication", "id": "CrS0iDwHmjKqvKti" }],
+      "slotModifier": { "perRank": 0, "cantrips": -2 },
+      "slotCap": 2,
+      "effects": [
+        "each day you prepare a spell collection of as many spells as your class spell slots (10th-rank slot and font slots excluded), at least one of them of 1st rank, and cast any of them with any slot of a suitable rank",
+        "the divine font is unchanged: same slots, only heal or harm, not counted in the collection",
+        "cantrips: 3 at level 1, 4 from level 2 and 5 from level 4 with the dedication",
+        "the doctrine is chosen as usual"
+      ]
+    }
+  ],
+  "excludedClassArchetypes": [
+    { "slug": "elemental-magic", "reason": "needs arcane or primal spells; the cleric is divine" },
+    { "slug": "wellspring-magic", "reason": "needs a spell repertoire; the cleric prepares spells" }
+  ],
+  "interpretations": [
+    { "path": "levels[].state.maxSkillRank", "value": "cap of a skill increase at that level (2 up to 6, 3 from 7, 4 from 15)", "alternative": "no value at levels 1-2, where there is no skill increase", "reason": "definition of the field, not a sheet value" },
+    { "path": "levels[].gains.classFeatOptions", "value": "counts every class feat, uncommon and rare included", "alternative": "common only", "commonOnlyAtLevel20": 76, "reason": "uncommon and rare feats need access: an app that hides them shows fewer options" },
+    { "path": "levels[18..19].state.divineFont.rank", "value": 10, "alternative": 9, "reason": "the spells per day table marks the font on the 10th-rank column and Divine Font says 'highest rank of cleric spell slots'; Miraculous Spell bars its 10th-rank slot from abilities that give more spell slots, which can be read as keeping the font at 9th rank" },
+    { "path": "levels[].state.ranks.classDC", "value": "trained (1) at every level", "alternative": "none", "reason": "no feature of the class or of the two doctrines raises it; only the battle creed does (rankOverlay)" },
+    { "path": "levels[].state.ranks", "value": "without the doctrine: the doctrine ranks are in subclasses[].rankOverlay and replace these from the level written there", "alternative": "none", "reason": "Second to Final Doctrine give nothing by themselves" },
+    { "path": "subclasses[battle-creed].rankOverlay.unarmored.19", "value": 3, "alternative": 2, "reason": "Final Creed says 'unarmed defense', which is not a statistic: read as unarmored defense; the Foundry rules raise only light and medium armor" },
+    { "path": "subclasses[battle-creed].rankOverlay.will.9", "value": 2, "alternative": "none", "reason": "the battle creed does not gain Resolute Faith: Will stays expert until True Creed at 15, with no upgrade of successes" },
+    { "path": "subclasses[warpriest].grants.feat", "value": "Deadly Simplicity only if the favored weapon is a simple weapon or an unarmed attack", "alternative": "always (the Foundry rule has no condition)", "reason": "the text gives the condition" },
+    { "path": "subclasses[battle-creed].grants.feat", "value": "Deadly Simplicity if the favored weapon is a simple weapon or an unarmed attack", "alternative": "never (Foundry has no rule for it)", "reason": "the text of Initial Creed grants it" },
+    { "path": "choiceLists.deities", "value": "the 20 deities of Player Core pp. 35-39", "alternative": "every deity of the other books", "reason": "sample checked against the manual: the other deities follow the same fields" },
+    { "path": "talenti/warpriests-armor.situational", "value": "heavy armor follows medium armor when a class feature raises it: expert from Divine Defense at 13", "alternative": "none", "reason": "for a warpriest medium armor never goes above expert" }
+  ],
+  "choiceLists": {
+    "doctrines": ["battle-creed", "cloistered-cleric", "warpriest"],
+    "deities": [
+      { "name": "Abadar", "slug": "abadar", "id": "d56paSkcwvll2OhR", "divineSkill": ["society"], "favoredWeapon": "crossbow", "font": ["harm", "heal"], "sanctification": { "modal": "can", "what": ["holy", "unholy"] }, "domains": ["cities", "earth", "travel", "wealth"], "spells": { "1": "illusory-object", "4": "creation", "7": "planar-palace" } },
+      { "name": "Asmodeus", "slug": "asmodeus", "id": "QRkcFciCOmFoxF1B", "divineSkill": ["deception"], "favoredWeapon": "mace", "font": ["harm"], "sanctification": { "modal": "must", "what": ["unholy"] }, "domains": ["confidence", "fire", "trickery", "tyranny"], "spells": { "1": "charm", "4": "suggestion", "6": "mislead" } },
+      { "name": "Calistria", "slug": "calistria", "id": "AlL9GtlTldbqNoVm", "divineSkill": ["deception"], "favoredWeapon": "whip", "font": ["harm", "heal"], "sanctification": { "modal": "can", "what": ["holy", "unholy"] }, "domains": ["pain", "passion", "secrecy", "trickery"], "spells": { "1": "charm", "3": "enthrall", "6": "mislead" } },
+      { "name": "Cayden Cailean", "slug": "cayden-cailean", "id": "v67fHklTZ6LoU54q", "divineSkill": ["athletics"], "favoredWeapon": "rapier", "font": ["heal"], "sanctification": { "modal": "can", "what": ["holy"] }, "domains": ["cities", "freedom", "indulgence", "might"], "spells": { "1": "fleet-step", "2": "stupefy", "5": "hallucination" } },
+      { "name": "Desna", "slug": "desna", "id": "JgqH3BhuEuA4Zyqs", "divineSkill": ["acrobatics"], "favoredWeapon": "starknife", "font": ["heal"], "sanctification": { "modal": "can", "what": ["holy"] }, "domains": ["dreams", "luck", "moon", "travel"], "spells": { "1": "sleep", "4": "translocate", "5": "dreaming-potential" } },
+      { "name": "Erastil", "slug": "erastil", "id": "mm1j6UbHqFCI8fwB", "divineSkill": ["survival"], "favoredWeapon": "longbow", "font": ["heal"], "sanctification": { "modal": "can", "what": ["holy"] }, "domains": ["earth", "family", "nature", "wealth"], "spells": { "1": "sure-strike", "3": "wall-of-thorns", "5": "natures-pathway" } },
+      { "name": "Gorum", "slug": "gorum", "id": "88vRw2ZVPax4hhga", "divineSkill": ["athletics"], "favoredWeapon": "greatsword", "font": ["harm", "heal"], "sanctification": { "modal": "can", "what": ["holy", "unholy"] }, "domains": ["confidence", "destruction", "might", "zeal"], "spells": { "1": "sure-strike", "2": "enlarge", "4": "weapon-storm" } },
+      { "name": "Gozreh", "slug": "gozreh", "id": "swwwP7eVmlNuWTb7", "divineSkill": ["survival"], "favoredWeapon": "trident", "font": ["heal"], "sanctification": null, "domains": ["air", "nature", "travel", "water"], "spells": { "1": "gust-of-wind", "3": "lightning-bolt", "5": "control-water" } },
+      { "name": "Iomedae", "slug": "iomedae", "id": "eErEiVmBqltYXFJ6", "divineSkill": ["intimidation"], "favoredWeapon": "longsword", "font": ["heal"], "sanctification": { "modal": "must", "what": ["holy"] }, "domains": ["confidence", "might", "truth", "zeal"], "spells": { "1": "sure-strike", "2": "enlarge", "4": "fire-shield" } },
+      { "name": "Irori", "slug": "irori", "id": "qqqrbq4uCrelQvgH", "divineSkill": ["athletics"], "favoredWeapon": "fist", "font": ["harm", "heal"], "sanctification": { "modal": "can", "what": ["holy", "unholy"] }, "domains": ["knowledge", "might", "perfection", "truth"], "spells": { "1": "jump", "3": "haste", "4": "mountain-resilience" } },
+      { "name": "Lamashtu", "slug": "lamashtu", "id": "aipkJQxP4GBsTaGq", "divineSkill": ["survival"], "favoredWeapon": "falchion", "font": ["harm", "heal"], "sanctification": { "modal": "can", "what": ["unholy"] }, "domains": ["family", "might", "nightmares", "trickery"], "spells": { "1": "spider-sting", "2": "animal-form", "4": "nightmare" } },
+      { "name": "Nethys", "slug": "nethys", "id": "9EKyWmjLUu42evxC", "divineSkill": ["arcana"], "favoredWeapon": "staff", "font": ["harm", "heal"], "sanctification": { "modal": "can", "what": ["holy", "unholy"] }, "domains": ["destruction", "knowledge", "magic", "protection"], "spells": { "1": "force-barrage", "2": "embed-message", "3": "levitate", "4": "flicker", "5": "telekinetic-haul", "6": "wall-of-force", "7": "warp-mind", "8": "quandary", "9": "detonate-magic" } },
+      { "name": "Norgorber", "slug": "norgorber", "id": "GX6PF9ifR47Xyjg9", "divineSkill": ["stealth"], "favoredWeapon": "shortsword", "font": ["harm"], "sanctification": { "modal": "can", "what": ["unholy"] }, "domains": ["death", "secrecy", "trickery", "wealth"], "spells": { "1": "illusory-disguise", "2": "invisibility", "4": "vision-of-death" } },
+      { "name": "Pharasma", "slug": "pharasma", "id": "QZD0u1jxwz0kj8uI", "divineSkill": ["medicine"], "favoredWeapon": "dagger", "font": ["heal"], "sanctification": null, "domains": ["death", "fate", "healing", "knowledge"], "spells": { "1": "mindlink", "3": "ghostly-weapon", "4": "vision-of-death" } },
+      { "name": "Rovagug", "slug": "rovagug", "id": "Bhxji0kxIbMKqdkw", "divineSkill": ["athletics"], "favoredWeapon": "greataxe", "font": ["harm"], "sanctification": { "modal": "must", "what": ["unholy"] }, "domains": ["air", "destruction", "earth", "zeal"], "spells": { "1": "breathe-fire", "2": "enlarge", "6": "disintegrate" } },
+      { "name": "Sarenrae", "slug": "sarenrae", "id": "BNycwu3I21dTh4D9", "divineSkill": ["medicine"], "favoredWeapon": "scimitar", "font": ["heal"], "sanctification": { "modal": "can", "what": ["holy"] }, "domains": ["fire", "healing", "sun", "truth"], "spells": { "1": "breathe-fire", "3": "fireball", "4": "wall-of-fire" } },
+      { "name": "Shelyn", "slug": "shelyn", "id": "gxwmzxUWBOhdgFSN", "divineSkill": ["crafting", "performance"], "favoredWeapon": "glaive", "font": ["heal"], "sanctification": { "modal": "can", "what": ["holy"] }, "domains": ["creation", "family", "passion", "protection"], "spells": { "1": "dizzying-colors", "3": "enthrall", "4": "creation" } },
+      { "name": "Torag", "slug": "torag", "id": "sZrdzh0ANQnZGXJb", "divineSkill": ["crafting"], "favoredWeapon": "warhammer", "font": ["heal"], "sanctification": { "modal": "can", "what": ["holy"] }, "domains": ["creation", "earth", "family", "protection"], "spells": { "1": "mindlink", "3": "earthbind", "4": "creation" } },
+      { "name": "Urgathoa", "slug": "urgathoa", "id": "22n3N47sqbqbDxbp", "divineSkill": ["intimidation"], "favoredWeapon": "scythe", "font": ["harm"], "sanctification": { "modal": "must", "what": ["unholy"] }, "domains": ["indulgence", "magic", "might", "undeath"], "spells": { "1": "goblin-pox", "2": "false-vitality", "7": "mask-of-terror" } },
+      { "name": "Zon-Kuthon", "slug": "zon-kuthon", "id": "ZfN7jkK6boU1FuiS", "divineSkill": ["intimidation"], "favoredWeapon": "spiked-chain", "font": ["harm"], "sanctification": { "modal": "can", "what": ["unholy"] }, "domains": ["ambition", "darkness", "destruction", "pain"], "spells": { "1": "phantom-pain", "3": "wall-of-thorns", "5": "umbral-journey" } }
+    ],
+    "domains": [
+      { "domain": "air", "initial": { "name": "Pushing Gust", "slug": "pushing-gust", "id": "myC2EIrsjmB8xosi" }, "advanced": { "name": "Disperse into Air", "slug": "disperse-into-air", "id": "L8pzCOi7Jzx5ALs9" } },
+      { "domain": "ambition", "initial": { "name": "Ignite Ambition", "slug": "ignite-ambition", "id": "Dj44lViYKvOJ8a53" }, "advanced": { "name": "Competitive Edge", "slug": "competitive-edge", "id": "NOB92Wpn7jXvtyVW" } },
+      { "domain": "cities", "initial": { "name": "Face in the Crowd", "slug": "face-in-the-crowd", "id": "yH13KXUK2x093NUv" }, "advanced": { "name": "Pulse of Civilization", "slug": "pulse-of-civilization", "id": "ivKnEtI1z4UqEKIA" } },
+      { "domain": "confidence", "initial": { "name": "Veil of Confidence", "slug": "veil-of-confidence", "id": "Q25JQAgnJSGgFDKZ" }, "advanced": { "name": "Delusional Pride", "slug": "delusional-pride", "id": "J8pL8yTshga8QOk8" } },
+      { "domain": "creation", "initial": { "name": "Creative Splash", "slug": "creative-splash", "id": "xTpp8dHZsNMDm75B" }, "advanced": { "name": "Artistic Flourish", "slug": "artistic-flourish", "id": "eb4FXf62NYArTqek" } },
+      { "domain": "darkness", "initial": { "name": "Cloak of Shadow", "slug": "cloak-of-shadow", "id": "SE0fbgBj7atuukdv" }, "advanced": { "name": "Darkened Sight", "slug": "darkened-sight", "id": "2WNFbvToMsEGxmeK" } },
+      { "domain": "death", "initial": { "name": "Death's Call", "slug": "deaths-call", "id": "HG4afO9EOGEU9bZN" }, "advanced": { "name": "Eradicate Undeath", "slug": "eradicate-undeath", "id": "J5MNC4xq3CHH31qT" } },
+      { "domain": "destruction", "initial": { "name": "Cry of Destruction", "slug": "cry-of-destruction", "id": "0H1ozccQGGFLUwFI" }, "advanced": { "name": "Destructive Aura", "slug": "destructive-aura", "id": "7d4DUTDIlzDa8OvX" } },
+      { "domain": "dreams", "initial": { "name": "Sweet Dream", "slug": "sweet-dream", "id": "BRtKFk0PKfWIlCAB" }, "advanced": { "name": "Dreamer's Call", "slug": "dreamers-call", "id": "PztLrElcZfLwRnEq" } },
+      { "domain": "earth", "initial": { "name": "Hurtling Stone", "slug": "hurtling-stone", "id": "pRKaEXnjGJXbPHPC" }, "advanced": { "name": "Localized Quake", "slug": "localized-quake", "id": "cBUuG1yJHGeKffpg" } },
+      { "domain": "family", "initial": { "name": "Soothing Words", "slug": "soothing-words", "id": "YGRpHU5yxw73mls8" }, "advanced": { "name": "Unity", "slug": "unity", "id": "tYLBjOTvBVn9JtRb" } },
+      { "domain": "fate", "initial": { "name": "Read Fate", "slug": "read-fate", "id": "Vvxgn7saUPW2bJhb" }, "advanced": { "name": "Tempt Fate", "slug": "tempt-fate", "id": "GqvKSxzN7A7kuFk4" } },
+      { "domain": "fire", "initial": { "name": "Fire Ray", "slug": "fire-ray", "id": "oJKZi8OQgmVXHOc0" }, "advanced": { "name": "Flame Barrier", "slug": "flame-barrier", "id": "y7Tusv3CieZktkkV" } },
+      { "domain": "freedom", "initial": { "name": "Unimpeded Stride", "slug": "unimpeded-stride", "id": "gwOYh5zMVZB0HNcT" }, "advanced": { "name": "Word of Freedom", "slug": "word-of-freedom", "id": "2jB9eyX7YekwoCvA" } },
+      { "domain": "healing", "initial": { "name": "Healer's Blessing", "slug": "healers-blessing", "id": "rhJyqB9g3ziImQgM" }, "advanced": { "name": "Rebuke Death", "slug": "rebuke-death", "id": "4nHYSMHito1GUXlm" } },
+      { "domain": "indulgence", "initial": { "name": "Overstuff", "slug": "overstuff", "id": "mFHQ2u4LWiejqKQG" }, "advanced": { "name": "Take its Course", "slug": "take-its-course", "id": "ZeHeNQ5BNq6m5F1j" } },
+      { "domain": "knowledge", "initial": { "name": "Scholarly Recollection", "slug": "scholarly-recollection", "id": "dXIRotMLsABDQQSB" }, "advanced": { "name": "Know the Enemy", "slug": "know-the-enemy", "id": "l6zjNysNedpJcmDT" } },
+      { "domain": "luck", "initial": { "name": "Bit of Luck", "slug": "bit-of-luck", "id": "Fr2CGvWcgSyLcUi7" }, "advanced": { "name": "Lucky Break", "slug": "lucky-break", "id": "7OwZHalOdRCRnFmZ" } },
+      { "domain": "magic", "initial": { "name": "Magic's Vessel", "slug": "magics-vessel", "id": "u4FGIUQgruLjml7J" }, "advanced": { "name": "Mystic Beacon", "slug": "mystic-beacon", "id": "2SYq0ZTsOtJEigFx" } },
+      { "domain": "might", "initial": { "name": "Athletic Rush", "slug": "athletic-rush", "id": "UGJzJRJDoonfWqqI" }, "advanced": { "name": "Enduring Might", "slug": "enduring-might", "id": "eG1fBodYwolaXK98" } },
+      { "domain": "moon", "initial": { "name": "Moonbeam", "slug": "moonbeam", "id": "SuBtUJiU6DbSJYIw" }, "advanced": { "name": "Touch of the Moon", "slug": "touch-of-the-moon", "id": "oXCwHBeDja4e0Mx0" } },
+      { "domain": "nature", "initial": { "name": "Vibrant Thorns", "slug": "vibrant-thorns", "id": "nnSipUPNd3sm5vYL" }, "advanced": { "name": "Nature's Bounty", "slug": "natures-bounty", "id": "vSSKyUdrHu86E5Gk" } },
+      { "domain": "nightmares", "initial": { "name": "Waking Nightmare", "slug": "waking-nightmare", "id": "DU5daB09xwfE1y38" }, "advanced": { "name": "Shared Nightmare", "slug": "shared-nightmare", "id": "skvgOWNTitLehL0b" } },
+      { "domain": "pain", "initial": { "name": "Savor the Sting", "slug": "savor-the-sting", "id": "xn0V2HDrmDWNzPEt" }, "advanced": { "name": "Retributive Pain", "slug": "retributive-pain", "id": "SSsUC7rZo0CwayPn" } },
+      { "domain": "passion", "initial": { "name": "Charming Touch", "slug": "charming-touch", "id": "ut9IhJ9jSZSHDUop" }, "advanced": { "name": "Captivating Adoration", "slug": "captivating-adoration", "id": "jJphHQlENHFlSElH" } },
+      { "domain": "perfection", "initial": { "name": "Perfected Mind", "slug": "perfected-mind", "id": "cDFAQN7Z3es07WSA" }, "advanced": { "name": "Perfected Body", "slug": "perfected-body", "id": "8ifpNZkaxrbs3dBJ" } },
+      { "domain": "protection", "initial": { "name": "Protector's Sacrifice", "slug": "protectors-sacrifice", "id": "rQYob0QMJ0I1U2sU" }, "advanced": { "name": "Protector's Sphere", "slug": "protectors-sphere", "id": "DH9Y3RQGWO0GzXGU" } },
+      { "domain": "secrecy", "initial": { "name": "Whispering Quiet", "slug": "whispering-quiet", "id": "1RxPW9I70Nd7wokz" }, "advanced": { "name": "Safeguard Secret", "slug": "safeguard-secret", "id": "OsrtOeG0TvDNnEFH" } },
+      { "domain": "sun", "initial": { "name": "Dazzling Flash", "slug": "dazzling-flash", "id": "zul5cBTfr7NXHBZf" }, "advanced": { "name": "Vital Luminance", "slug": "vital-luminance", "id": "8XuNn0h0rHE24m3B" } },
+      { "domain": "travel", "initial": { "name": "Agile Feet", "slug": "agile-feet", "id": "cOjlzWerBwbPWVkX" }, "advanced": { "name": "Traveler's Transit", "slug": "travelers-transit", "id": "LrhTFHUtSS9ahogL" } },
+      { "domain": "trickery", "initial": { "name": "Sudden Shift", "slug": "sudden-shift", "id": "P9bqJsF3WkxGAJKJ" }, "advanced": { "name": "Trickster's Twin", "slug": "tricksters-twin", "id": "ZhLYJlOZzUB1OKoe" } },
+      { "domain": "truth", "initial": { "name": "Word of Truth", "slug": "word-of-truth", "id": "aF7RiG7c8GzSQLYt" }, "advanced": { "name": "Glimpse the Truth", "slug": "glimpse-the-truth", "id": "ZjbVgIIqMstmdkqP" } },
+      { "domain": "tyranny", "initial": { "name": "Touch of Obedience", "slug": "touch-of-obedience", "id": "MmQiEc7aM9PDLO2J" }, "advanced": { "name": "Commanding Lash", "slug": "commanding-lash", "id": "4DaHIgtMBTyxebY3" } },
+      { "domain": "undeath", "initial": { "name": "Touch of Undeath", "slug": "touch-of-undeath", "id": "GYI4xloAgkm6tTrT" }, "advanced": { "name": "Malignant Sustenance", "slug": "malignant-sustenance", "id": "qzsQmpiQodHBBWYI" } },
+      { "domain": "water", "initial": { "name": "Tidal Surge", "slug": "tidal-surge", "id": "iAnpxrLaBU4V6Sej" }, "advanced": { "name": "Downpour", "slug": "downpour", "id": "K4LXpaBWrGy6jIER" } },
+      { "domain": "wealth", "initial": { "name": "Appearance of Wealth", "slug": "appearance-of-wealth", "id": "ZeftDoh0nFAXBAWY" }, "advanced": { "name": "Precious Metals", "slug": "precious-metals", "id": "APTMURAW1N0Wpk4w" } },
+      { "domain": "zeal", "initial": { "name": "Weapon Surge", "slug": "weapon-surge", "id": "W37iBXLsY2trJ1rS" }, "advanced": { "name": "Zeal for Battle", "slug": "zeal-for-battle", "id": "I8CPe9Pp7GABqOyB" } }
+    ]
+  }
+}
