@@ -1,0 +1,125 @@
+{
+ "which": "r2c",
+ "steps": [
+  {
+   "k": "r2c-nessun-avviso",
+   "v": 0
+  },
+  {
+   "k": "r2c-riposo",
+   "v": {
+    "nm": "Tira Società",
+    "rect": {
+     "y": 828,
+     "bottom": 857
+    },
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r2c-riposo",
+   "v": {
+    "nm": "Tira Furtività",
+    "rect": {
+     "y": 862,
+     "bottom": 891
+    },
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r2c-riposo",
+   "v": {
+    "nm": "Tira Furto",
+    "rect": {
+     "y": 930,
+     "bottom": 959
+    },
+    "inView": false,
+    "hit": false,
+    "at": null
+   }
+  },
+  {
+   "k": "r2c-riposo",
+   "v": {
+    "nm": "Tira Sopravvivenza",
+    "rect": {
+     "y": 896,
+     "bottom": 925
+    },
+    "inView": false,
+    "hit": false,
+    "at": null
+   }
+  },
+  {
+   "k": "r2c-scroll",
+   "v": {
+    "list": 79,
+    "win": 0,
+    "docH": 900,
+    "listRect": {
+     "y": 419,
+     "bottom": 880
+    }
+   }
+  },
+  {
+   "k": "r2c-dopo-scroll",
+   "v": {
+    "nm": "Tira Società",
+    "rect": {
+     "y": 749,
+     "bottom": 778
+    },
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r2c-dopo-scroll",
+   "v": {
+    "nm": "Tira Furtività",
+    "rect": {
+     "y": 783,
+     "bottom": 812
+    },
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r2c-dopo-scroll",
+   "v": {
+    "nm": "Tira Furto",
+    "rect": {
+     "y": 851,
+     "bottom": 880
+    },
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r2c-dopo-scroll",
+   "v": {
+    "nm": "Tira Sopravvivenza",
+    "rect": {
+     "y": 817,
+     "bottom": 846
+    },
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  }
+ ]
+}
