@@ -1,0 +1,37 @@
+{
+ "Advanced Kata": {
+  "status": "C",
+  "priority": "M",
+  "note": "solo contatore flag: scelta del talento monaco (meta' livello) non offerta"
+ },
+ "Basic Kata": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet+GrantItem concede un talento monaco 1-2; filtro livello non verificato"
+ },
+ "Monk Dedication": {
+  "status": "A",
+  "priority": "H",
+  "note": "CD di classe monaco + pugni addestrati (subfeatures), contatore flag, ChoiceSet; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Monk Moves": {
+  "status": "P",
+  "priority": "M",
+  "note": "FlatModifier land-speed +10 (letto da recalculateSpeed) ma la condizione 'senza armatura' dipende dal predicato: verifica non fatta"
+ },
+ "Monk Resiliency": {
+  "status": "A",
+  "priority": "M",
+  "note": "FlatModifier hp +3 per talento archetipo (flag monkDedicationCount)"
+ },
+ "Monk's Flurry": {
+  "status": "C",
+  "priority": "M",
+  "note": "GrantItem dell'azione Flurry of Blows (non risolta)"
+ },
+ "Perfection's Path": {
+  "status": "P",
+  "priority": "M",
+  "note": "ChoiceSet + ActiveEffectLike saves.*: lettura del rango TS non verificata"
+ }
+}
