@@ -1,0 +1,8 @@
+diff --git a/src/utils/recalcAbilitiesSkills.ts b/src/utils/recalcAbilitiesSkills.ts
+--- a/src/utils/recalcAbilitiesSkills.ts
++++ b/src/utils/recalcAbilitiesSkills.ts
+@@ -527,3 +527,3 @@ export function recalculateSkills(character: Character, { beforeIncreasesOf, bas
+     updated.skills = recalculateSkillsFromFeats(updated, {
+-        spend: spendIncreases, trainings, beforeIncreasesOf,
++        spend: spendIncreases, trainings: trainings.map(t => ({ ...t, level: 1 })), beforeIncreasesOf,
+         without: entry => sheetWithout(entry, () => characterWithoutEntry(character, entry)),
