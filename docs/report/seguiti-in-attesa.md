@@ -1,0 +1,147 @@
+# Seguiti in attesa (dopo il banco delle classi singole)
+
+Spostati da HANDOFF il 2026-12-15 su richiesta dell'utente («fare ordine»). Qui finiscono anche i rilievi fuori ambito delle revisioni.
+
+Verificati voce per voce il 2026-12-28 sul codice di `5802bcf2b` e riordinati in gruppi. Le nove voci su vendita, doni, sessione, compagni e due finestre sono chiuse con l'unione del ramo L7 (B1500-B1512, B1540-B1552, B1568). Azioni passive, forme dell'Animista, Affondo, Oro Compiacente, Argyrzei e qualità dei materiali sono chiuse con l'unione di U1 (B1553-B1559, B1569, B1570). Fuse Stance è chiusa con l'unione di U2 (B1563, B1571-B1574). I difetti del QA 29 nel browser sono chiusi con l'unione dei lotti aspetto, regole e dispositivi (B1575-B1622); quelli non assegnati sono qui sotto. Le voci chiuse dai lotti dei seguiti sono state tolte: stanno nel [registro](../BUG-REGISTRO.md) da B1299 in su. «Letto» vuol dire visto nel codice o nei dati, senza una prova; «provato» vuol dire provato sulle funzioni vere dell'app.
+
+## Errori dell'app da correggere
+
+Rilievi minori della [revisione dati2](dati2-codex.md) sul commit `ccec03ee8`.
+
+- Colpo Magico non include il danno diretto scritto solo nel testo di 23 incantesimi, fra cui Presa Arrugginente, Raggio Cromatico e Tocco della Morte.
+- Carica Cometa nel Colpo Magico mostra la spunta per l’acido e il suo persistente, ma mancano i danni diretti delle diverse comete.
+- Flora Rigogliosa e Rovi del Ranger offrono il sanguinamento nella finestra dell’incantesimo e lo perdono nel Colpo Magico.
+- Cancrena Ulcerosa non offre un pulsante per il sanguinamento persistente descritto nel testo.
+- Polvere Antica nel Colpo Magico mostra `1d6+0` senza il modificatore da incantatore.
+
+Rilievi minori delle revisioni dell'unione del 2026-12-29 ([tiri dal testo](prosa29-codex.md), [banco 9](banco9-codex.md)).
+
+- Magia del Sangue: per alcuni Stregoni la spunta facoltativa compare anche sul Colpo di Protagonista Fantasmatico, che non è il lancio. Basta non spuntarla.
+- Cinque incantesimi con un solo pulsante per il lancio e per gli effetti successivi tengono i bonus del lancio anche dopo.
+- Testi di otto creature: l'inglese dice Faerie Fire, l'italiano ancora «Luce Rivelatrice» (ora «Luminescenza»). Sono in `creatures-tranche-texts` (l20, l33, l34, l43, l68) e `creatures-bestiary-texts` (lotto-2).
+- Buckler Dance non accetta il Gauntlet Buckler né un brocchiero personalizzato: da verificare sulla regola.
+- Ricerca fra le armi: con sei testi brevi («st», «f», «m», «t», «staff o», «staff of») da una a quattro voci finiscono oltre il taglio a 50. Basta scrivere qualcosa in più.
+
+Rilievi minori della revisione dell'offerta dei talenti (2026-12-29, commit `d6aead932`).
+
+- Skill Mastery salvata da una scheda vecchia su un'abilità ora non ammessa (per esempio solo addestrata) resta scelta e applicata, senza avviso. Nessuna perdita di dati (provato).
+- Assassino della Mantide Rossa più Mortal Herald senza divinità scelta: sparisce il tratto «unholy» preso con la prima Dedizione. Con la divinità scelta resta. Rarissimo.
+- Campione o Chierico con santificazione «nessuna» più Mortal Herald: la casella propone «holy» e la salva solo nel talento, quindi i Colpi del Campione non lo ricevono. Raro (letto).
+- B1736: Awakened Power e Greater Awakened Power mostrano una casella vuota. Serve il calcolo dei risvegli disponibili per ogni capacità deviante ([report](offerta19-codex.md), punto 15).
+- B1737: Ascended Dragonet Heritage mostra una casella vuota. Serve un secondo lignaggio con tutti i suoi benefici ([report](offerta19-codex.md), punto 16).
+
+Visti nel QA 29 (2026-12-28), non indagati e non assegnati. Fra parentesi il report di origine.
+
+- Compagni: il cestino della carta elimina il compagno senza chiedere conferma ([blocco 1](qa-29-1.md)).
+- Compagni: la finestra non ha `role="dialog"` ([blocco 1](qa-29-1.md)).
+- Equipaggiamento: Posizione → «Indossato» su un'armatura riposta la sposta fra gli oggetti indossati ma non la equipaggia, e la CA non cambia ([blocco 3](qa-29-3.md)).
+- Talento d'archetipo personale senza il requisito del talento di dedizione: non compare nel posto di classe e nulla lo spiega ([blocco 3](qa-29-3.md)).
+- Stampa: lignaggi lunghi e inneschi delle azioni tagliati con «…»; nell'elenco inglese dei rituali anche i costi ([blocco 2](qa-29-2.md)).
+- A 1440, nella scheda di Druido e Ranger, la linguetta «Note» va su una seconda riga ([blocco 1](qa-29-1.md)).
+- Barra delle posizioni: con una sola posizione che non limita i Colpi (Tigre, Drago) nasconde Pugno e Bastone, mentre la fusione li mostra ([blocco 2](qa-29-2.md)).
+- Stampa, pagina 4: con la Dedizione del Mago o del Magus i trucchetti risultano «4/2» (quattro nel libro, due preparabili), con la Strega «2/1». Il foglio non distingue libro e preparazione, come invece fa per il Necromante (letto; revisione di Codex del 2026-12-29 su `0275ab3bd`, `printSpells.ts:259`). Il banco lo accetta: prende il numeratore dall'app (`strati/numeri.ts:713`).
+
+Aspetto, dalla verifica nel browser del 2026-12-29 ([report](layout-browser-codex.md)).
+
+- Scheda Incantesimi a 768: la tabella scorre ancora in orizzontale (402-532 px in 260). La testata con CD, attacco e competenza si vede intera. Serve ridisegnare le colonne.
+- Schede Azioni e Tattiche, a 1440 e 768: con la fonte a 11 px alcune carte prendono una riga in più. Solo estetico.
+- Scheda Dettagli a 768 e 1023: il pulsante «+ Seleziona» della divinità è spostato di 8 px rispetto ai campi.
+
+Oggetti concessi con quantità 2 sulla stessa voce, dall'ultimo ricontrollo di Scenari 11 ([report](scenari11-codex.md)). Il revisore li dava come bloccanti; il coordinatore li ha messi qui perché rarissimi e senza perdita di dati.
+
+- Voce personalizzata (runa o nome) con quantità 2, poi si perde la concessione: resta sospesa tutta la voce, anche la copia aggiunta dal giocatore. Torna usabile riprendendo il talento (C1, `grantedItems.ts`, ramo `personalized`).
+- Due Pistole del Clan intatte nella stessa voce, una impugnata: Nano → Umano, spadone a due mani, poi si toglie il talento. La pistola rimasta torna in mano oltre allo spadone. C'era già prima del lotto (C2, stesso file, ramo della quantità).
+
+## Decisi o rimandati
+
+Ogni voce ha il motivo in corsivo.
+
+### Varianti (Classe Doppia, Archetipo Gratuito)
+*Fuori dal lavoro prima del deploy: riguardano solo le varianti.*
+
+- Archetipo Gratuito (#801, D1): una copia storica di un talento concesso, senza `grantedBy`, con due concedenti allo stesso livello. Regola proposta in [analisi-801.md](analisi-801.md) §4: vince B, con il solo salvataggio come prova. Contraddice l'atteso R7e di featSelection.test.ts: da decidere con l'utente.
+- Doppia Classe (#804, rilievo Codex 4): il Ladro come seconda classe usa sempre Destrezza. Manca una scelta propria della chiave (Forza col teppista, Intelligenza col genio criminale), indipendente dall'aumento della prima classe. Il correttivo 1 l'aveva fatta con un campo `secondaryRogueKey`, tolto perché fuori ambito (commit 51fb746ca, da riprendere).
+- B828 (#816), R1: in Classe Doppia Chierico + Campione l'abilità divina conta una volta sola (dovrebbe contare per ogni classe).
+- B828 (#816), R3: Guerriero Leggendario entra nel conteggio solo come seconda classe, quindi dipende dall'ordine (Irori + Atletica).
+- Libro del Bardo in Classe Doppia col Bardo come seconda classe: un libro aperto prima dell'8 dicembre tiene le copie degli incantesimi della prima classe (`readBook` in `esotericPolymath.ts`).
+- Stampa in Classe Doppia (letto, revisione di Codex del 2026-12-29): con Ladro e Bardo più la Dedizione del Mago, la voce arcana del Mago porta il nome del Ladro (`printSpells.ts:353`). Il banco non controlla il nome della fonte.
+- Twisting Tree con l'Esemplare (Classe Doppia): il bastone fa 1d8 a una mano e 1d10 a due, mentre il testo parla di dado aumentato a 1d6. Da decidere sulla regola prima di correggere.
+- Classe Doppia, stessa classe due volte (provato): la finestra della prima classe offre anche quella già scelta come seconda. `CharacterSheetPage.tsx:476` non passa `excludeClassId`, la finestra della seconda classe sì (`:487`), e `applyClassSelection` (`characterSelections.ts:128`) non controlla.
+- Classe Doppia, seconda classe personalizzata mancante (provato): conta ancora 8 PF per livello. Un Mago di 5° passa da 30 a 40 PF (`recalcDefenses.ts:170`, `classProgressions.ts:1231`); con la prima classe mancante invece non si conta niente. L'intestazione mostra solo la prima classe, senza avviso (`DesktopCharacterLayout.tsx:209`). La mancanza si legge solo nella finestra del pacchetto (`MissingCustomChoices.tsx:21`).
+- Taumaturgo prima classe e Campione seconda (visto il 2026-12-28 in una sonda, non indagato): lo Scudo Benedetto non dà la sua runa. Può dipendere da come la sonda costruisce il personaggio.
+- Esemplare come seconda classe: mancano le caselle di icone ed epiteti. L'icona impressa si sceglie due volte, nel piano e nella Scintilla.
+
+### Regole e contenuti
+- N21 Qi Spells: Ki Cutting Sight non è fra le opzioni. *Deciso (D1): raro e pre-Remaster. Il talento non si offre più a opzioni finite (B1414).*
+- Secret Speech (#805, rilievo 16): due copie non possono scambiarsi la società direttamente (lo scambio è stato tolto perché apriva casi nuovi); serve svuotare una copia prima. *Deciso (D2): si lascia.*
+- Pet (#805): il tipo di animale è testo libero, quindi non si controlla che un animale con una capacità naturale la scelga (gufo senza Volante). *Deciso (D3): si lascia.*
+- Scheda da telefono (#817): la nuova è predefinita, la «classica» resta nel menu come riserva. Dopo un periodo d'uso al tavolo: togliere la classica, poi portare alla nuova scheda il banco di certificazione e i controlli QA ancora fissati sulla classica (elenco in `docs/report/telefono-nuova.md`, sezione «Predefinita»). Fino ad allora la nuova scheda non è certificata dal banco. *Rimandato (D4): dopo l'uso al tavolo, non blocca il deploy.*
+- B828 (#816), Conoscenza doppia: `getSkillOverlapSlots` non chiede di sostituirla con un'altra Conoscenza. *Deciso (D5): l'app è giusta, il Player Core dice «un'altra abilità» senza quel vincolo.*
+- Maldestro sul danno con Des è una lettura interpretativa di AoN Clumsy («Dexterity-based rolls»); Foundry non lo applica. *Deciso (D6): non si applica.*
+- Heartstone e Skarja's Heartstone non registrate fra gli oggetti con innati. Sono fra i «Not modelled» di `spellGrantingItemsFixed.ts` («hags only»). *Deciso (D7): fuori, sono riservate alle megere.*
+- Esoteric Spellcasting e Greater Esoteric Spellcasting: la casella Tradizione di una copia successiva ancora vuota offre solo la tradizione rimasta, anche se fra gli incantesimi se ne può prendere uno dell'altra. Scelto l'incantesimo, la tradizione lo segue da sola. *Deciso (D8): si lascia.*
+- Presa che crea un gemello (Covet Hoard): con un talento preso due volte e un Covet Hoard dall'11° in su, sostituire una delle due copie con un secondo Covet Hoard dà due Incredible Investiture con lo stesso legame. Rarissimo: il doppione è spento e la riapertura lo toglie. La voce nuova eredita la chiave del piano di quella sostituita. *Deciso (D13): si lascia.*
+- Rituali senza descrizione: Mindscape Shift, Open the Wall of Ghosts, Transmigrate. Il testo esiste nei dati di Foundry, ma solo nel campo riservato al GM (`description.gm`), che `pf2e-json-slim` toglie. *Rimandato: sono i rituali dell'avventura Season of Ghosts e mostrarli svelerebbe la trama.*
+- Scudo implemento del Taumaturgo, scelta della copia che fa da implemento: oggi vale ogni scudo impugnato di Ingombro 1 o meno (limite noto, `difetti-4g1-codex.md`). Il ramo `claude/codex-scudo` (de3b31d7d, **non unire**) contiene lavoro che può servire. *Rimandato (D11): funzione nuova, dopo il deploy.*
+- Scudo implemento del Taumaturgo, un comando che applica al personaggio e allo scudo il danno di Parare con lo Scudo (stesso ramo). *Rimandato (D12): funzione nuova, dopo il deploy.*
+
+### Limiti dei salvataggi vecchi
+*Non ci si arriva dall'app di oggi, o si rimedia a mano.*
+
+- Repertorio: un incantesimo salvato soltanto come versione potenziata, senza la base fra i conosciuti, si vede sulla scheda ma non nel libro del Bardo.
+- Scudi, Resolute Shield: quello nuovo nasce 96/96, ma uno già salvato a 92 resta 92/96. Non si distingue da 4 danni veri; si rimedia con «Ripara».
+- Cloud, classe personalizzata cancellata su un'app vecchia: può ricomparire nella libreria dell'app nuova, perché `mergePack` (`firestoreArrays.ts:45`) conserva le voci mancanti. Il personaggio resta corretto. Finisce al primo salvataggio con l'app nuova; se è ricomparsa si cancella a mano.
+
+- Armatura personale vecchia con Forza richiesta 0, scritta dall'app, e personaggio con Forza −1: ora vale la penalità piena, perché lo zero salvato non si distingue da una scelta. Si rimedia svuotando il campo (revisione di Scenari 11, S7).
+
+### Limiti della sincronizzazione fra due dispositivi
+*Casi rari, nessuno perde una scheda intera.* Vengono dal lotto dispositivi del QA 29 (B1605-B1622, [report](qa29-dispositivi-codex.md)) e dalle sonde del revisore, con il server finto.
+
+- Stirpe Nano scelta sulla stessa scheda da due dispositivi prima di sincronizzare: restano due pugnali del clan. Uno si cancella a mano (revisione di Scenari 11, S2).
+- Oggetto donato, ricevuto su tutti e due i dispositivi: se uno lo vende o lo butta prima della prima sincronizzazione del dono, può ricomparire dall'altro. *Limite accettato: la ricevuta da sola non distingue un oggetto buttato dalle copie nuove di un contenitore.*
+- Copia superata nell'avviso: B invia una nota in conflitto con quella di A, la rete cade prima che il server scriva e intanto A cancella la nota o scrive la stessa di B. Al ritorno B riceve un avviso con la vecchia nota di A; se A ne ha scritta una diversa, l'avviso offre una copia in più.
+- Due finestre che recuperano insieme lo stesso invio incerto mostrano un avviso ciascuna, una volta sola.
+- Due finestre che cambiano lo stesso campo nello stesso millisecondo: una modifica si perde senza avviso. Visto una volta con uno script il 2026-12-29 ([QA fisso, blocco C](qa-fisso-29-c.md)).
+- GM senza base né impronte, dopo una ricarica: l'avviso del conflitto elenca anche l'altra voce, modificata solo qui.
+- Recupero dopo una risposta persa: con la memoria del browser piena, o oltre 256.000 caratteri di copie in attesa, le copie in conflitto restano solo nella pagina aperta e una ricarica può perderle.
+
+### Limiti del tavolo del GM
+*Limiti noti: servirebbe un ordine deciso dal server, o una ricevuta in più.* Le sequenze vengono dalle sonde dei revisori, rilette sul codice (`gmSession.ts`, `gmRollTime.ts`).
+
+- «Svuota iniziativa» e tiro di un altro. Resta la finestra fra invio e ricezione della scrittura che fissa il tempo. Se la disconnessione è ancora invisibile al browser e al tavolo, o il GM chiude la pagina prima della conferma, il tiro può restare solo nel registro. Con «Pulisci tiri» resta il limite del registro. [B1624](rete-gm-codex.md) copre la coda offline riconosciuta.
+- Due dispositivi del GM. [B1625](rete-gm-codex.md) conserva i tiri dei giocatori dopo il secondo clic. Il primo gruppo di scritture in ritardo può ancora azzerare mostri, ordine, totali manuali e turno impostati nel frattempo sull’altro dispositivo.
+- «Svuota» senza risposta: tiri dei mostri e modifiche ai mostri restano in attesa sul dispositivo del GM, che è il solo a vederli, con l'avviso. Chiudendo la pagina (chiede conferma) le modifiche si perdono; il tiro parte alla riapertura.
+- Mostro aggiunto e risposta persa: se intanto un altro dispositivo lo toglie, il nuovo tentativo lo rimette. Le ricevute `statsEdits` coprono solo i PF.
+- Danni e risposta persa: se intanto un dispositivo con l'app vecchia riscrive `gmState/monsterSkills`, la ricevuta sparisce e i danni si applicano due volte.
+- App vecchia con l'orologio indietro di più di due minuti: per quei minuti dopo «Svuota» i suoi tiri restano nel registro ma non entrano in tabella.
+
+## Strumenti e banco
+
+Non cambiano l'app.
+
+### Banco
+- Stampa, pagina 4: il conteggio delle voci magiche trova i doppioni della voce cercata, non le intestazioni estranee (una voce «Cleric» in più passa). `strati/numeri.ts:693`, revisione di Codex del 2026-12-29.
+- Banco L7 (#806, verifica 2, residui dell'ultimo giro): Infiacchito non controlla attacco e danno di Forza (12); il cricchetto dipende da richieste incomplete, per esempio `magia/trucchetti` e la penalità alla CA di Spaventato (18); una `NonOfferta` dichiarata può cancellare scarti già raccolti (4, latente); falso errore di copertura con lo Psichico qualificato da due caratteristiche pari (nuovo 1); Incredible Initiative sommato a un bonus di circostanza già incluso (nuovo 2). Da chiudere con L11.
+- Banco L8 (#807, verifica 1 del correttivo 2, residui dell'ultimo giro): le due copie efficaci di un non ripetibile (Shield Block, Bardic Lore, 62 occorrenze) sono solo informative, mentre il progetto le vuole illegali: l'app è già corretta (B853), resta da rendere di nuovo bloccante il banco; varianti insufficienti nell'aggregazione per Quah Bond e Tattoo Artist; eccezioni senza filtro per classe; l'eccezione di Shield Block assorbe variazioni di abilità estranee; confronto delle scelte perso fra copie non ripetibili; eccezione `ordine-innati` troppo ampia. Da chiudere con L11.
+- Banco L9 (#808, residui dell'ultimo giro): molti comandi ricavati solo dal DOM, quindi un pulsante sempre disabilitato (es. `.name-edit-btn`) esce dalla visita senza scarto (R6); per gli incantesimi la finestra di tiro è confrontata solo nel titolo, non formula e rango (R12). Da chiudere con L11.
+- Banco buchi (#818), residui. Una dichiarazione con clausola avversativa («…, but your …») estende il bonus oltre la clausola (R16, oggi non presente nel banco). «You and an ally gain» al singolare viene saltato senza scarto (C2). Lo strato non gestisce le situazioni che cambiano i Colpi disponibili (B2): oggi danno un rosso esplicito. Le forme non sono coperte (N3).
+- Tre regole (#821): il banco può perdere la misura della penalità di stato senza segnalarlo (R6).
+- Oracolo (#819), residui dell'ultimo giro. Commander Dedication e Multitalented coprono ancora tutto, perché le tattiche non arrivano all'oracolo (R22). Le scelte con prefisso `_id` Foundry si perdono (R24). Alcuni talenti situazionali coprono anche gradi e modificatori ordinari: Acrobatic Performer, Forager, Crystal Healing (R25). La guardia di cecità non vede le letture fatte tramite una variabile (R15). Il confronto è spento nel giro: va acceso solo dopo questi residui e una decisione.
+- Oracolo degli oggetti (#823), residui della verifica 3 di Codex: con Deadly Simplicity il pugno prediletto di Irori maschera anche le altre armi (R18); il calcolo con Infiacchito 2 delle rune holy/unholy perde l'eccezione di Nimble Crawl su Prono (R19). Entrambi mascherano troppo: possono nascondere un errore, mai crearne uno falso. Con R17, la maschera di un Colpo creato dal talento guarda solo i prerequisiti diretti.
+- Bug del banco 4 (#810), banco: la valutazione al livello del genitore vale solo per Muse Multiple (N2 di verifica9); nel giro l'expect sul leggendario di Legendary Tattoo Artist scatta solo con l'aumento di Artigianato nello stesso livello (nota della verifica 11).
+- Banco, comando che sceglie l'origine: è ancora rosso per otto origini che il copione non usa (riprovato il 2026-12-28 con Ladro e Guerriero). L'app è corretta (B1413, B1431, B1432), è vecchio l'atteso in `origine` (`banco/sessione.ts`). Da allineare prima di usare altri background o retaggi nei copioni.
+  - Archaeologist, Kartaji Epicurean, Library Dweller, Newcomer, Pathfinder Hopeful, Pillar: l'atteso mette in Additional Lore la prima Sapienza del background (riga 1169), l'app lascia la scelta vuota.
+  - Returned: l'app salva Boneyard Lore anche in `choiceMap`, l'atteso solo in `choices`.
+  - Anvil Dwarf: l'app dà due Specialty Crafting, come dice il testo; l'atteso ne ammette una.
+- Banco, comando `classe` del Chierico (visto il 2026-12-28): rosso perché l'atteso non prevede Domain Initiate concesso dalla dottrina del Chierico Claustrale (`doctrine:cloistered`). L'app è corretta.
+- Banco, K5 su un Campione: segnala «ripresa comando fallito» e «ripresa talento mai tolto» per Shield Block, con «rimozione rifiutata». Visto in una prova del gruppo e non indagato; da guardare quando il Campione entra nel banco.
+- Banco, modelli di bonus e fabbricazione (letto): `customBuffs` e `crafting` stanno fra le `DECISIONI` di `contratti/stato.ts`, ma ora hanno round che scendono e saldi da pagare. Vanno in `SPESI`, con un copione che usi un modello a durata e un progetto pagato a metà.
+
+### Prove, script e codice morto
+- Dopo il deploy (utente 2026-12-14): lotto «guardie dai rilievi» delle ultime ~60 PR, una guardia per classe, provata rossa su un caso storico.
+- Candidato hook (1F): avviso quando un Edit ha old_string che finisce con uno spazio (lezione in docs/lezioni/modificare-file.md).
+- Fixture `stampa-incantesimi-L9.json`: Iniziato del Dominio senza divinità né dominio, quindi non prova le caselle dei punti focus in stampa.
+- `KineticistImpulseBrowser`, `KineticistJunctionBrowser` e `ClassSpecializationBrowser` non sono usati dall'app. Il primo è montato solo da `FeatsPanel.frequencyDetail.dom.test.tsx`; tutti e tre stanno in `NON_MONTATI` di `lingua-layout-schermate.mjs`.
+- `testSetup.ts`: il reset dei moduli rivaluta anche una parte di `src/data` (29 moduli), perché `customPack.ts` importa `services/firestoreArrays.ts`. Commento e guardia sono già a posto; resta da spostare quel file in `utils/`, in un lotto suo con la suite in CI.
+- Classi `custom:` orfane (la definizione non c'è più): manca un controllo. L'avviso esiste solo nella finestra del pacchetto (`MissingCustomChoices.tsx`).
+- Lettori dei commenti nelle prove (`seguiti-strumenti.md`): `src/audit/featSlugOnlyLib.ts` scambia per commento la fine di espressioni come `/^image\//` e perde un pezzo di 16 righe in 11 file; `spellDamageLocalizeScan` ne perde una, in `MyAllyOffersSection.tsx`.
