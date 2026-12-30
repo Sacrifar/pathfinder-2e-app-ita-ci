@@ -1,0 +1,8 @@
+diff --git a/src/styles/mobile-character-sheet.css b/src/styles/mobile-character-sheet.css
+--- a/src/styles/mobile-character-sheet.css
++++ b/src/styles/mobile-character-sheet.css
+@@ -666,3 +666,3 @@
+     /* B368: il dettaglio scorre nel suo pannello (max 30dvh): con max(34dvh, 100dvh - 400px) a 375x812 saliva a ~410px e la lista restava a ~3 righe */
+-    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-detail:has(> .detail-header) { max-height: 30dvh; overflow-y: auto; overscroll-behavior: contain; }
++    html body:has(.mobile-sheet-host) .modal-overlay > .feat-browser-modal .browser-detail:has(> .detail-header) { max-height: max(34dvh, calc(100dvh - 400px)); }
+     /* fino a cinque risultati la lista non riempie lo schermo: il dettaglio prende tutto lo spazio che resta (e scorre al suo interno) */

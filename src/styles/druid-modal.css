@@ -1,0 +1,511 @@
+/**
+ * Druid Class Management Modal Styles
+ */
+
+.druid-modal-content {
+    padding: 20px;
+    max-width: 800px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+/* ============================================
+   TAB NAVIGATION
+   ============================================*/
+
+.druid-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #2c3e50;
+    padding-bottom: 8px;
+}
+
+.druid-tab {
+    padding: 10px 16px;
+    background: #34495e;
+    border: 2px solid #2c3e50;
+    border-radius: 8px 8px 0 0;
+    color: #ecf0f1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.druid-tab:hover {
+    background: #3d566e;
+    border-color: #3498db;
+}
+
+.druid-tab.active {
+    background: var(--desktop-accent-green-strong);
+    color: var(--desktop-text);
+    border-color: var(--desktop-accent-green-strong);
+    border-bottom-color: var(--desktop-accent-green-strong);
+    margin-bottom: -10px;
+}
+
+.druid-tab:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.druid-tab .badge {
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 0.85em;
+    font-weight: normal;
+}
+
+/* ============================================
+   OVERVIEW TAB
+   ============================================*/
+
+:where(.druid-modal-content) .class-info {
+    margin-bottom: 20px;
+}
+
+:where(.druid-modal-content) .section-title {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #27ae60;
+    margin-bottom: 10px;
+}
+
+:where(.druid-modal-content) .subsection-title {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #2ecc71;
+    margin: 15px 0 10px 0;
+}
+
+:where(.druid-modal-content) .class-description {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.order-display {
+    background: rgba(39, 174, 96, 0.1);
+    border: 1px solid #27ae60;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.order-description {
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+.order-benefits,
+.order-anathema,
+.order-spell,
+.order-skill {
+    margin-bottom: 15px;
+}
+
+.order-benefits h5,
+.order-anathema h5,
+.order-spell h5,
+.order-skill h5 {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #3498db;
+}
+
+.order-benefits ul,
+.order-anathema ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.order-benefits li {
+    margin-bottom: 5px;
+}
+
+.order-anathema .anathema-item {
+    color: var(--color-primary-400);
+    font-style: italic;
+}
+
+.order-feats {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+:where(.druid-modal-content) .feat-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+:where(.druid-modal-content) .feat-badge {
+    background: var(--desktop-accent-blue-strong);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+/* ============================================
+   ORDER TAB
+   ============================================*/
+
+.order-details {
+    padding: 10px 0;
+}
+
+.order-description-full {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.order-spell-name,
+.order-skill-name {
+    font-style: italic;
+    color: #3498db;
+    font-size: 1.1em;
+}
+
+.order-feats-list {
+    margin-top: 20px;
+}
+
+:where(.druid-modal-content) .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+:where(.druid-modal-content) .feat-card {
+    background: var(--color-neutral-800);
+    border: 1px solid #2c3e50;
+    border-radius: 6px;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.2s ease;
+}
+
+:where(.druid-modal-content) .feat-card:hover {
+    border-color: #3498db;
+}
+
+:where(.druid-modal-content) .feat-name {
+    font-weight: 500;
+    color: #ecf0f1;
+}
+
+:where(.druid-modal-content) .feat-level {
+    font-size: 0.85em;
+    color: #bdc3c7; /* il fondo tinto viene dalle `.feat-level` globali degli archetipi */
+}
+
+/* ============================================
+   WILD SHAPE TAB
+   ============================================*/
+
+:where(.druid-modal-content) .no-wild-shape,
+:where(.druid-modal-content) .no-companion {
+    text-align: center;
+    padding: 40px;
+    color: #95a5a6;
+    font-style: italic;
+}
+
+.wild-shape-state {
+    background: rgba(39, 174, 96, 0.1);
+    border: 1px solid #27ae60;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.active-form {
+    text-align: center;
+}
+
+.active-form .form-name {
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #27ae60;
+    margin-bottom: 5px;
+}
+
+.active-form .form-type,
+.active-form .form-size {
+    color: #3498db;
+    margin: 5px 0;
+}
+
+.not-wild-shaped {
+    text-align: center;
+    color: #95a5a6;
+    font-style: italic;
+    padding: 10px;
+}
+
+.available-forms {
+    margin-top: 20px;
+}
+
+.available-forms .form-count {
+    font-weight: normal;
+    font-size: 0.9em;
+    color: #95a5a6;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.form-card {
+    background: var(--color-neutral-800);
+    border: 1px solid #2c3e50;
+    border-radius: 8px;
+    padding: 15px;
+    transition: all 0.2s ease;
+}
+
+.form-card:hover {
+    border-color: #27ae60;
+    transform: translateY(-2px);
+}
+
+.form-card .form-name {
+    font-weight: bold;
+    color: #27ae60;
+    margin-bottom: 8px;
+}
+
+.form-card .form-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.form-card .form-type,
+.form-card .form-size,
+.form-card .form-duration {
+    background: rgba(52, 152, 219, 0.2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.form-card .form-ability {
+    color: #f39c12;
+    font-size: 0.9em;
+    margin-right: 5px;
+}
+
+.wild-shape-feats {
+    margin-top: 20px;
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.feat-checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+:where(.druid-modal-content) .feat-item {
+    background: #34495e;
+    border: 1px solid #2c3e50;
+    border-radius: 6px;
+    padding: 10px;
+    color: var(--color-neutral-300);
+    transition: all 0.2s ease;
+}
+
+:where(.druid-modal-content) .feat-item.has {
+    background: var(--desktop-accent-green-strong);
+    border-color: var(--desktop-accent-green-strong);
+    color: white;
+}
+
+/* ============================================
+   COMPANION TAB
+   ============================================*/
+
+:where(.druid-modal-content) .companion-stats {
+    background: rgba(39, 174, 96, 0.1);
+    border: 1px solid #27ae60;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+:where(.druid-modal-content) .companion-stats .subsection-title {
+    margin-top: 0;
+    color: #27ae60;
+}
+
+:where(.druid-modal-content) .companion-stats .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 15px 0;
+}
+
+:where(.druid-modal-content) .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #34495e;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+:where(.druid-modal-content) .stat-label {
+    font-size: 0.85em;
+    color: #95a5a6;
+    margin-bottom: 5px;
+}
+
+:where(.druid-modal-content) .stat-value {
+    font-weight: bold;
+    color: #58d68d;
+    font-size: 1.1em;
+}
+
+/* `.stat-item .stat-label` di desktop.css la fa grigia: sul fondo #34495e sarebbe 3,3:1 */
+.druid-modal-content .stat-item .stat-label {
+    color: #bdc3c7;
+}
+
+:where(.druid-modal-content) .companion-attacks,
+:where(.druid-modal-content) .companion-abilities {
+    margin-top: 15px;
+}
+
+:where(.druid-modal-content) .companion-attacks h5,
+:where(.druid-modal-content) .companion-abilities h5 {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #3498db;
+}
+
+:where(.druid-modal-content) .attack-item {
+    background: #34495e;
+    padding: 5px 10px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-right: 10px;
+}
+
+:where(.druid-modal-content) .ability-badge {
+    background: #a04000;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    display: inline-block;
+    margin-right: 5px;
+    margin-bottom: 5px;
+}
+
+.companion-progression {
+    background: rgba(52, 152, 219, 0.1);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+.progression-stages {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.stage {
+    flex: 1;
+    background: #34495e;
+    border: 2px solid #2c3e50;
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+    color: var(--color-neutral-300);
+    transition: all 0.2s ease;
+}
+
+.stage.active {
+    background: var(--desktop-accent-green-strong);
+    border-color: var(--desktop-accent-green-strong);
+    color: white;
+    font-weight: bold;
+}
+
+/* ============================================
+   FEATS TAB
+   ============================================*/
+
+:where(.druid-modal-content) .feats-tab {
+    padding: 10px 0;
+}
+
+:where(.druid-modal-content) .feat-count {
+    font-weight: normal;
+    font-size: 0.9em;
+    color: #95a5a6;
+}
+
+:where(.druid-modal-content) .feat-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+:where(.druid-modal-content) .feat-category {
+    background: rgba(52, 152, 219, 0.05);
+    border: 1px solid #3498db;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+:where(.druid-modal-content) .category-title {
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #3498db;
+    margin-bottom: 12px;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================*/
+
+@media (max-width: 600px) {
+    .druid-tabs {
+        flex-wrap: wrap;
+    }
+
+    .druid-tab {
+        flex: 1 1 calc(50% - 8px);
+        min-width: 120px;
+    }
+
+    .form-grid,
+    :where(.druid-modal-content) .feat-grid {
+        grid-template-columns: 1fr;
+    }
+
+}

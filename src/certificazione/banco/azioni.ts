@@ -1,0 +1,255 @@
+/** Il copione è serializzabile. Le scelte aperte hanno un indice di variante, mai un id del loader. */
+import type { AbilityName } from '../../types';
+import { magiaArchetipo } from './magiaArchetipo';
+import { aumentiDellOrigine } from './assi';
+import classi from '../classi.json';
+import type { Personaggio, Piano, SceltaPiano, TipoPosto } from './piano';
+
+/** Il copione conserva il nome Foundry. Il menu e la scheda mostrano il nome breve della linea. */
+export const nomeNelMenu = (nome: string) => nome.replace(/^Bloodline: /, '');
+
+type Comando =
+    | { a: 'nuovo' | 'stirpe' | 'background' | 'classe' | 'retaggio' | 'talento retaggio' | 'specializzazione'; nome: string }
+    | { a: 'aumenti iniziali'; chiave: AbilityName; stirpe: AbilityName[]; background: AbilityName[]; liberi: AbilityName[];
+        /** I difetti della stirpe: la sessione non li sceglie, ma chi calcola i modificatori li toglie. Assente: nessuno. */
+        difetti?: AbilityName[]; abilitaBackground?: string }
+    // Tutte le caselle vuote di retaggio e background, come `lingue`. `minime`: quante i dati ne chiedono di sicuro.
+    | { a: 'origine'; minime: number; variante: number; riservate: string[] }
+    | { a: 'aumenti'; nomi: AbilityName[] }
+    | { a: 'addestramento'; nomi: string[]; completa: boolean; riservate: string[] }
+    | { a: 'abilità'; nome?: string; grado?: string; riservate: string[] }
+    | { a: 'talento'; posto: TipoPosto; nome: string; alternative?: string[] }
+    | { a: 'concessione'; nome: string; copia: number }
+    | { a: 'sostituzioni'; nome: string; copia: number; minime: number; riservate: string[] }
+    | { a: 'scelta'; scelta: SceltaPiano; copia: number; riservati: string[] }
+    | { a: 'intelligenza' | 'lingue' | 'livello' | 'salva' }
+    // `giro`: da dove si parte nell'elenco offerto, perché ogni Bardo impari incantesimi diversi. Assente: dal primo.
+    | { a: 'repertorio'; giro?: number }
+    | { a: 'firma'; variante: number; limite?: number }
+    | { a: 'incantesimo'; nome: string; rango: number }
+    // Chierico: la divinità, la santificazione che lei lascia scegliere, e gli incantesimi preparati in ogni slot
+    | { a: 'divinità'; nome: string }
+    | { a: 'santità'; valore: string }
+    | { a: 'preparati' }
+    // Una casella di classe del piano (fonte divina, abilità della divinità o della classe, Combat Flexibility). Senza valore decide la variante
+    | { a: 'privilegio'; casella: string; fonte?: string; valore?: string; variante: number; riservati: string[]; alternative?: string[] }
+    // Le finestre di scelta del Guerriero
+    | { a: 'scelta classe'; tipo: 'fighterWeaponGroup' | 'fighterWeaponLegend' | 'fighterWarriorOfLegend'; valore: string }
+    // Contratto K5 (contratti/stato.ts). I copioni del piano non la usano.
+    | { a: 'spendi'; seme: number }
+    // Contratto K7 (contratti/oggetti.ts). I copioni del piano non la usano.
+    | { a: 'equipaggia'; tipo: 'armatura' | 'arma'; nome: string };
+
+export type Azione = Comando & { livello: number };
+export type Copione = Azione[];
+
+const attributi: AbilityName[] = ['dex', 'con', 'wis', 'cha', 'str', 'int'];
+
+// Umano e Tomb Born (Des, Cos libera). Due incrementi di Cos per Fast Recovery.
+// I minimi della Dedizione hanno precedenza nel comporre le altre due serie di aumenti.
+function iniziali(p: Personaggio, classe: string): Extract<Comando, { a: 'aumenti iniziali' }> {
+    const chiave = attributi.find(a => a === (p.chiave ?? classi[classe.toLowerCase() as keyof typeof classi]?.chiave));
+    if (!chiave) throw new Error(`${p.id}: chiave sconosciuta ${p.chiave}`);
+    if (p.assi) {
+        const scelti = aumentiDellOrigine(p.assi.origine, chiave, p.caratteristicheMinime);
+        if (!scelti) throw new Error(`${p.id}: minimi incompatibili con ${p.assi.origine.stirpe}`);
+        return { a: 'aumenti iniziali', ...scelti, abilitaBackground: p.assi.origine.abilitaBackground, difetti: p.assi.origine.aumentiStirpe.difetti };
+    }
+    if (p.origine) return { a: 'aumenti iniziali', chiave, ...p.origine.aumenti };
+    const minimi: Record<string, number> = { ...p.caratteristicheMinime, con: Math.max(2, p.caratteristicheMinime.con ?? 0) };
+    const background: AbilityName[] = ['dex', 'con'];
+    // Il Truffatore deve qualificarsi con Des prima di poter scegliere la chiave della Dedizione.
+    const chiavePrima = p.sottoclasse === 'Eldritch Trickster' ? 'dex' : chiave;
+    const manca = (a: AbilityName) => (minimi[a] ?? 0) - Number(a === chiavePrima) - Number(background.includes(a));
+    const priorita = [...new Set([chiave, ...attributi])];
+    const stirpe = [...priorita].sort((a, b) => manca(b) - manca(a)).slice(0, 2);
+    const residuo = (a: AbilityName) => manca(a) - Number(stirpe.includes(a));
+    const liberi = [...priorita].sort((a, b) => residuo(b) - residuo(a)).slice(0, 4);
+    if (attributi.some(a => residuo(a) > Number(liberi.includes(a)))) throw new Error(`${p.id}: minimi incompatibili`);
+    return { a: 'aumenti iniziali', chiave, stirpe, background, liberi };
+}
+
+export function copione(classe: string, p: Personaggio): Copione {
+    const azioni: Copione = [];
+    let livello = 1;
+    const aggiungi = (comando: Comando) => azioni.push({ ...comando, livello });
+    const piano = classi[classe.toLowerCase() as keyof typeof classi];
+    const origine = p.assi?.origine ?? p.origine;
+    const profilo = p.assi?.profilo;
+    aggiungi({ a: 'nuovo', nome: p.id });
+    aggiungi({ a: 'stirpe', nome: origine?.stirpe ?? 'Human' });
+    aggiungi({ a: 'background', nome: origine?.background ?? 'Tomb Born' });
+    aggiungi({ a: 'classe', nome: classe });
+    aggiungi({ a: 'retaggio', nome: origine?.retaggio ?? 'Versatile Human' });
+    if (p.assi?.culto) aggiungi({ a: 'divinità', nome: p.assi.culto });
+    if (profilo) {
+        aggiungi({ a: 'divinità', nome: profilo.dio });
+        if (profilo.sceltaSantita) aggiungi({ a: 'santità', valore: profilo.santita });
+    }
+
+    const riservati = [...p.posti, ...p.concessi].map(t => t.talento);
+    const rimaste = new Set(p.scelte);
+    const privilegio = (casella: string, valore?: string, variante = 0, alternative?: string[]) => aggiungi({
+        ...(alternative?.length ? { alternative } : {}),
+        a: 'privilegio', casella, ...(valore ? { valore } : {}), variante, riservati: valore ? [] : riservati,
+    });
+    // Il Guerriero non ha una casella di sottoclasse: Warrior of Legend si accende con la scelta della debolezza
+    const debolezza = p.scelte.find(s => s.fonte === 'Warrior of Legend');
+    const scuola = p.assi?.scuola;
+    if (scuola) {
+        privilegio('wizard-school', scuola.id, 0, scuola.alternative?.map(x => x.id));
+        if (scuola.tesi) privilegio('wizard-thesis', scuola.tesi);
+        if (scuola.tesi === 'experimental-spellshaping') privilegio('wizard-exp-feat');
+        const extra = p.scelte.find(x => x.fonte === p.sottoclasse && x.flag === 'feat');
+        if (extra) {
+            privilegio('wizard-umt-feat', undefined, extra.variante);
+            privilegio('wizard-umt-spell', undefined, extra.variante);
+            rimaste.delete(extra);
+        }
+    } else if (debolezza) {
+        aggiungi({ a: 'scelta classe', tipo: 'fighterWarriorOfLegend', valore: debolezza.valore! });
+        rimaste.delete(debolezza);
+    } else if (p.sottoclasse !== classe) aggiungi({ a: 'specializzazione', nome: p.sottoclasse });
+    const d = p.assi?.dettaglio;
+    const alNono = d && ['giantEnergy', 'superstitionTraditions'].includes(d.casella);
+    if (d && !alNono) privilegio(d.casella, d.valore, 0, d.alternative);
+    if (profilo?.doppia) privilegio('cleric-font', profilo.fonte);
+    if (profilo?.sceltaAbilita) privilegio('deity-skill', profilo.abilita);
+    if (p.assi?.abilitaClasse) privilegio('class-skill', p.assi.abilitaClasse);
+    const scegli = (scelta: SceltaPiano, copia = 0) => {
+        const talentoLibero = ['advancedGeneralTraining', 'ancestralParagon', 'multitalented'].includes(scelta.flag);
+        const addestramenti = ['skill', 'skillOne', 'skillTwo'].includes(scelta.flag)
+            ? p.aumenti.filter(x => x.livello > livello && x.grado === 'trained').map(x => x.abilita) : [];
+        aggiungi({ a: 'scelta', scelta, copia, riservati: talentoLibero ? riservati : addestramenti });
+        rimaste.delete(scelta);
+    };
+    const base = iniziali(p, classe);
+    // Il piano garantisce i prerequisiti senza contare Int. Se le abilità ordinarie
+    // non bastano, anticipa solo gli addestramenti necessari e libera i loro aumenti.
+    const int = [base.chiave, ...base.stirpe, ...base.background, ...base.liberi].filter(a => a === 'int').length
+        - (base.difetti ?? []).filter(a => a === 'int').length;
+    const anticipate = p.aumenti.filter(a => a.grado === 'trained').slice(0, Math.max(0, int - p.spazioInt));
+    const aumenti = p.aumenti.filter(a => !anticipate.includes(a));
+    // l'abilità che darà la Dedizione imposta al 2° non si prende prima con una scelta libera
+    const dallaDedizione = p.assi ? p.scelte.flatMap(s => (s.fonte.endsWith(' Dedication') && s.flag === 'skill' && s.valore ? [s.valore] : [])) : [];
+    const addestra = (completa: boolean) => aggiungi({
+        a: 'addestramento', completa, riservate: [...aumenti.map(a => a.abilita), ...dallaDedizione, ...p.origine?.riservate ?? []],
+        nomi: completa ? [...p.abilitaIniziali, ...anticipate.map(a => a.abilita)] : p.abilitaIniziali,
+    });
+    const truffatore = p.sottoclasse === 'Eldritch Trickster';
+    if (truffatore) aggiungi({ ...base, chiave: 'dex' });
+    // Le abilità del caso «già addestrato» precedono la concessione.
+    if (p.giaAddestrato) addestra(false);
+    for (const scelta of rimaste) if (scelta.fonte === p.sottoclasse) scegli(scelta);
+    if (!truffatore || base.chiave !== 'dex') aggiungi(base);
+    if (p.origine) {
+        aggiungi({ a: 'origine', minime: p.origine.caselle, variante: 0,
+            riservate: [...p.abilitaIniziali, ...p.aumenti.map(a => a.abilita), ...p.origine.riservate] });
+    } else if (!origine) aggiungi({ a: 'talento retaggio', nome: 'Fast Recovery' });
+
+    const copie = new Map<string, number>();
+    // PC pp. 158–161. La prima opzione di ciascun gruppo è legale anche senza compagno.
+    // Animal Feature abilita Animal Strength. Le altre opzioni si verificano contro l'atteso in L8.
+    const custode: Record<string, string> = {
+        'Initiate Warden': 'Gravity Weapon', 'Advanced Warden': 'Animal Feature',
+        'Masterful Warden': 'Ephemeral Tracking', 'Peerless Warden': "Hunter's Vision",
+    };
+    const scelteDi = (fonte: string, concesso = false) => {
+        const copia = copie.get(fonte) ?? 0;
+        copie.set(fonte, copia + 1);
+        if (concesso) aggiungi({ a: 'concessione', nome: fonte, copia });
+        if (custode[fonte]) scegli({ fonte, flag: 'wardenSpell', valore: custode[fonte], variante: 0 }, copia);
+        // Una decisione per flag e per copia. L'indice di variante è globale al piano.
+        const flags = new Set<string>();
+        const scelte = [...rimaste].filter(s => s.fonte === fonte);
+        scelte.sort((a, b) => Number(b.flag === 'testo:tradizione') - Number(a.flag === 'testo:tradizione'));
+        for (const s of scelte) {
+            if (flags.has(s.flag)) continue;
+            flags.add(s.flag);
+            if (s.flag === 'testo:formula:7' && p.aumenti.some(x => x.abilita === 'crafting' && x.grado === 'master' && x.livello > livello)) continue;
+            if (s.fonte === 'Greater Crossblooded Evolution' && s.flag === 'testo:incantesimo') {
+                rimaste.delete(s); // le tre caselle hanno una riga di privilegio ciascuna
+            } else if (s.fonte === 'Elemental Evolution' && s.flag === 'damage') {
+                privilegio('elementalEvolution', s.valore!);
+                rimaste.delete(s);
+            } else if (s.flag === 'companionType' && p.assi) {
+                privilegio('companion-' + classe.toLowerCase() + '-type', s.valore?.toLowerCase(), s.variante);
+                rimaste.delete(s);
+            } else scegli(s, copia);
+            // Il talento preso con Ancestral Paragon può avere la propria domanda (Awakened Magic: quale trucchetto)
+            if (s.flag === 'ancestralParagon' && s.valore && [...rimaste].some(x => x.fonte === s.valore)) scelteDi(s.valore);
+        }
+        if (fonte === 'Arcane Evolution' || fonte === 'Occult Evolution') {
+            aggiungi({ a: 'privilegio', casella: fonte.toLowerCase().replace(' ', '-') + '-spell-#', fonte, variante: 0, riservati: [] });
+        }
+        const doni = fonte === 'Blessed Blood (Sorcerer)' ? 'blessed-blood'
+            : fonte === 'Greater Crossblooded Evolution' ? 'greater-crossblooded-gift' : undefined;
+        if (doni) for (let i = 0; i < 3; i++) aggiungi({ a: 'privilegio', casella: doni + '-#-' + i, fonte, variante: 0, riservati: [] });
+        // Il piano stabilisce la sovrapposizione prima della concessione. Il menu da solo non la dimostra:
+        // il ricalcolo del piano può rigenerare la Dedizione del Truffatore anche nella scheda senza il talento.
+        if (fonte === p.giaAddestrato?.fonte) {
+            aggiungi({ a: 'sostituzioni', nome: fonte, copia, minime: p.assi ? 1 : Math.max(1, p.giaAddestrato.abilita.length),
+                riservate: p.aumenti.filter(x => x.grado === 'trained' && x.livello > livello).map(x => x.abilita) });
+        }
+    };
+    for (const nome of p.origine?.regalati ?? []) scelteDi(nome);
+    const firma = p.scelte.find(s => s.fonte === 'Signature Spells');
+    for (; livello <= 20; livello++) {
+        if (livello > 1) aggiungi({ a: 'livello' });
+        if (d && alNono && livello === 9) privilegio(d.casella, d.valore);
+        if (livello % 5 === 0) {
+            aggiungi({ a: 'aumenti', nomi: [...new Set<AbilityName>([base.chiave, 'int', 'con', 'dex', 'wis'])].slice(0, 4) });
+            aggiungi({ a: 'intelligenza' });
+        }
+        const concessi = p.concessi.filter(t => t.livello === livello);
+        // Ordine, stirpe di sangue ecc. possono addestrare prima del talento di abilità.
+        for (const c of concessi) if (c.talento.endsWith(' Dedication')) scelteDi(c.talento, true);
+        if (livello === 1) addestra(true);
+        const aumento = aumenti.find(x => x.livello === livello);
+        if (aumento || (livello > 1 && (classe === 'Rogue' || livello % 2 === 1))) {
+            aggiungi({ a: 'abilità', nome: aumento?.abilita, grado: aumento?.grado, riservate: p.aumenti.filter(x => x.livello > livello).map(x => x.abilita) });
+        }
+        if (aumento?.abilita === 'crafting' && aumento.grado === 'master') {
+            for (const s of rimaste) if (s.flag === 'testo:formula:7' && copie.has(s.fonte)) scegli(s);
+        }
+        for (const posto of p.posti.filter(t => t.livello === livello)) {
+            // Ambizione Naturale e Addestramento Generale danno il talento tramite la casella del genitore.
+            if (!posto.origine) aggiungi({ a: 'talento', posto: posto.tipo, nome: posto.talento,
+                ...(livello === 20 && posto.tipo === 'class' && p.alternativeFinali ? { alternative: p.alternativeFinali } : {}) });
+            if (posto.talento === 'Incredible Companion (Ranger)') privilegio('companion-ranger-advancement', undefined, Number(p.id.slice(-2)) % 2);
+            scelteDi(posto.talento, !!posto.origine);
+        }
+        for (const c of concessi) if (!c.talento.endsWith(' Dedication')) scelteDi(c.talento, true);
+        aggiungi({ a: 'lingue' });
+        if (p.assi?.gruppi && livello === 5) aggiungi({ a: 'scelta classe', tipo: 'fighterWeaponGroup', valore: p.assi.gruppi.maestria });
+        if (p.assi?.gruppi && livello === 13) aggiungi({ a: 'scelta classe', tipo: 'fighterWeaponLegend', valore: p.assi.gruppi.leggenda });
+        if (classe === 'Fighter') {
+            // Combat Flexibility: un talento in più al 9° e al 15°, e un terzo con Ultimate Flexibility. Diverso da quelli dei posti
+            const variante = Number(p.id.replace(/\D/g, ''));
+            if (livello === 9) privilegio('fighter-flexibility-0', undefined, variante);
+            if (livello === 15) privilegio('fighter-flexibility-1', undefined, variante);
+            if (p.posti.some(t => t.talento === 'Ultimate Flexibility' && t.livello === livello)) privilegio('fighter-flexibility-2', undefined, variante);
+        }
+        if (livello === 4 && scuola?.tesi === 'experimental-spellshaping') privilegio('wizard-exp-daily');
+        if (piano && 'preparati' in piano && piano.preparati) aggiungi({ a: 'preparati' });
+        const magia = magiaArchetipo(livello, p.posti);
+        if (magia?.ranghi) {
+            const prima = magiaArchetipo(livello - 1, p.posti);
+            if (magia.ranghi !== prima?.ranghi) aggiungi({ a: 'repertorio' });
+            if (magia.firme !== prima?.firme) aggiungi({ a: 'firma', variante: 0, limite: magia.firme });
+        }
+        if (piano && 'repertorio' in piano && piano.repertorio) {
+            // bard-1 parte dal primo incantesimo offerto, bard-2 da dopo i suoi, e così via
+            aggiungi({ a: 'repertorio', giro: Number(/\d+$/.exec(p.id)?.[0] ?? 1) - 1 });
+            if (firma && livello >= 3) {
+                aggiungi({ a: 'firma', variante: firma.variante });
+                rimaste.delete(firma);
+            }
+        }
+        aggiungi({ a: 'salva' });
+    }
+    if (rimaste.size) throw new Error(`${p.id}: scelte senza fonte ${JSON.stringify([...rimaste])}`);
+    return azioni;
+}
+
+export const copioni = (piano: Piano): Copione[] => piano.personaggi.map(p => copione(piano.classe, p));

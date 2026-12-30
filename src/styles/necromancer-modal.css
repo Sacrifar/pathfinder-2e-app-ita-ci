@@ -1,0 +1,14 @@
+/* Necromancer Modal */
+.necromancer-modal { max-width: 720px; width: 100%; }
+.necromancer-tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--desktop-border, #ccc); }
+.necromancer-tab { background: transparent; border: none; padding: 8px 14px; cursor: pointer; color: var(--desktop-text-secondary, #666); font-weight: 600; }
+.necromancer-tab.active { color: var(--desktop-text, #111); border-bottom: 2px solid currentColor; }
+.necromancer-section { margin-bottom: 16px; }
+.necromancer-section h3 { margin: 0 0 6px; font-size: 14px; }
+.necromancer-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.necromancer-choice { padding: 6px 12px; border: 1px solid var(--desktop-border, #ccc); background: transparent; cursor: pointer; border-radius: 4px; }
+.necromancer-choice.selected { font-weight: 700; border-color: currentColor; }
+.necromancer-thrall-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.necromancer-thrall { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--desktop-border, #ccc); border-radius: 4px; }
+.necromancer-row { display: flex; justify-content: space-between; padding: 3px 0; }
+.necromancer-muted { color: var(--desktop-text-secondary, #666); font-size: 12px; }

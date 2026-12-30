@@ -1,0 +1,62 @@
+{
+ "Basic Skysage Divination": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessun riferimento: incantesimi di divinazione non gestiti"
+ },
+ "Expert Skysage Divination": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza senza voce di lancio"
+ },
+ "Master Skysage Divination": {
+  "status": "D",
+  "priority": "M",
+  "note": "competenza senza voce di lancio"
+ },
+ "Minor Omen": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Night's Glow": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Night's Shine": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Night's Warning": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Oatia Skysage Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenza curata (featSkillGrants: Astronomy Lore) e competenza di lancio; nessuna voce di lancio; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Scholar's Hunch": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Stargazer's Eyes": {
+  "status": "A",
+  "priority": "L",
+  "note": "subfeatures.senses visione crepuscolare/scurovisione (recalcMovementSenses)"
+ },
+ "Starlight Armor": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Starlit Spells": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}
