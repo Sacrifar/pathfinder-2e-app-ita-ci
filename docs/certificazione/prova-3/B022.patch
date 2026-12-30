@@ -1,0 +1,39 @@
+diff --git a/src/components/desktop/RestModal.tsx b/src/components/desktop/RestModal.tsx
+index a1d7e49d0..8dd63851b 100644
+--- a/src/components/desktop/RestModal.tsx
++++ b/src/components/desktop/RestModal.tsx
+@@ -145,7 +145,7 @@ export const RestModal: React.FC<RestModalProps> = ({
+         // Resting is natural healing: it does not wake an Unconscious character who still has HP (Player Core p. 412)
+         // Then a character the night leaves at full HP is no longer Wounded
+         const restedConditions = endWoundedAtFullHP(
+-            restoreHitPoints(updatedConditions, character.hitPoints.current, updatedHP.current, getGeneralFeatStats(updated).dyingMax, { naturalHealing: true }),
++            character.hitPoints.current <= 0 ? updatedConditions : restoreHitPoints(updatedConditions, character.hitPoints.current, updatedHP.current, getGeneralFeatStats(updated).dyingMax, { naturalHealing: true }),
+             updatedHP,
+         );
+ 
+diff --git a/src/utils/necromancerThralls.ts b/src/utils/necromancerThralls.ts
+index deb4373b5..f339247d2 100644
+--- a/src/utils/necromancerThralls.ts
++++ b/src/utils/necromancerThralls.ts
+@@ -423,7 +423,7 @@ const addHealing = (character: Character, amount: number): Character => {
+     const current = Math.min(hp.max, hp.current + amount);
+     // Healed from 0 HP to 1 or more: Dying and Unconscious are lost (Wounded +1). `event: 'healing'`: receiving healing
+     // wakes an unconscious character with more than 0 HP too, even when already at full HP (Player Core p. 412).
+-    const conditions = character.conditions ? restoreHitPoints(character.conditions, hp.current, current, getDyingMax(character), { event: 'healing' }) : undefined;
++    const conditions = character.conditions && hp.current > 0 ? restoreHitPoints(character.conditions, hp.current, current, getDyingMax(character), { event: 'healing' }) : undefined;
+     return { ...character, hitPoints: { ...hp, current }, ...(conditions ? { conditions } : {}) };
+ };
+ 
+diff --git a/src/utils/treatWounds.ts b/src/utils/treatWounds.ts
+index e73274ed4..1d593d9f1 100644
+--- a/src/utils/treatWounds.ts
++++ b/src/utils/treatWounds.ts
+@@ -57,7 +57,7 @@ export function applyTreatWounds(character: Character, dc: TreatWoundsDC, degree
+     // Healed from 0 HP to 1 or more: Dying and Unconscious are lost (Wounded +1), then Treat Wounds ends Wounded
+     // A success restores HP (also wakes an unconscious character already above 0 HP, p. 412); a critical failure deals damage
+     const event = succeeded ? 'healing' : change < 0 ? 'damage' : undefined;
+-    const restored = restoreHitPoints(character.conditions, character.hitPoints.current, current, getDyingMax(character), event ? { event } : {});
++    const restored = character.hitPoints.current <= 0 ? character.conditions : restoreHitPoints(character.conditions, character.hitPoints.current, current, getDyingMax(character), event ? { event } : {});
+     return {
+         ...character,
+         hitPoints: { ...character.hitPoints, current, temporary },

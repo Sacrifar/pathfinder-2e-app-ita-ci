@@ -1,0 +1,13 @@
+diff --git a/src/utils/speedLabel.ts b/src/utils/speedLabel.ts
+index e01e5d0fd..c2d394544 100644
+--- a/src/utils/speedLabel.ts
++++ b/src/utils/speedLabel.ts
+@@ -29,7 +29,7 @@ export function formatTypedSpeed(type: string, feet: number, t: (key: string) =>
+  * con un prefisso opzionale («Velocità Volo 9 m»). Senza valore resta solo l'etichetta del tipo: niente unità inventata.
+  */
+ export function describeSpeedEffect(type: string, feet: number | undefined, t: (key: string) => string, language: string, opts: { prefix?: string } = {}): string {
+-    const body = feet === undefined ? speedTypeLabel(type, t) : formatTypedSpeed(type, feet, t, language);
++    const body = feet === undefined ? speedTypeLabel(type, t) : opts.prefix ? `${speedTypeLabel(type, t)} ${feet}` : formatTypedSpeed(type, feet, t, language);
+     return opts.prefix ? `${opts.prefix} ${body}` : body;
+ }
+ 
