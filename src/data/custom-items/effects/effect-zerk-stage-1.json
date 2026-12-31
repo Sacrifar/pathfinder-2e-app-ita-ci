@@ -1,0 +1,38 @@
+{
+    "_id": "customZerkStg001",
+    "name": "Effect: Zerk (Stage 1)",
+    "type": "effect",
+    "system": {
+        "description": {
+            "value": "<p>Granted by @UUID[Compendium.pf2e.equipment-srd.Item.Zerk]</p>\n<p>Stage 1 (1 minute, then save again: Fortitude DC 20; maximum duration of the drug 1 hour). +2 item bonus to Perception rolls for initiative, already in the number. If you have an addiction to zerk, your melee weapon and unarmed attacks deal 2 extra damage during the first round of a combat encounter: tick it on the damage roll.</p>"
+        },
+        "duration": {
+            "expiry": "turn-start",
+            "sustained": false,
+            "unit": "minutes",
+            "value": 1
+        },
+        "level": {
+            "value": 4
+        },
+        "rules": [
+            {
+                "key": "FlatModifier",
+                "predicate": [
+                    "perception"
+                ],
+                "selector": "initiative",
+                "type": "item",
+                "value": 2
+            },
+            {
+                "key": "FlatModifier",
+                "predicate": [
+                    "zerk:addicted-first-round"
+                ],
+                "selector": "melee-damage",
+                "value": 2
+            }
+        ]
+    }
+}

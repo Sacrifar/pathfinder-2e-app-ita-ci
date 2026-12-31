@@ -1,0 +1,29 @@
+diff --git a/src/utils/conditionModifiers.ts b/src/utils/conditionModifiers.ts
+--- a/src/utils/conditionModifiers.ts
++++ b/src/utils/conditionModifiers.ts
+@@ -392,3 +392,3 @@ export function loseDyingCondition<T extends { id: string; value?: number }>(con
+             .filter(c => c === existing || slugOf(c) !== 'wounded')
+-            .map(c => c === existing ? { ...c, value: Math.min(woundedMax, highest + 1) } : c);
++            .map(c => c === existing ? { ...c, value: highest + 1 } : c);
+     }
+@@ -441,6 +441,4 @@ export function gainedConditionValue(conditions: { id: string; value?: number }[
+     const max = effectiveDyingMax(conditions, dyingMax);
+-    if (slug === 'wounded') return Math.min(value, Math.max(1, dyingMax - 1));
+     if (slug !== 'dying') return value;
+-    const wounded = conditions.find(c => getConditionSlug(c.id) === 'wounded');
+-    return Math.min(max, value + (wounded ? wounded.value ?? 1 : 0));
++    return Math.min(max, value);
+ }
+@@ -455,3 +453,3 @@ export function updateConditionValue<T extends { id: string; value?: number }>(c
+     const slug = getConditionSlug(conditionId);
+-    const capped = slug === 'dying' ? Math.min(value, effectiveDyingMax(conditions, dyingMax)) : slug === 'wounded' ? Math.min(value, Math.max(1, dyingMax - 1)) : value;
++    const capped = slug === 'dying' ? Math.min(value, effectiveDyingMax(conditions, dyingMax)) : value;
+     return conditions.map(c => c.id === conditionId ? { ...c, value: capped } : c);
+diff --git a/src/components/desktop/ActiveConditions.tsx b/src/components/desktop/ActiveConditions.tsx
+--- a/src/components/desktop/ActiveConditions.tsx
++++ b/src/components/desktop/ActiveConditions.tsx
+@@ -379,3 +379,3 @@ export const ActiveConditions: React.FC<ActiveConditionsProps> = ({
+                                     // Dying stops at the value you die at (minus Doomed); Wounded one below the BASE value (Doomed doesn't lower it)
+-                                    return (slug === 'dying' && (effect.value || 1) >= effectiveDyingMax(character.conditions, baseMax)) || (slug === 'wounded' && (effect.value || 1) >= baseMax - 1);
++                                    return slug === 'dying' && (effect.value || 1) >= effectiveDyingMax(character.conditions, baseMax);
+                                 })()}
