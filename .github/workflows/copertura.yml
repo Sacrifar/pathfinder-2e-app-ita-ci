@@ -1,0 +1,136 @@
+name: Copertura
+
+# Fotografia della copertura dei test (docs/COMANDI.md, «Copertura dei test»). Non è una soglia e non fa parte della CI ordinaria.
+# Parte solo con scripts/ci-pubblica.sh, GIRO=copertura (tutto) o GIRO=copertura-prova (una parte sola, il nome del ramo è la parte).
+on:
+  push:
+    branches: ['copertura/**', 'copertura-prova/**']
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6144
+
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrice: ${{ steps.piano.outputs.matrice }}
+      riferimento: ${{ steps.piano.outputs.riferimento }}
+    steps:
+      - name: Rifiuta i rilanci dello stesso giro
+        if: github.run_attempt != '1'
+        run: |
+          echo "::error::Tentativo successivo al primo, avviare un nuovo giro"
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test scripts/copertura/confronto.test.mjs
+      - id: piano
+        run: |
+          parti='suite-1 suite-2 suite-3 suite-4 audit-1 audit-2 audit-3 audit-4 isolati k9 k10'
+          if [[ "$GITHUB_REF" == refs/heads/copertura-prova/* ]]; then
+            parte=${GITHUB_REF#refs/heads/copertura-prova/}
+            [[ " $parti " == *" $parte "* ]]
+            parti=$parte
+          else
+            riferimento=$(git log -1 --format='%(trailers:key=Copertura-Riferimento,valueonly)' | tr -d '\n')
+            [[ "$riferimento" =~ ^[0-9]+$ ]] || { echo "::error::Manca RIFERIMENTO, il giro verde della CI normale"; exit 1; }
+            echo "riferimento=$riferimento" >> "$GITHUB_OUTPUT"
+          fi
+          echo "matrice=$(node -p 'JSON.stringify({ id: process.argv[1].split(" ") })' "$parti")" >> "$GITHUB_OUTPUT"
+
+  # Prima delle prove: il giro di riferimento deve essere verde e avere lo stesso codice di questa punta.
+  riferimento:
+    needs: piano
+    if: needs.piano.outputs.riferimento != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RIFERIMENTO: ${{ needs.piano.outputs.riferimento }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          read -r nome esito commit < <(gh run view "$RIFERIMENTO" -R "$GITHUB_REPOSITORY" --json workflowName,conclusion,headSha --jq '"\(.workflowName) \(.conclusion) \(.headSha)"')
+          echo "$nome $esito $commit"
+          [[ "$nome" == CI && "$esito" == success ]]
+          git fetch -q --depth 1 origin "$commit"
+          git diff --exit-code --stat "$commit" HEAD -- src vite-plugins package.json package-lock.json vitest.config.ts vitest.audit.config.ts vitest.isolated.config.ts scripts/ci-matrice
+
+  prove:
+    needs: [piano, riferimento]
+    if: ${{ !cancelled() && needs.piano.result == 'success' && (needs.riferimento.result == 'success' || needs.riferimento.result == 'skipped') }}
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.piano.outputs.matrice) }}
+    env:
+      CI_ID: ${{ matrix.id }}
+    steps:
+      - name: Rifiuta i rilanci dello stesso giro
+        if: github.run_attempt != '1'
+        run: exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Stessa versione esatta di Vitest nel lock, senza toccare package.json e package-lock.json.
+      - name: Pacchetto della copertura
+        run: |
+          versione=$(node -p "require('./package-lock.json').packages['node_modules/vitest'].version")
+          npm install --no-save --ignore-scripts "@vitest/coverage-istanbul@$versione"
+          [[ "$(node -p "require('./node_modules/vitest/package.json').version")" == "$versione" ]]
+          [[ "$(node -p "require('./node_modules/@vitest/coverage-istanbul/package.json').version")" == "$versione" ]]
+          git diff --exit-code -- package.json package-lock.json
+      - run: npm run generate:pf2e-data
+      - run: node scripts/copertura/pacchetto.mjs
+      - uses: actions/upload-artifact@v6
+        if: always() && github.run_attempt == '1'
+        with:
+          name: copertura-${{ matrix.id }}
+          path: risultati/
+          if-no-files-found: error
+
+  finale:
+    name: Unione
+    needs: [piano, riferimento, prove]
+    if: ${{ always() && needs.piano.outputs.riferimento != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm install --no-save --ignore-scripts istanbul-lib-coverage@3.2.2
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: copertura-*
+          path: pacchetti
+      - name: Prove della CI normale
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ needs.piano.outputs.riferimento }}" -R "$GITHUB_REPOSITORY" -p 'ci-*' -D riferimento
+      - name: Unisci e confronta
+        run: node scripts/copertura/finale.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: esito-copertura
+          path: esito/
+          if-no-files-found: error
+      # Una parte rossa o annullata rende rosso il giro anche se l'unione è riuscita.
+      - if: always()
+        run: '[[ "${{ needs.riferimento.result }}" == success && "${{ needs.prove.result }}" == success ]]'
