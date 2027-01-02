@@ -1,0 +1,21 @@
+{
+  "id": "da100001-0000-4000-8000-000000000001",
+  "name": "DA1 Conrasu ed Emissario",
+  "level": 13,
+  "classId": "15Yc1r6s9CEhSTMe",
+  "ancestryId": "tZn4qIHCUA6wCdnI",
+  "abilityBoosts": { "ancestry": [], "background": [], "class": "cha", "free": [], "levelUp": {} },
+  "feats": [
+    { "featId": "conrasu-weapon-familiarity", "source": "ancestry", "level": 1 },
+    { "featId": "familiar", "source": "class", "level": 2 },
+    { "featId": "energy-ward", "source": "class", "level": 6 },
+    { "featId": "divine-emissary", "source": "class", "level": 10 },
+    { "featId": "conrasu-weapon-expertise", "source": "ancestry", "level": 13 }
+  ],
+  "equipment": [
+    { "id": "vlnzTSsRmWeSkt9O", "name": "Glaive", "bulk": 2, "quantity": 1, "wielded": { "hands": 2 } }
+  ],
+  "pets": [
+    { "id": "da1-pip", "name": "Pip", "type": "familiar", "data": { "abilities": [], "selectedAbilities": ["fam-scent", "fam-speech"] } }
+  ]
+}

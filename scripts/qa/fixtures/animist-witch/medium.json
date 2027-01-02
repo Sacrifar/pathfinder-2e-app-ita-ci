@@ -1,0 +1,506 @@
+{
+  "id": "qa002151-0000-4000-8000-000000002151",
+  "name": "B2151 Medium",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "customBackgroundGrantMigrated": true,
+  "classId": "9KiqZVG9r5g8mC4V",
+  "level": 20,
+  "abilityScores": {
+    "str": 21,
+    "dex": 19,
+    "con": 19,
+    "int": 10,
+    "wis": 22,
+    "cha": 10
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "wis",
+      "str"
+    ],
+    "background": [
+      "wis",
+      "str"
+    ],
+    "class": "wis",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "15": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "20": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 248,
+    "max": 248,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Battlegrounds Lore",
+      "ability": "int",
+      "proficiency": "master"
+    },
+    {
+      "name": "Heraldry Lore",
+      "ability": "int",
+      "proficiency": "master"
+    },
+    {
+      "name": "Mountain Lore",
+      "ability": "int",
+      "proficiency": "master"
+    },
+    {
+      "name": "Volcano Lore",
+      "ability": "int",
+      "proficiency": "master"
+    },
+    {
+      "name": "Architecture Lore",
+      "ability": "int",
+      "proficiency": "master"
+    },
+    {
+      "name": "Engineering Lore",
+      "ability": "int",
+      "proficiency": "master"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "master"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "expert",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "expert"
+    },
+    {
+      "category": "medium",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "expert"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "channeler's-stance",
+      "level": 2,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "apparition-sense",
+      "level": 4,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "monstrous-inclinations",
+      "level": 16,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "relinquish-control",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "class",
+      "grantedBy": "class-feature-feat:medium"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [
+    {
+      "id": "LJdbVTOZog39EEbi",
+      "instanceId": "qa-0",
+      "name": "Longsword",
+      "bulk": 1,
+      "wielded": {
+        "hands": 1
+      },
+      "quantity": 1
+    }
+  ],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "classSpecializationId": "k6c2gesVQ8QuEWGm",
+  "spellcasting": {
+    "builtForClassId": "9KiqZVG9r5g8mC4V",
+    "tradition": "divine",
+    "spellcastingType": "prepared",
+    "keyAbility": "wis",
+    "proficiency": "legendary",
+    "spellSlots": {
+      "1": {
+        "max": 2,
+        "used": 0
+      },
+      "2": {
+        "max": 2,
+        "used": 0
+      },
+      "3": {
+        "max": 2,
+        "used": 0
+      },
+      "4": {
+        "max": 2,
+        "used": 0
+      },
+      "5": {
+        "max": 2,
+        "used": 0
+      },
+      "6": {
+        "max": 2,
+        "used": 0
+      },
+      "7": {
+        "max": 2,
+        "used": 0
+      },
+      "8": {
+        "max": 2,
+        "used": 0
+      },
+      "9": {
+        "max": 2,
+        "used": 0
+      }
+    },
+    "knownSpells": [
+      "rfZpqmj0AIIdkVIs"
+    ],
+    "preparedSlots": {
+      "1": [
+        {
+          "spellId": "rfZpqmj0AIIdkVIs"
+        }
+      ]
+    },
+    "focusPool": {
+      "max": 3,
+      "current": 3
+    },
+    "focusSpells": [
+      "X4On99Nti8gjWywG",
+      "PrlR2sLWeiuTcPF2"
+    ],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "apparitionEntry": {
+      "archetype": "Apparition Spellcasting",
+      "archetypeSlug": "animist-apparitions",
+      "tradition": "divine",
+      "spellcastingType": "spontaneous",
+      "keyAbility": "wis",
+      "proficiency": "legendary",
+      "spellSlots": {
+        "1": {
+          "max": 2,
+          "used": 0
+        },
+        "2": {
+          "max": 2,
+          "used": 0
+        },
+        "3": {
+          "max": 2,
+          "used": 0
+        },
+        "4": {
+          "max": 2,
+          "used": 0
+        },
+        "5": {
+          "max": 2,
+          "used": 0
+        },
+        "6": {
+          "max": 2,
+          "used": 0
+        },
+        "7": {
+          "max": 2,
+          "used": 0
+        },
+        "8": {
+          "max": 2,
+          "used": 0
+        },
+        "9": {
+          "max": 1,
+          "used": 0
+        },
+        "10": {
+          "max": 1,
+          "used": 0
+        }
+      },
+      "knownSpells": [
+        "TVKNbcgTee19PXZR",
+        "6DfLZBl8wKIV03Iq",
+        "AUctDF2fqPZN2w4W",
+        "Gb7SeieEvd0pL2Eh",
+        "HokKyQl5g655xx9U",
+        "dINQzhqGmIsqGMUY",
+        "wzctak6BxOW8xvFV",
+        "v89KwyaBd6g5rWVS",
+        "6Ot4N22t5tPD51BO",
+        "AMEu5zzLN7uCX645",
+        "sxQZ6yqTn0czJxVd",
+        "8M03UxGXjYyDFAoy",
+        "IarZrgCeaiUqOuRu",
+        "TUj8eugNqAvB1vVR",
+        "hghGRzOSzEl4UXdS",
+        "kOa055FIrO9Smnya",
+        "oXeEbcUdgJGWHGEJ",
+        "0XP2XOxT9VSiXFDr",
+        "znv4ECL7ZtuiagtA",
+        "CB5TlGv5ZghtMifi",
+        "AlbpWWN87yGegoAF",
+        "O7ZEqWjwdKyo2CUv",
+        "dKWc83KKiXoIJkhp",
+        "qlxM7Ik3uUeUIOcv",
+        "x7SPrsRxGb2Vy2nu",
+        "89Hj5QuqvcwVXcqj",
+        "ZqmP9gijBmK7y8Xy",
+        "jrBa9deU2ULFWvSl",
+        "KPDHmmjJiw7PhTYF",
+        "ckUOoqOM7Kg7VqxB"
+      ],
+      "cantrips": 4,
+      "signature": true,
+      "readOnly": true
+    },
+    "itemGrantedSpells": []
+  },
+  "animistApparitions": {
+    "animisticPractice": "medium",
+    "boundApparitions": [
+      "witness-to-ancient-battles",
+      "steward-of-stone-and-fire",
+      "crafter-in-the-vault"
+    ],
+    "primaryApparition": "witness-to-ancient-battles"
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "wis",
+  "classDCs": [],
+  "senses": [
+    "apparition-sight"
+  ],
+  "senseDetails": [
+    {
+      "type": "apparition-sight",
+      "acuity": "imprecise",
+      "range": 30,
+      "source": "Apparition Sense"
+    }
+  ],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 1,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  }
+}
