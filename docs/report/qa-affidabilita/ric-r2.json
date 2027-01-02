@@ -1,0 +1,103 @@
+{
+ "which": "r2",
+ "steps": [
+  {
+   "k": "r2-espanso-rect",
+   "v": {
+    "x": 16,
+    "y": 652,
+    "w": 448,
+    "h": 232,
+    "bottom": 884
+   }
+  },
+  {
+   "k": "r2-nascondi-reach-ESPANSO",
+   "v": {
+    "inView": true,
+    "hit": true,
+    "at": "BUTTON.modal-btn modal-btn-secondary"
+   }
+  },
+  {
+   "k": "r2-tira-medicina-reach-ESPANSO",
+   "v": {
+    "inView": true,
+    "hit": false,
+    "at": "BUTTON.storage-error-notice__collapse"
+   }
+  },
+  {
+   "k": "r2-ridotto-rect",
+   "v": {
+    "x": 16,
+    "y": 839,
+    "w": 448,
+    "h": 46,
+    "bottom": 884
+   }
+  },
+  {
+   "k": "r2-sw",
+   "v": 1440
+  },
+  {
+   "k": "r2-tira-count",
+   "v": 16
+  },
+  {
+   "k": "r2-tira-non-raggiungibili",
+   "v": [
+    {
+     "lab": "Tira Società",
+     "inViewAllaApertura": true,
+     "hit": false,
+     "at": "ASIDE.storage-error-notice storage-error-notic"
+    },
+    {
+     "lab": "Tira Furtività",
+     "inViewAllaApertura": true,
+     "hit": false,
+     "at": "BUTTON."
+    },
+    {
+     "lab": "Tira Furto",
+     "inViewAllaApertura": true,
+     "hit": false,
+     "at": "BUTTON."
+    }
+   ]
+  },
+  {
+   "k": "r2-tira-raggiungibili",
+   "v": 13
+  },
+  {
+   "k": "r2-furtivita-reach",
+   "v": {
+    "inView": true,
+    "hit": true,
+    "at": "svg.[object SVGAnimatedString]"
+   }
+  },
+  {
+   "k": "r2-furtivita-dopo-click",
+   "v": {
+    "dice": true,
+    "txt": true
+   }
+  },
+  {
+   "k": "r2-nascondi-reach",
+   "v": {
+    "inView": true,
+    "hit": false,
+    "at": "DIV.dice-box-overlay"
+   }
+  },
+  {
+   "k": "ERRORE",
+   "v": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/Nascondi piano/i).visible().first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" class=\"modal-btn modal-btn-secondary\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div class=\"dice-box-overlay\">…</div> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b["
+  }
+ ]
+}
