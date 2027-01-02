@@ -1,0 +1,418 @@
+{
+  "id": "qa021201-0000-4000-8000-000000021201",
+  "name": "QA Oracolo Ceneri",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "backgroundId": "CAjQrHZZbALE7Qjy",
+  "customBackgroundGrantMigrated": true,
+  "classId": "pWHx4SXcft9O2udP",
+  "level": 20,
+  "abilityScores": {
+    "str": 20,
+    "dex": 19,
+    "con": 19,
+    "int": 12,
+    "wis": 19,
+    "cha": 16
+  },
+  "abilityBoosts": {
+    "ancestry": [
+      "cha",
+      "str"
+    ],
+    "background": [
+      "int",
+      "cha"
+    ],
+    "class": "cha",
+    "free": [
+      "str",
+      "dex",
+      "con",
+      "wis"
+    ],
+    "levelUp": {
+      "5": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "10": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "15": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ],
+      "20": [
+        "str",
+        "dex",
+        "con",
+        "wis"
+      ]
+    }
+  },
+  "hitPoints": {
+    "current": 248,
+    "max": 248,
+    "temporary": 0
+  },
+  "heroPoints": 1,
+  "skills": [
+    {
+      "name": "Acrobatics",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Arcana",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Athletics",
+      "ability": "str",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Crafting",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Deception",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Diplomacy",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Intimidation",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Medicine",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Nature",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Occultism",
+      "ability": "int",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Performance",
+      "ability": "cha",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Religion",
+      "ability": "wis",
+      "proficiency": "trained"
+    },
+    {
+      "name": "Society",
+      "ability": "int",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Stealth",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Survival",
+      "ability": "wis",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Thievery",
+      "ability": "dex",
+      "proficiency": "untrained"
+    },
+    {
+      "name": "Scribing Lore",
+      "ability": "int",
+      "proficiency": "trained"
+    }
+  ],
+  "saves": {
+    "fortitude": "expert",
+    "reflex": "expert",
+    "will": "legendary"
+  },
+  "perception": "expert",
+  "armorClass": {
+    "base": 10,
+    "proficiency": "expert",
+    "itemBonus": 0
+  },
+  "speed": {
+    "land": 25
+  },
+  "weaponProficiencies": [
+    {
+      "category": "simple",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmed",
+      "proficiency": "expert"
+    }
+  ],
+  "armorProficiencies": [
+    {
+      "category": "light",
+      "proficiency": "expert"
+    },
+    {
+      "category": "unarmored",
+      "proficiency": "expert"
+    }
+  ],
+  "feats": [
+    {
+      "featId": "divine-aegis",
+      "level": 2,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "meddling-futures",
+      "level": 4,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "advanced-revelation",
+      "level": 6,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "debilitating-dichotomy",
+      "level": 8,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "gifted-power",
+      "level": 10,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "domain-acumen",
+      "level": 12,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "diverse-mystery",
+      "level": 16,
+      "source": "class",
+      "slotType": "class"
+    },
+    {
+      "featId": "student-of-the-canon",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "bonus"
+    },
+    {
+      "featId": "whispers-of-weakness",
+      "level": 1,
+      "source": "bonus",
+      "slotType": "skill",
+      "grantedBy": "oracle-mystery:ashes"
+    }
+  ],
+  "skillIncreases": {},
+  "intBonusSkills": {},
+  "equipment": [],
+  "equippedArmor": "",
+  "equippedShield": "",
+  "currency": {
+    "cp": 0,
+    "sp": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "conditions": [],
+  "buffs": [],
+  "activeConditionalDamage": [],
+  "resistances": [],
+  "immunities": [],
+  "customResources": [],
+  "pets": [],
+  "kineticistJunctions": {},
+  "variantRules": {
+    "freeArchetype": false,
+    "freeArchetypeIgnoreDedicationRestriction": false,
+    "dualClass": false,
+    "ancestryParagon": false,
+    "automaticBonusProgression": false,
+    "gradualAbilityBoosts": false,
+    "proficiencyWithoutLevel": false
+  },
+  "wizardSpellbook": {
+    "spells": []
+  },
+  "createdAt": "2026-11-19T12:00:00.000Z",
+  "updatedAt": "2026-11-19T12:00:00.000Z",
+  "spellcasting": {
+    "builtForClassId": "pWHx4SXcft9O2udP",
+    "tradition": "divine",
+    "spellcastingType": "spontaneous",
+    "keyAbility": "cha",
+    "proficiency": "legendary",
+    "spellSlots": {
+      "1": {
+        "max": 4,
+        "used": 0
+      },
+      "2": {
+        "max": 4,
+        "used": 0
+      },
+      "3": {
+        "max": 4,
+        "used": 0
+      },
+      "4": {
+        "max": 4,
+        "used": 0
+      },
+      "5": {
+        "max": 4,
+        "used": 0
+      },
+      "6": {
+        "max": 4,
+        "used": 0
+      },
+      "7": {
+        "max": 4,
+        "used": 0
+      },
+      "8": {
+        "max": 4,
+        "used": 0
+      },
+      "9": {
+        "max": 4,
+        "used": 0
+      },
+      "10": {
+        "max": 1,
+        "used": 0
+      }
+    },
+    "knownSpells": [
+      "rfZpqmj0AIIdkVIs",
+      "6DfLZBl8wKIV03Iq",
+      "y6rAdMK6EFlV6U0t",
+      "9XHmC2JgTUIQ1CCm",
+      "r7ihOgKv19eJQnik",
+      "sxQZ6yqTn0czJxVd"
+    ],
+    "focusPool": {
+      "max": 3,
+      "current": 3
+    },
+    "focusSpells": [
+      "NtzNCW32UlPdY2xS",
+      "OTd17oXwJH9qb1cS",
+      "D6T17BdazhNy3KPm"
+    ],
+    "rituals": [],
+    "innateSpells": [],
+    "heightenedSpells": [],
+    "signatureSpells": [],
+    "grantedSpells": [
+      "6DfLZBl8wKIV03Iq",
+      "y6rAdMK6EFlV6U0t",
+      "9XHmC2JgTUIQ1CCm",
+      "r7ihOgKv19eJQnik",
+      "sxQZ6yqTn0czJxVd"
+    ],
+    "restrictedSlots": [
+      {
+        "source": "oracle-gifted-power",
+        "rank": 9,
+        "max": 1,
+        "used": 0,
+        "allowed": [
+          "6DfLZBl8wKIV03Iq",
+          "y6rAdMK6EFlV6U0t",
+          "9XHmC2JgTUIQ1CCm",
+          "r7ihOgKv19eJQnik",
+          "sxQZ6yqTn0czJxVd"
+        ]
+      }
+    ],
+    "itemGrantedSpells": []
+  },
+  "classDCProficiency": "trained",
+  "classKeyAbility": "cha",
+  "classDCs": [],
+  "senses": [],
+  "languages": [
+    "Common"
+  ],
+  "unassignedLanguageSlots": 2,
+  "generalStats": {
+    "dyingMax": 4,
+    "recoveryDcModifier": 0,
+    "restHealingMultiplier": 1,
+    "investitureMax": 10,
+    "negativeHealing": false
+  },
+  "weaknesses": [],
+  "fastHealing": [],
+  "regeneration": [],
+  "classSpecializationId": "mystery_ashes",
+  "oracleChoices": {
+    "diverseMysterySpell": "D6T17BdazhNy3KPm",
+    "divineAccessDeityId": "deity-angradd",
+    "divineAccessSpells": [
+      "sxQZ6yqTn0czJxVd"
+    ]
+  },
+  "restCooldowns": {},
+  "tactics": {
+    "known": [],
+    "prepared": []
+  },
+  "archetypeDedications": {},
+  "spellbook": {},
+  "dailyFeatUses": {},
+  "championData": {},
+  "guardianTaunt": {
+    "activeTaunts": [],
+    "maxTaunts": 1,
+    "shieldBonusActive": false,
+    "shieldBonusValue": 0,
+    "shieldSalvationUsed": false,
+    "armorBreakActive": false
+  },
+  "oracleCurse": {
+    "curseboundValue": 0,
+    "maxCurseboundValue": 4,
+    "lastReset": "2027-01-02T18:01:43.237Z"
+  }
+}
