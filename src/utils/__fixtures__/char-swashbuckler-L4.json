@@ -1,0 +1,246 @@
+{
+ "id": "84bfd1a4-7bec-41ed-8d31-aa2c5ec00885",
+ "name": "",
+ "ancestryId": "IiG7DgeLWYrSNXuX",
+ "backgroundId": "6UmhTxOQeqFnppxx",
+ "classId": "uJ5aCzlw34GGdWjp",
+ "level": 4,
+ "abilityScores": {
+  "str": 12,
+  "dex": 18,
+  "con": 14,
+  "int": 10,
+  "wis": 12,
+  "cha": 18
+ },
+ "abilityBoosts": {
+  "ancestry": [
+   "cha",
+   "dex"
+  ],
+  "background": [
+   "cha",
+   "dex"
+  ],
+  "class": "dex",
+  "free": [
+   "con",
+   "cha",
+   "str",
+   "dex"
+  ],
+  "levelUp": {
+   "1": [
+    "con",
+    "wis",
+    "cha"
+   ]
+  }
+ },
+ "hitPoints": {
+  "current": 56,
+  "max": 56,
+  "temporary": 0
+ },
+ "heroPoints": 1,
+ "skills": [
+  {
+   "name": "Acrobatics",
+   "ability": "dex",
+   "proficiency": "expert"
+  },
+  {
+   "name": "Arcana",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Athletics",
+   "ability": "str",
+   "proficiency": "trained"
+  },
+  {
+   "name": "Crafting",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Deception",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Diplomacy",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Intimidation",
+   "ability": "cha",
+   "proficiency": "expert"
+  },
+  {
+   "name": "Medicine",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Nature",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Occultism",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Performance",
+   "ability": "cha",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Religion",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Society",
+   "ability": "int",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Stealth",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Survival",
+   "ability": "wis",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Thievery",
+   "ability": "dex",
+   "proficiency": "untrained"
+  },
+  {
+   "name": "Legal Lore",
+   "ability": "int",
+   "proficiency": "trained"
+  }
+ ],
+ "saves": {
+  "fortitude": "expert",
+  "reflex": "expert",
+  "will": "expert"
+ },
+ "perception": "expert",
+ "armorClass": {
+  "base": 10,
+  "proficiency": "trained",
+  "itemBonus": 0
+ },
+ "speed": {
+  "land": 30
+ },
+ "weaponProficiencies": [
+  {
+   "category": "simple",
+   "proficiency": "trained"
+  },
+  {
+   "category": "martial",
+   "proficiency": "trained"
+  },
+  {
+   "category": "unarmed",
+   "proficiency": "trained"
+  }
+ ],
+ "armorProficiencies": [
+  {
+   "category": "light",
+   "proficiency": "trained"
+  },
+  {
+   "category": "unarmored",
+   "proficiency": "trained"
+  }
+ ],
+ "feats": [],
+ "skillIncreases": {
+  "3": "intimidation"
+ },
+ "intBonusSkills": {},
+ "equipment": [],
+ "equippedArmor": "",
+ "equippedShield": "",
+ "currency": {
+  "cp": 0,
+  "sp": 0,
+  "gp": 0,
+  "pp": 0
+ },
+ "conditions": [],
+ "buffs": [],
+ "activeConditionalDamage": [],
+ "activeCompositions": [],
+ "resistances": [],
+ "immunities": [],
+ "customResources": [],
+ "pets": [],
+ "kineticistJunctions": {},
+ "variantRules": {
+  "freeArchetype": false,
+  "freeArchetypeIgnoreDedicationRestriction": false,
+  "dualClass": false,
+  "ancestryParagon": false,
+  "automaticBonusProgression": false,
+  "gradualAbilityBoosts": false,
+  "proficiencyWithoutLevel": false
+ },
+ "wizardSpellbook": {
+  "spells": []
+ },
+ "createdAt": "2026-11-12T21:54:43.606Z",
+ "updatedAt": "2026-11-12T21:54:43.606Z",
+ "classSpecializationId": "KBhwFjdptrKyN5EM",
+ "classDCProficiency": "trained",
+ "classKeyAbility": "dex",
+ "classDCs": [],
+ "senses": [],
+ "languages": [
+  "Common"
+ ],
+ "unassignedLanguageSlots": 1,
+ "generalStats": {
+  "dyingMax": 4,
+  "recoveryDcModifier": 0,
+  "restHealingMultiplier": 1,
+  "investitureMax": 10,
+  "negativeHealing": false
+ },
+ "weaknesses": [],
+ "fastHealing": [],
+ "spellcasting": {
+  "tradition": "arcane",
+  "spellcastingType": "spontaneous",
+  "keyAbility": "cha",
+  "proficiency": "trained",
+  "spellSlots": {},
+  "knownSpells": [],
+  "focusPool": {
+   "current": 0,
+   "max": 0
+  },
+  "innateSpells": [],
+  "itemGrantedSpells": []
+ },
+ "manualSkillTraining": [
+  "athletics"
+ ],
+ "swashbucklerStylishTricks": [
+  "Acrobatics"
+ ]
+}

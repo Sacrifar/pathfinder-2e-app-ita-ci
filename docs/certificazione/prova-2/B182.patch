@@ -1,0 +1,8 @@
+diff --git a/src/utils/recalcMovementSenses.ts b/src/utils/recalcMovementSenses.ts
+--- a/src/utils/recalcMovementSenses.ts
++++ b/src/utils/recalcMovementSenses.ts
+@@ -179,3 +179,3 @@ export function recalculateSpeed(character: Character): Character {
+         // Auto-generated buffs (feat:/classFeature:/equipment:/effect:) mirror rules already counted above, and are stale from the previous recalculation.
+-        if (/^(feat|classFeature|equipment|effect):/.test(buff.source ?? '')) continue;
++        if (/^effect:/.test(buff.source ?? '')) continue;
+         // Custom Pack buffs are stale from the previous pass too: their Speed bonuses are read from the effects below

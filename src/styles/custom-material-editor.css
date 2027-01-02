@@ -1,0 +1,11 @@
+.cmat-block { border: 1px solid var(--desktop-border-light); border-radius: 6px; padding: 8px; margin: 8px 0; min-width: 0; }
+.cmat-block legend { padding: 0 6px; font-size: 0.85rem; font-weight: 600; }
+.cmat-grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.cmat-hint { font-size: 0.8rem; opacity: 0.75; margin: 4px 0 8px; }
+.cmat-grade-info { font-size: 0.8rem; opacity: 0.8; margin: 0 0 8px; }
+.cmat-editor .cpm-field.cpm-inline { flex-direction: row; align-items: center; gap: 6px; }
+.cmat-editor .cpm-field.cpm-inline input { width: auto; }
+.custom-pack-modal .cmat-block button { min-height: 32px; }
+@media (max-width: 480px) {
+    .cmat-grades { grid-template-columns: 1fr 1fr; }
+}

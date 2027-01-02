@@ -1,0 +1,1035 @@
+{
+  "schemaVersion": 1,
+  "class": {"name": "Barbarian", "slug": "barbarian", "id": "YDRiP7uVvr9WRhOI", "source": "Player Core 2"},
+  "rankValues": {"0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary"},
+  "base": {
+    "hpPerLevel": 12,
+    "keyAbility": ["str"],
+    "trainedSkills": {"fixed": ["athletics"], "additionalBeforeInt": 3},
+    "classDCKey": "barbarian",
+    "firstLevelBoosts": {"free": 4, "also": ["ancestry", "background", "class key attribute"]}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "gains": {
+        "features": [
+          {"name": "Instinct", "slug": "instinct", "id": "dU7xRpg4kFd01hwZ"},
+          {"name": "Rage", "slug": "rage", "id": "WZUCvxqbigXos1L9"},
+          {"name": "Quick-Tempered", "slug": "quick-tempered", "id": "04lXNnt73rF3RNc4"}
+        ],
+        "feats": {"class": 1, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 7, "remaster": 7},
+        "choices": [{"what": "instinct", "count": 1, "from": "instincts"}, {"what": "trainedSkills", "count": "3+Int (Bloodrager 2+Int)", "from": "any skill or Lore"}]
+      },
+      "state": {
+        "classHP": 12,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 1,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": []
+      }
+    },
+    {
+      "level": 2,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 15, "remaster": 15},
+        "choices": []
+      },
+      "state": {
+        "classHP": 24,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 1,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": []
+      }
+    },
+    {
+      "level": 3,
+      "gains": {
+        "features": [{"name": "Furious Footfalls", "slug": "furious-footfalls", "id": "fctFBBqWwwwdbgdx"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 36,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 1,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": []
+      }
+    },
+    {
+      "level": 4,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 29, "remaster": 26},
+        "choices": []
+      },
+      "state": {
+        "classHP": 48,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 1,
+          "simple": 1,
+          "martial": 1,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": []
+      }
+    },
+    {
+      "level": 5,
+      "gains": {
+        "features": [{"name": "Brutality", "slug": "brutality", "id": "EEUTd0jAyfwTLzjk"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": []
+      },
+      "state": {
+        "classHP": 60,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 2,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": []
+      }
+    },
+    {
+      "level": 6,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 42, "remaster": 38},
+        "choices": []
+      },
+      "state": {
+        "classHP": 72,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 2,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 2,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": []
+      }
+    },
+    {
+      "level": 7,
+      "gains": {
+        "features": [
+          {"name": "Juggernaut", "slug": "juggernaut", "id": "OMZs5y16jZRW9KQK"},
+          {"name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 84,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 3,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 2,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"]
+      }
+    },
+    {
+      "level": 8,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 54, "remaster": 49},
+        "choices": []
+      },
+      "state": {
+        "classHP": 96,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 3,
+          "reflex": 1,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 2,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"]
+      }
+    },
+    {
+      "level": 9,
+      "gains": {
+        "features": [
+          {"name": "Reflex Expertise", "slug": "reflex-expertise", "id": "TUOeATt52P43r5W0"},
+          {"name": "Raging Resistance", "slug": "raging-resistance", "id": "ie6xDX9GMEcA2Iuq"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 108,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 3,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 2,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"]
+      }
+    },
+    {
+      "level": 10,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 66, "remaster": 59},
+        "choices": []
+      },
+      "state": {
+        "classHP": 120,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 3,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 1,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 2,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"]
+      }
+    },
+    {
+      "level": 11,
+      "gains": {
+        "features": [{"name": "Mighty Rage", "slug": "mighty-rage", "id": "88Q33X2a0iYPkbzd"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 132,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 3,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 2,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 2,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"]
+      }
+    },
+    {
+      "level": 12,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 74, "remaster": 67},
+        "choices": []
+      },
+      "state": {
+        "classHP": 144,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 3,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 2,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 2,
+          "simple": 2,
+          "martial": 2,
+          "advanced": 0,
+          "unarmored": 1,
+          "light": 1,
+          "medium": 1,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"]
+      }
+    },
+    {
+      "level": 13,
+      "gains": {
+        "features": [
+          {"name": "Greater Juggernaut", "slug": "greater-juggernaut", "id": "TuL0UfqH14MtqYVh"},
+          {"name": "Medium Armor Expertise", "slug": "medium-armor-expertise", "id": "FCEp9jjxxgRJDJV3"},
+          {"name": "Weapon Mastery", "slug": "weapon-mastery", "id": "ejP4jVQkS48uKRFz"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 156,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 4,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 2,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 3,
+          "simple": 3,
+          "martial": 3,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 2,
+          "medium": 2,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical", "fortitude:criticalFailureToFailure", "fortitude:halfDamageOnFailure"]
+      }
+    },
+    {
+      "level": 14,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 82, "remaster": 75},
+        "choices": []
+      },
+      "state": {
+        "classHP": 168,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 4,
+          "reflex": 2,
+          "will": 2,
+          "classDC": 2,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 3,
+          "simple": 3,
+          "martial": 3,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 2,
+          "medium": 2,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical", "fortitude:criticalFailureToFailure", "fortitude:halfDamageOnFailure"]
+      }
+    },
+    {
+      "level": 15,
+      "gains": {
+        "features": [
+          {"name": "Indomitable Will", "slug": "indomitable-will", "id": "BZnqKnqKVImjSIFE"},
+          {"name": "Greater Weapon Specialization (Barbarian)", "slug": "greater-weapon-specialization-barbarian", "id": "7JjhxMFo8DMwpGx0"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": []
+      },
+      "state": {
+        "classHP": 180,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 4,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 2,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 3,
+          "simple": 3,
+          "martial": 3,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 2,
+          "medium": 2,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "fortitude:criticalFailureToFailure", "fortitude:halfDamageOnFailure", "will:successToCritical"]
+      }
+    },
+    {
+      "level": 16,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 88, "remaster": 81},
+        "choices": []
+      },
+      "state": {
+        "classHP": 192,
+        "ranks": {
+          "perception": 2,
+          "fortitude": 4,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 2,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 3,
+          "simple": 3,
+          "martial": 3,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 2,
+          "medium": 2,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "fortitude:criticalFailureToFailure", "fortitude:halfDamageOnFailure", "will:successToCritical"]
+      }
+    },
+    {
+      "level": 17,
+      "gains": {
+        "features": [
+          {"name": "Perception Mastery", "slug": "perception-mastery", "id": "0npO4rPscGm0dX13"},
+          {"name": "Revitalizing Rage", "slug": "revitalizing-rage", "id": "qMtyQGUllPdgpzUo"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 204,
+        "ranks": {
+          "perception": 3,
+          "fortitude": 4,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 2,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 3,
+          "simple": 3,
+          "martial": 3,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 2,
+          "medium": 2,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "fortitude:criticalFailureToFailure", "fortitude:halfDamageOnFailure", "will:successToCritical"]
+      }
+    },
+    {
+      "level": 18,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 92, "remaster": 85},
+        "choices": []
+      },
+      "state": {
+        "classHP": 216,
+        "ranks": {
+          "perception": 3,
+          "fortitude": 4,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 2,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 3,
+          "simple": 3,
+          "martial": 3,
+          "advanced": 0,
+          "unarmored": 2,
+          "light": 2,
+          "medium": 2,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "fortitude:criticalFailureToFailure", "fortitude:halfDamageOnFailure", "will:successToCritical"]
+      }
+    },
+    {
+      "level": 19,
+      "gains": {
+        "features": [{"name": "Devastator", "slug": "devastator", "id": "VLiT503OLOM3vaDx"}, {"name": "Armor Mastery", "slug": "armor-mastery", "id": "CGB1TczFhQhdQxml"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 228,
+        "ranks": {
+          "perception": 3,
+          "fortitude": 4,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 3,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 3,
+          "simple": 3,
+          "martial": 3,
+          "advanced": 0,
+          "unarmored": 3,
+          "light": 3,
+          "medium": 3,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "fortitude:criticalFailureToFailure", "fortitude:halfDamageOnFailure", "will:successToCritical"]
+      }
+    },
+    {
+      "level": 20,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 96, "remaster": 89},
+        "choices": []
+      },
+      "state": {
+        "classHP": 240,
+        "ranks": {
+          "perception": 3,
+          "fortitude": 4,
+          "reflex": 2,
+          "will": 3,
+          "classDC": 3,
+          "spellAttack": 0,
+          "spellDC": 0,
+          "unarmed": 3,
+          "simple": 3,
+          "martial": 3,
+          "advanced": 0,
+          "unarmored": 3,
+          "light": 3,
+          "medium": 3,
+          "heavy": 0
+        },
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "fortitude:criticalFailureToFailure", "fortitude:halfDamageOnFailure", "will:successToCritical"]
+      }
+    }
+  ],
+  "subclassTag": "barbarian-instinct",
+  "subclasses": [
+    {
+      "name": "Animal Instinct",
+      "slug": "animal-instinct",
+      "id": "0FtzFbUrN56KA67z",
+      "source": "Player Core 2",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [
+        {"slug": "brutal-crush", "id": "OIrBqz2nIdyu5NKR", "level": 4},
+        {"slug": "creature-comforts", "id": "E6fkmjX6b8Nz5B0y", "level": 4},
+        {"slug": "rip-and-tear", "id": "EDZ1MwbNM9EcdTsh", "level": 4},
+        {"slug": "animal-skin", "id": "ZPclfDmiHzEqblry", "level": 6},
+        {"slug": "animal-rage", "id": "1VLOhyq0IFMY2rqh", "level": 8},
+        {"slug": "animalistic-brutality", "id": "L1fnOLZQX68kTmHF", "level": 8},
+        {"slug": "predators-pounce", "id": "aFUxNGur3Hma8DKy", "level": 12}
+      ],
+      "rage": {"when": "chosen animal unarmed attacks", "damage": {"1": 2, "7": 5, "15": 12}, "resistance": ["piercing", "slashing"], "anathema": null},
+      "effects": [
+        "While raging, no weapons. Gain the chosen brawling attacks and morph and primal on Rage. Increase their damage dice one step from level 7. Other unarmed attacks keep base Rage."
+      ]
+    },
+    {
+      "name": "Bloodrager",
+      "slug": "bloodrager",
+      "id": "qwvO0B9t7LgQCVbV",
+      "source": "War of Immortals",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [],
+      "rage": {"when": "blood rage", "damage": {"1": 2, "7": 4, "15": 8}, "resistance": ["slashing", "persistent bleed", "last Harvest Blood creature"], "anathema": null},
+      "effects": [
+        "Physical attacks add persistent bleed equal to half the Rage bonus. Spells requiring a spell attack add Rage damage even on failure. Only the Dedication adds the rage trait to repertoire spells."
+      ],
+      "classArchetype": true,
+      "trainedSkills": {"fixed": ["athletics", "medicine"], "replaceBase": true, "additionalBeforeInt": 2},
+      "forcedFeats": [{"level": 2, "slot": "class", "name": "Bloodrager Dedication", "slug": "bloodrager-dedication", "id": "EcyPTxSwtdqrOtxY"}],
+      "archetypeFeats": [
+        {"slug": "blood-calls-blood", "id": "svBQNCS2ZCPlKm6f", "level": 4},
+        {"slug": "rising-blood-magic", "id": "QRqs9NIWeh0ONRSP", "level": 4},
+        {"slug": "siphon-magic", "id": "XKAlLI17siAXFFyD", "level": 6},
+        {"slug": "spelldrinker", "id": "XhblStN7dwnWKmrO", "level": 8},
+        {"slug": "hematocritical", "id": "AY3XRv2j0cZvHaks", "level": 10},
+        {"slug": "surging-blood-magic", "id": "LLhVVhDPv9Z8Kd1k", "level": 12},
+        {"slug": "exultant-blood-magic", "id": "Iqlv8dQHGweSNW7V", "level": 18}
+      ],
+      "additionalClassFeats": [
+        {"slug": "split-shot", "id": "DS0XlHfi3ztb3ET7", "takenAt": 4},
+        {"slug": "bespell-strikes", "id": "tWBK7Zbt80JlPryC", "takenAt": 8},
+        {"slug": "energy-ward", "id": "lG4dYrnkE42IgnGG", "takenAt": 12}
+      ],
+      "rankOverlay": {"spellAttack": {"2": 1}, "spellDC": {"2": 1}},
+      "suppresses": []
+    },
+    {
+      "name": "Decay Instinct",
+      "slug": "decay-instinct",
+      "id": "znxs0soGlusvRP39",
+      "source": "#202: Severed at the Root",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [],
+      "rage": {
+        "when": "rotting rage",
+        "damage": {"1": 6, "7": 10, "15": 18},
+        "resistance": ["poison", "fungus creature attacks and abilities"],
+        "anathema": "Prevent decay of dead organisms or interfere with wild molds or fungi, except self-defense or harvest for food."
+      },
+      "effects": ["Choose on entry for the whole Rage. Poison damage, poison and primal traits. Unavoidable end-of-turn damage 1, 5 from level 7, 10 from 15."]
+    },
+    {
+      "name": "Dragon Instinct",
+      "slug": "dragon-instinct",
+      "id": "VDot7CDcXElxmkkz",
+      "source": "Player Core 2",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [
+        {"slug": "draconic-arrogance", "id": "EOmTf95t03y4IGdp", "level": 1},
+        {"slug": "dragons-rage-breath", "id": "3uavnVbCsqTvzpgt", "level": 6},
+        {"slug": "dragons-rage-wings", "id": "bqZkAFS6eq9TKXMO", "level": 12}
+      ],
+      "rage": {"when": "draconic rage", "damage": {"1": 4, "7": 8, "15": 16}, "resistance": ["piercing", "breath damage type"], "anathema": null},
+      "effects": ["On entry may convert to breath damage. Rage gains tradition and applicable damage trait. Additional dragons need GM approval."]
+    },
+    {
+      "name": "Elemental Instinct",
+      "slug": "elemental-instinct",
+      "id": "0jSS6pgNXsC8k4o7",
+      "source": "Rage of Elements",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [{"slug": "elemental-evolution", "id": "XjoKCfvaSVaRHIV1", "level": 2}, {"slug": "elemental-explosion", "id": "uHYQ0F7FzeMDNrAD", "level": 6}],
+      "rage": {
+        "when": "all raging melee Strikes",
+        "damage": {"1": 4, "7": 6, "15": 12},
+        "resistance": ["creatures of chosen element", "attacks, spells and abilities with chosen elemental trait"],
+        "anathema": "Disrespect elementals or deliberately despoil the associated plane. Self-defense and responsible changes are allowed."
+      },
+      "effects": [
+        "Select damage when choosing element. Concealed against ranged attacks only, no Hide or Sneak from it. Matching impulses may concentrate during Rage."
+      ]
+    },
+    {
+      "name": "Fury Instinct",
+      "slug": "fury-instinct",
+      "id": "k7M9jedvt31AJ5ZR",
+      "source": "Player Core 2",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [{"slug": "scars-of-steel", "id": "j8ycCi7ghTtpRjEW", "level": 4}, {"slug": "furious-vengeance", "id": "Oyml3OGNy468z3XI", "level": 16}],
+      "rage": {"when": "all raging melee Strikes", "damage": {"1": 3, "7": 7, "15": 13}, "resistance": ["physical weapon damage only"], "anathema": null},
+      "effects": ["Choose a second level 1 barbarian feat at level 1. Unarmed or environmental physical damage bypasses this resistance."],
+      "bonusClassFeat": {"level": 1, "maxLevel": 1, "options": ["acute-vision", "adrenaline-rush", "moment-of-clarity", "raging-intimidation", "raging-thrower", "sudden-charge"]}
+    },
+    {
+      "name": "Giant Instinct",
+      "slug": "giant-instinct",
+      "id": "JuKD6k7nDwfO0Ckv",
+      "source": "Player Core 2",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [{"slug": "giants-stature", "id": "W21jKAcG0GtEtBiK", "level": 6}, {"slug": "giants-lunge", "id": "MFqFvuiYDAoADcft", "level": 14}],
+      "rage": {"when": "larger weapon", "damage": {"1": 6, "7": 10, "15": 18}, "resistance": ["bludgeoning", "choose cold, electricity or fire at level 9"], "anathema": null},
+      "effects": [
+        "Small or Medium may use Large, otherwise one size up. Start with one free accessible common melee or ranged weapon up to 9 gp before size surcharge. Normal Bulk for size, no resale value until runed. While wielded in combat, unavoidable clumsy 1 even outside Rage."
+      ]
+    },
+    {
+      "name": "Ligneous Instinct",
+      "slug": "ligneous-instinct",
+      "id": "qVAeSFTI1dq64bB8",
+      "source": "#202: Severed at the Root",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [],
+      "rage": {
+        "when": "wooden rage",
+        "damage": {"1": 6, "7": 10, "15": 18},
+        "resistance": ["piercing", "slashing"],
+        "anathema": "Despoil nature or kill plants needlessly. Self-defense against plant creatures and hazards is allowed."
+      },
+      "effects": ["Optional. Lose 10 feet of Speed while using wooden rage, offset by increases only. Raging resistance also gives fire weakness of 3 + Con."]
+    },
+    {
+      "name": "Spirit Instinct",
+      "slug": "spirit-instinct",
+      "id": "TQqv9Q5mB4PW6LH9",
+      "source": "Player Core 2",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [
+        {"slug": "ghost-wrangler", "id": "00OnDt8UEMwfoYWH", "level": 4},
+        {"slug": "spiritual-guides", "id": "cEu8BUS41dlPyPGW", "level": 4},
+        {"slug": "inner-strength", "id": "OY1Ewg0dbCp52Hl5", "level": 6},
+        {"slug": "spirits-interference", "id": "hjApw8AvYVuqQk2W", "level": 6},
+        {"slug": "spirits-wrath", "id": "gO729iC9b5ypes2K", "level": 12}
+      ],
+      "rage": {"when": "spirit rage", "damage": {"1": 3, "7": 7, "15": 13}, "resistance": ["void", "undead attacks and abilities"], "anathema": null},
+      "effects": ["Choose on each entry. Convert extra damage to spirit, gain ghost touch effects with weapons and unarmed attacks, add divine and spirit to Rage."]
+    },
+    {
+      "name": "Superstition Instinct",
+      "slug": "superstition-instinct",
+      "id": "SCYSjUbMmw8JD9P9",
+      "source": "Player Core 2",
+      "remaster": true,
+      "grants": [],
+      "classFeats": [{"slug": "mage-hunter", "id": "mqLPCNdCSNyY7gyI", "level": 6}, {"slug": "sunder-spell", "id": "8INrcMUv5vzWMG3X", "level": 12}],
+      "rage": {
+        "when": "ordinary target",
+        "damage": {"1": 3, "7": 7, "15": 13},
+        "resistance": ["spells of two selected traditions"],
+        "anathema": "Learn or Cast a Spell, wield or use a spell-casting item. Lose instinct abilities and feats requiring this instinct until one downtime day spent re-centering.",
+        "againstCaster": {"1": 4, "7": 8, "15": 16}
+      },
+      "effects": [
+        "Against a creature seen Casting a Spell in the last hour use 4, 8, 16 instead. While raging +2 status to saves against magic. On entry heal the temporary HP actually gained, once per 10 minutes. Accepting magic willingly during Rage imposes frightened 1 with a floor of 1 for its duration. At 9 choose arcane or divine paired with occult or primal."
+      ]
+    }
+  ],
+  "situations": [
+    {"source": "rage", "from": 1, "when": "One action while neither fatigued nor raging", "changes": "Temporary HP = level + Con. No AC change. Melee Strike +2 of its damage type unless modified by instinct, halve the final Rage bonus rounding down if agile. No concentrate actions except Seek, actions with rage and explicit exemptions."},
+    {"source": "rage", "from": 1, "when": "First of 1 minute, unconsciousness or encounter end", "changes": "No voluntary stop. Lose remaining Rage temporary HP only. May Rage again but cannot gain these temporary HP for 1 minute."},
+    {"source": "quick-tempered", "from": 1, "when": "Roll initiative, neither encumbered nor in heavy armor, Rage legal", "changes": "Rage as a free action."},
+    {"source": "furious-footfalls", "from": 3, "when": "Always, increased while raging", "changes": "Status Speed +5 feet, replaced by +10 while raging."},
+    {"source": "brutality", "from": 5, "when": "Raging", "changes": "Critical specialization for melee weapons and unarmed attacks."},
+    {"source": "juggernaut", "from": 7, "when": "Fortitude success", "changes": "Critical success."},
+    {"source": "raging-resistance", "from": 9, "when": "Raging", "changes": "Resistance 3 + Con for the instinct sources. Overlaps use the highest applicable resistance."},
+    {"source": "mighty-rage", "from": 11, "when": "Used Quick-Tempered, first Strike during first turn", "changes": "Extra damage equal to Rage damage once, even if a later Strike would be the first hit."},
+    {"source": "greater-juggernaut", "from": 13, "when": "Fortitude rolled critical failure or rolled failure", "changes": "Critical failure becomes failure. On a rolled failure halve damage."},
+    {"source": "indomitable-will", "from": 15, "when": "Will success", "changes": "Critical success."},
+    {"source": "revitalizing-rage", "from": 17, "when": "After Rage ends", "changes": "One full turn outside Rage replaces the one-minute temporary HP lockout."},
+    {"source": "devastator", "from": 19, "when": "Melee Strike with physical damage", "changes": "Ignore up to 10 physical resistance to that damage, even outside Rage."}
+  ],
+  "classArchetypes": [],
+  "excludedClassArchetypes": [
+    {"slug": "wellspring-magic", "reason": "requires a spell repertoire at level 1"},
+    {"slug": "elemental-magic", "reason": "requires arcane or primal spellcasting at level 1"},
+    {"slug": "flexible-spell-preparation", "reason": "requires prepared spells"}
+  ],
+  "interpretations": [
+    {
+      "path": "levels[].gains.classFeatOptions",
+      "value": "all rarities before prerequisites",
+      "alternative": "common only",
+      "commonOnlyAtLevel20": 90,
+      "reason": "Access depends on the campaign."
+    },
+    {
+      "path": "subclasses[fury-instinct].rage.damage",
+      "value": "3/7/13 with Fury selected",
+      "alternative": "2/2/2 without instinct benefits",
+      "reason": "Unstoppable Frenzy is a specific choice. A blank instinct or a suspended ability gives only base Rage."
+    },
+    {
+      "path": "situations[0].changes",
+      "value": "no AC penalty",
+      "alternative": "-1 AC",
+      "reason": "PC2 p. 72 has no penalty. Barbarian Dedication p. 176 explicitly has one."
+    },
+    {
+      "path": "subclasses[elemental-instinct].effects",
+      "value": "matching impulses can concentrate",
+      "alternative": "add the rage trait",
+      "reason": "Updated Instincts entry on Archives of Nethys supersedes the first printing of Rage of Elements p. 54."
+    }
+  ],
+  "choiceLists": {
+    "instincts": [
+      "animal-instinct",
+      "bloodrager",
+      "decay-instinct",
+      "dragon-instinct",
+      "elemental-instinct",
+      "fury-instinct",
+      "giant-instinct",
+      "ligneous-instinct",
+      "spirit-instinct",
+      "superstition-instinct"
+    ],
+    "animals": {
+      "ankylosaurus": ["tail d10 B razing"],
+      "ant": ["mandibles d10 P grapple"],
+      "ape": ["fist d10 B grapple"],
+      "bat": ["fangs d10 P", "wings d4 P parry"],
+      "bear": ["jaws d10 P", "claw d6 S agile"],
+      "bird": ["beak d10 P", "talon d6 S agile"],
+      "brontosaurus": ["tail d10 B trip"],
+      "bull": ["horn d10 P shove"],
+      "cat": ["jaws d10 P", "claw d6 S agile"],
+      "crab": ["big claw d10 B razing", "claw d4 S parry"],
+      "crocodile": ["jaws d10 P", "tail d6 B agile"],
+      "deer": ["antler d10 P grapple"],
+      "frog": ["jaws d10 B", "tongue d6 B agile"],
+      "orca": ["jaws d8 P forceful"],
+      "scorpion": ["stinger d6 P reach venomous", "pincer d4 S parry"],
+      "seal": ["jaws d10 P grapple"],
+      "shark": ["jaws d10 P grapple"],
+      "snake": ["fangs d10 P grapple"],
+      "spider": [
+        "fangs d8 P grapple venomous",
+        "web 15 ft increment, no damage, hit -10 ft circumstance to Speeds for 1 round, second hit by same spider during penalty instead immobilizes until Escape vs class DC"
+      ],
+      "tyrannosaurus": ["jaws d8 P deadly-d12", "tail d6 B agile"],
+      "wasp": ["stinger d4 P backstabber deadly-d8 venomous"],
+      "wolf": ["jaws d10 P trip"]
+    },
+    "elements": {
+      "air": ["electricity", "slashing"],
+      "earth": ["bludgeoning", "piercing"],
+      "fire": ["fire"],
+      "metal": ["piercing", "slashing"],
+      "water": ["bludgeoning", "cold"],
+      "wood": ["bludgeoning", "piercing"]
+    },
+    "dragons": {
+      "adamantine": {"tradition": "primal", "damage": "bludgeoning"},
+      "barrage": {"tradition": "arcane", "damage": "force"},
+      "bog": {"tradition": "primal", "damage": "acid"},
+      "brine": {"tradition": "primal", "damage": "bludgeoning"},
+      "cinder": {"tradition": "primal", "damage": "fire"},
+      "cloud": {"tradition": "primal", "damage": "electricity"},
+      "conspirator": {"tradition": "occult", "damage": "poison"},
+      "coral": {"tradition": "primal", "damage": "bludgeoning"},
+      "crystal": {"tradition": "primal", "damage": "piercing"},
+      "delight": {"tradition": "divine", "damage": "spirit"},
+      "despair": {"tradition": "occult", "damage": "sonic"},
+      "diabolic": {"tradition": "divine", "damage": "fire"},
+      "empyreal": {"tradition": "divine", "damage": "spirit"},
+      "executor": {"tradition": "divine", "damage": "sonic"},
+      "forest": {"tradition": "primal", "damage": "piercing"},
+      "fortune": {"tradition": "arcane", "damage": "force"},
+      "horned": {"tradition": "primal", "damage": "poison"},
+      "magma": {"tradition": "primal", "damage": "fire"},
+      "mirage": {"tradition": "arcane", "damage": "mental"},
+      "mocking": {"tradition": "occult", "damage": "bludgeoning"},
+      "oath": {"tradition": "divine", "damage": "spirit"},
+      "omen": {"tradition": "occult", "damage": "mental"},
+      "phase": {"tradition": "arcane", "damage": "force"},
+      "requiem": {"tradition": "divine", "damage": "spirit"},
+      "resurrection": {"tradition": "divine", "damage": "void"},
+      "rime": {"tradition": "primal", "damage": "cold"},
+      "rune": {"tradition": "arcane", "damage": "fire"},
+      "sage": {"tradition": "occult", "damage": "mental"},
+      "sea": {"tradition": "primal", "damage": "bludgeoning"},
+      "sky": {"tradition": "divine", "damage": "electricity"},
+      "sovereign": {"tradition": "occult", "damage": "mental"},
+      "stormcrown": {"tradition": "primal", "damage": "electricity"},
+      "time": {"tradition": "arcane", "damage": "force"},
+      "umbral": {"tradition": "occult", "damage": "void"},
+      "underworld": {"tradition": "arcane", "damage": "fire"},
+      "vizier": {"tradition": "occult", "damage": "fire"},
+      "vorpal": {"tradition": "arcane", "damage": "void"},
+      "wailing": {"tradition": "arcane", "damage": "sonic"},
+      "whisper": {"tradition": "occult", "damage": "mental"},
+      "wish": {"tradition": "arcane", "damage": "mental"},
+      "black": {"tradition": "arcane", "damage": "acid"},
+      "blue": {"tradition": "arcane", "damage": "electricity"},
+      "green": {"tradition": "arcane", "damage": "poison"},
+      "red": {"tradition": "arcane", "damage": "fire"},
+      "white": {"tradition": "arcane", "damage": "cold"},
+      "brass": {"tradition": "arcane", "damage": "fire"},
+      "bronze": {"tradition": "arcane", "damage": "electricity"},
+      "copper": {"tradition": "arcane", "damage": "acid"},
+      "gold": {"tradition": "arcane", "damage": "fire"},
+      "silver": {"tradition": "arcane", "damage": "cold"}
+    }
+  }
+}
