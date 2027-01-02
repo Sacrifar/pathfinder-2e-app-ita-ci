@@ -1,0 +1,22 @@
+{
+ "Call the Hunt": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Interrogate": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Intimidazione con predicato (opzionale)"
+ },
+ "Vindicator Dedication": {
+  "status": "C",
+  "priority": "L",
+  "note": "FlatModifier Religione con predicato (opzionale)"
+ },
+ "Vindicator's Judgment": {
+  "status": "A",
+  "priority": "M",
+  "note": "incantesimo focus in archetypeSpellFeats"
+ }
+}

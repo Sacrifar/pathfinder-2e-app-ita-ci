@@ -1,0 +1,22 @@
+{
+ "Greater Spell Runes": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Living Rune": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Runescarred Dedication": {
+  "status": "P",
+  "priority": "L",
+  "note": "Arcano addestrato/esperto (ActiveEffectLike); resto testo"
+ },
+ "Spell Runes": {
+  "status": "D",
+  "priority": "L",
+  "note": "ChoiceSet di incantesimo innato: nessun codice"
+ }
+}

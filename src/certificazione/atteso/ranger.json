@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "class": {"name": "Ranger", "slug": "ranger", "id": "Yix76sfxrIlltSTJ", "source": "Player Core"},
+  "rankValues": {"0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary"},
+  "base": {
+    "hpPerLevel": 10,
+    "keyAbility": ["dex", "str"],
+    "trainedSkills": {"fixed": ["survival", "nature"], "additionalBeforeInt": 4},
+    "classDCKey": "ranger",
+    "firstLevelBoosts": {"free": 4, "also": ["ancestry", "background", "class key attribute"]},
+    "focus": {
+      "poolRule": "One per distinct focus spell, maximum 3. Refocus for 10 minutes restores 1, daily preparations restore all. Warden spells use Wisdom and primal magic (divine for Vindicator). Only the first activates wardenRank.",
+      "rank": "half level rounded up",
+      "classSpells": []
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "gains": {
+        "features": [{"name": "Hunter's Edge", "slug": "hunters-edge", "id": "mzkkj9LEWjJPBhaq"}, {"name": "Hunt Prey", "slug": "hunt-prey", "id": "0nIOGpHQNHsKSFKT"}],
+        "feats": {"class": 1, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 7, "remaster": 6},
+        "choices": [{"what": "keyAbility", "count": 1, "from": "class key attributes"}, {"what": "hunters edge", "count": 1, "from": "hunters edges"}, {"what": "trainedSkills", "count": "4+Int", "from": "any skill or Lore"}]
+      },
+      "state": {
+        "classHP": 10,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 1, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 0,
+        "wardenRank": 1
+      }
+    },
+    {
+      "level": 2,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": {"all": 16, "remaster": 11}, "choices": []},
+      "state": {
+        "classHP": 20,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 1, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 0,
+        "wardenRank": 1
+      }
+    },
+    {
+      "level": 3,
+      "gains": {
+        "features": [{"name": "Will Expertise", "slug": "will-expertise", "id": "NhcF2CbXA8R1UCg4"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 30,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 0,
+        "wardenRank": 1
+      }
+    },
+    {
+      "level": 4,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": {"all": 32, "remaster": 23}, "choices": []},
+      "state": {
+        "classHP": 40,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 0,
+        "wardenRank": 1
+      }
+    },
+    {
+      "level": 5,
+      "gains": {
+        "features": [{"name": "Trackless Journey", "slug": "trackless-journey", "id": "PeZi7E9lI4vz8EGY"}, {"name": "Ranger Weapon Expertise", "slug": "ranger-weapon-expertise", "id": "QhoW8ivPvYmWzyEZ"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": []
+      },
+      "state": {
+        "classHP": 50,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 0,
+        "wardenRank": 1
+      }
+    },
+    {
+      "level": 6,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": {"all": 47, "remaster": 34}, "choices": []},
+      "state": {
+        "classHP": 60,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 0,
+        "wardenRank": 1
+      }
+    },
+    {
+      "level": 7,
+      "gains": {
+        "features": [{"name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt"}, {"name": "Natural Reflexes", "slug": "natural-reflexes", "id": "7dMDxvzGKbqoEAdX"}, {"name": "Perception Mastery", "slug": "perception-mastery", "id": "0npO4rPscGm0dX13"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 70,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "focusPoints": 0,
+        "wardenRank": 1
+      }
+    },
+    {
+      "level": 8,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": {"all": 61, "remaster": 42}, "choices": []},
+      "state": {
+        "classHP": 80,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "focusPoints": 0,
+        "wardenRank": 1
+      }
+    },
+    {
+      "level": 9,
+      "gains": {
+        "features": [{"name": "Nature's Edge", "slug": "natures-edge", "id": "j2R64kwUgEJ1TudD"}, {"name": "Ranger Expertise", "slug": "ranger-expertise", "id": "5likl5SAxQPrQ3KF"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 90,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "focusPoints": 0,
+        "wardenRank": 2
+      }
+    },
+    {
+      "level": 10,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 4, "classFeatOptions": {"all": 72, "remaster": 51}, "choices": []},
+      "state": {
+        "classHP": 100,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "focusPoints": 0,
+        "wardenRank": 2
+      }
+    },
+    {
+      "level": 11,
+      "gains": {
+        "features": [{"name": "Medium Armor Expertise", "slug": "medium-armor-expertise", "id": "FCEp9jjxxgRJDJV3"}, {"name": "Warden's Endurance", "slug": "wardens-endurance", "id": "gc6OMDRxTpSfsVtk"}, {"name": "Unimpeded Journey", "slug": "unimpeded-journey", "id": "RlwE99yKnhq8FUuy"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 110,
+        "ranks": {"perception": 3, "fortitude": 3, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"],
+        "focusPoints": 0,
+        "wardenRank": 2
+      }
+    },
+    {
+      "level": 12,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": {"all": 79, "remaster": 57}, "choices": []},
+      "state": {
+        "classHP": 120,
+        "ranks": {"perception": 3, "fortitude": 3, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"],
+        "focusPoints": 0,
+        "wardenRank": 2
+      }
+    },
+    {
+      "level": 13,
+      "gains": {
+        "features": [{"name": "Martial Weapon Mastery", "slug": "martial-weapon-mastery", "id": "i6563IU7x4L9oRgC"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 130,
+        "ranks": {"perception": 3, "fortitude": 3, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"],
+        "focusPoints": 0,
+        "wardenRank": 2
+      }
+    },
+    {
+      "level": 14,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": {"all": 84, "remaster": 61}, "choices": []},
+      "state": {
+        "classHP": 140,
+        "ranks": {"perception": 3, "fortitude": 3, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"],
+        "focusPoints": 0,
+        "wardenRank": 2
+      }
+    },
+    {
+      "level": 15,
+      "gains": {
+        "features": [{"name": "Greater Natural Reflexes", "slug": "greater-natural-reflexes", "id": "rpLPCkTXCZlQ51SR"}, {"name": "Greater Weapon Specialization", "slug": "greater-weapon-specialization", "id": "Z7HX6TeFsaup7Dx9"}, {"name": "Perception Legend", "slug": "perception-legend", "id": "nLwPMPLRne1HnL00"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": []
+      },
+      "state": {
+        "classHP": 150,
+        "ranks": {"perception": 4, "fortitude": 3, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "focusPoints": 0,
+        "wardenRank": 2
+      }
+    },
+    {
+      "level": 16,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": {"all": 91, "remaster": 66}, "choices": []},
+      "state": {
+        "classHP": 160,
+        "ranks": {"perception": 4, "fortitude": 3, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "focusPoints": 0,
+        "wardenRank": 2
+      }
+    },
+    {
+      "level": 17,
+      "gains": {
+        "features": [{"name": "Masterful Hunter", "slug": "masterful-hunter", "id": "RVZC4wVy5B5W2OeS"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 170,
+        "ranks": {"perception": 4, "fortitude": 3, "reflex": 4, "will": 2, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "focusPoints": 0,
+        "wardenRank": 3
+      }
+    },
+    {
+      "level": 18,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 0, "classFeatOptions": {"all": 97, "remaster": 72}, "choices": []},
+      "state": {
+        "classHP": 180,
+        "ranks": {"perception": 4, "fortitude": 3, "reflex": 4, "will": 2, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "focusPoints": 0,
+        "wardenRank": 3
+      }
+    },
+    {
+      "level": 19,
+      "gains": {
+        "features": [{"name": "Medium Armor Mastery", "slug": "medium-armor-mastery", "id": "cGMSYAErbUG5E8X2"}, {"name": "Swift Prey", "slug": "swift-prey", "id": "bBGb1LcffXEqar0p"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 190,
+        "ranks": {"perception": 4, "fortitude": 3, "reflex": 4, "will": 2, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 3, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "focusPoints": 0,
+        "wardenRank": 3
+      }
+    },
+    {
+      "level": 20,
+      "gains": {"features": [], "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0}, "skillIncreases": 0, "attributeBoosts": 4, "classFeatOptions": {"all": 106, "remaster": 76}, "choices": []},
+      "state": {
+        "classHP": 200,
+        "ranks": {"perception": 4, "fortitude": 3, "reflex": 4, "will": 2, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 3, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "focusPoints": 0,
+        "wardenRank": 3
+      }
+    }
+  ],
+  "subclassTag": "ranger-hunters-edge",
+  "subclasses": [
+    {"name": "Flurry", "slug": "flurry", "id": "6v4Rj7wWfOH1882r", "source": "Player Core", "remaster": true, "grants": [], "classFeats": []},
+    {"name": "Outwit", "slug": "outwit", "id": "NBHyoTrI8q62uDsU", "source": "Player Core", "remaster": true, "grants": [], "classFeats": []},
+    {"name": "Precision", "slug": "precision", "id": "u6cBjqz2fiRBadBt", "source": "Player Core", "remaster": true, "grants": [], "classFeats": []},
+    {
+      "name": "Vindicator",
+      "slug": "vindicator",
+      "id": "QOOwC3S41CKGkxlN",
+      "source": "War of Immortals",
+      "remaster": true,
+      "grants": [
+        {"level": 1, "type": "focusSpell", "name": "Vindicator's Mark", "slug": "vindicators-mark", "id": "LegaamqrflbArbWN"},
+        {"level": 1, "type": "feat", "when": "simple favored weapon or unarmed attack below d6", "name": "Deadly Simplicity", "slug": "deadly-simplicity", "id": "DfLkIIg2reyYW3a8"}
+      ],
+      "classFeats": [],
+      "classArchetype": true,
+      "trainedSkills": {"fixed": ["survival", "religion"], "replaceBase": true},
+      "forcedFeats": [{"level": 2, "slot": "class", "name": "Vindicator Dedication", "slug": "vindicator-dedication", "id": "vU86WnzVmfTde7xc"}],
+      "archetypeFeats": [
+        {"slug": "interrogate", "id": "uFxUj8OgX04w5MXp", "level": 6},
+        {"slug": "vindicators-judgment", "id": "Z9hrpFRKfLGMJXFp", "level": 10},
+        {"slug": "call-the-hunt", "id": "syIPNelJTQSkErvu", "level": 12}
+      ],
+      "additionalClassFeats": [
+        {"slug": "domain-initiate", "id": "hT4INKGtly4QY8KN", "takenAt": 1},
+        {"slug": "instructive-strike", "id": "6TlBZSPr18Y8WiNk", "takenAt": 4},
+        {"slug": "ongoing-investigation", "id": "KWXoo738KuddWMOB", "takenAt": 4},
+        {"slug": "thorough-research", "id": "WjEwsu4kkexNvDcN", "takenAt": 6},
+        {"slug": "advanced-domain", "id": "uR44wELN9OlU68cL", "takenAt": 8}
+      ],
+      "rankOverlay": {"spellAttack": {"1": 1, "9": 2, "17": 3}, "spellDC": {"1": 1, "9": 2, "17": 3}, "deityFavoredWeapon": {"1": 1, "5": 2, "13": 3}},
+      "focusPointsAtFirstLevel": 1,
+      "effects": [
+        "Choose deity and its sanctification at 1. Advanced favored weapon follows martial. Divine Wisdom warden spells include domain spells for vindicator abilities. Choose natural or urban Trackless Journey at 5."
+      ]
+    }
+  ],
+  "situations": [
+    {
+      "source": "hunt-prey",
+      "from": 1,
+      "when": "one visible, audible or tracked prey until replacement or preparations",
+      "changes": "one action, +2 circumstance Seek and Track, ignore range penalty through second increment"
+    },
+    {"source": "flurry", "from": 1, "when": "attacking prey", "changes": "second/third+ MAP –3/–6, agile –2/–4. At 17 with master weapon –2/–4, agile –1/–2"},
+    {
+      "source": "outwit",
+      "from": 1,
+      "when": "against prey",
+      "changes": "+1 circumstance AC, +2 Deception, Intimidation, Stealth and Recall Knowledge. At 17 double each only with master armor or corresponding skill."
+    },
+    {
+      "source": "precision",
+      "from": 1,
+      "when": "hits against prey per round",
+      "changes": "first +1d8 precision, +2d8 from 11, +3d8 from 19. Second +1d8 from 17 or +2d8 from 19. Third +1d8 from 19. Exclude immune creatures."
+    },
+    {"source": "vindicator", "from": 1, "when": "against prey", "changes": "+1 status spell attacks, –1 status saves vs own divine spells. At 17 +2/–2 for divine magic."},
+    {"source": "trackless-journey", "from": 5, "when": "natural terrain", "changes": "Cover Tracks without slowing"},
+    {"source": "ranger-weapon-expertise", "from": 5, "when": "attack prey", "changes": "simple, martial and unarmed critical specialization"},
+    {"source": "natural-reflexes", "from": 7, "when": "Reflex success", "changes": "critical success"},
+    {"source": "natures-edge", "from": 9, "when": "foe in difficult terrain", "changes": "off-guard to you"},
+    {"source": "wardens-endurance", "from": 11, "when": "Fortitude success", "changes": "critical success"},
+    {"source": "unimpeded-journey", "from": 11, "when": "difficult or greater difficult terrain", "changes": "ignore ordinary, greater counts as ordinary"},
+    {"source": "greater-natural-reflexes", "from": 15, "when": "Reflex critical failure or failure", "changes": "critical failure becomes failure, half damage on failure"},
+    {
+      "source": "masterful-hunter",
+      "from": 17,
+      "when": "against prey",
+      "changes": "+4 circumstance Seek or Track with master corresponding proficiency, ignore third increment penalty with master ranged weapon, improve edge"
+    },
+    {"source": "swift-prey", "from": 19, "when": "first action of turn", "changes": "free Hunt Prey"}
+  ],
+  "classArchetypes": [],
+  "excludedClassArchetypes": [
+    {"slug": "wellspring-magic", "reason": "requires a spell repertoire"},
+    {"slug": "elemental-magic", "reason": "needs arcane or primal spellcasting, not merely focus spells"},
+    {"slug": "flexible-spell-preparation", "reason": "needs prepared spellcasting"}
+  ],
+  "interpretations": [
+    {"path": "levels[].gains.classFeatOptions", "value": "all rarities before prerequisites", "alternative": "common only", "commonOnlyAtLevel20": 85, "reason": "access varies by campaign"},
+    {
+      "path": "levels[].state.wardenRank",
+      "value": "conditional on knowing a warden spell",
+      "alternative": "only Initiate Warden or Vindicator",
+      "reason": "The descriptions of Ranger Expertise and Masterful Hunter cover all warden spells including those from legacy feats."
+    }
+  ],
+  "choiceLists": {
+    "huntersEdges": ["flurry", "outwit", "precision", "vindicator"],
+    "focusSpellFeats": [
+      {"feat": "heal-companion", "featId": "FhxkU6OftQeecpQW", "level": 1, "spell": "heal-companion"},
+      {"feat": "magic-hide", "featId": "y8VecqdECqyH1h6o", "level": 2, "spell": "magic-hide"},
+      {"feat": "snare-hopping", "featId": "lIrPwGpJk9TldZ4c", "level": 2, "spell": "snare-hopping"},
+      {"feat": "rangers-bramble", "featId": "Ea6Z5cxeBCCtPD5R", "level": 6, "spell": "rangers-bramble"},
+      {"feat": "enlarge-companion", "featId": "Tr2SnOE2WqFIIWIK", "level": 8, "spell": "enlarge-companion"},
+      {"feat": "vindicators-judgment", "featId": "Z9hrpFRKfLGMJXFp", "level": 10, "spell": "vindicators-judgment"}
+    ]
+  }
+}

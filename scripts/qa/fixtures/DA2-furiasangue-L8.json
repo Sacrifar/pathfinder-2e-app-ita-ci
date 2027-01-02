@@ -1,0 +1,14 @@
+{
+  "id": "da200002-0000-4000-8000-000000000002",
+  "name": "DA2 Furiasangue",
+  "level": 8,
+  "classId": "YDRiP7uVvr9WRhOI",
+  "classSpecializationId": "instinct_bloodrager",
+  "ancestryId": "IiG7DgeLWYrSNXuX",
+  "conditions": [{ "id": "4D2KBtexWXa6oUMR", "value": 1 }],
+  "feats": [
+    { "featId": "bloodrager-dedication", "source": "class", "level": 2, "choices": ["arcana"] },
+    { "featId": "rising-blood-magic", "source": "class", "level": 4 },
+    { "featId": "spelldrinker", "source": "class", "level": 8 }
+  ]
+}
