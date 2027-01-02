@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 1,
+  "class": {"name": "Guardian", "slug": "guardian", "id": "1L7geK3aoosye3Xj", "source": "Battlecry!"},
+  "rankValues": {"0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary"},
+  "base": {
+    "hpPerLevel": 12,
+    "keyAbility": ["str"],
+    "trainedSkills": {"fixed": ["athletics"], "additionalBeforeInt": 3},
+    "classDCKey": "guardian",
+    "firstLevelBoosts": {"free": 4, "also": ["ancestry", "background", "class key attribute"]}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "gains": {
+        "features": [
+          {"name": "Guardian's Armor", "slug": "guardians-armor", "id": "qbTwR81TKsv4fOHk"},
+          {"name": "Guardian's Techniques", "slug": "guardians-techniques", "id": "uSRq2tneVCknhI0P"},
+          {"name": "Shield Block", "slug": "shield-block", "id": "eZNCckLzbH3GyncH"},
+          {"name": "Taunt", "slug": "taunt", "id": "e6PhXRpuyZkVoCQb"}
+        ],
+        "feats": {"class": 1, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 8, "remaster": 8},
+        "choices": [
+          {"what": "trainedSkills", "count": "3+Int", "from": "any skill or Lore"}
+        ]
+      },
+      "state": {
+        "classHP": 12,
+        "ranks": {"perception": 1, "fortitude": 2, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 1},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "guardianArmor": {"physical": 1, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 1, "extraPerTurn": 0}
+      }
+    },
+    {
+      "level": 2,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 16, "remaster": 16},
+        "choices": []
+      },
+      "state": {
+        "classHP": 24,
+        "ranks": {"perception": 1, "fortitude": 2, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 1},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "guardianArmor": {"physical": 2, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 1, "extraPerTurn": 0}
+      }
+    },
+    {
+      "level": 3,
+      "gains": {
+        "features": [
+          {"name": "Tough To Kill", "slug": "tough-to-kill", "id": "U9t3cmF4eXFiF7oI"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 36,
+        "ranks": {"perception": 1, "fortitude": 2, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 1},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "guardianArmor": {"physical": 2, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 1, "extraPerTurn": 0}
+      }
+    },
+    {
+      "level": 4,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 23, "remaster": 23},
+        "choices": []
+      },
+      "state": {
+        "classHP": 48,
+        "ranks": {"perception": 1, "fortitude": 2, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 1},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "guardianArmor": {"physical": 3, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 1, "extraPerTurn": 0}
+      }
+    },
+    {
+      "level": 5,
+      "gains": {
+        "features": [
+          {"name": "Unbreakable Expertise", "slug": "unbreakable-expertise", "id": "2mVEzA3OtfLMBNRm"},
+          {"name": "Weapon Expertise", "slug": "weapon-expertise", "id": "9XLUh9iMepZesdmc"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": []
+      },
+      "state": {
+        "classHP": 60,
+        "ranks": {"perception": 1, "fortitude": 2, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 2, "heavy": 2},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "guardianArmor": {"physical": 3, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 1, "extraPerTurn": 0}
+      }
+    },
+    {
+      "level": 6,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 31, "remaster": 31},
+        "choices": []
+      },
+      "state": {
+        "classHP": 72,
+        "ranks": {"perception": 1, "fortitude": 2, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 2, "heavy": 2},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "guardianArmor": {"physical": 4, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 1, "extraPerTurn": 0}
+      }
+    },
+    {
+      "level": 7,
+      "gains": {
+        "features": [
+          {"name": "Reaction Time", "slug": "reaction-time", "id": "qgEIQPhtEV6d1zB2"},
+          {"name": "Reflex Expertise", "slug": "reflex-expertise", "id": "TUOeATt52P43r5W0"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 84,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 2, "heavy": 2},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "guardianArmor": {"physical": 4, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 8,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 37, "remaster": 37},
+        "choices": []
+      },
+      "state": {
+        "classHP": 96,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 2, "heavy": 2},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "guardianArmor": {"physical": 5, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 9,
+      "gains": {
+        "features": [
+          {"name": "Battle Hardened", "slug": "battle-hardened", "id": "gdSmSTaGDxf4g2d8"},
+          {"name": "Guardian Expertise", "slug": "guardian-expertise", "id": "Ak646ZUtxhQdYEi9"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 108,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 2, "heavy": 2},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"],
+        "guardianArmor": {"physical": 5, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 10,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 43, "remaster": 43},
+        "choices": []
+      },
+      "state": {
+        "classHP": 120,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 2, "heavy": 2},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"],
+        "guardianArmor": {"physical": 6, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 11,
+      "gains": {
+        "features": [
+          {"name": "Unbreakable Mastery", "slug": "unbreakable-mastery", "id": "tgh1l7cWQtdpkJvC"},
+          {"name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 132,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 2, "light": 2, "medium": 3, "heavy": 3},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"],
+        "guardianArmor": {"physical": 6, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 12,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 50, "remaster": 50},
+        "choices": []
+      },
+      "state": {
+        "classHP": 144,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 2, "light": 2, "medium": 3, "heavy": 3},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"],
+        "guardianArmor": {"physical": 7, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 13,
+      "gains": {
+        "features": [
+          {"name": "Weapon Mastery", "slug": "weapon-mastery", "id": "ejP4jVQkS48uKRFz"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 156,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 3, "heavy": 3},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"],
+        "guardianArmor": {"physical": 7, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 14,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 54, "remaster": 54},
+        "choices": []
+      },
+      "state": {
+        "classHP": 168,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 3, "heavy": 3},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["fortitude:successToCritical"],
+        "guardianArmor": {"physical": 8, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 15,
+      "gains": {
+        "features": [
+          {"name": "Unbreakable Legend", "slug": "unbreakable-legend", "id": "QqgWFjBWbiK2fS1A"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": []
+      },
+      "state": {
+        "classHP": 180,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 4, "heavy": 4},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical"],
+        "guardianArmor": {"physical": 8, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 16,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 58, "remaster": 58},
+        "choices": []
+      },
+      "state": {
+        "classHP": 192,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 4, "heavy": 4},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical"],
+        "guardianArmor": {"physical": 9, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 17,
+      "gains": {
+        "features": [
+          {"name": "Greater Weapon Specialization", "slug": "greater-weapon-specialization", "id": "Z7HX6TeFsaup7Dx9"},
+          {"name": "Unyielding Resolve", "slug": "unyielding-resolve", "id": "4nFnYNPMXIaI7KiY"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 204,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 4, "heavy": 4},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "will:successToCritical"],
+        "guardianArmor": {"physical": 9, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 18,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 62, "remaster": 62},
+        "choices": []
+      },
+      "state": {
+        "classHP": 216,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 4, "heavy": 4},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "will:successToCritical"],
+        "guardianArmor": {"physical": 10, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 19,
+      "gains": {
+        "features": [
+          {"name": "Guardian Mastery", "slug": "guardian-mastery", "id": "CdDcUXv9J3aEo9HR"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 228,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 3, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 4, "heavy": 4},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "will:successToCritical"],
+        "guardianArmor": {"physical": 10, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    },
+    {
+      "level": 20,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 65, "remaster": 65},
+        "choices": []
+      },
+      "state": {
+        "classHP": 240,
+        "ranks": {"perception": 2, "fortitude": 3, "reflex": 2, "will": 3, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 4, "heavy": 4},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["fortitude:successToCritical", "will:successToCritical"],
+        "guardianArmor": {"physical": 11, "categories": ["medium", "heavy"]},
+        "guardianReactions": {"initiative": 2, "extraPerTurn": 1}
+      }
+    }
+  ],
+  "subclasses": [],
+  "situations": [
+    {"source": "guardians-armor", "from": 1, "when": "wearing medium or heavy armor", "changes": "Resist physical damage by 1 + floor(level/2), including damage redirected to you. Rest normally in that armor."},
+    {"source": "guardians-techniques", "from": 1, "when": "roll combat initiative", "changes": "Ever Ready grants a reaction for guardian features or feats. Other pre-turn reactions depend on the GM."},
+    {"source": "guardians-techniques", "from": 1, "when": "Intercept Attack reaction when an ally within 10 feet takes physical damage", "changes": "May Step, ending adjacent. Take the damage in the ally's place using your own immunities, weaknesses and resistances. Against your taunted enemy extend to 15 feet and allow a Stride if a Step falls short."},
+    {"source": "shield-block", "from": 1, "when": "shield raised and about to take physical damage from an attack", "changes": "Gain Shield Block. As a reaction prevent up to Hardness, then both you and the shield take the remainder."},
+    {"source": "taunt", "from": 1, "when": "one concentrate action targeting an enemy within 30 feet, auditory and/or visual, even mindless", "changes": "Replace any previous target until your next turn starts. For a hostile action including an ally but excluding you (including areas), the enemy takes a –1 circumstance penalty to attacks and DCs for it and is off-guard until its own next turn starts."},
+    {"source": "tough-to-kill", "from": 3, "when": "gain Diehard, retrain a prior copy", "changes": "Death at dying 5. Once per day, the first time you would reach dying 3 or higher, stay at dying 2 instead."},
+    {"source": "reaction-time", "from": 7, "when": "initiative with Ever Ready and start of each of your turns", "changes": "One more reaction reserved for guardian feats or features, including Shield Block."},
+    {"source": "battle-hardened", "from": 9, "when": "Fortitude success", "changes": "Critical success."},
+    {"source": "unyielding-resolve", "from": 17, "when": "Will success", "changes": "Critical success."},
+    {"source": "guardian-mastery", "from": 19, "when": "wearing armor, Reflex save against damage", "changes": "May substitute armor item bonus to AC for Dexterity, adding 1 with bulwark. Only with this substitution upgrade success to critical success."}
+  ],
+  "classArchetypes": [],
+  "excludedClassArchetypes": [
+    {"slug": "elemental-magic", "reason": "requires arcane or primal spells, absent from this class"},
+    {"slug": "flexible-spell-preparation", "reason": "requires prepared spells, absent from this class"},
+    {"slug": "wellspring-magic", "reason": "requires a spell repertoire, absent from this class"}
+  ],
+  "interpretations": [
+    {"path": "levels[].gains.classFeatOptions", "value": "all rarities before access and prerequisites", "alternative": "common only", "commonOnlyAtLevel20": 65, "reason": "Access is character-specific. Remaster is a separate filter."},
+    {"path": "talenti/boundless-reprisals.delta", "value": "one reaction at the start of each enemy's turn, just for that turn, limited to guardian feats and class features", "alternative": "use the fighter reaction list", "reason": "Battlecry! p. 49 and the Guardian paragraph of the shared feat distinguish the two classes."},
+    {"path": "talenti/phalanx-formation.prerequisites", "value": "Guardian class or Knight Vigilant Dedication", "alternative": "Guardian Dedication or Knight Vigilant Dedication", "reason": "Battlecry! p. 42 and AoN feat 7839 list the class feat without a prerequisite. The combined document adds the archetype route."},
+    {"path": "talenti/mighty-bulwark.prerequisites", "value": "Guardian class or Sentinel Dedication", "alternative": "Guardian Dedication or Sentinel Dedication", "reason": "Battlecry! p. 45 grants the level 8 class option directly. AoN feat 6413 also lists the archetype prerequisite, at a different level. Neither text asks for Guardian Dedication."}
+  ],
+  "choiceLists": {},
+  "classGrants": [
+    {"level": 1, "feature": "guardians-techniques", "type": "reaction", "name": "Intercept Attack", "slug": "intercept-attack", "id": "vhO1f7oTD2s3Ncg9"},
+    {"level": 1, "feature": "shield-block", "type": "feat", "name": "Shield Block", "slug": "shield-block", "id": "jM72TjJ965jocBV8"},
+    {"level": 1, "feature": "taunt", "type": "action", "name": "Taunt", "slug": "taunt", "id": "4DYFJ4TUsNkgFBDb"},
+    {"level": 3, "feature": "tough-to-kill", "type": "feat", "name": "Diehard", "slug": "diehard", "id": "I0BhPWqYf1bbzEYg"}
+  ]
+}
