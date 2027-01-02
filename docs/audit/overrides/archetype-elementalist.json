@@ -1,0 +1,57 @@
+{
+ "Burning Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Dousing Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Elemental Familiar": {
+  "status": "P",
+  "priority": "L",
+  "note": "ActiveEffectLike familiarAbilities (abilita' del famiglio) non verificato"
+ },
+ "Elementalist Dedication": {
+  "status": "D",
+  "priority": "M",
+  "note": "nessuna regola ne riferimento: sintonia elementale giornaliera e resistenza assenti; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Expanded Elemental Magic": {
+  "status": "D",
+  "priority": "L",
+  "note": "ChoiceSet senza filosofia elementale tracciata"
+ },
+ "Growth Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Metabolize Element": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Redirect Elements": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Reverberating Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Rockslide Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ },
+ "Wind-Tossed Spell": {
+  "status": "D",
+  "priority": "L",
+  "note": "ItemAlteration non letta"
+ }
+}
