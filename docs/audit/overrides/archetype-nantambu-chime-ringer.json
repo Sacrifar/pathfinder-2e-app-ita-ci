@@ -1,0 +1,27 @@
+{
+ "Deny the Songs of War": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Fleet Tempo": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Nantambu Chime-Ringer Dedication": {
+  "status": "P",
+  "priority": "M",
+  "note": "competenza curata (featSkillGrants) e competenza di lancio; nessuna voce di lancio per l'archetipo; limite dei due talenti prima di un'altra dedication gestito (archetypeDedication)"
+ },
+ "Sing to the Steel": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ },
+ "Song of Grace and Speed": {
+  "status": "B",
+  "priority": "L",
+  "note": "senza regole ne riferimenti in src (nome/slug/_id): solo testo"
+ }
+}

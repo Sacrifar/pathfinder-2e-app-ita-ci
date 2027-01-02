@@ -1,0 +1,7 @@
+diff --git a/src/utils/pf2e-math.ts b/src/utils/pf2e-math.ts
+--- a/src/utils/pf2e-math.ts
++++ b/src/utils/pf2e-math.ts
+@@ -973,2 +973,3 @@ export function simplifyFoundryFormula(formula: string, character: Character): s
+             const [match, fn, a, b] = args as string[];
++            if (fn.toLowerCase() === 'max' && (pass > 0 || !/^\d+$/.test(a.trim()) || !/^\d+$/.test(b.trim()))) return match;
+             const x = evalArithmetic(a);
