@@ -1,0 +1,1124 @@
+{
+  "schemaVersion": 1,
+  "class": {"name": "Wizard", "slug": "wizard", "id": "RwjIZzIxzPpUglnK", "source": "Player Core"},
+  "rankValues": {"0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary"},
+  "base": {
+    "hpPerLevel": 6,
+    "keyAbility": ["int"],
+    "trainedSkills": {"fixed": ["arcana"], "additionalBeforeInt": 2},
+    "classDCKey": "wizard",
+    "firstLevelBoosts": {"free": 4, "also": ["ancestry", "background", "class key attribute"]},
+    "spellcasting": {"tradition": "arcane", "ability": "int", "type": "prepared from spellbook"},
+    "focus": {
+      "poolRule": "One per distinct focus spell, maximum 3. Refocus for 10 minutes restores 1, daily preparations restore all. Initial school spell included.",
+      "rank": "half level rounded up",
+      "classSpells": []
+    }
+  },
+  "levels": [
+    {
+      "level": 1,
+      "gains": {
+        "features": [{"name": "Wizard Spellcasting", "slug": "wizard-spellcasting", "id": "S6WW4Yyg4XonXGHD"}, {"name": "Arcane School", "slug": "arcane-school", "id": "7nbKDBGvwSx9T27G"}, {"name": "Arcane Bond", "slug": "arcane-bond", "id": "au0lwQ1nAcNQwcGh"}, {"name": "Arcane Thesis", "slug": "arcane-thesis", "id": "M89l9FOnjHe63wD7"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "choices": [{"what": "arcane school", "count": 1, "from": "arcane schools"}, {"what": "arcane thesis", "count": 1, "from": "arcane theses"}, {"what": "trainedSkills", "count": "2+Int", "from": "any skill or Lore"}],
+        "spellbook": {"cantrips": 10, "spells": 5, "curriculumCantrips": 1, "curriculumSpells": 2}
+      },
+      "state": {
+        "classHP": 6,
+        "ranks": {"perception": 1, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 1,
+        "slots": [2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 5, "curriculumCantrips": 1, "curriculumSpells": 2},
+        "curriculumSlots": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "drainRanks": 1
+      }
+    },
+    {
+      "level": 2,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 11, "remaster": 11},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 12,
+        "ranks": {"perception": 1, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 1,
+        "slots": [3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 7, "curriculumCantrips": 1, "curriculumSpells": 2},
+        "curriculumSlots": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "drainRanks": 1
+      }
+    },
+    {
+      "level": 3,
+      "gains": {
+        "features": [],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 1}
+      },
+      "state": {
+        "classHP": 18,
+        "ranks": {"perception": 1, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 2,
+        "slots": [3, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 9, "curriculumCantrips": 1, "curriculumSpells": 3},
+        "curriculumSlots": [1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+        "drainRanks": 2
+      }
+    },
+    {
+      "level": 4,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 17, "remaster": 16},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 24,
+        "ranks": {"perception": 1, "fortitude": 1, "reflex": 1, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 2,
+        "slots": [3, 3, 0, 0, 0, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 11, "curriculumCantrips": 1, "curriculumSpells": 3},
+        "curriculumSlots": [1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+        "drainRanks": 2
+      }
+    },
+    {
+      "level": 5,
+      "gains": {
+        "features": [{"name": "Reflex Expertise", "slug": "reflex-expertise", "id": "TUOeATt52P43r5W0"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 1}
+      },
+      "state": {
+        "classHP": 30,
+        "ranks": {"perception": 1, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 3,
+        "slots": [3, 3, 2, 0, 0, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 13, "curriculumCantrips": 1, "curriculumSpells": 4},
+        "curriculumSlots": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+        "drainRanks": 3
+      }
+    },
+    {
+      "level": 6,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 24, "remaster": 22},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 36,
+        "ranks": {"perception": 1, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 1, "spellDC": 1, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 3,
+        "slots": [3, 3, 3, 0, 0, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 15, "curriculumCantrips": 1, "curriculumSpells": 4},
+        "curriculumSlots": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+        "drainRanks": 3
+      }
+    },
+    {
+      "level": 7,
+      "gains": {
+        "features": [{"name": "Expert Spellcaster", "slug": "expert-spellcaster", "id": "cD3nSupdCvONuHiE"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 1}
+      },
+      "state": {
+        "classHP": 42,
+        "ranks": {"perception": 1, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 2, "spellDC": 2, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 4,
+        "slots": [3, 3, 3, 2, 0, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 17, "curriculumCantrips": 1, "curriculumSpells": 5},
+        "curriculumSlots": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+        "drainRanks": 4
+      }
+    },
+    {
+      "level": 8,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 32, "remaster": 28},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 48,
+        "ranks": {"perception": 1, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 2, "spellDC": 2, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 4,
+        "slots": [3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 19, "curriculumCantrips": 1, "curriculumSpells": 5},
+        "curriculumSlots": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+        "drainRanks": 4
+      }
+    },
+    {
+      "level": 9,
+      "gains": {
+        "features": [{"name": "Magical Fortitude", "slug": "magical-fortitude", "id": "70jqXP2eS4tRZ0Ok"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 1}
+      },
+      "state": {
+        "classHP": 54,
+        "ranks": {"perception": 1, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 2, "spellDC": 2, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 5,
+        "slots": [3, 3, 3, 3, 2, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 21, "curriculumCantrips": 1, "curriculumSpells": 6},
+        "curriculumSlots": [1, 1, 1, 1, 1, 0, 0, 0, 0, 0],
+        "drainRanks": 5
+      }
+    },
+    {
+      "level": 10,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 37, "remaster": 33},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 60,
+        "ranks": {"perception": 1, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 2, "spellDC": 2, "unarmed": 1, "simple": 1, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 5,
+        "slots": [3, 3, 3, 3, 3, 0, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 23, "curriculumCantrips": 1, "curriculumSpells": 6},
+        "curriculumSlots": [1, 1, 1, 1, 1, 0, 0, 0, 0, 0],
+        "drainRanks": 5
+      }
+    },
+    {
+      "level": 11,
+      "gains": {
+        "features": [{"name": "Perception Expertise", "slug": "perception-expertise", "id": "JCqACxgrm5ixX0Jy"}, {"name": "Weapon Expertise", "slug": "weapon-expertise", "id": "9XLUh9iMepZesdmc"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 1}
+      },
+      "state": {
+        "classHP": 66,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 2, "spellDC": 2, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 6,
+        "slots": [3, 3, 3, 3, 3, 2, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 25, "curriculumCantrips": 1, "curriculumSpells": 7},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 0, 0, 0, 0],
+        "drainRanks": 6
+      }
+    },
+    {
+      "level": 12,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 43, "remaster": 38},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 72,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 2, "spellDC": 2, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 1, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 6,
+        "slots": [3, 3, 3, 3, 3, 3, 0, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 27, "curriculumCantrips": 1, "curriculumSpells": 7},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 0, 0, 0, 0],
+        "drainRanks": 6
+      }
+    },
+    {
+      "level": 13,
+      "gains": {
+        "features": [{"name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt"}, {"name": "Defensive Robes", "slug": "defensive-robes", "id": "gU7epgcPSm0TD1UK"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 1}
+      },
+      "state": {
+        "classHP": 78,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 2, "spellDC": 2, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 7,
+        "slots": [3, 3, 3, 3, 3, 3, 2, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 29, "curriculumCantrips": 1, "curriculumSpells": 8},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+        "drainRanks": 7
+      }
+    },
+    {
+      "level": 14,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 50, "remaster": 43},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 84,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 2, "spellDC": 2, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 7,
+        "slots": [3, 3, 3, 3, 3, 3, 3, 0, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 31, "curriculumCantrips": 1, "curriculumSpells": 8},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+        "drainRanks": 7
+      }
+    },
+    {
+      "level": 15,
+      "gains": {
+        "features": [{"name": "Master Spellcaster", "slug": "master-spellcaster", "id": "l1InYvhnQSz6Ucxc"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 1}
+      },
+      "state": {
+        "classHP": 90,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 3, "spellDC": 3, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 8,
+        "slots": [3, 3, 3, 3, 3, 3, 3, 2, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 33, "curriculumCantrips": 1, "curriculumSpells": 9},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+        "drainRanks": 8
+      }
+    },
+    {
+      "level": 16,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 53, "remaster": 46},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 96,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 3, "spellDC": 3, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": [],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 8,
+        "slots": [3, 3, 3, 3, 3, 3, 3, 3, 0, 0],
+        "spellbook": {"cantrips": 10, "spells": 35, "curriculumCantrips": 1, "curriculumSpells": 9},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+        "drainRanks": 8
+      }
+    },
+    {
+      "level": 17,
+      "gains": {
+        "features": [{"name": "Prodigious Will", "slug": "prodigious-will", "id": "j5TZw3xoIo6Lz0Re"}],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 1}
+      },
+      "state": {
+        "classHP": 102,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 3, "spellDC": 3, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical"],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 9,
+        "slots": [3, 3, 3, 3, 3, 3, 3, 3, 2, 0],
+        "spellbook": {"cantrips": 10, "spells": 37, "curriculumCantrips": 1, "curriculumSpells": 10},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+        "drainRanks": 9
+      }
+    },
+    {
+      "level": 18,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 56, "remaster": 49},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 108,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 3, "spellDC": 3, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical"],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 9,
+        "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 0],
+        "spellbook": {"cantrips": 10, "spells": 39, "curriculumCantrips": 1, "curriculumSpells": 10},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+        "drainRanks": 9
+      }
+    },
+    {
+      "level": 19,
+      "gains": {
+        "features": [{"name": "Legendary Spellcaster", "slug": "legendary-spellcaster", "id": "Hfaa7TuLn3nE8lr3"}, {"name": "Archwizard's Spellcraft", "slug": "archwizards-spellcraft", "id": "ZjwJHmjPrSs6VDez"}],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 114,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 4, "spellDC": 4, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical"],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 10,
+        "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+        "spellbook": {"cantrips": 10, "spells": 41, "curriculumCantrips": 1, "curriculumSpells": 10},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+        "drainRanks": 9
+      }
+    },
+    {
+      "level": 20,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 72, "remaster": 53},
+        "choices": [],
+        "spellbook": {"cantrips": 0, "spells": 2, "curriculumCantrips": 0, "curriculumSpells": 0}
+      },
+      "state": {
+        "classHP": 120,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 3, "classDC": 1, "spellAttack": 4, "spellDC": 4, "unarmed": 2, "simple": 2, "martial": 0, "advanced": 0, "unarmored": 2, "light": 0, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical"],
+        "focusPoints": 1,
+        "cantrips": 5,
+        "cantripRank": 10,
+        "slots": [3, 3, 3, 3, 3, 3, 3, 3, 3, 1],
+        "spellbook": {"cantrips": 10, "spells": 43, "curriculumCantrips": 1, "curriculumSpells": 10},
+        "curriculumSlots": [1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+        "drainRanks": 9
+      }
+    }
+  ],
+  "subclassTag": "wizard-arcane-school",
+  "subclasses": [
+    {
+      "name": "Red Mantis Magic School",
+      "slug": "red-mantis-magic-school",
+      "id": "srcPBNjhq7FBSmi3",
+      "source": "Adventure: Prey for Death",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Debilitating Terror", "slug": "debilitating-terror", "id": "AzTFMy9E9HQcLNRg"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Shroud of the Mantis", "slug": "shroud-of-the-mantis", "id": "VVigI4uNdWr1XZgG"},
+      "curriculum": [
+        ["figment", "gouging-claw"],
+        ["fleet-step", "illusory-disguise", "sure-strike"],
+        ["invisibility", "mist"],
+        ["clairaudience", "paralyze"],
+        ["clairvoyance", "translocate"],
+        ["hallucination", "illusory-scene"],
+        ["mislead", "phantasmal-calamity"],
+        ["duplicate-foe", "project-image"],
+        ["disappearance", "unrelenting-observation"],
+        ["phantasmagoria"]
+      ]
+    },
+    {
+      "name": "Runelord",
+      "slug": "runelord",
+      "id": "HYTaibaCGE85rhbZ",
+      "source": "Lost Omens Rival Academies",
+      "remaster": true,
+      "grants": [
+        {"level": 1, "when": "envy", "type": "focusSpell", "name": "Cutting Eye", "slug": "cutting-eye", "id": "mMyMOxYzMxADdO5M"},
+        {"level": 1, "when": "gluttony", "type": "focusSpell", "name": "All-Encompassing Hunger", "slug": "all-encompassing-hunger", "id": "wJi0lq4yA5Mlj0MY"},
+        {"level": 1, "when": "greed", "type": "focusSpell", "name": "Precious Gleam", "slug": "precious-gleam", "id": "v14zLiiSc4sl9RrK"},
+        {"level": 1, "when": "lust", "type": "focusSpell", "name": "Heart's Hook", "slug": "hearts-hook", "id": "1B8BLEQBQn9aEMoY"},
+        {"level": 1, "when": "pride", "type": "focusSpell", "name": "Crescent Scepter", "slug": "crescent-scepter", "id": "C8HWMMuB5tMhqJ5W"},
+        {"level": 1, "when": "sloth", "type": "focusSpell", "name": "Reclined Apport", "slug": "reclined-apport", "id": "lsR3RLEdBG4rcSzd"},
+        {"level": 1, "when": "wrath", "type": "focusSpell", "name": "Vengeful Glare", "slug": "vengeful-glare", "id": "8uVMoiYDzhzWJEZ2"}
+      ],
+      "classFeats": [],
+      "classArchetype": true,
+      "suppresses": ["arcane-thesis"],
+      "forcedFeats": [{"level": 2, "slot": "class", "name": "Runelord Dedication", "slug": "runelord-dedication", "id": "mz2x4HFrWT8usbEL"}],
+      "archetypeFeats": [
+        {"slug": "embed-aeon-stone", "id": "EZrxp0XxYh9rjghB", "level": 2},
+        {"slug": "aeon-resonance", "id": "OxvZSFGOjGfcSCv8", "level": 4},
+        {"slug": "rod-of-rule", "id": "ZELjVKOohGw3ECwB", "level": 6},
+        {"slug": "sinbladed-spell", "id": "2oZYzQnrmKCpMH0V", "level": 6},
+        {"slug": "sin-reservoir", "id": "zAJY8rLvZjzOK0Mt", "level": 8},
+        {"slug": "sin-counterspell", "id": "xblAUCASehLA9fbc", "level": 10},
+        {"slug": "orichalcum-bond", "id": "DUajVmPdAlf16CGP", "level": 18},
+        {"slug": "school-spell-redirection", "id": "ZB2WMbhALgQTGY3c", "level": 18}
+      ],
+      "additionalClassFeats": [{"slug": "tattoo-artist", "id": "z0HX5L7bOOrKi0dD", "takenAt": 2}],
+      "effects": [
+        "Thassilonian, martial polearms and spears follow simple weapons. Bond a polearm or spear, personal rune as staff with sin spells through highest rank and optional merged staff until next preparations.",
+        "Trace school and curriculum spells silently. Breaking sin anathema disables personal rune and requires DC 15 flat check for school or curriculum spells until Atone. Curriculum exempt.",
+        "Bonus Advanced School Spell at level 8 grants Personal Runewell."
+      ],
+      "curriculum": [
+        ["detect-magic", "sigil"],
+        ["mystic-armor", "runic-body", "runic-weapon", "sure-strike"],
+        ["darkvision", "see-the-unseen"],
+        ["clairaudience", "veil-of-privacy"],
+        ["clairvoyance", "fly"],
+        ["mind-probe", "sending"],
+        ["scrying", "truesight"],
+        ["contingency", "spell-riposte"],
+        ["unrelenting-observation", "hidden-mind"],
+        ["foresight"]
+      ],
+      "advancedSpell": {"name": "Personal Runewell", "slug": "personal-runewell", "id": "N91EI7H1p7YXKX0o"},
+      "branches": [
+        {"name": "Envy", "slug": "envy", "id": "Fh5Khtx5bgGpBeOu", "curriculum": [["shield", "tangle-vine"], ["schadenfreude", "enfeeble"], ["dispel-magic", "stupefy"], ["earthbind", "thief-of-fortune"], ["containment", "outcasts-curse"], ["banishment", "grisly-growths"], ["cursed-metamorphosis", "spellwrack"], ["duplicate-foe", "planar-seal"], ["quandary"], ["detonate-magic"]]},
+        {"name": "Gluttony", "slug": "gluttony", "id": "hzATJ1FV3lTPgeG9", "curriculum": [["caustic-blast", "void-warp"], ["grim-tendrils", "summon-undead"], ["create-food", "ghoulish-cravings"], ["rouse-skeletons", "vampiric-feast"], ["seal-fate", "vampiric-maiden"], ["corrosive-muck", "slither"], ["disintegrate", "vampiric-exsanguination"], ["devouring-void", "eclipse-burst"], ["desiccate"], ["massacre"]]},
+        {"name": "Greed", "slug": "greed", "id": "COMhWWNBJOdaJqp7", "curriculum": [["live-wire", "read-aura"], ["ant-haul", "leaden-steps"], ["enlarge", "phantasmal-treasure"], ["one-with-stone", "shrink-item"], ["aerial-form", "shape-stone"], ["elemental-form", "impaling-spike"], ["dragon-form", "petrify"], ["chrysopoetic-curse", "lifewood-cage"], ["monstrosity-form"], ["metamorphosis"]]},
+        {"name": "Lust", "slug": "lust", "id": "MpZ0sdwMJ8fdZmtR", "curriculum": [["daze", "message"], ["charm", "command"], ["charitable-urge", "stupefy"], ["dream-message", "enthrall"], ["confusion", "suggestion"], ["mind-probe", "subconscious-suggestion"], ["dominate", "never-mind"], ["loves-sacrifice", "warp-mind"], ["uncontrollable-dance"], ["telepathic-demand"]]},
+        {"name": "Pride", "slug": "pride", "id": "GI09dKNZVCPdSGZC", "curriculum": [["bullhorn", "figment"], ["dizzying-colors", "illusory-disguise"], ["illusory-creature", "invisibility"], ["blindness", "levitate"], ["mirage", "vision-of-death"], ["cloak-of-colors"], ["phantasmal-calamity"], ["mask-of-terror", "project-image"], ["confusing-colors"], ["overwhelming-presence"]]},
+        {"name": "Sloth", "slug": "sloth", "id": "cz9fwc6KSkqxD3Nn", "curriculum": [["telekinetic-hand", "telekinetic-projectile"], ["sleep", "enfeeble"], ["ghostly-carrier", "summon-elemental"], ["cozy-cabin", "slow"], ["dull-ambition", "translocate"], ["summon-dragon", "telekinetic-haul"], ["collective-transposition"], ["indolent-haze", "planar-palace"], ["quandary"], ["resplendent-mansion"]]},
+        {"name": "Wrath", "slug": "wrath", "id": "wtPywk3wqEg3iYOP", "curriculum": [["frostbite", "ignition"], ["force-barrage", "thunderstrike"], ["blistering-invective", "floating-flame"], ["fireball", "lightning-bolt"], ["ice-storm", "wall-of-fire"], ["howling-blizzard", "wall-of-ice"], ["blinding-fury", "disintegrate"], ["eclipse-burst", "fiery-body"], ["earthquake"], ["falling-stars"]]}
+      ]
+    },
+    {
+      "name": "School of Ars Grammatica",
+      "slug": "school-of-ars-grammatica",
+      "id": "wObrT6PytPdS5aUi",
+      "source": "Player Core",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Protective Wards", "slug": "protective-wards", "id": "lY9fOk1qBDDhBT8s"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Rune of Observation", "slug": "rune-of-observation", "id": "4LSf04FFvDgMyDk6"},
+      "curriculum": [
+        ["message", "sigil"],
+        ["command", "disguise-magic", "runic-body", "runic-weapon"],
+        ["dispel-magic", "translate"],
+        ["enthrall", "veil-of-privacy"],
+        ["dispelling-globe", "suggestion"],
+        ["sending", "truespeech"],
+        ["repulsion", "spellwrack"],
+        ["contingency", "planar-seal"],
+        ["quandary", "unrelenting-observation"],
+        ["detonate-magic"]
+      ]
+    },
+    {
+      "name": "School of Battle Magic",
+      "slug": "school-of-battle-magic",
+      "id": "E4GZDMn4DYk6qSEV",
+      "source": "Player Core",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Force Bolt", "slug": "force-bolt", "id": "Hu38hoAUSYeFpkVa"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Energy Absorption", "slug": "energy-absorption", "id": "LoBjvguamA12iyW0"},
+      "curriculum": [
+        ["shield", "telekinetic-projectile"],
+        ["breathe-fire", "force-barrage", "mystic-armor"],
+        ["mist", "resist-energy"],
+        ["earthbind", "fireball"],
+        ["wall-of-fire", "weapon-storm"],
+        ["howling-blizzard", "impaling-spike"],
+        ["chain-lightning", "disintegrate"],
+        ["energy-aegis", "true-target"],
+        ["arctic-rift", "desiccate"],
+        ["falling-stars"]
+      ]
+    },
+    {
+      "name": "School of Civic Wizardry",
+      "slug": "school-of-civic-wizardry",
+      "id": "YZ2XPmx1WHyWtM0g",
+      "source": "Player Core",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Earthworks", "slug": "earthworks", "id": "ffz6wlSMzhaDpjg6"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Community Restoration", "slug": "community-restoration", "id": "6RNymgUvS87lmQOj"},
+      "curriculum": [
+        ["prestidigitation", "read-aura"],
+        ["hydraulic-push", "pummeling-rubble", "summon-construct"],
+        ["revealing-light", "water-walk"],
+        ["cozy-cabin", "safe-passage"],
+        ["creation", "unfettered-movement"],
+        ["control-water", "wall-of-stone"],
+        ["disintegrate", "wall-of-force"],
+        ["planar-palace", "retrocognition"],
+        ["earthquake", "pinpoint"],
+        ["foresight"]
+      ]
+    },
+    {
+      "name": "School of Corentyn Armada",
+      "slug": "school-of-corentyn-armada",
+      "id": "a7yKDVnAYduaKIrL",
+      "source": "Lost Omens Cheliax, Infernal Inheritance",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Control Currents", "slug": "control-currents", "id": "dweKouFW8OdZ3LXZ"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Choking Fog", "slug": "choking-fog", "id": "mJO9YLAjXB3B2UNo"},
+      "curriculum": [
+        ["message", "spout"],
+        ["gust-of-wind", "hydraulic-push", "rude-awakening"],
+        ["water-breathing", "water-walk"],
+        ["aquatic-arsenal", "crashing-wave"],
+        ["ice-storm", "telepathy"],
+        ["control-water", "searing-rain"],
+        ["chain-lightning", "truesight"],
+        ["energy-aegis", "project-image"],
+        ["arctic-rift", "desiccate"],
+        ["wrathful-storm"]
+      ]
+    },
+    {
+      "name": "School of Gates",
+      "slug": "school-of-gates",
+      "id": "XXnGHBxNZvRsdkKM",
+      "source": "Lost Omens Shining Kingdoms",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Friendly Push", "slug": "friendly-push", "id": "cCFDnmFB1EGeQUeA"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Rapid Retreat", "slug": "rapid-retreat", "id": "6sNjsNPipZvQ3BGe"},
+      "curriculum": [
+        ["message", "telekinetic-hand"],
+        ["fleet-step", "lock", "thoughtful-gift"],
+        ["knock", "warping-pull"],
+        ["echo-jump", "trade-items"],
+        ["flicker", "translocate"],
+        ["kings-castle", "magic-passage"],
+        ["collective-transposition", "teleport"],
+        ["interplanar-teleport", "planar-seal"],
+        ["quandary", "sudden-transposition"],
+        ["forest-of-gates"]
+      ]
+    },
+    {
+      "name": "School of Kalistrade",
+      "slug": "school-of-kalistrade",
+      "id": "jtAqb5rnhQblZuM8",
+      "source": "Lost Omens Shining Kingdoms",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Unexpected Windfall", "slug": "unexpected-windfall", "id": "KR8WgdazifDBjDkW"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Capital Dividend", "slug": "capital-dividend", "id": "jXcsCpko8qNrWZ4x"},
+      "curriculum": [
+        ["prestidigitation", "read-aura"],
+        ["alarm", "charm", "item-facade"],
+        ["ghostly-carrier", "invisibility"],
+        ["clairaudience", "veil-of-privacy"],
+        ["outcasts-curse", "suggestion"],
+        ["imaginary-lockbox", "subconscious-suggestion"],
+        ["repulsion", "scrying"],
+        ["project-image", "retrocognition"],
+        ["disappearance", "hidden-mind"],
+        ["resplendent-mansion"]
+      ]
+    },
+    {
+      "name": "School of Keen Inquiry",
+      "slug": "school-of-keen-inquiry",
+      "id": "bCj5dSlq9VpjWXkU",
+      "source": "Impossible Magic",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Fact Check", "slug": "fact-check", "id": "p8HnYqIi6sl8AJT2"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Unsettling Perspective", "slug": "unsettling-perspective", "id": "5H4jsbHODdkGhJI7"},
+      "curriculum": [
+        ["detect-magic", "sigil"],
+        ["disguise-magic", "illusory-disguise", "mindlink"],
+        ["knock", "see-the-unseen"],
+        ["clairaudience", "locate"],
+        ["clairvoyance", "detect-scrying"],
+        ["mind-probe", "scouting-eye"],
+        ["scrying", "truesight"],
+        ["retrocognition", "true-target"],
+        ["disappearance", "pinpoint"],
+        ["foresight"]
+      ]
+    },
+    {
+      "name": "School of Magical Technologies",
+      "slug": "school-of-magical-technologies",
+      "id": "dPAwM9IdabdH68mW",
+      "source": "#215: To Blot Out the Sun",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Augmented Body", "slug": "augmented-body", "id": "pSepsfCrrAKuwA0N"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Conjured Clockwork", "slug": "conjured-clockwork", "id": "eob29LrDMH2IoeAj"},
+      "curriculum": [
+        ["needle-darts", "shield"],
+        ["mending", "runic-weapon", "summon-construct"],
+        ["animated-assault", "dismantle"],
+        ["shrink-item", "wooden-double"],
+        ["creation", "weapon-storm"],
+        ["impaling-spike", "wall-of-stone"],
+        ["field-of-razors", "petrify"],
+        ["beheading-buzz-saw", "lifewood-cage"],
+        ["ferrous-form", "quandary"],
+        ["resplendent-mansion"]
+      ]
+    },
+    {
+      "name": "School of Mentalism",
+      "slug": "school-of-mentalism",
+      "id": "L5FiuXsfW6Sa31gO",
+      "source": "Player Core",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Charming Push", "slug": "charming-push", "id": "KMFRKzNCq7hVNH7H"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Invisibility Cloak", "slug": "invisibility-cloak", "id": "Nun72GTmb31YqSKh"},
+      "curriculum": [
+        ["daze", "figment"],
+        ["dizzying-colors", "sleep", "sure-strike"],
+        ["illusory-creature", "stupefy"],
+        ["dream-message", "mind-reading"],
+        ["nightmare", "vision-of-death"],
+        ["hallucination", "illusory-scene"],
+        ["never-mind", "phantasmal-calamity"],
+        ["project-image", "warp-mind"],
+        ["disappearance", "uncontrollable-dance"],
+        ["phantasmagoria"]
+      ]
+    },
+    {
+      "name": "School of Nexian Spaces",
+      "slug": "school-of-nexian-spaces",
+      "id": "Eygg2xIAFtc4xZgQ",
+      "source": "Impossible Magic",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Extradimensional Cover", "slug": "extradimensional-cover", "id": "AfZ1dV4pcxYmaWnH"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Unbounded Sphere", "slug": "unbounded-sphere", "id": "b4cst3WNzl4X7Bdr"},
+      "curriculum": [
+        ["phase-bolt", "warp-step"],
+        ["alarm", "pet-cache", "thoughtful-gift"],
+        ["dimensional-drop", "vanish-weapon"],
+        ["cozy-cabin", "far-reach"],
+        ["flicker", "liminal-doorway"],
+        ["banishment", "space-fold-gate"],
+        ["collective-transposition", "proximal-shift"],
+        ["interplanar-teleport", "planar-palace"],
+        ["stars-of-another-sky", "quandary"],
+        ["resplendent-mansion"]
+      ]
+    },
+    {
+      "name": "School of Protean Form",
+      "slug": "school-of-protean-form",
+      "id": "ZBFICTkzUjE4BDGJ",
+      "source": "Player Core",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Scramble Body", "slug": "scramble-body", "id": "XcMObj2p9nIBp53b"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Shifting Form", "slug": "shifting-form", "id": "SDkIFrrO1PsE02Kd"},
+      "curriculum": [
+        ["gouging-claw", "tangle-vine"],
+        ["jump", "pest-form", "spider-sting"],
+        ["enlarge", "humanoid-form"],
+        ["feet-to-fins", "vampiric-feast"],
+        ["mountain-resilience", "vapor-form"],
+        ["elemental-form", "toxic-cloud"],
+        ["cursed-metamorphosis", "petrify"],
+        ["duplicate-foe", "fiery-body"],
+        ["desiccate", "monstrosity-form"],
+        ["metamorphosis"]
+      ]
+    },
+    {
+      "name": "School of Quantic Control",
+      "slug": "school-of-quantic-control",
+      "id": "X8BINW8OLQpIPpys",
+      "source": "Impossible Magic",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Circle of Weakness", "slug": "circle-of-weakness", "id": "fwPNYmpOyzRehEY4"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Quantic Dampening", "slug": "quantic-dampening", "id": "HGRutSvLpkgCAgvx"},
+      "curriculum": [
+        ["gale-blast", "scatter-scree"],
+        ["cradle-aloft", "gentle-landing", "pummeling-rubble"],
+        ["dismantle", "unrelenting-gravity"],
+        ["chosen-gravity", "inertia-lock"],
+        ["containment", "living-terrain"],
+        ["control-water", "wall-of-stone"],
+        ["repulsion", "wall-of-force"],
+        ["infinitesimal-collapse-field", "planar-seal"],
+        ["arctic-rift", "earthbreaker-stride"],
+        ["implosion"]
+      ]
+    },
+    {
+      "name": "School of Rooted Wisdom",
+      "slug": "school-of-rooted-wisdom",
+      "id": "KGkWSv9rARpwWzXW",
+      "source": "Lost Omens Rival Academies",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Halcyon Mists", "slug": "halcyon-mists", "id": "IERHT6v4o5ISvuJG"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Call the Ten", "slug": "call-the-ten", "id": "REBo9wSxDDx7Qdcc"},
+      "curriculum": [["detect-magic"], ["alarm"], ["dispel-magic"], ["safe-passage"], ["mountain-resilience"], ["control-water"], ["truesight"], ["energy-aegis"], ["quandary"], []],
+      "branches": [
+        {"name": "Cascade Bearers", "slug": "cascade-bearers", "id": "4fmks2barqWlLtik", "curriculum": [["telekinetic-projectile"], ["force-barrage", "mystic-armor"], ["telekinetic-maneuver"], ["levitate"], ["flicker"], ["telekinetic-haul"], ["cursed-metamorphosis"], ["contingency", "project-image"], ["pinpoint"], ["detonate-magic"]]},
+        {"name": "Emerald Boughs", "slug": "emerald-boughs", "id": "JhczMKRuy53BxqBi", "curriculum": [["summon-instrument"], ["charm", "disguise-magic"], ["revealing-light"], ["hypnotize"], ["confusion"], ["scouting-eye"], ["scrying"], ["true-target"], ["disappearance"], ["foresight"]]},
+        {"name": "Rain-Scribes", "slug": "rain-scribes", "id": "Oa0ENh8Zh7BftViG", "curriculum": [["light"], ["mending", "summon-animal"], ["shape-wood"], ["cozy-cabin"], ["liminal-doorway", "unfettered-movement"], ["magic-passage", "summon-dragon"], ["chain-lightning"], ["planar-palace"], ["earthquake"], ["metamorphosis"]]},
+        {"name": "Tempest-Sun Mages", "slug": "tempest-sun-mages", "id": "bYooavyooaCqdhYJ", "curriculum": [["ignition"], ["breathe-fire", "fleet-step"], ["blazing-bolt"], ["fireball"], ["fly"], ["elemental-form"], ["wall-of-force"], ["fiery-body"], ["monstrosity-form"], ["implosion"]]},
+        {"name": "Uzunjati", "slug": "uzunjati", "id": "ivtpFSNKYZGvApBe", "curriculum": [["daze"], ["mindlink", "ventriloquism"], ["kgalaserkes-axes"], ["ibexs-harvest"], ["telepathy"], ["mind-probe", "truespeech"], ["mislead"], ["retrocognition"], ["hidden-mind"], ["phantasmagoria"]]}
+      ]
+    },
+    {
+      "name": "School of Shadow Veils",
+      "slug": "school-of-shadow-veils",
+      "id": "0QAFC61tpP63GUQa",
+      "source": "Lost Omens Cheliax, Infernal Inheritance",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "The Night is Mine", "slug": "the-night-is-mine", "id": "NIAHICPpNILGzTd0"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Tenebrous Freedom", "slug": "tenebrous-freedom", "id": "alzFVef99eoNmDVP"},
+      "curriculum": [
+        ["figment", "frostbite"],
+        ["disguise-magic", "gloom-mantle", "illusory-object"],
+        ["darkness", "illusory-creature"],
+        ["shadow-projectile", "shared-invisibility"],
+        ["liminal-doorway", "mirage"],
+        ["shadow-blast", "slither"],
+        ["mislead", "phantasmal-calamity"],
+        ["mask-of-terror", "shadow-form"],
+        ["disappearance"],
+        ["phantasmagoria"]
+      ]
+    },
+    {
+      "name": "School of the Boundary",
+      "slug": "school-of-the-boundary",
+      "id": "ZpFCZnVzIfZLfNii",
+      "source": "Player Core",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Fortify Summoning", "slug": "fortify-summoning", "id": "tWzxuJdbXqvskdIo"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Spiral of Horrors", "slug": "spiral-of-horrors", "id": "KPGGkyBFbKse7KpK"},
+      "curriculum": [
+        ["telekinetic-hand", "void-warp"],
+        ["grim-tendrils", "phantasmal-minion", "summon-undead"],
+        ["darkness", "see-the-unseen"],
+        ["bind-undead", "ghostly-weapon"],
+        ["flicker", "translocate"],
+        ["banishment", "invoke-spirits"],
+        ["teleport", "vampiric-exsanguination"],
+        ["eclipse-burst", "interplanar-teleport"],
+        ["quandary", "unrelenting-observation"],
+        ["massacre"]
+      ]
+    },
+    {
+      "name": "School of the Reclamation",
+      "slug": "school-of-the-reclamation",
+      "id": "n2LRzksKVSzOuzqN",
+      "source": "Lost Omens Rival Academies",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Grasping Vine", "slug": "grasping-vine", "id": "cQgPIohUja0DUiRL"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Unsettling Knowledge", "slug": "unsettling-knowledge", "id": "iAmHJbFN3lOoOkNG"},
+      "curriculum": [
+        ["telekinetic-hand", "telekinetic-projectile"],
+        ["fleet-step", "gust-of-wind", "mending"],
+        ["knock", "mental-map"],
+        ["locate", "overwhelming-memory"],
+        ["bridge-of-vines", "shape-stone"],
+        ["mind-probe", "scouting-eye"],
+        ["truesight", "wall-of-force"],
+        ["restore-ground", "retrocognition"],
+        ["pinpoint", "unrelenting-observation"],
+        ["metamorphosis"]
+      ]
+    },
+    {
+      "name": "School of Unified Magical Theory",
+      "slug": "school-of-unified-magical-theory",
+      "id": "xYYhJtGhFSWNifcO",
+      "source": "Player Core",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Hand of the Apprentice", "slug": "hand-of-the-apprentice", "id": "bSDTWUIvgXkBaEv8"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Interdisciplinary Incantation", "slug": "interdisciplinary-incantation", "id": "sGenGMmE1ntkXCtN"},
+      "curriculum": [],
+      "effects": ["No curriculum or restricted slots. One extra level 1 wizard feat and one free rank 1 book spell. One Drain per eligible rank each day, matching the recalled spell."]
+    },
+    {
+      "name": "School of Breathtaking Influence",
+      "slug": "school-of-breathtaking-influence",
+      "id": "647kka4fCkR1TwZL",
+      "source": "Impossible Magic",
+      "remaster": true,
+      "grants": [{"level": 1, "type": "focusSpell", "name": "Appeal to Authority", "slug": "appeal-to-authority", "id": "YSLaCdfIQ2xXzvHd"}],
+      "classFeats": [],
+      "advancedSpell": {"name": "Hot Air", "slug": "hot-air", "id": "nm9Tdyb9Z59m14ZF"},
+      "curriculum": [
+        ["daze", "infectious-enthusiasm"],
+        ["command", "fear", "sleep"],
+        ["blood-vendetta", "phantom-crowd"],
+        ["enthrall", "mind-of-menace"],
+        ["confusion", "outcasts-curse"],
+        ["subconscious-suggestion", "wave-of-despair"],
+        ["dominate", "never-mind"],
+        ["contingency", "puppet-strings"],
+        ["dream-council", "hidden-mind"],
+        ["telepathic-demand"]
+      ]
+    }
+  ],
+  "situations": [
+    {
+      "source": "arcane-bond",
+      "from": 1,
+      "when": "once per day with designated item on person",
+      "changes": "Drain Bonded Item free, cast one spell prepared and already cast today this turn without spending a slot. Usual casting requirements apply."
+    },
+    {
+      "source": "arcane-school",
+      "from": 1,
+      "when": "school with curriculum",
+      "changes": "one extra prepared curriculum cantrip and one restricted slot per eligible rank, allowing heightened curriculum spells known from any source"
+    },
+    {"source": "archwizards-spellcraft", "from": 19, "when": "rank 10 slot", "changes": "no extra slot or free casting from abilities, except second slot via Archwizard’s Might"},
+    {"source": "prodigious-will", "from": 17, "when": "Will success", "changes": "critical success"}
+  ],
+  "classArchetypes": [
+    {
+      "name": "Flexible Spell Preparation",
+      "slug": "flexible-spell-preparation",
+      "id": "Upf1LXtWNJ6eB5sm",
+      "source": "Secrets of Magic",
+      "remaster": false,
+      "forcedFeats": [{"level": 2, "slot": "class", "name": "Flexible Spellcaster Dedication", "slug": "flexible-spellcaster-dedication", "id": "CrS0iDwHmjKqvKti"}],
+      "slotModifier": {"perRank": 0, "cantrips": -2},
+      "slotCap": 2,
+      "effects": ["Daily collection from book excluding restricted slots and rank 10. Dedication restores fourth cantrip at 2, fifth at 4. School slots unaffected."]
+    },
+    {
+      "name": "Elemental Magic",
+      "slug": "elemental-magic",
+      "id": "pUkUC8HHom2DmYzz",
+      "source": "Rage of Elements",
+      "remaster": true,
+      "forcedFeats": [{"level": 2, "slot": "class", "name": "Elementalist Dedication", "slug": "elementalist-dedication", "id": "tx9pkrpmtqe4FnvS"}],
+      "slotModifier": {"perRank": 0, "cantrips": 0},
+      "effects": [
+        "Arcane tradition with universal elemental spells and those whose elemental traits all belong to philosophy. Inner Sea air earth fire water, Cycle earth fire metal water wood.",
+        "Unified theory or school of allowed element. Curriculum requires its trait, initial and advanced spells use rank 1 and 3 elemental focus spells."
+      ],
+      "choices": [{"level": 1, "what": "elemental philosophy", "count": 1, "options": ["elemental cycle", "inner sea elementalism"]}],
+      "additionalClassFeats": [{"slug": "familiar", "id": "bcxIg7wi8ZAhvhOD", "takenAt": 4}, {"slug": "enhanced-familiar", "id": "N7dTFxpjXGn4ddq8", "takenAt": 6}],
+      "archetypeFeats": [
+        {"slug": "dousing-spell", "id": "nroOy0PBeEUGdUXD", "level": 4},
+        {"slug": "elemental-familiar", "id": "KZJJ0WxcRd4RZKJR", "level": 4},
+        {"slug": "burning-spell", "id": "bVng7Mkrj4UnQzLo", "level": 6},
+        {"slug": "expanded-elemental-magic", "id": "iGtqth3aSMbAx9OM", "level": 6},
+        {"slug": "metabolize-element", "id": "URtcR1BU2OgfKHfm", "level": 8},
+        {"slug": "growth-spell", "id": "hRRxmIhRvg59RMqO", "level": 10},
+        {"slug": "reverberating-spell", "id": "SNgOGKUHAxgFJgxW", "level": 10},
+        {"slug": "rockslide-spell", "id": "U9SrWgLJ8JoAKIy0", "level": 10},
+        {"slug": "redirect-elements", "id": "AmV13b9ncALtWJFt", "level": 12},
+        {"slug": "wind-tossed-spell", "id": "TdA3oVj79KxOm2Kd", "level": 14}
+      ]
+    }
+  ],
+  "excludedClassArchetypes": [{"slug": "wellspring-magic", "reason": "requires a spell repertoire"}],
+  "interpretations": [
+    {"path": "levels[].gains.classFeatOptions", "value": "all rarities before prerequisites", "alternative": "common only", "commonOnlyAtLevel20": 53, "reason": "access varies by campaign"},
+    {
+      "path": "levels[18..19].state.curriculumSlots",
+      "value": "ranks 1–9 only",
+      "alternative": "also rank 10",
+      "reason": "Player Core pp. 197–198. Archwizard’s Spellcraft prohibits extra slots from that slot and curricula stop at rank 9."
+    },
+    {
+      "path": "levels[].state.spellbook",
+      "value": "minimum book with curriculum, before optional learning",
+      "alternative": "Unified theory replaces all curriculum entries with a single extra rank 1 spell",
+      "reason": "Player Core pp. 195, 198, 200. School text also adds a cantrip."
+    }
+  ],
+  "choiceLists": {
+    "arcaneSchools": [
+      "red-mantis-magic-school",
+      "runelord",
+      "school-of-ars-grammatica",
+      "school-of-battle-magic",
+      "school-of-civic-wizardry",
+      "school-of-corentyn-armada",
+      "school-of-gates",
+      "school-of-kalistrade",
+      "school-of-keen-inquiry",
+      "school-of-magical-technologies",
+      "school-of-mentalism",
+      "school-of-nexian-spaces",
+      "school-of-protean-form",
+      "school-of-quantic-control",
+      "school-of-rooted-wisdom",
+      "school-of-shadow-veils",
+      "school-of-the-boundary",
+      "school-of-the-reclamation",
+      "school-of-unified-magical-theory",
+      "school-of-breathtaking-influence"
+    ],
+    "arcaneTheses": [
+      {
+        "name": "Experimental Spellshaping",
+        "slug": "experimental-spellshaping",
+        "id": "89zWKD2CN7nRu2xp",
+        "effect": "One permanent level 1 wizard spellshape feat. From level 4 another daily up to half level rounded down."
+      },
+      {
+        "name": "Improved Familiar Attunement",
+        "slug": "improved-familiar-attunement",
+        "id": "SNZ46g3u7U6x0XJj",
+        "effect": "Familiar feat, replace Drain Bonded Item with equivalent Drain Familiar. Extra abilities 1/2/3/4 at levels 1/6/12/18."
+      },
+      {
+        "name": "Spell Blending",
+        "slug": "spell-blending",
+        "id": "OAcxS625AXSGrQIC",
+        "effect": "Preparations trade two equal slots for one up to two ranks higher within available ranks, distinct bonus ranks. One slot may instead buy two cantrips. No rank 10."
+      },
+      {
+        "name": "Spell Substitution",
+        "slug": "spell-substitution",
+        "id": "QzWXMCSGNfvvpYgF",
+        "effect": "Ten minutes to replace a preparation from book, interruption retains original and requires restarting."
+      },
+      {
+        "name": "Staff Nexus",
+        "slug": "staff-nexus",
+        "id": "Klb35AwlkNrq1gpB",
+        "effect": "Makeshift staff holds one book cantrip and one rank 1 book spell. Rebuild empty in one hour. Merge with another staff at preparations. Expend 1/2/3 spells from levels 1/8/16 for charges equal to ranks lasting 24 hours. Cantrip free, rank 1 costs one charge."
+      }
+    ]
+  },
+  "slotArrayOrder": "rank 1 to rank 10, ordinary slots and curriculum slots separate"
+}
