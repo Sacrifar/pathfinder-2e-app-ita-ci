@@ -1,0 +1,647 @@
+{
+ "Aberrant Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Beast Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Construct Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Fey Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Ooze Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Plant Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Psychopomp Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Swarm Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Undead Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Angel Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Demon Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Elemental Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Dragon Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Anger Phantom Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Devotion Phantom Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "template Remaster in eidolonTemplates (attributi Str/Dex chiave, CA, attacchi primario/secondario con tratto e tipo di danno a scelta, abilita' di livello 1/7/17, sensi, abilita' addestrate); preselezionato in PetsPanel dalla scelta di classe; tradizione/abilita' in summonerSpells (dragone: selettore in SummonerModal); test eidolonTypes e summonerSpells"
+ },
+ "Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "tipo via classSpecializationId, PE condivisi, statistiche calcolate da template (petStats) con scelte in PetsPanel/EidolonOptions (attributo chiave, attacchi, aumenti 5/10/15/20, Trascendenza 17)"
+ },
+ "Evolution Feat": {
+  "status": "A",
+  "priority": "-",
+  "note": "i talenti di evoluzione sono talenti normali (scelta di livello); gli effetti sull'eidolon sono calcolati da getEidolonFeatEffects; scelte (tipo energia, tratto, tipo di danno) in EidolonOptions"
+ },
+ "Link Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "Evolution Surge e Boost Eidolon sempre concessi (focus) da processClassSpellExtras/summonerSpells; +2 danni per dado (toggle spellEffect) e Surge +20 ft (surgeSpeed) applicati all'eidolon"
+ },
+ "Summoner Spellcasting": {
+  "status": "A",
+  "priority": "-",
+  "note": "slot secondo la tabella Summoner Spells per Day (2 per rango fino al 9°, 1 al 17° per il 9°; nessun 10° rango), tradizione dall'eidolon, Car, competenza esperto 9 / maestro 17; test magusSummoner"
+ },
+ "Spell Repertoire": {
+  "status": "A",
+  "priority": "-",
+  "note": "repertorio: un incantesimo per slot dello stesso rango, 5 trucchetti (Summoner Spells per Day, Impossible Magic); getSpellsKnown ramo Summoner, test summonerSpells"
+ },
+ "Expert Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza incantesimi esperto al 9 (classProgressions SUMMONER_CASTER, recalculateSpellcastingProficiency, test magusSummoner.test)"
+ },
+ "Master Spellcaster": {
+  "status": "A",
+  "priority": "-",
+  "note": "competenza incantesimi maestro al 17 (classProgressions SUMMONER_CASTER, recalculateSpellcastingProficiency, test magusSummoner.test)"
+ },
+ "Instant Manifestation": {
+  "status": "A",
+  "priority": "-",
+  "note": "Manifest Eidolon in ActionsPanel costa 1 azione dal 19° livello (3 altrimenti)"
+ },
+ "Signature Spells": {
+  "status": "A",
+  "priority": "-",
+  "note": "senza regole; generico: 1 per rango accessibile (getAvailableSpellRanks), risollevabile liberamente; FIX: rimosso il bonus inventato di getExtraSignatureSpellsFromClass per il Summoner"
+ },
+ "Shared Vigilance": {
+  "status": "A",
+  "priority": "-",
+  "note": "Percezione esperto al 3 per evocatore (classProgressions perception) e per eidolon (eidolon-perception -> computeEidolonCombat); l'eidolon esiste solo se creato a mano in PetsPanel"
+ },
+ "Shared Reflexes": {
+  "status": "A",
+  "priority": "-",
+  "note": "Riflessi esperto al 9 per evocatore (classProgressions) ed eidolon (eidolon-reflex), test magusSummoner.test"
+ },
+ "Twin Juggernauts": {
+  "status": "C",
+  "priority": "-",
+  "note": "gestito al tavolo: rango maestro Tempra dell'evocatore e dell'eidolon calcolati, successo->critico dell'evocatore (saveDegreeUpgrades); per l'eidolon promemoria sulla scheda (eidolon.note.twinJuggernauts), i suoi tiri sono eseguiti al tavolo"
+ },
+ "Shared Resolve": {
+  "status": "C",
+  "priority": "-",
+  "note": "gestito al tavolo: rango maestro Volonta' dell'evocatore e dell'eidolon calcolati, successo->critico dell'evocatore (saveDegreeUpgrades); per l'eidolon promemoria sulla scheda (eidolon.note.sharedResolve)"
+ },
+ "Eidolon Unarmed Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango attacchi senz'armi eidolon esperto al 5 (eidolon-unarmed-attacks -> attackBonus in computeEidolonCombat)"
+ },
+ "Eidolon Unarmed Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "rango maestro al 13 (eidolon-unarmed-attacks -> attackBonus)"
+ },
+ "Eidolon Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "danni extra 2/3/4 per rango (eidolon-weapon-specialization, applicati al danno in buildPetAttack) dal 7"
+ },
+ "Greater Eidolon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "danni extra 4/6/8 al 15 (stessa progressione eidolon-weapon-specialization)"
+ },
+ "Eidolon Defensive Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "CA eidolon: rango difesa senza armatura esperto all'11 (eidolon-unarmored-defense -> armorClass)"
+ },
+ "Eidolon Defensive Mastery": {
+  "status": "A",
+  "priority": "-",
+  "note": "CA eidolon: maestro al 19 (eidolon-unarmored-defense)"
+ },
+ "Eidolon Symbiosis": {
+  "status": "A",
+  "priority": "-",
+  "note": "abilita' di Simbiosi (7) per tutti i 15 template, mostrate con dadi/CD (getEidolonAbilityStats); promemoria in eidolon.note.*"
+ },
+ "Eidolon Transcendence": {
+  "status": "A",
+  "priority": "-",
+  "note": "abilita' di Trascendenza (17) per tutti i template; +1 a un attributo scelto in EidolonOptions (transcendenceBoost)"
+ },
+ "Simple Weapon Expertise": {
+  "status": "A",
+  "priority": "-",
+  "note": "armi semplici e senz'armi esperto all'11 (classProgressions SUMMONER weaponProficiencies)"
+ },
+ "Defensive Robes": {
+  "status": "A",
+  "priority": "-",
+  "note": "difesa senza armatura esperto al 13 per l'evocatore (classProgressions unarmored)"
+ },
+ "Weapon Specialization": {
+  "status": "A",
+  "priority": "-",
+  "note": "specializzazione armi dell'evocatore al 13 (weaponSpecialization CASTER_LEVELS), ranghi competenza da classProgressions"
+ },
+ "Advanced Weaponry": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Dual Studies": {
+  "status": "A",
+  "priority": "-",
+  "note": "evocatore: abilita' addestrata/esperta al 7 (featSkillGrants); abilita' dell'eidolon mostrata sulla scheda dell'eidolon con modificatore (getEidolonDualStudiesSkill)"
+ },
+ "Energy Heart": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Expanded Senses": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Extend Boost": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo link concesso come focus dal talento (summonerSpells, ricostruito da zero); Reinforce Eidolon applicato all'eidolon con toggle spellEffect"
+ },
+ "Glider Form": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto sull'eidolon non calcolato (petStats/computeEidolonCombat non leggono i talenti dell'evocatore); summonerSimpleFeats e' solo un detector senza consumatori (solo SummonerModal)"
+ },
+ "Meld into Eidolon": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Unfetter Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo link concesso come focus dal talento (summonerSpells, ricostruito da zero); Reinforce Eidolon applicato all'eidolon con toggle spellEffect"
+ },
+ "Alacritous Action": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Amphibious Form": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Magical Understudy": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta degli incantesimi innati della tradizione dell'eidolon per slot (trucchetti / ranghi 1-2 / ranghi 3-7) in EidolonOptions; condivisi con l'evocatore da Share Eidolon Magic; promemoria sulla scheda"
+ },
+ "Ranged Combatant": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Reinforce Eidolon": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo link concesso come focus dal talento (summonerSpells, ricostruito da zero); Reinforce Eidolon applicato all'eidolon con toggle spellEffect"
+ },
+ "Steed Form": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto sull'eidolon non calcolato (petStats/computeEidolonCombat non leggono i talenti dell'evocatore); summonerSimpleFeats e' solo un detector senza consumatori (solo SummonerModal)"
+ },
+ "Bloodletting Claws": {
+  "status": "C",
+  "priority": "-",
+  "note": "promemoria mostrato sulla scheda dell'eidolon (chiavi eidolon.note.*): dipende da bersagli/tiri, non calcolabile staticamente"
+ },
+ "Defend Summoner": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo (+2 CA circostanza condizionale non applicato)"
+ },
+ "Dual Energy Heart": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Lifelink Surge": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo link concesso come focus dal talento (summonerSpells, ricostruito da zero); Reinforce Eidolon applicato all'eidolon con toggle spellEffect"
+ },
+ "Reactive Dismissal": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, solo testo"
+ },
+ "Shrink Down": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Skilled Partner": {
+  "status": "C",
+  "priority": "-",
+  "note": "promemoria mostrato sulla scheda dell'eidolon (chiavi eidolon.note.*): dipende da bersagli/tiri, non calcolabile staticamente"
+ },
+ "Tandem Movement": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Vibration Sense": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Blood Frenzy": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo/azione: il riferimento in pets.ts e' il supporto Blood Frenzy del compagno squalo, non questo talento (stima A errata)"
+ },
+ "Eidolon's Retort": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, solo testo"
+ },
+ "Eidolon's Wrath": {
+  "status": "A",
+  "priority": "-",
+  "note": "incantesimo link concesso come focus; tipo di danno scelto in EidolonOptions (promemoria: lanciato dall'eidolon)"
+ },
+ "Master Summoner": {
+  "status": "A",
+  "priority": "-",
+  "note": "uno slot del rango scelto (SummonerModal, masterSummonerRank) diventa 2 slot ristretti summon/incarnate (RestrictedSlot 'master-summoner', summonerSpells.applyMasterSummoner)"
+ },
+ "Ostentatious Arrival": {
+  "status": "B",
+  "priority": "L",
+  "note": "ItemAlteration/RollOption Foundry ignorati; danni da esplosione non calcolati"
+ },
+ "Phase Out": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo (resistenza meta' livello non calcolata)"
+ },
+ "Tandem Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Boost Summons": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun effetto (Boost Eidolon non e' modellato)"
+ },
+ "Constricting Hold": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Energy Resistance": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Hulking Size": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Magical Adept": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta degli incantesimi innati della tradizione dell'eidolon per slot (trucchetti / ranghi 1-2 / ranghi 3-7) in EidolonOptions; condivisi con l'evocatore da Share Eidolon Magic; promemoria sulla scheda"
+ },
+ "Miniaturize": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto sull'eidolon non calcolato (petStats/computeEidolonCombat non leggono i talenti dell'evocatore); summonerSimpleFeats e' solo un detector senza consumatori (solo SummonerModal)"
+ },
+ "Protective Pose": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Surprising Leap": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Burrowing Form": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Magical Onslaught": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Merciless Rend": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Nimble Form": {
+  "status": "C",
+  "priority": "-",
+  "note": "promemoria mostrato sulla scheda dell'eidolon (chiavi eidolon.note.*): dipende da bersagli/tiri, non calcolabile staticamente"
+ },
+ "Protective Bond": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, solo testo"
+ },
+ "Pushing Attack": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto sull'eidolon non calcolato (petStats/computeEidolonCombat non leggono i talenti dell'evocatore); summonerSimpleFeats e' solo un detector senza consumatori (solo SummonerModal)"
+ },
+ "Transpose": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Weighty Impact": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto sull'eidolon non calcolato (petStats/computeEidolonCombat non leggono i talenti dell'evocatore); summonerSimpleFeats e' solo un detector senza consumatori (solo SummonerModal)"
+ },
+ "Airborne Form": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Flexible Transmogrification": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna scelta giornaliera di evolution feat"
+ },
+ "Grasping Limbs": {
+  "status": "B",
+  "priority": "L",
+  "note": "effetto sull'eidolon non calcolato (petStats/computeEidolonCombat non leggono i talenti dell'evocatore); summonerSimpleFeats e' solo un detector senza consumatori (solo SummonerModal)"
+ },
+ "Link Focus": {
+  "status": "A",
+  "priority": "-",
+  "note": "Rifocalizzare riempie tutta la riserva di Focus (RestModal handleRefocus, hasLinkFocus)"
+ },
+ "Summoner's Call": {
+  "status": "B",
+  "priority": "L",
+  "note": "reazione, solo testo"
+ },
+ "Towering Size": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Guiding Retort": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Piercing Jab": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Resilient Shell": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Share Eidolon Magic": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta degli incantesimi innati dell'eidolon (Magical Understudy/Adept/Master, EidolonOptions) e loro aggiunta agli incantesimi innati dell'evocatore con usi condivisi (processInnateSpells)"
+ },
+ "Spell-Repelling Form": {
+  "status": "A",
+  "priority": "-",
+  "note": "+1 di status ai TS dell'eidolon contro la magia con toggle saveVsMagic (EidolonOptions)"
+ },
+ "Eidolon's Trample": {
+  "status": "B",
+  "priority": "L",
+  "note": "azione, solo testo"
+ },
+ "Ever-Vigilant Senses": {
+  "status": "A",
+  "priority": "-",
+  "note": "effetto calcolato sull'eidolon da getEidolonFeatEffects (petStats); scelte in EidolonOptions; test eidolonTypes"
+ },
+ "Hobbling Criticals": {
+  "status": "C",
+  "priority": "-",
+  "note": "promemoria mostrato sulla scheda dell'eidolon (chiavi eidolon.note.*): dipende da bersagli/tiri, non calcolabile staticamente"
+ },
+ "Magical Master": {
+  "status": "A",
+  "priority": "-",
+  "note": "scelta degli incantesimi innati della tradizione dell'eidolon per slot (trucchetti / ranghi 1-2 / ranghi 3-7) in EidolonOptions; condivisi con l'evocatore da Share Eidolon Magic; promemoria sulla scheda"
+ },
+ "True Transmogrification": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessuna scelta giornaliera di evolution feat"
+ },
+ "Eternal Boost": {
+  "status": "B",
+  "priority": "L",
+  "note": "GrantItem (Quickened) e ItemAlteration non applicati; Boost Eidolon non modellato"
+ },
+ "Legendary Summoner": {
+  "status": "A",
+  "priority": "-",
+  "note": "sacrificando uno slot di 9° rango, gli slot Master Summoner sono di 10° rango per gli incantesimi summon/incarnate"
+ },
+ "Twin Eidolon": {
+  "status": "B",
+  "priority": "L",
+  "note": "solo testo"
+ },
+ "Act Together": {
+  "status": "C",
+  "priority": "M",
+  "note": "ActionsPanel pet-act-together: testo corretto (1-3 azioni, una volta per round, uno prende il costo pieno e l'altro 1 azione); actTogetherUsed non usato; SummonerModal mostra solo 'Act Together: ✓'; rif: ActionsPanel"
+ },
+ "Beast's Charge": {
+  "status": "B",
+  "priority": "L",
+  "note": "presente come abilita' dell'eidolon Bestia (template, testo con costo azioni); bonus circostanza condizionale non calcolato (dipende dal bersaglio/movimento)"
+ },
+ "Draconic Frenzy": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo come abilita' nella scheda dell'eidolon (PetsPanel, solo per i 5 template), danni/CD non calcolati"
+ },
+ "Dragon Breath (Eidolon)": {
+  "status": "C",
+  "priority": "M",
+  "note": "testo come abilita' nella scheda dell'eidolon (PetsPanel, solo per i 5 template), danni/CD non calcolati; ChoiceSet area/tradizione/tipo non gestiti"
+ },
+ "Drain Life": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Dutiful Retaliation": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Elemental Burst": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo come abilita' nella scheda dell'eidolon (PetsPanel, solo per i 5 template), danni/CD non calcolati"
+ },
+ "Elemental Maelstrom": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo come abilita' nella scheda dell'eidolon (PetsPanel, solo per i 5 template), danni/CD non calcolati"
+ },
+ "Empower Breath": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo come abilita' nella scheda dell'eidolon (PetsPanel, solo per i 5 template), danni/CD non calcolati (come Wyrm's Breath nel template dragon)"
+ },
+ "Field of Roots": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Flowing Engulf": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Furious Strike": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo come abilita' nella scheda dell'eidolon (PetsPanel, solo per i 5 template), danni/CD non calcolati; DamageDice/FlatModifier Foundry (dadi extra a 10/18) non calcolati; MAP doppio non applicato"
+ },
+ "Haunting Visage": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Manifest Eidolon": {
+  "status": "C",
+  "priority": "-",
+  "note": "azione in ActionsPanel (3 azioni, tratto della tradizione) e toggle 'manifestato' in EidolonOptions (tracciato dal giocatore)"
+ },
+ "Primal Roar": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Redistribute": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Seething Frenzy": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo in pets.ts corretto (-1 CA, nessun affaticamento); danni/CD non calcolati; testo come abilita' nella scheda dell'eidolon (PetsPanel, solo per i 5 template)"
+ },
+ "Sever Conduit": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Share Senses": {
+  "status": "C",
+  "priority": "-",
+  "note": "azione in ActionsPanel (1 azione, tratto della tradizione); effetto narrativo, nessun calcolo"
+ },
+ "Sickening Assault": {
+  "status": "C",
+  "priority": "-",
+  "note": "gestito al tavolo: dipende dal bersaglio e dai tiri (nauseato) e non ha numeri propri da calcolare; descrizione nei dati dell'azione"
+ },
+ "Surprising Anatomy": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ },
+ "Swarming Assault": {
+  "status": "C",
+  "priority": "-",
+  "note": "gestito al tavolo: dipende da bersagli adiacenti/posizioni e dai tiri; nessun numero statico da calcolare; descrizione nei dati dell'azione"
+ },
+ "Tendril Strike": {
+  "status": "B",
+  "priority": "L",
+  "note": "presente come abilita' dell'eidolon Pianta (template, testo); +5 ft di portata non calcolata (applicata solo durante l'azione)"
+ },
+ "Visions of Sin": {
+  "status": "C",
+  "priority": "L",
+  "note": "testo come abilita' nella scheda dell'eidolon (PetsPanel, solo per i 5 template), danni/CD non calcolati"
+ },
+ "Whirlwind Maul": {
+  "status": "B",
+  "priority": "L",
+  "note": "nessun riferimento"
+ }
+}

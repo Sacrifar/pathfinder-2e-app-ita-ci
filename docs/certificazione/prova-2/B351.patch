@@ -1,0 +1,49 @@
+diff --git a/src/styles/desktop.css b/src/styles/desktop.css
+--- a/src/styles/desktop.css
++++ b/src/styles/desktop.css
+@@ -470,2 +470,3 @@
+    Prefisso `.desktop-layout` per battere le regole di base dei singoli pannelli. */
++@media (min-width: 1024px) {
+ .desktop-layout :is(.choice-label, .progress-label, .physical-label, .status-label, .save-label, .attack-label,
+@@ -487,41 +488,2 @@
+ }
+-
+-/* ===== Tablet 768-1023 px (layout desktop, dispositivo touch) =====
+-   B351. Il mobile parte a 767 (useMediaQuery in CharacterSheetPage), quindi qui la scheda resta a tre colonne.
+-   Bersagli sotto 24 px portati ai minimi (il testo minimo 11 px vale ormai a ogni larghezza: sezione sopra). Solo in questa fascia: a 1024+ e a 767- non cambia nulla. */
+-@media (min-width: 768px) and (max-width: 1023.98px) {
+-    /* bersagli minimi 24 px */
+-    .desktop-layout :is(.name-edit-btn, .initiative-manual-icon-btn, .weapon-options-btn, .remove-weapon-btn,
+-        .stow-weapon-btn, .options-btn, .quantity-btn, .hp-btn) {
+-        min-width: 24px;
+-        min-height: 24px;
+-    }
+-    .desktop-layout .quantity-btn { width: 24px; height: 24px; }
+-    .desktop-layout .topbar-center .character-class {
+-        display: inline-block;
+-        min-height: 24px;
+-        line-height: 24px;
+-    }
+-    .desktop-layout .modal-btn.modal-btn-secondary,
+-    .desktop-layout .feature-card button,
+-    .detail-modal .feature-card button {
+-        min-height: 24px;
+-        min-width: 24px;
+-    }
+-    .desktop-layout .blast-option-checkbox { min-height: 24px; }
+-    .desktop-layout .blast-option-checkbox :is(input:not([type="checkbox"]), select) { min-height: 24px; }
+-    .desktop-layout .blast-option-checkbox input[type="checkbox"] { width: 24px; height: 24px; }
+-
+-    /* contrasto minimo 4,5:1 */
+-    .desktop-layout .hp-btn.damage { color: #fff; }
+-    .desktop-layout .impulse-level { color: #9fc8ff; }
+-
+-    /* tabella incantesimi nella colonna stretta: "AZIONI" e "GITTATA" non escono dalla colonna */
+-    @container spell-rows (max-width: 580px) {
+-        .desktop-layout .spell-row-header,
+-        .desktop-layout .spell-row {
+-            /* stessi valori della tabella compatta di sotto (colonna Danni 72-110 px, Nome 112): questa regola è più specifica e li batteva */
+-            grid-template-columns: minmax(112px, 1fr) 56px minmax(56px, 70px) minmax(72px, 110px) 52px 26px 30px 92px;
+-        }
+-    }
+ }
