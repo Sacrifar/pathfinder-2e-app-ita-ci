@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "class": {"name": "Swashbuckler", "slug": "swashbuckler", "id": "uJ5aCzlw34GGdWjp", "source": "Player Core 2"},
+  "rankValues": {"0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary"},
+  "base": {
+    "hpPerLevel": 10,
+    "keyAbility": ["dex"],
+    "trainedSkills": {"fixed": ["acrobatics"], "additionalBeforeInt": 4, "plus": "one skill from the chosen style"},
+    "classDCKey": "swashbuckler",
+    "firstLevelBoosts": {"free": 4, "also": ["ancestry", "background", "class key attribute"]}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "gains": {
+        "features": [
+          {"name": "Confident Finisher", "slug": "confident-finisher", "id": "pyo0vmxUFIFX2GNl"},
+          {"name": "Panache", "slug": "panache", "id": "LzYi0OuOoypNb6jd"},
+          {"name": "Precise Strike", "slug": "precise-strike", "id": "RQH6vigvhmiYKKjg"},
+          {"name": "Stylish Combatant", "slug": "stylish-combatant", "id": "TALz3cU06Hb14Key"},
+          {"name": "Swashbuckler's Style", "slug": "swashbucklers-style", "id": "beW1OqibVQ3fBvRw"}
+        ],
+        "feats": {"class": 1, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 10, "remaster": 10},
+        "choices": [
+          {"what": "style", "count": 1, "from": "styles"},
+          {"what": "trainedSkills", "count": "4+Int", "from": "any skill or Lore"}
+        ]
+      },
+      "state": {
+        "classHP": 10,
+        "ranks": {"perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "preciseStrike": {"strike": 2, "finisher": "2d6"},
+        "stylishCombatant": {"bravado": 1, "exploration": false, "withPanache": 5, "withoutPanache": 0}
+      }
+    },
+    {
+      "level": 2,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 21, "remaster": 20},
+        "choices": []
+      },
+      "state": {
+        "classHP": 20,
+        "ranks": {"perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "preciseStrike": {"strike": 2, "finisher": "2d6"},
+        "stylishCombatant": {"bravado": 1, "exploration": false, "withPanache": 5, "withoutPanache": 0}
+      }
+    },
+    {
+      "level": 3,
+      "gains": {
+        "features": [
+          {"name": "Fortitude Expertise", "slug": "fortitude-expertise", "id": "F57Na5VxfBp56kke"},
+          {"name": "Opportune Riposte", "slug": "opportune-riposte", "id": "Jtn7IugykXDlIoZq"},
+          {"name": "Stylish Tricks", "slug": "stylish-tricks", "id": "pthjQIK9pDxnbER6"},
+          {"name": "Vivacious Speed", "slug": "vivacious-speed", "id": "8BOFeRE7ZfJ02N0O"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "additional skill increase", "count": 1, "from": "acrobatics or style skill"},
+          {"what": "restricted skill feat", "count": 1, "from": "acrobatics or style skill"}
+        ]
+      },
+      "state": {
+        "classHP": 30,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "preciseStrike": {"strike": 2, "finisher": "2d6"},
+        "stylishCombatant": {"bravado": 1, "exploration": false, "withPanache": 10, "withoutPanache": 5}
+      }
+    },
+    {
+      "level": 4,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 31, "remaster": 28},
+        "choices": []
+      },
+      "state": {
+        "classHP": 40,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "preciseStrike": {"strike": 2, "finisher": "2d6"},
+        "stylishCombatant": {"bravado": 1, "exploration": false, "withPanache": 10, "withoutPanache": 5}
+      }
+    },
+    {
+      "level": 5,
+      "gains": {
+        "features": [
+          {"name": "Weapon Expertise", "slug": "weapon-expertise", "id": "9XLUh9iMepZesdmc"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": []
+      },
+      "state": {
+        "classHP": 50,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "preciseStrike": {"strike": 3, "finisher": "3d6"},
+        "stylishCombatant": {"bravado": 1, "exploration": false, "withPanache": 10, "withoutPanache": 5}
+      }
+    },
+    {
+      "level": 6,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 39, "remaster": 34},
+        "choices": []
+      },
+      "state": {
+        "classHP": 60,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "preciseStrike": {"strike": 3, "finisher": "3d6"},
+        "stylishCombatant": {"bravado": 1, "exploration": false, "withPanache": 10, "withoutPanache": 5}
+      }
+    },
+    {
+      "level": 7,
+      "gains": {
+        "features": [
+          {"name": "Confident Evasion", "slug": "confident-evasion", "id": "HBTLwREPKK3H4xVD"},
+          {"name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "additional skill increase", "count": 1, "from": "acrobatics or style skill"},
+          {"what": "restricted skill feat", "count": 1, "from": "acrobatics or style skill"}
+        ]
+      },
+      "state": {
+        "classHP": 70,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "preciseStrike": {"strike": 3, "finisher": "3d6"},
+        "stylishCombatant": {"bravado": 1, "exploration": false, "withPanache": 15, "withoutPanache": 5}
+      }
+    },
+    {
+      "level": 8,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 49, "remaster": 41},
+        "choices": []
+      },
+      "state": {
+        "classHP": 80,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "preciseStrike": {"strike": 3, "finisher": "3d6"},
+        "stylishCombatant": {"bravado": 1, "exploration": false, "withPanache": 15, "withoutPanache": 5}
+      }
+    },
+    {
+      "level": 9,
+      "gains": {
+        "features": [
+          {"name": "Exemplary Finisher", "slug": "exemplary-finisher", "id": "KxpaxUSuBC7hr4F7"},
+          {"name": "Swashbuckler Expertise", "slug": "swashbuckler-expertise", "id": "U74JoAcLHTOsZG6q"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 90,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "preciseStrike": {"strike": 4, "finisher": "4d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": false, "withPanache": 15, "withoutPanache": 5}
+      }
+    },
+    {
+      "level": 10,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 59, "remaster": 48},
+        "choices": []
+      },
+      "state": {
+        "classHP": 100,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "preciseStrike": {"strike": 4, "finisher": "4d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": false, "withPanache": 15, "withoutPanache": 5}
+      }
+    },
+    {
+      "level": 11,
+      "gains": {
+        "features": [
+          {"name": "Continuous Flair", "slug": "continuous-flair", "id": "13QpCrR8a8XULbJa"},
+          {"name": "Perception Mastery", "slug": "perception-mastery", "id": "0npO4rPscGm0dX13"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 110,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "preciseStrike": {"strike": 4, "finisher": "4d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 20, "withoutPanache": 10}
+      }
+    },
+    {
+      "level": 12,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 63, "remaster": 52},
+        "choices": []
+      },
+      "state": {
+        "classHP": 120,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "preciseStrike": {"strike": 4, "finisher": "4d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 20, "withoutPanache": 10}
+      }
+    },
+    {
+      "level": 13,
+      "gains": {
+        "features": [
+          {"name": "Assured Evasion", "slug": "assured-evasion", "id": "syEkISIi0F9946zo"},
+          {"name": "Light Armor Expertise", "slug": "light-armor-expertise", "id": "pZYkb12t5DSwtts7"},
+          {"name": "Martial Weapon Mastery", "slug": "martial-weapon-mastery", "id": "i6563IU7x4L9oRgC"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 130,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "preciseStrike": {"strike": 5, "finisher": "5d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 20, "withoutPanache": 10}
+      }
+    },
+    {
+      "level": 14,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 67, "remaster": 55},
+        "choices": []
+      },
+      "state": {
+        "classHP": 140,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "preciseStrike": {"strike": 5, "finisher": "5d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 20, "withoutPanache": 10}
+      }
+    },
+    {
+      "level": 15,
+      "gains": {
+        "features": [
+          {"name": "Greater Weapon Specialization", "slug": "greater-weapon-specialization", "id": "Z7HX6TeFsaup7Dx9"},
+          {"name": "Keen Flair", "slug": "keen-flair", "id": "Pk3Ht0KZyFxSeL07"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": [
+          {"what": "additional skill increase", "count": 1, "from": "acrobatics or style skill"},
+          {"what": "restricted skill feat", "count": 1, "from": "acrobatics or style skill"}
+        ]
+      },
+      "state": {
+        "classHP": 150,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "preciseStrike": {"strike": 5, "finisher": "5d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 25, "withoutPanache": 10}
+      }
+    },
+    {
+      "level": 16,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 70, "remaster": 58},
+        "choices": []
+      },
+      "state": {
+        "classHP": 160,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 4, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure"],
+        "preciseStrike": {"strike": 5, "finisher": "5d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 25, "withoutPanache": 10}
+      }
+    },
+    {
+      "level": 17,
+      "gains": {
+        "features": [
+          {"name": "Reinforced Ego", "slug": "reinforced-ego", "id": "5cjr4uwygBp6vihP"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 170,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 4, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure", "will:successToCritical"],
+        "preciseStrike": {"strike": 6, "finisher": "6d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 25, "withoutPanache": 10}
+      }
+    },
+    {
+      "level": 18,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 73, "remaster": 61},
+        "choices": []
+      },
+      "state": {
+        "classHP": 180,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 4, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure", "will:successToCritical"],
+        "preciseStrike": {"strike": 6, "finisher": "6d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 25, "withoutPanache": 10}
+      }
+    },
+    {
+      "level": 19,
+      "gains": {
+        "features": [
+          {"name": "Eternal Confidence", "slug": "eternal-confidence", "id": "ypfT3iybew6ZSIUl"},
+          {"name": "Light Armor Mastery", "slug": "light-armor-mastery", "id": "SHpjmM4A3Sw4GgDz"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 190,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 4, "will": 3, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure", "will:successToCritical"],
+        "preciseStrike": {"strike": 6, "finisher": "6d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 30, "withoutPanache": 15}
+      }
+    },
+    {
+      "level": 20,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 77, "remaster": 64},
+        "choices": []
+      },
+      "state": {
+        "classHP": 200,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 4, "will": 3, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "reflex:criticalFailureToFailure", "reflex:halfDamageOnFailure", "will:successToCritical"],
+        "preciseStrike": {"strike": 6, "finisher": "6d6"},
+        "stylishCombatant": {"bravado": 2, "exploration": true, "withPanache": 30, "withoutPanache": 15}
+      }
+    }
+  ],
+  "subclassTag": "swashbuckler-style",
+  "subclasses": [
+    {
+      "name": "Battledancer",
+      "slug": "battledancer",
+      "id": "5HoEwzLDJGTCZtFa",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["performance"]},
+      "grants": [
+        {"level": 1, "type": "feat", "name": "Fascinating Performance", "slug": "fascinating-performance", "id": "7LB00jkh6JaJr3vS"}
+      ],
+      "classFeats": [],
+      "effects": ["Bravado: Perform.", "Exemplary Finisher (9): May Step for free immediately after the finisher."]
+    },
+    {
+      "name": "Braggart",
+      "slug": "braggart",
+      "id": "KBhwFjdptrKyN5EM",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["intimidation"]},
+      "grants": [],
+      "classFeats": [],
+      "effects": ["Bravado: Demoralize.", "Exemplary Finisher (9): Remove the foe's temporary immunity to your Demoralize."]
+    },
+    {
+      "name": "Fencer",
+      "slug": "fencer",
+      "id": "Jgid6Ja6Y879COlN",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["deception"]},
+      "grants": [],
+      "classFeats": [],
+      "effects": ["Bravado: Create a Diversion and Feint.", "Exemplary Finisher (9): Foe is off-guard until your next turn."]
+    },
+    {
+      "name": "Gymnast",
+      "slug": "gymnast",
+      "id": "B7RMnrHwQHlezlJT",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["athletics"]},
+      "grants": [],
+      "classFeats": [],
+      "effects": ["Bravado: Grapple, Reposition, Shove and Trip.", "Exemplary Finisher (9): Against a grabbed, restrained or prone foe, add a circumstance bonus to damage of twice the weapon damage dice count."]
+    },
+    {
+      "name": "Rascal",
+      "slug": "rascal",
+      "id": "XKhg55V7WmpLrvqL",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["thievery"]},
+      "grants": [
+        {"level": 1, "type": "feat", "name": "Dirty Trick", "slug": "dirty-trick", "id": "5eNKs6738aykAhK2"}
+      ],
+      "classFeats": [],
+      "effects": ["Bravado: Dirty Trick.", "Exemplary Finisher (9): Foe takes a –10-foot circumstance penalty to Speed until your next turn starts."]
+    },
+    {
+      "name": "Wit",
+      "slug": "wit",
+      "id": "4lGhbEjlEoGP4scl",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["diplomacy"]},
+      "grants": [
+        {"level": 1, "type": "feat", "name": "Bon Mot", "slug": "bon-mot", "id": "0GF2j54roPFIDmXf"}
+      ],
+      "classFeats": [],
+      "effects": ["Bravado: Bon Mot.", "Exemplary Finisher (9): Foe takes a –2 circumstance penalty on attacks against you until your next turn starts."]
+    }
+  ],
+  "situations": [
+    {"source": "panache", "from": 1, "when": "bravado action in combat, including Tumble Through, style actions and daring checks approved by the GM", "changes": "Success grants panache, failure grants it only through the end of your next turn, critical failure grants none. Immunity to other effects need not prevent this. Lose panache at encounter end or after a finisher."},
+    {"source": "precise-strike", "from": 1, "when": "Strike with an agile or finesse melee weapon or agile or finesse unarmed attack", "changes": "Always add flat precision damage, even without panache. Replace it with precision dice for a finisher. Both start at 2 units and gain one at 5, 9, 13 and 17."},
+    {"source": "stylish-combatant", "from": 1, "when": "bravado skill check in a combat encounter", "changes": "Circumstance bonus +1 even without panache. Separately, panache gives a +5-foot status bonus to Speeds."},
+    {"source": "confident-finisher", "from": 1, "when": "panache and an attack eligible for precise strike", "changes": "One Strike. On failure deal half the finisher precision damage in the attack's damage type. Finishers consume panache immediately afterwards and bar further attack actions this turn. No failure effect on a critical failure. May choose the failure effect on success."},
+    {"source": "opportune-riposte", "from": 3, "when": "foe in reach critically fails a Strike against you", "changes": "Reaction to make a melee Strike against it or Disarm the weapon used."},
+    {"source": "stylish-tricks", "from": 3, "when": "at 3, 7 and 15", "changes": "One extra skill increase and one extra skill feat, each limited to Acrobatics or your style skill."},
+    {"source": "vivacious-speed", "from": 3, "when": "with panache", "changes": "Status bonus to Speeds becomes +10 feet, then +5 more at 7, 11, 15 and 19. Without panache get half to Speed rounded down to whole 5-foot increments."},
+    {"source": "weapon-expertise", "from": 5, "when": "expert or better with a weapon", "changes": "Gain its critical specialization effect."},
+    {"source": "confident-evasion", "from": 7, "when": "Reflex success", "changes": "Critical success."},
+    {"source": "exemplary-finisher", "from": 9, "when": "Strike in a finisher hits", "changes": "Apply the chosen style's Exemplary Finisher effect to the Strike."},
+    {"source": "swashbuckler-expertise", "from": 9, "when": "Stylish Combatant applies", "changes": "Increase the bravado circumstance bonus to +2."},
+    {"source": "continuous-flair", "from": 11, "when": "exploration mode", "changes": "Extend only the circumstance bonus on bravado checks."},
+    {"source": "assured-evasion", "from": 13, "when": "Reflex save", "changes": "Critical failure becomes failure. On a rolled failure against damage take half."},
+    {"source": "keen-flair", "from": 15, "when": "Strike with a master weapon or unarmed proficiency and natural 19 that succeeds", "changes": "Upgrade to critical success."},
+    {"source": "reinforced-ego", "from": 17, "when": "Will success", "changes": "Critical success."},
+    {"source": "eternal-confidence", "from": 19, "when": "eligible Strike during a finisher or Opportune Riposte", "changes": "May apply Confident Finisher's failure effect, including Precise Finisher if known."}
+  ],
+  "classArchetypes": [],
+  "excludedClassArchetypes": [
+    {"slug": "elemental-magic", "reason": "requires arcane or primal spells, absent from this class"},
+    {"slug": "flexible-spell-preparation", "reason": "requires prepared spells, absent from this class"},
+    {"slug": "wellspring-magic", "reason": "requires a spell repertoire, absent from this class"}
+  ],
+  "interpretations": [
+    {"path": "levels[].gains.classFeatOptions", "value": "all rarities before access and prerequisites", "alternative": "common only", "commonOnlyAtLevel20": 67, "reason": "Access is character-specific. Remaster is a separate filter."},
+    {"path": "levels[].gains.skillIncreases", "value": "ordinary increases only", "alternative": "include Stylish Tricks in this number", "reason": "Player Core 2 pp. 160–161. At 3, 7 and 15 add the restricted increase in choices. The restricted feat, also marked in choices, already occupies the skill feat in the level table."},
+    {"path": "talenti/the-bigger-they-are.situational", "value": "success uses the critical success text for just the next attack", "alternative": "literal circular reference on success", "reason": "Player Core 2 p. 168 and the description both refer success to itself. Only critical success defines a weakness."},
+    {"path": "talenti/twirling-throw.situational", "value": "ignore range penalties at increments two and three", "alternative": "extend precise strike to those increments as well", "reason": "Player Core 2 pp. 163, 166. Flying Blade grants precision in the first increment. The text changes range penalties only. The mechanical predicate on Precise Strike also includes Twirling Throw through the third increment."}
+  ],
+  "choiceLists": {"styles": ["battledancer", "braggart", "fencer", "gymnast", "rascal", "wit"]},
+  "classGrants": [
+    {"level": 1, "feature": "confident-finisher", "type": "action", "name": "Confident Finisher", "slug": "confident-finisher", "id": "K878asDgf1EF0B9S"},
+    {"level": 3, "feature": "opportune-riposte", "type": "reaction", "name": "Opportune Riposte", "slug": "opportune-riposte", "id": "EfjoIuDmtUn4yiow"}
+  ]
+}

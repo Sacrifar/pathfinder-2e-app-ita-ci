@@ -1,0 +1,616 @@
+{
+  "schemaVersion": 1,
+  "class": {"name": "Gunslinger", "slug": "gunslinger", "id": "Z9li154CPNmun29Q", "source": "Guns & Gears"},
+  "rankValues": {"0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary"},
+  "base": {
+    "hpPerLevel": 8,
+    "keyAbility": ["dex"],
+    "trainedSkills": {"fixed": [], "additionalBeforeInt": 3, "plus": "one skill from the chosen way"},
+    "classDCKey": "gunslinger",
+    "firstLevelBoosts": {"free": 4, "also": ["ancestry", "background", "class key attribute"]}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "gains": {
+        "features": [
+          {"name": "Gunslinger's Way", "slug": "gunslingers-way", "id": "LDqVxLKrwEqSegiu"},
+          {"name": "Slinger's Precision", "slug": "slingers-precision", "id": "vXbk7Nm1TOTTUNvF"}
+        ],
+        "feats": {"class": 1, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 7, "remaster": 7},
+        "choices": [
+          {"what": "way", "count": 1, "from": "ways"},
+          {"what": "trainedSkills", "count": "3+Int", "from": "any skill or Lore"}
+        ]
+      },
+      "state": {
+        "classHP": 8,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 1, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 2, "martial": 2, "advanced": 1, "criticalSpecialization": false},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "1d6"
+      }
+    },
+    {
+      "level": 2,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 14, "remaster": 14},
+        "choices": []
+      },
+      "state": {
+        "classHP": 16,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 1, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 2, "martial": 2, "advanced": 1, "criticalSpecialization": false},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "1d6"
+      }
+    },
+    {
+      "level": 3,
+      "gains": {
+        "features": [
+          {"name": "Stubborn", "slug": "stubborn", "id": "Wpdeh6EkcAKA60oH"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 24,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 2, "martial": 2, "advanced": 1, "criticalSpecialization": false},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "1d6"
+      }
+    },
+    {
+      "level": 4,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 21, "remaster": 19},
+        "choices": []
+      },
+      "state": {
+        "classHP": 32,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 2, "martial": 2, "advanced": 1, "criticalSpecialization": false},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "1d6"
+      }
+    },
+    {
+      "level": 5,
+      "gains": {
+        "features": [
+          {"name": "Gunslinger Weapon Mastery", "slug": "gunslinger-weapon-mastery", "id": "9nRT8aq05Fy2D3i3"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": []
+      },
+      "state": {
+        "classHP": 40,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 3, "martial": 3, "advanced": 2, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "1d6"
+      }
+    },
+    {
+      "level": 6,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 35, "remaster": 29},
+        "choices": []
+      },
+      "state": {
+        "classHP": 48,
+        "ranks": {"perception": 2, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 3, "martial": 3, "advanced": 2, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "1d6"
+      }
+    },
+    {
+      "level": 7,
+      "gains": {
+        "features": [
+          {"name": "Perception Mastery", "slug": "perception-mastery", "id": "0npO4rPscGm0dX13"},
+          {"name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 56,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 3, "martial": 3, "advanced": 2, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "1d6"
+      }
+    },
+    {
+      "level": 8,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 43, "remaster": 35},
+        "choices": []
+      },
+      "state": {
+        "classHP": 64,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 3, "martial": 3, "advanced": 2, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "1d6"
+      }
+    },
+    {
+      "level": 9,
+      "gains": {
+        "features": [
+          {"name": "Advanced Deed", "slug": "advanced-deed", "id": "3JLW5vPshsJf3nCY"},
+          {"name": "Gunslinger Expertise", "slug": "gunslinger-expertise", "id": "aKr6OE8vI2BsJzf1"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 72,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 3, "martial": 3, "advanced": 2, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "2d6"
+      }
+    },
+    {
+      "level": 10,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 53, "remaster": 44},
+        "choices": []
+      },
+      "state": {
+        "classHP": 80,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "firearmsAndCrossbows": {"simple": 3, "martial": 3, "advanced": 2, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "2d6"
+      }
+    },
+    {
+      "level": 11,
+      "gains": {
+        "features": [
+          {"name": "Blast Dodger", "slug": "blast-dodger", "id": "Uz2Izzi5A8N6Dxjn"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 88,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 3, "martial": 3, "advanced": 2, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "2d6"
+      }
+    },
+    {
+      "level": 12,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 60, "remaster": 51},
+        "choices": []
+      },
+      "state": {
+        "classHP": 96,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 1, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 3, "martial": 3, "advanced": 2, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d4", "crossbow": 2, "repeating": 0},
+        "oneShotOneKill": "2d6"
+      }
+    },
+    {
+      "level": 13,
+      "gains": {
+        "features": [
+          {"name": "Gunslinging Legend", "slug": "gunslinging-legend", "id": "ULOAZWZEokbJC6Rq"},
+          {"name": "Medium Armor Expertise", "slug": "medium-armor-expertise", "id": "FCEp9jjxxgRJDJV3"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 104,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 4, "martial": 4, "advanced": 3, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d6", "crossbow": 3, "repeating": 0},
+        "oneShotOneKill": "2d6"
+      }
+    },
+    {
+      "level": 14,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 69, "remaster": 59},
+        "choices": []
+      },
+      "state": {
+        "classHP": 112,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 4, "martial": 4, "advanced": 3, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d6", "crossbow": 3, "repeating": 0},
+        "oneShotOneKill": "2d6"
+      }
+    },
+    {
+      "level": 15,
+      "gains": {
+        "features": [
+          {"name": "Greater Deed", "slug": "greater-deed", "id": "yc9RuXXxmZ9YidH6"},
+          {"name": "Greater Weapon Specialization", "slug": "greater-weapon-specialization", "id": "Z7HX6TeFsaup7Dx9"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": []
+      },
+      "state": {
+        "classHP": 120,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 4, "martial": 4, "advanced": 3, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d6", "crossbow": 3, "repeating": 0},
+        "oneShotOneKill": "3d6"
+      }
+    },
+    {
+      "level": 16,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 73, "remaster": 63},
+        "choices": []
+      },
+      "state": {
+        "classHP": 128,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 3, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 4, "martial": 4, "advanced": 3, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d6", "crossbow": 3, "repeating": 0},
+        "oneShotOneKill": "3d6"
+      }
+    },
+    {
+      "level": 17,
+      "gains": {
+        "features": [
+          {"name": "Lead Constitution", "slug": "lead-constitution", "id": "i7NKYQNGu5AaR1qb"},
+          {"name": "Shootist's Edge", "slug": "shootists-edge", "id": "RkofVX55ciXZyfAA"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 136,
+        "ranks": {"perception": 3, "fortitude": 3, "reflex": 3, "will": 2, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 4, "martial": 4, "advanced": 3, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d6", "crossbow": 3, "repeating": 0},
+        "oneShotOneKill": "3d6"
+      }
+    },
+    {
+      "level": 18,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 77, "remaster": 67},
+        "choices": []
+      },
+      "state": {
+        "classHP": 144,
+        "ranks": {"perception": 3, "fortitude": 3, "reflex": 3, "will": 2, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 2, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 4, "martial": 4, "advanced": 3, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d6", "crossbow": 3, "repeating": 0},
+        "oneShotOneKill": "3d6"
+      }
+    },
+    {
+      "level": 19,
+      "gains": {
+        "features": [
+          {"name": "Medium Armor Mastery", "slug": "medium-armor-mastery", "id": "cGMSYAErbUG5E8X2"},
+          {"name": "Perception Legend", "slug": "perception-legend", "id": "nLwPMPLRne1HnL00"}
+        ],
+        "feats": {"class": 0, "skill": 0, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": []
+      },
+      "state": {
+        "classHP": 152,
+        "ranks": {"perception": 4, "fortitude": 3, "reflex": 3, "will": 2, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 3, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 4, "martial": 4, "advanced": 3, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d6", "crossbow": 3, "repeating": 0},
+        "oneShotOneKill": "3d6"
+      }
+    },
+    {
+      "level": 20,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 80, "remaster": 70},
+        "choices": []
+      },
+      "state": {
+        "classHP": 160,
+        "ranks": {"perception": 4, "fortitude": 3, "reflex": 3, "will": 2, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 3, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["reflex:successToCritical", "fortitude:successToCritical"],
+        "firearmsAndCrossbows": {"simple": 4, "martial": 4, "advanced": 3, "criticalSpecialization": true},
+        "slingersPrecision": {"firearm": "1d6", "crossbow": 3, "repeating": 0},
+        "oneShotOneKill": "3d6"
+      }
+    }
+  ],
+  "subclassTag": "gunslinger-way",
+  "subclasses": [
+    {
+      "name": "Way of the Drifter",
+      "slug": "way-of-the-drifter",
+      "id": "a3pSIKkDVTvvNSRO",
+      "source": "Guns & Gears",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["acrobatics"]},
+      "grants": [
+        {"level": 1, "type": "action", "name": "Reloading Strike", "slug": "reloading-strike", "id": "jSC5AYEfliOPpO3H"},
+        {"level": 1, "type": "freeAction", "name": "Into the Fray", "slug": "into-the-fray", "id": "Uq2qy9aGNQ5JcPI1"},
+        {"level": 9, "feature": "advanced-deed", "type": "action", "name": "Finish The Job", "slug": "finish-the-job", "id": "4IxCKbGaEM9nUhld"},
+        {"level": 15, "feature": "greater-deed", "type": "activity", "name": "Drifter's Wake", "slug": "drifters-wake", "id": "YMhmebfXAoOFXeSB"}
+      ],
+      "classFeats": [
+        {"slug": "drifters-juke", "id": "FNO2hfGmxqJngD4A", "level": 6},
+        {"slug": "disruptive-blur", "id": "UzuMXY8G88ULDRex", "level": 14}
+      ],
+      "effects": ["One-handed firearm or crossbow and melee weapon or empty hand. Melee Strike with other hand then reload without free hand or reload reactions.", "Initiative: may draw one-handed ranged then melee weapons. First action of first turn may Stride free towards a perceived foe, ending closer.", "After ordinary miss last action with one-handed firearm or crossbow, Strike with other hand (one-handed melee or unarmed) at same MAP then advance normally.", "Stride without reactions, up to three Strikes against different foes while moving with one-handed firearms, crossbows, melee weapons or unarmed. Defer MAP until done."]
+    },
+    {
+      "name": "Way of the Pistolero",
+      "slug": "way-of-the-pistolero",
+      "id": "qRLRrHf0kzaJ7xt0",
+      "source": "Guns & Gears",
+      "remaster": true,
+      "trainedSkills": {"fixed": [], "chooseOne": ["deception", "intimidation"]},
+      "grants": [
+        {"level": 1, "type": "action", "name": "Raconteur's Reload", "slug": "raconteurs-reload", "id": "RADNqsvAt4gP9FOX"},
+        {"level": 1, "type": "freeAction", "name": "Ten Paces", "slug": "ten-paces", "id": "EeM0Czaep7G5ZSh5"},
+        {"level": 9, "feature": "advanced-deed", "type": "reaction", "name": "Pistolero's Retort", "slug": "pistoleros-retort", "id": "bCDMuu3tE4d6KHrJ"},
+        {"level": 15, "feature": "greater-deed", "type": "activity", "name": "Grim Swagger", "slug": "grim-swagger", "id": "rI2MSXR1MQzgQUO7"}
+      ],
+      "classFeats": [
+        {"slug": "pistoleros-challenge", "id": "yOyMlFGAgLfRas8m", "level": 6}
+      ],
+      "effects": ["Reload then Create a Diversion using words or Demoralize.", "Initiative +2 circumstance, optional one-handed firearm or crossbow draw. May Step up to 10 feet free as first action of first turn.", "Reaction to critical attack failure against you within first increment of wielded one-handed firearm or crossbow. Strike foe with such a weapon.", "Visible one-handed firearm or crossbow worn or wielded. Deception or Intimidation vs Will DC of each non-ally within 30 feet. Frightened 2 on success, 3 on critical plus fleeing one round if lower level. Immune 10 minutes regardless."]
+    },
+    {
+      "name": "Way of the Sniper",
+      "slug": "way-of-the-sniper",
+      "id": "QWXvksGJhOjXbBqi",
+      "source": "Guns & Gears",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["stealth"]},
+      "grants": [
+        {"level": 1, "type": "action", "name": "Covered Reload", "slug": "covered-reload", "id": "gBhWEy3ToxQeCLQm"},
+        {"level": 1, "type": "freeAction", "name": "One Shot, One Kill", "slug": "one-shot-one-kill", "id": "Tlrde2xh7AhesXNB"},
+        {"level": 9, "feature": "advanced-deed", "type": "activity", "name": "Vital Shot", "slug": "vital-shot", "id": "vO0Y1dVjNfbDyT4S"},
+        {"level": 15, "feature": "greater-deed", "type": "action", "name": "Ghost Shot", "slug": "ghost-shot", "id": "O1iircZOOCo42r9Y"}
+      ],
+      "classFeats": [
+        {"slug": "snipers-aim", "id": "Wn3DWAXo2TRxrhI6", "level": 6},
+        {"slug": "headshot", "id": "Q4NiHmThMtk8razS", "level": 14}
+      ],
+      "effects": ["Take Cover or Hide meeting normal requirements, then reload.", "Stealth initiative: draw firearm or crossbow. First successful Strike with that copy this encounter adds 1d6 precision, 2d6 at 9 and 3d6 at 15.", "Ranged Strike against off-guard adds one weapon die and persistent bleed equal to One Shot, One Kill dice.", "Flourish, once per round. Firearm or crossbow Strike while hidden or undetected adds One Shot, One Kill once only. Become hidden to those previously unaware or unable to detect you, undetected with silencer."]
+    },
+    {
+      "name": "Way of the Triggerbrand",
+      "slug": "way-of-the-triggerbrand",
+      "id": "YryaWAGcHeaRnXzS",
+      "source": "Lost Omens Impossible Lands",
+      "remaster": false,
+      "trainedSkills": {"fixed": ["thievery"]},
+      "grants": [
+        {"level": 1, "type": "action", "name": "Touch and Go", "slug": "touch-and-go", "id": "WpCs3QmPVn8SRbXy"},
+        {"level": 1, "type": "freeAction", "name": "Spring the Trap", "slug": "spring-the-trap", "id": "DFRLID6lIRw7CzOT"},
+        {"level": 9, "feature": "advanced-deed", "type": "activity", "name": "Wind Them Up", "slug": "wind-them-up", "id": "UyMkWfVqdabLTgkH"},
+        {"level": 15, "feature": "greater-deed", "type": "activity", "name": "Break Them Down", "slug": "break-them-down", "id": "NYR2IdfUiHevdt1V"}
+      ],
+      "classFeats": [
+        {"slug": "triggerbrand-salvo", "id": "SD3RlgQMVL6aWjtW", "level": 6},
+        {"slug": "triggerbrand-blitz", "id": "A7uJCDT9odsuwlqW", "level": 14}
+      ],
+      "effects": ["Access to the combination weapons of Guns & Gears and the triggerbrand. With one wielded, optionally Step toward enemy, optionally change mode, then reload.", "Initiative: may draw combination weapon in either mode. First turn movement and ranged attacks do not trigger reactions for those actions.", "Melee combination Strike then Steal at –5 without free hand, excluding closely guarded or slow items. Success even with nothing to steal makes foe off-guard to ranged attacks and prevents movement or ranged reactions until next turn starts.", "Combination melee then ranged against same enemy without switching. Defer MAP, melee hit gives +1 circumstance to ranged roll. Two hits cause 2d6 persistent bleed and dazzled while bleeding."]
+    },
+    {
+      "name": "Way of the Vanguard",
+      "slug": "way-of-the-vanguard",
+      "id": "vB0yVFxJVZwalt2g",
+      "source": "Guns & Gears",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["athletics"]},
+      "grants": [
+        {"level": 1, "type": "action", "name": "Clear a Path", "slug": "clear-a-path", "id": "tw1KDRPdBAkg5DlS"},
+        {"level": 1, "type": "freeAction", "name": "Living Fortification", "slug": "living-fortification", "id": "9MJcQEMVVrmMyGyq"},
+        {"level": 9, "feature": "advanced-deed", "type": "activity", "name": "Spinning Crush", "slug": "spinning-crush", "id": "6OZfIjiPjWTIe7Pr"},
+        {"level": 15, "feature": "greater-deed", "type": "activity", "name": "Siegebreaker", "slug": "siegebreaker", "id": "A4L90h7FIgO5EyBx"}
+      ],
+      "classFeats": [
+        {"slug": "phalanx-breaker", "id": "BkEOwv3SRtefczpO", "level": 6},
+        {"slug": "blast-tackle", "id": "r4ZVpDjX2X0yrmhw", "level": 14}
+      ],
+      "effects": ["Two-handed firearm or crossbow. Shove within reach without free hand, include weapon attack item bonus. Reuse its last MAP if preceding action this round included ranged Strike with it, then count Shove and reload.", "Initiative draw firearm or crossbow. +1 circumstance AC through first turn, +2 with parry.", "Loaded firearm or crossbow, all adjacent, basic Reflex vs class DC, failure also pushed 10 feet. Bludgeoning 4d6 + Strength, 6/8/10 dice with striking/greater/major firearm, no Strike increases.", "Kickback or scatter firearm or two-handed crossbow. Leap or Stride, Strike adjacent target adding 3d8 bludgeoning and ignoring 10 target or blocking shield Hardness. Immobilized and +1 circumstance AC (+2 parry) until next turn starts, forced movement vs class DC."]
+    },
+    {
+      "name": "Way of the Spellshot",
+      "slug": "way-of-the-spellshot",
+      "id": "OmgtSDV1FubDUqWR",
+      "source": "Guns & Gears",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["arcana"]},
+      "grants": [
+        {"level": 1, "type": "action", "name": "Thoughtful Reload", "slug": "thoughtful-reload", "id": "9kIvFxA5V9rvNWiH"},
+        {"level": 1, "type": "freeAction", "name": "Energy Shot", "slug": "energy-shot", "id": "TSDbyYRQwhIyY2Oq"},
+        {"level": 9, "feature": "advanced-deed", "type": "reaction", "name": "Recall Ammunition", "slug": "recall-ammunition", "id": "DYn1igFjCGJEiP22"},
+        {"level": 15, "feature": "greater-deed", "type": "activity", "name": "Dispelling Bullet", "slug": "dispelling-bullet", "id": "Fe487XZBdqEI2InL"}
+      ],
+      "classFeats": [],
+      "classArchetype": true,
+      "forcedFeats": [
+        {"level": 2, "slot": "class", "name": "Spellshot Dedication", "slug": "spellshot-dedication", "id": "BwDIwjHasZwcd61Z"}
+      ],
+      "archetypeFeats": [
+        {"slug": "spell-woven-shot", "id": "XfGJSMH4CifHXMtw", "level": 4},
+        {"slug": "fulminating-shot", "id": "o3J79hnr00ztcwtT", "level": 6},
+        {"slug": "call-gun", "id": "SE38R6zpv2XelzZk", "level": 8},
+        {"slug": "phase-bullet", "id": "nY8HtHNJMqP0hz3v", "level": 14},
+        {"slug": "black-powder-embodiment", "id": "pWbNhfBiskV4n58a", "level": 18}
+      ],
+      "additionalClassFeats": [
+        {"slug": "basic-arcana", "id": "DBsqWivnSaEo8jz5", "takenAt": 4},
+        {"slug": "basic-wizard-spellcasting", "id": "SHUfHzElHZPXJFiP", "takenAt": 4},
+        {"slug": "advanced-arcana", "id": "Tg3Iyq55xW9PTSW9", "takenAt": 6},
+        {"slug": "arcane-breadth", "id": "DwU6CmK4KsH8A3hu", "takenAt": 8},
+        {"slug": "expert-wizard-spellcasting", "id": "hpCBELEKGA4ynYv4", "takenAt": 12}
+      ],
+      "classDCAbility": "int",
+      "effects": ["Replace normal way. Dexterity remains class key. Intelligence for class DC from 1.", "Recall Knowledge about visible opponent then reload.", "Initiative: may draw firearm or crossbow. First three firearm or crossbow Strikes of encounter add 1 per weapon die, choose acid, cold, electricity or fire separately each time.", "On miss with firearm or crossbow recover ammunition loaded. Activate special ammunition anew if needed.", "Hit visible foe with firearm or crossbow to counteract chosen spell or highest by default. Rank ceil(level/2), modifier class DC minus 10."]
+    }
+  ],
+  "situations": [
+    {"source": "slingers-precision", "from": 1, "when": "non-repeating firearm or crossbow Strike", "changes": "Add listed precision damage, even with no way selected. Use firearm or crossbow proficiency also in melee mode of corresponding combination weapon. This does not confer ranged precision on the melee mode."},
+    {"source": "gunslingers-way", "from": 1, "when": "select way", "changes": "Gain its skill, reload and initial deed. Respect specific initiative trigger, action costs, weapon and duration."},
+    {"source": "stubborn", "from": 3, "when": "ordinary failed Will save that would impose controlled", "changes": "One optional second save at next turn start. On success remove controlled only. No further retries."},
+    {"source": "gunslinger-weapon-mastery", "from": 5, "when": "firearm or crossbow", "changes": "Critical specialization, including advanced and repeating."},
+    {"source": "weapon-specialization", "from": 7, "when": "expert or better weapon or unarmed", "changes": "Use effective rank for each attack, including advanced weapons."},
+    {"source": "advanced-deed", "from": 9, "when": "chosen way", "changes": "Add the corresponding advanced deed."},
+    {"source": "blast-dodger", "from": 11, "when": "Reflex success", "changes": "Critical success."},
+    {"source": "gunslinging-legend", "from": 13, "when": "eligible precision Strike", "changes": "Replace the original precision amount."},
+    {"source": "greater-deed", "from": 15, "when": "chosen way", "changes": "Add the corresponding greater deed."},
+    {"source": "greater-weapon-specialization", "from": 15, "when": "expert or better", "changes": "Replace previous specialization by doubled amount."},
+    {"source": "lead-constitution", "from": 17, "when": "Fortitude success", "changes": "Critical success."},
+    {"source": "shootists-edge", "from": 17, "when": "master or legendary ranged weapon", "changes": "Ignore increment penalties in second and third increments only."}
+  ],
+  "classArchetypes": [],
+  "excludedClassArchetypes": [
+    {"slug": "elemental-magic", "reason": "requires arcane or primal spells, absent from this class"},
+    {"slug": "flexible-spell-preparation", "reason": "requires prepared spells, absent from this class"},
+    {"slug": "wellspring-magic", "reason": "requires a spell repertoire, absent from this class"}
+  ],
+  "interpretations": [
+    {"path": "levels[].gains.classFeatOptions", "value": "all rarities before access and prerequisites", "alternative": "common only", "commonOnlyAtLevel20": 72, "reason": "Access is character-specific. Remaster is a separate filter."},
+    {"path": "levels[].state.slingersPrecision", "value": "Remastered precision, no other-weapon cap", "alternative": "legacy Singular Expertise", "reason": "Guns & Gears Remastered p. 106 replaces the old feature. Combination melee inherits proficiency only."},
+    {"path": "subclasses[way-of-the-spellshot].grants", "value": "Energy Shot can draw a firearm or crossbow", "alternative": "any ranged weapon in action JSON", "reason": "Guns & Gears p. 140 and Archives of Nethys restrict the draw."},
+    {"path": "talenti/basic-arcana.prerequisites", "value": "Spellshot Dedication opens Basic Arcana and its chain", "alternative": "Wizard Dedication also required", "reason": "Guns & Gears p. 140 and Archives of Nethys list it among the archetype's additional feats at level 4. Only Basic Wizard Spellcasting is named as counting, but a Spellshot cannot normally take a second dedication before two more archetype feats, so the literal reading would empty the list."},
+    {"path": "talenti/alchemical-shot.situational", "value": "allow a crossbow too", "alternative": "firearm only in subordinate Strike text", "reason": "Explicit requirement lists both. Apply the same reading to Rebounding Assault, Redirecting Shot, Trick Shot, Shattering Shot and Dance of Thunder."}
+  ],
+  "choiceLists": {"ways": ["way-of-the-drifter", "way-of-the-pistolero", "way-of-the-sniper", "way-of-the-triggerbrand", "way-of-the-vanguard", "way-of-the-spellshot"]},
+  "classGrants": []
+}

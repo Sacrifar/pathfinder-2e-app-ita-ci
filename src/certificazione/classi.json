@@ -1,0 +1,148 @@
+{
+  "rogue": {
+    "nome": "Rogue", "pg": 41, "chiave": "dex", "partenza": "racket_thief",
+    "varianti": {
+      "Avenger": ["dex", "str"], "Eldritch Trickster": [], "Mastermind": ["dex", "int"],
+      "Ruffian": ["dex", "str"], "Scoundrel": ["cha", "dex"], "Thief": []
+    }
+  },
+  "bard": {
+    "nome": "Bard", "repertorio": true, "pg": 24, "chiave": "cha", "partenza": "muse_maestro",
+    "varianti": { "Enigma": [], "Maestro": [], "Polymath": [], "Trickster": [], "Warrior": [], "Zoophonia": [] }
+  },
+  "cleric": {
+    "nome": "Cleric", "pg": 10, "chiave": "wis", "partenza": "doctrine_cloistered",
+    "varianti": { "Battle Creed": [], "Cloistered Cleric": [], "Warpriest": [] },
+    "rotazione": { "resto": 0, "abilitaDaScegliere": [], "conGruppi": false, "conDivinita": true },
+    "preparati": true
+  },
+  "fighter": {
+    "nome": "Fighter", "pg": 12, "chiave": "dex", "partenza": "",
+    "varianti": { "Fighter": ["dex", "str"], "Warrior of Legend": [] },
+    "rotazione": { "resto": 1, "abilitaDaScegliere": ["acrobatics", "athletics"], "conGruppi": true }
+  },
+  "wizard": {
+    "nome": "Wizard", "pg": 12, "chiave": "int", "partenza": "E4GZDMn4DYk6qSEV",
+    "varianti": {
+      "School of Battle Magic": [], "Red Mantis Magic School": [],
+      "School of Ars Grammatica": [], "School of Corentyn Armada": [],
+      "School of Civic Wizardry": [], "School of Gates": [],
+      "School of Mentalism": [], "School of Kalistrade": [],
+      "School of Protean Form": [], "School of Keen Inquiry": [],
+      "School of the Boundary": [], "School of Nexian Spaces": [],
+      "School of Rooted Wisdom": [], "School of Quantic Control": [],
+      "School of Magical Technologies": [], "School of Shadow Veils": [],
+      "School of Unified Magical Theory": [], "School of the Reclamation": [],
+      "Runelord": [], "School of Breathtaking Influence": []
+    },
+    "rotazione": {
+      "resto": 0, "abilitaDaScegliere": [], "conGruppi": false,
+      "secondaria": "wizard-arcane-thesis",
+      "scuolaArchetipo": { "Runelord": "School of Thassilonian Rune Magic" },
+      "principali": ["School of Battle Magic", "School of Rooted Wisdom", "School of Unified Magical Theory", "Runelord"]
+    },
+    "preparati": true
+  },
+  "ranger": {
+    "nome": "Ranger", "pg": 12, "chiave": "dex", "partenza": "edge_flurry",
+    "varianti": { "Flurry": ["dex", "str"], "Outwit": ["dex", "str"], "Precision": ["dex", "str"], "Vindicator": ["dex", "str"] },
+    "rotazione": {
+      "resto": 1, "abilitaDaScegliere": [], "conGruppi": false,
+      "abilitaBase": "nature", "sostituzioni": { "Vindicator": "religion" }
+    }
+  },
+  "barbarian": {
+    "nome": "Barbarian", "pg": 27, "chiave": "str", "partenza": "instinct_fury",
+    "varianti": {
+      "Animal Instinct": [],
+      "Bloodrager": [],
+      "Decay Instinct": [],
+      "Dragon Instinct": [],
+      "Elemental Instinct": [],
+      "Fury Instinct": [],
+      "Giant Instinct": [],
+      "Ligneous Instinct": [],
+      "Spirit Instinct": [],
+      "Superstition Instinct": []
+    },
+    "rotazione": {
+      "resto": 0, "abilitaDaScegliere": [], "conGruppi": false, "abilitaBase": "athletics",
+      "percorsiImposti": {
+        "Bloodrager": [
+          ["Rising Blood Magic", "Spelldrinker", "Surging Blood Magic", "Exultant Blood Magic"],
+          ["Blood Calls Blood", "Siphon Magic", "Hematocritical"]
+        ]
+      }
+    }
+  },
+  "sorcerer": {
+    "nome": "Sorcerer", "pg": 18, "chiave": "cha", "partenza": "bloodline_imperial",
+    "varianti": {
+      "Bloodline: Aberrant": [],
+      "Bloodline: Aesir": [],
+      "Bloodline: Angelic": [],
+      "Bloodline: Demonic": [],
+      "Bloodline: Diabolic": [],
+      "Bloodline: Draconic": [],
+      "Bloodline: Elemental": [],
+      "Bloodline: Fey": [],
+      "Bloodline: Genie": [],
+      "Bloodline: Hag": [],
+      "Bloodline: Harrow": [],
+      "Bloodline: Imperial": [],
+      "Bloodline: Nymph": [],
+      "Bloodline: Phoenix": [],
+      "Bloodline: Psychopomp": [],
+      "Bloodline: Shadow": [],
+      "Bloodline: Undead": [],
+      "Bloodline: Wyrmblessed": []
+    },
+    "rotazione": { "resto": 1, "abilitaDaScegliere": [], "conGruppi": false },
+    "repertorio": true
+  },
+  "guardian": {
+    "nome": "Guardian", "pg": 7, "chiave": "str", "partenza": "",
+    "varianti": { "Guardian": ["str"] },
+    "rotazione": { "resto": 0, "abilitaDaScegliere": [], "conGruppi": false }
+  },
+  "swashbuckler": {
+    "nome": "Swashbuckler", "pg": 9, "chiave": "dex", "partenza": "B7RMnrHwQHlezlJT",
+    "varianti": { "Battledancer": [], "Braggart": [], "Fencer": [], "Gymnast": [], "Rascal": [], "Wit": [] },
+    "rotazione": { "resto": 1, "abilitaDaScegliere": [], "conGruppi": false }
+  },
+  "gunslinger": {
+    "nome": "Gunslinger", "pg": 11, "chiave": "dex", "partenza": "way_sniper",
+    "varianti": {
+      "Way of the Drifter": [], "Way of the Pistolero": [], "Way of the Sniper": [],
+      "Way of the Triggerbrand": [], "Way of the Vanguard": [], "Way of the Spellshot": []
+    },
+    "rotazione": {
+      "resto": 0, "abilitaDaScegliere": [], "conGruppi": false,
+      "percorsiImposti": {
+        "Way of the Spellshot": [
+          ["Spell-Woven Shot", "Fulminating Shot", "Call Gun", "Phase Bullet", "Black Powder Embodiment"],
+          ["Basic Wizard Spellcasting", "Arcane Breadth", "Expert Wizard Spellcasting"],
+          ["Basic Arcana", "Advanced Arcana"]
+        ]
+      }
+    }
+  },
+  "investigator": {
+    "nome": "Investigator", "pg": 10, "chiave": "int", "partenza": "method_empiricism",
+    "varianti": {
+      "Alchemical Sciences Methodology": [], "Empiricism Methodology": [], "Forensic Medicine Methodology": [],
+      "Interrogation Methodology": [], "Palatine Detective": []
+    },
+    "rotazione": {
+      "resto": 1, "abilitaDaScegliere": [], "conGruppi": false,
+      "percorsiImposti": {
+        "Palatine Detective": [
+          ["Text Decoder", "Esoteric Spellcasting", "Esoteric Spellcasting", "Palatine Strike",
+            "Greater Esoteric Spellcasting", "Greater Esoteric Spellcasting"],
+          ["Text Decoder", "Palatine Enchantment", "Challenge Insight", "Cursebreaker", "Open the Blazing Eye",
+            "Cast Out", "Thaumaturgic Ritualist"]
+        ]
+      }
+    }
+  }
+}

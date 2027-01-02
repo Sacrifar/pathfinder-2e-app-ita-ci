@@ -1,0 +1,598 @@
+{
+  "schemaVersion": 1,
+  "class": {"name": "Investigator", "slug": "investigator", "id": "4wrSCyX6akmyo7Wj", "source": "Player Core 2"},
+  "rankValues": {"0": "untrained", "1": "trained", "2": "expert", "3": "master", "4": "legendary"},
+  "base": {
+    "hpPerLevel": 8,
+    "keyAbility": ["int"],
+    "trainedSkills": {"fixed": ["society"], "additionalBeforeInt": 4, "plus": "one skill from the chosen methodology"},
+    "classDCKey": "investigator",
+    "firstLevelBoosts": {"free": 4, "also": ["ancestry", "background", "class key attribute"]}
+  },
+  "levels": [
+    {
+      "level": 1,
+      "gains": {
+        "features": [
+          {"name": "Devise a Stratagem", "slug": "devise-a-stratagem", "id": "lgo65ldX7WkXC8Ir"},
+          {"name": "Methodology", "slug": "methodology", "id": "uhHg9BXBiHpL5ndS"},
+          {"name": "On the Case", "slug": "on-the-case", "id": "6FasgIXUJ1X8ekRn"},
+          {"name": "Strategic Strike", "slug": "strategic-strike", "id": "2Fe4YZCvAr9Yf6w7"}
+        ],
+        "feats": {"class": 1, "skill": 0, "general": 0, "ancestry": 1},
+        "skillIncreases": 0,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 8, "remaster": 7},
+        "choices": [
+          {"what": "methodology", "count": 1, "from": "methodologies"},
+          {"what": "trainedSkills", "count": "4+Int", "from": "any skill or Lore"}
+        ]
+      },
+      "state": {
+        "classHP": 8,
+        "ranks": {"perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "1d6", "withoutStratagem": 0, "withOngoingStrategy": null},
+        "investigation": {"bonus": 1, "skillStratagem": 2, "untrainedRecall": 0, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 2,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 15, "remaster": 14},
+        "choices": []
+      },
+      "state": {
+        "classHP": 16,
+        "ranks": {"perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "1d6", "withoutStratagem": 0, "withOngoingStrategy": null},
+        "investigation": {"bonus": 1, "skillStratagem": 2, "untrainedRecall": 0, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 3,
+      "gains": {
+        "features": [
+          {"name": "Keen Recollection", "slug": "keen-recollection", "id": "DZWQspPi4IkfXV2E"},
+          {"name": "Skillful Lessons", "slug": "skillful-lessons", "id": "dmK1wya8GBi9MmCB"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "restricted skill feat", "count": 1, "from": "Intelligence, Wisdom, Charisma or methodology skill"}
+        ]
+      },
+      "state": {
+        "classHP": 24,
+        "ranks": {"perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "1d6", "withoutStratagem": 0, "withOngoingStrategy": null},
+        "investigation": {"bonus": 1, "skillStratagem": 2, "untrainedRecall": 3, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 4,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 23, "remaster": 20},
+        "choices": []
+      },
+      "state": {
+        "classHP": 32,
+        "ranks": {"perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 1, "simple": 1, "martial": 1, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "1d6", "withoutStratagem": 0, "withOngoingStrategy": null},
+        "investigation": {"bonus": 1, "skillStratagem": 2, "untrainedRecall": 4, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 5,
+      "gains": {
+        "features": [
+          {"name": "Weapon Expertise", "slug": "weapon-expertise", "id": "9XLUh9iMepZesdmc"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": [
+          {"what": "restricted skill feat", "count": 1, "from": "Intelligence, Wisdom, Charisma or methodology skill"}
+        ]
+      },
+      "state": {
+        "classHP": 40,
+        "ranks": {"perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "2d6", "withoutStratagem": 0, "withOngoingStrategy": null},
+        "investigation": {"bonus": 1, "skillStratagem": 2, "untrainedRecall": 5, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 6,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 30, "remaster": 24},
+        "choices": []
+      },
+      "state": {
+        "classHP": 48,
+        "ranks": {"perception": 2, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": null,
+        "maxSkillRank": 2,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "2d6", "withoutStratagem": 0, "withOngoingStrategy": null},
+        "investigation": {"bonus": 1, "skillStratagem": 2, "untrainedRecall": 6, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 7,
+      "gains": {
+        "features": [
+          {"name": "Perception Mastery", "slug": "perception-mastery", "id": "0npO4rPscGm0dX13"},
+          {"name": "Weapon Specialization", "slug": "weapon-specialization", "id": "9EqIasqfI8YIM3Pt"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "restricted skill feat", "count": 1, "from": "Intelligence, Wisdom, Charisma or methodology skill"}
+        ]
+      },
+      "state": {
+        "classHP": 56,
+        "ranks": {"perception": 3, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "2d6", "withoutStratagem": 0, "withOngoingStrategy": null},
+        "investigation": {"bonus": 1, "skillStratagem": 2, "untrainedRecall": 7, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 8,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 36, "remaster": 28},
+        "choices": []
+      },
+      "state": {
+        "classHP": 64,
+        "ranks": {"perception": 3, "fortitude": 1, "reflex": 2, "will": 2, "classDC": 1, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "2d6", "withoutStratagem": 0, "withOngoingStrategy": null},
+        "investigation": {"bonus": 1, "skillStratagem": 2, "untrainedRecall": 8, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 9,
+      "gains": {
+        "features": [
+          {"name": "Fortitude Expertise", "slug": "fortitude-expertise", "id": "F57Na5VxfBp56kke"},
+          {"name": "Investigator Expertise", "slug": "investigator-expertise", "id": "PFvB79O2VFdiAeSj"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "restricted skill feat", "count": 1, "from": "Intelligence, Wisdom, Charisma or methodology skill"}
+        ]
+      },
+      "state": {
+        "classHP": 72,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "3d6", "withoutStratagem": 0, "withOngoingStrategy": null},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 9, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 10,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 40, "remaster": 31},
+        "choices": []
+      },
+      "state": {
+        "classHP": 80,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 2, "will": 2, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": [],
+        "strategicStrike": {"withIntelligence": "3d6", "withoutStratagem": 0, "withOngoingStrategy": 3},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 10, "deductiveImprovisation": false}
+      }
+    },
+    {
+      "level": 11,
+      "gains": {
+        "features": [
+          {"name": "Deductive Improvisation", "slug": "deductive-improvisation", "id": "malYpr0CYL4fDGhr"},
+          {"name": "Dogged Will", "slug": "dogged-will", "id": "uuHRYE8Oljk1ORxJ"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "restricted skill feat", "count": 1, "from": "Intelligence, Wisdom, Charisma or methodology skill"}
+        ]
+      },
+      "state": {
+        "classHP": 88,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 2, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["will:successToCritical"],
+        "strategicStrike": {"withIntelligence": "3d6", "withoutStratagem": 0, "withOngoingStrategy": 3},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 11, "deductiveImprovisation": true}
+      }
+    },
+    {
+      "level": 12,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 47, "remaster": 38},
+        "choices": []
+      },
+      "state": {
+        "classHP": 96,
+        "ranks": {"perception": 3, "fortitude": 2, "reflex": 2, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 2, "simple": 2, "martial": 2, "advanced": 0, "unarmored": 1, "light": 1, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["will:successToCritical"],
+        "strategicStrike": {"withIntelligence": "3d6", "withoutStratagem": 0, "withOngoingStrategy": 3},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 12, "deductiveImprovisation": true}
+      }
+    },
+    {
+      "level": 13,
+      "gains": {
+        "features": [
+          {"name": "Light Armor Expertise", "slug": "light-armor-expertise", "id": "pZYkb12t5DSwtts7"},
+          {"name": "Martial Weapon Mastery", "slug": "martial-weapon-mastery", "id": "i6563IU7x4L9oRgC"},
+          {"name": "Perception Legend", "slug": "perception-legend", "id": "nLwPMPLRne1HnL00"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "restricted skill feat", "count": 1, "from": "Intelligence, Wisdom, Charisma or methodology skill"}
+        ]
+      },
+      "state": {
+        "classHP": 104,
+        "ranks": {"perception": 4, "fortitude": 2, "reflex": 2, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["will:successToCritical"],
+        "strategicStrike": {"withIntelligence": "4d6", "withoutStratagem": 0, "withOngoingStrategy": 4},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 13, "deductiveImprovisation": true}
+      }
+    },
+    {
+      "level": 14,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 51, "remaster": 42},
+        "choices": []
+      },
+      "state": {
+        "classHP": 112,
+        "ranks": {"perception": 4, "fortitude": 2, "reflex": 2, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 2, "master": 3, "legendary": 4},
+        "maxSkillRank": 3,
+        "saveUpgrades": ["will:successToCritical"],
+        "strategicStrike": {"withIntelligence": "4d6", "withoutStratagem": 0, "withOngoingStrategy": 4},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 14, "deductiveImprovisation": true}
+      }
+    },
+    {
+      "level": 15,
+      "gains": {
+        "features": [
+          {"name": "Greater Weapon Specialization", "slug": "greater-weapon-specialization", "id": "Z7HX6TeFsaup7Dx9"},
+          {"name": "Savvy Reflexes", "slug": "savvy-reflexes", "id": "uTBiXs4zWkmRG7qF"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "choices": [
+          {"what": "restricted skill feat", "count": 1, "from": "Intelligence, Wisdom, Charisma or methodology skill"}
+        ]
+      },
+      "state": {
+        "classHP": 120,
+        "ranks": {"perception": 4, "fortitude": 2, "reflex": 3, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical", "reflex:successToCritical"],
+        "strategicStrike": {"withIntelligence": "4d6", "withoutStratagem": 0, "withOngoingStrategy": 4},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 15, "deductiveImprovisation": true}
+      }
+    },
+    {
+      "level": 16,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 54, "remaster": 45},
+        "choices": []
+      },
+      "state": {
+        "classHP": 128,
+        "ranks": {"perception": 4, "fortitude": 2, "reflex": 3, "will": 3, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical", "reflex:successToCritical"],
+        "strategicStrike": {"withIntelligence": "4d6", "withoutStratagem": 0, "withOngoingStrategy": 4},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 16, "deductiveImprovisation": true}
+      }
+    },
+    {
+      "level": 17,
+      "gains": {
+        "features": [
+          {"name": "Greater Dogged Will", "slug": "greater-dogged-will", "id": "XFcCeBYqeXgfiA84"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 0, "ancestry": 1},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "restricted skill feat", "count": 1, "from": "Intelligence, Wisdom, Charisma or methodology skill"}
+        ]
+      },
+      "state": {
+        "classHP": 136,
+        "ranks": {"perception": 4, "fortitude": 2, "reflex": 3, "will": 4, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical", "reflex:successToCritical", "will:criticalFailureToFailure", "will:halfDamageOnFailure"],
+        "strategicStrike": {"withIntelligence": "5d6", "withoutStratagem": 0, "withOngoingStrategy": 5},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 17, "deductiveImprovisation": true}
+      }
+    },
+    {
+      "level": 18,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "classFeatOptions": {"all": 57, "remaster": 48},
+        "choices": []
+      },
+      "state": {
+        "classHP": 144,
+        "ranks": {"perception": 4, "fortitude": 2, "reflex": 3, "will": 4, "classDC": 2, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 2, "light": 2, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical", "reflex:successToCritical", "will:criticalFailureToFailure", "will:halfDamageOnFailure"],
+        "strategicStrike": {"withIntelligence": "5d6", "withoutStratagem": 0, "withOngoingStrategy": 5},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 18, "deductiveImprovisation": true}
+      }
+    },
+    {
+      "level": 19,
+      "gains": {
+        "features": [
+          {"name": "Light Armor Mastery", "slug": "light-armor-mastery", "id": "SHpjmM4A3Sw4GgDz"},
+          {"name": "Master Detective", "slug": "master-detective", "id": "flEx8eY0NinF9XZU"}
+        ],
+        "feats": {"class": 0, "skill": 1, "general": 1, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 0,
+        "choices": [
+          {"what": "restricted skill feat", "count": 1, "from": "Intelligence, Wisdom, Charisma or methodology skill"}
+        ]
+      },
+      "state": {
+        "classHP": 152,
+        "ranks": {"perception": 4, "fortitude": 2, "reflex": 3, "will": 4, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical", "reflex:successToCritical", "will:criticalFailureToFailure", "will:halfDamageOnFailure"],
+        "strategicStrike": {"withIntelligence": "5d6", "withoutStratagem": 0, "withOngoingStrategy": 5},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 19, "deductiveImprovisation": true}
+      }
+    },
+    {
+      "level": 20,
+      "gains": {
+        "features": [],
+        "feats": {"class": 1, "skill": 1, "general": 0, "ancestry": 0},
+        "skillIncreases": 1,
+        "attributeBoosts": 4,
+        "classFeatOptions": {"all": 60, "remaster": 50},
+        "choices": []
+      },
+      "state": {
+        "classHP": 160,
+        "ranks": {"perception": 4, "fortitude": 2, "reflex": 3, "will": 4, "classDC": 3, "spellAttack": 0, "spellDC": 0, "unarmed": 3, "simple": 3, "martial": 3, "advanced": 0, "unarmored": 3, "light": 3, "medium": 0, "heavy": 0},
+        "weaponSpecialization": {"expert": 4, "master": 6, "legendary": 8},
+        "maxSkillRank": 4,
+        "saveUpgrades": ["will:successToCritical", "reflex:successToCritical", "will:criticalFailureToFailure", "will:halfDamageOnFailure"],
+        "strategicStrike": {"withIntelligence": "5d6", "withoutStratagem": 0, "withOngoingStrategy": 5},
+        "investigation": {"bonus": 2, "skillStratagem": 3, "untrainedRecall": 20, "deductiveImprovisation": true}
+      }
+    }
+  ],
+  "subclassTag": "investigator-methodology",
+  "subclasses": [
+    {
+      "name": "Alchemical Sciences Methodology",
+      "slug": "alchemical-sciences-methodology",
+      "id": "ln2Y1a4SxlU9sizX",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["crafting"]},
+      "grants": [
+        {"level": 1, "type": "feat", "name": "Alchemical Crafting", "slug": "alchemical-crafting", "id": "is3Oz9wt11lNq62K"},
+        {"level": 1, "type": "action", "name": "Quick Tincture", "slug": "quick-tincture", "id": "QHFMeJGzFWj2QczA"}
+      ],
+      "classFeats": [
+        {"slug": "personalized-poisoning", "id": "ppKEt8flkNJM7n0r", "level": 2},
+        {"slug": "alchemical-discoveries", "id": "0FNLI8APwj9NsBDa", "level": 4},
+        {"slug": "share-tincture", "id": "HCjPsXAYBqDhQSVW", "level": 12}
+      ],
+      "alchemy": {"startingFormulas": 2, "perLevel": 1, "vials": "int", "categories": ["elixir", "tool"]},
+      "effects": ["Gain standard formula book with two common first-level elixirs or alchemical tools beyond Alchemical Crafting. Learn one common craftable elixir or tool each level gained.", "Prepare Intelligence modifier versatile vials daily. Share across sources, take highest pool. Spend one with free hand, toolkit worn or held and known formula in the formula book. One infused elixir or tool at most own level, no cost or check, expires end of current turn."]
+    },
+    {
+      "name": "Empiricism Methodology",
+      "slug": "empiricism-methodology",
+      "id": "g3mNzNphtVxyR9Xr",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": [], "chooseOne": ["arcana", "crafting", "occultism", "society", "lore"], "note": "Any Intelligence skill including Lore. Replace duplicate training once."},
+      "grants": [
+        {"level": 1, "type": "feat", "name": "That's Odd", "slug": "thats-odd", "id": "pIHjH1x0AVtiX5Tv"},
+        {"level": 1, "type": "freeAction", "name": "Expeditious Inspection", "slug": "expeditious-inspection", "id": "jftNJjBNxp2cleoi"}
+      ],
+      "classFeats": [
+        {"slug": "lie-detector", "id": "I10dkdvL6kAnqZWA", "level": 4},
+        {"slug": "empiricists-eye", "id": "iKUtl2RCemX9NXOu", "level": 12},
+        {"slug": "forensic-countermeasures", "id": "1JVxC0kyfqILiIkf", "level": 14}
+      ],
+      "effects": ["Once per ten minutes Recall Knowledge, Seek or Sense Motive as a free action."]
+    },
+    {
+      "name": "Forensic Medicine Methodology",
+      "slug": "forensic-medicine-methodology",
+      "id": "O3IX7rTxXWWvDVM3",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["medicine"]},
+      "grants": [
+        {"level": 1, "type": "feat", "name": "Forensic Acumen", "slug": "forensic-acumen", "id": "Ws9JlysHcFoz6WAQ"},
+        {"level": 1, "type": "feat", "name": "Battle Medicine", "slug": "battle-medicine", "id": "wYerMk6F1RZb0Fwt"}
+      ],
+      "classFeats": [
+        {"slug": "scalpels-point", "id": "hYu6XxARNJYdf8Qe", "level": 4},
+        {"slug": "surgical-shock", "id": "zzjfENthtRBAjqjQ", "level": 12}
+      ],
+      "effects": ["Successful Battle Medicine restores level additional HP. Immunity to yours lasts one hour instead of a day."]
+    },
+    {
+      "name": "Interrogation Methodology",
+      "slug": "interrogation-methodology",
+      "id": "UIHUNNYZyQ3p4Vmo",
+      "source": "Player Core 2",
+      "remaster": true,
+      "trainedSkills": {"fixed": ["diplomacy"]},
+      "grants": [
+        {"level": 1, "type": "feat", "name": "No Cause for Alarm", "slug": "no-cause-for-alarm", "id": "6ON8DjFXSMITZleX"},
+        {"level": 1, "type": "action", "name": "Pointed Question", "slug": "pointed-question", "id": "xccOiNL2W1EtfUYl"}
+      ],
+      "classFeats": [
+        {"slug": "lie-detector", "id": "I10dkdvL6kAnqZWA", "level": 4},
+        {"slug": "make-em-sweat", "id": "SwkIcrtHO60FkhEH", "level": 12}
+      ],
+      "effects": ["Can Pursue a Lead during Make an Impression with a question about interlocutor or topic.", "Visible non-ally, Diplomacy vs Will DC, immune one hour. Success requires direct but possibly dishonest answer, +2 circumstance Perception DC against Lie (+4 critical) and off-guard to devised Strike this turn. Failure can refuse, critical failure also worsens attitude one step."]
+    },
+    {
+      "name": "Palatine Detective",
+      "slug": "palatine-detective",
+      "id": "ppGGpc3Iv2NpAhys",
+      "source": "Lost Omens Divine Mysteries",
+      "remaster": true,
+      "trainedSkills": {"fixed": [], "chooseOne": ["occultism", "religion"]},
+      "grants": [
+        {"level": 1, "type": "feat", "name": "Quick Identification", "slug": "quick-identification", "id": "IlOQuCQIhjJpig3S"}
+      ],
+      "classFeats": [],
+      "classArchetype": true,
+      "forcedFeats": [
+        {"level": 2, "slot": "class", "name": "Palatine Detective Dedication", "slug": "palatine-detective-dedication", "id": "LlTIbv1py77nACkI"}
+      ],
+      "archetypeFeats": [
+        {"slug": "esoteric-spellcasting", "id": "YtfmSKoUFjnqEH0T", "level": 4},
+        {"slug": "text-decoder", "id": "CR23F2O59fc70RXM", "level": 4},
+        {"slug": "palatine-enchantment", "id": "UVgRZf3zHV8aXa5L", "level": 6},
+        {"slug": "challenge-insight", "id": "bvyCaOChX3lwKUn8", "level": 8},
+        {"slug": "palatine-strike", "id": "OfKfYPrlxo8jdqmp", "level": 8},
+        {"slug": "cursebreaker", "id": "f1gxSpqjYryc1yc4", "level": 10},
+        {"slug": "open-the-blazing-eye", "id": "lFc7HTNUCUemzSiV", "level": 10},
+        {"slug": "greater-esoteric-spellcasting", "id": "cIClNoUqtX2SGWfz", "level": 12}
+      ],
+      "additionalClassFeats": [
+        {"slug": "cast-out", "id": "dVzPTpZoGSi5NR6y", "takenAt": 6},
+        {"slug": "thaumaturgic-ritualist", "id": "yMj9WfPctWQC7be2", "takenAt": 6}
+      ],
+      "rankOverlay": {"spellAttack": {"1": 1}, "spellDC": {"1": 1}},
+      "innateCantrips": {"divine": 1, "occult": 1, "ability": "int", "rarity": "common"},
+      "effects": ["Affiliation with Esoteric Order of the Palatine Eye required. Replace methodology with Esoterica.", "One common divine and one common occult cantrip as at-will innate spells using Intelligence from level 1. Independent of training choice."]
+    }
+  ],
+  "situations": [
+    {"source": "on-the-case", "from": 1, "when": "Pursue a Lead, one minute examining identified detail", "changes": "Once per ten minutes for a real mystery. Agree question with GM. Up to two investigations, replace one for a different case. Cannot reopen relinquished investigation before daily preparations. Solved remains until closed or dismissed, may adapt to larger mystery."},
+    {"source": "on-the-case", "from": 1, "when": "GM confirms check advances active question", "changes": "Investigation circumstance bonus to Perception or skill, typically mental. Clue In once per ten minutes as reaction grants same bonus to another creature attempting relevant check."},
+    {"source": "devise-a-stratagem", "from": 1, "when": "visible creature, once per round", "changes": "One action, free if aware creature could answer active question. After d20 choose attack or skill. Attack makes first Strike against it this round before next turn use that roll with fortune. Later attacks do not."},
+    {"source": "devise-a-stratagem", "from": 1, "when": "attack stratagem using devised d20", "changes": "May substitute Intelligence for Strength or Dexterity to attack, even if lower. Melee weapon, melee unarmed or thrown requires agile or finesse. Other ranged qualifies. No change of damage attribute."},
+    {"source": "devise-a-stratagem", "from": 1, "when": "skill stratagem", "changes": "No Strike against subject until next turn. +1 circumstance to next Int, Wis or Cha skill or Perception check involving it before then. Increase applicable investigation bonus by one instead."},
+    {"source": "strategic-strike", "from": 1, "when": "Strike using Intelligence because of Devise a Stratagem", "changes": "Precision dice only then. Neither a normal Strike nor using only the d20 qualifies. Ongoing Strategy separately gives flat precision without devising."},
+    {"source": "keen-recollection", "from": 3, "when": "Recall Knowledge with untrained skill", "changes": "Use level as proficiency bonus instead of zero. Still untrained."},
+    {"source": "skillful-lessons", "from": 3, "when": "odd levels from 3", "changes": "Only the skill feat is restricted. No extra increase, no second skill feat."},
+    {"source": "investigator-expertise", "from": 9, "when": "investigation", "changes": "+2 circumstance replaces +1, including Clue In."},
+    {"source": "deductive-improvisation", "from": 11, "when": "skill check requiring trained, expert or master", "changes": "May attempt one rank early. No change of proficiency bonus or feat prerequisites. Does not extend to legendary."},
+    {"source": "dogged-will", "from": 11, "when": "Will success", "changes": "Critical success."},
+    {"source": "savvy-reflexes", "from": 15, "when": "Reflex success", "changes": "Critical success."},
+    {"source": "greater-dogged-will", "from": 17, "when": "Will save", "changes": "Success still critical success, critical failure becomes failure, half damage on rolled failure against damaging effect."},
+    {"source": "master-detective", "from": 19, "when": "enter a new location containing a clue to active question", "changes": "GM reveals existence and type of one clue and confirms discovery of any clue, including different ones."}
+  ],
+  "classArchetypes": [],
+  "excludedClassArchetypes": [
+    {"slug": "elemental-magic", "reason": "requires arcane or primal spells, absent from this class"},
+    {"slug": "flexible-spell-preparation", "reason": "requires prepared spells, absent from this class"},
+    {"slug": "wellspring-magic", "reason": "requires a spell repertoire, absent from this class"}
+  ],
+  "interpretations": [
+    {"path": "levels[].gains.classFeatOptions", "value": "all rarities before access and prerequisites", "alternative": "common only", "commonOnlyAtLevel20": 44, "reason": "Access is character-specific. Remaster is a separate filter."},
+    {"path": "levels[].gains.feats.skill", "value": "one slot each level after first, restricted at odd levels", "alternative": "all free like Rogue", "reason": "Player Core 2 p. 105 and Skillful Lessons specifically restrict the odd levels. Increases remain free."},
+    {"path": "levels[].state.strategicStrike", "value": "only Intelligence substitution adds dice", "alternative": "any devised roll or legacy sap exception", "reason": "The updated Devise a Stratagem action and Archives of Nethys supersede the printed weapon list on p. 103. Strategic Strike requires actual Intelligence substitution."},
+    {"path": "subclasses[empiricism-methodology].trainedSkills.chooseOne", "value": "any Intelligence skill including Lore", "alternative": "four fixed ChoiceSet entries only", "reason": "Player Core 2 p. 104 does not exclude Lore. Society duplicates base training and can be replaced."}
+  ],
+  "choiceLists": {"methodologies": ["alchemical-sciences-methodology", "empiricism-methodology", "forensic-medicine-methodology", "interrogation-methodology", "palatine-detective"]},
+  "classGrants": [
+    {"level": 1, "feature": "on-the-case", "type": "activity", "name": "Pursue a Lead", "slug": "pursue-a-lead", "id": "xTK2zsWFyxSJvYbX"},
+    {"level": 1, "feature": "on-the-case", "type": "reaction", "name": "Clue In", "slug": "clue-in", "id": "25WDi1cVUrW92sUj"},
+    {"level": 1, "feature": "devise-a-stratagem", "type": "action", "name": "Devise a Stratagem", "slug": "devise-a-stratagem", "id": "m0f2B7G9eaaTmhFL"}
+  ]
+}
