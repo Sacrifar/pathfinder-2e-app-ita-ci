@@ -1,0 +1,11 @@
+import { launch, ready, createChar, sheetTab, shot, done, chars, modal, modalText, body } from '../lib.mjs';
+const { ctx, page, logs } = await launch({ profile: 'p1' });
+await ready(page);
+const id = await createChar(page, { ancestry: 'Umano', background: 'Accolito', cls: 'Mago', level: 1 });
+console.log('mago', id);
+console.log('tabs', (await page.locator('.character-tab').allInnerTexts()).join(','));
+await sheetTab(page, 'Incantesimi').catch(e => console.log('noTab'));
+await shot(page, 'b-mago-spells');
+console.log((await page.evaluate(() => document.body.innerText)).split('Note')[1]?.slice(0,900).split('\n').join(' | '));
+console.log(await page.locator('button').allInnerTexts().then(a => a.filter(t => /Aggiung|Gestisc|Prepar|Libro/.test(t)).join(' ; ')));
+await done(ctx, logs, 'crea-mago');
